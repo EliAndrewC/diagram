@@ -1,6 +1,7 @@
 // Git in memory for the guards' tests ([`l7r_held_git`]), its answers given at [`crate::tool`] and [`crate::spawn`]. It stands in there,
 // not as a parameter of each guard, because every one of the guards' git questions passes one of the two. A test build reads its
 // thread's own environment in the same way (`env::VARS`). No normal build holds a line of this.
+// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started
 
 use std::cell::Cell;
 use std::path::Path;

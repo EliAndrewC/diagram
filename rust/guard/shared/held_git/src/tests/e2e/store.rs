@@ -164,6 +164,7 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     said
 }
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_writes_into_the_object_store_as_the_real_git_does() {
     let (real, held) = (top("store-real"), top("store-held"));
@@ -172,6 +173,7 @@ fn it_writes_into_the_object_store_as_the_real_git_does() {
 }
 
 // A directory that stands in no repository holds no index and no object, and a command with no index of its own finds the repository's.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn the_store_of_no_repository_refuses() {
     let held = top("store-outside");

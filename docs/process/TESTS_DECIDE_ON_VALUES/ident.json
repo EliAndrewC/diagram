@@ -1,0 +1,25 @@
+{
+  "label": "RULED",
+  "summary": "A unit test of the Rust tooling hands its code values and starts no process, so that it takes milliseconds",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "over 5 e2e modules past the cap of 5 tests (a GUESS; 2 on 2026-12-25), or a census of the tests' times that finds a tenth of them at 100 ms or more (a GUESS)"
+    }
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/shared/held_git/src/state.rs stops a test that asks the git in memory an option it does not know"},
+    {"kind": "checklist", "what": "rust/guard/guide/04-writing-a-guard.md and docs/guidance/engine/rust-code.md tell whoever writes a test; no check holds the other rules"}
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the tests in each e2e module counted by the last run's count.sh, and every test timed one at a time by the scripts of docs/records/measurements/2026-12-21/test-census/, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/shared/base/src/spawn/tests.rs", "why": "how a start that failed is tried again and a child is fed and read, which no card rule states"},
+    {"tests": "rust/guard/shared/held_git/src/tests.rs", "why": "single answers of the git in memory, a tree's, a date's or a lock's, which the scripts run on both gits hold to the real one"}
+  ]
+}

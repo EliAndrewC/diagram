@@ -41,6 +41,11 @@ Tests are written with the code and both run together; the one case that runs a 
 - **A test's name says the behavior, not the implementation**: `picks_a_random_name_when_no_filter_is_given`, not `pick_name_1`. The
   intent reads off the name. No check.
 - **One test over a table of its variant inputs**, not a family of near-identical tests: the table shows what varies. No check.
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->
+- **A unit test of the tooling starts no process and takes milliseconds**: the code decides on values the test hands in. The bars, and the
+  few tests kept on a real program: `docs/process/TESTS_DECIDE_ON_VALUES/`. No check.
 - **A module at an external boundary is tested on saved responses**, not on a mock of the transport: an HTTP client, a browser session,
   an API call, files read from an outside service. The responses are real ones, kept in a `fixtures/` directory beside the tests that
   read them. No check.

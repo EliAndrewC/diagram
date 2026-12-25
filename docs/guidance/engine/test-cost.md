@@ -18,7 +18,9 @@ target's time, not one test's.
   cardinals and not four, a 3-fan comb and not a 5-fan one, one axis of a matrix and not the product.
 - **The smaller form still proves the property.** What it drops is size and repetition, never the assertion.
 <!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone -->
-- **A test of the tooling runs the real thing, not a mock** - `make` in a fixture, a git repository in a scratch directory - and runs
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->
+- **A guard's shell suite, or a Rust test kept in an `e2e` module, runs the real thing, not a mock** (a Rust unit test starts no
+  process: `docs/process/TESTS_DECIDE_ON_VALUES/`) - `make` in a fixture, a git repository in a scratch directory - and a suite runs
   only when the tooling it tests changed (`HOOK_SUITES_RUN_BY_CHANGE`): *"paying the price of that type of test in order to ensure
   correctness is probably worthwhile, but only if we're running it in situations where it is actually called for."* (from the
   rule of 2026-08-26, feature 133 T22, which names no speaker.)

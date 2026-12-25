@@ -439,6 +439,7 @@ fn real_git(at: &str, words: &[&str]) -> Said {
 }
 
 // The tests here start git, since nothing else can say what git answers.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_answers_as_the_real_git_does() {
     compared(SCRIPT);
@@ -517,6 +518,7 @@ fn compared(script: &[Step]) {
 
 // What the readers that start git by hand are given, byte for byte: a list with its last newline, a file's text as it stands, and the
 // answers of `cat-file --batch`.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn a_git_started_by_hand_prints_what_the_real_one_prints() {
     use std::process::Command;
@@ -573,6 +575,7 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
 
 // The lane's questions: what one branch holds that another lacks, which commits a ref holds, the refs under a prefix, and when a ref
 // last moved, each commit and move at the time its command gives. Asked of both gits on one history of two sides.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
     use std::process::Command;
@@ -786,6 +789,7 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
 
 // A commit's patch after its own line, for a reader that looks for the same change under another commit: one commit and several, one
 // that changes nothing, and which of them `patch-id` finds alike. An id is git's own, so the two gits are held to which commits share one.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn a_change_made_again_is_found_by_its_patch_as_the_real_git_finds_it() {
     use std::process::Command;

@@ -2052,6 +2052,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T46": {
+   "section_sha256": "7bf2e9da15316034603efb7d1042e1f4ea4cc4cc07f61d406e1e954a119a2be9",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-T46a",
+     "summary": "The findings, which proposed several idents, become one decision with four rules; the removed-test map is a bound of slow_test_rewritten, not a rule",
+     "class": "within",
+     "why": "FR-003 leaves the ident to the placement checklist and the GM asked for new idents or new rules as fits. All of the findings are still documented, the map included; only their grouping is chosen."
+    },
+    {
+     "id": "D-T46b",
+     "summary": "A new ident rather than rules on one of four neighbouring decisions",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for at 11:58 PM: four neighbors are named, each with why it does not cover how a test is written."
+    },
+    {
+     "id": "D-T46c",
+     "summary": "The card states that no check holds three of the rules; the write-time check and the later stage for slow tests are not decided here",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented, and FR-006 allows documentation and comments only. The open stage question is the GM's (491 D4 names 477 T647), so leaving it open is right."
+    },
+    {
+     "id": "D-T46d.sites",
+     "summary": "Cited at the git in memory and its refusal, the program seam, the guards' guide, the census entry and two guidance files",
+     "class": "within",
+     "why": "FR-005: code and documents that carry the findings cite them; both kinds are covered."
+    },
+    {
+     "id": "D-T46d.crates",
+     "summary": "The crates that split reading from deciding are not cited one by one",
+     "class": "within",
+     "why": "FR-005 asks for citations where a finding is carried. The decision is about how a test is written; it is carried where it is stated, made possible or enforced, and those sites are cited. A crate whose code is split so its tests can comply follows the rule. That they are many is not itself a reason; this reading of 'carry' is. Judged on the bundle alone: process-idents.md, which gives the citation form, is not in it."
+    },
+    {
+     "id": "D-T46d.tests",
+     "summary": "Tests name the rule each asserts; rules or sites no test asserts are listed in ident.json with why",
+     "class": "within",
+     "why": "Form of the annotation, left by FR-005 to the process documents; nothing goes unrecorded."
+    },
+    {
+     "id": "D-T46d.test-cost",
+     "summary": "test-cost.md's line that a tooling test runs the real thing is narrowed to the shell suites and the kept e2e tests",
+     "class": "within",
+     "why": "A documentation correction to the current state, agreeing with 491 D1 and D4. It narrows an outdated sentence, not the request."
+    },
+    {
+     "id": "D-T46e",
+     "summary": "First measurement is a count of e2e tests and modules; triggers are labeled guesses; no new census of times is taken",
+     "class": "within",
+     "why": "The request asks for documentation, not a new timing census. The count carries its date and method, and the triggers are declared GUESS, not given an invented reason (FR-004)."
+    },
+    {
+     "id": "Not-fixed",
+     "summary": "The 2 modules past the cap are left as they are and filed as 527 T83",
+     "class": "within",
+     "why": "FR-006 and SC-004 limit the feature to documentation and comments, so changing those tests is outside it. The gap is recorded and filed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2195,6 +2257,18 @@
   },
   "### T32 Approach (checklist part A)": {
    "sha256": "173c03454eed06c27991da95f5785bd208c5da745be789d87c1a84ef806d1f33",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T46 (TESTS_DECIDE_ON_VALUES: how a unit test of the tooling is written to be fast)": {
+   "sha256": "fc58dda71c487edf3cc859a8e390f40a7030d1ea107dbe37c53fb3bd55c41be3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "eeda25c5f68ec8e44db6e4bd00921aa2e37cddc5a571ea432820a35f8774fc4b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4221,6 +4295,70 @@
      "summary": "A first self-assessment run measured and recorded, before and since the rules",
      "class": "within",
      "why": "Part of documenting the current state; changes no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T46 (TESTS_DECIDE_ON_VALUES: how a unit test of the tooling is written to be fast)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T46a",
+     "summary": "The findings, which proposed several idents, become one decision with four rules; the removed-test map is a bound of slow_test_rewritten, not a rule",
+     "class": "within",
+     "why": "FR-003 leaves the ident to the placement checklist and the GM asked for new idents or new rules as fits. All of the findings are still documented, the map included; only their grouping is chosen."
+    },
+    {
+     "id": "D-T46b",
+     "summary": "A new ident rather than rules on one of four neighbouring decisions",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for at 11:58 PM: four neighbors are named, each with why it does not cover how a test is written."
+    },
+    {
+     "id": "D-T46c",
+     "summary": "The card states that no check holds three of the rules; the write-time check and the later stage for slow tests are not decided here",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented, and FR-006 allows documentation and comments only. The open stage question is the GM's (491 D4 names 477 T647), so leaving it open is right."
+    },
+    {
+     "id": "D-T46d.sites",
+     "summary": "Cited at the git in memory and its refusal, the program seam, the guards' guide, the census entry and two guidance files",
+     "class": "within",
+     "why": "FR-005: code and documents that carry the findings cite them; both kinds are covered."
+    },
+    {
+     "id": "D-T46d.crates",
+     "summary": "The crates that split reading from deciding are not cited one by one",
+     "class": "within",
+     "why": "FR-005 asks for citations where a finding is carried. The decision is about how a test is written; it is carried where it is stated, made possible or enforced, and those sites are cited. A crate whose code is split so its tests can comply follows the rule. That they are many is not itself a reason; this reading of 'carry' is. Judged on the bundle alone: process-idents.md, which gives the citation form, is not in it."
+    },
+    {
+     "id": "D-T46d.tests",
+     "summary": "Tests name the rule each asserts; rules or sites no test asserts are listed in ident.json with why",
+     "class": "within",
+     "why": "Form of the annotation, left by FR-005 to the process documents; nothing goes unrecorded."
+    },
+    {
+     "id": "D-T46d.test-cost",
+     "summary": "test-cost.md's line that a tooling test runs the real thing is narrowed to the shell suites and the kept e2e tests",
+     "class": "within",
+     "why": "A documentation correction to the current state, agreeing with 491 D1 and D4. It narrows an outdated sentence, not the request."
+    },
+    {
+     "id": "D-T46e",
+     "summary": "First measurement is a count of e2e tests and modules; triggers are labeled guesses; no new census of times is taken",
+     "class": "within",
+     "why": "The request asks for documentation, not a new timing census. The count carries its date and method, and the triggers are declared GUESS, not given an invented reason (FR-004)."
+    },
+    {
+     "id": "Not-fixed",
+     "summary": "The 2 modules past the cap are left as they are and filed as 527 T83",
+     "class": "within",
+     "why": "FR-006 and SC-004 limit the feature to documentation and comments, so changing those tests is outside it. The gap is recorded and filed."
     }
    ]
   }

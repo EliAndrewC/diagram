@@ -179,6 +179,7 @@ load beside each run.
 
 **Falsifier**: a census before T04 whose `runner::run` groups put `tests::snapshot::review` below the rest of `tests::snapshot`.
 
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->
 ## Every Rust test timed again; 47 follow-ups hold every test of 100 ms or more (491 T24, measured by its builder, 2026-12-21)
 
 **Taken, on the GM's words** of 2026-12-21 (491 T24's line): a unit test over 100 ms is rewritten, one over 10 ms too unless a named

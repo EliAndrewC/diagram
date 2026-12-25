@@ -564,6 +564,7 @@ impl Repo {
     pub fn git(&mut self, from: &str, words: &[&str]) -> Said {
         let (sub, args) = words.split_first().unwrap();
         let w = Words::of(args);
+        // PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test
         let Some(options) = known(sub) else {
             panic!("the test's git in memory does not know `git {words:?}`");
         };

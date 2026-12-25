@@ -53,6 +53,9 @@ section). Since 451 T453 the rest read `spelled` too: a quoted `"git"` at the hi
 `shared/parked.rs`'s `git mv`, phase-source's readers, house-style's held `$(git grep ...)` and shell-check's `is_git_commit` -
 which also read `git -C <dir> commit` as no commit, 456 real calls in the week, their `-m` messages never judged.
 
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test -->
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->
 **A GUARD'S TEST STARTS NO PROCESS** (491 T58): a fixture that wants a repository calls `l7r_base::testkit::git::run(<dir>, &["init"])`
 and the rest with git's own words, and every `git` the guard then asks through `l7r_base::tool` is answered from memory; a gate
 launcher is stood in for by `testkit::launcher(<script>, |words| testkit::says(<exit>, <out>))`. A command or option the in-memory

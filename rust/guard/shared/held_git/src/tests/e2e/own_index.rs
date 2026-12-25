@@ -6,6 +6,7 @@ use super::super::top;
 use super::real_git;
 
 // Work written as a tree through an index file of its own (`GIT_INDEX_FILE`), the tree's index left.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn an_index_file_of_its_own_is_kept_apart_as_the_real_git_keeps_it() {
     let asked = |real: bool| {

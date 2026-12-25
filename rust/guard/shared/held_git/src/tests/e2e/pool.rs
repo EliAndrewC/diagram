@@ -199,6 +199,7 @@ const SCRIPT: &[Step] = &[
     Git("-C kept/deep rev-parse --show-prefix"),
 ];
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_answers_the_pool_as_the_real_git_does() {
     compared(SCRIPT);

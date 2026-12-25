@@ -38,6 +38,7 @@ const SCRIPT: &[Step] = &[
     Git("status --porcelain"),
 ];
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_answers_past_a_marked_path_as_the_real_git_does() {
     compared(SCRIPT);

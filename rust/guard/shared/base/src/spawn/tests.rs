@@ -100,6 +100,7 @@ fn a_command_fed_bytes_has_them_as_they_are_and_its_words_are_kept() {
 }
 
 // Would catch: a given answer not used, one leaking past its giver, or a command it does not answer never started.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
 #[test]
 fn a_child_s_output_is_given_as_a_value_on_the_thread_that_gives_it() {
     use std::os::unix::process::ExitStatusExt as _;

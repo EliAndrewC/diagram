@@ -244,6 +244,7 @@ const SCRIPT: &[Step] = &[
     Git("cat-file -p 1234567890123456789012345678901234567890"),
 ];
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_joins_picks_and_lists_as_the_real_git_does() {
     compared(SCRIPT);
