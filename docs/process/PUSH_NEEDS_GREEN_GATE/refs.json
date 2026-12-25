@@ -90,6 +90,8 @@
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
@@ -123,7 +125,7 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
-      "name": "docs/gm-rulings.md"
+      "name": "specs/503-top-level-tidy/rulings-2026-12-05/part-2.md"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
@@ -266,6 +268,14 @@
     {
       "file": "Makefile",
       "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
     },
     {
       "file": "docs/process/claims-index.json",
