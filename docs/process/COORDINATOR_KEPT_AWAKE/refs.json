@@ -74,6 +74,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/apart.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/find.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`"
     },
@@ -476,6 +480,8 @@
     "rust/gate/crates/lane_watch/src/wake/step.rs",
     "rust/gate/crates/lane_watch/src/wake/tests/heartbeat.rs",
     "rust/gate/crates/lane_watch/src/watchdog.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/apart.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/apart/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/find.rs",
     "rust/gate/crates/lane_watch/src/watchdog/find/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/guard.rs",
@@ -558,23 +564,11 @@
   "names": [
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "477 T398"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "477 T400"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "477 T487"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "477 T488"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "477 T515"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -822,7 +816,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
+      "name": "477 T488"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
       "name": "477 T494"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
+      "name": "477 T515"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
@@ -1420,6 +1422,14 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/apart.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/apart/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {

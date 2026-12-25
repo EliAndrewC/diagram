@@ -10,6 +10,7 @@
 |  | `wake/promotion.rs`: a repair nobody holds; `drained.rs` the lane empty; `owed_now.rs` a runner given up, a fix-up overdue |  |
 |  | `watchdog.rs`: the watch, its log `l7r-lane/watchdog.jsonl`; `watchdog/find.rs` every finding it asks for |  |
 |  | `watchdog.rs`'s stand-in: the watch the stall watchdog starts while no session's own runs; its log's reading and `down` are `l7r_lane::lane_wake::watchdog` |  |
+|  | `watchdog/apart.rs`: the reads that take memory, each made by a short-lived child, `l7r-gate lane watchdog ask <what>` |  |
 |  | `watchdog/pick.rs`: a free tree with work offered; `orphan.rs` a held tree with no builder; `heal.rs` one it frees itself |  |
 |  | `watchdog/stall.rs`: a red or a hand-in left standing; `stall/placed.rs` a red already in hand |  |
 |  | `watchdog/progress.rs`: a run too slow, a branch that does not move; `progress/live.rs` its readers |  |

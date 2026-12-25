@@ -146,15 +146,6 @@
 - **Taken**: the gave-up line read as owed once; no dead-runner line while the supervisor holds its lock (486 T12; why.md).
 - **Reopens**: a gave-up line the session never saw.
 
-## The watchdog's start: by the session, or by a hook (2026-12-13, 477 T488; 2026-12-14, 477 T515)
-
-- **Weighed**: the session starting `make watchdog`, against a `SessionStart` hook and a `Stop` entry, one by its lock.
-- **Rejected**: the session: it stood unstarted from 477 T398's landing to 2026-12-13 (477 T488), and down from 01:25Z on
-  2026-12-14 while three builders hung (477 T515).
-- **Taken**: the `SessionStart` start, for the coordinator's session alone (`coordinator_alone`), the watchdog named first in
-  the Stop's block (477 T488), and a start at each Stop (477 T515).
-- **Reopens**: a session with no watchdog running and work owed.
-
 ## What the watchdog wakes for: every finding, or only the session's work (2026-12-13, 477 T487; 2026-12-15, 477 T547, T558)
 
 - **Weighed**: a wake on every finding or with none named, held trees left to the session, against freeing a self-mending
@@ -226,3 +217,12 @@
 - **Taken**: a filing is also seen in a script that makes one and in a detached make standing in the tree.
 - **Rejected**: any background job passing the hold: jobs ran on 2026-12-24 while two rulings stood on no branch.
 - **Reopens**: a filing under way that the hold does not see.
+
+## The watchdog's heavy reads made by a child (2026-12-24, the GM's memory brief, in no task; the commit that adds this entry)
+
+- **Measurements**: on copies of the live logs the watchdog peaked at 317 MB in a check, a ranking holding every feature's text and two
+  reads parsing both logs. By children it stood at 28 MB for 7 minutes, its largest child at 131 MB, for no more CPU time (one pair of runs).
+- **Weighed**: each read folded line by line in the watchdog itself, or made by a child, which gives back all it took by ending.
+- **Rejected**: the folds: a second copy of the ranking or the status line could disagree with the first.
+- **Taken**: `l7r-gate lane watchdog ask <what>`. A read that fails 3 times in a row (GUESS) is a finding, hourly.
+- **Reopens**: the watchdog over 60 MB in `mem-samples`, or a `read-failed` wake over a child that would have answered.

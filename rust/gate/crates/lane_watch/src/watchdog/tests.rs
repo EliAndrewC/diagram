@@ -13,7 +13,10 @@ use super::{lines, report_cli, state, stop, take, watch, Finding, Watch, RESTART
 
 // `make watchdog` over a clone whose status line shows nothing.
 fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> l7r_gate_core::Reply {
-    super::cli(common, env, &|_| super::line::Shown::default())
+    let shown = |_: &Path| super::line::Shown::default();
+    super::cli(common, env, &|what| {
+        super::apart::answer(common, env, &shown, what)
+    })
 }
 
 fn finding(kind: &'static str) -> Finding {

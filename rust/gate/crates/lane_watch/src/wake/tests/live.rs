@@ -29,6 +29,7 @@ pub(super) fn run_live_at(
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        heartbeat: None,
         settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,

@@ -55,16 +55,6 @@ fn kept<T>(f: impl FnOnce(&mut Kept) -> T) -> T {
     f(&mut KEPT.lock().unwrap_or_else(PoisonError::into_inner))
 }
 
-// What is kept of the repositories at or under `root` dropped, for a process that lives for days and asks a ranking a minute: the texts of
-// every feature's files, over 80 MB (2026-12-24), stood in the coordinator's watchdog from one ranking to the next. The next call that asks
-// many names lists and reads again.
-pub fn release(root: &Path) {
-    kept(|k| {
-        k.listings.retain(|(dir, _), _| !dir.starts_with(root));
-        k.drop_unnamed();
-    });
-}
-
 impl Kept {
     // The texts and the readings that no listing kept names, dropped.
     fn drop_unnamed(&mut self) {

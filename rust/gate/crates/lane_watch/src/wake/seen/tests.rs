@@ -204,6 +204,7 @@ fn a_poll_on_a_long_log_reads_what_was_added_and_keeps_little() {
         fixup_stall_s: 1e9,
         hold_s: 1e9,
         heartbeat_s: 1e9,
+        heartbeat: None,
         settle_s: 0.0,
         now: &now,
         sleep: &drop,
