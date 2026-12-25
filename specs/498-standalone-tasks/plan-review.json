@@ -320,7 +320,13 @@
    "declared": "spec-fidelity"
   },
   "### T33 Approach (checklist part A)": {
-   "sha256": "a79ffed782c7c692dbf851d0b438eac9ea3b2bab4b97421bc7b173d4124d6220",
+   "sha256": "33e09d63bcff43444e8c13c42aac247bfdb8f54f73e829d7c5549aeb4e511f84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T33 repair r713 (a test that counted the claims tools' patterns by a fixed number)": {
+   "sha256": "83b2e0a15f4daeb7ae35b3471baa37550f64d04df8c1c973e32f66b2fecc239c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3132,6 +3138,46 @@
      "summary": "Lines already open are worked as before; order after T23, T32, T34 and before T12; one landing; done is tests of each filer and a hand-in",
      "class": "within",
      "why": "The changeover of FR-005 and D1; nothing asked is left out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T33 Approach (checklist part A)",
+    "### T33 repair r713 (a test that counted the claims tools' patterns by a fixed number)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T33-r713-reland-as-built",
+     "summary": "T33's own work goes in again as built and reviewed; only the claims test changes",
+     "class": "within",
+     "why": "The one-file-a-task default the GM asked for lands whole; nothing of it is dropped to get past the red."
+    },
+    {
+     "id": "T33-r713-count-from-sources",
+     "summary": "The fixed number is replaced by a test that expects as many compiled patterns as the sources of the modules with a WARM declare",
+     "class": "within",
+     "why": "The test keeps its job, as the plan states it: a pattern or a module's list left out is still caught. The old number failed a right change, since T33 removed a pattern nothing uses."
+    },
+    {
+     "id": "T33-r713-four-sites-stay",
+     "summary": "Four other tests that hold a listed constant's length as a number are left as they are",
+     "class": "within",
+     "why": "The request asks nothing of these tests, and the plan gives no wrong outcome in them: each names its list itself, so a builder's own checks run it when the list changes. A difference in style, not a defect left."
+    },
+    {
+     "id": "T33-r713-selection-to-T39",
+     "summary": "make builder-checks missing a test that meets a changed constant through another constant is not fixed here; filed as T39, before T13",
+     "class": "within",
+     "why": "Neither the request nor the indexed requirements cover how builder-checks picks tests, so leaving it narrows nothing asked; the gap is named, filed and ordered before the move, and the correctness tier still catches such a red."
+    },
+    {
+     "id": "T33-r713-approach-replaced",
+     "summary": "T33's Approach now states the repair's goal, constraint and done-test in place of the original's",
+     "class": "within",
+     "why": "The original was judged CLEAR and its work is carried unchanged; goal 1 still requires that T33 lands. The earlier leftover, FORM=line, stays filed as T36."
     }
    ]
   }

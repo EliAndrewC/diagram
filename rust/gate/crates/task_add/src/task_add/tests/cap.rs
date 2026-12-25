@@ -185,6 +185,10 @@ fn a_close_out_is_filed_under_the_cap_or_in_the_last_successor_with_room() {
     put(&root, "specs/9003-z/tasks.md", "");
     let (own, said) = file(&root).unwrap();
     assert_eq!(own, ("9002".to_owned(), "T02".to_owned()));
+    let task = std::fs::read_to_string(root.join("specs/9002-y/tasks/F9002.T02.md")).unwrap();
+    let fields = "kind: docs/tooling\nprocedure: close-out\nresearch: rendering\n";
+    let whole = task.contains(fields) && task.contains("title: the close-out of 9001 T01, ");
+    assert!(whole, "{task}");
     assert!(
         said.contains("9002 T02 filed, the close-out of 9001 T01"),
         "{said}"

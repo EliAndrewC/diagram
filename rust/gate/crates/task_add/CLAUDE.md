@@ -16,7 +16,7 @@ In `src/task_add/`:
 - Where it goes from there: `coordinator.rs` (onto `staging` at once), `released.rs` (from a tree already released), `in_flight.rs` (while the
   same tree hands in), `wrote.rs` (what was written, for a caller that commits it).
 - A small finding noted under an open task in place of a box: `fold.rs` suggests it, `fold/into.rs` is `FOLD_INTO=`.
-- `own_file.rs`: `FORM=file`, a task as a file of its own.
+- `own_file.rs`: a task as a file of its own, as every filing makes it; `FORM=line` writes a line of `tasks.md` (`task_add.rs`).
 - Why a filed task is, or is not, on the run list: `hold_filed_as` (`rust/guard/shared/lane/src/pool_hold.rs`), which `task_add.rs` calls.
   `parents.rs`: whose follow-up it is. `close_out.rs`: a close-out's fix round, held from the run list.
 - `task_move.rs` and `task_move/`: `make task-move`, a closing feature's open tasks carried into its successors. `gather.rs` reads them,

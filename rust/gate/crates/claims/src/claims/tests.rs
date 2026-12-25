@@ -366,8 +366,26 @@ fn the_claims_hints_warm_the_walk_s_patterns_alone_and_every_other_command_all_o
     for cmd in ["report", "bundle", "triage", "rekey", "gate"] {
         assert_eq!(super::warm_sets(cmd).len(), all, "{cmd}");
     }
-    let patterns: usize = super::warm_sets("report").iter().map(|s| s.len()).sum();
-    assert_eq!(patterns, 51);
+}
+
+// Catches a pattern added to a module that warms its own and left out of its `WARM`, and a module's `WARM` left out of both of the
+// command's sets: the patterns warmed are as many as those modules' sources declare, so no number is kept here to follow a change.
+#[test]
+fn every_pattern_of_a_module_that_warms_its_own_is_warmed() {
+    let modules = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/claims");
+    let declared: usize = std::fs::read_dir(modules)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.is_file())
+        .map(|path| std::fs::read_to_string(path).unwrap())
+        .filter(|text| {
+            text.lines()
+                .any(|line| line.starts_with("pub(super) static WARM: ["))
+        })
+        .map(|text| text.matches(": LazyLock<Regex> =").count())
+        .sum();
+    let warmed: usize = super::warm_sets("report").iter().map(|s| s.len()).sum();
+    assert_eq!(warmed, declared);
 }
 
 #[test]
