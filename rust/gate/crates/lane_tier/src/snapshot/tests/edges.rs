@@ -139,21 +139,17 @@ fn a_red_the_record_places_on_several_changes_is_bisected_among_them() {
 }
 
 #[test]
-fn a_bisection_ending_on_a_change_already_ejected_owes_one_line_and_moves_nothing() {
+fn a_red_the_base_holds_ejects_nothing_owes_develop_s_repair_and_moves_nothing() {
     // red whatever is taken out: the base holds the bad file
-    let w = World::new("check-edge-unejectable");
+    let w = World::new("check-edge-base-red");
     let m = ByFile::new(&["a.txt"]);
     let before = w.tip(DEVELOP);
-    let c = w.hand_in("c.txt");
-    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
-    assert_eq!(of(&w, "eject").len(), 1);
-    assert_eq!(of(&w, "eject")[0]["change"], c.as_str());
+    w.hand_in("c.txt");
+    hooked(&w, &m, &nothing, &no_make).unwrap();
+    assert!(of(&w, "eject").is_empty(), "{:?}", of(&w, "eject"));
     let said = owed_lines(&w);
-    let cannot = said
-        .iter()
-        .find(|l| l.contains("which it cannot eject"))
-        .unwrap();
-    assert!(cannot.contains(&c[..10]), "{cannot}");
+    let own = said.iter().filter(|l| l.contains("develop's own red"));
+    assert_eq!(own.count(), 1, "{said:?}");
     assert_eq!(w.tip(DEVELOP), before);
 }
 

@@ -14,6 +14,7 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/reviews/src/reviews/closing.rs gives the reasons a feature may not close"},
     {"kind": "tool", "what": "rust/gate/crates/task_tick/src/tick.rs, rust/gate/crates/reviews/src/reviews/gm_review.rs and rust/gate/crates/cohort/src/push.rs refuse the last tick, the GM's box and the push with them"},
+    {"kind": "tool", "what": "rust/gate/crates/land_hand_in/src/hand_in/closes.rs refuses a task's hand-in at staged with them"},
     {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive/report.rs cuts a large report"}
   ],
   "self_assessment": [{"kind": "tool", "what": "the closed features the check asks that have no report.md, the carried keys that stand, and the closing-owes and close-ok rows of make guard-log, by the commands in a run's commands.txt"}],

@@ -374,3 +374,29 @@ fn a_hand_in_runs_its_world_s_tools_whatever_tree_the_process_names() {
     let asked = std::fs::read_to_string(&called).unwrap_or_default();
     assert_eq!(asked, "");
 }
+
+// A hand-in whose work turns another feature's status line to a closing word is refused while that feature has no report, `staging`
+// where it stood; with the report written beside it, the one commit carries both. Without it the promotion to main would be the
+// first to ask.
+#[test]
+fn a_hand_in_that_closes_another_feature_by_its_status_line_owes_that_feature_s_report() {
+    let w = World::new("flow-hand-in-closes");
+    let was = w.tip(STAGING);
+    let (spec, report) = ("specs/901-shut/spec.md", "specs/901-shut/report.md");
+    put(
+        &w.tree,
+        spec,
+        "# Shut\n\n**Status**: Withdrawn 2026-12-22 (900 T01)\n\n**Affects**: tooling\n",
+    );
+    let said = w.hand_in();
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    let owes = "901-shut reads closed and owes what closing owes: 901-shut has no report.md";
+    assert!(said.stderr.contains(owes), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+    put(&w.tree, report, "# Report\n");
+    handed(&w.hand_in());
+    let changed = w.changed(&w.tip(STAGING));
+    for path in [WORK, spec, report] {
+        assert!(changed.iter().any(|c| c == path), "{path}: {changed:?}");
+    }
+}
