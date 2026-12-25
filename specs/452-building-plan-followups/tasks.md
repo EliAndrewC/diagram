@@ -26,14 +26,6 @@ with its pointer); a claim, doc or note restated to a page the record already ho
 
 ### Research questions answered into the record (FR-001)
 
-- [x] T002 from 449 T387: a research pass on whether a hearing court (shirasu) was screened from the yard, or whether lodgings could face it, since three of the county example's junior retainers' doors open behind the court's open south side (building-review 2026-11-23 re-review of county-magistracy-example, Q2; 0099 and 0097 silent)
-      research: physical
-      - [x] research pass
-      - [x] source-reader confirmed
-      - [x] recorded and cited
-      - [x] quote-check confirmed
-      - [x] source-applicability confirmed
-      verify: DONE. on staging 6bbff0b6bc: 0580 new, 0099's drawing page and the retainers' quarters pop-up label the doors on the court a GUESS; every check answered; the drawing is T030's
 - [ ] T003 from 449 T389: a research pass on how long a junior officials' rowhouse or hut ran, since the county example's junior retainers' quarters are 48 x 24 ft (2:1) where the retainers'-quarters pop-up gives rowhouses about 80 to 145 ft long and 0097 'never a square or squat block' (glyph-check 2026-11-23 of retainers-quarters on county-magistracy-example, F3): a measured one under about 60 ft lowers the pop-up's floor, else 0097's drawing page labels the length a GUESS
       research: physical
       - [ ] research pass

@@ -8,6 +8,14 @@
       - [x] quote-check confirmed
       - [x] source-applicability confirmed
       verify: DONE. on staging 6bbff0b6bc: 0331 has the menial staff, headcounts for three domains' branch offices alone, and the silence noted; every record check answered; the drawing is T030's
+- [x] T002 from 449 T387: a research pass on whether a hearing court (shirasu) was screened from the yard, or whether lodgings could face it, since three of the county example's junior retainers' doors open behind the court's open south side (building-review 2026-11-23 re-review of county-magistracy-example, Q2; 0099 and 0097 silent)
+      research: physical
+      - [x] research pass
+      - [x] source-reader confirmed
+      - [x] recorded and cited
+      - [x] quote-check confirmed
+      - [x] source-applicability confirmed
+      verify: DONE. on staging 6bbff0b6bc: 0580 new, 0099's drawing page and the retainers' quarters pop-up label the doors on the court a GUESS; every check answered; the drawing is T030's
 - [x] T007 from 449 T374: docs/buildings.md's Side gate bullet says a cart gate is named as its own form "at a Kochi domain residence of about 1790-1800" - the Kochi paper's 車御門 is an OCR misreading of 裏御門 (449 T361 brief B, the paper's page image, 2026-11-23); restate the clause to Himeji's Kurumamon alone, as research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html now does - visible effect: the procedure cites a cart gate no source has
       research: rendering
       verify: DONE. landed in batch T007+T008+T009+T010+T011+T012+T013+T014+T015+T21+T23: the building-plan docs, notes and pop-up Guesses restated to their pages and sheets; T012 and T013 ruled restatements by spec-fidelity (no sheet changes), their research boxes answered by the record's existing pages 0218, 0220 and 0235, each with its record checks answered (make record-owed: none owed) and 0220's fit to a hall ruled by source-applicability (does not apply); the content reached main with 451's landing 2c931dc31c
