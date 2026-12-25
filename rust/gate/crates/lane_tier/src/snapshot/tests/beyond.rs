@@ -14,7 +14,7 @@ fn silent(has: &dyn Fn(&str) -> bool) -> Option<String> {
 }
 
 // Each run of `develop` for the snapshot `id`: its exit.
-fn on_develop(w: &World, id: &str) -> Vec<i64> {
+pub(super) fn on_develop(w: &World, id: &str) -> Vec<i64> {
     prefix_runs(w, id)
         .iter()
         .filter(|r| r["k"] == 0)
@@ -140,13 +140,16 @@ fn a_red_change_is_ejected_though_a_cure_stands_past_the_snapshot_where_develop_
 }
 
 #[test]
-fn a_cure_ejected_itself_is_no_cure_and_develop_is_not_asked() {
+fn a_cure_ejected_itself_is_no_cure_and_the_red_is_develop_s_to_repair() {
     let (w, _, second) = two_cures("beyond-ejected", "one.txt");
     let line = serde_json::json!({"event": "eject", "change": second, "why": "red"});
     crate::tier::line(&w.common, "eject", &line).unwrap();
     said_step(&w, &["rust-test"], &silent);
-    assert!(on_develop(&w, "check-1").is_empty());
     assert!(ended(&w, "check-1").is_empty());
+    // the bisection asks `develop`, with the cure the snapshot holds and without it
+    assert_eq!(on_develop(&w, "check-1"), [2, 2]);
+    assert_eq!(ejected(&w), [second]);
+    assert_eq!(crate::repairs::read(&w.common)[0]["why"], "develop");
 }
 
 // The second cure answers a repair filed for the snapshot: the red is said as mended by it, as a bisection ended by one says it.

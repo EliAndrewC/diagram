@@ -205,3 +205,24 @@ fn a_run_is_booked_by_the_targets_it_ran() {
     let unread = cats::run_cat(&run_of("r"), &HashMap::new());
     assert_eq!(unread.0, cats::UNREAD);
 }
+
+// A task that is a file of its own ticks as its file moves to `closed/`.
+#[test]
+fn a_task_s_own_file_ticks_as_it_moves_to_closed() {
+    let d = crate::checks::scratch("shared-ticks-file");
+    let text = "---\nid: F451.T4\ntitle: four\n---\n\nWhy.\n";
+    let commit = |at: &str| {
+        git_at(&d, at, &["add", "-A"]);
+        git_at(&d, at, &["commit", "-q", "-m", "x"]);
+    };
+    git_at(&d, "2026-11-25T10:00:00Z", &["init", "-q", "-b", "main"]);
+    put(&d, "specs/451-x/tasks/F451.T4.md", text);
+    commit("2026-11-25T10:00:00Z");
+    std::fs::remove_file(d.join("specs/451-x/tasks/F451.T4.md")).unwrap();
+    put(&d, "specs/451-x/tasks/closed/F451.T4.md", text);
+    commit("2026-11-25T10:05:00Z");
+    let at = |t: &str| ts(t).unwrap();
+    let window = (at("2026-11-25T10:00:00Z"), at("2026-11-25T11:00:00Z"));
+    let one = (at("2026-11-25T10:05:00Z"), key("451-x", "T4"));
+    assert_eq!(ticked::ticks(&d, window, "").unwrap(), [one]);
+}

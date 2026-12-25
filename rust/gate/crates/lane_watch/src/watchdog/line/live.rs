@@ -58,6 +58,8 @@ pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: 
         off,
         idle,
         priorities: priorities(common, &clone, &held, shown, count),
+        research: crate::research::look(common, proc),
+        clone,
     }
 }
 

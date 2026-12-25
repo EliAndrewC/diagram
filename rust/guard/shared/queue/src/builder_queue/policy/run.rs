@@ -404,7 +404,7 @@ const TAKEN_SAID: usize = 5;
 // nothing is: the session set no list and waits for none of its tasks, the runner tries each refused one again itself, and handing
 // them back would name to the session, one after another, whatever the ranking holds that cannot be briefed yet.
 //
-// A light task is no pick of the runner's under the stand-in ([`left_light`]), so it stays the session's.
+// A research task is no pick of this walk under the stand-in ([`left_research`]).
 //
 // Asked for the session alone - its offers (`make builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog's
 // free tree) and the departure test of its own `make builder-brief` - never by the runner's own walk
@@ -447,7 +447,7 @@ pub fn runners<'a>(
         let ours = repair || run.takes(&name);
         ours && w.work.command.starts_with("make builder-brief ")
             && !given_back(&name)
-            && (repair || !left_light(&run, &lights, &w.work.key, &w.work.tasks))
+            && (repair || !left_research(&run, &lights, &w.work.key, &w.work.tasks))
     });
     (
         kept,
@@ -456,11 +456,11 @@ pub fn runners<'a>(
 }
 
 // GUARD_EDIT_OK: feature 511 T23 - adding an operation, a light task left by the runner with no run list standing
-// Whether the runner leaves `tasks` of feature `key` under `run`: a light builder's, under the stand-in alone. Light builders are
-// started apart from the runner, with their scripts' memory capped, which its launch does not do. A list that names one asks for it.
+// Whether the runner's walk leaves `tasks` of feature `key` under `run`: research, every one of them, under the stand-in alone. Its session
+// is started in a pages tree, by the lane's own research places (`lane_dispatch`'s `research/start.rs`). A list that names one asks for it.
 #[must_use]
-pub fn left_light(run: &Run, lights: &Lights, key: &str, tasks: &[String]) -> bool {
-    run.stands_in() && lights.takes(key, tasks)
+pub fn left_research(run: &Run, lights: &Lights, key: &str, tasks: &[String]) -> bool {
+    run.stands_in() && lights.research(key, tasks)
 }
 
 // The lines that say the picks `taken` by the runner ([`runners`]): the first few by name, the rest counted.

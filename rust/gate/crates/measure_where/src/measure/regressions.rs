@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::regresses::{self, Target};
 use l7r_lane::class_tags::bugfix;
+use l7r_records::features::task_diff;
 
 use super::events::{git, Raised};
 
@@ -283,7 +284,9 @@ pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Fil
         format!("--since={}", super::shared::iso_of(lo)),
         format!("--until={}", super::shared::iso_of(hi)),
     );
-    let specs = l7r_records::features::lookup::pathspecs("tasks.md");
+    // a feature's list, and its tasks that are files of their own, whose diffs are read as their lines'
+    let specs = ["tasks.md", task_diff::FILES[0], task_diff::FILES[1]]
+        .map(l7r_records::features::lookup::pathspecs);
     let log = git(
         root,
         &[
@@ -302,9 +305,10 @@ pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Fil
             "--",
         ]
         .into_iter()
-        .chain(specs.iter().map(String::as_str))
+        .chain(specs.iter().flatten().map(String::as_str))
         .collect::<Vec<_>>(),
     )?;
+    let log = task_diff::as_lines(&log);
     let mut out: Vec<Filed> = Vec::new();
     let mut each = |at: Option<f64>, lines: &[&str]| {
         if at.is_some_and(|t| t >= lo && t <= hi) {

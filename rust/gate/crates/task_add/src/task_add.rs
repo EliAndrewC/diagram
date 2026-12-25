@@ -583,7 +583,7 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
         return said;
     };
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let number: String = name.chars().take_while(char::is_ascii_digit).collect();
+    let number = l7r_base::names::key_of(&name);
     let utc = l7r_gate_core::record::repo::utc_now();
     // a run list taking its tasks' follow-ups takes this one by its parents
     let parents = parents(&common, root, env);

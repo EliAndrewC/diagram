@@ -1,0 +1,235 @@
+// What a free research place would take, over a real repository of the develop branch layout and a described process table.
+
+use std::path::{Path, PathBuf};
+
+use l7r_base::builder_pool::{write, Tree, COORDINATOR};
+use l7r_gate_core::ci::fixtures::{git, put, scratch};
+
+use super::{look, name, queue, waits, Look, Work, TAKEN};
+
+pub(super) struct Site {
+    dir: l7r_base::tempdir::TempDir,
+    pub(super) main: PathBuf,
+}
+
+impl Site {
+    // The repository, its coordinator's tree and `tasks` (`507-dues`, its lines) on `staging`.
+    pub(super) fn new(tag: &str, tasks: &[(&str, &str)]) -> Self {
+        let dir = scratch(tag);
+        let main = std::fs::canonicalize(&*dir).unwrap().join("repo");
+        put(&main, ".gitignore", ".worktrees/\n");
+        put(&main, "page.html", "one\n");
+        for (feature, lines) in tasks {
+            put(&main, &format!("specs/{feature}/tasks.md"), lines);
+            put(
+                &main,
+                &format!("specs/{feature}/spec.md"),
+                "**Status**: open\n",
+            );
+        }
+        git(&main, &["init", "-q"]);
+        git(&main, &["add", "-A"]);
+        git(&main, &["commit", "-qm", "base"]);
+        git(&main, &["branch", "staging"]);
+        let s = Self { dir, main };
+        let at = s.tree(COORDINATOR);
+        s.made(COORDINATOR);
+        let coordinator = Tree {
+            tree: at,
+            feature: String::new(),
+            tasks: vec![COORDINATOR.to_owned()],
+            since: String::new(),
+        };
+        write(&s.common(), &[coordinator]).unwrap();
+        s.set(r#"{"research": {"state": "open"}, "research-trees": {"state": "2"}}"#);
+        std::fs::create_dir_all(l7r_base::names::lane_dir(&s.common())).unwrap();
+        s
+    }
+
+    pub(super) fn common(&self) -> PathBuf {
+        self.main.join(".git")
+    }
+
+    pub(super) fn tree(&self, role: &str) -> PathBuf {
+        self.main.join(".worktrees").join(role)
+    }
+
+    pub(super) fn made(&self, role: &str) -> PathBuf {
+        let at = self.tree(role);
+        let path = at.to_string_lossy();
+        git(
+            &self.main,
+            &["worktree", "add", "-q", "--detach", &path, "staging"],
+        );
+        at
+    }
+
+    pub(super) fn set(&self, record: &str) {
+        put(
+            &self.tree(COORDINATOR),
+            "docs/settings/switches.json",
+            record,
+        );
+    }
+
+    // A session standing in the tree of `role`.
+    pub(super) fn session(&self, pid: u32, role: &str) {
+        let at = self.proc().join(pid.to_string());
+        std::fs::create_dir_all(&at).unwrap();
+        std::fs::write(at.join("comm"), "claude\n").unwrap();
+        std::os::unix::fs::symlink(self.tree(role), at.join("cwd")).unwrap();
+    }
+
+    pub(super) fn proc(&self) -> PathBuf {
+        self.dir.join("proc")
+    }
+
+    pub(super) fn takes(&self, lines: &str) {
+        let at = l7r_base::names::lane_dir(&self.common()).join(TAKEN);
+        std::fs::write(at, lines).unwrap();
+    }
+
+    fn look(&self) -> Option<Look> {
+        look(&self.common(), &self.proc())
+    }
+
+    // The tasks offered, by name.
+    fn tasks(&self) -> Vec<String> {
+        let work = self.look().map(|l| l.work).unwrap_or_default();
+        work.into_iter()
+            .filter_map(|w| match w {
+                Work::Task(t) => Some(t),
+                Work::Unfiled(_) => None,
+            })
+            .collect()
+    }
+}
+
+pub(super) fn commit(tree: &Path) {
+    put(tree, "page.html", "a session's\n");
+    git(tree, &["commit", "-qam", "a page"]);
+}
+
+const DUES: &str =
+    "# Tasks\n\n- [x] T01 [kind: docs/map] done\n- [ ] T02 [kind: docs/map] The reply\n\
+    - [ ] T03 [kind: local/map] the engine's\n- [ ] T04 [kind: docs/map] what waited, after T02\n\
+    - [ ] T05 [bugfix] [kind: docs/map] a correction\n- [ ] T06 no kind\n";
+
+// Asserts COORDINATOR_KEPT_AWAKE.research_idle.
+#[test]
+fn a_free_place_is_offered_unfiled_work_first_then_the_open_tasks_in_the_policy_s_order() {
+    let s = Site::new(
+        "research-look",
+        &[
+            ("507-dues", DUES),
+            ("508-boats", "- [ ] T01 [kind: docs/map] boats\n"),
+        ],
+    );
+    let tasks = ["507 T05", "507 T02", "508 T01"].map(str::to_owned);
+    assert_eq!(s.tasks(), tasks);
+    let pages = s.made("pages");
+    commit(&pages);
+    let mut work = vec![Work::Unfiled(pages.clone())];
+    work.extend(tasks.map(Work::Task));
+    assert_eq!(
+        s.look(),
+        Some(Look {
+            live: 0,
+            count: 2,
+            work
+        })
+    );
+    assert_eq!(name(&pages), "pages");
+    // with a session in it the tree is at work, and at the count nothing is looked for
+    s.session(1, "pages");
+    assert_eq!(s.look().map(|l| (l.live, l.work.len())), Some((1, 3)));
+    s.made("pages2");
+    s.session(2, "pages2");
+    assert_eq!(s.look(), None);
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.research_idle.
+#[test]
+fn a_task_taken_held_or_closed_is_not_offered_and_a_claim_lapses_with_its_tree() {
+    let s = Site::new(
+        "research-taken",
+        &[
+            ("507-dues", DUES),
+            ("508-boats", "- [ ] T01 [kind: docs/map] boats\n"),
+        ],
+    );
+    let pages = s.made("pages");
+    s.takes("507 T05 pages 2026-12-24T20:58:54Z\nx\n507 T02 pages2\n");
+    // its tree is empty and filed, so it is free again
+    assert_eq!(s.tasks(), ["507 T05", "507 T02", "508 T01"]);
+    commit(&pages);
+    assert_eq!(s.tasks(), ["507 T02", "508 T01"]);
+    // a session that took several holds them all
+    s.takes("508 T01 pages x\n507 T05 pages x\n");
+    assert_eq!(s.tasks(), ["507 T02"]);
+    s.takes("507 T05 pages x\n");
+    let held = ["507 T02".to_owned()];
+    l7r_lane::pool_hold::set(
+        &s.common(),
+        &held,
+        "the GM holds it",
+        "2026-12-24T20:00:00Z",
+    )
+    .unwrap();
+    assert_eq!(s.tasks(), ["508 T01"]);
+    put(
+        &s.tree(COORDINATOR),
+        "specs/508-boats/spec.md",
+        "**Status**: done\n",
+    );
+    assert_eq!(s.tasks(), Vec::<String>::new());
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.research_idle.
+#[test]
+fn nothing_is_looked_for_while_research_is_put_off_or_the_pool_is_paused_or_nothing_waits() {
+    let s = Site::new("research-off", &[("507-dues", DUES)]);
+    s.set(r#"{"research": {"state": "deferred", "why": "w", "who": "E", "utc": "u"}}"#);
+    assert_eq!(s.look(), None);
+    s.set("{}");
+    assert!(s.look().is_some());
+    l7r_lane::pool_hold::pause(&s.common(), "the GM's stop", "2026-12-24T20:00:00Z").unwrap();
+    assert_eq!(s.look(), None);
+    assert_eq!(Site::new("research-none", &[]).look(), None);
+}
+
+// The forms the money features' lines are written in, each against the boxes open beside it.
+// Asserts COORDINATOR_KEPT_AWAKE.research_idle.
+#[test]
+fn a_line_waits_on_the_tasks_and_queues_its_words_name_while_they_are_open() {
+    let boxes: Vec<(String, String)> = [
+        ("T02", "S2+C2, queue B: hired carriers, once T01 has landed"),
+        ("T06", "What of diagram#60 waited"),
+    ]
+    .map(|(i, t)| (i.to_owned(), t.to_owned()))
+    .to_vec();
+    let on = |title: &str| waits(("T09", title), &boxes);
+    for waiting in [
+        "The reply, after T01 and T06: each part",
+        "The reply on diagram#33, after queue B lands: each part",
+        "The reply, after queues A and B land: each part",
+        "The close, once all three queues have landed: joined",
+        "The close, once the three queues, T04 and T06 have landed, with none owed",
+        "Once T02 has landed: x",
+    ] {
+        assert!(on(waiting), "{waiting}");
+    }
+    for free in [
+        "The reply, after T01: each part",
+        "The reply on diagram#33, after queue A lands: each part",
+        "queue C, in a free page tree, after 488's queue B has landed",
+        "a note, after 480 T06 landed",
+        "What queue B left on its pages",
+        "as each page is next edited, once it is found",
+    ] {
+        assert!(!on(free), "{free}");
+    }
+    assert!(!waits(("T02", &boxes[0].1), &boxes));
+    assert_eq!(queue("P1+S1+C1, queue A, a day"), Some("A"));
+    assert_eq!(queue("What queue B left"), None);
+}

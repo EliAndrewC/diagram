@@ -124,3 +124,37 @@ fn a_stop_with_no_held_file_resumes_from_its_scratch_commit() {
     landed(&handed(&tree, "clone", &clear));
     kept_open(&root, "a quote", "T01 one");
 }
+
+// The same of a task that is a file of its own: the note its tree held goes with it to `tasks/closed/`, and the one filed later is a file.
+#[test]
+fn a_late_note_in_a_task_s_own_file_is_unmarked_where_the_tree_held_it() {
+    let (_dir, root, tree) = pool("hand-in-late-file");
+    let (list, own) = (AT, "specs/9001-x/tasks/F9001.T01.md");
+    let head = "---\nid: F9001.T01\ntitle: one\n---\n\n";
+    let seen = format!("{head}{FOLDED}a quote{LATE}b2 held T01]\n");
+    commit(&root, "a note", &[(list, "- [ ] T02 two\n"), (own, &seen)]);
+    handed_out(&root, &tree);
+    let unseen = format!("{seen}{FOLDED}a slip{LATE}t01 held T01]\n");
+    commit(&root, "a later note", &[(own, &unseen)]);
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let said = handed(&tree, "clone", &clear);
+    landed(&said);
+    assert!(said.stdout.contains("a quote"), "{}", said.stdout);
+    let at = |rel: &str| {
+        git(
+            &root,
+            &["show", &format!("{DONE}:specs/9001-x/tasks/{rel}")],
+        )
+    };
+    let closed = at("closed/F9001.T01.md");
+    // the unmarked note is the file's whole text
+    assert!(
+        closed.ends_with(&format!("---\n\n{FOLDED}a quote")),
+        "{closed}"
+    );
+    let kept = at("F9001.T01a.md");
+    assert!(
+        kept.contains("title: a slip (folded into T01 late"),
+        "{kept}"
+    );
+}

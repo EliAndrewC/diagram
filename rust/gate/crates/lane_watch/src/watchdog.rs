@@ -47,6 +47,7 @@ pub mod line;
 pub mod orphan;
 pub mod pick;
 pub mod progress;
+pub mod research;
 pub mod restart;
 pub mod stall;
 pub mod still;
