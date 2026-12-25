@@ -5,6 +5,7 @@
 // WHAT IT WRITES: the tag among the box's leading tags, where [`l7r_queue::builder_queue::policy::blocking`] and `bugfix` read it:
 // `[blocking]` right after the id, `[bugfix]` after a leading `[blocking]`, else right after the id. The rest of the file is kept
 // byte for byte, and nothing is staged or committed. A box already carrying the tag is left as it is (exit 0, "nothing written").
+// A task that is a file of its own is tagged in its header instead, `blocking: yes`.
 // The filing lock (`task_add`'s) is held from the read to the write, so that a `make task-add` or `make task-withdraw` beside it
 // loses nothing.
 //
@@ -15,6 +16,7 @@ use std::path::Path;
 
 use l7r_base::py_text::strip;
 use l7r_queue::builder_queue::policy::{BLOCKING_TAG, BUGFIX_TAG};
+use l7r_records::features::{task_file, task_view};
 
 use crate::tick::text::task_line;
 use crate::tick::{repo_root, spec_dir, Env, Raise};
@@ -56,6 +58,24 @@ fn with_tag(text: &str, task: &str, mark: &str) -> Result<Option<String>, String
     let line = format!("{lead} {before}{mark} {after}");
     line.trim_end_matches(' ').clone_into(&mut lines[at]);
     Ok(Some(lines.join("\n")))
+}
+
+// [`with_tag`] of the task's own file `text`: the class's field in its header (`blocking: yes`).
+fn file_with_tag(text: &str, task: &str, mark: &str, open: bool) -> Result<Option<String>, String> {
+    if !open {
+        return Err(format!(
+            "{task} is finished: a closed task is ranked by nothing"
+        ));
+    }
+    let key = mark.trim_matches(['[', ']']);
+    let faults = |why: Vec<String>| why.join("; ");
+    let (fields, _) = task_file::split(text).map_err(faults)?;
+    if fields.iter().any(|(k, _)| *k == key) {
+        return Ok(None);
+    }
+    task_file::with_field(text, key, "yes")
+        .map(Some)
+        .map_err(faults)
 }
 
 // The id as the boxes write it: `T<n>`, zero-padded as the feature pads it, with an optional letter (`T07b`). `None` for anything
@@ -105,8 +125,12 @@ fn tag(
         Ok(held) => held,
         Err(refused) => return Ok(Err(refused)),
     };
-    // the file holding the task's box: tasks.md or a rolled-over part
-    let path = l7r_records::features::archive::tasks_parts::holding(&d, task);
+    // the task's own file, else the file holding its box: tasks.md or a rolled-over part
+    let own = task_view::file_of(&d, task);
+    let path = own.as_ref().map_or_else(
+        || l7r_records::features::archive::tasks_parts::holding(&d, task),
+        |(path, _)| path.clone(),
+    );
     let shown = path
         .strip_prefix(&root)
         .unwrap_or(&path)
@@ -118,7 +142,11 @@ fn tag(
     } else {
         "BUGFIX=1"
     };
-    match with_tag(&text, task, mark) {
+    let tagged = match own {
+        Some((_, open)) => file_with_tag(&text, task, mark, open),
+        None => with_tag(&text, task, mark),
+    };
+    match tagged {
         Err(why) => Ok(Err(reply(
             String::new(),
             format!("task-tag: refused, nothing written - {why} in {shown}. A defect with no box is filed in the class: make task-add F={feature} {flag} TITLE=\"<title, paths, figures>\"\n"),

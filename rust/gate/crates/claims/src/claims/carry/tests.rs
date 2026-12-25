@@ -5,8 +5,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    carry, claims_mode, every_unit_gone, file_into, key_of, new_box, open_ids, recorded_known,
-    rows, spec_glob, target, touches_engine,
+    carry, claims_mode, every_unit_gone, file_into, file_keys, key_of, new_box, open_ids,
+    recorded_known, rows, spec_glob, target, touches_engine,
 };
 use crate::claims::tests::{claims, commit_as_origin, fixture};
 use crate::record::testkit::{git, put};
@@ -595,4 +595,29 @@ fn a_feature_in_the_new_layout_is_globbed_and_its_known_drifts_read() {
         "{\"kind\": \"known-drift\", \"claim\": \"a::b#c\"}\n",
     );
     assert!(recorded_known(&root).unwrap().contains("a::b#c"));
+}
+
+// A finding carried into a task that is a file of its own goes into its title, where its line has it; a finished one takes none.
+#[test]
+fn a_finding_is_carried_into_a_task_s_own_file() {
+    let root = fixture("claims-carry-own-file");
+    let d = root.join("specs/405-claims");
+    let own = |id: &str| format!("---\nid: F405.{id}\ntitle: fix it [lands-open]\n---\n\nWhy.\n");
+    put(&root, "specs/405-claims/tasks/F405.T05.md", &own("T05"));
+    put(
+        &root,
+        "specs/405-claims/tasks/closed/F405.T06.md",
+        &own("T06"),
+    );
+    put(&root, "specs/405-claims/tasks/F405.T07.md", "no header\n");
+    let said = file_keys(&d, "T05", &["a".into(), "b".into()], "").unwrap();
+    assert!(said.contains("commit tasks/F405.T05.md and"), "{said}");
+    let text = std::fs::read_to_string(d.join("tasks/F405.T05.md")).unwrap();
+    let title = "title: fix it; carried by the claims gate (385 FR-013): a, b [lands-open]\n";
+    assert!(text.contains(title), "{text}");
+    assert_eq!(rows(&d).unwrap().len(), 1);
+    let done = file_keys(&d, "T06", &["a".into()], "").unwrap_err();
+    assert!(done.contains("T06 is ticked"), "{done}");
+    let unread = file_keys(&d, "T07", &["a".into()], "").unwrap_err();
+    assert!(unread.contains("its first line is not"), "{unread}");
 }

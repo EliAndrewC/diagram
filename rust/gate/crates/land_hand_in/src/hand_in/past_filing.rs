@@ -12,7 +12,7 @@ use std::time::SystemTime;
 
 use l7r_gate_core::spec_dir;
 
-use super::super::unfinished::{git, lines};
+use super::super::unfinished::{lines, merge_tree};
 use super::staged::HAND_IN_TRIES;
 use super::{must, stepped, Hand};
 
@@ -58,15 +58,14 @@ fn made(hand: &Hand, sha: &str, tip: &str) -> Result<Option<String>, String> {
     if !unread(&changed(tip)?, &changed(sha)?) {
         return Ok(None);
     }
-    let base = format!("--merge-base={}", hand.base);
-    let (rc, files) = git(tree, &["merge-tree", "--write-tree", &base, tip, sha])?;
-    if rc != 0 {
+    let merge = merge_tree(tree, &[], Some(&hand.base), [tip, sha])?;
+    if merge.rc != 0 {
         return Ok(None);
     }
     let message = must(tree, &["log", "-1", "--format=%B", sha])?;
     let again = must(
         tree,
-        &["commit-tree", files.trim(), "-p", tip, "-m", &message],
+        &["commit-tree", &merge.tree, "-p", tip, "-m", &message],
     )?;
     must(tree, &["checkout", "-q", "--detach", &again])?;
     Ok(Some(again))

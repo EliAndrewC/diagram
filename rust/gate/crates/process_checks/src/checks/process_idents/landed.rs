@@ -2,6 +2,7 @@
 // - its open box (`- [ ] T<n> `) left its feature's `tasks.md`, or a part of it, in a commit that added no open box of that id back; and
 // - a ticked box of that id (`- [x] T<n> `, not marked `Withdrawn`) was added under the same feature by any commit read, whether the
 //   box was ticked in place or moved to an archive part.
+// A task that is a file of its own ticks by its file's move to `tasks/closed/`, which is read as its line's (`task_diff::as_lines`).
 // A later commit that adds the open box back, as when a landing is taken out again, takes the landing out of the count. Each
 // `(feature, task)` counts once.
 //
@@ -25,13 +26,15 @@ const MARK: &str = "@@commit ";
 // The task files of every feature in either layout (`l7r_records::features::lookup`: `specs/<feature>/`, and
 // `specs/<folder>/features/<feature>/`), a `*` for each level: a `**` keeps git from pruning the walk by directory, which took more
 // than a third longer over the same output.
-const PATHS: [&str; 8] = [
+const PATHS: [&str; 10] = [
     ":(glob)specs/*/tasks.md",
     ":(glob)specs/*/tasks/*",
+    ":(glob)specs/*/tasks/closed/*",
     ":(glob)specs/*/tasks-done.md",
     ":(glob)specs/*/archive/tasks-done/*",
     ":(glob)specs/*/features/*/tasks.md",
     ":(glob)specs/*/features/*/tasks/*",
+    ":(glob)specs/*/features/*/tasks/closed/*",
     ":(glob)specs/*/features/*/tasks-done.md",
     ":(glob)specs/*/features/*/archive/tasks-done/*",
 ];
@@ -121,7 +124,7 @@ fn commits(log: &str) -> Vec<Commit> {
     let mut out = Vec::new();
     let mut now: Option<Commit> = None;
     let mut file: Option<(String, bool)> = None;
-    for line in log.lines() {
+    for line in l7r_records::features::task_diff::as_lines(log).lines() {
         if let Some(day) = line.strip_prefix(MARK) {
             out.extend(now.take().map(Commit::settle));
             now = Some(Commit {

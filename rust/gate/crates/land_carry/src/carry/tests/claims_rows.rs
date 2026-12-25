@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::tempdir::TempDir;
 
-use super::super::apply::{apply, resolve_kept, Applied};
+use super::super::apply::{apply, Applied};
 use super::{commit, git, trees};
 
 pub(super) const INDEX: &str = "docs/process/claims-index.json";

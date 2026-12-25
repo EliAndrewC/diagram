@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: several research queues at once, one archive search at a time
-for: the knobs embed-places (1) and research-trees (3) of make tiers (501 T97) - the one l7r-embed server that the searches of trees on the same code share (502 T27, rust/embed/src/host.rs) holds the flock of one of the machine's places while its model is loaded (rust/embed/src/places.rs), and make page-session runs each queue in a pages tree of its own (rust/gate/crates/pages/src/trees.rs), refused past the count; and how often a waiting server looks and says so, how long the server waits for a caller before it ends (120 s idle, 2 s where another waits, 10 s for a request half sent), how long a search waits for a server it started
+for: the knobs embed-places (1) and research-trees (3 built in, 9 on the record) of make tiers (501 T97) - the one l7r-embed server that the searches of trees on the same code share (502 T27, rust/embed/src/host.rs) holds the flock of one of the machine's places while its model is loaded (rust/embed/src/places.rs), and make page-session runs each queue in a pages tree of its own (rust/gate/crates/pages/src/trees.rs), refused past the count; and how often a waiting server looks and says so, how long the server waits for a caller before it ends (120 s idle, 2 s where another waits, 10 s for a request half sent), how long a search waits for a server it started
 measured: 2026-12-22
 measurement: a loaded model held 1.13 GB for a question and 1.34 GB for a batch of 8 passages of 1,600 characters, on 4 threads (501 T97's task line)
 first-audit: once ten queues have run beside another, the run logs' queues at once and the searches' waits
@@ -31,3 +31,5 @@ GM's "several", unmeasured, a GUESS; so are the half second between a waiting se
 Since 502 T27 the count is of MODELS, not of searches: any number of searches run at once on one server's model, and a second place would
 serve only a tree whose embedder code differs. The server's own times are GUESSes, unmeasured; 502 T41 measures two and three searches at
 once.
+
+Nine research sessions at once are the GM's (2026-12-24), on the record in `docs/settings/switches.json`.

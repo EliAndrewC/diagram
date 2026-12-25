@@ -169,3 +169,62 @@ fn a_continue_in_the_unit_s_home_feature_lifts_the_hold_whatever_feature_is_acti
     .unwrap();
     assert_eq!(hold(&mut state, &root, "quote-check", manifest, 1.0), "");
 }
+
+// What `round:quote-check|q:0486@3` and `@4` were in feature 514 on 2026-12-23: two footnotes of one page flagged in one round, the
+// second opening a trigger of its own once the first was ruled, so the round just allowed was held again.
+#[test]
+fn one_ruling_clears_every_footnote_of_the_page_flagged_that_round() {
+    let root = clone_at("fixloop-one-ruling");
+    let flag = |n: u64, line: &str| json!({"n": n, "fp": "old", "lines": [line]});
+    let mut state = json!({"rounds": {}, "flags": {
+        "0105#bath": flag(2, "bath line"),
+        "0105.drawing#deed": flag(3, "deed line"),
+        "0105#other-bundle": flag(2, "other line"),
+        "0105#same": flag(2, "same line"),
+        "0105#once": flag(1, "once line"),
+        "0106#far": flag(2, "far line"),
+    }});
+    let manifest = "unit: quote-check:0105#bath new\nunit: quote-check:0105.drawing#deed new\nunit: quote-check:0105#same old\nunit: quote-check:0105#once new\n";
+    let trig = "round:quote-check|q:0105@3";
+    assert!(hold(&mut state, &root, "quote-check", manifest, 1.0).contains(trig));
+    let owed = super::arbiter::owed(&root);
+    assert_eq!(owed.len(), 1);
+    let detail = owed[trig]["detail"].as_str().unwrap();
+    assert!(detail.starts_with("3 footnote(s) flagged"), "{detail}");
+    assert!(detail.contains("0105#bath in 2 rounds: bath line"));
+    assert!(detail.contains("0105.drawing#deed in 3 rounds: deed line"));
+    assert!(detail.contains("0105#other-bundle in 2 rounds: other line"));
+    // a footnote flagged while that trigger is open waits on it, and opens no second one
+    state["flags"]["0105#late"] = flag(2, "late line");
+    let late = "unit: quote-check:0105#late new\n";
+    let said = hold(&mut state, &root, "quote-check", late, 2.0);
+    assert!(said.contains(trig) && !said.contains("@4"));
+    state["flags"].as_object_mut().unwrap().remove("0105#late");
+    std::fs::write(
+        root.join("specs/999-x/arbiter.jsonl"),
+        format!("{{\"trigger\": \"{trig}\", \"ruling\": \"continue\"}}\n"),
+    )
+    .unwrap();
+    assert_eq!(hold(&mut state, &root, "quote-check", manifest, 3.0), "");
+    assert_eq!(state["flag_trips"], json!({}));
+    for n in ["0105#bath", "0105.drawing#deed", "0105#other-bundle"] {
+        assert_eq!(state["flags"][n]["n"], json!(1), "{n}");
+    }
+    assert_eq!(state["flags"]["0106#far"]["n"], json!(2));
+    let other = "unit: quote-check:0105#other-bundle new\n";
+    assert_eq!(hold(&mut state, &root, "quote-check", other, 4.0), "");
+}
+
+// A bundle of several pages is refused once with every page's trigger, never once a page.
+#[test]
+fn a_bundle_of_two_pages_opens_both_their_triggers_at_once() {
+    let root = clone_at("fixloop-two-pages");
+    let flag = json!({"n": 2, "fp": "old", "lines": ["L"]});
+    let mut state = json!({"flags": {"0105#bath": flag, "0106#far": flag}});
+    let manifest = "unit: quote-check:0105#bath new\nunit: quote-check:0106#far new\n";
+    let said = hold(&mut state, &root, "quote-check", manifest, 1.0);
+    for t in ["round:quote-check|q:0105@3", "round:quote-check|q:0106@3"] {
+        assert!(said.contains(t), "{said}");
+        assert!(super::arbiter::owed(&root).contains_key(t));
+    }
+}

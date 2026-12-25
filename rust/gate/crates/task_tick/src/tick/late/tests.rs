@@ -4,7 +4,14 @@
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_plan::plan::folded::{FOLDED, LATE};
 
-use super::split;
+use std::path::Path;
+
+// [`super::split`] of a task that is a line, which writes no file: the text and what is said.
+fn split(root: &Path, d: &Path, text: &str, task: &str) -> (String, Vec<String>) {
+    let done = super::split(root, d, text, task).unwrap();
+    assert_eq!(done.files, []);
+    (done.text, done.said)
+}
 
 #[test]
 fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
@@ -85,4 +92,51 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     let kept = format!("- [ ] T02a new (folded into T02 late, filed after T02's hand-in {short}:");
     assert!(out.contains(&kept), "{out}");
     assert_eq!(said.len(), 1);
+}
+
+// A task that is a file of its own: its late notes become files beside it, its plain note stays in it, and each new task's line is in the
+// text, so that the tick counts it open. Nothing is on the disk before `write`, since the tick may still be refused.
+#[test]
+fn a_late_note_of_a_task_that_is_a_file_becomes_a_file_beside_it() {
+    let dir = l7r_base::tempdir::TempDir::new("task-late-file");
+    crate::tests::held_at(&dir);
+    let d = dir.join("specs/9001-x");
+    let host = |notes: &str| {
+        format!("---\nid: F9001.T02\ntitle: two\n---\n\n{FOLDED}a lint\n{notes}\nWhy.\n")
+    };
+    put(&d, "tasks.md", "- [ ] T01 one\n");
+    put(
+        &d,
+        "tasks/F9001.T02.md",
+        &host(&format!("{FOLDED}a slip{LATE}b4 held T02]\n")),
+    );
+    let text = crate::open_tasks::whole(&d).unwrap();
+    let done = super::split(&dir, &d, &text, "T02").unwrap();
+    let title = "a slip (folded into T02 late, b4 held T02: kept open at its tick, 477 T37)";
+    let end = format!("- [ ] T02 [touches: none] two\n{FOLDED}a lint\n- [ ] T02a {title}\n");
+    assert!(done.text.ends_with(&end), "{}", done.text);
+    assert!(done.said[0].starts_with("tick: kept open T02a"));
+    let new = d.join("tasks/F9001.T02a.md");
+    assert!(!new.exists());
+    done.write(&d).unwrap();
+    let read = |p: &Path| std::fs::read_to_string(p).unwrap();
+    assert_eq!(read(&d.join("tasks/F9001.T02.md")), host(""));
+    let own = format!("---\nid: F9001.T02a\ntitle: {title}\nresearch: rendering\n---\n\n");
+    assert_eq!(read(&new), own);
+    let staged = l7r_gate_core::ci::fixtures::git(&dir, &["ls-files"]);
+    assert!(staged.contains("tasks/F9001.T02a.md"), "{staged}");
+
+    // a standalone task's is named by its id alone, and a host whose header cannot be read stops the tick
+    let home = dir.join("specs/open/standalone-tasks");
+    put(
+        &home,
+        "S2.md",
+        &format!("---\nid: S2\ntitle: two\n---\n\n{FOLDED}x{LATE}y]\n"),
+    );
+    let text = crate::open_tasks::whole(&home).unwrap();
+    let done = super::split(&dir, &home, &text, "S2").unwrap();
+    assert_eq!(done.files[1].0, home.join("S2a.md"));
+    assert!(done.files[1].1.starts_with("---\nid: S2a\n"));
+    put(&home, "S2.md", "no header\n");
+    assert!(super::split(&dir, &home, &text, "S2").is_err());
 }

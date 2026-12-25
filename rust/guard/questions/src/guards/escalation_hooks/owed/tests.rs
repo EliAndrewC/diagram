@@ -486,3 +486,36 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
     assert!(!note(&d, "").unwrap_or_default().contains("#1"));
     l7r_base::env::unset("USAGE_CAP_DIR");
 }
+
+// A FILE ruling on a task that is a file of its own tags its header; a finished one is no open task, and one that cannot be read or is
+// ranked already is said so.
+#[test]
+fn a_file_ruling_ranks_a_task_that_is_a_file_of_its_own() {
+    let d = world("rank-file");
+    let at = d.display().to_string();
+    let tasks = d.join("specs/461-landing-lane/tasks");
+    std::fs::create_dir_all(tasks.join("closed")).unwrap();
+    std::fs::write(d.join("specs/461-landing-lane/tasks.md"), "# Tasks\n").unwrap();
+    let own = |id: &str| format!("---\nid: F461.{id}\ntitle: a step\n---\n\nWhy.\n");
+    std::fs::write(tasks.join("F461.T89.md"), own("T89")).unwrap();
+    std::fs::write(tasks.join("closed/F461.T90.md"), own("T90")).unwrap();
+    std::fs::write(tasks.join("F461.T91.md"), "no header\n").unwrap();
+    let ruled = |id: &str| {
+        let (out, err, code) = run(&["promise-ruled", &at, "FILE", "x y", &format!("461 {id}")]);
+        (format!("{out}{err}"), code)
+    };
+    let (said, code) = ruled("T89");
+    let told = "461 T89 tagged [bugfix] in specs/461-landing-lane/tasks/F461.T89.md";
+    assert!(code == 0 && said.contains(told), "{said}");
+    let text = std::fs::read_to_string(tasks.join("F461.T89.md")).unwrap();
+    assert!(text.contains("title: a step\nbugfix: yes\n---\n"), "{text}");
+    let (said, code) = ruled("T89");
+    assert!(code == 0 && said.contains("already ranked"), "{said}");
+    for (id, why) in [
+        ("T90", "names no open task"),
+        ("T91", "cannot be tagged (its first line is not"),
+    ] {
+        let (said, code) = ruled(id);
+        assert!(code != 0 && said.contains(why), "{said}");
+    }
+}

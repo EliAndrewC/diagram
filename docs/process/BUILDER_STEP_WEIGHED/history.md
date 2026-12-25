@@ -56,4 +56,6 @@
 - **Reopens**: what reopens the entry above.
 - **Measurements**: of 118 asks replayed against `staging`, 49 conflicted in code when they were asked; of the 69 that did not, 15 did within 10
   minutes and 42 within 30. An ask that met a conflict in a plan took 2 s where the machine let it, and a median of 7 s at a load of 100 on
-  22 cores, where 2 of 19 passed the limit: a refusal there would have stopped sound work.
+  22 cores, where 2 of 19 passed the limit: a refusal there would have stopped sound work. With each thing read once
+  (the same evening), 24 whole asks over 8 held trees at a load of 45 to 71: median 1.3 s, longest 5.4 s, from an unoptimized build; the 24
+  asked in turn of the build before it: 1.6 s and 5.3 s.

@@ -112,5 +112,11 @@
     "why": "the GM, 10:33 AM: some crashes are better than hiding what is wrong; the limits stay up while the causes are found",
     "who": "Eli Courtwright",
     "utc": "2026-12-24T15:48:28Z"
+  },
+  "research-trees": {
+    "state": "9",
+    "why": "the GM's nine research sessions at once (2026-12-24), kept until now by a hand-run loop; the runner fills them and the watchdog says where they stand empty",
+    "who": "the builder of the runner's research hand-out",
+    "utc": "2026-12-24T21:55:00Z"
   }
 }

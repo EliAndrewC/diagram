@@ -50,6 +50,7 @@ pub mod moved;
 pub mod numbered;
 pub mod shelf;
 pub mod spec_dir;
+pub mod task_diff;
 pub mod task_file;
 pub mod task_turned;
 pub mod task_view;

@@ -450,12 +450,13 @@ fn a_held_tree_no_fix_holds_makes_no_room_for_a_new_one() {
     assert!(!super::fix_room(&common, &[b1]));
 }
 
-// With no run list the runner leaves a documentation task to those who start its builder, and a task that only ticks others to the
-// session: either, at the head of the ranking, would stop every sweep, or start a builder whose scripts' memory no one caps. The light one
-// is not named in the escape, since the brief ranks a Rust task among Rust tasks alone; the tick is, since the brief ranks it first.
+// With no run list the runner takes a documentation task where a light place is free, whatever the Rust trees hold, and leaves a research
+// task to the research places and a task that only ticks others to the session: either, at the head of the ranking, would stop every
+// sweep. The research one is not named in the escape, since the brief ranks a Rust task among Rust tasks alone; the tick is, since the brief
+// ranks it first.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
-fn a_light_pick_is_passed_over_and_never_named_in_the_escape() {
+fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_taken() {
     use l7r_gate_core::ci::fixtures::{git, put};
     use l7r_lane::tiers::{set, By, RUN_DISPATCH};
     use l7r_lane_facts::knobs::HAND_IN_BASE;
@@ -492,15 +493,17 @@ fn a_light_pick_is_passed_over_and_never_named_in_the_escape() {
     };
     builder_pool::write(&common, &[free]).unwrap();
     let picked = || crate::dispatch::run::pick(&common, &[], false);
-    commit("- [ ] T3 [kind: docs/tooling] a page\n- [ ] T4 [kind: mechanism/tooling] code\n");
+    commit("- [ ] T3 [kind: docs/map] a page\n- [ ] T4 [kind: mechanism/tooling] code\n");
     let (name, cmd) = picked().unwrap();
     assert_eq!(name, "451 T4");
     assert!(!cmd.contains("SCHED_OK"), "{cmd}");
     commit("- [ ] T3 [kind: mechanism/tooling] tick T1 and T2 (make tick)\n- [ ] T4 [kind: mechanism/tooling] code\n");
     let (name, cmd) = picked().unwrap();
     assert_eq!((name.as_str(), cmd.contains("451 T3")), ("451 T4", true));
-    // a documentation task alone: nothing to start
+    // a documentation task alone, taken; a research one alone, nothing to start
     commit("- [ ] T3 [kind: docs/tooling] a page\n");
+    assert_eq!(picked().unwrap().0, "451 T3");
+    commit("- [ ] T3 [kind: docs/map] a page\n");
     assert_eq!(picked(), None);
     // a run list that names it asks for it
     let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();

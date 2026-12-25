@@ -222,6 +222,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T81 (a spec.md that cannot be read owes its verdict; found by process-drift in the close-out of 519 T56)": {
+   "sha256": "6cb703e1126abe461c4d7eea7ffebe0371dcae1568a27565401db873523b9c96",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T81 Approach (checklist part A)": {
+   "sha256": "5689709ac12590337b7502d42684f901c6ecd6d81f660ffbb6e8cd558a876989",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1473,6 +1485,64 @@
      "summary": "A launcher under a holder's mark takes neither token nor turn",
      "class": "within",
      "why": "It runs on its holder's token and turn; asking again would make it wait on its own holder."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T81 (a spec.md that cannot be read owes its verdict; found by process-drift in the close-out of 519 T56)",
+    "### T81 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T81-1",
+     "summary": "Only NotFound answers nothing owed; every other read error answers owed",
+     "class": "within",
+     "why": "This is the task's fix as its line states it: a spec.md that is there but cannot be read must be refused, and only an absent one is exempt."
+    },
+    {
+     "id": "T81-2",
+     "summary": "The arbiter's ruling is not asked for an unreadable spec, and a lossy read of its bytes is rejected",
+     "class": "within",
+     "why": "Both follow from a gate that cannot tell refusing; neither lets any unreviewed work through."
+    },
+    {
+     "id": "T81-3",
+     "summary": "The other sites that read spec.md and swallow an error are left as they are",
+     "class": "within",
+     "why": "The task names spec_owes alone. The plan surveys the others and states that each already refuses, stops, does more checking or changes nothing, so no wrong outcome is left."
+    },
+    {
+     "id": "T81-4",
+     "summary": "The gate's refusal wording, 'has no fidelity verdict', is left unchanged for an unreadable spec",
+     "class": "within",
+     "why": "The task asks that such work be refused, and it is. The wording of the refusal in a rare case is not something the request or the task reaches."
+    },
+    {
+     "id": "T81-5",
+     "summary": "why.md drops this case from the named faults and history.md gains an entry; the rule is unchanged",
+     "class": "within",
+     "why": "The task says the decision's text stands and the code is fixed; the edit only stops the record naming a fault that is gone."
+    },
+    {
+     "id": "T81-6",
+     "summary": "The gate's two other gaps stay with 519 T66, and this task is one landing independent of it",
+     "class": "within",
+     "why": "Those gaps are filed as their own task in the same feature (FR-001 works each task as its own line); T81's line does not cover them."
+    },
+    {
+     "id": "T81-7",
+     "summary": "A directory with no spec.md still owes nothing here",
+     "class": "within",
+     "why": "The task line itself gives this as the exemption the code's comment states."
+    },
+    {
+     "id": "T81-8",
+     "summary": "One new test covers not UTF-8, refused by the system, and absent, run on the old code first",
+     "class": "within",
+     "why": "It covers both unreadable cases the task names and the exempt one, and shows the fault before the fix."
     }
    ]
   }
