@@ -9,7 +9,7 @@
 
 ### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)
 
-- **Approach**: words only, no map moves. `sheet/barracks` has held the 145 ft ceiling since 6557ee05b7. The rows shorter than 60 ft are drawn as `retainers' quarters` (the county plan's 48 x 24 ft; Ubame's 134 px at 3 px to the foot, about 45 ft; read off the .compound.json and the SVG, 2026-12-24), so the guess on length, both ends of it, goes on that pop-up. `sheet/karo-s-house` names 0106's drawing page, not 0097's, and owes neither. `sheet/guest-quarters` keeps its sentence on the alcove, now backed by a finding in 0104 with two sources read in the archive.
+- **Approach**: words only, no map moves. `sheet/barracks` holds the longest length drawn (`barracks-length-ceiling`, a GUESS of 0097's drawing page) since 6557ee05b7. The shortest rows are drawn as `retainers' quarters`: the county plan's is 48 ft long and Ubame's about 45 ft (measured 2026-12-24 (the county's .compound.json; Ubame's SVG rectangle over its printed scale)). So the guess on length, both its ends, goes on that pop-up. `sheet/karo-s-house` names 0106's drawing page, not 0097's, and owes neither. `sheet/guest-quarters` keeps its sentence on the alcove, now backed by a finding in 0104, whose notes cite `chibamuse-various-buildings` and `shiroishi-koseki`.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
@@ -20,8 +20,8 @@
 1. **The goal, in the world.** A reader of a sheet's pop-ups is told which lengths of a staff row are guessed, and nothing unsourced about a guest room.
 2. **The constraints.** The research record's rules; M9, M11 and M14 of `docs/guidance/maps/modals.md`.
 3. **Where each comes from.** R: 0097's drawing page, 0104, 0170. O: the drawn lengths, off the sheets.
-4. **Do they describe the world here?** Yes: the archived pages of the two sources were read on 2026-12-24.
-5. **The order.** Apart from T29, which rewords 0097's item on the 48 ft row in another tree: this bullet is written out and refers to no item.
+4. **Do they describe the world here?** Yes: both archived pages were read, observed 2026-12-24, method: their saved text opened and quoted.
+5. **The order.** Apart from T29, which rewords 0097's item `row-of-48-ft` in another tree: this bullet is written out and refers to no item.
 6. **The exits.** Green: `make record-owed` names no unit of the changed words. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
