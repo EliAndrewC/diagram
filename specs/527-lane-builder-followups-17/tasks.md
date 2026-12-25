@@ -19,3 +19,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T09 [detection] [bugfix] [kind: local/tooling] a task the runner starts as a build half is never finished by it: 524 T20 and T23 (2026-12-24, documents only, in light3) were built whole and handed in as build halves, the hand-in with 'Completes:' refused for an unfilled plan section, the tree released, and the closing half left to the coordinating session by an owed line; a documents-only task is briefed whole, its Approach block written in the one session, and where a build half is right the runner starts the closing half itself (reports 524-T20.md, 524-T23.md)
       research: rendering
+- [ ] T12 [detection] [bugfix] [kind: local/tooling] a paid CI run for a standalone task (specs/498-standalone-tasks) asks for a FAITHFUL spec, which a standalone task has none of by design, so the run could never start: ci/features.rs passes over the spec question there and asks what the task's own line and plan section owe (found by 498 T28, 2026-12-24)
+      research: rendering
