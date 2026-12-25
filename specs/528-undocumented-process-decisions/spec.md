@@ -115,3 +115,4 @@ Choices of this spec, none of them the GM's words:
 ## Review history
 
 - 2026-12-24, round 1: CHANGES REQUIRED, 2 items (tuned-number exception removed; US2's test admits code falling short), applied.
+- 2026-12-24, round 2: FAITHFUL.
