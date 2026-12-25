@@ -23,6 +23,6 @@ American spellings, hyphens only.
 
 ## Tasks
 
-- [ ] GM review (make gm-reviewed F=485) [lands-open]
+- [x] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
