@@ -307,6 +307,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "rust/guard/shared/paths/src/guard_files.rs"
     },
     {

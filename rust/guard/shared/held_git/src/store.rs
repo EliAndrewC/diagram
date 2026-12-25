@@ -126,11 +126,12 @@ impl Repo {
         self.kept(tree)
     }
 
-    // `update-index -z --index-info`, fed `<mode> <id>\t<path>` an entry: the path in the index, or of mode 0 out of it.
+    // `update-index -z --index-info`, fed `<mode> [<kind> ]<id>\t<path>` an entry: the path in the index, or of mode 0 out of it.
     fn set_paths(&mut self, rows: &str) -> Said {
         for row in rows.split_terminator('\0') {
             let (what, path) = row.split_once('\t').unwrap();
-            let (mode, id) = what.split_once(' ').unwrap();
+            // the id is the last word: `ls-tree` writes the kind between
+            let (mode, id) = what.rsplit_once(' ').unwrap();
             if mode == "0" {
                 self.index.remove(path);
             } else {

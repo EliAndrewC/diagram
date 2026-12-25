@@ -5,7 +5,6 @@ Each file opens with "Load this file when:"; a folder named as an `.md` beside i
 - `loop.md` - before running the gate or a pool sweep, or deciding how much to re-run.
 - `gate.md` - adding a rule about how a settlement is built, or why a rule missed something.
 - `diagnostics.md` - you are about to look at regions of a drawn map.
-- `decisions.md` - before building on an engine property nobody decided.
 - `performance.md` - a gen or check got slow, or `make work-budget-review` refused.
 - `test-cost.md` - making the gate or a test cheaper, or saying why a target slowed.
 - `rust-code.md` - writing Rust: a lint's exception, a long function, a test's name or fixtures, a constant, a list that repeats code.

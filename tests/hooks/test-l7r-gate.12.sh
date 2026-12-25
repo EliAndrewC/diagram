@@ -77,6 +77,7 @@ unset L7R_BUILD_SLOT_DIR
 compiles() { (cd "$C" && L7R_TOOL_PHASE_GATE="$TMP/phase-gate" make -s -f "$ROOT/Makefile" rust-compiles CRATE="rust/gate rust/guard" > /dev/null 2>&1); }
 fresh; compiles; rc=$?
 is "rust-compiles: in the machine's pool" "0 $POOLED" "$rc $(ran)"
+is "rust-compiles: it took its own directory's turn (519 T13)" "$H/.cache/l7r-cargo-target/tree/debug/.l7r-turn" "$(ls "$H"/.cache/l7r-cargo-target/*/*/.l7r-turn 2>&1)"
 is "rust-compiles: each crate checked, its tests too" "check --all-targets --quiet --manifest-path $C/rust/gate/Cargo.toml
 check --all-targets --quiet --manifest-path $C/rust/guard/Cargo.toml" "$(cat "$CALLS.words" 2>/dev/null)"
 # its hold's broker says the most tokens it lent (499 T55): how many it took before the stand-in cargo ended is the scheduler's, so

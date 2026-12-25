@@ -575,7 +575,8 @@ fn one_bad_among(n: usize, bad: usize) {
         .collect();
     assert!(step_by(&w, &m, &mut None));
     let runs = prefix_runs(&w, "check-1");
-    let (ran, most) = (runs.len(), ceil_log2(n));
+    // the first change is charged only after `develop` itself is run
+    let (ran, most) = (runs.len(), ceil_log2(n) + usize::from(bad == 0));
     assert!(ran <= most, "n {n} bad {bad}: {ran}");
     // each prefix run its run line and attempt file
     for r in &runs {
@@ -648,13 +649,15 @@ fn one_bad_change_among_six_is_bisected_by_prefix_and_ejected() {
 }
 
 #[test]
-fn a_lone_red_change_is_ejected_without_a_prefix_run() {
+fn a_lone_red_change_is_ejected_with_develop_alone_run() {
     let w = World::new("check-red-one");
     let m = ByFile::new(&["bad.txt"]);
     let before = w.tip(DEVELOP);
     let s = w.hand_in("bad.txt");
     assert!(step_by(&w, &m, &mut None));
-    assert!(prefix_runs(&w, "check-1").is_empty());
+    let runs = prefix_runs(&w, "check-1");
+    assert_eq!(runs.len(), 1, "{runs:?}");
+    assert_eq!((&runs[0]["k"], &runs[0]["code"]), (&0.into(), &0.into()));
     assert_eq!(of(&w, "eject")[0]["change"], s.as_str());
     // the second snapshot, without it, moved develop past the change and its revert
     let own = lines(&w.common);
@@ -809,7 +812,9 @@ fn a_merge_that_took_main_found_red_while_an_earlier_red_merge_is_open_is_mooted
 }
 
 mod another;
+mod base;
 mod base_lint;
+mod beyond;
 mod carry;
 mod contested;
 mod cures;

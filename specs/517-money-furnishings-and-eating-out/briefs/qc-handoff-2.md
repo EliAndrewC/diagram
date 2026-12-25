@@ -112,3 +112,18 @@ WAITS ON: `morisada-manko-21-ndl` (feature 515, pages7), for 0537, sections `par
 - When they are written, 0537's session comment "NOT SILENT, waiting" goes.
 
 FOR A CORRECTION TASK: none new.
+
+## What waited, written in (T06, 2026-12-24)
+
+Every `WAITS ON` line above is answered. Written: Kyoto's and Osaka's geiko by the stick, the full hire and the jester (0537, `morisada-manko-21-ndl` frames 9, 19, 34 and 35); a villager's fourteen noon meals of 1840 (0535) and his soba (0526); the "daimyo kendon" of 1709 (0526); a dinner at 15 cents (0527); a Chinese inn's night (0259) and wine (0262), where the pages had said nothing was found. Read and not used: NDL 2587571 frame 56, dried noodles sold by weight.
+
+The three write-ups under FOR THE MERGE (`morisada-litters-ndl`, `shen-bang-wanshu-zaji`, `wagaie-wagahan-ndl-950887`) are in.
+
+Checks, one round each: source-reader 11 claims, 9 READ, 2 CONTRADICTED (fourteen meals and not twelve; a date), mended; quote-check 23 SUPPORTS, 9 PARTIAL, mended; translation-check on 0526 and 0535, 1 WRONG and 2 LOOSE, mended; record-format on six pages, 5 VOCABULARY, mended. NOT RUN: translation-check on 0537, past its cap; its author and two other checks read the characters on the images.
+
+FOR THE MERGE, two entries another tree (pages10) holds edited:
+- `45530-morisada-manko-21-ndl`: to `Used for`, `what a geiko cost in Kyoto and Osaka by the stick and by the day, and a jester at Shinmachi`. Its frame 19 also has a candle charge of 1843, 1 monme 6 bu at an ageya or a teahouse and 8 bu at a yobiya, no unit stated, against a limit that says it gives no price for the candle.
+- `46990-oakura-1840-travel-diary`: to `Used for`, `what he paid for noon meals, a bowl of rice and soba`.
+
+IMPLEMENTATION-CHECK:
+- 0259, 0262: no code implements the Chinese inn's night or the Canton wine - consumed by gm-assistant's money skill.

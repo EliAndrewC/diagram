@@ -196,3 +196,51 @@ fn a_landings_trigger_counts_from_its_last_measurement_s_base() {
     let two = judge(&root, "2026-12-07", None);
     assert!(two.owed.contains(&format!("SOME_RULE: 2 task(s) landed on origin/main since {base}, its last measurement's base, its trigger 2 - measure it again")), "{:?}", two.owed);
 }
+
+// A task that is a file of its own lands where its file moves to `closed/`, read from git itself in both layouts; an edit, a filing and a
+// withdrawal land nothing.
+#[test]
+fn a_task_s_own_file_lands_as_it_moves_to_closed() {
+    let d = repo("landed-files");
+    let text = |id: &str, more: &str| format!("---\nid: F480.{id}\ntitle: a\n{more}---\n\nWhy.\n");
+    let homes = ["specs/480-x", "specs/open/features/481-y"];
+    for home in homes {
+        for id in ["T01", "T02", "T03"] {
+            put(&d, &format!("{home}/tasks/F480.{id}.md"), &text(id, ""));
+        }
+    }
+    commit(&d);
+    let count = || {
+        landed(
+            &git(
+                &d,
+                &args("HEAD", None)
+                    .iter()
+                    .map(String::as_str)
+                    .collect::<Vec<_>>(),
+            ),
+            None,
+        )
+    };
+    assert_eq!(count(), 0);
+    for home in homes {
+        put(
+            &d,
+            &format!("{home}/tasks/F480.T03.md"),
+            &text("T03", "bugfix: yes\n"),
+        );
+        for (id, more) in [
+            ("T01", "verify: DONE. x\n"),
+            ("T02", "withdrawn: 2026-12-24: moot\n"),
+        ] {
+            std::fs::remove_file(d.join(home).join(format!("tasks/F480.{id}.md"))).unwrap();
+            put(
+                &d,
+                &format!("{home}/tasks/closed/F480.{id}.md"),
+                &text(id, more),
+            );
+        }
+    }
+    commit(&d);
+    assert_eq!(count(), 2);
+}

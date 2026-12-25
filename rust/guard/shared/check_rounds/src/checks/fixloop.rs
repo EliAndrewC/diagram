@@ -153,78 +153,118 @@ fn note_unit(n: &str) -> String {
     format!("quote-check|q:{}", stem.split('.').next().unwrap_or(stem))
 }
 
-// The refusal for a quote-check bundle carrying a footnote whose fix keeps failing, or "".
+// The footnotes of `unit` flagged in `HOLD_AT` rounds in a row, each with its flag, whether the bundle carries them or not: one page's
+// notes may go out in several bundles of one round. One `carried` with its text as it was flagged is left out: no fix was tried.
+fn due(state: &Value, unit: &str, carried: &BTreeMap<String, String>) -> BTreeMap<String, Value> {
+    let Some(all) = state.get("flags").and_then(Value::as_object) else {
+        return BTreeMap::new();
+    };
+    all.iter()
+        .filter(|(n, f)| {
+            note_unit(n) == unit
+                && f.get("n").and_then(Value::as_u64).unwrap_or(0) >= HOLD_AT
+                && carried.get(*n).is_none_or(|fp| text(f, "fp") != fp)
+        })
+        .map(|(n, f)| (n.clone(), f.clone()))
+        .collect()
+}
+
+// Take every ruled trigger of `unit` off the footnotes it was opened for, their counts begun again: at one after a `continue`, whose
+// round counts toward the next hold, else at none.
+fn clear_ruled(state: &mut Value, unit: &str, rulings: &Map<String, Value>) {
+    let ruled: Vec<(String, u64)> = flag_trips(state)
+        .iter()
+        .filter(|(n, _)| note_unit(n) == unit)
+        .filter_map(|(n, t)| {
+            let ruling = text(rulings.get(t.as_str()?)?, "ruling");
+            Some((n.clone(), u64::from(ruling == "continue")))
+        })
+        .collect();
+    for (n, count) in ruled {
+        flag_trips(state).shift_remove(&n);
+        if let Some(f) = flags(state).and_then(|fl| fl.get_mut(&n)) {
+            f["n"] = json!(count);
+        }
+    }
+}
+
+// What the round arbiter reads of the footnotes one trigger holds.
+fn detail_of(held: &BTreeMap<String, Value>) -> String {
+    let each: Vec<String> = held
+        .iter()
+        .map(|(n, f)| {
+            let lines: Vec<&str> = f
+                .get("lines")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(Value::as_str).collect())
+                .unwrap_or_default();
+            format!("{n} in {} rounds: {}", f["n"], lines.join(" | "))
+        })
+        .collect();
+    format!("{} footnote(s) flagged by quote-check in rounds in a row, changed between them (feature 399), one ruling for all: {}", held.len(), each.join(" || "))
+}
+
+// The triggers `unit` owes a ruling before a bundle of `carried` goes out: the one open already, else one opened now for every footnote
+// due. None where the bundle carries no footnote that is due.
+fn owed_by(
+    state: &mut Value,
+    root: &Path,
+    unit: &str,
+    carried: &BTreeMap<String, String>,
+    now: f64,
+) -> BTreeSet<String> {
+    let holds = |held: &BTreeMap<String, Value>| held.keys().any(|n| carried.contains_key(n));
+    let tripped = carried
+        .keys()
+        .any(|n| note_unit(n) == unit && flag_trips(state).contains_key(n));
+    // The rulings are read only for a unit that is held or about to be: a bundle can carry dozens of footnotes.
+    if !tripped && !holds(&due(state, unit, carried)) {
+        return BTreeSet::new();
+    }
+    let rulings = unit_rulings(state, root, unit, &l7r_base::env::opt);
+    clear_ruled(state, unit, &rulings);
+    let held = due(state, unit, carried);
+    if !holds(&held) {
+        return BTreeSet::new();
+    }
+    let open: BTreeSet<String> = held
+        .keys()
+        .filter_map(|n| flag_trips(state).get(n)?.as_str().map(str::to_owned))
+        .collect();
+    if !open.is_empty() {
+        return open;
+    }
+    let counted = state
+        .get("rounds")
+        .and_then(|r| r.get(unit))
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let trig = format!("round:{unit}@{}", next_round(root, &rulings, unit, counted));
+    let detail = detail_of(&held);
+    // Filed under the unit's home, where the round cap reads its ruling.
+    let _ = match home_rulings(state, root, unit) {
+        Some((h, _)) => arbiter::trip_under(root, &h, &trig, ("round", unit, &detail), &json!(now)),
+        None => arbiter::trip(root, &trig, "round", unit, &detail, &json!(now), ""),
+    };
+    for n in held.into_keys() {
+        flag_trips(state).insert(n, json!(trig));
+    }
+    BTreeSet::from([trig])
+}
+
+// The refusal for a quote-check bundle carrying a footnote whose fix keeps failing, or "": one trigger a unit and round, its ruling
+// clearing every footnote it was opened for.
 pub fn hold(state: &mut Value, root: &Path, check: &str, manifest: &str, now: f64) -> String {
     if check != "quote-check" {
         return String::new();
     }
-    let rounds_of = |state: &Value, unit: &str| {
-        state
-            .get("rounds")
-            .and_then(|r| r.get(unit))
-            .and_then(Value::as_u64)
-            .unwrap_or(0)
-    };
-    map_mut(state, "flag_trips");
-    for (n, fp) in notes_of(manifest) {
-        let trip_id = state["flag_trips"]
-            .get(&n)
-            .and_then(Value::as_str)
-            .map(str::to_owned);
-        let unit = note_unit(&n);
-        // Read only for a footnote that was held or is about to be: a bundle can carry dozens.
-        let ruled = |state: &Value| unit_rulings(state, root, &unit, &l7r_base::env::opt);
-        let ruling = trip_id
-            .as_ref()
-            .filter(|t| !t.is_empty())
-            .and_then(|t| ruled(state).get(t).map(|r| text(r, "ruling").to_owned()));
-        if let Some(ruling) = ruling {
-            flag_trips(state).shift_remove(&n);
-            if let Some(f) = flags(state).and_then(|fl| fl.get_mut(&n)) {
-                f["n"] = json!(u64::from(ruling == "continue"));
-            }
-            continue;
-        }
-        let f = state
-            .get("flags")
-            .and_then(|fl| fl.get(&n))
-            .cloned()
-            .unwrap_or(Value::Null);
-        if f.is_null()
-            || f.get("n").and_then(Value::as_u64).unwrap_or(0) < HOLD_AT
-            || text(&f, "fp") == fp
-        {
-            continue;
-        }
-        if let Some(t) = trip_id.filter(|t| !t.is_empty()) {
-            return arbiter::refusal(&[t], Some(root));
-        }
-        let counted = rounds_of(state, &unit);
-        let trig = format!(
-            "round:{unit}@{}",
-            next_round(root, &ruled(state), &unit, counted)
-        );
-        let lines: Vec<String> = f
-            .get("lines")
-            .and_then(Value::as_array)
-            .map(|a| {
-                a.iter()
-                    .map(|l| l.as_str().unwrap_or("").to_owned())
-                    .collect()
-            })
-            .unwrap_or_default();
-        let detail = format!("footnote {n} flagged by quote-check in {} rounds in a row, changed between them (feature 399): {}", f["n"], lines.join(" | "));
-        // Filed under the unit's home, where the round cap reads its ruling.
-        let _ = match home_rulings(state, root, &unit) {
-            Some((h, _)) => {
-                arbiter::trip_under(root, &h, &trig, ("round", &unit, &detail), &json!(now))
-            }
-            None => arbiter::trip(root, &trig, "round", &unit, &detail, &json!(now), ""),
-        };
-        flag_trips(state).insert(n, json!(trig.clone()));
-        return arbiter::refusal(&[trig], Some(root));
-    }
-    String::new()
+    let carried = notes_of(manifest);
+    let units: BTreeSet<String> = carried.keys().map(|n| note_unit(n)).collect();
+    let owed: Vec<String> = units
+        .iter()
+        .flat_map(|u| owed_by(state, root, u, &carried, now))
+        .collect();
+    arbiter::refusal(&owed, Some(root))
 }
 
 fn flag_trips(state: &mut Value) -> &mut Map<String, Value> {

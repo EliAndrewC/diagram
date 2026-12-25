@@ -13,25 +13,33 @@ use super::shape::{strip_heredocs, strip_quotes};
 // string, and then past any words that run the command after them: a further `(` or `{`, a shell keyword, a wrapper with its
 // options (`timeout`, `flock`, `nice`, `nohup`, `setsid`, `time`, `env`, `command`, `exec`, `sudo`, `builtin`) or `VAR=value`. A
 // wrapper missing here hides the make behind it from every guard.
+//
+// NO LOOKAROUND AND NO `\b` STANDS HERE: with either, each pattern built on it is over a hundred engines (`regex.rs`'s header).
 pub const POS: &str = concat!(
     r#"(?:^|[\n;|&(]|\{\s|(?:^|[\s/])(?:ba|da|z)?sh\s+(?:-[a-z]+\s+)*-[a-z]*c\s+["'])\s*(?:"#,
     r"[({]\s*",
     r"|(?:if|then|do|else|elif|while|until|!)\s+",
-    r"|timeout\s+(?:-[ks]\s*\S+\s+|--?[a-z][\w-]*(?:=\S+)?\s+)*\S+\s+",
+    // a wrapper by its name, by its path or behind a `\` (`/usr/bin/env make static`)
+    r#"|\\?(?:[^\s;&|()'"]*/)?(?:"#,
+    r"timeout\s+(?:-[ks]\s*\S+\s+|--?[a-z][\w-]*(?:=\S+)?\s+)*\S+\s+",
     r"|flock\s+(?:-[wE]\s*\S+\s+|-\S+\s+)*\S+\s+",
     r"|nice\s+(?:-n\s*\S+\s+|-\S+\s+)*",
     r"|nohup\s+",
     r"|setsid\s+(?:-\S+\s+)*",
     // GNU time's options too, `-f`/`-o` and `--format`/`--output` with their value (`/usr/bin/time -f "WALL %e s" make done`);
     // the value is never read as the make
-    r"|time\s+(?:-[fo]\s*\S+\s+|--(?:format|output)(?:=|\s+)\S+\s+|-(?![fo]\s|-(?:format|output)\s)\S+\s+)*",
+    r"|time\s+(?:-[fo]\s*\S+\s+|--(?:format|output)(?:=|\s+)\S+\s+|-",
+    // the rest of any other option: a word that is not `f`, `o`, `-format` or `-output`, spelled letter by letter
+    r"(?:[^\sfo-]\S*|[fo]\S+|-(?:[^\sfo]\S*",
+    r"|f(?:[^\so]\S*|o(?:[^\sr]\S*|r(?:[^\sm]\S*|m(?:[^\sa]\S*|a(?:[^\st]\S*|t\S+)?)?)?)?)?",
+    r"|o(?:[^\su]\S*|u(?:[^\st]\S*|t(?:[^\sp]\S*|p(?:[^\su]\S*|u(?:[^\st]\S*|t\S+)?)?)?)?)?",
+    r")?)\s+)*",
     r"|env\s+(?:-u\s*\S+\s+|-\S+\s+)*",
     // `command -v make` looks make up and runs nothing: only its `-p` is read past
     r"|command\s+(?:-p\s+)*",
     r"|(?:exec|sudo)\s+(?:-\S+\s+)*",
+    r")",
     r"|builtin\s+",
-    // a wrapper by its path or behind a `\` (`/usr/bin/env make static`): the path read past, the wrapper by the lines above
-    r#"|\\?(?:[^\s;&|()'"]*/)?(?=(?:timeout|flock|nice|nohup|setsid|time|env|command|exec|sudo)\s)(?<=[\\/])"#,
     r"|[A-Za-z_][A-Za-z0-9_]*=\S*\s+",
     r")*"
 );
@@ -44,10 +52,11 @@ fn re(pattern: &str) -> Regex {
 
 // A call: make (or `$(MAKE)`) at a command position, its words read after it; or the gate's crate-scoped form `l7r-gate.sh rust
 // <cmd>`, which `make rust-<cmd>` runs. make by its path or behind a `\` is make (`/usr/bin/make static`, `\make static`), where
-// `/tmp/mymake` is another program.
+// `/tmp/mymake` is another program. The character that ends make is matched too, so a scan goes on from the end of the first group:
+// that character can open the next command.
 static CALL: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r"{POS}(?:(?:\$\(MAKE\)|\\?(?:[^\s;&|()=]*/)?make)(?=[\s;&|)`]|$)|(?:\S*/)?l7r-gate\.sh\s+rust\s+([a-z][\w-]*))"
+        r"{POS}(?:(\$\(MAKE\)|\\?(?:[^\s;&|()=]*/)?make)(?:[\s;&|)`]|$)|(?:\S*/)?l7r-gate\.sh\s+rust\s+([a-z][\w-]*))"
     ))
 });
 // The gate's path quoted whole (`"$root/scripts/gates/l7r-gate.sh" rust test`), unquoted before the quotes are blanked.
@@ -127,12 +136,16 @@ pub fn invoked(cmd: &str) -> Vec<String> {
     let unquoted = GATE_QUOTED.replace_all(cmd, "l7r-gate.sh");
     let clean = strip_quotes(&strip_heredocs(&unquoted));
     let mut out = Vec::new();
-    for c in CALL.captures_iter(&clean).map_while(Result::ok) {
-        if let Some(gate) = c.get(1) {
+    let mut at = 0;
+    while let Ok(Some(c)) = CALL.captures_from_pos(&clean, at) {
+        let end = |n: usize| c.get(n).map_or(clean.len(), |m| m.end());
+        if let Some(gate) = c.get(2) {
             out.push(format!("rust-{}", gate.as_str()));
+            at = end(0);
         } else {
-            let (end, before) = (c.get(0).map_or(clean.len(), |m| m.end()), out.len());
-            if !goals_of(&clean[end..], &mut out) && out.len() == before {
+            at = end(1);
+            let before = out.len();
+            if !goals_of(&clean[at..], &mut out) && out.len() == before {
                 out.push(DEFAULT_GOAL.to_owned());
             }
         }

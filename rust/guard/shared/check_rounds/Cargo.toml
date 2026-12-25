@@ -24,7 +24,7 @@ name = "l7r_check_rounds"
 
 [features]
 # the base's, the records' and the walk's (`test-env`), for what a dependent's test build reads here
-test-env = ["l7r_base/test-env", "l7r_records/test-env", "l7r_tree_walk/test-env"]
+test-env = ["l7r_base/test-env", "l7r_records/test-env", "l7r_tree_walk/test-env", "l7r_lane_facts/test-env"]
 
 [dependencies]
 l7r_base = { path = "../base" }
@@ -32,6 +32,8 @@ l7r_base = { path = "../base" }
 l7r_records = { path = "../records" }
 # the walk of a command, which the check handle reads a write by
 l7r_tree_walk = { path = "../tree_walk" }
+# where a running page queue's process is read (516 T67)
+l7r_lane_facts = { path = "../lane_facts" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
 serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
@@ -47,6 +49,7 @@ memchr = "2"
 l7r_base = { path = "../base", features = ["test-env"] }
 l7r_records = { path = "../records", features = ["test-env"] }
 l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
+l7r_lane_facts = { path = "../lane_facts", features = ["test-env"] }
 l7r_check_rounds = { path = ".", features = ["test-env"] }
 
 [lints.clippy]

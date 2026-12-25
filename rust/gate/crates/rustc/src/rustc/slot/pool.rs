@@ -91,6 +91,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use super::ticket::{self, Ticket};
+use crate::rustc::target_lock::Turn;
 
 // How many compiler tokens the machine has, for one run: over the machine's setting (`make tiers SET=compiler-places=`,
 // `l7r_lane::compiler_places`), which stands over the default. `0` is no pool (cargo's own -j: a back-out, never a setting).
@@ -495,6 +496,8 @@ pub(in crate::rustc) struct Joined {
     fifo: Option<PathBuf>,
     stop: Arc<AtomicBool>,
     broker: Option<JoinHandle<()>>,
+    // The turn of the build directory it compiles in (`target_lock.rs`), let go with the tokens.
+    turn: Option<Turn>,
 }
 
 impl Joined {
@@ -510,7 +513,14 @@ impl Joined {
             fifo: None,
             stop: Arc::new(AtomicBool::new(true)),
             broker: None,
+            turn: None,
         }
+    }
+
+    // The join holding `turn` too.
+    pub(in crate::rustc) fn in_turn(mut self, turn: Turn) -> Self {
+        self.turn = Some(turn);
+        self
     }
 }
 
@@ -570,6 +580,7 @@ pub(in crate::rustc) fn join(
         fifo: Some(fifo),
         stop,
         broker: Some(broker),
+        turn: None,
     })
 }
 

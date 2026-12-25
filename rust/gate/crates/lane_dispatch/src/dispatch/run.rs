@@ -5,8 +5,8 @@
 // its tree the next task, and each wake re-reads the whole session.
 //
 // WHICH TASKS: the run list's where one stands (`make pool-run`). With none, every pick of the policy's
-// ranking, under a stand-in for a list (`l7r_lane::pool_hold::run::dispatching`), save a documentation or measurement task, whose
-// light builder is started apart. "The run list" below is either.
+// ranking, under a stand-in for a list (`l7r_lane::pool_hold::run::dispatching`), save a research task, whose session is started in a
+// pages tree (`crate::research::start`). "The run list" below is either.
 //
 // WHICH RUNNER: promotion's at the `staged` base, validation's elsewhere ([`with_beside_as`], `l7r_lane::lane_wake::in_promotion`).
 // Validation can be held or switched off for days, and starting builders is no part of putting work on main.
@@ -839,12 +839,11 @@ pub fn handouts_until(
         return made;
     }
     made.extend(landed(common, now));
+    made.extend(crate::research::start::sweep(common, env, now, stopping));
     let retry_s = crate::locks::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
-    // at the weekly soft cap the runner pauses the pool itself, once
     made.extend(soft_cap::at_cap(common, env, now));
     // a soft cap's pause holds none of the runner's builders on an API key with budget left
     let keyed = soft_cap::passes(common, env);
-    // a wind-down briefs no listed task; its ends and landings are still read
     if l7r_lane::lane_hold::winding(common).is_some() {
         return made;
     }
@@ -883,7 +882,7 @@ pub const CGROUP: &str = "LANE_RUN_CGROUP";
 // Whether the container has room in memory for one more builder (`l7r_gate_memory::mem_limit::start_room`), by the figures the clone of
 // `common` records (`l7r_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
 // would pass or fail by what else the machine does.
-pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
+pub(crate) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
     let own = || crate::gate::exe().map(|_| "/sys/fs/cgroup".to_owned());
     let cgroup = env(CGROUP).or_else(own);
     cgroup.is_none_or(|c| {
@@ -892,8 +891,7 @@ pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool 
     })
 }
 
-// The moves the lane's log takes as memory begins to refuse the starts and as it ends: with them the starts refused can be set beside the
-// tasks handed in.
+// The moves the lane's log takes as memory begins to refuse the starts and as it ends, to be set beside the tasks handed in.
 pub const NO_ROOM: &str = "run-no-room";
 pub const ROOM: &str = "run-room";
 

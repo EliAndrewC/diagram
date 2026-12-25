@@ -140,6 +140,16 @@ fn wrapped(line: &str, id: &str) -> String {
     out
 }
 
+// The directory of the ident that a conversion's `line` names, none for any other task: what its queue entry names, or its own file's
+// `touches`.
+pub(super) fn touched(line: &str) -> Option<String> {
+    let conversion = matches!(of(line), Some(Ok(name)) if name == CONVERSION);
+    match &backticked(line)[..] {
+        [id] if conversion => Some(format!("docs/process/{id}")),
+        _ => None,
+    }
+}
+
 // A CONVERSION IS QUEUED AS IT IS FILED: `said`, a kept filing of box `tid` with `line`, with the conversion's queue entry written by
 // `make queue-add`'s own code. The entry names the ident's directory alone. The files that cite the ident are left for the brief to
 // list, since a list made here is stale by then and would hold the conversion behind every task that touches one of them. Only the
@@ -153,15 +163,13 @@ pub(super) fn queued(
     line: &str,
     (mut said, wrote): (Reply, &mut super::wrote::Wrote),
 ) -> Reply {
-    let conversion = matches!(of(line), Some(Ok(name)) if name == CONVERSION);
-    let (true, 0, [id]) = (conversion, said.code, &backticked(line)[..]) else {
+    let (Some(dir), 0) = (touched(line), said.code) else {
         // a filing that queues nothing says that its `WAITS=` went unused, and how to queue the task waiting
         if said.code == 0 && !waits.trim().is_empty() {
             let _ = writeln!(said.stderr, "task-add: WAITS={waits} unused - {tid} is no conversion, the one filing task-add queues: make queue-add F={feature} T={tid} KIND=<kind> WAITS=\"{waits}\" queues it waiting");
         }
         return said;
     };
-    let dir = format!("docs/process/{id}");
     let args: Vec<String> = [tid, feature, "fix", "", "", "", &dir, waits, "", ""]
         .map(str::to_owned)
         .into();

@@ -8,6 +8,11 @@
 //    A failing test whose units name several changes is one change's red: its crate is run again at each of them but the last, and
 //    only the one it turns red at is ejected for it (`red/contested.rs`).
 //
+// 1a. Before step 1's placement, where a `[blocking]` hand-in stands on `staging` past the snapshot's end, the checks are run on
+//     `develop` (`check-<n>-p0.log`). The red the hand-in mends is `develop`'s own and in every prefix, and no run of the snapshot can
+//     hold the mend. Where `develop` is red in the snapshot's red too, nothing is placed, bisected or ejected, and one line that owes
+//     nothing says so: the snapshot that holds the hand-in judges the red (`red/bisect/beyond.rs`).
+//
 // 2. Else bisected by prefix over the first-parent chain `develop`..S (`crate::bisect`, `red/bisect.rs`). Each prefix is run as
 //    the snapshot was, with its own `run` line (`prefix`, `k`) and attempt file (`check-<n>-p<k>.log`), and a green prefix moves
 //    `develop` to its last commit at once (a `moved` line with `prefix`). The last commit of the first red prefix is the failing
@@ -84,6 +89,10 @@
 //    A placed change is ejected for its other units alone. With any unit `develop`'s own nothing is bisected, since a bisection
 //    rests on a green `develop`. Only a crate's `test` unit is probed (a lint, a failing test's file or a hook suite is read as
 //    in step 1), and only a crate `develop` holds.
+//
+//    Any other red is asked of `develop` where the bisection would rest on it unrun: where the search ends on the first change, or on
+//    one after commits that took `develop`'s answer. The snapshot's red checks are run there, and a red found is owed as the same one
+//    repair, with nothing ejected (`red/bisect/base.rs`).
 //
 // 5. Before the builder of a repair whose red code stands on `staging` is started (a revert that could not be made, develop's own red, the
 //    hand-ins' red), its red tests are run afresh on `staging`'s tip, and the repair is answered moot where they pass (`red/tip.rs`).
@@ -278,6 +287,10 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if !theirs.is_empty() && reds.is_empty() && !mended {
         return Ok(false);
     }
+    let units: Vec<String> = reds.iter().map(|r| r.unit.clone()).collect();
+    if bisect::beyond::stands(t, snap, (&lane, &hand_ins), &units)? {
+        return Ok(false);
+    }
     let held: Vec<(String, String)> =
         waits::all(t.common, snap.tree, snap.s, snap.chain, &pool, &lane)
             .into_iter()
@@ -351,11 +364,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         return on_top::held(t, snap, &held).map(|()| false);
     }
     // a red mended on `staging` since the snapshot was cut is the next snapshot's to judge, and nothing is bisected
-    let units: Vec<String> = if spared.is_empty() {
-        reds.iter().map(|r| r.unit.clone()).collect()
-    } else {
-        spared
-    };
+    let units = if spared.is_empty() { units } else { spared };
     if let Some(f) = fixed::on_staging(t.common, snap, &units) {
         return fixed::said(t, snap, &f).map(|()| false);
     }

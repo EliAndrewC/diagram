@@ -142,6 +142,8 @@ fn on_rev(
             "specs/",
         ],
     )?;
+    // a task that is a file of its own is ticked by its file's move, read as its line's
+    let log = l7r_records::features::task_diff::as_lines(&log);
     // each commit's (time, open boxes left), oldest first, and every ticked box the window added
     let (mut commits, mut ticked): (Vec<(f64, Vec<Key>)>, BTreeSet<Key>) =
         (Vec::new(), BTreeSet::new());

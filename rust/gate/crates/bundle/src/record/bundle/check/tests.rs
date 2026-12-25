@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::*;
-use crate::record::bundle::tests::{args, scratch, state};
+use crate::record::bundle::tests::{args, held as scratch, state};
 use crate::record::testkit::{edit_everything, put};
 
 // The stand-in for the helpers: a fixed answer for each, or the one a test writes to `stub-answer.json`.
@@ -546,7 +546,7 @@ fn the_rare_paths_of_a_question_bundle() {
             .contains("(none - every block and note predates this change")
     );
     let bare = crate::checks::scratch("bundle-check-nocommit");
-    crate::record::testkit::git(&bare, &["init", "-q"]);
+    crate::record::testkit::git_held(&bare);
     assert!(changed_section(&bare, &["x.notes.html".to_owned()])
         .unwrap()
         .contains("(none - "));

@@ -14,6 +14,7 @@ use l7r_hooks::protocol::{Answer, Event};
 const MAKEFILE: &str = "pack-audit: ## x\n\t@$(RUN).tools.pack_audit $(ARGS)\n# note\nci-status:\n\t$(RUN).ci status $(if $(ROUTE),--route,)\nengine-key:\n\t$(RUN).ci engine-key $(or $(REF),HEAD)\nswitches:\n\t$(SWITCH) show\nmulti:\n\t$(RUN).x a\n\t$(RUN).x b\nnot-run:\n\t@echo hi\nexp: export X=1\n\tignored\nVAR = 1\n\tstray\nci-status:\n\t\n";
 
 mod forms;
+mod programs;
 
 fn v(cmd: &str) -> String {
     classify(cmd)
@@ -973,4 +974,42 @@ fn the_mask_blanks_a_heredoc_at_its_length() {
     let doc = "<<'EOF'\npython3 -m x\nEOF";
     let masked = super::masked(&format!("cat {doc}\nls"));
     assert_eq!(masked, format!("cat {}\nls", " ".repeat(doc.len())));
+}
+
+// Every pattern here on the command position is built as one engine: a boundary or a lookaround in it makes it over a hundred, at every
+// hook call that reaches it. What such a boundary said is still read: a longer word is another word, and the doubled variable is found
+// after `$(MAKE)` as after make.
+#[test]
+fn the_patterns_on_a_command_position_are_whole_and_still_end_at_a_word() {
+    for pattern in [
+        &super::FOREIGN,
+        &super::ENTRY_MODULE,
+        &super::CARGO,
+        &super::RUSTFMT,
+        &super::BINARY,
+        &super::MAKE_ARGS,
+        &super::AT_MAKE,
+        &super::AT_OVERRIDE,
+    ] {
+        let text = pattern.as_str();
+        assert!(l7r_base::regex::whole(text), "{text}");
+    }
+    for (cmd, want) in [
+        ("cargo tests", "ok"),
+        ("cargo test;ls", "bare-cargo"),
+        ("rustfmt.sh a.rs", "ok"),
+        ("ls a.rs | xargs -r rustfmt", "bare-rustfmt"),
+        ("myxargs rustfmt", "ok"),
+        ("tool/l7r-guard.sh x", "ok"),
+        ("tool/l7r-guard", "bare-binary"),
+        ("b=x/l7r-guard c=y/l7r-gate; $c", "bare-binary"),
+        ("b=x/l7r-guard; $bc", "ok"),
+        ("make;make a Q=1 Q=2", "make-dup-var:Q"),
+        ("make a Q=1;make b Q=2", "ok"),
+        ("makes a Q=1 Q=2", "ok"),
+        ("make a; $(MAKE)b Q=1 Q=2", "make-dup-var:Q"),
+        ("maker REF_OK=1", "ok"),
+    ] {
+        assert_eq!(v(cmd), want, "{cmd}");
+    }
 }

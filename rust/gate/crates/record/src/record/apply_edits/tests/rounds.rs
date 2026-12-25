@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::record::testkit::{edit_everything, record, NOTES, PAGE, WELL};
+use l7r_gate_core::record::testkit::{edit_everything, held as record, NOTES, PAGE, WELL};
 
 use super::super::cli;
 use super::{assemblable, edit, page, run};

@@ -398,6 +398,114 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "b4311bbcaf7dbdd86bffa099f7fee0e2a450abf2bec1caa481568087d2a01373",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At hand-in-base staged the hand-in itself asks the closing check, through the push's own judgment, and refuses when it cannot be asked; the four reports are written",
+     "class": "within",
+     "why": "The task asks for the cause of the hand-in getting through, a mend with a test, and the four reports; the cause is traced and the mend is at the route that let it through."
+    },
+    {
+     "id": "D2",
+     "summary": "466's route is traced (file-staged before 477 T34, then a push to main by hand) and gets no new code; whether MAIN_PUSH_OK was given stays unknown",
+     "class": "within",
+     "why": "Answers round 1's block: both steps are named with commits and times, the row names 466 over the range, file-staged asks the check now and a session's push to main is refused without an escape. The unknown left is said, and no open route hangs on it."
+    },
+    {
+     "id": "D3",
+     "summary": "The lane's filings batch and direct route push develop to main without the push table, and are left so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They write no status line and carry only commits that entered through staging, where each writer that can turn one is asked with this fix; the purpose, no feature closed without its report, is met upstream. This ruling covers the closing row only."
+    },
+    {
+     "id": "D4",
+     "summary": "A batch's fix-up is asked nothing about closing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its job is its batch's coverage, lint and format; it turns no feature's status, so there is no closing to ask of it, and none of the four closings came that way."
+    },
+    {
+     "id": "D5",
+     "summary": "Every touched closed feature is asked, not only one this change closes",
+     "class": "within",
+     "why": "The same question as the push asks; wider, not narrower."
+    },
+    {
+     "id": "D6",
+     "summary": "No escape is given at the hand-in; CLOSE_OK stays the push's and make land's",
+     "class": "within",
+     "why": "Takes nothing from what was asked and matches the tick; a refusal is paid with one command."
+    },
+    {
+     "id": "D7",
+     "summary": "The push table's other rows stay the promotion's at staged",
+     "class": "within",
+     "why": "The task is about the closing row alone; the other rows keep their present place."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T33": {
+   "section_sha256": "d54252f84206f36e321885986fd67f7da36f8a23ccdb2ca71db23e744ced1939",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "BINARIES reads l7r-gate(?:-[a-z]+)? and names l7r-pool; both BINARY (path or name) and BOUND (bound name) use it",
+     "class": "within",
+     "why": "Covers every program the task line lists: the l7r-gate-<area> programs and l7r-pool, in each form of a run."
+    },
+    {
+     "id": "D2",
+     "summary": "The wrappers (l7r-gate.sh, l7r-guard.sh, l7r-hook) and a mention still pass",
+     "class": "within",
+     "why": "Existing behavior under the same process decision (mention_passes and the wrappers), not a new carve-out; the task names only programs run outside make."
+    },
+    {
+     "id": "D3",
+     "summary": "The refusal's wording is not changed",
+     "class": "within",
+     "why": "The task asks that the programs be refused, and says nothing of the wording."
+    },
+    {
+     "id": "D4",
+     "summary": "A new test reads every program from the tracked manifests and asserts each is refused by path, by name and by a bound name",
+     "class": "within",
+     "why": "Serves the task's own cause, a list kept by hand; it widens the protection past the programs named."
+    },
+    {
+     "id": "D5",
+     "summary": "The test is re-run through rust/Cargo.lock, so a second [[bin]] in an existing crate is caught at the next run of the crate's tests, not at once",
+     "class": "within",
+     "why": "A stated limit on when a future omission is noticed, in a test the task did not ask for. Every program the task names, and every one built today, is refused; nothing asked for is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "No other site is changed: a search of rust/guard found no other list of binaries to refuse",
+     "class": "within",
+     "why": "The task names this one list; the search looks past it and leaves no known fault."
+    },
+    {
+     "id": "D7",
+     "summary": "why.md and history.md of the process decision are updated, the card's rule kept as written",
+     "class": "within",
+     "why": "The rule is kept and the code brought to it; the rule is not relaxed."
+    },
+    {
+     "id": "D8",
+     "summary": "Built on staging's tip after 491 T86, one pattern with no lookaround; 522 T34 and T88 keep their own rules",
+     "class": "within",
+     "why": "Order and form of the work; the other tasks are filed separately and nothing of T33 is moved to them."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -421,6 +529,30 @@
   },
   "### T69 Approach (checklist part A)": {
    "sha256": "2766ed4ef0f8c398a032df041dec7bf2f3b17bfbd684f6b16f759d67b59975ab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T36 (four features closed with no report.md: 456, 457, 458 and 466)": {
+   "sha256": "d8e919e575fb10d838689bc2be1d21f71e83ce5f464fdc2616514d1afbc68c5b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "fae771e6c6867d0646a33f50b30fa93a4f745bc4d972c61010f0c8ee98aff1d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 (the make-only guard let the gate's area programs and `l7r-pool` run outside make)": {
+   "sha256": "41b51d51b81a85a751cb9ec2864c30921fd6b21fe132cef1f72e7f625dad368e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "183887e8d7cc0129b3dda4895823d760b041d10329fd0fb05935b42f34a4bc36",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -510,6 +642,174 @@
      "summary": "The step-back stays suspended and is not removed.",
      "class": "within",
      "why": "The task line records the suspension by 405 T43 as the standing state; the section leaves it unchanged and neither restores nor deletes what 383's GM request asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T36 (four features closed with no report.md: 456, 457, 458 and 466)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At staged the hand-in itself asks the push's closing judgment (closing_owed); a refusal, or a check that cannot be asked, commits nothing",
+     "class": "within",
+     "why": "The task line asks that what let 2cf1bd312f through be found and mended with a test; the plan traces it to the first pass skipped at staged and mends that point with the push's own judgment."
+    },
+    {
+     "id": "D2",
+     "summary": "466's status line was turned by a session commit (1a0df69413), and how that reached main past the push's closing row is left untraced; only its report is written",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line files four features under one fault against every_route_asks and asks why the closing row did not stop it. The plan finds 466 has a different cause and leaves that cause open: a closed feature with no report reached main past the very row the fix relies on. That is evidence of a check passing bad work, and the plan gives no reason it is not (a row younger than the commit, a CLOSE_OK given). A session's own commit is not among the ways onto staging the plan lists, so its goal (no feature reads closed on staging with its report unwritten) is not shown to be met, and 'Found and left? none' is not true. Tracing it is not impossible, and nothing in the line exempts it. To clear: trace 466's route and state it; if the hole is still live, mend it here or file it as a named task and say so under Found and left; if it is closed already or was a recorded escape, say which."
+    },
+    {
+     "id": "D3",
+     "summary": "A batch's fix-up is still asked nothing at the hand-in",
+     "class": "within",
+     "why": "The line asks about a task's hand-in. As the plan describes it, a fix-up writes no feature's status, so it closes nothing the check could name, and the batch's tasks were each asked at their own hand-in."
+    },
+    {
+     "id": "D4",
+     "summary": "Every closed feature the change touches is asked, not only one it closes",
+     "class": "within",
+     "why": "The wider question, and the same one the push asks; it narrows nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "No CLOSE_OK escape at the hand-in",
+     "class": "within",
+     "why": "Stricter than the push, as the tick is; no case is carved out."
+    },
+    {
+     "id": "D6",
+     "summary": "The other rows of the push table stay with the promotion at staged",
+     "class": "within",
+     "why": "The line names the closing row only; the other rows are unchanged and still asked at the promotion."
+    },
+    {
+     "id": "D7",
+     "summary": "All four reports are written by make feature-report WRITE=1",
+     "class": "within",
+     "why": "What the line asks, by the command it names."
+    }
+   ],
+   "tasks": [
+    "T36"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T36 (four features closed with no report.md: 456, 457, 458 and 466)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At hand-in-base staged the hand-in itself asks the closing check, through the push's own judgment, and refuses when it cannot be asked; the four reports are written",
+     "class": "within",
+     "why": "The task asks for the cause of the hand-in getting through, a mend with a test, and the four reports; the cause is traced and the mend is at the route that let it through."
+    },
+    {
+     "id": "D2",
+     "summary": "466's route is traced (file-staged before 477 T34, then a push to main by hand) and gets no new code; whether MAIN_PUSH_OK was given stays unknown",
+     "class": "within",
+     "why": "Answers round 1's block: both steps are named with commits and times, the row names 466 over the range, file-staged asks the check now and a session's push to main is refused without an escape. The unknown left is said, and no open route hangs on it."
+    },
+    {
+     "id": "D3",
+     "summary": "The lane's filings batch and direct route push develop to main without the push table, and are left so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They write no status line and carry only commits that entered through staging, where each writer that can turn one is asked with this fix; the purpose, no feature closed without its report, is met upstream. This ruling covers the closing row only."
+    },
+    {
+     "id": "D4",
+     "summary": "A batch's fix-up is asked nothing about closing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its job is its batch's coverage, lint and format; it turns no feature's status, so there is no closing to ask of it, and none of the four closings came that way."
+    },
+    {
+     "id": "D5",
+     "summary": "Every touched closed feature is asked, not only one this change closes",
+     "class": "within",
+     "why": "The same question as the push asks; wider, not narrower."
+    },
+    {
+     "id": "D6",
+     "summary": "No escape is given at the hand-in; CLOSE_OK stays the push's and make land's",
+     "class": "within",
+     "why": "Takes nothing from what was asked and matches the tick; a refusal is paid with one command."
+    },
+    {
+     "id": "D7",
+     "summary": "The push table's other rows stay the promotion's at staged",
+     "class": "within",
+     "why": "The task is about the closing row alone; the other rows keep their present place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T33 (the make-only guard let the gate's area programs and `l7r-pool` run outside make)",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "BINARIES reads l7r-gate(?:-[a-z]+)? and names l7r-pool; both BINARY (path or name) and BOUND (bound name) use it",
+     "class": "within",
+     "why": "Covers every program the task line lists: the l7r-gate-<area> programs and l7r-pool, in each form of a run."
+    },
+    {
+     "id": "D2",
+     "summary": "The wrappers (l7r-gate.sh, l7r-guard.sh, l7r-hook) and a mention still pass",
+     "class": "within",
+     "why": "Existing behavior under the same process decision (mention_passes and the wrappers), not a new carve-out; the task names only programs run outside make."
+    },
+    {
+     "id": "D3",
+     "summary": "The refusal's wording is not changed",
+     "class": "within",
+     "why": "The task asks that the programs be refused, and says nothing of the wording."
+    },
+    {
+     "id": "D4",
+     "summary": "A new test reads every program from the tracked manifests and asserts each is refused by path, by name and by a bound name",
+     "class": "within",
+     "why": "Serves the task's own cause, a list kept by hand; it widens the protection past the programs named."
+    },
+    {
+     "id": "D5",
+     "summary": "The test is re-run through rust/Cargo.lock, so a second [[bin]] in an existing crate is caught at the next run of the crate's tests, not at once",
+     "class": "within",
+     "why": "A stated limit on when a future omission is noticed, in a test the task did not ask for. Every program the task names, and every one built today, is refused; nothing asked for is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "No other site is changed: a search of rust/guard found no other list of binaries to refuse",
+     "class": "within",
+     "why": "The task names this one list; the search looks past it and leaves no known fault."
+    },
+    {
+     "id": "D7",
+     "summary": "why.md and history.md of the process decision are updated, the card's rule kept as written",
+     "class": "within",
+     "why": "The rule is kept and the code brought to it; the rule is not relaxed."
+    },
+    {
+     "id": "D8",
+     "summary": "Built on staging's tip after 491 T86, one pattern with no lookaround; 522 T34 and T88 keep their own rules",
+     "class": "within",
+     "why": "Order and form of the work; the other tasks are filed separately and nothing of T33 is moved to them."
     }
    ]
   }

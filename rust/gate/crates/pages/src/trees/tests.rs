@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool::{write, Tree, COORDINATOR};
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
 
-use super::{idle_cli, take_cli, World};
+use super::{idle_cli, next, take_cli, World};
 
 struct Site {
     dir: l7r_base::tempdir::TempDir,
@@ -122,11 +122,28 @@ fn each_queue_at_once_takes_a_tree_of_its_own_up_to_the_count() {
     assert_eq!(idle_cli(&s.world()).code, 2);
 }
 
+// The tree the lane's runner names for a task: an idle one whose work is filed, else one not made yet within the count, else none.
+#[test]
+fn the_next_tree_is_an_idle_filed_one_then_one_not_made_yet() {
+    let s = Site::new("trees-next");
+    let layout = l7r_base::layout::Layout::of(&s.main).unwrap();
+    let named = || next(&layout, 2, &s.dir);
+    assert_eq!(named(), Some(s.tree("pages")));
+    let _ = s.take(&[]);
+    assert_eq!(named(), Some(s.tree("pages")));
+    commit(&s.tree("pages"), "a session's\n");
+    assert_eq!(named(), Some(s.tree("pages2")));
+    s.record("2");
+    let _ = s.take(&[]);
+    s.runs("pages2", 1);
+    assert_eq!(named(), None);
+}
+
 #[test]
 fn a_tree_taken_starts_from_staging_and_one_with_unfiled_work_is_the_last_choice() {
     let s = Site::new("trees-staging");
     s.record("2");
-    s.take(&[]);
+    let _ = s.take(&[]);
     let pages = s.tree("pages");
     commit(&s.main, "two\n");
     git(&s.main, &["branch", "-f", "staging", "HEAD"]);
@@ -149,7 +166,7 @@ fn a_tree_taken_starts_from_staging_and_one_with_unfiled_work_is_the_last_choice
 #[test]
 fn a_tree_git_cannot_bring_to_staging_is_taken_as_it_stands_and_said() {
     let s = Site::new("trees-in-the-way");
-    s.take(&[]);
+    let _ = s.take(&[]);
     put(&s.tree("pages"), "new.html", "a draft\n");
     put(&s.main, "new.html", "the page\n");
     git(&s.main, &["add", "new.html"]);
@@ -164,9 +181,9 @@ fn a_tree_git_cannot_bring_to_staging_is_taken_as_it_stands_and_said() {
 #[test]
 fn a_resumed_session_goes_back_to_the_tree_it_ran_in() {
     let s = Site::new("trees-resume");
-    s.take(&[]);
+    let _ = s.take(&[]);
     s.runs("pages", 1);
-    s.take(&[]);
+    let _ = s.take(&[]);
     s.ended(1);
     let project = s.tree("pages2").to_string_lossy().replace(['/', '.'], "-");
     put(
@@ -197,4 +214,31 @@ fn a_repository_with_no_staging_makes_its_tree_at_head_and_none_is_refused() {
     };
     assert_eq!(take_cli(&nowhere, &[]).code, 2);
     assert_eq!(idle_cli(&nowhere).code, 2);
+}
+
+// A start that names its tree gets that one, unfiled work and all, or is refused; and a tree where a session stands that no queue started
+// is at work: never handed out, and counted.
+#[test]
+fn a_tree_named_is_the_one_taken_and_one_a_session_stands_in_is_at_work() {
+    let s = Site::new("trees-named");
+    s.record("2");
+    assert_eq!(
+        s.take(&["--tree", "pages2", "a.md"]).0.as_deref(),
+        Ok("pages2")
+    );
+    commit(&s.tree("pages2"), "a session's\n");
+    let _ = s.take(&["--tree", "pages"]);
+    let (got, said) = s.take(&["--tree", "pages2"]);
+    assert_eq!(got.as_deref(), Ok("pages2"));
+    assert!(said.contains("still holds work"), "{said}");
+    put(&s.dir, "7/comm", "claude\n");
+    std::os::unix::fs::symlink(s.tree("pages2"), s.dir.join("7/cwd")).unwrap();
+    let (got, said) = s.take(&["--tree", "pages2"]);
+    assert_eq!(got, Err(2));
+    assert!(said.contains("the pages tree it names"), "{said}");
+    assert_eq!(s.take(&[]).0.as_deref(), Ok("pages"));
+    s.runs("pages", 1);
+    let (got, said) = s.take(&[]);
+    assert_eq!(got, Err(2));
+    assert!(said.contains("pages2 (a session stands in it)"), "{said}");
 }

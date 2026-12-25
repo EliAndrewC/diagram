@@ -94,6 +94,10 @@
       "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"
     },
     {
+      "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs",
+      "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
       "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
       "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"
     },

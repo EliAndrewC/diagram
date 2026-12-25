@@ -3,40 +3,58 @@
 // more, so the questions one walk can answer are asked of one.
 
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_plan::plan::folded::{FOLDED, LATE};
+use l7r_records::features::task_view::with_notes;
 use std::fmt::Write as _;
 
 use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
+
+const OWN: &str = "---\nid: F900.T01\ntitle: the flow's first task\n---\n\nWhy.\n";
+
+// `files` written over `staging`'s tip as one filing's commit there, which it gives back.
+fn filed(w: &World, files: &[(&str, &str)]) -> String {
+    let filing = w.root.parent().unwrap().join("filing");
+    if !filing.exists() {
+        let at = filing.to_string_lossy().into_owned();
+        let add = ["worktree", "add", "-q", "--detach", &at, STAGING];
+        git(&w.root, &add);
+    }
+    for (path, text) in files {
+        put(&filing, path, text);
+    }
+    git(&filing, &["add", "-A"]);
+    git(&filing, &["commit", "-qm", "900: a filing"]);
+    let tip = git(&filing, &["rev-parse", "HEAD"]).trim().to_owned();
+    git(&w.root, &["update-ref", STAGING, &tip]);
+    tip
+}
+
+// T01 as a file of its own on `staging`, its line taken from the list, and the pool tree at that commit.
+fn t01_a_file(w: &World, own: &str) -> String {
+    let lists = format!("{SPEC}/tasks.md");
+    let text = git(&w.root, &["show", &format!("{STAGING}:{lists}")]) + "\n";
+    let left: String = text
+        .split_inclusive('\n')
+        .filter(|l| !l.starts_with("- [ ] T01 "))
+        .collect();
+    assert_ne!(left, text);
+    let open = format!("{SPEC}/tasks/F900.T01.md");
+    let was = filed(w, &[(&lists, &left), (&open, own)]);
+    git(&w.tree, &["checkout", "-q", "--detach", &was]);
+    was
+}
 
 // A task that is a file of its own is handed in as a line's is: its file moved to `tasks/closed/` in the one commit, the lists as they
 // stood, the box read as ticked there and once promoted.
 #[test]
 fn a_hand_in_of_a_task_that_is_a_file_moves_it_to_closed_in_its_one_commit() {
     let w = World::new("flow-hand-in-file");
-    let filing = w.root.parent().unwrap().join("filing");
-    let at = filing.to_string_lossy().into_owned();
-    git(
-        &w.root,
-        &["worktree", "add", "-q", "--detach", &at, STAGING],
-    );
     let lists = format!("{SPEC}/tasks.md");
-    let text = std::fs::read_to_string(filing.join(&lists)).unwrap();
-    let left: String = text
-        .split_inclusive('\n')
-        .filter(|l| !l.starts_with("- [ ] T01 "))
-        .collect();
-    assert_ne!(left, text);
-    put(&filing, &lists, &left);
     let (open, closed) = (
         format!("{SPEC}/tasks/F900.T01.md"),
         format!("{SPEC}/tasks/closed/F900.T01.md"),
     );
-    let own = "---\nid: F900.T01\ntitle: the flow's first task\n---\n\nWhy.\n";
-    put(&filing, &open, own);
-    git(&filing, &["add", "-A"]);
-    git(&filing, &["commit", "-qm", "900: T01 a file"]);
-    let was = git(&filing, &["rev-parse", "HEAD"]).trim().to_owned();
-    git(&w.root, &["update-ref", STAGING, &was]);
-    git(&w.tree, &["checkout", "-q", "--detach", &was]);
+    let was = t01_a_file(&w, OWN);
     assert!(!w.ticked_at(&was, "T01"));
     handed(&w.hand_in());
     let tip = w.tip(STAGING);
@@ -49,6 +67,32 @@ fn a_hand_in_of_a_task_that_is_a_file_moves_it_to_closed_in_its_one_commit() {
     assert!(w.ticked_at(&tip, "T01") && !w.ticked_at(&tip, "T02"));
     assert!(w.promote());
     assert!(w.ticked_at(&w.tip(DEVELOP), "T01"));
+}
+
+// The same with two notes folded into the task's file: the one its builder had goes with it to `tasks/closed/`, and the one filed late, once
+// the builder had the tree, stands open as a file of its own, after the promotion too.
+#[test]
+fn a_late_note_in_a_task_s_file_is_a_file_of_its_own_after_the_hand_in() {
+    let w = World::new("flow-hand-in-file-late");
+    let had = format!("{FOLDED}a quote\n");
+    let seen = with_notes(OWN, &had).unwrap();
+    t01_a_file(&w, &seen);
+    let late = with_notes(&seen, &format!("{had}{FOLDED}a slip{LATE}t01 held T01]\n"));
+    filed(
+        &w,
+        &[(&format!("{SPEC}/tasks/F900.T01.md"), &late.unwrap())],
+    );
+    handed(&w.hand_in());
+    assert!(w.promote());
+    for tip in [w.tip(STAGING), w.tip(DEVELOP)] {
+        assert!(w.ticked_at(&tip, "T01"));
+        let at = |rel: &str| git(&w.root, &["show", &format!("{tip}:{SPEC}/tasks/{rel}")]);
+        let closed = at("closed/F900.T01.md");
+        let kept = closed.contains(had.trim_end()) && !closed.contains("a slip");
+        assert!(kept, "{closed}");
+        let own = at("F900.T01a.md");
+        assert!(own.contains("title: a slip (folded into T01 late"), "{own}");
+    }
 }
 
 // The verdicts of `plan`'s blocks and of its T01 section, each at the digest of its text, as `make plan-verdict` records them.

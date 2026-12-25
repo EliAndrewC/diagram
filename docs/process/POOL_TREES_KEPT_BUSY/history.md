@@ -192,3 +192,15 @@
 - **Taken**: `queue_file`: a builder whose task must wait on another writes the wait onto `staging` and frees its tree.
   501 T25 had held b6 for a wait on T01, nothing in it to do, on 2026-12-22.
 - **Reopens**: a task handed out while `staging` holds its wait, or one held by a wait the session took off its line.
+
+## The research places filled by the runner (2026-12-24, the GM's ask of 3:46 PM ET, in no task; the commit that adds this entry)
+
+- **Weighed**: a research task briefed as a builder's, in a light tree, against `make page-session` started by the runner; and the session
+  choosing its own work from a general brief, against the runner naming it.
+- **Rejected**: the builder's way: a queue has no hand-in, its tree being filed as it ends. The choice left to the session: two started
+  together chose the same task, and the claim is only as good as the session's reading of it.
+- **Weighed**: the documents' builders left to a loop of the session's, since the runner's launch did not cap their scripts' memory, against
+  the cap put into the launch.
+- **Rejected**: the loop: it lived in the session's own folder, and its list was made by hand until it ran out with seven that could start.
+- **Taken**: `runner_dispatches`, one start a sweep; a refused start is made again ten minutes on (GUESS).
+- **Reopens**: a place empty past ten minutes with the runner alive, or a task worked by two sessions at once.

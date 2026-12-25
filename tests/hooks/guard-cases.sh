@@ -24,7 +24,7 @@ cargo=${L7R_GUARD_CARGO:-cargo}; [ -z "${L7R_GUARD_CARGO:-}" ] && [ -x "$real/.c
 . "$tree/scripts/hooks/lib/build-slot.sh"
 t0=${EPOCHREALTIME/,/.}
 build_slot_cargo "$cargo"
-HOME=$BUILD_SLOT_HOME build_slot_take "${tree##*/} (pid $$): cargo test -p l7r_guard --lib $*" "" "$tree" l7r_guard guard-cases
+BUILD_SLOT_TARGET=$CARGO_TARGET_DIR/debug HOME=$BUILD_SLOT_HOME build_slot_take "${tree##*/} (pid $$): cargo test -p l7r_guard --lib $*" "" "$tree" l7r_guard guard-cases
 "$cargo" test -q --manifest-path "$tree/rust/Cargo.toml" -p l7r_guard --lib -- "$@"
 rc=$?
 build_slot_drop

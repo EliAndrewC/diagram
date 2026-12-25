@@ -63,14 +63,21 @@ pub(super) fn resolve_parts(
         .filter(|p| !archived.iter().any(|(a, _)| a == *p))
         .collect();
     // each review record after the rest, beside its feature's merged plan.md: the one resolved here, else the one the pick wrote
+    let read = super::Unmerged::read(root, &merged)?;
     let mut texts: Vec<Option<Result<(String, &'static str), String>>> = merged
         .iter()
-        .map(|p| (!spec_file(p, RECORD)).then(|| resolved(root, &scratch, p, None, sha)))
+        .map(|p| (!spec_file(p, RECORD)).then(|| resolved(root, &scratch, (p, &read), None, sha)))
         .collect();
     for i in 0..merged.len() {
         if texts[i].is_none() {
             let plan = merged_plan(root, merged[i], &merged, &texts);
-            texts[i] = Some(resolved(root, &scratch, merged[i], plan.as_deref(), sha));
+            texts[i] = Some(resolved(
+                root,
+                &scratch,
+                (merged[i], &read),
+                plan.as_deref(),
+                sha,
+            ));
         }
     }
     let texts: Vec<Result<(String, &'static str), String>> = texts.into_iter().flatten().collect();

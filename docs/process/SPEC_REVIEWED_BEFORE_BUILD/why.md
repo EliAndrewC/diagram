@@ -16,9 +16,9 @@ the work fell short with no instruction disobeyed. So the spec is judged before 
     and then push its tasks and code, and its spec would never be asked for again.
   - Where the gate cannot name the features a push changes, or cannot ask whether a spec owes its verdict, it refuses, since
     otherwise no spec would be asked for.
-  - The code falls short of the rule in three cases: a push of a feature's code that changes nothing in its directory is not
-    asked for a verdict, a range git cannot read is taken for an empty push and passes, and a `spec.md` that is there but cannot be
-    read is taken as owing nothing, and its work passes. All are faults of the gate.
+  - A `spec.md` that is there but cannot be read owes its verdict, whatever it may say: nobody can tell that it was reviewed.
+  - The code falls short of the rule in two cases: a push of a feature's code that changes nothing in its directory is not
+    asked for a verdict, and a range git cannot read is taken for an empty push and passes. Both are faults of the gate.
   - The escape is for a spec superseded before it was built that `unbuilt_exempt` does not reach, because it already has tasks. It is the whole
     gate's one escape, so what its reason must hold, and what the gate still records, is
     `REVIEW_OWED_ON_OCCASION.escape_skips_refusal`'s.

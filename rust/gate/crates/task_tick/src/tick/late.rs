@@ -4,7 +4,7 @@
 //
 // So the tick of T<n>, a landing's and a hand tick alike, first takes each late note out of T<n>'s block and files it as an open box of its
 // own, before the GM's box, its research `rendering` as `make task-add` gives it. A plain note stays with T<n>. The new box is
-// `T<n><letter>`, the first letter that no id of the feature's tasks, archive or plan uses, and not the next free number: `make task-add`
+// `T<n><letter>` (a file of its own where T<n> is one, a box in the list where it is not), the first letter that no id of the feature's tasks, archive or plan uses, and not the next free number: `make task-add`
 // reserves numbers across trees under its filing lock, which the tick does not hold, and it never hands out a lettered id.
 //
 // A plain note filed after T<n>'s hand-in and before its tick is marked late here, because by then the lane's carry has deleted the task's
@@ -15,12 +15,13 @@
 // the hand-in (the land crate's `hand_in/late.rs`), so it stays with T<n> as built.
 
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_base::names::POOL_LOG;
 use l7r_gate_plan::plan::folded;
 use l7r_lane::lane_log::lines_of;
 use l7r_records::features::tasks::{done_text, id_key};
+use l7r_records::features::{task_file, task_view};
 
 // Every task id any of the feature's texts at `dir` names - `tasks` (its tasks.md as the tick read it), its archive and its plan
 // files - by its [`id_key`]: a quoted id taken too, so a new box never reuses a name the record already gives.
@@ -59,7 +60,7 @@ fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
                 .then(|| l["commit"].as_str().map(str::to_owned))
                 .flatten()
         })?;
-    // the commit's whole open tasks, its rolled-over parts read in their place, wherever the feature's directory stands in that commit
+    // the commit's whole open tasks, its rolled-over parts and the task files among them, wherever the feature's directory stands in it
     let home = l7r_gate_task_base::feature_path_at(root, &sha, &name)?;
     let show = |rel: &str| {
         let shown = crate::git_out(root, &["show", &format!("{sha}:{home}/{rel}")]).ok()?;
@@ -68,8 +69,7 @@ fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
             .success()
             .then(|| String::from_utf8_lossy(&shown.stdout).into_owned())
     };
-    show("tasks.md")?;
-    let text = l7r_records::features::archive::tasks_parts::full_with(&show);
+    let text = task_view::open_tasks_at(&show, root, &sha, &home);
     Some((sha, text))
 }
 
@@ -85,14 +85,44 @@ fn after_hand_in(root: &Path, dir: &Path, text: &str, task: &str) -> String {
     folded::marked(text, task, &folded::findings(&then, task), &who)
 }
 
-// `text` (the tasks.md of the feature at `dir`) with each late note under open `task`'s box taken out and filed as an open box of its own,
-// and what the tick says of each, one line a note. A note that no letter is left for stays under `task`, and that is said.
-pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> (String, Vec<String>) {
+// What [`split`] did: the open tasks' text, what the tick says of each note, one line a note, and, where the task is a file of its own,
+// what is to be written once nothing can refuse the tick: that file without the notes taken out of it, and each note's own file.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Split {
+    pub text: String,
+    pub said: Vec<String>,
+    pub files: Vec<(PathBuf, String)>,
+}
+
+impl Split {
+    // The files written, and staged as the archive's new ones are.
+    //
+    // # Errors
+    // A file that cannot be written, or git that cannot stage it.
+    pub fn write(&self, dir: &Path) -> Result<(), String> {
+        for (path, text) in &self.files {
+            crate::write_file(path, text.as_bytes())?;
+            let rel = path.strip_prefix(dir).unwrap_or(path).to_string_lossy();
+            l7r_records::features::archive::stage_paths(dir, &[&rel])?;
+        }
+        Ok(())
+    }
+}
+
+// `text` (the open tasks of the feature at `dir`) with each late note under open `task`'s box taken out and filed as an open box of its
+// own, or as a file where `task` is one. A note that no letter is left for stays under `task`, and that is said.
+//
+// # Errors
+// The task's own file unreadable, or its header with it.
+pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, String> {
     let marked = after_hand_in(root, dir, text, task);
     let text = marked.as_str();
     let notes = folded::late(text, task);
     if notes.is_empty() {
-        return (text.to_owned(), Vec::new());
+        return Ok(Split {
+            text: text.to_owned(),
+            ..Split::default()
+        });
     }
     let mut taken = named(dir, text);
     let number = task.trim_end_matches(|c: char| c.is_ascii_lowercase());
@@ -114,14 +144,56 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> (String, Vec<St
     for (_, note) in boxes.iter().rev() {
         out.replace_range(note.at..note.at + note.line.len(), "");
     }
+    let own = task_view::file_of(dir, task).filter(|(_, open)| *open);
+    let mut files = Vec::new();
+    if let Some((path, _)) = &own {
+        let left: String = folded::notes(&out, task)
+            .into_iter()
+            .flat_map(|note| [folded::FOLDED, note, "\n"])
+            .collect();
+        let whole = crate::read_strict(path)?;
+        let whole = task_view::with_notes(&whole, &left).map_err(|why| why.join("; "))?;
+        files.push((path.clone(), whole));
+    }
     for (id, note) in &boxes {
         let title = format!(
             "{} (folded into {task} late, {}: kept open at its tick, 477 T37)",
             note.finding, note.who
         );
-        out = l7r_gate_task_base::insert::add_box(&out, id, &title, false).applied(&out);
+        match &own {
+            // its line at the end, where the lines of the task files stand, to be counted open; its file is what is kept
+            Some((path, _)) => {
+                let (file, text) = own_file(path, id, &title);
+                out += &format!("- [ ] {id} {title}\n");
+                files.push((file, text));
+            }
+            None => {
+                out = l7r_gate_task_base::insert::add_box(&out, id, &title, false).applied(&out);
+            }
+        }
     }
-    (out, said)
+    Ok(Split {
+        text: out,
+        said,
+        files,
+    })
+}
+
+// The file of the new task `id`, `title` its title, beside its host's at `host`: where it goes and what it holds.
+fn own_file(host: &Path, id: &str, title: &str) -> (PathBuf, String) {
+    let name = host.file_name().unwrap_or_default().to_string_lossy();
+    // `F498.T06.md` gives `F498.T06a`, and a standalone task's file is named by its id alone
+    let id = name
+        .split_once('.')
+        .filter(|(feature, _)| feature.starts_with('F'))
+        .map_or(id.to_owned(), |(feature, _)| format!("{feature}.{id}"));
+    let fields = [
+        ("id", id.as_str()),
+        ("title", title),
+        ("research", "rendering"),
+    ];
+    let text = task_file::written(&fields, "");
+    (host.with_file_name(format!("{id}.md")), text)
 }
 
 #[cfg(test)]

@@ -24,7 +24,9 @@
   ],
   "named_by": [
     ".claude/agents/escalation-check.md",
-    "docs/guidance/research/research-doctrine.md"
+    "docs/guidance/research/research-doctrine.md",
+    "docs/process/TASK_APPROACH_ANSWERED/history.md",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json"
   ],
   "names": [
     {

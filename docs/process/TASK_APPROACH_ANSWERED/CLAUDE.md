@@ -2,6 +2,8 @@ A task's approach is answered in its plan before its tick, and again after a tri
 
 - `one_checklist`: the questions are those of `docs/process/approach-checklist.md`, for every feature's plan. No line in a plan names
   another list.
+- `property_traced`: a task that builds on something the engine does says who decided it: the research, the GM or us. What nobody
+  decided is ours, free to move, and is never given to the GM as a finding.
 - `map_work_questioned`: work on a map answers, in the same plan section, the questions of its occasion in
   `docs/process/map-work-checklist.md` too, a line each. No tool asks them, so nothing is refused.
 - `where_section_owed`: they are asked of a task that owes a plan section of its own. A build half's hand-in leaves them to its closing half.

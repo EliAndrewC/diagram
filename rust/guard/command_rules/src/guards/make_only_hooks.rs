@@ -104,19 +104,22 @@ lazy!(
     CARGO,
     format!(
         // by its path or behind a `\` too: the shell runs `\cargo` as cargo
-        r"{POS}\\?(?:\S*/)?cargo\s+(?:\+\S+\s+)?(?:build|test|run|clippy|check|fmt|llvm-cov|bench|nextest)\b"
+        r"{POS}\\?(?:\S*/)?cargo\s+(?:\+\S+\s+)?(?:build|test|run|clippy|check|fmt|llvm-cov|bench|nextest)(?:\W|$)"
     )
 );
 lazy!(
     RUSTFMT,
-    format!(r"(?:{POS}|\bxargs\s+(?:-\S+\s+)*|-exec(?:dir)?\s+)(?:\S*/)?rustfmt(?![\w.-])")
+    format!(
+        r"(?:{POS}|(?:^|\W)xargs\s+(?:-\S+\s+)*|-exec(?:dir)?\s+)(?:\S*/)?rustfmt(?:[^\w.-]|$)"
+    )
 );
 lazy!(
     RUSTFMT_INFO,
     r"(?:\S*/)?rustfmt\s+(?:--version|-V|--help|-h)(?=\s*(?:$|[;&|\n)]))"
 );
-const BINARIES: &str =
-    r"(?:l7r-guard|l7r-gate|l7r-rust|l7r-browser|l7r-embed|l7r-mode-a|hamlet)(?![\w.-])";
+// Every program the workspace builds, the gate's one an area (`l7r-gate-land`, as `l7r_base::names::is_gate` reads them) by their form;
+// `tests/programs.rs` holds this to the workspace's manifests, so a program added outside that form is red there until it is named here.
+const BINARIES: &str = r"(?:l7r-guard|l7r-gate(?:-[a-z]+)?|l7r-pool|l7r-rust|l7r-browser|l7r-embed|l7r-mode-a|hamlet)(?:[^\w.-]|$)";
 // a path's directories hold no `=`: `b=$d/tool/l7r-guard` binds the path and runs nothing. A whole `$(...)` can be part of a path, so
 // `$(pwd)/tool/l7r-guard` is a run, but a bare `)` cannot: `POS` takes the `(` in `ls $(pwd)/x` as a command's start, and the run would
 // begin at `pwd` and cross the `)`
@@ -129,10 +132,14 @@ lazy!(
     BOUND,
     format!(r"(?<![\w$])([A-Za-z_]\w*)=(?:[^\s;&|()]*/)?{BINARIES}")
 );
-lazy!(MAKE_ARGS, format!(r"{POS}(?:\$\(MAKE\)|make)\b([^\n;|&]*)"));
+// the words after a make, in the first group or the second; a make with none is no match, having no variable to double
+lazy!(
+    MAKE_ARGS,
+    format!(r"{POS}(?:make([^\w\n;|&][^\n;|&]*)|\$\(MAKE\)(\w[^\n;|&]*))")
+);
 lazy!(ASSIGN, r"(?<!\S)([A-Za-z_][A-Za-z0-9_]*)=");
 lazy!(OVERRIDE, r"\b(?:REF_WHY|REF_OK|GATE_OK)=");
-lazy!(AT_MAKE, format!(r"{POS}make\b"));
+lazy!(AT_MAKE, format!(r"{POS}make(?:\W|$)"));
 lazy!(AT_OVERRIDE, format!(r"{POS}(?:REF_WHY|REF_OK|GATE_OK)="));
 lazy!(SUITE, r"[\w./-]*tests/hooks/test-[\w-]*-hooks\.sh");
 lazy!(REDIR, r"^(?:\d?>>?&?\S+|\d?<\S+)$");
@@ -231,7 +238,7 @@ fn doubled_var(clean: &str) -> String {
     for m in MAKE_ARGS.captures_iter(clean).map_while(Result::ok) {
         let mut seen = Vec::new();
         for assign in ASSIGN
-            .captures_iter(m.get(1).map_or("", |g| g.as_str()))
+            .captures_iter(m.get(1).or_else(|| m.get(2)).map_or("", |g| g.as_str()))
             .map_while(Result::ok)
         {
             let name = assign.get(1).map_or("", |g| g.as_str());
@@ -466,7 +473,7 @@ fn bound_run(clean: &str, text: &str) -> bool {
         .filter_map(|c| c.get(1).map(|n| n.as_str().to_owned()))
         .any(|name| {
             hit(
-                &re(&format!(r#"{POS}"?\$(?:{name}|\{{{name}\}})(?![\w])"#)),
+                &re(&format!(r#"{POS}"?\$(?:{name}|\{{{name}\}})(?:\W|$)"#)),
                 text,
             )
         })

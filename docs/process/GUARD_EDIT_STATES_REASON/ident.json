@@ -46,6 +46,10 @@
       "why": "the make-only guard's other rules (make, cargo, entry points) and the seams of its shell reading; the tests of a guard file's shell write name their rule"
     },
     {
+      "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs",
+      "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules on the project's programs; no guard file is written in it"
+    },
+    {
       "tests": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
       "why": "the recipe-comment detector, which is RECIPE_COMMENT_NEVER_RUNS's, and an input naming no file"
     },

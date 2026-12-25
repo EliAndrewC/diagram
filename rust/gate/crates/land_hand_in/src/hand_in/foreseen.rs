@@ -143,7 +143,7 @@ fn met(
         paths.extend(both);
         paths.sort();
         paths.dedup();
-        kept_work::snapshot_of(&top, &index, &paths)?
+        kept_work::snapshot_of(&top, &index, &from, &paths)?
     };
     let commit = ["commit-tree", &work, "-p", &from, "-m", "asked of staging"];
     let sha = must(&top, &commit)?;

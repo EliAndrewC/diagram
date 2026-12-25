@@ -19,7 +19,9 @@ seven checks and 0100 about three; the tripwires were set to fire on both third 
   of the check's own finding that keeps failing is a loop the arbiter should judge. The count is kept per footnote, so neither
   a hand fix nor a landing on main resets it; `HOLD_AT`, 2, a GUESS set to match the round cap's two, holds the third round as
   the round cap holds a page's. A footnote flagged twice with nothing changed between is not held, since no fix was tried (a
-  canon note read NOT-READABLE every round), and a new footnote, or one whose last round passed it, never is.
+  canon note read NOT-READABLE every round), and a new footnote, or one whose last round passed it, never is. One trigger
+  holds all of a page's such footnotes, since the arbiter judges the loop, not a note: one trigger each stopped a read already
+  allowed again for the next footnote.
 - **`reversal_tripped`: text that comes back is an oscillation.** An Edit whose new text is an earlier Edit's replaced text in
   the same file (read from the feature's event log) trips it; so does a page's or pop-up's block an earlier version had, a
   later one dropped and the latest has again, compared by words over the versions each check dispatch found, because the

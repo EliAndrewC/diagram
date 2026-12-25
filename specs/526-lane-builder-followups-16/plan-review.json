@@ -401,6 +401,19 @@
     ],
     "verdict": "BLOCKED"
    }
+  },
+  "T93": {
+   "section_sha256": "b2a794017048c60645cf305cbee07afc4f1fd535c83a178f5d9738f5195a0a55",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T93@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T93's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -546,6 +559,42 @@
    "sha256": "f374e98be0f92d9a5fe06c33054634075e2064583fbb14234760f052b48c18cb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T91 (a snapshot cut before a waiting `[blocking]` cure is red for develop's own red, and its first change is ejected for it; found by T59's scenario tests)": {
+   "sha256": "ebf97c531104b0653541ff637657fa5c2b69183ea3ce6116674a99e6ee9b68f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "f9a6d41f7b3cd8ec7a2e6134f35159fcc0ab8a165d7d20054cac2f21dcaa1fa0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T93 (a red of `develop`'s own that no probe asks for is bisected, and the first change of the snapshot is ejected for it; read in the code by T91)": {
+   "sha256": "b27554605233d02a807af69be962e19115a0205eb9e28d065da2a3cf9a7abb0e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "2da5311d045b4589205354304ec0214fb03d46e10d5d724917bc56ce5190a761",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T75 (one trigger a page and round holds every footnote whose fix keeps failing: the round arbiter's own fix, `round:quote-check|q:0486@4`)": {
+   "sha256": "b5fc48c01b3f7215a67bfb5e7ab798fcf269749e143f5ad2b81424d6a3e8e499",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "9a8e52800e1bc62d4fef5ebaec9976c05ce42565abbc84b39ba6cc1e35b1de60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   }
  },
@@ -1608,6 +1657,260 @@
      "summary": "The measure_* crates' readers of .meta.json are left",
      "class": "within",
      "why": "The task line names prompts() in procedure-close; those are reports over their own window with no bundle to bound by, so the fix does not apply to them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T91 (a snapshot cut before a waiting `[blocking]` cure is red for develop's own red, and its first change is ejected for it; found by T59's scenario tests)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T91-ask-first",
+     "summary": "Before a red is placed or bisected, staging is read for a non-ejected [blocking] hand-in past the snapshot's end; with one, the checks run once on develop, and a red develop shows too ejects nothing (item 7)",
+     "class": "within",
+     "why": "This is the outcome the task line asks for: the red the waiting cure mends, develop's own, is no longer charged to the snapshot's first change."
+    },
+    {
+     "id": "T91-snapshot-cures-applied",
+     "summary": "Develop's run has the cures the snapshot itself holds applied, so a red they mend is not counted as develop's (item 7)",
+     "class": "within",
+     "why": "It keeps a red develop no longer shows, once those cures are in, from excusing a change; it leaves no part of the task's case out."
+    },
+    {
+     "id": "T91-green-or-other-red",
+     "summary": "Where develop is green, or red only in tests the snapshot passes, the red is placed or bisected as today (item 7)",
+     "class": "within",
+     "why": "A red develop does not show is a change's own; ejection for it is unchanged, and the task asks nothing else of that case."
+    },
+    {
+     "id": "T91-unnamed-red",
+     "summary": "A red on develop whose output names no case is read as possibly the snapshot's red, and nothing is ejected (item 7)",
+     "class": "within",
+     "why": "It errs toward not ejecting a sound change, the harm the task names; a change that is red is judged by the next snapshot."
+    },
+    {
+     "id": "T91-hold",
+     "summary": "A red change in a snapshot whose develop is red as well is not ejected by that snapshot; the next one, holding the cure or cut again, judges it (items 7 and 10)",
+     "class": "within",
+     "why": "The judgment is put off to a named snapshot with a stated end, not dropped; no red change reaches develop by it."
+    },
+    {
+     "id": "T91-wait-stands",
+     "summary": "The waiting cure is not run with the snapshot; the wait of waits.rs stands (items 2 and 8)",
+     "class": "within",
+     "why": "The task line describes the wait as how the state arises and asks that the red not be mischarged; it does not ask that the wait be removed."
+    },
+    {
+     "id": "T91-other-sites",
+     "summary": "The same question covers a second [blocking] hand-in after a first one's prefix, a cure handed in while the snapshot ran, and the record's placement by files (item 9)",
+     "class": "within",
+     "why": "The same cause at its other sites, met by the one question; it carries the task's fix through, and takes nothing out."
+    },
+    {
+     "id": "T91-left-T93",
+     "summary": "A red of develop's own in no crate test unit with no [blocking] hand-in on staging to mend it is still charged to the first change; left to T93, to land before T92",
+     "class": "within",
+     "why": "FR-001 has each task worked as its own line says, and T91's line is a [blocking] cure left out of the snapshot. Here there is no cure to leave out: a separate defect with its own trigger, which the plan names and files as its own task, with its place in the order, and does not call acceptable."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T93 (a red of `develop`'s own that no probe asks for is bisected, and the first change of the snapshot is ejected for it; read in the code by T91)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T93-1 ask develop before the charge",
+     "summary": "A search ending at the first change, or right after a prefix answered by develop, runs the snapshot's red checks once on develop before charging; a search that passed a prefix it ran asks nothing",
+     "class": "within",
+     "why": "This is the task line's defect: the charge made with no run of develop. A prefix that ran green is evidence the red came after it, so nothing asked for is left out."
+    },
+    {
+     "id": "T93-2 develop's own red",
+     "summary": "Red on develop both ways: one develop repair of the shared units, joined while it stands, and no change ejected; at every site before the charge (main_red, stuck, step 2b, brought)",
+     "class": "within",
+     "why": "Does what the task line asks and carries the one rule through every site of the cause, as the GM's RN-259 words ask."
+    },
+    {
+     "id": "T93-3 charged as today",
+     "summary": "Develop not red, or red only in tests the snapshot passes: the change is charged; red only with the cures: the cure is charged",
+     "class": "within",
+     "why": "In each case the red is not develop's own, so the task does not reach it."
+    },
+    {
+     "id": "T93-4 cure whose base is absent",
+     "summary": "A cure built on a change of the chain cannot be run on develop; develop runs without it and its red counts only where both outputs name a failing case, so a red with no named case is still charged to the change",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names a check that names no case, and this leaves one such combination charged. Develop with that cure alone cannot be built, and develop red without the cure is what the cure is there to mend, so a nameless red there does not show that the snapshot's red is develop's. The deciding run is impossible, not merely costly, and the line itself is limited to a red no [blocking] hand-in on staging mends."
+    },
+    {
+     "id": "T93-5 nameless red read as the same red",
+     "summary": "Outside T93-4, a red with no named case in either run is read as develop's; a change's own red it may hide is judged by the next snapshot",
+     "class": "within",
+     "why": "The task line lists a check that names no case. The hidden red is delayed and not dropped, since nothing is promoted meanwhile."
+    },
+    {
+     "id": "T93-6 later snapshot",
+     "summary": "While a develop repair of the same units stands, develop is asked before the search, and not twice",
+     "class": "within",
+     "why": "Order and cost of the same question; the outcome is the same."
+    },
+    {
+     "id": "T93-7 found and left (T94)",
+     "summary": "A develop red the record places on a change by a file it touched still ejects that change; filed as T94, to land before T92",
+     "class": "within",
+     "why": "T93's line is of a red that is bisected and charged to the first change, with no change placed for a suite; a placed red is never bisected. It is a separate defect, stated openly and given its own task and order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T93-1 develop asked once before the charge",
+     "summary": "Where the search ends at the first change, or right after a prefix answered by develop, the snapshot's red checks run on develop with the cures held; not red, or red only in tests the snapshot passes, charges the change",
+     "class": "within",
+     "why": "This is the run of develop the task line says is missing, at the point where the charge is made"
+    },
+    {
+     "id": "T93-2 cure's own red",
+     "summary": "Red with cures and not red without them is charged to the cure",
+     "class": "within",
+     "why": "A red the cure brought is a hand-in's own red, so the goal holds"
+    },
+    {
+     "id": "T93-3 develop's own red",
+     "summary": "Red both ways, or red with no cure to apply, is one develop repair and no change is ejected",
+     "class": "within",
+     "why": "The task's outcome itself"
+    },
+    {
+     "id": "T93-4 cure whose base is absent",
+     "summary": "A cure built on a change of the chain cannot be run on develop; develop runs without the cures and its red counts only where both outputs name a failing case, so a red with no named case is still charged to the change",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Running develop with that cure is impossible, not awkward: its base is not there. With no case named, nothing tells develop's red from the one the cure mends, so a change's own red could be excused. The task line itself covers only reds no [blocking] hand-in on staging mends, and that cannot be established here. A named case is still caught"
+    },
+    {
+     "id": "T93-5 cure that does not apply on develop",
+     "summary": "New this round: a cure that does not apply to develop is handled as in T93-4, a red with no named case charged to the change as today",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from T93-4: the cause is a conflict and not an absent base, but develop with the cure in it likewise cannot be produced, and the same red is left undecidable. Running without the other cures too loses nothing: with one cure unapplied an unnamed red stays undecidable either way, and a named one still counts"
+    },
+    {
+     "id": "T93-6 red with no named case, no such cure",
+     "summary": "Read as the same red, so develop's; it may hide a change's own, which the next snapshot judges, nothing promoted meanwhile",
+     "class": "within",
+     "why": "The task line names a check that names no case; a hidden red is judged later and is never promoted"
+    },
+    {
+     "id": "T93-7 one question for every site",
+     "summary": "The first change, main_red, stuck.rs, step 2b and brought.rs all follow the same question",
+     "class": "within",
+     "why": "Carries the rule to each place of the same cause, as RN-259 asks"
+    },
+    {
+     "id": "T93-8 develop asked first while its repair stands",
+     "summary": "A later snapshot asks develop before the search where a repair of the same units stands",
+     "class": "within",
+     "why": "Same outcome with no bisection; not red then, the search runs as today"
+    },
+    {
+     "id": "T93-9 record-placed red left to T94",
+     "summary": "A red the record places on a change that touched the named file is still ejected without a run of develop; filed as T94, landing before T92",
+     "class": "within",
+     "why": "The task line covers reds that are bisected and charged to the first change with no change placed; this one is placed by the record, never bisected, and is filed with its order stated"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T93@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T93's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T93"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T75 (one trigger a page and round holds every footnote whose fix keeps failing: the round arbiter's own fix, `round:quote-check|q:0486@4`)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T75-1",
+     "summary": "One trigger a page, its detail naming every footnote of the page flagged in HOLD_AT rounds with its flagged lines, those the bundle does not carry included",
+     "class": "within",
+     "why": "The task line asks for exactly this: every flagged footnote of the unit and round listed in one trigger."
+    },
+    {
+     "id": "T75-2",
+     "summary": "The ruling clears every footnote the trigger was opened for: count 1 after a continue, else 0",
+     "class": "within",
+     "why": "The task line: one ruling clears them all. The count after a continue keeps 399 FR-002's one more round, tripping again on a further flag."
+    },
+    {
+     "id": "T75-3",
+     "summary": "A footnote that comes due while the page's trigger is open waits on it, opens no second one then, and is not cleared by its ruling",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It can cost a second ruling on one page, so it narrows 'once, not once a footnote'. But what one ruling clears is what the trigger listed, and 399 FR-002 holds a footnote until the arbiter rules on a detail naming it and its findings; clearing one never shown would let it past with no ruling. The footnotes already due at opening, the case the task was filed on, are all listed and cleared."
+    },
+    {
+     "id": "T75-4",
+     "summary": "A bundle of several pages opens each page's trigger at once and is refused once naming them all",
+     "class": "within",
+     "why": "The task's unit is the page; opening them together serves one stop and one batch ruling rather than one a page in turn."
+    },
+    {
+     "id": "T75-5",
+     "summary": "A footnote the bundle carries unchanged since it was flagged is neither held nor listed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrower than 'every flagged footnote' read literally, but already set by accepted 399 FR-002, which trips only on a footnote dispatched again changed once more; with no new fix tried there is no failing fix to rule on."
+    },
+    {
+     "id": "T75-6",
+     "summary": "A footnote flagged once, or passed at its last reading, is never held or listed; HOLD_AT stays 2; round number, home feature and refusal wording kept",
+     "class": "within",
+     "why": "399 FR-002's two rounds and FR-003, unchanged; the task asks for no change to the count."
+    },
+    {
+     "id": "T75-7",
+     "summary": "Only fixloop.rs changes; the round cap's own trigger is left, being a unit's already",
+     "class": "within",
+     "why": "The task names hold in that file, and the plan states the other trigger is not opened a footnote at a time."
+    },
+    {
+     "id": "T75-8",
+     "summary": "The hand-in carries ARBITER_FIX for round:quote-check|q:0486@4, which writes the done row; 514's T04, T06 and T09 are ticked after it",
+     "class": "within",
+     "why": "The task line asks for the fix to be recorded so that feature 514's ticks are released."
     }
    ]
   }

@@ -227,8 +227,13 @@ pub(super) fn patch(c: &Change, a: &Tree, b: &Tree, around: usize) -> String {
     }
     let (was, now) = (a.get(&c.old), b.get(&c.path));
     let text = |t: Option<&String>| t.cloned().unwrap_or_default();
+    let mode = match (was, now) {
+        (None, _) => "new file mode 100644\n",
+        (_, None) => "deleted file mode 100644\n",
+        _ => "",
+    };
     format!(
-        "{head}--- {}\n+++ {}\n{}",
+        "{head}{mode}--- {}\n+++ {}\n{}",
         named("a", &c.old, was.is_some()),
         named("b", &c.path, now.is_some()),
         hunks(&text(was), &text(now), around)

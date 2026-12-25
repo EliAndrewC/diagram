@@ -27,6 +27,8 @@ pub const BACK: &str = "light-back";
 pub const CONVERSION: &str = "process-decision-conversion";
 // The kind tag's word for documents and records.
 const DOCS: &str = "docs";
+// The kind tag of the research record's work.
+pub const RESEARCH: &str = "docs/map";
 
 // Whether a task's `line` says its change compiles nothing: its kind tag `docs`, the conversion's procedure tag, or a measurement
 // (read as the policy's class reads one and briefed KIND=measurement, `l7r_lane_facts::builder_brief::measurement`), whatever its kind tag,
@@ -107,6 +109,17 @@ impl Lights {
                 .and_then(|l| l7r_records::procedure::of(&l))
                 .is_some_and(|p| p.is_ok_and(|n| n == CONVERSION || n == CLOSE_OUT))
         })
+    }
+
+    // Whether every one of `tasks` of feature `key` is research, its kind tag [`RESEARCH`], read at any light count.
+    #[must_use]
+    pub fn research(&self, key: &str, tasks: &[String]) -> bool {
+        let tagged = |l: String| matches!(l7r_base::change_kind::of(&l), Some(Ok(t)) if t.written() == RESEARCH);
+        !tasks.is_empty()
+            && tasks.iter().all(|t| {
+                let (key, t) = l7r_base::names::own(key, t);
+                self.line_of(key, t).is_some_and(tagged)
+            })
     }
 
     // GUARD_EDIT_OK: feature 511 T23 - adding an operation, work no builder does read where the runner walks the ranking

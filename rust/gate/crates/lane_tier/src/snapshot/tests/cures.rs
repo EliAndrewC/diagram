@@ -6,7 +6,7 @@ use super::waits::{ejected, hand, lists_apart, step_once, world};
 use super::*;
 
 // The blocking hand-in: `uses.txt`, red without the `mod.txt` of the change it was built on, and `files`.
-fn cure(w: &World, files: &[(&str, &str)], built_on: &[&String]) -> String {
+pub(super) fn cure(w: &World, files: &[(&str, &str)], built_on: &[&String]) -> String {
     let tasks = format!("{BLOCKING}\n");
     let mut all = vec![("specs/77-x/tasks.md", tasks.as_str()), ("uses.txt", "u\n")];
     all.extend(files);
@@ -122,7 +122,11 @@ fn a_placed_change_is_not_spared_for_a_cure_whose_base_the_prefix_before_it_lack
 }
 
 // The tier's step over `checks`, each red in what `red` says of the tree's files: `None` where it is green.
-fn said_step(w: &World, checks: &[&str], red: &dyn Fn(&dyn Fn(&str) -> bool) -> Option<String>) {
+pub(super) fn said_step(
+    w: &World,
+    checks: &[&str],
+    red: &dyn Fn(&dyn Fn(&str) -> bool) -> Option<String>,
+) {
     let run = |tree: &Path, _: &str, attempt: &Path| {
         let said = red(&|f| tree.join(f).exists());
         std::fs::write(attempt, said.as_deref().unwrap_or_default()).unwrap();
@@ -144,12 +148,12 @@ fn said_step(w: &World, checks: &[&str], red: &dyn Fn(&dyn Fn(&str) -> bool) -> 
     step(&tier, &mut None).unwrap();
 }
 
-fn panicked(test: &str) -> String {
+pub(super) fn panicked(test: &str) -> String {
     format!("thread '{test}' panicked at gate/crates/checks/src/x.rs:1:5:\n")
 }
 
 // `develop` holding `broken.txt`, the red the cure mends: each prefix is red without the cure.
-fn broken(tag: &str) -> World {
+pub(super) fn broken(tag: &str) -> World {
     let w = world(tag);
     hand(&w, "T06", &[("broken.txt", "b\n")], &[]);
     git(&w.root, &["update-ref", DEVELOP, STAGING]);

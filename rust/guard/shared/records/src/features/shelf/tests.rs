@@ -4,24 +4,24 @@ use l7r_base::tempdir::TempDir;
 
 use super::*;
 
-const NAME: &str = "498-x";
-const OPEN: &str = "specs/open/features/498-x";
-const CLOSED: &str = "specs/closed/features/498-x";
+pub(super) const NAME: &str = "498-x";
+pub(super) const OPEN: &str = "specs/open/features/498-x";
+pub(super) const CLOSED: &str = "specs/closed/features/498-x";
 
-fn put(t: &TempDir, rel: &str, text: &str) {
+pub(super) fn put(t: &TempDir, rel: &str, text: &str) {
     let p = t.path().join(rel);
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
     std::fs::write(p, text).unwrap();
 }
 
-fn git(t: &TempDir, words: &[&str]) -> String {
+pub(super) fn git(t: &TempDir, words: &[&str]) -> String {
     let done = l7r_base::testkit::git::run(&t.path().to_string_lossy(), words);
     assert!(done.ok(), "{words:?}");
     done.out
 }
 
 // The feature at `home` with the box `mark`, committed.
-fn tree(home: &str, mark: &str) -> TempDir {
+pub(super) fn tree(home: &str, mark: &str) -> TempDir {
     let t = TempDir::new("shelf");
     put(&t, &format!("{home}/spec.md"), "# X\n\n**Status**: Open\n");
     put(
@@ -46,7 +46,7 @@ fn tree(home: &str, mark: &str) -> TempDir {
     t
 }
 
-fn staged(t: &TempDir) -> String {
+pub(super) fn staged(t: &TempDir) -> String {
     git(t, &["diff", "--cached", "--name-only", "--no-renames"])
 }
 

@@ -1,9 +1,12 @@
 // The pool's log as a hand-in reads it: the tree a done commit was made in, and what the lines since a tree's take say of its hold
 // - its briefs, the entry and kind they name, and the done commits its handout built on.
 
+use std::cell::RefCell;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::time::SystemTime;
 
 use serde_json::Value;
 
@@ -29,20 +32,55 @@ fn since_taken(p: &Pool, tree: &Path, event: &str) -> Vec<Value> {
 
 // [`since_taken`], but where `past_grown`, a take that a repair's grow wrote (`"grown": true`, `builder_tree/grow.rs`) starts no
 // new hold: a grow keeps the hold it extends.
-//
-// The log is read from its end, only as far back as the hold's start: it grows by megabytes a day, and one ask reads it several times.
 fn since(p: &Pool, tree: &Path, event: &str, past_grown: bool) -> Vec<Value> {
-    let Ok(mut log) = File::open(p.common.join("builder-pool.log")) else {
+    let ours = hold_lines(p, tree);
+    let from = if past_grown {
+        None
+    } else {
+        ours.iter().rposition(starts)
+    };
+    let of = ours[from.unwrap_or(0)..].iter();
+    of.filter(|e| e["event"] == event).cloned().collect()
+}
+
+// Whether a line of the pool's log starts a hold or extends one.
+fn starts(e: &Value) -> bool {
+    matches!(e["event"].as_str(), Some("take" | "make" | "adopt"))
+}
+
+// A log as it stood when it was read, its length and its time, and the tree asked of.
+type Asked = (PathBuf, u64, Option<SystemTime>, PathBuf);
+
+thread_local! {
+    // The last answer of [`hold_lines`]: one hand-in asks it several times, of a log of tens of megabytes.
+    static LAST: RefCell<Option<(Asked, Rc<Vec<Value>>)>> = const { RefCell::new(None) };
+}
+
+// `tree`'s lines since its hold began, a grow's take read past, oldest first; all of them where the log shows no start.
+fn hold_lines(p: &Pool, tree: &Path) -> Rc<Vec<Value>> {
+    let at = p.common.join("builder-pool.log");
+    let stood = std::fs::metadata(&at).ok();
+    let len = stood.as_ref().map_or(0, std::fs::Metadata::len);
+    let time = stood.and_then(|m| m.modified().ok());
+    let asked = (at, len, time, tree.to_path_buf());
+    let last = LAST.with(|l| l.borrow().clone());
+    if let Some((_, lines)) = last.filter(|(of, _)| *of == asked) {
+        return lines;
+    }
+    let lines = Rc::new(read_back(&asked.0, tree));
+    LAST.with(|l| *l.borrow_mut() = Some((asked, Rc::clone(&lines))));
+    lines
+}
+
+// [`hold_lines`], read. The log is read from its end, only as far back as the hold's start: it grows by megabytes a day.
+fn read_back(at: &Path, tree: &Path) -> Vec<Value> {
+    let Ok(mut log) = File::open(at) else {
         return Vec::new();
     };
     let tree = tree.to_string_lossy();
     // a line that names the tree holds its path as it stands, but one another writer may have escaped is parsed to be told
     let plain = tree.is_ascii() && !tree.contains(['"', '\\']);
     let of_tree = |l: &&str| !plain || l.contains(&*tree);
-    let held = |e: &Value| {
-        matches!(e["event"].as_str(), Some("take" | "make" | "adopt"))
-            && !(past_grown && e["grown"] == true)
-    };
     let mut at = log.metadata().map_or(0, |m| m.len());
     // the end of a line whose beginning stands in the piece before
     let mut rest = Vec::new();
@@ -66,10 +104,8 @@ fn since(p: &Pool, tree: &Path, event: &str, past_grown: bool) -> Vec<Value> {
             if e["tree"].as_str() != Some(&*tree) {
                 continue;
             }
-            let began = held(&e);
-            if e["event"] == event {
-                ours.push(e);
-            }
+            let began = starts(&e) && e["grown"] != true;
+            ours.push(e);
             if began {
                 ours.reverse();
                 return ours;
@@ -193,16 +229,9 @@ pub fn base_held(p: &Pool, tree: &Path) -> Vec<String> {
 // detail after it. False where the log shows no such start, since what cannot be read is not known to be unbriefed.
 #[must_use]
 pub fn unbriefed(p: &Pool, tree: &Path, holder: &str) -> bool {
-    let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
-    let ours: Vec<Value> = log
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|e| e["tree"].as_str() == Some(&*tree.to_string_lossy()))
-        .collect();
-    let start = |e: &Value| {
-        matches!(e["event"].as_str(), Some("take" | "make" | "adopt")) && e["grown"] != true
-    };
-    ours.iter().rposition(start).is_some_and(|from| {
-        ours[from]["detail"] == holder && !ours[from..].iter().any(|e| e["event"] == "brief")
-    })
+    let ours = hold_lines(p, tree);
+    // the first of them starts the hold, unless the log shows no start
+    ours.first()
+        .is_some_and(|e| starts(e) && e["grown"] != true && e["detail"] == holder)
+        && !ours.iter().any(|e| e["event"] == "brief")
 }

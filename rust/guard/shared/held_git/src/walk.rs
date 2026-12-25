@@ -116,9 +116,12 @@ impl Repo {
         if !named {
             tips.push(self.commit_of("HEAD")?);
         }
-        if w.has("--no-walk") {
+        let unsorted = w.has("--no-walk=unsorted");
+        if unsorted || w.has("--no-walk") {
             tips.retain(|c| left.insert(&c.id));
-            tips.sort_by_key(|c| std::cmp::Reverse(c.when));
+            if !unsorted {
+                tips.sort_by_key(|c| std::cmp::Reverse(c.when));
+            }
             return Some(tips);
         }
         let all = self.over(tips, left, &w, &specs);

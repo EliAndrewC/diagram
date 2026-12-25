@@ -19,3 +19,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. nothing of diagram#63 waited: all four WAITS ON lines of queue B read none. The two registry uses left for the merge written in (shen-bang-wanshu-zaji, jawiki-sanka-seido), each with a limit source-applicability found, round 2 clean; no question's words changed, so no source-reader or quote-check was owed on them. make record CHECK=1, money-candidates and question-sizes pass
+- [x] T08 [kind: docs/map] The reply on diagram#63, after T02 and T07: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a reward by crime, a ransom by class and a household's share of the watch among them, and what is still open, the canon beside (D1, D3, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-013)
+      research: rendering
+      verify: DONE. the reply is on diagram#63: issuecomment-8047391617, 2026-12-24; taken in by gm-assistant (issuecomment-8047499039)
