@@ -1,0 +1,37 @@
+feature	tasks_held	moved_out	bytes	successors
+477-lane-builder-followups	597	147	6111615	489
+451-time-retro-and-efficiency	537	0	11654658	
+449-rust-codebase	434	0	11727611	
+468-landing-lane-pipeline	283	0	1471712	
+461-landing-lane	262	0	3094352	
+328-match-the-research	221	0	6470215	
+462-efficiency-backlog	212	0	970346	
+463-develop-branch-layout	193	0	735236	
+464-develop-to-main-tier	174	0	699285	
+470-builder-throughput	166	0	769250	
+405-engine-findings-from-385	166	0	1253408	
+385-approach-checklist	118	0	1775835	
+485-task-procedures-by-kind	110	65	1612867	490
+476-step-11-shakedown	104	0	469085	
+526-lane-builder-followups-16	99	0	450396	527
+516-lane-builder-followups-11	99	0	491435	519
+505-code-comments	99	0	1180790	509
+497-lane-builder-followups-6	99	0	1061657	499
+494-lane-builder-followups-5	99	0	959278	497
+502-lane-builder-followups-9	98	0	597840	511
+495-task-procedures-by-kind-3	98	0	728613	500, 502
+489-lane-builder-followups-2	98	0	1055256	
+524-lane-builder-followups-15	97	0	344641	526
+519-lane-builder-followups-12	97	0	496062	522
+491-fast-tests	97	0	2249283	
+490-task-procedures-by-kind-2	97	0	635726	495
+523-lane-builder-followups-14	96	0	481172	524
+503-top-level-tidy	96	0	1289985	
+499-lane-builder-followups-7	96	0	933161	501
+522-lane-builder-followups-13	95	0	415578	523
+511-lane-builder-followups-10	94	0	576838	516
+528-undocumented-process-decisions	93	0	429483	
+500-task-procedures-by-kind-4	93	0	739714	502
+501-lane-builder-followups-8	91	0	900789	502
+287-placer-guarantees	90	0	1426106	
+130-codebuild-merge-gate	83	0	171291	

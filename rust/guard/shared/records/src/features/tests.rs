@@ -791,6 +791,7 @@ fn a_withdrawn_box_is_ticked_and_dated() {
 }
 
 // The `**Successors**:` line's features, in order; none without the line.
+// Asserts FEATURE_TASK_CAP.task_cap.
 #[test]
 fn a_spec_s_successors_are_read_from_its_line() {
     let spec = "# X\n\n**Status**: Open\n**Successors**: 489, 490 and 512\n";

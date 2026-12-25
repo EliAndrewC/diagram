@@ -7,6 +7,7 @@ use l7r_gate_core::ci::fixtures::put;
 use super::{landed, quick_repo, words};
 use crate::tests::env_of;
 
+// Asserts FEATURE_TASK_CAP.closed_takes_none.
 #[test]
 fn a_task_filed_into_a_closed_feature_is_refused_its_successors_named() {
     let (_dir, root) = quick_repo("task-add-closed");

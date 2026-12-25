@@ -9,6 +9,7 @@ use crate::tick::spec_dir;
 // The head of the refusal of a filing into a feature whose spec's `**Status**:` closes it, whatever its count; `None` for an open one.
 // It refuses and does not only warn, because no live work reads a closed feature's directory and a box there would never be seen: a
 // finding in its code goes to its successor.
+// PROCESS: FEATURE_TASK_CAP.closed_takes_none
 pub(super) fn refusal(d: &Path, text: &str) -> Option<String> {
     if !closed_text(text) {
         return None;
@@ -26,6 +27,8 @@ pub(super) fn refusal(d: &Path, text: &str) -> Option<String> {
 // Where the refused task goes instead: the last successor the spec text `text` names whose own spec is not Closed, with the command that
 // files there. A successor with no directory is read as open. Where all are Closed a further one is claimed first; `None` where the
 // spec names none.
+// PROCESS: FEATURE_TASK_CAP.task_cap
+// PROCESS: FEATURE_TASK_CAP.closed_takes_none
 pub(super) fn elsewhere(d: &Path, text: &str) -> Option<String> {
     let named = successors(text);
     if named.is_empty() {

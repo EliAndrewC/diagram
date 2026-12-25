@@ -1,3 +1,5 @@
+// PROCESS: FEATURE_TASK_CAP.moved_only_at_close
+//
 // `make task-move F=<closing> [TO="<successor> ..."]`: a closing feature's open tasks carried into its successors, so that the feature can
 // close while its work goes on under new numbers. It is for a feature that is to be closed. One at its cap is not: it stays open and only
 // stops taking tasks.
@@ -50,6 +52,7 @@ use rewrite::Moved;
 const USAGE: &str = "usage: make task-move F=<closing feature> [TO=\"<successor> ...\"] - the successors default to the closing spec's **Successors**: line\n";
 
 // The map of moved tasks. It stands outside every feature directory, so that it is read whichever of them close.
+// PROCESS: FEATURE_TASK_CAP.old_reference_followed
 pub const MAP: &str = "specs/task-map.tsv";
 
 // What a move is run with, apart so that a test can set it: the fill and the cap ([`TASK_FILL`] and [`TASK_CAP`] in the command), the

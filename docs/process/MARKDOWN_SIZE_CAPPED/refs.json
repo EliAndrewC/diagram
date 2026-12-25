@@ -84,6 +84,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/FEATURE_TASK_CAP/history.md",
+    "docs/process/FEATURE_TASK_CAP/refs.json",
     "docs/process/FILE_LINE_CAP/refs.json",
     "docs/process/LARGE_FILE_EDITED_BY_TOOL/refs.json",
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",

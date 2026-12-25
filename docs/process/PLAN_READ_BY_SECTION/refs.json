@@ -57,6 +57,8 @@
   "named_by": [
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
+    "docs/process/FEATURE_TASK_CAP/history.md",
+    "docs/process/FEATURE_TASK_CAP/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/CLAUDE.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",

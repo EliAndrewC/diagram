@@ -161,6 +161,8 @@
   "named_by": [
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
+    "docs/process/FEATURE_TASK_CAP/history.md",
+    "docs/process/FEATURE_TASK_CAP/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
@@ -251,10 +253,6 @@
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
       "name": "docs/process/SPEC_LINTED_BEFORE_REVIEW"
-    },
-    {
-      "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
-      "name": "docs/process/audits/feature-task-cap.md"
     },
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",

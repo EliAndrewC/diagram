@@ -1,0 +1,5 @@
+# at 57fd04d501, 2026-12-25T05:32Z, from the repository's root; the features holding 80 tasks or more
+for d in specs/[0-9]*/; do n=$(basename $d); f=${n%%-*}
+c=$( { cat $d/tasks.md $d/tasks-done.md $d/tasks/*.md $d/archive/tasks-done/*.md 2>/dev/null | grep -oE '^- \[.\] T[0-9]+' | grep -oE '[0-9]+$'; ls -R $d 2>/dev/null | grep -oE "^F$f\.T[0-9]+" | grep -oE '[0-9]+$'; } | sed 's/^0*//' | sort -un | wc -l)
+o=$(awk -F'\t' -v f="$f " 'index($1,f)==1' specs/task-map.tsv | wc -l)
+[ $((c-o)) -ge 80 ] && printf '%s\t%s\t%s\t%s\t%s\n' "$n" $((c-o)) $o $(du -sb $d | cut -f1) "$(grep -m1 -F '**Successors**' $d/spec.md | sed 's/.*: *//' | cut -c1-40)"; done | sort -t$'\t' -k2 -rn

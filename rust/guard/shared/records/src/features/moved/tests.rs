@@ -11,6 +11,7 @@ fn r(feature: &str, task: &str) -> Reference {
 const MAP_TEXT: &str =
     "477 T241\t489 T07\t2026-12-16\n\n489 T07\t491 T2\t2027-01-04\n485 T9a\t490 T1\t2026-12-16\n";
 
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_line_is_read_and_a_malformed_one_is_named_by_its_number() {
     let moves = parse(MAP_TEXT).unwrap();
@@ -31,6 +32,7 @@ fn a_line_is_read_and_a_malformed_one_is_named_by_its_number() {
 }
 
 // A task moved twice resolves through both moves; an unmoved one to itself.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_reference_is_followed_through_every_move_that_names_it() {
     let moves = parse(MAP_TEXT).unwrap();
@@ -42,6 +44,7 @@ fn a_reference_is_followed_through_every_move_that_names_it() {
     assert_eq!(follow(&moves, &r("489", "T241")), None);
 }
 
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_loop_stops_the_walk_and_a_move_that_would_close_one_is_named() {
     let moves = parse(MAP_TEXT).unwrap();
@@ -52,6 +55,7 @@ fn a_loop_stops_the_walk_and_a_move_that_would_close_one_is_named() {
     assert_eq!(follow(&looped, &r("1", "T1")), Some(r("2", "T1")));
 }
 
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn the_map_is_read_once_a_process_and_an_absent_one_moves_nothing() {
     let dir = TempDir::new("moved-once");
@@ -76,6 +80,7 @@ fn the_map_is_read_once_a_process_and_an_absent_one_moves_nothing() {
 
 // Make's feature and task arguments read where each task stands now - a slug's number, a moved task's new feature leading, another
 // feature's task qualified, the separator kept; nothing moved, or a word no task id, reads as written.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn make_s_arguments_and_a_ref_s_name_resolve_through_the_map() {
     let dir = TempDir::new("moved-args");
@@ -103,6 +108,7 @@ fn make_s_arguments_and_a_ref_s_name_resolve_through_the_map() {
 }
 
 // A state reader's pair, by number, name or path, and a trigger's feature read through the map; as written where none moved.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_state_reader_s_pair_and_a_trigger_s_feature_resolve_through_the_map() {
     let root = TempDir::new("moved-state");
@@ -123,6 +129,7 @@ fn a_state_reader_s_pair_and_a_trigger_s_feature_resolve_through_the_map() {
 }
 
 // A feature's open task can become a standalone one, so a line may move a task to its id alone.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_task_moved_to_a_standalone_one_is_read_as_its_id() {
     let dir = TempDir::new("moved-standalone");

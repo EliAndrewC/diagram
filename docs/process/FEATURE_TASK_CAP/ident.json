@@ -1,0 +1,30 @@
+{
+  "label": "RULED",
+  "summary": "A feature holds fewer than 100 tasks: a full one stays open and takes no more, and its next tasks go to a successor",
+  "values": [
+    {"name": "TASK_CAP", "value": 100, "date": "2026-12-16", "measurement": null, "at": "rust/guard/shared/records/src/features.rs:TASK_CAP"},
+    {"name": "TASK_FILL", "value": 50, "date": "2026-12-16", "measurement": null, "at": "rust/guard/shared/records/src/features.rs:TASK_FILL"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the process reviewer's ruling on RN-199; or a full feature whose files sum to under 200 KB, or a successor that took over 30 minutes of session time to claim (each figure a GUESS)"
+    }
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "make task-add (rust/gate/crates/task_add/src/task_add/cap.rs and closed.rs) refuses the filing and names where the task goes"},
+    {"kind": "tool", "what": "make task-move (rust/gate/crates/task_add/src/task_add/task_move.rs) fills the successors and writes the map that rust/guard/shared/records/src/features/moved.rs reads"}
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "each large feature's tasks, bytes and successors, counted by the commands of measurements/results/, against the thresholds of the trigger"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/shared/records/src/features/tests.rs", "why": "the feature reader's state rule, tags, status words and what holds a landing, which state nothing of how many tasks a feature holds"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/cap.rs", "why": "how an ordinal is spelled in the refusal"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs", "why": "how the move gathers, rewrites and copies what a task carries, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs", "why": "how the move runs the claim's script"}
+  ]
+}

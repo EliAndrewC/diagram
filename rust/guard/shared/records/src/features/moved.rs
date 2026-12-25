@@ -1,3 +1,5 @@
+// PROCESS: FEATURE_TASK_CAP.old_reference_followed
+//
 // THE TASK MAP'S READER: `specs/task-map.tsv`, outside every feature directory, holds one line a moved task - the old reference,
 // the new and the date, tab-separated (`477 T241	489 T07	2026-12-16`) - written by the move tool (`make task-move`) when a closing
 // feature's open tasks are carried into its successors. A reader of a task reference asks [`resolve`], which follows the map until

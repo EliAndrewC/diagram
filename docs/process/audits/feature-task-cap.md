@@ -13,6 +13,8 @@ last-audited: never
 cadence-days: 30
 covers: TASK_CAP
 ---
+<!-- PROCESS: FEATURE_TASK_CAP.task_cap -->
+<!-- PROCESS: FEATURE_TASK_CAP.full_left_open -->
 
 489 T02 (`rust/guard/shared/records/src/features.rs`'s `TASK_CAP`, read by `rust/gate/crates/task_add/src/task_add/cap.rs`): `make task-add`
 refuses the filing that would be a feature's 100th task, counting every id it holds (open, done or withdrawn), and refuses any

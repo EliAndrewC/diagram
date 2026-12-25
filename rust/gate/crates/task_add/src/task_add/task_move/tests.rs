@@ -35,18 +35,21 @@ fn sizes(units: &[Vec<String>], held: &[usize], limit: usize) -> Vec<usize> {
 }
 
 // 120 open tasks into a successor holding 10 fill it to 50 and claim further ones holding 50 and 30.
+// Asserts FEATURE_TASK_CAP.successor_part_filled.
 #[test]
 fn a_hundred_and_twenty_fill_a_successor_of_ten_to_fifty_then_fifty_and_thirty() {
     assert_eq!(sizes(&singles(120), &[10], limit(50, 100)), [40, 50, 30]);
 }
 
 // A successor already holding 50 receives none.
+// Asserts FEATURE_TASK_CAP.successor_part_filled.
 #[test]
 fn a_successor_holding_fifty_receives_none() {
     assert_eq!(sizes(&singles(120), &[50], limit(50, 100)), [0, 50, 50, 20]);
 }
 
 // With the fill at 150 the cap holds: the successor stops at 99 and a further one takes 31.
+// Asserts FEATURE_TASK_CAP.successor_part_filled.
 #[test]
 fn a_fill_past_the_cap_stops_at_the_task_before_it() {
     assert_eq!(limit(150, 100), 99);
@@ -54,6 +57,7 @@ fn a_fill_past_the_cap_stops_at_the_task_before_it() {
 }
 
 // A queue entry is one unit, carried whole, so a successor may stop short of the fill by its size.
+// Asserts FEATURE_TASK_CAP.successor_part_filled.
 #[test]
 fn a_queue_entry_moves_whole_into_one_successor() {
     let u = vec![
@@ -231,6 +235,7 @@ fn a_queue_entry_is_rewritten() {
 }
 
 // The map refuses a line that would close a loop.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn the_map_refuses_a_loop() {
     let map = "489 T07\t477 T5\t2026-12-16\n";
@@ -377,6 +382,9 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
 // A whole move: the run list's task first, the queue entry whole, the successor filled to 4 and then a further one claimed; each
 // task's line, section, review, queue entry, hold and map line under its new reference; every old box ticked; the digest the plan
 // gate asks for found for the moved section.
+// Asserts FEATURE_TASK_CAP.moved_only_at_close.
+// Asserts FEATURE_TASK_CAP.successor_part_filled.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     let dir = unborn("task-move-run");
@@ -598,6 +606,7 @@ fn the_edges_of_the_fill_and_the_rewrite() {
 
 // In a whole move, a successor already at the fill receives none, every task going to further successors claimed in turn. A queue
 // entry larger than the fill is refused, nothing written. With no hold file there is no run list, so the queue's entry goes first.
+// Asserts FEATURE_TASK_CAP.successor_part_filled.
 #[test]
 fn a_full_successor_receives_none_and_an_oversized_entry_is_refused() {
     let dir = unborn("task-move-full");
@@ -669,6 +678,7 @@ fn a_trigger_s_and_a_unit_s_references_are_not_bare() {
 }
 
 // A map that does not read refuses the move before anything is written, and so does a line that would close a loop.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_map_that_does_not_read_or_would_loop_refuses_the_move_before_any_write() {
     let dir = unborn("task-move-map-refused");
@@ -904,6 +914,7 @@ fn a_wait_between_two_successors_is_carried() {
 // A whole move of tasks that are files, their feature holding boxes too: each file under its new id in the successor's `tasks/`, its waits
 // renamed; its review current by the digest the successor's plan gives; its queue entry, hold, run-list place and map line as a box's; the
 // ruling that names it by its whole id copied; the old file closed as moved; both staged, for the filing takes no untracked file.
+// Asserts FEATURE_TASK_CAP.moved_only_at_close.
 #[test]
 fn a_task_that_is_a_file_moves_as_one() {
     use l7r_records::features::archive::plan_parts;

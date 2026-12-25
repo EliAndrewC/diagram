@@ -79,6 +79,8 @@
     }
   ],
   "named_by": [
+    "docs/process/FEATURE_TASK_CAP/history.md",
+    "docs/process/FEATURE_TASK_CAP/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/why.md",

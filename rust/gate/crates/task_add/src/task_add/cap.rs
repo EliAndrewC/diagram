@@ -1,3 +1,6 @@
+// PROCESS: FEATURE_TASK_CAP.task_cap
+// PROCESS: FEATURE_TASK_CAP.full_left_open
+//
 // `make task-add` refuses a feature's [`TASK_CAP`]-th task, and any task of a Closed feature, and says where the task goes instead. A
 // feature at its cap is not closed: it stays open until its own tasks are done and only stops taking new ones, so the refusal names its
 // successor, or how to claim one, and never proposes closing it.

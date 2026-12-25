@@ -1,0 +1,48 @@
+## A feature's size capped (2026-12-16, 489 T02)
+
+- **Weighed**: features left to grow, their large files split or archived; or a cap on a feature's tasks until the process reviewer
+  has looked (RN-199). The GM's words are in 489 request.md, "2026-12-16: close out a long-lived feature, a 100-task cap until the
+  process reviewer looks".
+- **Rejected**: splitting and archiving alone: the files stay in the feature's directory, where an agent may still load them.
+- **Taken**: `task_cap`, at the GM's 100, with the count as 489's spec has it (FR-001).
+- **Reopens**: the process reviewer's ruling on RN-199; or a full feature whose files sum to under 200 KB, or a successor that takes over
+  30 minutes of session time to claim, both figures GUESSES of `docs/process/audits/feature-task-cap.md`.
+
+## A closed feature refuses a task (2026-12-16, 489 T02, 489 D2)
+
+- **Weighed**: a filing into a closed feature kept, with a word said of it, as 470 T153 had it; or refused.
+- **Rejected**: kept with a word: the box would sit open where no live work looks.
+- **Taken**: `closed_takes_none`, whatever the feature's count.
+- **Reopens**: live work that reads a closed feature's directory again.
+
+## The move of a closing feature's tasks (2026-12-16, 489 T04, 489 T05)
+
+- **Weighed**: a moved task keeping its number, or taking its successor's next one (489 D4).
+- **Rejected**: keeping it: 477's open ids ran to T644, so the successor's own ids would have jumped past them.
+- **Taken**: `moved_only_at_close`, with `old_reference_followed` for the ids left behind, and `successor_part_filled` at 50, a GUESS of
+  489's spec (FR-011).
+- **Reopens**: an old reference that a reader does not follow, or a further close-out whose successors reach the cap soon after the move.
+
+## A full feature left open (2026-12-19, 494 T99)
+
+- **Weighed**: a full feature closed and its open tasks moved, which 489's spec preferred until then (FR-013); or left open, its new tasks
+  going to a successor. The GM's words are in 489 request.md, "2026-12-19: a feature at its task cap is left open, not closed".
+- **Rejected**: closing it: the GM found that needlessly complicated, and had meant the one large close-out to happen once.
+- **Taken**: `full_left_open`, and `moved_only_at_close` kept for a feature he asks to close.
+- **Reopens**: the GM's word.
+
+## An ident of its own (2026-12-25, 528 T21)
+
+- **Weighed**: which decision owns the cap, which cited a GUESS: `FEATURE_FILED_WITH_GM_APPROVAL`, `FEATURE_CLOSES_WITH_REPORT`,
+  `MARKDOWN_SIZE_CAPPED`, `PLAN_READ_BY_SECTION`, or an ident of its own.
+- **Rejected**: `FEATURE_FILED_WITH_GM_APPROVAL`: it asks whose approval a new feature has. Its `overflow_line` reads this cap, but
+  another cap would not reopen who approves.
+- **Rejected**: `FEATURE_CLOSES_WITH_REPORT`: it says what a close must carry, and a full feature is not closed.
+- **Rejected**: `MARKDOWN_SIZE_CAPPED` and `PLAN_READ_BY_SECTION`: they bound one file and one read, whatever the feature's size, and the
+  cap was set because the GM did not hold that to be enough.
+- **Taken**: this ident, each rule as the code has it; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T05-32-40Z/` - of the features filed since the cap, 20 hold 90 to 99 tasks and none more. Their
+    directories hold 0.34 MB at the smallest, 0.68 at the median and 2.25 at the largest, so none is under the 200 KB. What claiming
+    a successor costs was not timed.
+- **Reopens**: a rule about how many tasks a feature holds, or where its tasks go, found in the code that this card does not hold.

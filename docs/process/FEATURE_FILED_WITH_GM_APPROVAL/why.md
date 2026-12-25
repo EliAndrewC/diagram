@@ -32,7 +32,7 @@ with open work grows. So the rules ask at the two moments it grows: a new featur
   either `specs/task-map.tsv` moves a task from it to the new one or its `**Successors**:` line names the new one. The 99 is his own
   figure. Under it, or with neither trace, the refusal says which is missing: record the successor there, or ask him. The line
   approves no reopening. The cap itself is
-  owned by no decision yet; `docs/process/audits/feature-task-cap.md` holds it until the process reviewer rules on it.
+  `FEATURE_TASK_CAP.task_cap`.
 - `landed_open`: it covers a feature of any number, since an old one left open adds to the count as a new one does. It is judged on what
   lands, from where the work left `develop` to `HEAD`, because only that shows whether a reopened feature was closed again; one reopened,
   worked and closed within the push passes. His approval counts only as a line the push adds.

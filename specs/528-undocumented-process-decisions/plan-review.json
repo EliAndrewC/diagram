@@ -501,6 +501,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T21": {
+   "section_sha256": "50059e89ad94948a03cfb6dbe853c2907dc11b9dd9397e2c1298327709ddc25c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "A new ident, FEATURE_TASK_CAP, rather than rules added to one of four existing idents",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding warrants, after checking whether an existing decision holds it; the section names the four candidates and why each does not (FR-003)."
+    },
+    {
+     "id": "D-b",
+     "summary": "Six rules made of the group's findings as the code stands, cited in the code, Makefile, audit register and tests that carry them",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented and then annotated in code and documents (FR-003, FR-005); item 9 leaves no finding without an outcome."
+    },
+    {
+     "id": "D-c",
+     "summary": "The card corrects two findings that were short: a moved-out task is not counted, and closed_takes_none reads the spec's Status alone",
+     "class": "within",
+     "why": "It documents what the code does, which is the current state asked for."
+    },
+    {
+     "id": "D-d",
+     "summary": "The reasons come from 489's request, spec and plan, 494 T99 and the audit register; why done and withdrawn tasks count, and why the fill is half, is stated as unrecorded",
+     "class": "within",
+     "why": "FR-004 asks for this. The GM's words of 2026-12-16 and 2026-12-19 in 489's request give the cap, its concern and the full feature left open, and give no reason for either of the two points."
+    },
+    {
+     "id": "D-e",
+     "summary": "Comments and documents alone change; no tool's behavior does",
+     "class": "within",
+     "why": "FR-006, and the GM called it a documentation task."
+    },
+    {
+     "id": "D-f",
+     "summary": "make task-move not asking whether the GM asked for the close is stated as a limit in why.md, with no task filed",
+     "class": "within",
+     "why": "The GM said on 2026-12-19 that the close-out was a one-time thing and not the general process, but asked for no tool check of it. The section names no wrong outcome, so it is not a fault FR-006 would make a task, and the limit is written down."
+    },
+    {
+     "id": "D-g",
+     "summary": "FEATURE_FILED_WITH_GM_APPROVAL/why.md, which said no decision owns the cap, now names this one",
+     "class": "within",
+     "why": "It brings a stale document to the current state, which the request covers."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -955,6 +1005,58 @@
      "summary": "Code that falls short of a rule, including the tree-scans row dones/pool_log.rs, is not changed here; the builder's report hands it to the session, the feature being at its task cap",
      "class": "within",
      "why": "FR-006 settles both halves: no tool's behavior changes, and a fault found becomes a task. The report is the route to that task, not a replacement for it: the session still owes the filing, in another feature if this one is at its cap."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T21 (the survey's group FEATURE_TASK_CAP: a feature's cap on its tasks and what carries them on, built by 489 and 494, that no card states)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "A new ident, FEATURE_TASK_CAP, rather than rules added to one of four existing idents",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding warrants, after checking whether an existing decision holds it; the section names the four candidates and why each does not (FR-003)."
+    },
+    {
+     "id": "D-b",
+     "summary": "Six rules made of the group's findings as the code stands, cited in the code, Makefile, audit register and tests that carry them",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented and then annotated in code and documents (FR-003, FR-005); item 9 leaves no finding without an outcome."
+    },
+    {
+     "id": "D-c",
+     "summary": "The card corrects two findings that were short: a moved-out task is not counted, and closed_takes_none reads the spec's Status alone",
+     "class": "within",
+     "why": "It documents what the code does, which is the current state asked for."
+    },
+    {
+     "id": "D-d",
+     "summary": "The reasons come from 489's request, spec and plan, 494 T99 and the audit register; why done and withdrawn tasks count, and why the fill is half, is stated as unrecorded",
+     "class": "within",
+     "why": "FR-004 asks for this. The GM's words of 2026-12-16 and 2026-12-19 in 489's request give the cap, its concern and the full feature left open, and give no reason for either of the two points."
+    },
+    {
+     "id": "D-e",
+     "summary": "Comments and documents alone change; no tool's behavior does",
+     "class": "within",
+     "why": "FR-006, and the GM called it a documentation task."
+    },
+    {
+     "id": "D-f",
+     "summary": "make task-move not asking whether the GM asked for the close is stated as a limit in why.md, with no task filed",
+     "class": "within",
+     "why": "The GM said on 2026-12-19 that the close-out was a one-time thing and not the general process, but asked for no tool check of it. The section names no wrong outcome, so it is not a fault FR-006 would make a task, and the limit is written down."
+    },
+    {
+     "id": "D-g",
+     "summary": "FEATURE_FILED_WITH_GM_APPROVAL/why.md, which said no decision owns the cap, now names this one",
+     "class": "within",
+     "why": "It brings a stale document to the current state, which the request covers."
     }
    ]
   }

@@ -35,6 +35,8 @@ fn tasks(root: &std::path::Path) -> String {
     std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap()
 }
 
+// Asserts FEATURE_TASK_CAP.task_cap.
+// Asserts FEATURE_TASK_CAP.full_left_open.
 #[test]
 fn a_feature_of_99_tasks_is_refused_its_100th_its_successors_named() {
     let (_dir, root) = feature_of(
@@ -54,6 +56,7 @@ fn a_feature_of_99_tasks_is_refused_its_100th_its_successors_named() {
     assert_eq!(tasks(&root), before);
 }
 
+// Asserts FEATURE_TASK_CAP.task_cap.
 #[test]
 fn a_feature_of_98_tasks_files_its_99th() {
     let (_dir, root) = feature_of("task-add-cap-98", 98, "# X\n\n**Status**: Open\n");
@@ -62,6 +65,8 @@ fn a_feature_of_98_tasks_files_its_99th() {
     assert!(tasks(&root).contains("- [ ] T99 the last one\n"));
 }
 
+// Asserts FEATURE_TASK_CAP.task_cap.
+// Asserts FEATURE_TASK_CAP.full_left_open.
 #[test]
 fn at_the_cap_with_no_successor_the_claim_of_one_is_the_route() {
     let (_dir, root) = feature_of("task-add-cap-none", 120, "# X\n\n**Status**: Open\n");
@@ -75,6 +80,7 @@ fn at_the_cap_with_no_successor_the_claim_of_one_is_the_route() {
     );
 }
 
+// Asserts FEATURE_TASK_CAP.task_cap.
 #[test]
 fn a_reserved_id_counts_toward_the_cap() {
     let (_dir, root) = feature_of(
@@ -91,6 +97,7 @@ fn a_reserved_id_counts_toward_the_cap() {
 
 // The ids the task map records as moved out of a feature are not counted: its 99 boxes, two of them moved out, let a 100th be
 // filed. A map line of another feature, or one moving a task into it, subtracts nothing.
+// Asserts FEATURE_TASK_CAP.task_cap.
 #[test]
 fn a_task_moved_out_does_not_count_toward_the_cap() {
     let (_dir, root) = feature_of(
@@ -105,6 +112,7 @@ fn a_task_moved_out_does_not_count_toward_the_cap() {
     assert!(tasks(&root).contains("- [ ] T100 room again\n"));
 }
 
+// Asserts FEATURE_TASK_CAP.task_cap.
 #[test]
 fn a_closed_successor_is_passed_over_for_the_last_open_one() {
     let (_dir, root) = feature_of(
@@ -131,6 +139,7 @@ fn a_closed_successor_is_passed_over_for_the_last_open_one() {
 }
 
 // The cap moved and nothing else: a feature of 98 is refused its 99th at a cap of 99 and files it at 100.
+// Asserts FEATURE_TASK_CAP.task_cap.
 #[test]
 fn a_changed_cap_is_the_cap() {
     let (_dir, root) = feature_of("task-add-cap-moved", 98, "# X\n\n**Status**: Open\n");
@@ -158,6 +167,7 @@ fn ordinals_read_as_english_writes_them() {
 
 // A conversion's close-out counts toward the cap as any task does. It is filed in its feature while there is room, else in the last
 // successor with room, and once only; with room in none it is refused, nothing written, the claim of a successor named.
+// Asserts FEATURE_TASK_CAP.task_cap.
 #[test]
 fn a_close_out_is_filed_under_the_cap_or_in_the_last_successor_with_room() {
     let spec = "# X\n\n**Status**: Open\n**Successors**: 9002, 9003\n";
