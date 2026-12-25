@@ -460,7 +460,7 @@ fn retired(event: &Event, session: &Session, clone: &Path) -> Option<String> {
         &event.input,
         session,
     );
-    Some(format!("{line}: IS READ NO MORE, nor is its fellow (OWED_OK:, UNFILED_OK:): the GM reads those lines and they say nothing. Leave both out of this message, of every later one and of your notes. A hold that still stands names the command that answers it."))
+    Some("OWED_OK: and UNFILED_OK: ARE READ NO MORE. Leave both out of this message, later ones and your notes. A hold that still stands names the command that answers it.".to_owned())
 }
 
 // The owed list's rule: a deferred one-off of this turn is owed, and an open item that is due is named, once in each hold interval.
@@ -489,7 +489,7 @@ fn owed_rule(
                 &event.input,
                 session,
             );
-            return Some(format!("PROMISED FOR LATER, NOT OWED: this turn puts {} one-off(s) off and the owed list holds {written} written this turn:\n{}\nOne `make owe` each - it works while a gate runs: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\"\n(`make owed` lists the open ones, `make owed-done ID=<n>` closes one.)\nAlready done? make stop-pass RULE=owed WHY=\"<why>\", nothing of it in the message.", mine.len(), listed(&mine)));
+            return Some(format!("PROMISED FOR LATER, NOT OWED: this turn puts {} one-off(s) off and the owed list holds {written} written this turn:\n{}\nOne each, even while a gate runs: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\"\nAlready done? make stop-pass RULE=owed WHY=\"<2+ words>\", nothing of it in the message.", mine.len(), listed(&mine)));
         }
     }
     let late = owed::remind(clone, owed::now(), field(&event.input, "transcript_path"));

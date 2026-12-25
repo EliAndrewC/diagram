@@ -1,8 +1,8 @@
 // WHAT A LOOP WAITS ON: the files whose dead writer means that it never ends (`Procs::stale_waiters`). A file is one only where it stands
 // in a loop's condition, or in the body of a loop whose condition is always true, which is where its `break` is. A file named beside
 // the loop, or read in the body of a loop that a process or a clock ends, may be finished long since. Asked of every path in the
-// command, the notice was wrong at all 15 of its sayings of 2026-12-24: a log read once the loop's process had ended, a list the loop
-// reads, a task's own output, and the kernel's `memory.stat`, which no process writes.
+// command, the notice was said 15 times on 2026-12-24, and wrong wherever its loop was found: a log read once the loop's process had
+// ended, a list the loop reads, a task's own output, and the kernel's `memory.stat`, which no process writes.
 
 use std::sync::LazyLock;
 

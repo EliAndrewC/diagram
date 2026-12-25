@@ -78,7 +78,7 @@ fn the_session_s_own_pick_is_a_finding_at_once_and_no_pick_is_none() {
     // a pick the runner never tried, for a tree not made yet
     let r = Runner {
         stood: &|_| Stood::default(),
-        briefing: &|| false,
+        briefing: &nobody,
         now: FREED,
         bound: 600.0,
         log: &[],
@@ -90,6 +90,11 @@ fn the_session_s_own_pick_is_a_finding_at_once_and_no_pick_is_none() {
         "{}",
         f.line
     );
+}
+
+// No brief is being written.
+fn nobody() -> bool {
+    false
 }
 
 // A light task is said only while the light count is not reached and nothing has filled the light trees for an hour, whatever tree of
@@ -109,7 +114,7 @@ fn a_light_task_is_a_finding_only_where_nothing_fills_the_light_trees() {
         };
         let r = Runner {
             stood: &stood,
-            briefing: &|| false,
+            briefing: &nobody,
             now,
             bound: 600.0,
             log,

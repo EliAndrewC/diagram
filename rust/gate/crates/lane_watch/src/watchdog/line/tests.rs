@@ -5,8 +5,8 @@ use l7r_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::{
-    found, Asked, Bounds, Record, Shown, Tree, Waiting, EMPTY, FILE, GAP_S, GROWN, LINE_KNOB,
-    LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE, WINDOW_S,
+    found, unexplained, Asked, Bounds, Record, Shown, Tree, Waiting, EMPTY, FILE, GAP_S, GROWN,
+    LINE_KNOB, LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE, WINDOW_S,
 };
 use crate::watchdog::Finding;
 
@@ -383,7 +383,13 @@ fn an_explained_priority_s_clock_starts_again() {
     };
     assert_eq!(said(0.0, &mut record), 0);
     assert_eq!(said(PRIORITY_S, &mut record), 1);
-    record.explained("498 T23", PRIORITY_S);
+    let one = |record: &mut Record| found((&shown, &asked), record, &[], PRIORITY_S, &B);
+    let left = |task: &str, record: &mut Record| {
+        let all = one(record);
+        unexplained(all, record, PRIORITY_S, &[task.to_owned()]).len()
+    };
+    assert_eq!(left("498 T24", &mut record), 1);
+    assert_eq!(left("498 T23", &mut record), 0);
     record.explained("no such task", PRIORITY_S);
     assert_eq!(said(2.0 * PRIORITY_S - 1.0, &mut record), 0);
     assert_eq!(said(2.0 * PRIORITY_S, &mut record), 1);

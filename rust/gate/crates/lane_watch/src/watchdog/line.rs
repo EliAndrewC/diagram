@@ -218,6 +218,26 @@ impl Record {
     }
 }
 
+// The findings `found` at `now` but for each priority whose task is among the `explained` ([`live::explained`]); its clock in `record`
+// starts again there.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+pub fn unexplained(
+    mut found: Vec<Finding>,
+    record: &mut Record,
+    now: f64,
+    explained: &[String],
+) -> Vec<Finding> {
+    found.retain(|f| {
+        let task = f.evidence["task"].as_str().unwrap_or_default();
+        let why = f.kind == PRIORITY && explained.iter().any(|t| t == task);
+        if why {
+            record.explained(task, now);
+        }
+        !why
+    });
+    found
+}
+
 // Whole minutes in `s` seconds.
 fn minutes(s: f64) -> f64 {
     (s / 60.0).floor()

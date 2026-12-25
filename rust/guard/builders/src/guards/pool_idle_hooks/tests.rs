@@ -227,6 +227,24 @@ fn a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due(
     assert_eq!(read(&stop("done"), Some(&clone), HELD_AT + 7200.0), None);
 }
 
+// A passing Stop says a hold of the GM's own to the coordinator alone; a session standing in another tree is told nothing.
+// Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
+#[test]
+fn a_hold_of_the_gm_s_is_said_at_a_passing_stop_of_the_coordinator_s_alone() {
+    let (_dir, clone) = hold_world("gms", true);
+    let common = clone.join(".git");
+    let hold = json!({"utc": "2026-02-01T00:00:00Z", "reason": "the GM's wind-down", "who": "the coordinator"});
+    put(&common.join("l7r-lane/hold.json"), &hold.to_string());
+    let trees =
+        json!({"trees": [{"tree": clone, "feature": "", "tasks": ["coordinator"], "since": ""}]});
+    put(&common.join("builder-pool.json"), &trees.to_string());
+    let r = l7r_lane::lane_wake::Reading::new(common.clone());
+    let s = super::deliberate::read(&stop("done"), Some(&clone), Some(&r), HELD_AT).unwrap();
+    let at = |here: &Path| super::deliberate::passing(&clone, &common, Some(here), &s);
+    assert_eq!(at(&clone.join("elsewhere")), None);
+    assert!(at(&clone).unwrap().contains("the GM's wind-down"));
+}
+
 // Through the guard's own run: a hand-in waits under a months-old hold with no `make lane-wait` running. The lane rule's `Held`
 // is not asked, since the hold stops every runner. The Stop is held ONCE with the reminder, no escape asked, and passes after
 // that, printing the hold's one line. A new hold is reminded of afresh; released, the lane rule holds the Stop again.

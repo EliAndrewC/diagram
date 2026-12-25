@@ -346,20 +346,15 @@ fn line_faults(
     at: f64,
     bounds: &line::Bounds,
 ) -> Vec<Finding> {
+    use line::live::{asked, explained};
     let log = lines(common);
-    let asked = line::live::asked(common, &real::proc(), shown, briefs, &log);
+    let asked = asked(common, &real::proc(), shown, briefs, &log);
     let mut record = line::Record::read(common);
-    let mut found = line::found((shown, &asked), &mut record, &log, at, bounds);
-    found.retain(|f| {
-        let task = f.evidence["task"].as_str().unwrap_or_default();
-        let explained = f.kind == line::PRIORITY && line::live::moving(common, shown, task);
-        if explained {
-            record.explained(task, at);
-        }
-        !explained
-    });
+    let found = line::found((shown, &asked), &mut record, &log, at, bounds);
+    let why = explained(common, shown, &found);
+    let left = line::unexplained(found, &mut record, at, &why);
     record.write(common);
-    found
+    left
 }
 
 // Takes the watchdog's lock under `common`, for a session's own watchdog or for the stand-in (`unattended`), and gives the

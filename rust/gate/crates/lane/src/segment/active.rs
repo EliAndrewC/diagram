@@ -75,6 +75,11 @@ pub(super) struct Active {
 const ASKING_S: f64 = 15.0 * 60.0;
 const ASKING_KNOB: &str = "STATUS_ASKING_S";
 
+// [`ASKING_S`], or the seconds the knob's value `set` gives where it is a number.
+pub(super) fn asking_s(set: Option<String>) -> f64 {
+    set.and_then(|v| v.trim().parse().ok()).unwrap_or(ASKING_S)
+}
+
 // The builders' trees held under `logs`' git common directory whose builder is active at `now`, the processes read under `proc`
 // (`/proc`); a runner's builder of a repair the line's phrases name (`named`) is in neither count.
 pub(super) fn count(
@@ -120,8 +125,7 @@ pub(super) fn count(
     out.waiting = waiting.into_iter().map(name).collect();
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
-    let bound = l7r_base::env::opt(ASKING_KNOB).and_then(|v| v.trim().parse().ok());
-    let bound = bound.unwrap_or(ASKING_S);
+    let bound = asking_s(l7r_base::env::opt(ASKING_KNOB));
     // PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty
     for t in empty {
         match orphan::asked(common, &briefs, t) {

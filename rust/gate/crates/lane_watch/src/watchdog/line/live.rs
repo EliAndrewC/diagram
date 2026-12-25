@@ -27,7 +27,7 @@ use l7r_queue::builder_queue::policy::{
 use serde_json::Value;
 
 use super::{Asked, Shown, Tree, Waiting};
-use crate::watchdog::orphan;
+use crate::watchdog::{orphan, Finding};
 
 // The stages' names in a finding.
 const PROMOTION: &str = "promotion";
@@ -242,8 +242,9 @@ pub fn moving(common: &Path, shown: &Shown, name: &str) -> bool {
     if let Some(commit) = done {
         let landed = ancestry::contained(common, [commit], "refs/heads/develop");
         let out = |l: &Value| l["event"] == "eject" && l["change"] == commit;
+        let ejected = || crate::log::read(common).iter().any(out);
         if !landed.contains(commit) {
-            return !crate::log::read(common).iter().any(out);
+            return !ejected();
         }
     }
     let ranking = policy::ranked(&crate::git::pool_tree(common), "");
@@ -259,6 +260,18 @@ pub fn moving(common: &Path, shown: &Shown, name: &str) -> bool {
         }
         Some(Awaits::Other) | None => false,
     }
+}
+
+// The tasks among the priority findings `found` whose wait is explained ([`moving`]).
+#[must_use]
+pub fn explained(common: &Path, shown: &Shown, found: &[Finding]) -> Vec<String> {
+    found
+        .iter()
+        .filter(|f| f.kind == super::PRIORITY)
+        .filter_map(|f| f.evidence["task"].as_str())
+        .filter(|t| moving(common, shown, t))
+        .map(str::to_owned)
+        .collect()
 }
 
 // The time of the task `name`'s last move: its newest line of the pool's log `pool`, or of the lane's log naming its commit.

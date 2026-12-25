@@ -313,8 +313,7 @@ fn the_owed_hold_is_passed_by_a_command_and_not_by_a_line() {
     let lined = format!("{last}\nOWED_OK: filed it this turn");
     let got = stop(&d, &rows, &lined);
     assert!(
-        matches!(&got[..], [Answer::Refuse(a), Answer::Refuse(b)] if a.contains("NOT OWED") && b.contains("OWED_OK: IS READ NO MORE")),
-        "{got:?}"
+        matches!(&got[..], [Answer::Refuse(a), Answer::Refuse(b)] if a.contains("NOT OWED") && b.contains("ARE READ NO MORE"))
     );
     assert!(refused(
         &stop(&d, &rows, &lined),

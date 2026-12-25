@@ -173,7 +173,7 @@
 ## 2026-12-24: the file a loop waits on, not every file it names (the GM's word that the session is too talkative; in no task, the commit that adds this entry)
 
 - **Weighed**: every existing path of the command asked, against the files that end the loop.
-- **Rejected**: every path. The notice was said 15 times on 2026-12-24, wrongly each time: over a log read after the loop, a list its body reads,
-  a task's own output and the kernel's `memory.stat`.
+- **Rejected**: every path. The notice was said 15 times on 2026-12-24, wrongly wherever its loop was found in the transcripts (two were not): over a
+  log read after the loop, a list its body reads, a task's own output and the kernel's `memory.stat`.
 - **Taken**: `dead_waiter_reported` as the card gives it.
 - **Reopens**: a loop that spun on a dead producer and was not named.

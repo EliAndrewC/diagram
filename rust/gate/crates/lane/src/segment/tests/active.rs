@@ -10,7 +10,7 @@ use l7r_gate_core::ci::fixtures::put;
 use l7r_queue::handout::idle::at_work::LIVE_S;
 use serde_json::json;
 
-use super::super::active::{count, Active};
+use super::super::active::{asking_s, count, Active};
 
 // `secs` before now as the event log stamps it (`2026-12-12T20:11:03.516Z`).
 fn stamp(secs: u64) -> String {
@@ -223,6 +223,15 @@ fn a_held_tree_whose_builder_asked_the_session_is_not_empty() {
         (vec!["light3".to_owned()], vec!["b1".to_owned()])
     );
     assert_eq!(a.empty, ["b2", "b3"]);
+}
+
+// Asserts STATUS_SEGMENT_KEPT.asking_not_empty.
+#[test]
+fn the_knob_moves_how_long_a_question_stands_before_it_is_named() {
+    let given = |v: &str| asking_s(Some(v.to_owned())).to_string();
+    assert_eq!(given(" 60 "), "60");
+    assert_eq!(given("soon"), "900");
+    assert_eq!(asking_s(None).to_string(), "900");
 }
 
 // A tree whose restart is under review, or whose review ruled STOP, has no builder in it, so it is named and not counted; else

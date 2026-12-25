@@ -11,7 +11,8 @@ use l7r_lane::pool_hold;
 use serde_json::{json, Value};
 
 use super::super::{Shown, Tree, Waiting};
-use super::{asked, left_out, moving, policy};
+use super::{asked, explained, left_out, moving, policy, Finding};
+use crate::watchdog::line::PRIORITY;
 
 const SINCE: &str = "2026-12-22T20:00:00Z";
 
@@ -364,6 +365,17 @@ fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
     let ranking = policy::ranked(&crate::git::pool_tree(&w.common), "");
     let why = left_out(&ranking, "9001 T03");
     assert!(ask(&working, "T03"), "{why:?}");
+    let finding = |kind: &'static str, task: &str| Finding {
+        kind,
+        line: String::new(),
+        evidence: json!({"task": task}),
+    };
+    let found = [
+        finding(PRIORITY, "9001 T01"),
+        finding(PRIORITY, "9001 T04"),
+        finding("other", "9001 T02"),
+    ];
+    assert_eq!(explained(&w.common, &working, &found), ["9001 T01"]);
     // offered, and nobody has taken it up
     assert!(!ask(&working, "T04"));
     let empty = Shown {
@@ -372,5 +384,10 @@ fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
     };
     assert!(!ask(&empty, "T03"));
     w.lane(&[json!({"utc": SINCE, "event": "eject", "change": past, "repair": "r1"})]);
+    assert!(!ask(&working, "T01"));
+    // landed, its hand-in explains nothing more
+    w.lane(&[]);
+    assert!(ask(&working, "T01"));
+    git(root, &["update-ref", "refs/heads/develop", &past]);
     assert!(!ask(&working, "T01"));
 }

@@ -229,7 +229,7 @@ pub(crate) fn rule(
         return None;
     }
     log::fire("unfiled", "blocked", &hit.line, "unfiled", input, session);
-    Some(format!("FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work of yours to file:\n{shown}\nRun it now, without waiting for any check or gate: {command}\nMust it stay? make stop-pass RULE=unfiled WHY=\"<why>\", nothing of it in the message."))
+    Some(format!("FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work of yours to file:\n{shown}\nRun it now, without waiting for any check or gate: {command}\nMust it stay? make stop-pass RULE=unfiled WHY=\"<2+ words>\", nothing of it in the message."))
 }
 
 mod held;

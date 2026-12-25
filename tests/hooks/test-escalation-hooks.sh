@@ -308,7 +308,7 @@ rc=0; final_stop "**When it lands:**
 owed_line="I'll file the deadlock as a bug afterwards."
 rc=0; final_stop "$owed_line
 OWED_OK: filed it this turn already" || rc=$?
-[ "$rc" -eq 2 ] && grep -q "NOT OWED" "$HOOK_ERR" && grep -q "OWED_OK: IS READ NO MORE" "$HOOK_ERR" && ok "a line OWED_OK is no escape, and is told so" || no "the retired escape" "(rc=$rc) $(cat "$HOOK_ERR")"
+[ "$rc" -eq 2 ] && grep -q "NOT OWED" "$HOOK_ERR" && grep -q "ARE READ NO MORE" "$HOOK_ERR" && ok "a line OWED_OK is no escape, and is told so" || no "the retired escape" "(rc=$rc) $(cat "$HOOK_ERR")"
 out=$(owe_cmd stop-pass "$FIX" owed "done"); seen out -q "two words or more" && ok "make stop-pass refuses a reason of one word" || no "a bare stop-pass" "$out"
 owe_cmd stop-pass "$FIX" owed "filed it this turn" > /dev/null
 rc=0; final_stop "$owed_line" || rc=$?
