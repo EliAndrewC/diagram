@@ -328,6 +328,10 @@
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
     },
     {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
     },

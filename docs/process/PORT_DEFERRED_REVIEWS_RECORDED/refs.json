@@ -188,10 +188,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.gone_owes_nothing"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits"
     },
     {
@@ -201,10 +197,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows"
     },
     {
       "file": "docs/process/claims-index.json",

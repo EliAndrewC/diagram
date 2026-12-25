@@ -167,10 +167,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "CONCERN_FITS_EXISTING_IDENT.existing_ident_used"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "CONCERN_FITS_EXISTING_IDENT.placed_by_checklist"
     },
     {

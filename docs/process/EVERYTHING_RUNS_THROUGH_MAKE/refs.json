@@ -295,30 +295,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.binary_refused"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
     },
     {
@@ -332,10 +308,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
     },
     {
       "file": "docs/process/efficiency-tooling/part-3.md",

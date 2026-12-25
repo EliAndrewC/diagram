@@ -12,20 +12,24 @@ A dash or a British spelling is corrected where written; `make quick` fails on a
   `/host-l7r-repo`, `l7r.md` and `gm-request.md` are not read; the delta check also passes a feature's `request.md` and its
   `request/` parts, its `measure/` dumps (`*_cells_by_address.txt`, `*_rows_raw.txt`), and any path under a `.worktrees` directory.
 - `outside_left`: a write whose every resolved target is under `/tmp/` or `~/.claude/projects/` is not read; a command with no
-  resolved target is judged by the paths it names.
+  resolved target is judged by the `.md`, `.py`, `.sh`, `.toml` and `.json` files it names.
 - `bash_corrected`: a Bash command is corrected where it writes.
 - `names_left`: what a command only names is left as typed: a search segment (`git grep` however spelled), a regex
   alternation, a dash in a character class, a one-word string, a path token, a Python `re` pattern, a heredoc landing outside.
 - `fix_warned`: a command that is the sed shape (`sed`, `xargs sed`, `find -exec sed`) or carries both spellings of a word runs
   as typed, a notice naming the words.
 - `tool_writes_corrected`: text a tool writes from an agent's reply or into a record takes `hyphens_only` and
-  `american_spellings`, the spans of `quotations_held` kept; a JSON record's strings, at any depth and keys as written, lose the
-  straight-quoted span's hold; a range written into a file is corrected alone, its quotations read over the whole file.
+  `american_spellings`, the spans of `quotations_held` kept; in a row of the review ledger (`docs/records/review-ledger/`)
+  written from an agent's reply, the verdict cell is written as it is; a JSON record's strings, at any depth and keys as
+  written, lose the straight-quoted span's hold where the writer uses `americanize_record` or `americanize_json`, and `record
+  americanize` keeps it; a range written into a file is corrected alone, its quotations read over the whole file.
 - `spec_commit_read`: a `spec-amend` or `spec-cycle` commit is refused for a British spelling on a line it adds outside the spans
-  of `quotations_held`, each word named with its house form; the request files are not read; `SPEC_COMMIT_OK="<reason>"` escapes.
-- `delta_fails_quick`: `make quick` runs `l7r-gate check house-style-delta`, red with `path:line: word` for a British spelling
-  on a line the change adds or in an untracked file. It passes a moved line, a line the base held, a word inside a proper name,
-  the spans of `quotations_held` read over the whole file and the exempt paths; it reads the hook's table and checks no dash.
+  of `quotations_held`, each word named with its house form; the request files are not read; `SPEC_COMMIT_OK="<reason>"` escapes,
+  for a proper name that keeps its British spelling unquoted; any other word is put in its house form or quoted.
+- `delta_fails_quick`: `make quick`, through its `_doc-checks` target, runs `l7r-gate check house-style-delta`, red with
+  `path:line: word` for a British spelling on a line the change adds or in an untracked file. It passes a moved line, a
+  word inside a proper name, the spans of `quotations_held` read over the whole file and the exempt paths; it reads the hook's
+  table and checks no dash.
   No escape: fix or quote the word.
 - `exemption_replayed`: a change to what the hook exempts owes the verdict diff of `make hookbench GUARD=house-style
   AGAINST=<ref>` over the frozen command window.

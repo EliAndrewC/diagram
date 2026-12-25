@@ -1562,10 +1562,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
     },
     {

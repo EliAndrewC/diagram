@@ -489,10 +489,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
     },
     {
@@ -501,19 +497,11 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_complete"
     },
     {
       "file": "docs/process/claims-index.json",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts"
     },
     {
       "file": "docs/process/claims-index.json",

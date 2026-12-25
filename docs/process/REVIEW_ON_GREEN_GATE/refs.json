@@ -362,10 +362,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "REVIEW_ON_GREEN_GATE.fallback_told"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "REVIEW_ON_GREEN_GATE.gate_as_typed"
     },
     {
@@ -382,19 +378,11 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "REVIEW_ON_GREEN_GATE.red_voids"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
     },
     {
       "file": "docs/process/claims-index.json",
       "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "REVIEW_ON_GREEN_GATE.state_named"
     },
     {
       "file": "docs/process/claims-index.json",

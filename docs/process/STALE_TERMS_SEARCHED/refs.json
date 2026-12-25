@@ -216,10 +216,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "STALE_TERMS_SEARCHED.reason_passes"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "STALE_TERMS_SEARCHED.records_not_searched"
     },
     {

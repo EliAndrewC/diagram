@@ -146,19 +146,11 @@
   "rules": [
     {
       "file": "docs/process/claims-index.json",
-      "rule": "NO_LOCAL_BRANCHES.creation_alone"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "NO_LOCAL_BRANCHES.escape_with_reason"
     },
     {
       "file": "docs/process/claims-index.json",
       "rule": "NO_LOCAL_BRANCHES.hand_branch_refused"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "NO_LOCAL_BRANCHES.mention_passes"
     },
     {
       "file": "docs/process/claims-index.json",

@@ -293,23 +293,11 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "REVIEWER_CALIBRATION.min_runs"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "REVIEWER_CALIBRATION.one_ident"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "REVIEWER_CALIBRATION.remeasured"
     },
     {
       "file": "docs/process/claims-index.json",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "REVIEWER_CALIBRATION.too_lenient"
     },
     {
       "file": "docs/process/claims-index.json",

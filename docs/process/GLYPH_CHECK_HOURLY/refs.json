@@ -288,10 +288,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "GLYPH_CHECK_HOURLY.other_checks_unheld"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "GLYPH_CHECK_HOURLY.waiting_named"
     },
     {

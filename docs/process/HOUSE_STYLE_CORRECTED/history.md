@@ -1,51 +1,3 @@
-## 2026-08-30: corrected, not refused (feature 164 FR-004, SC-002)
-
-- **Weighed**: the hook refusing an edit that held a dash or a British spelling, as it had, or making the substitution
-  itself; and whether the GM's verbatim `specs/*/request.md` takes the correction too. The GM's question after feature 162
-  (164's `request.md`) asked which refusals could instead rewrite.
-- **Taken**: `corrected_not_refused`, `hyphens_only` and `american_spellings` (`why.md`), the British verb spelling of
-  "practice" and the archaic territory word in the list too (164 spec-fidelity rounds 2 and 3). `gm_words_reported`: the
-  request files keep the refusal (164 SC-002).
-- **Rejected**: carving the verb spelling out as a judgment call (164's first draft): the project gives one spelling for noun
-  and verb, so the substitution is as mechanical as the rest.
-- **Rejected**: correcting the GM's request files: they are the authority for every spec, so a person decides (164
-  spec-fidelity round 1).
-- **Reopens**: a correction of text that was right in over 1 of the last 100 landed tasks that wrote prose, each wrong
-  correction in their span taken as a task of its own (a bound; a GUESS).
-
-## 2026-09-06: a quotation keeps its spelling (the GM 2026-09-06, `specs/503-top-level-tidy/rulings-2026-09-06.md`)
-
-- **Weighed**: correcting every word of a written text, or holding quotations out. The GM's ruling of 2026-09-06, recorded in
-  `specs/503-top-level-tidy/rulings-2026-09-06.md` ("A reference QUOTES the passage it rests on"), says the house style must not edit other
-  people's quotes.
-- **Taken**: `quotations_held` (`why.md`): 「」, curly quotes, `<q>`, `<blockquote>` and the code span held in every file;
-  the straight-quoted span in prose files alone.
-- **Reopens**: a quotation's words corrected in over 1 of the last 100 landed tasks that wrote prose, each such correction in
-  their span taken as a task of its own (a bound; a GUESS).
-
-## 2026-09-13: Bash writes and the delta check (feature 236 FR-007 to FR-008c, D2, D7, D8)
-
-- **Weighed**: the first version of 236 warned on every Bash payload that held a British word; the GM's ruling on D2 (236's
-  `request.md`, 2026-09-13) asked for a warning on the sed shape and a correction of every other shape. Correcting a word a
-  command only names was priced first by replaying fourteen days of real commands (236 research R10: 552 commands held a
-  British spelling or a forbidden dash, 352 a spelling and 200 a dash alone).
-- **Taken**: `bash_corrected`, `fix_warned`, `names_left` and `outside_left` (`why.md`), the both-spellings command read as
-  the sed shape in another language (236 D9); the write's landing read by the main-tree guard's walk (236 D11).
-- **Taken**: `delta_fails_quick` (`why.md`): the delta and every untracked file, the hook's own table, exemptions from the
-  whole file (FR-008a), a moved line passed (FR-008b, D7), a phase of `make quick` (FR-008c). `exemption_replayed`: an
-  exemption change replayed through the frozen window by `make hookbench`.
-- **Taken**: `rule_files_exempt` widened to the fixtures, in the hook and the check alike (236 D8, the GM's ruling on it in
-  236's `request.md`; `why.md`).
-- **Rejected**: warning on every Bash payload: the GM ruled for correcting the shapes that are not a fix.
-- **Rejected**: scanning the whole tree in the delta check: the pre-existing lines (192 in 83 files then, 236 research R4)
-  are other changes' text; the scan reads what this change wrote.
-- **Rejected**: a pytest test for the scan (FR-008c): selected by changed code, a scan whose own code never changes would
-  sit unexecuted through the edits it exists to catch.
-- **Reopens**: a Bash write miscorrected, or a delta-check failure that was wrong, in over 1 of the last 100 landed tasks
-  that wrote prose, each such firing in their span taken as a task of its own (a bound; a GUESS).
-- **Measurements**: house-style firings 2026-08-30 to 2026-12-02 (`docs/process/audits/guards-text-and-commit-form.md`,
-  `make audit`): rewrote 377, warned 217, blocked 1.
-
 ## 2026-09-27: a proper name passes the delta check (feature 267, commit 2ac8a7aa6c)
 
 - **Weighed**: a source write-up naming its compiler was reported as a British spelling; the check could Americanize every
@@ -114,12 +66,15 @@
 - **Reopens**: a `request/` part corrected, or a file outside the request read as one, in over 1 of the last 100 landed
   tasks, each such firing in their span taken as a task of its own (a bound; a GUESS).
 
-## 2026-12-20: converted to the new layout (feature 495 T97)
+## 2026-12-20: measured by the guard log (feature 495 T97)
 
-- **Weighed**: the conversion of `decision.md` into a card, `why.md` and this history, and the self-assessment it lacked.
-- **Taken**: the rules named on the card; `delta_fails_quick` states the line the base held and the proper name (`why.md`),
-  where `decision.md` still named the 192-line ledger the base-line test replaced. The self-assessment is the guard log's
-  firings, a tool.
+- **Weighed**: the decision named no self-assessment, saying only that its guards' firings were recorded; `measured_runs` of
+  `docs/process/process-format.md` refuses that. The guard log's firings could be the measure, as its trigger already read
+  them. No source names another measure that was considered.
+- **Taken**: `make guard-log GUARD=house-style`, the hook's firings by verdict, each blocked or warned one read for a misfire.
+  Why it was chosen over any other measure is unexplained: neither the commit (dd718776d7) nor a task line gives a reason.
+- **Reopens**: a wrong firing of the delta check found by another route, since that check's runs are recorded by the usage log
+  (`check-house-style-delta`) and not by the guard log.
 - **Measurements**:
   - `measurements/results/2026-12-20T21-31-02Z/`: `make guard-log GUARD=house-style`, 2 firings (rewrote 2), the log holding
     2026-12-20 alone.
@@ -174,3 +129,20 @@
 - **Rejected**: the check reading the request files: a red there would ask for an edit of the GM's words, which
   `gm_words_reported` refuses.
 - **Reopens**: a path one of the two checks passes and the card does not name, found by process-drift or by a wrong firing.
+
+## 2026-12-25: a copied line waits for a ruling (standalone S1010)
+
+- **Weighed**: the card had taken from the code that a line the base held passes, while the decision before the conversion
+  "ignores a line merely MOVED" (236 FR-008b, D7). 500 T01 mended how the line is compared, not whether it
+  should pass. The card could follow the code or keep the decision.
+- **Taken**: `delta_fails_quick` names a moved line alone, and S1542 asks the GM for the ruling (`why.md`). The code is
+  unchanged.
+- **Rejected**: the card following the code: no ruling widened the rule.
+- **Reopens**: a ruling, under S1542, that a copied line passes or that it is reported.
+
+## Where the code and the text disagreed at the close-out (standalone S1010, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `house_style_delta.rs` (S1540): `delta_lines` skips an untracked file of 2,000,000 bytes or more, with no reason stated and no message. `correct_plain` in `house_style_hooks.rs` (S1541): the dash pattern takes line breaks as well as spaces, so a dash that ends or opens a line becomes " - " and the two lines are joined. `held_ranges` in `house_style_hooks.rs` (S1541): `head` passes over `git` but not its options, so `git -C <dir> grep` is not seen as a search and its segment is not held. `held_ranges` in `house_style_hooks.rs` (S1541): `head` does not pass over the value of an `xargs` option, so `xargs -n 1 sed` reads its program as `1` and is neither held nor warned on, and a pattern of several words in it is corrected. `report` in `house_style_hooks.rs` (S1541): for a Bash call the exemption is asked of the joined names in the command, not of the file written, so a command that names a rule file last is not read whatever it writes. `outside_heredocs` in `house_style_hooks.rs` (S1704): `HEREDOC_TO` takes only a target opening with `/`, so a heredoc into `~/.claude/projects/...` typed with its `~` is not held when the same command also writes a project file.
+- **Taken**: the text stands, decided before the conversion ("plus every UNTRACKED file"; "both rules are exact substitutions"; "a searcher's segment however it is reached"; "a command that is itself the fix - the sed shape, or any command carrying BOTH spellings of a word - is reported and left exactly as typed"; "the correction reaches text a Bash command writes, not only an `Edit`" and "it exempts the GM's writing and the files that must quote the rule"; "what a command only NAMES is never touched: [...] `~/.claude/projects/` and `/tmp`"), and the code is to follow, filed as S1540, S1541, S1704.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, as a British spelling in a large untracked file leaves `make quick` green until the file is tracked; an edit loses a line break its writer typed, and a Bash command with a dash at a line's end has its next line run as part of the first; when the same command also writes a listed word, a search pattern of several words is corrected with it and the search looks for the other spelling; the replacement looks for the American word and silently does nothing; a wrong write passes, as a command that names a rule file last writes its British word to any project file, and a heredoc into `house_style_delta.rs` has the words it must quote rewritten; such a command has the em-dashes of the memory index and the words of a reply recorded there rewritten.
+- **Reopens**: an untracked generated dump of 2 MB or more makes the delta scan stall `make quick`, or fills its report with words nobody on the change wrote (S1540); writers are found rejoining by hand the lines a dash had split, because a hyphen left hanging at a line's end or start was read as a list marker (S1541); a `git -C <dir> grep` segment held as a search is found to have written its British word into a project file (S1541); the `sed` commands reached through `xargs -n 1` in a replayed window prove to be inserting British words rather than replacing them (S1541); a command that only reads a rule file and writes another file is shown to be copying the rule's own British examples there, and correcting it spoils them (S1541); heredocs typed to `~/.claude/projects/` beside a project write are found to hold the session's own prose, later copied into the project with its dashes (S1704).

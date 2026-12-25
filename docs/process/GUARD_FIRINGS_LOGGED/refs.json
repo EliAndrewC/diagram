@@ -230,6 +230,10 @@
       "rule": "GUARD_FIRINGS_LOGGED.act_logged"
     },
     {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "GUARD_FIRINGS_LOGGED.act_logged"
     },

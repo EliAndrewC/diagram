@@ -42,6 +42,7 @@
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/process/claims-blocks.json",
     "docs/records/perf-log.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_carry/src/carry/ledger.rs",

@@ -190,11 +190,14 @@
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/citation-trials/standalone-S1010.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",
+    "docs/records/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
     "docs/records/review-ledger/2026-12-106.md",
     "docs/records/review-ledger/2026-12-152.md",
     "docs/records/review-ledger/2026-12-153.md",
@@ -228,6 +231,10 @@
   "names": [
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/CLAUDE.md",
+      "name": "docs/records/review-ledger"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/CLAUDE.md",
       "name": "tests/hooks/fixtures"
     },
     {
@@ -236,11 +243,27 @@
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
-      "name": "docs/process/audits/guards-text-and-commit-form.md"
+      "name": "docs/process/process-format.md"
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "S1010"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "S1540"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "S1541"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "S1542"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "S1704"
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
@@ -297,6 +320,10 @@
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "500 T02"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history/01.md",
+      "name": "docs/process/audits/guards-text-and-commit-form.md"
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/ident.json",
@@ -419,6 +446,62 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "rule": "HOUSE_STYLE_CORRECTED.spec_commit_read"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.american_spellings"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.bash_corrected"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.corrected_not_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.delta_fails_quick"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.exemption_replayed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.fix_warned"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.gm_words_reported"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.hyphens_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.names_left"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.outside_left"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.quotations_held"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.rule_files_exempt"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.spec_commit_read"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOUSE_STYLE_CORRECTED.tool_writes_corrected"
     },
     {
       "file": "docs/records/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",

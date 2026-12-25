@@ -388,6 +388,10 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "FEATURE_CLOSES_WITH_REPORT.carried_key_held"
     },
