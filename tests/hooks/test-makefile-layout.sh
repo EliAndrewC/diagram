@@ -219,6 +219,9 @@ ok "a make crate-checks red keeps no green" '[ "$RC" != 0 ] && [ ! -e "$GREEN" ]
 ok "its green is kept as one of the crates' tests alone" '[ "$RC" = 0 ] && case "$(cat "$GREEN")" in *" --tests rust/gate") true ;; *) false ;; esac'
 
 echo "case 11: a conflict with staging is told before anything compiles (scripts/gates/meets-staging.sh)"
+# Asserts CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused.
+# Asserts CONFLICT_ASKED_BEFORE_COMPILE.silence_refused.
+# Asserts CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on.
 told() { case $OUT in *"the conflict"*) true ;; *) false ;; esac; }
 echo 3 > "$T/meets"; steps code ''
 ok "make builder-checks refuses at once, no check asked" '[ "$RC" != 0 ] && [ "$ASKED" = "rust base" ] && told'

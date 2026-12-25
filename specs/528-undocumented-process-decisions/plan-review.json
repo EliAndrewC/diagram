@@ -4197,6 +4197,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T70": {
+   "section_sha256": "d279b39d57287bca9d967a76d1a96a8d3d7405b02960b2913b1b0608189e0e10",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident, CONFLICT_ASKED_BEFORE_COMPILE, of six rules, the finding's one rule split in two and four limits added, each as the code has it today",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions become a new ident or new rules and that the current state be documented; FR-003 says the same. The finding is covered whole and more, nothing dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "Four existing idents weighed by the placement checklist and set aside, the reasons kept in the ident's history",
+     "class": "within",
+     "why": "This is the GM's 'check whether this already exists in another process decision' and FR-003's placement."
+    },
+    {
+     "id": "D3",
+     "summary": "BUILDER_STEP_WEIGHED's history entries that weigh this check move to the new ident, the GM's words named there and no longer quoted; that ident keeps its rules and the check's settings row",
+     "class": "within",
+     "why": "One home for one decision answers the GM's worry about duplicates. The entries are moved, not dropped, and his words stay reachable by name; no rule is removed."
+    },
+    {
+     "id": "D4",
+     "summary": "Reasons only from four named commits, the moved entries and RN-257; what no source gives is said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D5",
+     "summary": "Cited at the script, foreseen.rs, the make target and the tests, by comments and documents alone",
+     "class": "within",
+     "why": "The GM's 'annotation in the code and in the documentation', FR-005, and FR-006's limit to comments."
+    },
+    {
+     "id": "D6",
+     "summary": "The asks that pass the limit through the check's own slowness and refuse sound work are not fixed here, but filed as standalone task S8, which nothing here waits for",
+     "class": "within",
+     "why": "A real defect, but the GM asked for a documentation task and FR-006 settles that a fault found becomes a task; it is filed as one, not dropped. That it is standalone rather than in feature 528 is where it is filed, not whether it is done."
+    },
+    {
+     "id": "D7",
+     "summary": "A first self-assessment run recorded with the ident, from 6 hours of transcripts and the guard log",
+     "class": "within",
+     "why": "Part of documenting the decision's current state; its figures carry their date and method. It takes nothing from the request."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is the process-idents check passing, each rule cited and the finding's outcome written",
+     "class": "within",
+     "why": "SC-001 and SC-002 as they fall on this task. SC-003's process-format verdict is not named, but the section does not waive it and the spec still owes it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -9082,6 +9138,64 @@
      "summary": "Documents and comments alone; no constant or tool behavior changes",
      "class": "within",
      "why": "The GM called it a documentation task; FR-006 and SC-004."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T70 (survey finding 12.72: the conflict check before a builder's compile cites a GUESS and a NONE, no ident holding it)",
+    "### T70 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident, CONFLICT_ASKED_BEFORE_COMPILE, of six rules, the finding's one rule split in two and four limits added, each as the code has it today",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions become a new ident or new rules and that the current state be documented; FR-003 says the same. The finding is covered whole and more, nothing dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "Four existing idents weighed by the placement checklist and set aside, the reasons kept in the ident's history",
+     "class": "within",
+     "why": "This is the GM's 'check whether this already exists in another process decision' and FR-003's placement."
+    },
+    {
+     "id": "D3",
+     "summary": "BUILDER_STEP_WEIGHED's history entries that weigh this check move to the new ident, the GM's words named there and no longer quoted; that ident keeps its rules and the check's settings row",
+     "class": "within",
+     "why": "One home for one decision answers the GM's worry about duplicates. The entries are moved, not dropped, and his words stay reachable by name; no rule is removed."
+    },
+    {
+     "id": "D4",
+     "summary": "Reasons only from four named commits, the moved entries and RN-257; what no source gives is said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D5",
+     "summary": "Cited at the script, foreseen.rs, the make target and the tests, by comments and documents alone",
+     "class": "within",
+     "why": "The GM's 'annotation in the code and in the documentation', FR-005, and FR-006's limit to comments."
+    },
+    {
+     "id": "D6",
+     "summary": "The asks that pass the limit through the check's own slowness and refuse sound work are not fixed here, but filed as standalone task S8, which nothing here waits for",
+     "class": "within",
+     "why": "A real defect, but the GM asked for a documentation task and FR-006 settles that a fault found becomes a task; it is filed as one, not dropped. That it is standalone rather than in feature 528 is where it is filed, not whether it is done."
+    },
+    {
+     "id": "D7",
+     "summary": "A first self-assessment run recorded with the ident, from 6 hours of transcripts and the guard log",
+     "class": "within",
+     "why": "Part of documenting the decision's current state; its figures carry their date and method. It takes nothing from the request."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is the process-idents check passing, each rule cited and the finding's outcome written",
+     "class": "within",
+     "why": "SC-001 and SC-002 as they fall on this task. SC-003's process-format verdict is not named, but the section does not waive it and the spec still owes it."
     }
    ]
   }

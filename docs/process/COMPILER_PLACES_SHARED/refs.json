@@ -262,6 +262,8 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",

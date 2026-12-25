@@ -54,6 +54,8 @@
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/history.md",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -81,14 +83,6 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
       "name": "scripts/container/builder"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "research/source-attempts.jsonl"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "scripts/gates/meets-staging.sh"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",

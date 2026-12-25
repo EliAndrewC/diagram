@@ -31,7 +31,7 @@ use super::{
 };
 
 // The exit where the work conflicts, apart from a usage error's and a failure's: only this one stops the checks.
-// PROCESS: NONE
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused
 pub const CONFLICT: i32 = 3;
 
 // The files named, the rest counted.
@@ -87,8 +87,10 @@ pub(super) fn cli_at(
     };
     match met(cwd, knob, steps) {
         Ok(None) => said(String::new(), 0),
+        // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.resolution_tested
         Ok(Some(met)) if met.resolving && !refuse => said(notice(&met), 0),
         Ok(Some(met)) => said(refusal(&met), CONFLICT),
+        // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on
         Err(why) => said(format!("meets-staging: not asked whether this work conflicts with staging, the checks go on: {}\n", lines(&why).join(" | ")), 0),
     }
 }
@@ -102,6 +104,7 @@ fn met(
     let top = l7r_gate_task_base::place::repo_root(cwd);
     let held = |t: &builder_pool::Tree| !t.free() && t.tree == top;
     let common = common_of(cwd)?;
+    // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.handed_in_trees_asked
     let Some(hold) = builder_pool::read(&common).into_iter().find(held) else {
         return Ok(None);
     };
@@ -148,6 +151,7 @@ fn met(
     let commit = ["commit-tree", &work, "-p", &from, "-m", "asked of staging"];
     let sha = must(&top, &commit)?;
     steps.begin("the merge and the rules of its conflicts");
+    // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
     let files = foresee::stops(&top, &sha, &tip)?;
     if files.is_empty() {
         return Ok(None);

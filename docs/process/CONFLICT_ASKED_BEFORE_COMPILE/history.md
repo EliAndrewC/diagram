@@ -1,0 +1,49 @@
+## A conflict is asked before a builder compiles (2026-12-23, commit 37f1ebb5b2)
+
+- **Weighed**: the conflict left to the hand-in; or asked before a compile, and then which commands refuse and which only tell. The GM asked
+  for it that day; no feature's request holds the words, which the commit does.
+- **Rejected**: a refusal in `make rust-test` and `make crate-checks`: a builder in the middle of its work would resolve one busy file
+  several times. They printed one line.
+- **Rejected**: `staging` merged into the tree unasked: the builder would not know its tree had moved.
+- **Taken**: `conflict_refused` in `make builder-checks` alone, with its escape; `hand_in_question`, `handed_in_trees_asked` and
+  `unaskable_goes_on`. An ask past 10 s was given up and the make went on.
+- **Reopens**: a hand-in that passed where this refused, or `STAGING_CONFLICT_OK` taken in more than 5 of the last 50 landed tasks (a GUESS).
+- **Measurements**: of 74 hand-ins from 19:58Z on 2026-12-23 to 00:23Z, 18 were refused for a conflict, in 13 of 40 tasks; 7 of those
+  compiled and tested again (the coordinating session's count).
+
+## Every compile of a builder's refuses it (2026-12-24, commit 0ac24faeef)
+
+- **Weighed**: the one line of `make rust-test` and `make crate-checks`, or their refusal, after the GM said that day that any compile in a
+  builder was meant; no feature's request holds the words, which the commit does.
+- **Rejected**: the one line: 784 of the day's 785 runs of `make rust-test` cut their output or sent it to a file, so it was not read.
+- **Taken**: `conflict_refused` in those two as well, undoing the entry above's first rejection; and `resolution_tested`.
+- **Reopens**: what reopens the entry above.
+- **Measurements**: of 118 asks replayed against `staging`, 49 conflicted in code when they were asked; of the 69 that did not, 15 did within
+  10 minutes and 42 within 30.
+
+## No answer in time refuses (2026-12-24, 524 RN-257, commit be395f3c53)
+
+- **Weighed**: an ask past 10 s going on, as it did; refusing; or a limit of 60 s, which the session had set.
+- **Rejected**: 60 s: the GM's words in 524's `request.md`, RN-257, hold that a git command so slow is a fault to escalate, not to allow for.
+- **Rejected**: going on without an answer, by the same words.
+- **Taken**: `silence_refused`, its limit left at 10 s, once the ask had been made fast enough that a refusal would seldom stop sound work.
+- **Reopens**: a ruling of the GM's. Unanswered asks are mended in the ask, never by the limit.
+- **Measurements**: at a load of 100 on 22 cores, 2 of 19 asks that met a conflict in a plan had passed the limit. After each thing was read
+  once and files merged by keeping both sides were left unread, 40 asks over 9 held trees at a load of 50 to 56 took a median of 1.3 s,
+  the longest 3.4 s.
+
+## The decision given its own files (2026-12-25, 528 T70)
+
+- **Weighed**: `BUILDER_STEP_WEIGHED`, whose history held the first two entries above and part of the third; `CHECK_RUN_AT_LATEST_STAGE`;
+  `CONFLICT_MARKERS_NEVER_STAGED`; `COMPILER_PLACES_SHARED`; or an ident of its own.
+- **Rejected**: `BUILDER_STEP_WEIGHED`: it says who must weigh a step before builders pay for it, not what this one refuses. Its row for
+  this step stays there.
+- **Rejected**: `CHECK_RUN_AT_LATEST_STAGE`: it moves a check earlier for faults that break `develop`; this one comes earlier to spare the
+  builder a second compile, and the hand-in still asks.
+- **Rejected**: `CONFLICT_MARKERS_NEVER_STAGED`, which judges files already left in conflict, and `COMPILER_PLACES_SHARED`, which orders the
+  compiles that do run.
+- **Taken**: an ident of its own, the entries moved here from `BUILDER_STEP_WEIGHED`. No rule's behavior changed.
+- **Reopens**: a change to the hand-in that ends its own refusal of a conflict.
+- **Measurements**:
+  - `2026-12-25T08-03-50Z`: in the 6 hours since silence was refused, 12 conflicts were refused before a compile and 7 asks went
+    unanswered, 3 of them with 7 s or more spent starting the program. The escape was not used; its 4 uses all came before. The slowness is filed as S8.

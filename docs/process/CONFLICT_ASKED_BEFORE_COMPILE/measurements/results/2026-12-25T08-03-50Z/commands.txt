@@ -1,0 +1,5 @@
+# 2026-12-25T08:03:50Z, 23,532 transcripts; silence is refused since be395f3c53, 2026-12-25T01:53Z
+grep -rhE "meets-staging: refused before compiling|meets-staging: note - staging moved|meets-staging: not asked whether" ~/.claude/projects --include='*.jsonl' > /tmp/lines.jsonl
+jq -r 'select(.type=="user")|. as $r|[.message.content[]?|objects|select(.type=="tool_result")|(.content|if type=="array" then map(.text? // "")|join("\n") else tostring end)]|join("\n")|split("\n")[]|select(test("^meets-staging: (refused|note|not asked)"))|[$r.timestamp,($r.cwd|split("/")|last),.[0:230]]|@tsv' /tmp/lines.jsonl | sort -u | awk -F'\t' '$1>="2026-12-25T01:53"'
+# then by hand: repeats of one tree and tip, or of one tree and the same seconds, counted once; two readings of the script's own text left out
+grep -rlE '"guard": ?"meets-staging"' ~/.claude/guard-log --include='2026*.json'
