@@ -3407,6 +3407,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T60": {
+   "section_sha256": "6da100b87def94c680277ff5345e2e6d94b6118f59cedb6c65e5c15d67cd01a3",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Findings 03.24 and 06.22 become one rule, dropped_change_named, and MOVED= is documented with REVERTED= and RULED=",
+     "class": "within",
+     "why": "Both findings keep an outcome (FR-002); merging one rule read twice answers the GM's concern about duplicates, and adding MOVED= widens the documentation rather than narrowing it."
+    },
+    {
+     "id": "D2",
+     "summary": "archived_section_wins (02.26) is a rule, and conflict_ruled_or_stopped is corrected to name it as its one exception; the code's cases past it stay a fault under 527 T52 and T57",
+     "class": "within",
+     "why": "Documents the current state (FR-003); leaving the fault to tasks is what FR-006 requires, since no behavior may change here."
+    },
+    {
+     "id": "D3",
+     "summary": "branch_merges_ruled_alike (01.18) covers how a tool's merge treats tasks.md and plan.md; when a filing goes onto develop is left to the FILING_STRAIGHT_TO_DEVELOP group and git's merge driver to PLAN_MERGED_BY_SECTION",
+     "class": "within",
+     "why": "The finding gets its rule; the neighbouring matters are placed under other named idents, not dropped, which is the placement FR-003 asks for and avoids the duplicates the GM named."
+    },
+    {
+     "id": "D4",
+     "summary": "Finding 01.13 is documented as TASK_TICK_BRANCH.hand_in_accounts_for_tasks, on another card than the group's",
+     "class": "within",
+     "why": "FR-003 puts a finding under the ident the placement checklist gives it; the finding itself names that card."
+    },
+    {
+     "id": "D5",
+     "summary": "The card's summary is widened to cover a hand-in and a tool's merge beside make carry",
+     "class": "within",
+     "why": "Keeps the card true to its rules; the GM asked for the current state to be documented."
+    },
+    {
+     "id": "D6",
+     "summary": "Reasons come from the named commits, plan sections and site comments; where no other option is recorded the entry says so",
+     "class": "within",
+     "why": "This is FR-004."
+    },
+    {
+     "id": "D7",
+     "summary": "Rules cited at each site the findings name, at relocated.rs, and in the tests that assert them; comments and documents alone",
+     "class": "within",
+     "why": "FR-005 and the GM's annotation in the code and the documentation; comments alone is FR-006."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -7173,6 +7223,58 @@
      "summary": "Exits: builder checks and a CLEAR review; on red the failure recorded and the task set down, a claim that it cannot be done ruled by the arbiter",
      "class": "within",
      "why": "Working procedure; it leaves nothing asked for undone without a ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T60 (the survey findings of UNFINISHED_CARRY_LANDS_NOTHING: what the card lacks on merges and on a hand-in's dropped change)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Findings 03.24 and 06.22 become one rule, dropped_change_named, and MOVED= is documented with REVERTED= and RULED=",
+     "class": "within",
+     "why": "Both findings keep an outcome (FR-002); merging one rule read twice answers the GM's concern about duplicates, and adding MOVED= widens the documentation rather than narrowing it."
+    },
+    {
+     "id": "D2",
+     "summary": "archived_section_wins (02.26) is a rule, and conflict_ruled_or_stopped is corrected to name it as its one exception; the code's cases past it stay a fault under 527 T52 and T57",
+     "class": "within",
+     "why": "Documents the current state (FR-003); leaving the fault to tasks is what FR-006 requires, since no behavior may change here."
+    },
+    {
+     "id": "D3",
+     "summary": "branch_merges_ruled_alike (01.18) covers how a tool's merge treats tasks.md and plan.md; when a filing goes onto develop is left to the FILING_STRAIGHT_TO_DEVELOP group and git's merge driver to PLAN_MERGED_BY_SECTION",
+     "class": "within",
+     "why": "The finding gets its rule; the neighbouring matters are placed under other named idents, not dropped, which is the placement FR-003 asks for and avoids the duplicates the GM named."
+    },
+    {
+     "id": "D4",
+     "summary": "Finding 01.13 is documented as TASK_TICK_BRANCH.hand_in_accounts_for_tasks, on another card than the group's",
+     "class": "within",
+     "why": "FR-003 puts a finding under the ident the placement checklist gives it; the finding itself names that card."
+    },
+    {
+     "id": "D5",
+     "summary": "The card's summary is widened to cover a hand-in and a tool's merge beside make carry",
+     "class": "within",
+     "why": "Keeps the card true to its rules; the GM asked for the current state to be documented."
+    },
+    {
+     "id": "D6",
+     "summary": "Reasons come from the named commits, plan sections and site comments; where no other option is recorded the entry says so",
+     "class": "within",
+     "why": "This is FR-004."
+    },
+    {
+     "id": "D7",
+     "summary": "Rules cited at each site the findings name, at relocated.rs, and in the tests that assert them; comments and documents alone",
+     "class": "within",
+     "why": "FR-005 and the GM's annotation in the code and the documentation; comments alone is FR-006."
     }
    ]
   }

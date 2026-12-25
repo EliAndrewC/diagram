@@ -103,3 +103,45 @@
 - **Taken**: the text stands, decided before the conversion ("keeps both sides where each only added a `specs/*/tasks.md` list line or a `plan-review.json` entry, stops on any other conflict"), and the code is to follow, filed as 527 T57.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: make carry commits its own merge of such a file and exits 0 where the decision leaves the pick standing for a person.
 - **Reopens**: more than 1 in 5 of the last 50 landed tasks had a carry stopped on a plan.md, request.md, prose or .jsonl hunk that a person then resolved to the text the carry's own rule for that file would have written (a GUESS; each stopped carry is taken as a task of its own, so the share is a bound) (527 T57).
+
+## A dropped change is named by its resolver (2026-12-07, 477 T90; 2026-12-14, 477 T537; 2026-12-19, 494 T56)
+
+- **Weighed**: three right resolutions that `carry_verified` refused as a change dropped, with no way through: code the base had moved
+  to another file (477 T90), a change the base already held in its own form under an arbiter's ruling (477 T537), and code the base had
+  since reverted (494 T56). The second was committed by hand past the hand-in's checks (`ask:t515-hand-in`, 90f1884a89): three constants stood
+  unregistered, and lane-474 to lane-478 landed nothing.
+- **Taken**: `dropped_change_named`, one name for each case, each checked, for the reasons `why.md` gives.
+- **Rejected**: finding a moved change by reading the lines: of the three lines one hand-in had moved, one stood alike in its new file, so a
+  rule that guessed would pass a careless drop (477 T90).
+- **Rejected**: a list of waived files given by the builder: the ruling was scoped to two files, and a list could go past it (477 T537).
+- **Reopens**: more than 1 in 50 of the last 50 landed tasks had its hand-in committed onto `staging` by hand past a dropped change
+  (a GUESS).
+
+## An archived section wins over an edit of it (2026-12-13, 477 T501)
+
+- **Weighed**: `develop` had archived the plan sections of 477 T457 and 483 T58 at their ticks while `main` held them open and edited, so
+  every handout's merge of the two stopped and landing froze.
+- **Taken**: `archived_section_wins`, as 477 T501's line rules, in the carry too, so `conflict_ruled_or_stopped` names it as its one
+  exception. Where both sides changed the same words the open side's are taken (477 T501's plan section).
+- **Rejected**: no other option is recorded.
+- **Reopens**: an edit carried into an archive part loses words a person has to put back.
+
+## The branches' own merges go by block and by section (2026-12-08, 477 T221, T224, T231, T233, T234 and T235)
+
+- **Weighed**: git's text merge laid 477 T220's task block twice, and `develop` stayed where it was on the doubled id; and a tick that did
+  not merge with `staging` left 7 promoted tasks unticked (check-1933).
+- **Taken**: `branch_merges_ruled_alike`, in the merge under `staging`, a filing's lay and the promotion's merge alike. Tried on six shapes
+  of a block both sides hold, the old merges laid it twice in three, with no conflict reported (477 T233 and T234).
+- **Rejected**: making the tick again on `staging`'s tip: every check of the tick would run twice, on a tip whose own state can refuse
+  it, and a retry would meet the same conflict (477 T224).
+- **Reopens**: a task block is laid twice or lost by a merge of the two branches.
+
+## Where these three rules stand (2026-12-25, 528 T60)
+
+- **Weighed**: this decision, `ROUND_ARBITER_RULES_AT_TRIPWIRE`, `FILING_REPLAYED_NEVER_MERGED` and `TASK_TICK_BRANCH`, by
+  `docs/process/placement-checklist.md`. The hand-in's account of its tasks, surveyed with them, was weighed too.
+- **Taken**: this decision for the three: each says when work brought over is whole and when it stops, so changing one means weighing
+  `carry_verified` or `conflict_ruled_or_stopped` again. The account of the tasks went to `TASK_TICK_BRANCH.hand_in_accounts_for_tasks`.
+- **Rejected**: `ROUND_ARBITER_RULES_AT_TRIPWIRE`, which says what a ruling binds, and only one of the three names rests on a ruling;
+  `FILING_REPLAYED_NEVER_MERGED`, which covers a filing's own commits on `staging` and leaves the promotion's merges out.
+- **Reopens**: one of the three is changed for a reason that weighs neither of those two rules.

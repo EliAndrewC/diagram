@@ -42,6 +42,7 @@ fn blocks(ids: &[&str]) -> String {
 // A block that both sides hold and the base lacks must be laid once. git's merge-file may lay it twice: where one side archived the box
 // before it, git reads that side as replacing that box's line by the filed one and the research line under both as shared, and takes
 // this beside the other side's addition as a clean change, outside any conflict hunk that the union reads.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_block_both_sides_hold_is_laid_once() {
     let dir = l7r_base::tempdir::TempDir::new("l7r-land-union-once");
@@ -132,6 +133,7 @@ fn a_block_both_sides_hold_is_laid_once() {
 
 // Two different copies, one side having ticked or edited its own, are a choice left to a hand. An id that a side already holds twice
 // was not doubled by this merge, and stands.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn two_different_copies_stop_and_a_side_s_own_duplicate_stands() {
     let dir = l7r_base::tempdir::TempDir::new("l7r-land-union-copies");

@@ -145,6 +145,7 @@ fn a_box_in_a_rolled_over_part_is_left_out_beside_the_archive_and_stands_beside_
     assert!(show(&root, &of, PART).contains("T8 eight"));
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn copies_that_differ_stop_the_merge_with_the_path_and_the_box() {
     let (_d, root) = tiers("archived-box-stops");

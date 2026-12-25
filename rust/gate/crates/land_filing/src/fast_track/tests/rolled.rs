@@ -34,6 +34,7 @@ fn folded(ids: &[&str]) -> String {
 // (the base's boxes, the snapshot's, the boxes develop rolled, the box develop filed after the roll, git's merge-tree exit)
 type Shape<'a> = (&'a [&'a str], &'a [&'a str], &'a [&'a str], &'a str, i32);
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_finding_folded_under_a_box_develop_rolled_into_a_part_is_promoted_into_the_part() {
     let shapes: [Shape; 2] = [

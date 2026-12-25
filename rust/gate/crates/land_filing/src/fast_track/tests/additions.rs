@@ -203,6 +203,7 @@ fn a_filing_that_only_adds_goes_onto_develop_where_its_files_conflict_and_the_pr
 }
 
 // Asserts FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_filing_that_changes_what_stands_waits_for_the_promotion() {
     let words = |more: &str| (REQUEST, format!("# R\n{more}"));

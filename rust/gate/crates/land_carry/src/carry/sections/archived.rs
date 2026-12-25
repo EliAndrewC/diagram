@@ -1,3 +1,4 @@
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins
 // A section one side archived and the other edited: [`super::merged_with`] leaves it out of the merged plan and hands back the open side's
 // words, which go into the archive part that holds the section - `specs/<feature>/archive/plan-done/<n>-...md`, or an older feature's
 // `plan-done.md` - so the edit is kept where the section now lives and the merge does not stop for it.

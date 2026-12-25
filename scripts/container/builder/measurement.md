@@ -2,6 +2,7 @@
 
 Load this file when: your brief's marker says `KIND=measurement`; read `common.md` beside it.
 
+<!-- PROCESS: TASK_TICK_BRANCH.hand_in_accounts_for_tasks -->
 `measurement` - changes no source, writes the record, files the levers it priced, then its own plan section (the record's figures
 its Approach) with its filing checklist, and its report is the next builder's brief; its hand-in's MSG accounts for every task of `T=` on a
 `Completes: T<n>` or `Leaves open: T<n> -> T<m>` line, T<m> its rest filed open by `make task-add` (464 T69,

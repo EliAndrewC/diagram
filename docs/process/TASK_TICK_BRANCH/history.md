@@ -142,3 +142,12 @@
 - **Taken**: `tick_in_hand_in` reads the conversion off the close-out's task line, so no builder can leave it
   out; a close-out run elsewhere still ticks by `make tick`, which ticks its open close-out task after it.
 - **Reopens**: a conversion open on `develop` under its ticked close-out task, once.
+
+## A task whose rest was only filed: ticked with its hand-in, or accounted for (2026-11-30, 464 T69; 2026-12-08, 477 T217)
+
+- **Weighed**: 461 T83 and T148 were ticked by measurements that completed neither (464 T69); then 484 T05, a fix whose rest was
+  filed as T32 to T39, was ticked with it (477 T217). 464 T69 had asked measurements alone, since a fix's message had no reason to carry
+  the lines.
+- **Taken**: `hand_in_accounts_for_tasks`, asked of a measurement, and since 477 T217 of any kind whose message says work was filed.
+- **Rejected**: a warning, which would be read past (477 T217).
+- **Reopens**: of the last 50 task hand-ins on `develop`, any that ticks a task whose rest stands filed and open (the window a GUESS).

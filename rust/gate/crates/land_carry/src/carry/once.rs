@@ -1,3 +1,4 @@
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike
 // A task's block that a merge laid twice, laid once. Both sides of a conflicted `specs/*/tasks.md` can hold a block their base lacks:
 // a filing laid onto `develop`, met by `staging`'s own copy. Git's `merge-file` may then lay it twice by itself. A side that archived
 // the box before it reads as replacing that box's line by the filed one, since the `      research:` line under both is shared, and

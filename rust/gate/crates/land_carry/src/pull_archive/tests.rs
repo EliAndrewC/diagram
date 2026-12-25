@@ -259,6 +259,7 @@ fn a_plan_one_side_removed_is_left_to_the_merge() {
 }
 
 // A section the stopped side archived at its tick and main edited: archived, with main's words carried into its part.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn a_plan_section_one_side_archived_and_main_edited_is_archived_with_mains_words() {
     let (_dir, root) = repo("merge-plan-archived-edited");

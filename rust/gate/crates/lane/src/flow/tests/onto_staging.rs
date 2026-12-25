@@ -140,6 +140,7 @@ fn a_sweep_leaves_the_branch(w: &World, tip: &str) {
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
 fn a_change_to_code_the_base_reverted_names_the_revert_and_its_answer() {
     let was = "fn x() {}\n";

@@ -33,6 +33,7 @@ fn read(tree: &std::path::Path, rel: &str) -> String {
     std::fs::read_to_string(tree.join(rel)).unwrap()
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn a_section_one_side_archived_and_the_other_edited_is_archived_its_edit_carried_into_the_part() {
     let (_dir, _root, tree) = world("base-archived");

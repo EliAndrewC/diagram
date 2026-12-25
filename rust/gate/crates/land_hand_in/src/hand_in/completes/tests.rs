@@ -15,6 +15,7 @@ fn none(_: &Task) -> bool {
     false
 }
 
+// Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
     let open = |(_, t): &Task| t == "T206";
@@ -76,6 +77,7 @@ fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
 }
 
 // The hand-in ticks by the reading the queue uses (its cases are in `l7r_queue`'s `policy/completes/tests.rs`).
+// Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn the_landing_ticks_by_the_shared_reading() {
     let both = tasks(&["T92", "T148"]);
@@ -88,6 +90,7 @@ fn the_landing_ticks_by_the_shared_reading() {
 }
 
 // The hand-in's own reading: the open tasks from the feature's tasks.md in its tree.
+// Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
     let t = l7r_base::tempdir::TempDir::new("completes-tree");
@@ -116,6 +119,7 @@ fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
 
 // A fix whose message says its rest was filed as other tasks, with no account, would be taken as completing its task, so it is
 // asked the account a measurement is. One that names only a defect it found and filed answers with a `Completes:` line.
+// Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
     let open = |(_, t): &Task| t == "T32" || t == "T39";
@@ -152,6 +156,7 @@ fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
 }
 
 // A hand-in spanning two features (462 T5,464:T5) whose `Completes: T5` accounts for its own feature's T5 alone.
+// Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
     // no open task is asked of: the refusal stands on the `Completes:` line alone
@@ -171,6 +176,7 @@ fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
 
 // A rest filed in another feature, written as `make task-add` prints it (`499 T46`) or prefixed (`499:T46`), is looked for in that
 // feature's tasks.md; one open only in the hand-in's own feature is refused.
+// Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn a_rest_filed_in_another_feature_is_read_open_in_its_tasks_md() {
     let t = l7r_base::tempdir::TempDir::new("completes-successor");
@@ -210,6 +216,7 @@ fn a_rest_filed_in_another_feature_is_read_open_in_its_tasks_md() {
 
 // A conversion that says it filed a code fault it found: its close-out ticks it, so it owes no account, bare `Leaves open:` or none.
 // A fix handed in beside it still owes its own.
+// Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn a_task_its_procedure_closes_out_owes_no_account_of_what_it_filed() {
     let t = l7r_base::tempdir::TempDir::new("completes-procedure");
