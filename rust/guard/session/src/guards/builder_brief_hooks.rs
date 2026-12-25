@@ -15,7 +15,7 @@
 //
 // Refused, each with the command or the step that puts it right:
 // - No `BUILDER-BRIEF` line of its own. A sentence that mentions the marker is no marker.
-// - A marker whose kind is not in `KINDS`, or whose jobs are past `JOBS_MAX`: it was edited by hand.
+// - A marker whose kind is not in `KINDS`, or whose jobs are past the setting `brief-jobs`: it was edited by hand.
 // - A marker whose tree the pool does not hold for its task. A bundle is one builder in one tree, its marker naming every task, and the
 //   tree must be held for each.
 // - A sound marker on another type of `BUILDERS` than the builder's own agent (`builder_brief::AGENT`), since those load the `CLAUDE.md`
@@ -66,9 +66,7 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::knobs;
 use l7r_lane_facts::knobs::Reuse;
-use l7r_lane_facts::{
-    builder_brief, builder_brief::Marker, builder_brief::JOBS_MAX, builder_brief::KINDS,
-};
+use l7r_lane_facts::{builder_brief, builder_brief::Marker, builder_brief::KINDS};
 use l7r_lane_facts::{launched, launched::Launch};
 
 pub const GUARD: Guard = Guard {
@@ -198,7 +196,7 @@ pub(crate) enum Said {
     // A marker of no known kind.
     Kind(Marker),
     // A marker of more jobs than a brief holds.
-    Jobs(Marker),
+    Jobs(Marker, usize),
     // A marker whose tree the pool does not hold for its task: who holds it, or `not a pool tree` where no registry lists it.
     Tree(Marker, String),
     // A measurement brief that orders a source edit: the line.
@@ -338,8 +336,9 @@ fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     if !KINDS.contains(&m.kind.as_str()) {
         return Said::Kind(m);
     }
-    if m.jobs > JOBS_MAX {
-        return Said::Jobs(m);
+    let most = l7r_lane_facts::knobs::jobs_max_at(&m.tree);
+    if m.jobs > most {
+        return Said::Jobs(m, most);
     }
     if let Some(holder) = not_held(&m, pool) {
         return Said::Tree(m, holder);
@@ -408,8 +407,9 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
             format!("BLOCKED (builder-brief): KIND={} is no builder's kind.\n\nRun: {}\nand paste what it prints in place of the marker's block.\n{OUT}", m.kind, made(&m.task, &m.feature, ALL)),
             "unknown-kind",
         ),
-        Said::Jobs(m) => (
-            format!("BLOCKED (builder-brief): JOBS={} - a brief holds at most {JOBS_MAX} jobs.\n\nSplit it, a brief each: {} JOBS=<1-{JOBS_MAX}>\n{OUT}", m.jobs, made(&m.task, &m.feature, &m.kind)),
+        // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
+        Said::Jobs(m, most) => (
+            format!("BLOCKED (builder-brief): JOBS={} - a brief holds at most {most} jobs.\n\nSplit it, a brief each: {} JOBS=<1-{most}>\n{OUT}", m.jobs, made(&m.task, &m.feature, &m.kind)),
             "too-many-jobs",
         ),
         Said::Tree(m, holder) => (

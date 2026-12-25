@@ -6,7 +6,7 @@
 use serde_json::json;
 
 use super::super::{
-    decide, decide_owed, Adjuster, Owed, Reason, Seen, HOST_UP_S, MEM_UP_S, SLOT_LINE,
+    decide, decide_owed, Adjuster, Lines, Owed, Reason, Seen, HOST_UP_S, MEM_UP_S, SLOT_LINE,
 };
 use l7r_lane::builder_auto;
 
@@ -99,8 +99,9 @@ fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_
     let mut a = Adjuster::new();
     let mut said = None;
     let end = at0 + 3600;
+    // the host's io between its lines, so that the all-calm up does not hold
     for at in (end - WINDOW_S..=end).step_by(10) {
-        let mut row = json!({"host": {"io_full": [0.0, 0.0, 0.5]}, "others": [], "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64}});
+        let mut row = json!({"host": {"io_full": [0.0, 0.0, 4.0]}, "others": [], "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64}});
         said = a.after(&common, &mut row, at, 4, 10).or(said);
     }
     let said = said.unwrap();
@@ -155,12 +156,14 @@ fn a_sampler_re_run_takes_its_history_back_from_its_own_samples_file() {
     }
     text += "{\"host\": {}}\nnot json\n";
     std::fs::write(&file, text).unwrap();
-    let a = Adjuster::seeded(&file, end, 10);
+    let a = Adjuster::seeded(&file, end, 10, &Lines::UNSET);
     assert_eq!(a.hist.first().map(|s| s.at), Some(end - HOST_UP_S - 10));
     assert_eq!(a.hist.last().map(|s| s.at), Some(end - 10));
     assert_eq!(a.hist[0].held, 1);
-    // a fresh adjuster has none, so without the seed the all-calm up would wait its 20 minutes after every re-run
+    // a fresh adjuster has none, so without the seed the all-calm up would wait its 10 minutes after every re-run
     assert!(Adjuster::new().hist.is_empty());
     // a missing file seeds nothing
-    assert!(Adjuster::seeded(&dir.join("none"), end, 10).hist.is_empty());
+    assert!(Adjuster::seeded(&dir.join("none"), end, 10, &Lines::UNSET)
+        .hist
+        .is_empty());
 }

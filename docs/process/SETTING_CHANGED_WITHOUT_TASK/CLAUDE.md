@@ -6,12 +6,12 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   that commit onto `staging`, as `make tiers-staged` and the claims, port and research switches do. `make tiers` names a setting that
   differs from `staging`'s, with the command that ends the difference. No task is filed for the change; one is filed
   to make a setting of a number still fixed in the code. `make tiers` lists the settings.
-- `read_from_the_record`: every reader takes the value from the one record, `docs/settings/switches.json` of the coordinator's tree,
-  as it runs: never from its own tree's copy, nor from an environment variable. `HAND_IN_BASE=` on a command is refused, naming the
-  set to run instead. Any other setting's variable is ignored where the record is read, and nothing says so. One exception: a build reads
-  `compiler-places` from the file the set writes beside the compiler tokens, and `L7R_BUILD_TOKENS` in its own environment stands over
-  that. No tool refuses a reader that takes its value
-  elsewhere: that is left to review.
+- `read_from_the_record`: every reader takes the value from the one record, `docs/settings/switches.json` of the coordinator's tree, as
+  it runs: never from its own tree's copy, nor from an environment variable. `HAND_IN_BASE=` on a command is refused, naming the set to
+  run instead. Any other setting's variable is ignored where the record is read, and nothing says so. Two exceptions: a build reads
+  `compiler-places`, `build-wide`, `critical-places` and `short-places` from the files the set writes beside the compiler tokens, and
+  its own `L7R_BUILD_*` variable stands over each; `L7R_MEM_MARGIN_GIB` on `make sampler-report` stands over `mem-margin-gib`. No tool
+  refuses a reader that takes its value elsewhere: that is left to review.
 - `row_not_a_constant`: a new setting is a row of `docs/settings/knobs.json` (what it takes, its default, what it sets), and its
   reader names it as text. It has a row in the compiled `built_in.json` too only where the shared crates' own code names it.
   No tool refuses a count written as a constant, or a built-in row nothing there names: both are left to review.

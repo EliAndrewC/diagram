@@ -1,5 +1,5 @@
 // The builder count adjusts itself, so that other work on the host, or a limit that is lowered, does not wait for someone to step
-// the count by hand. After each sample the sampler asks [`decide_rule`] over the samples of the last [`HOST_UP_S`]. A step is
+// the count by hand. After each sample the sampler asks [`decide_rule`] over the samples of its longest window ([`Lines::longest`]). A step is
 // written to the stepped count that the queue reads (`l7r_lane::builder_auto`), to the lane's log as a `knob` line of
 // `builders-auto` with its reason and figures, and to `sampler.log`.
 //
@@ -44,7 +44,7 @@
 // which can come every few minutes, so a history held in its memory alone would never fill the longest window; it takes its history
 // back from its own samples file ([`Adjuster::seeded`]).
 //
-// Every threshold is a GUESS knob (`docs/process/audits/builder-count-auto.md`).
+// The lines and waits of `lines.rs` are settings (`make tiers`); the others are GUESS constants here (`docs/process/audits/builder-count-auto.md`).
 
 use std::path::Path;
 
@@ -55,20 +55,10 @@ use l7r_gate_memory::mem_limit;
 use l7r_gate_memory::memuse::gib;
 use l7r_lane::builder_auto;
 
-// Another container's CPU, cores, past which it is busy. GUESS: a build uses many cores, a session at rest a fraction of one.
-pub const OTHER_CPU_CORES: f64 = 2.0;
-// The host's io full avg300, percent, over which the count steps down once it has stayed so [`HOST_DOWN_S`]. GUESS.
-pub const HOST_DOWN_PCT: f64 = 5.0;
-// The seconds the host's io must stay over [`HOST_DOWN_PCT`]. GUESS.
-pub const HOST_DOWN_S: u64 = 600;
-// The host's io full avg300, percent, under which the count may step back up. GUESS.
-pub const HOST_UP_PCT: f64 = 3.0;
-// The seconds the host's io must stay under [`HOST_UP_PCT`]. GUESS.
-pub const HOST_UP_S: u64 = 1200;
-// The seconds no other container may be busy before a step up. GUESS.
-pub const QUIET_S: u64 = 600;
-// The fewest seconds between two steps. GUESS: an avg300 needs about five minutes to show a step, so ten lets it settle.
-pub const STEP_GAP_S: u64 = 600;
+pub use lines::{
+    Lines, HOST_DOWN_PCT, HOST_DOWN_S, HOST_UP_PCT, HOST_UP_S, OTHER_CPU_CORES, QUIET_S, STEP_GAP_S,
+};
+
 // The pool trees' build-slot wait minutes a tree-hour over which the count steps down, and under which it may step up. GUESS: a
 // builder waiting 10% of its time. Half of that was too low: with only the floor's two trees held the reading's median was 3.9, and
 // over a third of a builder's waiting was on slots held by the correctness tier, the lane and the clone, which no step of the count
@@ -88,8 +78,8 @@ pub const PIDS_UP_S: u64 = 600;
 // The seconds the memory in use must stay within the lowered limit's margin before a further memory step is given back, and the
 // limit must have been whole before the first is. GUESS: as the process slots'.
 pub const MEM_UP_S: u64 = 600;
-// The bytes at the samples file's end that a re-run reads its history from. A row is a few kB at most, so the 121 rows of the
-// longest window at ten seconds are well inside it.
+// The bytes at the samples file's end that a re-run reads its history from. A row is a few kB at most, so the 61 rows of ten
+// minutes at ten seconds are well inside it; a window set longer than it reaches fills again from the samples that follow.
 const SEED_BYTES: u64 = 1 << 20;
 
 // One sample as the adjuster reads it: when, the host's io full avg300, and the busy others (none where unknown).
@@ -137,9 +127,9 @@ impl Seen {
     }
 }
 
-// A sample's row read as [`Seen`] at `at`.
+// A sample's row read as [`Seen`] at `at`, another container busy past `other_cores`.
 #[must_use]
-pub fn seen(row: &Value, at: u64) -> Seen {
+pub fn seen(row: &Value, at: u64, other_cores: f64) -> Seen {
     let host300 = row["host"]["io_full"][2].as_f64();
     let busy = row["others"]
         .as_array()
@@ -148,8 +138,7 @@ pub fn seen(row: &Value, at: u64) -> Seen {
         .filter_map(|o| {
             let io = o["io_full"][1].as_f64().unwrap_or(0.0);
             let cores = o["cpu_cores"].as_f64().unwrap_or(0.0);
-            (cores > OTHER_CPU_CORES)
-                .then(|| (o["id"].as_str().unwrap_or("?").to_owned(), io, cores))
+            (cores > other_cores).then(|| (o["id"].as_str().unwrap_or("?").to_owned(), io, cores))
         })
         .collect();
     let held = row["held"].as_array().map_or(0, Vec::len);
@@ -353,7 +342,7 @@ pub fn decide_owed(
 
 // What the tiers' knobs set of the rule ([`decide_rule`]). A reading that does not decide is only reported, stepping nothing down
 // and holding nothing up, so a step owed to it is given back at once.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Deciding {
     // The build-slot waits: false where the tiers' knob `slot-wait-report-only` is on.
     pub slot: bool,
@@ -361,6 +350,8 @@ pub struct Deciding {
     pub host: bool,
     // The most builders one step up adds, 0 for all the way: the tiers' knob `step-up-builders`.
     pub climb: usize,
+    // The lines and waits that are settings.
+    pub lines: Lines,
 }
 
 impl Deciding {
@@ -370,6 +361,7 @@ impl Deciding {
         slot: true,
         host: true,
         climb: 0,
+        lines: Lines::UNSET,
     };
 
     // The knobs' setting in the clone whose git common directory is `common`.
@@ -379,6 +371,7 @@ impl Deciding {
             slot: !l7r_lane::tiers::slot_wait_report_only(common),
             host: !l7r_lane::tiers::host_io_report_only(common),
             climb: l7r_lane::tiers::step_up_builders(common),
+            lines: Lines::of(common),
         }
     }
 }
@@ -415,7 +408,7 @@ pub fn decide_rule(
 ) -> Option<Step> {
     let now = hist.last()?;
     let floor = builder_auto::FLOOR.min(ceiling);
-    let gap = last.filter(|l| now.at < l.at + STEP_GAP_S);
+    let gap = last.filter(|l| now.at < l.at + deciding.lines.gap_s);
     // the lowered limit's first step waits for no gap
     let mem_first = now.lowered() && owed.get(Reason::Mem) == 0 && count > floor;
     let over = over(hist, now, every, deciding, mem_first);
@@ -423,7 +416,7 @@ pub fn decide_rule(
         let waits = !mem_first && gap.is_some_and(|l| !l.up);
         return (count > floor && !waits).then(|| Step {
             to: count - 1,
-            why: down_said(now, over),
+            why: down_said(now, over, &deciding.lines),
             owed: owed.plus(first),
         });
     }
@@ -436,8 +429,8 @@ pub fn decide_rule(
 // Which reasons step the count down now, in [`Reason::ALL`]'s order.
 fn over(hist: &[Seen], now: &Seen, every: u64, deciding: Deciding, mem_first: bool) -> [bool; 5] {
     let host = deciding.host
-        && held(hist, now.at, HOST_DOWN_S, every, |s| {
-            s.host300.is_some_and(|h| h > HOST_DOWN_PCT)
+        && held(hist, now.at, deciding.lines.down_s, every, |s| {
+            s.host300.is_some_and(|h| h > deciding.lines.down_pct)
         });
     let slot = deciding.slot
         && held(hist, now.at, SLOT_DOWN_S, every, |s| {
@@ -448,7 +441,7 @@ fn over(hist: &[Seen], now: &Seen, every: u64, deciding: Deciding, mem_first: bo
 }
 
 // The words of a step down on the reasons `over` holds.
-fn down_said(now: &Seen, over: [bool; 5]) -> String {
+fn down_said(now: &Seen, over: [bool; 5], lines: &Lines) -> String {
     let [mem, pids, host, _, slot] = over;
     let mut said = Vec::new();
     if let (true, Some((used, limit))) = (mem, now.mem) {
@@ -460,12 +453,13 @@ fn down_said(now: &Seen, over: [bool; 5]) -> String {
         ));
     }
     for (id, io, cores) in &now.busy {
-        said.push(format!("another container ({id}) busy: {cores:.2} cores (over {OTHER_CPU_CORES}), io full avg60 {io:.1}% (reported only)"));
+        said.push(format!("another container ({id}) busy: {cores:.2} cores (over {}), io full avg60 {io:.1}% (reported only)", lines.other_cores));
     }
     if host {
-        let (min, pct) = (HOST_DOWN_S / 60, now.host300.unwrap_or(0.0));
+        let (min, pct) = (lines.down_s / 60, now.host300.unwrap_or(0.0));
         said.push(format!(
-            "host io full avg300 over {HOST_DOWN_PCT}% for {min} min ({pct:.1}% now)"
+            "host io full avg300 over {}% for {min} min ({pct:.1}% now)",
+            lines.down_pct
         ));
     }
     if slot {
@@ -497,10 +491,12 @@ fn calm(hist: &[Seen], now: &Seen, every: u64, deciding: Deciding) -> [bool; 5] 
     });
     let pids = held(hist, now.at, PIDS_UP_S, every, |s| !s.pids_short());
     let host = !deciding.host
-        || held(hist, now.at, HOST_UP_S, every, |s| {
-            s.host300.is_some_and(|h| h < HOST_UP_PCT)
+        || held(hist, now.at, deciding.lines.up_s, every, |s| {
+            s.host300.is_some_and(|h| h < deciding.lines.up_pct)
         });
-    let busy = held(hist, now.at, QUIET_S, every, |s| s.busy.is_empty());
+    let busy = held(hist, now.at, deciding.lines.quiet_s, every, |s| {
+        s.busy.is_empty()
+    });
     let slot = !deciding.slot
         || held(hist, now.at, SLOT_UP_S, every, |s| {
             !s.slot.is_some_and(|r| r > SLOT_LINE)
@@ -584,12 +580,15 @@ fn calm_said(now: &Seen, deciding: Deciding) -> [String; 5] {
     );
     let host_now = now.host300.unwrap_or(0.0);
     let host = if deciding.host {
-        let min = HOST_UP_S / 60;
-        format!("host io full avg300 under {HOST_UP_PCT}% for {min} min ({host_now:.1}% now)")
+        let (min, pct) = (deciding.lines.up_s / 60, deciding.lines.up_pct);
+        format!("host io full avg300 under {pct}% for {min} min ({host_now:.1}% now)")
     } else {
         format!("host io full avg300 only reported, host-io-report-only on ({host_now:.1}% now)")
     };
-    let busy = format!("no other container busy for {} min", QUIET_S / 60);
+    let busy = format!(
+        "no other container busy for {} min",
+        deciding.lines.quiet_s / 60
+    );
     let slot_now = now
         .slot
         .map_or_else(|| "none".to_owned(), |r| format!("{r:.1}"));
@@ -622,7 +621,7 @@ impl Adjuster {
     // just started or re-run. A row that does not read, or names no time, is skipped; the history is empty where the file cannot be
     // read.
     #[must_use]
-    pub fn seeded(samples: &Path, at: u64, every: u64) -> Self {
+    pub fn seeded(samples: &Path, at: u64, every: u64, lines: &Lines) -> Self {
         use std::io::{Read as _, Seek as _, SeekFrom};
         let mut a = Self::new();
         let Ok(mut file) = std::fs::File::open(samples) else {
@@ -632,7 +631,7 @@ impl Adjuster {
         let _ = file.seek(SeekFrom::Start(len.saturating_sub(SEED_BYTES)));
         let mut bytes = Vec::new();
         let _ = file.read_to_end(&mut bytes);
-        let from = at.saturating_sub(HOST_UP_S + every);
+        let from = at.saturating_sub(lines.longest() + every);
         for line in String::from_utf8_lossy(&bytes).lines() {
             let Ok(row) = serde_json::from_str::<Value>(line) else {
                 continue;
@@ -651,7 +650,7 @@ impl Adjuster {
                 a.limit.read(&row);
             }
             if let Some(t) = when.filter(|t| *t >= from && *t < at) {
-                a.hist.push(seen(&row, t));
+                a.hist.push(seen(&row, t, lines.other_cores));
             }
         }
         a
@@ -690,7 +689,7 @@ impl Adjuster {
         }
     }
 
-    // After the sample `row` at `at`: its build-slot reading added to it, the history kept to [`HOST_UP_S`], the rule asked against
+    // After the sample `row` at `at`: its build-slot reading added to it, the history kept to the longest window, the rule asked against
     // the stepped count under `common` (none: the ceiling), and a step recorded. What it said, for `sampler.log`; none where there
     // was no step and the memory limit did not change.
     pub fn after(
@@ -705,8 +704,10 @@ impl Adjuster {
         let was = self.limit.now();
         self.limit.read(row);
         self.limit.put(row);
-        self.hist.push(seen(row, at));
-        let keep_from = at.saturating_sub(HOST_UP_S + every);
+        let deciding = Deciding::of(common);
+        let lines = &deciding.lines;
+        self.hist.push(seen(row, at, lines.other_cores));
+        let keep_from = at.saturating_sub(lines.longest() + every);
         self.hist.retain(|s| s.at >= keep_from);
         let record = builder_auto::record(common);
         let stepped = record
@@ -719,7 +720,6 @@ impl Adjuster {
             .as_ref()
             .map_or_else(Owed::default, owed_of)
             .capped(ceiling - count);
-        let deciding = Deciding::of(common);
         let step = decide_rule(&self.hist, count, ceiling, last, every, owed, deciding);
         let to = step.as_ref().map_or(count, |s| s.to);
         let told = limit::tell(
@@ -727,7 +727,7 @@ impl Adjuster {
             at,
             (was, self.limit.now()),
             (count, to, ceiling),
-            deciding.climb,
+            (deciding.climb, deciding.lines.gap_s),
         );
         let stepped = step.map(|s| write(common, row, at, count, ceiling, &s));
         let said: Vec<String> = told.into_iter().chain(stepped).collect();
@@ -773,6 +773,7 @@ fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step:
 }
 
 pub mod limit;
+mod lines;
 pub mod slots;
 
 #[cfg(test)]

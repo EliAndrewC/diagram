@@ -104,15 +104,15 @@ pub(in crate::rustc) const TOKENS_DEFAULT: usize = l7r_lane::compiler_places::TO
 // How many of them only a run marked critical takes.
 pub(in crate::rustc) const RESERVED: &str = "L7R_BUILD_TOKENS_RESERVED";
 // PROCESS: COMPILER_PLACES_SHARED.critical_first
-// THE RESERVE (UNRESEARCHED, a knob for the process reviewer): two.
-pub(in crate::rustc) const RESERVED_DEFAULT: usize = 2;
+// THE RESERVE (UNRESEARCHED, the setting `critical-places`): two.
+pub(in crate::rustc) const RESERVED_DEFAULT: usize = l7r_lane::compiler_places::CRITICAL.unset;
 // How many past those start a small-lane build or a critical one, and no other.
 pub(in crate::rustc) const EXPRESS: &str = "L7R_BUILD_TOKENS_EXPRESS";
 // PROCESS: COMPILER_PLACES_SHARED.short_builds_apart
-// THE LANE'S SHARE (a knob for the process reviewer): two, one for each of the lane's places, MEASURED by a replay of 12 h at its
+// THE LANE'S SHARE (the setting `short-places`): two, one for each of the lane's places, MEASURED by a replay of 12 h at its
 // worst case, a long build holding every common token to its end: lane builds wait 509 min for a token at one, 64 at two and 2 at
 // three (`docs/process/audits/build-slot/part-4.md`). Each is one fewer of the long builds' six, which the replay does not charge.
-pub(in crate::rustc) const EXPRESS_DEFAULT: usize = 2;
+pub(in crate::rustc) const EXPRESS_DEFAULT: usize = l7r_lane::compiler_places::SHORT.unset;
 // The variables cargo reads its jobserver from (`CARGO_MAKEFLAGS` first); both set so a make between reads it too.
 pub(in crate::rustc) const FLAGS: [&str; 2] = ["CARGO_MAKEFLAGS", "MAKEFLAGS"];
 // The files a waiter for its first token holds a shared lock on, as many as its rank: the common tokens' (every waiter's), the lane's own
@@ -190,11 +190,12 @@ impl Pool {
         critical: bool,
     ) -> Option<Self> {
         let knob = |k: &str, d: usize| env(k).and_then(|v| v.trim().parse().ok()).unwrap_or(d);
-        let set = l7r_lane::compiler_places::read(dir).unwrap_or(TOKENS_DEFAULT);
-        let count = knob(TOKENS, set);
+        // PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record
+        let laid = |l: l7r_lane::compiler_places::Laid| l.read(dir).unwrap_or(l.unset);
+        let count = knob(TOKENS, laid(l7r_lane::compiler_places::PLACES));
         let most = count.saturating_sub(1);
-        let reserved = knob(RESERVED, RESERVED_DEFAULT).min(most);
-        let express = knob(EXPRESS, EXPRESS_DEFAULT).min(most - reserved);
+        let reserved = knob(RESERVED, laid(l7r_lane::compiler_places::CRITICAL)).min(most);
+        let express = knob(EXPRESS, laid(l7r_lane::compiler_places::SHORT)).min(most - reserved);
         (count > 0).then(|| Self {
             dir: dir.to_path_buf(),
             count,

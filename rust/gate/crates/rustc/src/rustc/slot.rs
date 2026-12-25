@@ -108,7 +108,7 @@ pub(super) const SMALL: &str = "L7R_BUILD_SLOTS_SMALL";
 // The `Phase` step of a build that took the small lane: its span is its wait for the lane, its code 1 where it ran without.
 pub(super) const USE: &str = "slot-small";
 
-// THE COUNT (GUESS, a knob: `L7R_BUILD_SLOTS`): two, measured where each cargo runs a job for each core: two then fill the cores,
+// THE COUNT (GUESS, the setting `build-wide`, `L7R_BUILD_SLOTS` over it): two, measured where each cargo runs a job for each core: two then fill the cores,
 // and a third adds memory and no throughput. One would also hold memory, but queue every tree behind every other; unmeasured. The
 // token pool bounds the rustc whatever this count, and at the default policy so many room slots stand past it that it holds no
 // build back; it does at `places`. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes
@@ -267,11 +267,12 @@ impl Slots {
         if set(MARK).is_some() {
             return Self::off();
         }
-        let count = set(COUNT)
-            .and_then(|v| v.trim().parse().ok())
-            .unwrap_or(DEFAULT);
         let default = home.join(".cache/l7r-build-slots");
         let dir = set(DIR).map_or_else(|| default.clone(), PathBuf::from);
+        let count = set(COUNT)
+            .and_then(|v| v.trim().parse().ok())
+            .or_else(|| l7r_lane::compiler_places::WIDE.read(&dir))
+            .unwrap_or(DEFAULT);
         let scratch = dir != default;
         let ceiling = set(CEILING)
             .and_then(|v| v.trim().parse().ok())

@@ -14,7 +14,7 @@ use std::path::Path;
 
 use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
-use l7r_lane::compiler_places;
+use l7r_lane::compiler_places::{self, Laid};
 use l7r_lane::tiers::{self, By};
 use l7r_lane_facts::knobs;
 use serde_json::json;
@@ -111,21 +111,21 @@ fn unreviewed_at_switch(common: &Path, knob: &str, to: &str) -> Option<String> {
     })
 }
 
-// [`show`], with what builds read under `slots` said where it is not the compiler places on record, and each setting whose value differs
+// [`show`], with what builds read under `slots` said where it is not the count on record, and each setting whose value differs
 // from `staging`'s ([`off_staging`]).
 #[must_use]
 pub fn show_here(common: &Path, slots: &Path) -> Reply {
     let mut shown = show(common);
-    let recorded = compiler_places::recorded(common);
+    let laid = compiler_places::ALL.into_iter();
     shown
         .stdout
-        .extend(compiler_places::differs(slots, recorded));
+        .extend(laid.filter_map(|l| l.differs(slots, l.recorded(common))));
     shown.stdout.push_str(&off_staging::said(common));
     shown
 }
 
-// [`set`], and at the knob `compiler-places` the count laid under `slots` too, where every build that starts afterwards reads it
-// (`l7r_lane::compiler_places`). The record is written first, so a refusal changes no build's count; a file that could not be written
+// [`set`], and at a knob the builds read (`l7r_lane::compiler_places`) the count laid under `slots` too, where every build that starts
+// afterwards reads it. The record is written first, so a refusal changes no build's count; a file that could not be written
 // after it is exit 1, with the command that writes it.
 #[must_use]
 pub fn set_here(
@@ -138,17 +138,16 @@ pub fn set_here(
 ) -> Reply {
     let places = pair
         .split_once('=')
-        .filter(|(knob, _)| *knob == compiler_places::KNOB)
-        .map(|(_, to)| to);
-    if let Some(Err(why)) = places.map(compiler_places::takes) {
+        .and_then(|(knob, to)| Some((Laid::of(knob)?, to)));
+    if let Some(Err(why)) = places.map(|(laid, to)| laid.takes(to)) {
         let refused = format!("tiers: refused - nothing written: {why}\n");
         return reply(String::new(), refused, 2);
     }
     let mut done = set(common, cwd, pair, why, now);
-    let Some(to) = places.filter(|_| done.code != 2) else {
+    let Some((laid, to)) = places.filter(|_| done.code != 2) else {
         return done;
     };
-    if let Err(e) = compiler_places::write(slots, to) {
+    if let Err(e) = laid.write(slots, to) {
         done.code = 1;
         let _ = write!(done.stderr, "tiers: the record is written and {e}");
     }

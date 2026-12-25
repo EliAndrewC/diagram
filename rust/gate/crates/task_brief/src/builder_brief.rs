@@ -9,7 +9,7 @@
 // the others is refused here, since the guard would refuse the block made on it.
 //
 // REFUSED, each printing the command to run instead, BEFORE any tree is taken:
-// - `JOBS` past three (`JOBS_MAX`);
+// - `JOBS` past the setting `brief-jobs`, three by default;
 // - `KIND=measurement` with no `MEASURES`, or with more than `MEASURES_MAX` things measured (a GUESS knob);
 // - `KIND=fix` for a task whose line names a new mechanism (`l7r_lane_facts::builder_brief::mechanism`, shared with the queue): that is
 //   two builders, `build-half` then `closing-half`. `SIZING_OK="<reason>"` passes this one refusal alone, for a line that names a
@@ -52,7 +52,7 @@ use l7r_lane_facts::knobs::Reuse;
 use l7r_lane_facts::{
     builder_brief::measurement, builder_brief::mechanism, builder_brief::oversize,
     builder_brief::scratch, builder_brief::Marker, builder_brief::Oversize, builder_brief::AGENT,
-    builder_brief::JOBS_MAX, builder_brief::KINDS, builder_brief::MEASURES_MAX,
+    builder_brief::KINDS, builder_brief::MEASURES_MAX,
 };
 use l7r_queue::builder_queue::policy::unpromoted;
 use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
@@ -194,7 +194,7 @@ fn logged(
 
 // The sizing refusal `a` earns from its own words, before any file is read; none where it is sized.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
-fn sizing(a: &Ask, key: &str) -> Option<String> {
+fn sizing(a: &Ask, key: &str, most: usize) -> Option<String> {
     if !a.entry.is_empty() && entry(a).is_none() {
         return Some(format!("builder-brief: refused - ENTRY={} is no entry's number: give it as make builder-next prints it (ENTRY=1 is the task's first line of the queue), or leave it out\n{USAGE}", a.entry));
     }
@@ -212,16 +212,16 @@ fn sizing(a: &Ask, key: &str) -> Option<String> {
         return Some(format!("builder-brief: refused - KIND={} is a red batch's one fix-up, briefed only for the lane's entry: give REPAIR=<r<n>> as make builder-next (and the lane's owed line) prints the command whole\n{USAGE}", a.kind));
     }
     // the decision is the shared rule the scheduling policy's ranking asks too; the messages are the brief's
-    match oversize(a.kind, a.jobs, a.measures)? {
-        Oversize::Jobs(0) => Some(format!(
-            "builder-brief: refused - JOBS is a count from 1 to {JOBS_MAX}\n{USAGE}"
+    match oversize(a.kind, a.jobs, a.measures, most)? {
+        Oversize::Jobs(0, _) => Some(format!(
+            "builder-brief: refused - JOBS is a count from 1 to {most}\n{USAGE}"
         )),
-        Oversize::Jobs(_) => Some(format!(
-            "builder-brief: refused - JOBS={}: a brief holds at most {JOBS_MAX} jobs (4 or more handed off 52% of the time, against 16-22%). Split it, the first builder's report the next one's brief:\n  {} JOBS={JOBS_MAX}\n  {} JOBS={}   (after the first reports; split again past {JOBS_MAX})\n",
+        Oversize::Jobs(..) => Some(format!(
+            "builder-brief: refused - JOBS={}: a brief holds at most {most} jobs (4 or more handed off 52% of the time, against 16-22%; the setting brief-jobs, make tiers). Split it, the first builder's report the next one's brief:\n  {} JOBS={most}\n  {} JOBS={}   (after the first reports; split again past {most})\n",
             a.jobs,
             command(a, key, a.kind),
             command(a, key, a.kind),
-            a.jobs - JOBS_MAX
+            a.jobs - most
         )),
         Oversize::Unmeasured => Some(format!(
             "builder-brief: refused - a measurement is sized by the THINGS MEASURED as well as its jobs (451 T315: one job, seven crates and eight levers, 308k). Count them - each crate, lever or case timed is one - and run:\n  {} MEASURES=<n>   (at most {MEASURES_MAX})\n",
@@ -586,7 +586,7 @@ pub(crate) fn hinted(
     } else {
         a
     };
-    if let Some(why) = sizing(&a, &key) {
+    if let Some(why) = sizing(&a, &key, l7r_lane_facts::knobs::jobs_max_at(cwd)) {
         return refused(why);
     }
     let (common, _) = match builder_tree::places(cwd) {

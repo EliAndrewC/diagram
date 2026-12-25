@@ -111,6 +111,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
       "citation": "// PROCESS: `BUILDER_BRIEF_FROM_TOOLING`"
     },
     {
@@ -406,6 +410,10 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "491 T75"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "499 T83"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
@@ -2064,6 +2072,10 @@
     {
       "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {
       "file": "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",

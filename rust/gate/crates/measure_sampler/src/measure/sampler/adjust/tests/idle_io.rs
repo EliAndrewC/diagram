@@ -35,7 +35,7 @@ fn at_2236() -> serde_json::Value {
 // A history of `secs` of the one row, a sample every ten seconds.
 fn hist(row: &serde_json::Value, end: u64, secs: u64) -> Vec<Seen> {
     (0..=secs / 10)
-        .map(|i| seen(row, end - secs + i * 10))
+        .map(|i| seen(row, end - secs + i * 10, 2.0))
         .collect()
 }
 
@@ -43,7 +43,7 @@ fn hist(row: &serde_json::Value, end: u64, secs: u64) -> Vec<Seen> {
 #[test]
 fn an_idle_container_s_io_wait_alone_steps_nothing_down() {
     for row in [at_2204(), at_2236()] {
-        assert_eq!(seen(&row, 5).busy, Vec::new());
+        assert_eq!(seen(&row, 5, 2.0).busy, Vec::new());
         assert_eq!(decide(&hist(&row, 10_000, 600), 5, 5, None, 10), None);
     }
 }

@@ -4,12 +4,12 @@ A builder reads files in parts; past 300,000 tokens of context it may only write
   runner's headless builder (`L7R_LANE_AGENT`, a `BUILDER-BRIEF` first prompt); the main session and a defined agent pass.
 - `own_iteration`: a builder's context is its own transcript's last assistant usage, its own last iteration (an advisor call's
   left out); a last call past the read's `TAIL_BYTES` (16 MiB, a GUESS), or a transcript that will not read, passes.
-- `cap`: past `CAP_TOKENS` (300,000, measured) and the band, every call but the handoff exit is refused, naming the file and the
-  next step: write it and stop. Escape: `CONTEXT_OK="<reason>"` in a Bash command, or `make context-ok AID=<agent id>
+- `cap`: past the setting `builder-context-cap` (300,000, measured) and the band, every call but the handoff exit is refused, naming the
+  file and the next step: write it and stop. Escape: `CONTEXT_OK="<reason>"` in a Bash command, or `make context-ok AID=<agent id>
   WHY="<why>"` for an hour of any tool.
 - `handoff_exit`: the exit is a Write, Edit or Read of `<git common dir>/l7r-handoffs/<task>-<agent id>.md`, of the builder's
   report `l7r-reports/<feature>-<task>.md`, or of a handoff its brief names there; the git dir is the session's tree's.
-- `wrap_up_band`: from the cap to `CEILING_TOKENS` (340,000, a GUESS) the stop point's steps and reads pass, each recorded
+- `wrap_up_band`: from the cap to 40,000 past it (`CEILING_TOKENS`, a GUESS) the stop point's steps and reads pass, each recorded
   `wrap-up`; code and any other dispatch are refused naming what is left. Escape as `cap`.
 - `stop_point_split`: a code builder (its brief has a line opening `STOP POINT`) is refused a `claims-triage` or `impl-drift`
   dispatch at any context. Escape: `SPLIT_OK="<reason>"` in the prompt.

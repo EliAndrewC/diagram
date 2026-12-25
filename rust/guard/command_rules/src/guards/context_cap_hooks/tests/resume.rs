@@ -371,7 +371,12 @@ fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
     let handoff = f.handoffs().join(format!("T60-{AID}.md"));
     assert_eq!(
         ask(f.bash("builder", "make quick")),
-        vec![Answer::Refuse(refusal(350_000, &handoff, false))]
+        vec![Answer::Refuse(refusal(
+            350_000,
+            CONTEXT_CAP_TOKENS,
+            &handoff,
+            false
+        ))]
     );
     assert!(ask(write(&handoff)).is_empty());
     assert!(matches!(

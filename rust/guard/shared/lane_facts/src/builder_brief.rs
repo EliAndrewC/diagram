@@ -24,7 +24,8 @@ pub const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half"
 // onto that ref. No line of a queue names this kind (`queue_line::KINDS`).
 pub const FIXUP: &str = "fixup";
 // The most jobs one brief holds (`scripts/container/builder-brief.md`, SIZING). GUESS: set where the measured rate of builders that hand
-// off unfinished steps up, 52% at four or more jobs against 16 to 22% at one to three.
+// off unfinished steps up, 52% at four or more jobs against 16 to 22% at one to three. The default of the setting `brief-jobs`
+// (`knobs::jobs_max_at`).
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 pub const JOBS_MAX: usize = 3;
 // The most things one measurement brief measures. GUESS: one job that measured seven crates and priced eight levers ran past the context
@@ -33,14 +34,14 @@ pub const JOBS_MAX: usize = 3;
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 pub const MEASURES_MAX: usize = 6;
 
-// What the brief's sizing refuses in a command's own words: a JOBS outside 1 to [`JOBS_MAX`], or a measurement with no count of things
+// What the brief's sizing refuses in a command's own words: a JOBS outside 1 to the most a brief holds, or a measurement with no count of things
 // measured or more than [`MEASURES_MAX`]. `make builder-brief` refuses by it, and the scheduling policy sets aside a ready entry whose
 // command it refuses. Without that one rule the policy's first pick could be a task whose brief is always refused, and every other brief
 // would need `SCHED_OK` to pass it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Oversize {
-    // JOBS=0, or past [`JOBS_MAX`].
-    Jobs(usize),
+    // JOBS=0, or past the most a brief holds: the jobs, then that most.
+    Jobs(usize, usize),
     // A measurement with no MEASURES= count.
     Unmeasured,
     // A measurement past [`MEASURES_MAX`].
@@ -52,8 +53,8 @@ impl Oversize {
     #[must_use]
     pub fn said(self) -> String {
         match self {
-            Self::Jobs(0) => format!("JOBS is a count from 1 to {JOBS_MAX}"),
-            Self::Jobs(n) => format!("JOBS={n}: a brief holds at most {JOBS_MAX} jobs"),
+            Self::Jobs(0, most) => format!("JOBS is a count from 1 to {most}"),
+            Self::Jobs(n, most) => format!("JOBS={n}: a brief holds at most {most} jobs"),
             Self::Unmeasured => "a measurement names MEASURES=<the things measured>".to_owned(),
             Self::Measures(n) => {
                 format!("MEASURES={n}: a measurement brief measures at most {MEASURES_MAX} things")
@@ -62,16 +63,16 @@ impl Oversize {
     }
 }
 
-// The brief's sizing of `kind`, `jobs` and `measures` as given ([`Oversize`]); none where the brief is within the bounds.
+// The brief's sizing of `kind`, `jobs` and `measures` as given ([`Oversize`]), `most` the jobs a brief holds; none where the brief is within the bounds.
 //
 // Don't refuse a measurement of more than one job: in a week of briefs the one such was two measurements and no build, and a measurement
 // with a build came as `KIND=fix`, which such a rule never sees
 // (`docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/`).
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 #[must_use]
-pub fn oversize(kind: &str, jobs: usize, measures: &str) -> Option<Oversize> {
-    if jobs == 0 || jobs > JOBS_MAX {
-        return Some(Oversize::Jobs(jobs));
+pub fn oversize(kind: &str, jobs: usize, measures: &str, most: usize) -> Option<Oversize> {
+    if jobs == 0 || jobs > most {
+        return Some(Oversize::Jobs(jobs, most));
     }
     if kind != "measurement" {
         return None;
@@ -496,7 +497,9 @@ mod tests {
     // Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
     #[test]
     fn a_brief_is_refused_by_its_jobs_or_a_measurement_by_its_count_of_things() {
-        let said = |kind, jobs, measures| oversize(kind, jobs, measures).map(Oversize::said);
+        let said = |kind, jobs, measures| {
+            oversize(kind, jobs, measures, super::JOBS_MAX).map(Oversize::said)
+        };
         let want = |s: &str| Some(s.to_owned());
         assert_eq!(said("fix", 3, ""), None);
         assert_eq!(said("measurement", 1, "6"), None);

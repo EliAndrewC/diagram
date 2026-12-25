@@ -74,6 +74,34 @@ pub fn embed_places_at(at: &Path) -> usize {
     common_of(at).map_or(1, |common| count(&common, EMBED_PLACES, 1))
 }
 
+// The most jobs one builder's brief holds: [`jobs_max_at`].
+pub const BRIEF_JOBS: &str = "brief-jobs";
+// The context, in tokens, past which a builder's next tool call is refused: [`context_cap_at`].
+pub const BUILDER_CONTEXT_CAP: &str = "builder-context-cap";
+
+// The most jobs one brief holds ([`BRIEF_JOBS`]) in the repository holding `at`; its default where `at` is in no git tree or the
+// record does not read.
+#[must_use]
+pub fn jobs_max_at(at: &Path) -> usize {
+    let most = crate::builder_brief::JOBS_MAX;
+    common_of(at).map_or(most, |common| count(&common, BRIEF_JOBS, most))
+}
+
+// The builders' context cap ([`BUILDER_CONTEXT_CAP`]) in the repository holding `at`, read as [`jobs_max_at`] reads.
+#[must_use]
+pub fn context_cap_at(at: &Path) -> u64 {
+    let cap = crate::context::CAP_TOKENS;
+    let set = common_of(at).and_then(|common| value(&clone_of(&common), BUILDER_CONTEXT_CAP).ok());
+    set.and_then(|v| v.parse().ok()).unwrap_or(cap)
+}
+
+// The number the knob `name` records, `unread` where the record does not read.
+#[must_use]
+pub fn number(common: &Path, name: &str, unread: f64) -> f64 {
+    let state = value(&clone_of(common), name).ok();
+    state.and_then(|v| v.parse().ok()).unwrap_or(unread)
+}
+
 // The count the knob `name` records, `unread` where the record does not read.
 pub fn count(common: &Path, name: &str, unread: usize) -> usize {
     let state = value(&clone_of(common), name).ok();

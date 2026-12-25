@@ -127,6 +127,9 @@ pub enum State {
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Facts {
     pub key: String,
+    // The most jobs one brief holds, the setting `brief-jobs`; none reads its default.
+    #[serde(default)]
+    pub jobs_max: Option<usize>,
     // The tasks whose boxes are ticked.
     pub ticked: BTreeSet<String>,
     // PROCESS: TASK_TICK_BRANCH.waits_read_develop

@@ -3,8 +3,6 @@
 
 use std::fmt::Write as _;
 
-use l7r_lane_facts::context::CAP_TOKENS;
-
 use super::super::super::events::fixed;
 use super::{AgentNow, Block, PageNow, View};
 
@@ -45,19 +43,19 @@ fn table(out: &mut String, rows: &[(String, f64)]) {
 }
 
 // A context against the cap, and where the figure is from.
-fn context((n, from): (u64, &str)) -> String {
+fn context((n, from): (u64, &str), cap: u64) -> String {
     #[expect(clippy::cast_precision_loss, reason = "a token count, far under 2^52")]
-    let pct = 100.0 * n as f64 / CAP_TOKENS as f64;
+    let pct = 100.0 * n as f64 / cap as f64;
     format!(
         "context {}k of the {}k cap ({}%, {from})",
         n / 1000,
-        CAP_TOKENS / 1000,
+        cap / 1000,
         fixed(pct, 0)
     )
 }
 
 // One builder's line: its state, its dispatch, its context against the cap and how long since its last line.
-fn agent(out: &mut String, a: &AgentNow, now: f64) {
+fn agent(out: &mut String, a: &AgentNow, now: f64, cap: u64) {
     let state = match (a.running, a.resumed, a.stop) {
         (true, true, _) => "RUNNING, resumed after a stop".to_owned(),
         (true, ..) => "RUNNING".to_owned(),
@@ -66,7 +64,7 @@ fn agent(out: &mut String, a: &AgentNow, now: f64) {
     };
     let ctx = a.ctx.map_or_else(
         || "context not known (no transcript found, and no stop has logged it)".to_owned(),
-        context,
+        |c| context(c, cap),
     );
     let _ = writeln!(
         out,
@@ -79,7 +77,7 @@ fn agent(out: &mut String, a: &AgentNow, now: f64) {
     );
 }
 
-fn block(out: &mut String, b: &Block, now: f64) {
+fn block(out: &mut String, b: &Block, now: f64, cap: u64) {
     let tree = b.tree.as_ref().map_or_else(
         || "no pool tree is held for it".to_owned(),
         |(name, since)| {
@@ -96,7 +94,7 @@ fn block(out: &mut String, b: &Block, now: f64) {
         return;
     }
     for a in &b.agents {
-        agent(out, a, now);
+        agent(out, a, now, cap);
     }
     for s in &b.steps {
         let _ = writeln!(out, "- {s}");
@@ -114,13 +112,13 @@ fn block(out: &mut String, b: &Block, now: f64) {
 }
 
 // One page session's block: its runner's line, its open session's context, its sessions' minutes.
-fn page(out: &mut String, p: &PageNow) {
+fn page(out: &mut String, p: &PageNow, cap: u64) {
     let _ = writeln!(out, "## Page session: {}\n\n- {}", p.task, p.line);
     let _ = writeln!(
         out,
         "- {}",
         match (&p.open, p.ctx) {
-            (Some(sid), Some(c)) => format!("its session {} now: {}", short(sid), context(c)),
+            (Some(sid), Some(c)) => format!("its session {} now: {}", short(sid), context(c, cap)),
             (Some(sid), None) => format!(
                 "its session {} now: context not known (no transcript found)",
                 short(sid)
@@ -149,7 +147,7 @@ pub fn render(v: &View) -> String {
         hms(lo)
     );
     for b in &v.blocks {
-        block(&mut out, b, now);
+        block(&mut out, b, now, v.cap);
     }
     if v.blocks.is_empty() {
         out.push_str("No pool tree is held and no builder is running.\n\n");
@@ -182,7 +180,7 @@ pub fn render(v: &View) -> String {
         out.push_str("No landing is in flight.\n\n");
     }
     for p in &v.pages {
-        page(&mut out, p);
+        page(&mut out, p, v.cap);
     }
     lines(
         &mut out,

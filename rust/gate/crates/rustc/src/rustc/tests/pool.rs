@@ -393,6 +393,14 @@ fn the_pool_comes_from_its_knobs() {
     assert_eq!((limited.count, limited.range()), (12, 3..4));
     laid("many");
     assert_eq!(Pool::of(&none, &dir, false).unwrap().count, 8);
+    // the critical path's share and the short builds' are settings laid beside the count, the run's own variables over them
+    for (name, n) in [("critical-places", "1"), ("short-places", "3")] {
+        std::fs::write(dir.join(name), n).unwrap();
+    }
+    let ordinary = Pool::of(&none, &dir, false).unwrap();
+    assert_eq!((ordinary.from, ordinary.express), (4, 3));
+    let given = ["", "0", "99"].map(|n| shares(n, false));
+    assert_eq!(given, [(4, 3), (1, 0), (7, 6)]);
     // the flags a hold joined carry to a further cargo under it; none where none were set
     let env = BTreeMap::from([
         (FLAGS[0].to_owned(), "f".to_owned()),

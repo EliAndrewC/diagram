@@ -124,7 +124,7 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
     )
     .unwrap();
     assert_eq!((up.to, up.owed), (5, Owed::default()));
-    assert!(up.why.starts_with("no other container busy for 10 min, host io full avg300 under 3% for 20 min (1.0% now), build-slot waits only reported, slot-wait-report-only on (26.0 now) and process slots under"), "{}", up.why);
+    assert!(up.why.starts_with("no other container busy for 5 min, host io full avg300 under 3% for 10 min (1.0% now), build-slot waits only reported, slot-wait-report-only on (26.0 now) and process slots under"), "{}", up.why);
     // the own reading's give-back, the host's io between its lines so the all-calm up does not hold
     let between = hist(10_000, HOST_UP_S, |at| Seen {
         host300: Some(4.0),

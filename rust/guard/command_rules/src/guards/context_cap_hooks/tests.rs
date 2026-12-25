@@ -469,6 +469,33 @@ fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
     }
 }
 
+// Would catch a cap still read from its constant: the setting `builder-context-cap` moves the cap, its band and the words.
+// Asserts BUILDER_CONTEXT_CAP.cap.
+#[test]
+fn a_cap_set_on_the_record_is_the_one_the_next_call_is_held_to() {
+    l7r_base::log::quiet();
+    let f = Fixture::new("cap-set", &[call(320_000)], None);
+    let set = |cap: &str| json!({"builder-context-cap": {"state": cap}});
+    let (t, _) = l7r_lane_facts::knobs::testkit::recorded("cap-set-record", &set("400000"));
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: f.bash("builder", "make quick"),
+    };
+    let ask = || answer(&e, &Session::from_input(&e.input), t.path(), &none);
+    assert!(ask().is_empty());
+    for (cap, words) in [
+        (
+            "290000",
+            "past the cap of 290000: in its wrap-up band, up to 330000",
+        ),
+        ("250000", "past the cap of 250000."),
+    ] {
+        l7r_lane_facts::knobs::testkit::write(t.path(), &set(cap).to_string());
+        let said = format!("{:?}", ask());
+        assert!(said.contains(words), "{said}");
+    }
+}
+
 // A step passes recorded `wrap-up`; a refusal's text says the band, what was refused, what is still allowed and the
 // handoff.
 #[test]
@@ -487,7 +514,7 @@ fn the_bands_answers_and_records() {
     // 516 T19: the claims are the promotion's to ask, no step of a builder's stop point
     assert!(!ask(f.bash("builder", "make claims-triage")).is_empty());
     let handoff = f.handoffs().join(format!("{AID}.md"));
-    let text = band_refusal(320_000, &handoff, "make quick");
+    let text = band_refusal((320_000, 300_000), &handoff, "make quick");
     assert_eq!(
         ask(f.bash("builder", "make quick")),
         vec![Answer::Refuse(text.clone())]
@@ -613,7 +640,7 @@ fn the_answers_and_their_records() {
         answer(&e, &Session::from_input(&e.input), Path::new("/"), &none)
     };
     let handoff = f.handoffs().join(format!("{AID}.md"));
-    let text = refusal(350_000, &handoff, false);
+    let text = refusal(350_000, CONTEXT_CAP_TOKENS, &handoff, false);
     assert_eq!(
         ask(f.bash("builder", "make quick")),
         vec![Answer::Refuse(text.clone())]

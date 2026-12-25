@@ -73,7 +73,7 @@ fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_readin
     assert_eq!(decide(&h, 2, 4, None, 10), None);
     for (r, said) in [
         (Reason::Slot, "a build-slot step given back: build-slot waits under 6 min a tree-hour for 10 min (0.5 now), no step-down reading held (1 owed)"),
-        (Reason::Busy, "a busy-container step given back: no other container busy for 10 min, no step-down reading held (1 owed)"),
+        (Reason::Busy, "a busy-container step given back: no other container busy for 5 min, no step-down reading held (1 owed)"),
         (Reason::Pids, "a process-slot step given back: process slots under 0.7 of pids.max for 10 min (100 of 2048 now), no step-down reading held (1 owed)"),
     ] {
         let up = decide_owed(&h, 2, 4, None, 10, Owed::of(r, 1)).unwrap();
@@ -93,7 +93,7 @@ fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_readin
     let up = decide_owed(&cool, 2, 4, None, 10, Owed::of(Reason::Host, 2)).unwrap();
     assert_eq!(
         (up.why.as_str(), up.owed),
-        ("a host-io step given back: host io full avg300 under 3% for 20 min (1.0% now), no step-down reading held (2 owed)", Owed::default())
+        ("a host-io step given back: host io full avg300 under 3% for 10 min (1.0% now), no step-down reading held (2 owed)", Owed::default())
     );
     // a slot step owed while the slot waits are over their line inside the window: none
     assert_eq!(

@@ -18,7 +18,7 @@
 //
 // WHAT PASSES, each recorded, in this order:
 // - `STOP_OK="<reason>"` in the builder's final message (`last_assistant_message`);
-// - a builder past `CONTEXT_CAP_TOKENS`, whose every call but its handoff is refused;
+// - a builder past the setting `builder-context-cap`, whose every call but its handoff is refused;
 // - a task handed in since its latest start ([`handed_in`]);
 // - a spec-fidelity review the builder launched whose notification has not come: that notification wakes the builder, and its next stop is
 //   judged again;
@@ -48,7 +48,6 @@ use l7r_base::tool::ask_gate_within;
 use l7r_event_log::agents::builder_brief;
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane_facts::context::CAP_TOKENS as CONTEXT_CAP_TOKENS;
 use l7r_lane_facts::{context::context, context::headless, context::own_transcript};
 use l7r_queue::handout::idle::hand;
 
@@ -249,7 +248,7 @@ pub(crate) fn judge_at(
         .as_ref()
         .map_or_else(|| format!("{kind} {agent}"), |(f, t)| format!("{f} {t}"));
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.cap_passes
-    let past_cap = || context(&own).filter(|t| *t > CONTEXT_CAP_TOKENS);
+    let past_cap = || context(&own).filter(|t| *t > l7r_lane_facts::knobs::context_cap_at(&tree));
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held
     let live = background::live(&own, procs);
     if !live.is_empty() {

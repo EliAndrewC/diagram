@@ -131,9 +131,6 @@
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_DOWN_PCT","kind":"rust","init":"5.0"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_DOWN_S","kind":"rust","init":"600"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_UP_PCT","kind":"rust","init":"3.0"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_UP_S","kind":"rust","init":"1200"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"QUIET_S","kind":"rust","init":"600"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"STEP_GAP_S","kind":"rust","init":"600"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_LINE","kind":"rust","init":"6.0"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_RATE_S","kind":"rust","init":"600"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_DOWN_S","kind":"rust","init":"600"}
@@ -387,7 +384,6 @@
 {"file":"scripts/hooks/l7r-guard.sh","name":"L7R_GUARD_DETACHED_SECS","kind":"default","init":"600"}
 {"file":"scripts/hooks/l7r-hook","name":"L7R_GUARD_HOOK","kind":"knob","init":"1"}
 {"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_CEILING","kind":"default","init":"900"}
-{"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOTS","kind":"default","init":"2"}
 {"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_HELD","kind":"knob","init":"1"}
 {"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_POLL","kind":"default","init":"0.5"}
 {"file":"scripts/hooks/lib/tool-source.sh","name":"L7R_TOOLS_KEEP","kind":"default","init":"8"}

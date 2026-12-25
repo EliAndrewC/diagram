@@ -2,7 +2,8 @@ A builder is dispatched with the sized block `make builder-brief` prints; one wi
 
 The command, which asks `sized_first`, `mechanism_split` and `built_already_refused` before it takes a pool tree:
 
-- `sized_first`: refuses JOBS outside 1 to `JOBS_MAX` (3), and a measurement with no `MEASURES=` or more than `MEASURES_MAX` (6).
+- `sized_first`: refuses JOBS outside 1 to the setting `brief-jobs` (3), and a measurement with no `MEASURES=` or more than
+  `MEASURES_MAX` (6).
 - `mechanism_split`: refuses `KIND=fix` where the task's line names a new command or guard: a `build-half`, then a `closing-half`.
   A line of kind `docs` names none.
 - `built_already_refused`: refuses a task whose own line names evidence that it is built.

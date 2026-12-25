@@ -18,6 +18,22 @@
       "citation": "// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/count.rs",
       "citation": "// PROCESS: MEASURED_MAX_BUILDERS.idle_hold_uncounted"
     },
@@ -169,11 +185,13 @@
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-150.md",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/climb.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/host_report_only.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/idle_io.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/lines.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/mirror.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/pids.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/reasons.rs",
@@ -214,14 +232,6 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-11-26/part-2.md"
-    },
-    {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-12-04.md"
-    },
-    {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-12-05/part-2.md"
     },
     {
@@ -234,35 +244,11 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
-      "name": "461 T35"
-    },
-    {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
-      "name": "461 T161"
-    },
-    {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
-      "name": "461 T231"
-    },
-    {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "468 T219"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
-      "name": "470 T61"
-    },
-    {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
-      "name": "470 T65"
-    },
-    {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "470 T66"
-    },
-    {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
-      "name": "470 T106"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
@@ -326,6 +312,10 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "499 T83"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "499 T89"
     },
     {
@@ -367,6 +357,42 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "528 T59"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-11-26/part-2.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-04.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
+      "name": "461 T161"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
+      "name": "461 T231"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
+      "name": "470 T61"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
+      "name": "470 T65"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
+      "name": "470 T66"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
+      "name": "470 T106"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
@@ -819,6 +845,10 @@
       "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs",
+      "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
+    },
+    {
       "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs",
       "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
@@ -836,6 +866,10 @@
     },
     {
       "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
+      "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/lines.rs",
       "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
     {

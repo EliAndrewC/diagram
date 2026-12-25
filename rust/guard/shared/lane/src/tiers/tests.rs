@@ -102,6 +102,13 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "10",
             // builder-mem-gib
             "3",
+            // brief-jobs, then builder-context-cap
+            "3",
+            "300000",
+            // build-wide, critical-places, then short-places
+            "2",
+            "2",
+            "2",
         ]
     );
     assert_eq!(whole(&common, RUN_FOLLOW_DEPTH), Ok(2));
@@ -603,8 +610,9 @@ fn the_research_counts_are_the_record_s_and_their_defaults_unread() {
     let (_repo, common) = recorded("tiers-compiler-places-none", &json!({}));
     let default = crate::compiler_places::TOKENS;
     assert_eq!(crate::compiler_places::recorded(&common), default);
-    let row = built_in(crate::compiler_places::KNOB);
-    assert_eq!(row.default, default.to_string());
+    for laid in crate::compiler_places::ALL {
+        assert_eq!(built_in(laid.knob).default, laid.unset.to_string());
+    }
     // the record's heavy commands
     let (repo, _) = recorded("tiers-record-places", &set("record-places", "2"));
     assert_eq!(super::record_places_at(repo.path()), 2);

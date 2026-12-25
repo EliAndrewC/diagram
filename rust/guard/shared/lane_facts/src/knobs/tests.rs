@@ -256,7 +256,7 @@ fn a_list_that_does_not_parse_is_refused_and_a_row_that_does_not_read_is_refused
         listed(&t, &json!({"later-knob": row}).to_string());
         assert_eq!(
             value(t.path(), "later-knob").unwrap_err(),
-            "the later-knob row of docs/settings/knobs.json is MALFORMED: it needs takes (a list of words, or seconds, targets, count or whole) and default (a string)"
+            "the later-knob row of docs/settings/knobs.json is MALFORMED: it needs takes (a list of words, or seconds, targets, count, whole or number) and default (a string)"
         );
         assert_eq!(value(t.path(), HAND_IN_BASE), Ok("origin".to_owned()));
     }
@@ -351,4 +351,34 @@ fn a_knob_of_the_tree_s_list_alone_is_read_and_a_built_in_one_the_list_lacks() {
     let knobs = Knobs::of(t.path()).unwrap();
     assert!(knobs.has("later-knob") && knobs.has(HAND_IN_BASE) && !knobs.has("scope"));
     assert_eq!(knobs.knob("later-knob").unwrap().sets, "a later thing");
+}
+
+// Would catch a brief's most jobs or the context cap still read from its constant, or a default moved in one place alone.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.read_from_the_record.
+#[test]
+fn a_set_count_is_what_the_next_brief_and_the_next_call_read() {
+    use super::{context_cap_at, jobs_max_at, number, BRIEF_JOBS, BUILDER_CONTEXT_CAP};
+    let (jobs, cap) = (crate::builder_brief::JOBS_MAX, crate::context::CAP_TOKENS);
+    assert_eq!(built_in(BRIEF_JOBS).default, jobs.to_string());
+    assert_eq!(built_in(BUILDER_CONTEXT_CAP).default, cap.to_string());
+    let read = |at: &Path| (jobs_max_at(at), context_cap_at(at));
+    assert_eq!(read(Path::new("/no/such/tree")), (jobs, cap));
+    let state = |v: &str| json!({"state": v});
+    let set = json!({BRIEF_JOBS: state("5"), BUILDER_CONTEXT_CAP: state("400000")});
+    let (t, common) = recorded("knobs-counts", &set);
+    // another tree of the repository reads the coordinator's record
+    assert_eq!(read(&t.checkout), (5, 400_000));
+    write(t.path(), "{");
+    assert_eq!(read(t.path()), (jobs, cap));
+    // a number may have a point, and is never under 0 nor without end
+    let row = r#"{"x": {"takes": "number", "default": "2"}}"#;
+    std::fs::write(t.path().join(LIST), row).unwrap();
+    write(t.path(), &json!({"x": state("2.5")}).to_string());
+    assert!((number(&common, "x", 1.0) - 2.5).abs() < 1e-9);
+    write(t.path(), &json!({"x": state("-1")}).to_string());
+    assert!((number(&common, "x", 1.0) - 1.0).abs() < 1e-9);
+    let x = super::knob(t.path(), "x").unwrap();
+    assert_eq!(["0", "3", "0.5"].map(|v| x.takes(v)), [const { Ok(()) }; 3]);
+    let no = "x takes a number, 0 or more (2.5), not \"inf\"";
+    assert_eq!(x.takes("inf"), Err(no.to_owned()));
 }

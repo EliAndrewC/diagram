@@ -245,8 +245,10 @@ fn the_guard_holds_a_code_builder_alone() {
         Some(Said::Refused { code: false, .. })
     ));
     let h = Path::new("/h.md");
-    assert!(cap_refusal(310_000, h, true).contains("does not run the claims round"));
-    assert!(!cap_refusal(310_000, h, false).contains("claims round"));
+    assert!(
+        cap_refusal(310_000, CONTEXT_CAP_TOKENS, h, true).contains("does not run the claims round")
+    );
+    assert!(!cap_refusal(310_000, CONTEXT_CAP_TOKENS, h, false).contains("claims round"));
 }
 
 // A code builder's Agent call of any type that is no defined check of its tree - `fork`, `general-purpose` (or none

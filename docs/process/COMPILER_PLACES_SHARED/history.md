@@ -196,3 +196,12 @@
 - **Taken**: this ident, by the second question of the checklist: what is joined is weighed against the short builds' lane and the wait for
   a place, so a change to either weighs it again. No behavior changed.
 - **Reopens**: a joined build found in the code that the rule does not cover.
+
+## 2026-12-25: the shares and the wide slots are settings (499 T83)
+
+- **Weighed**: the critical builds' places, the short builds' and the wide slots as constants beside a count that is a setting, or as settings
+  laid the same way.
+- **Taken**: `critical-places`, `short-places` and `build-wide`, in `critical_first`, `short_builds_apart` and `limit_lowers_places`, each
+  still 2, each in a file beside the tokens as `compiler-places` is.
+- **Rejected**: each build reading the record itself: a tool kept from another tree knows its tokens' directory and no repository.
+- **Reopens**: a share is set that leaves the long builds no place of their own but the last.

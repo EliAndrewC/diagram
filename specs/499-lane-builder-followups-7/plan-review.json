@@ -786,6 +786,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T83 The counts and waits still in the code become settings of `make tiers`": {
+   "sha256": "d3e6997db2ec5c7e33ebc793b11da97c36d81e75bae50ab0f8b11a5c080da6d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T83 Approach (checklist part A)": {
+   "sha256": "ab5e87de2e8e0a4db5acadc5fbd99cd0c6430ae7f94e41fac57fea81fb97cab6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5501,6 +5513,145 @@
      "why": "States when the decision is revisited; it takes nothing away from what was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T83 Approach (checklist part A)",
+    "### T83 The counts and waits still in the code become settings of `make tiers`"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-thirteen-rows",
+     "class": "within",
+     "summary": "Six counts and the sampler's seven lines and waits become rows of docs/settings/knobs.json, read from the coordinator's tree's record in place of each constant.",
+     "why": "The GM, 2026-12-21: a count or toggle is a setting tweaked directly, no task; the rows are the ones the task line lists as still wanted plus the sampler's thresholds he named on 2026-12-21."
+    },
+    {
+     "id": "D2-number-kind",
+     "class": "within",
+     "summary": "A new kind of value, number, takes a decimal point.",
+     "why": "Makes a line such as 2.5 cores settable; widens what can be tuned."
+    },
+    {
+     "id": "D3-build-counts-laid",
+     "class": "within",
+     "summary": "The builds' three counts are laid beside the compiler tokens, one file read by build-slot.sh and the Rust runner.",
+     "why": "One store for every reader, as asked; mechanism only."
+    },
+    {
+     "id": "D4-build-half-not-merged",
+     "class": "within",
+     "summary": "The build half e68999535c is not merged; no make knob-set, no KNOBS constant.",
+     "why": "The GM asked for the ability to toggle a number, not for a command's name; make tiers SET= provides it."
+    },
+    {
+     "id": "D5-waits-moved",
+     "class": "within",
+     "summary": "other-quiet-s and step-gap-s go 600 to 300, host-io-up-s 1200 to 600.",
+     "why": "The GM: 'five minutes instead of 10 would be a good start'. The two ten-minute waits become five; the twenty-minute one, which his words do not name, is halved in the same direction and can be set further by one command."
+    },
+    {
+     "id": "D6-cpu-line-kept-unmeasured",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "summary": "Every other default is the constant it replaces, so other-cpu-cores stays at 2, and the section answers 'Decided by a measurement? no'.",
+     "why": "The GM, 2026-12-21 14:07Z, on this very threshold and under request.md's 499 T83 heading: 'yeah please do the measurements and adjust the threshold', and only then that it should be configurable. The plan delivers the second half, drops the first without saying so, and the task line quotes only the second half. Nothing makes the measurement impossible, and the bundle names no other task or record where it was done. Cleared by taking the measurements and setting the line from them here, or by naming in the section the task or record that does or did so."
+    },
+    {
+     "id": "D7-next-sample-on",
+     "class": "within",
+     "summary": "A changed other-cpu-cores counts from the next sample on; samples already read are not judged again, and the row says so.",
+     "why": "The setting still takes effect with no rebuild or task; the limit is stated to the reader."
+    },
+    {
+     "id": "D8-env-overrides-stay",
+     "class": "within",
+     "summary": "The environment variables that override a count stay.",
+     "why": "Keeps an existing way to set a count and takes nothing from the settings asked for."
+    },
+    {
+     "id": "D9-already-built",
+     "class": "within",
+     "summary": "builders-light, step-up-builders and compiler-places are not built again; the pool's tree cap gets no row.",
+     "why": "The first three are settings already. The tree cap follows the builder count by the GM's own formula, 'the builder limit plus three' (2026-12-21, 499 T89), so it moves with a setting."
+    }
+   ],
+   "tasks": [
+    "T83"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T83 Approach (checklist part A)",
+    "### T83 The counts and waits still in the code become settings of `make tiers`"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-rows",
+     "summary": "Thirteen counts and waits become rows of docs/settings/knobs.json, changed by make tiers SET=, read from the coordinator's tree's record",
+     "class": "within",
+     "why": "The GM, 2026-12-21: a number tweaked by asking, 'without needing a task'; and 'configurable and tunable without a code change'. The rows cover the counts he named and the sampler's lines."
+    },
+    {
+     "id": "D2-number-kind",
+     "summary": "A new value kind, number, takes a decimal point",
+     "class": "within",
+     "why": "Lets the CPU line be set finely; excludes nothing asked."
+    },
+    {
+     "id": "D3-one-laid-file",
+     "summary": "The builds' three counts are laid beside the compiler tokens so build-slot.sh and the Rust runner read one file",
+     "class": "within",
+     "why": "One set value reaches every reader, as asked."
+    },
+    {
+     "id": "D4-build-half-not-merged",
+     "summary": "e68999535c, make knob-set and the KNOBS constant are not brought in",
+     "class": "within",
+     "why": "A choice of mechanism; make tiers SET= gives the one command the GM asked for, and the task line rules the same."
+    },
+    {
+     "id": "D5-defaults-moved",
+     "summary": "other-quiet-s and step-gap-s 600 to 300, host-io-up-s 1200 to 600; every other default as the constant was",
+     "class": "within",
+     "why": "'five minutes instead of 10 would be a good start' for the 10-minute waits, and the 20-minute one halved toward 'a little bit more quickly'; all are settable from there."
+    },
+    {
+     "id": "D6-cpu-line-measured-apart",
+     "summary": "other-cpu-cores ships at the old 2; its measurement and new value are S168's, set through this task's setting",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for the measurement, the adjustment and the setting. Nothing of that is now dropped: this task makes the setting, and the section names S168 as the owner of the reading and of setting the value, says the 2 is a GUESS until then, and lists it under found and left. His own words put adjustability first ('Once they are adjustable, then...'). Round 1's finding was that no one owned the measurement; that is answered. Rests on S168 being filed as the section states; the bundle does not carry its line."
+    },
+    {
+     "id": "D7-no-tree-cap-row",
+     "summary": "The pool's tree cap gets no row: builder count plus tree-spare, both settings already",
+     "class": "within",
+     "why": "The GM, 2026-12-21: 'the tree limit should effectively be the builder limit plus three'; both parts are settable, so the cap is."
+    },
+    {
+     "id": "D8-history-reading",
+     "summary": "A changed other-cpu-cores counts from the next sample on; past samples are not re-judged",
+     "class": "within",
+     "why": "Still takes effect with no code change or task, and the row says so."
+    },
+    {
+     "id": "D9-env-overrides-stay",
+     "summary": "The environment variables that override a count stay",
+     "class": "within",
+     "why": "Not something the GM asked to remove; the task line keeps them, and the setting is still changed by one command."
+    },
+    {
+     "id": "D10-t80-built-here",
+     "summary": "T80's light builders' count is the existing setting builders-light, at 15",
+     "class": "within",
+     "why": "The GM's words arose from that very count; it is a setting now."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6048,6 +6199,75 @@
      "summary": "Done is shown by a suite case for each of the three builds through a stand-in Phase writer, with T55's real event lines as the evidence that a real cargo writes the JSON",
      "class": "within",
      "why": "How the work is shown to be done; it drops none of the asked builds."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T83": {
+   "section_sha256": "0ab77f2260c037f165814a8ee690d8284c0e1f62c98f5a28ef27c25e9792f944",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-rows",
+     "summary": "Thirteen counts and waits become rows of docs/settings/knobs.json, changed by make tiers SET=, read from the coordinator's tree's record",
+     "class": "within",
+     "why": "The GM, 2026-12-21: a number tweaked by asking, 'without needing a task'; and 'configurable and tunable without a code change'. The rows cover the counts he named and the sampler's lines."
+    },
+    {
+     "id": "D2-number-kind",
+     "summary": "A new value kind, number, takes a decimal point",
+     "class": "within",
+     "why": "Lets the CPU line be set finely; excludes nothing asked."
+    },
+    {
+     "id": "D3-one-laid-file",
+     "summary": "The builds' three counts are laid beside the compiler tokens so build-slot.sh and the Rust runner read one file",
+     "class": "within",
+     "why": "One set value reaches every reader, as asked."
+    },
+    {
+     "id": "D4-build-half-not-merged",
+     "summary": "e68999535c, make knob-set and the KNOBS constant are not brought in",
+     "class": "within",
+     "why": "A choice of mechanism; make tiers SET= gives the one command the GM asked for, and the task line rules the same."
+    },
+    {
+     "id": "D5-defaults-moved",
+     "summary": "other-quiet-s and step-gap-s 600 to 300, host-io-up-s 1200 to 600; every other default as the constant was",
+     "class": "within",
+     "why": "'five minutes instead of 10 would be a good start' for the 10-minute waits, and the 20-minute one halved toward 'a little bit more quickly'; all are settable from there."
+    },
+    {
+     "id": "D6-cpu-line-measured-apart",
+     "summary": "other-cpu-cores ships at the old 2; its measurement and new value are S168's, set through this task's setting",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for the measurement, the adjustment and the setting. Nothing of that is now dropped: this task makes the setting, and the section names S168 as the owner of the reading and of setting the value, says the 2 is a GUESS until then, and lists it under found and left. His own words put adjustability first ('Once they are adjustable, then...'). Round 1's finding was that no one owned the measurement; that is answered. Rests on S168 being filed as the section states; the bundle does not carry its line."
+    },
+    {
+     "id": "D7-no-tree-cap-row",
+     "summary": "The pool's tree cap gets no row: builder count plus tree-spare, both settings already",
+     "class": "within",
+     "why": "The GM, 2026-12-21: 'the tree limit should effectively be the builder limit plus three'; both parts are settable, so the cap is."
+    },
+    {
+     "id": "D8-history-reading",
+     "summary": "A changed other-cpu-cores counts from the next sample on; past samples are not re-judged",
+     "class": "within",
+     "why": "Still takes effect with no code change or task, and the row says so."
+    },
+    {
+     "id": "D9-env-overrides-stay",
+     "summary": "The environment variables that override a count stay",
+     "class": "within",
+     "why": "Not something the GM asked to remove; the task line keeps them, and the setting is still changed by one command."
+    },
+    {
+     "id": "D10-t80-built-here",
+     "summary": "T80's light builders' count is the existing setting builders-light, at 15",
+     "class": "within",
+     "why": "The GM's words arose from that very count; it is a setting now."
     }
    ],
    "verdict": "CLEAR"

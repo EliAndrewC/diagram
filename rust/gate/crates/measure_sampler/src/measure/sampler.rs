@@ -114,6 +114,15 @@ pub struct Env {
     pub usage: super::usage_log::Homes,
 }
 
+// The margin a sample is counted over, GiB: the command's `L7R_MEM_MARGIN_GIB`, else the setting `mem-margin-gib`; none at 0, the
+// limit's own margin.
+fn margin_gib(var: &str, common: &Path) -> Option<f64> {
+    let set = || l7r_lane_facts::knobs::number(common, "mem-margin-gib", 0.0);
+    var.parse()
+        .ok()
+        .or_else(|| Some(set()).filter(|g| *g > 0.0))
+}
+
 impl Env {
     fn live(common: &Path) -> Self {
         let var = |n: &str| std::env::var(n).unwrap_or_default();
@@ -126,7 +135,7 @@ impl Env {
             max_s: var("L7R_SAMPLE_MAX_H").parse().unwrap_or(MAX_H) * 3600,
             max_bytes: MAX_BYTES,
             cores: std::thread::available_parallelism().map_or(1, std::num::NonZero::get),
-            margin_gib: var("L7R_MEM_MARGIN_GIB").parse().ok(),
+            margin_gib: margin_gib(&var("L7R_MEM_MARGIN_GIB"), common),
             slots: slots_dir(&var("L7R_BUILD_SLOT_DIR"), &var("HOME")),
             worker: [
                 "setsid",
@@ -555,7 +564,10 @@ pub fn work(
     let mut swept = 0;
     let mut last = others::Last::new();
     let mut over = over::Over::default();
-    let mut adjuster = adjust::Adjuster::seeded(&env.samples(), at0, env.every_s);
+    let mut adjuster = {
+        let lines = adjust::Lines::of(&env.common);
+        adjust::Adjuster::seeded(&env.samples(), at0, env.every_s, &lines)
+    };
     let why = loop {
         let at = clock();
         if read(&pid) != mine {

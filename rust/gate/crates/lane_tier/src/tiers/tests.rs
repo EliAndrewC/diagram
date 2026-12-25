@@ -348,6 +348,12 @@ fn the_compiler_places_are_laid_where_builds_read_them_and_only_as_they_are_reco
         let shown = super::show_here(&common, &slots).stdout;
         assert_eq!(shown, super::show(&common).stdout);
     }
+    // the builds' other counts are laid the same way, each in its own file
+    let short = l7r_lane::compiler_places::SHORT;
+    assert_eq!(set(&coordinator, "short-places=100").code, 2);
+    assert_eq!(set(&coordinator, "short-places=3").code, 0);
+    let told = (short.recorded(&common), short.read(&slots), read());
+    assert_eq!(told, (3, Some(3), Some(8)));
     // a file that cannot be written: the record stands, and both the set and the next look say what builds read
     let file = dir.path().join("file");
     std::fs::write(&file, "").unwrap();

@@ -32,7 +32,7 @@ fn a_brief_sent_to_a_reported_builder_is_held_to_the_knob() {
     let jobs = marker("fix", 4, "T334", T271).line();
     assert!(matches!(
         resumed(&send(&jobs), &pool(), Reuse::Warm),
-        Said::Jobs(_)
+        Said::Jobs(..)
     ));
     let measure = format!(
         "{}\nJob 2: fix the reader.",

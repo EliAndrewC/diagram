@@ -481,6 +481,18 @@ fn the_margin_is_each_sample_s_own_limit_less_three() {
 }
 
 #[test]
+fn the_margin_set_is_the_command_s_own_then_the_record_s_and_none_at_0() {
+    let state = serde_json::json!({"mem-margin-gib": {"state": "6.5"}});
+    let (t, common) = l7r_lane_facts::knobs::testkit::recorded("sampler-margin", &state);
+    let row = r#"{"mem-margin-gib": {"takes": "number", "default": "0"}}"#;
+    std::fs::write(t.path().join("docs/settings/knobs.json"), row).unwrap();
+    assert_eq!(super::margin_gib("", &common), Some(6.5));
+    assert_eq!(super::margin_gib("5.5", &common), Some(5.5));
+    std::fs::write(t.path().join("docs/settings/switches.json"), "{}").unwrap();
+    assert_eq!(super::margin_gib("", &common), None);
+}
+
+#[test]
 fn the_report_reads_the_hand_logs_of_2026_11_26_a_table_a_file() {
     let (dir, env) = world("hand");
     let with = dir.join("mem-samples-two.log");

@@ -138,6 +138,8 @@ pub struct View {
     pub free: Vec<(String, String)>,
     // One line a task carried into the clone that no landing has placed or landed.
     pub staged: Vec<String>,
+    // The builders' context cap, tokens.
+    pub cap: u64,
 }
 
 // The lines read, the transcripts' ends and commands, and the moment.
@@ -552,6 +554,7 @@ pub fn view(root: &Path, projects: &Path, now: f64, back_h: Option<f64>) -> Resu
         .collect();
     let mut view = View {
         span,
+        cap: l7r_lane_facts::knobs::context_cap_at(&common),
         ..View::default()
     };
     let runners = paged::runners(&common, span);

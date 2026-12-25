@@ -49,24 +49,40 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_with_why_and_never_the_p
 #[test]
 fn the_brief_s_sizing_of_its_own_words_is_one_rule() {
     use l7r_lane_facts::{builder_brief::oversize, builder_brief::Oversize};
-    assert_eq!(oversize("fix", 1, ""), None);
-    assert_eq!(oversize("fix", 3, ""), None);
-    assert_eq!(oversize("fix", 0, ""), Some(Oversize::Jobs(0)));
-    assert_eq!(oversize("build-half", 4, ""), Some(Oversize::Jobs(4)));
-    assert_eq!(oversize("measurement", 1, ""), Some(Oversize::Unmeasured));
-    assert_eq!(oversize("measurement", 1, "x"), Some(Oversize::Unmeasured));
-    assert_eq!(oversize("measurement", 1, "6"), None);
-    // a bundle of measurements is no build: never refused for its jobs
-    assert_eq!(oversize("measurement", 2, "2"), None);
-    assert_eq!(oversize("measurement", 3, "3"), None);
-    assert_eq!(oversize("measurement", 1, "7"), Some(Oversize::Measures(7)));
-    // a kind that is not a measurement is never sized by MEASURES
-    assert_eq!(oversize("fix", 1, "9"), None);
+    assert_eq!(oversize("fix", 1, "", 3), None);
+    assert_eq!(oversize("fix", 3, "", 3), None);
+    assert_eq!(oversize("fix", 0, "", 3), Some(Oversize::Jobs(0, 3)));
+    assert_eq!(oversize("build-half", 4, "", 3), Some(Oversize::Jobs(4, 3)));
     assert_eq!(
-        Oversize::Jobs(4).said(),
+        oversize("measurement", 1, "", 3),
+        Some(Oversize::Unmeasured)
+    );
+    assert_eq!(
+        oversize("measurement", 1, "x", 3),
+        Some(Oversize::Unmeasured)
+    );
+    assert_eq!(oversize("measurement", 1, "6", 3), None);
+    // a bundle of measurements is no build: never refused for its jobs
+    assert_eq!(oversize("measurement", 2, "2", 3), None);
+    assert_eq!(oversize("measurement", 3, "3", 3), None);
+    assert_eq!(
+        oversize("measurement", 1, "7", 3),
+        Some(Oversize::Measures(7))
+    );
+    // a kind that is not a measurement is never sized by MEASURES
+    assert_eq!(oversize("fix", 1, "9", 3), None);
+    assert_eq!(
+        Oversize::Jobs(4, 3).said(),
         "JOBS=4: a brief holds at most 3 jobs"
     );
-    assert_eq!(Oversize::Jobs(0).said(), "JOBS is a count from 1 to 3");
+    assert_eq!(Oversize::Jobs(0, 3).said(), "JOBS is a count from 1 to 3");
+    // the setting `brief-jobs` at 4: four jobs are taken, five refused in its figure
+    assert_eq!(oversize("fix", 4, "", 4), None);
+    let five = oversize("fix", 5, "", 4).map(Oversize::said);
+    assert_eq!(
+        five.as_deref(),
+        Some("JOBS=5: a brief holds at most 4 jobs")
+    );
     assert_eq!(
         Oversize::Unmeasured.said(),
         "a measurement names MEASURES=<the things measured>"

@@ -4,7 +4,7 @@
 use serde_json::{json, Value};
 
 use super::super::limit::{tell, Limit, WHY};
-use super::super::{decide_owed, Adjuster, Owed, Reason, Seen, MEM_UP_S, STEP_GAP_S};
+use super::super::{decide_owed, Adjuster, Lines, Owed, Reason, Seen, MEM_UP_S, STEP_GAP_S};
 use l7r_lane::builder_auto;
 
 const GIB: u64 = 1 << 30;
@@ -126,7 +126,7 @@ fn a_limit_changed_while_no_sampler_ran_is_said_by_the_next() {
     let mut old = row(10, Some(10), 4);
     old["utc"] = json!(super::super::super::utc(AT - 9 * 3600));
     std::fs::write(&file, format!("{old}\n")).unwrap();
-    let mut a = Adjuster::seeded(&file, AT, 10);
+    let mut a = Adjuster::seeded(&file, AT, 10, &Lines::UNSET);
     assert!(a.hist.is_empty());
     // two builders, the floor: nothing to step, and said so
     let said = a.after(&common, &mut row(8, None, 4), AT, 2, 10).unwrap();
@@ -141,7 +141,7 @@ fn a_limit_changed_while_no_sampler_ran_is_said_by_the_next() {
 fn a_change_is_told_only_where_both_limits_are_known() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-limit-tell");
     let ten = Some(10 * GIB);
-    let told = |was, now, n| tell(dir.path(), AT, (was, now), n, 0);
+    let told = |was, now, n| tell(dir.path(), AT, (was, now), n, (0, 300));
     assert_eq!(told(None, ten, (6, 6, 6)), None);
     assert_eq!(told(ten, None, (6, 6, 6)), None);
     assert_eq!(told(ten, ten, (6, 6, 6)), None);
@@ -151,14 +151,21 @@ fn a_change_is_told_only_where_both_limits_are_known() {
         said.contains("builders at 4 of 6, stepped back up in one step once the limit has been whole for 10 min;"),
         "{said}"
     );
-    let said = tell(dir.path(), AT, (Some(8 * GIB), ten), (4, 4, 6), 1).unwrap();
+    let said = tell(dir.path(), AT, (Some(8 * GIB), ten), (4, 4, 6), (1, 300)).unwrap();
     assert!(
-        said.contains("stepped back up 1 at a time, 10 min apart, once the limit has"),
+        said.contains("stepped back up 1 at a time, 5 min apart, once the limit has"),
         "{said}"
     );
     // a log that cannot be written is named
     std::fs::write(dir.join("file"), "").unwrap();
-    let lost = tell(&dir.join("file"), AT, (Some(8 * GIB), ten), (6, 6, 6), 0).unwrap();
+    let lost = tell(
+        &dir.join("file"),
+        AT,
+        (Some(8 * GIB), ten),
+        (6, 6, 6),
+        (0, 300),
+    )
+    .unwrap();
     assert!(
         lost.contains("builders stay at 6;") && lost.contains("(the lane's log: "),
         "{lost}"

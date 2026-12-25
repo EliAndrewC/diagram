@@ -92,7 +92,7 @@ fn the_count_steps_back_up_once_quiet_and_calm_for_their_windows_never_past_the_
     let up = decide(&h, 3, 4, None, 10).unwrap();
     assert_eq!(up.to, 4);
     assert!(
-        up.why.starts_with("no other container busy for 10 min"),
+        up.why.starts_with("no other container busy for 5 min"),
         "{}",
         up.why
     );
@@ -129,7 +129,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
         {"id": "b", "io_full": [0.0, 3.5, 0.0]},
         {"id": "c", "cpu_cores": 2.5}]});
     assert_eq!(
-        seen(&row, 5),
+        seen(&row, 5, 2.0),
         Seen {
             at: 5,
             host300: Some(7.5),
@@ -141,7 +141,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
         }
     );
     assert_eq!(
-        seen(&json!({"others_unknown": "x"}), 5),
+        seen(&json!({"others_unknown": "x"}), 5, 2.0),
         Seen {
             at: 5,
             host300: None,
@@ -257,7 +257,7 @@ fn build_slot_waits_over_the_line_for_their_window_step_down_one() {
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_count_steps_back_up_only_once_the_slot_waits_have_stayed_under_the_line() {
-    let h = hist(10_000, HOST_UP_S, calm);
+    let h = hist(10_000, 2 * SLOT_UP_S, calm);
     let up = decide(&h, 3, 4, None, 10).unwrap();
     assert!(
         up.why.contains(&format!(
@@ -521,6 +521,7 @@ mod climb;
 mod host_report_only;
 mod idle_io;
 mod limit;
+mod lines;
 mod mirror;
 mod pids;
 mod reasons;

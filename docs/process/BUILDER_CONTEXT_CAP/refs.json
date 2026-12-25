@@ -46,6 +46,10 @@
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.resume_refused"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band"
     },
@@ -149,6 +153,7 @@
     "docs/records/review-ledger/2026-12-148.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-48.md",
+    "docs/settings/knobs.json",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
@@ -164,6 +169,8 @@
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane_facts/src/context.rs",
     "rust/guard/shared/lane_facts/src/context/tests.rs",
+    "rust/guard/shared/lane_facts/src/knobs.rs",
+    "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/container/builder/common.md",
@@ -318,6 +325,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "499 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "499 T83"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -2904,6 +2915,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "rule": "BUILDER_CONTEXT_CAP.resume_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
+      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",

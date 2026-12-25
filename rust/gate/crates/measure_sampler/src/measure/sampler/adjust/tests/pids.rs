@@ -16,7 +16,7 @@ fn hist(end: u64, secs: u64, current: impl Fn(u64) -> u64) -> Vec<Seen> {
     (0..=secs / 10)
         .map(|i| {
             let at = end - secs + i * 10;
-            seen(&row(current(at)), at)
+            seen(&row(current(at)), at, 2.0)
         })
         .collect()
 }
@@ -40,6 +40,7 @@ fn process_slots_past_their_fraction_step_down_at_once() {
             seen(
                 &json!({"host": {"io_full": [0.0, 0.0, 1.0]}, "pids": {"current": 1900}}),
                 8_700 + i * 10,
+                2.0,
             )
         })
         .collect();

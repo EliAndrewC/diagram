@@ -205,7 +205,7 @@ impl Walk<'_> {
         let entry = if f.named(id) {
             let e = f.current(id)?;
             step |= e.session;
-            if gm::waits(e, &f.facts).is_some() || (!step && refusal(e).is_some()) {
+            if gm::waits(e, &f.facts).is_some() || (!step && refusal(e, &f.facts).is_some()) {
                 return None;
             }
             e.clone()

@@ -154,7 +154,8 @@ fn answer(
         fire("context-cap", kind, detail, rule, &event.input, session);
     };
     let clone = || session.clone_dir().map(Path::to_path_buf);
-    match judge(&event.input, here, env, CONTEXT_CAP_TOKENS, &clone) {
+    let cap = l7r_lane_facts::knobs::context_cap_at(here);
+    match judge(&event.input, here, env, cap, &clone) {
         None => Vec::new(),
         Some(Said::Handoff(path)) => {
             log("passed", &path, "handoff");
@@ -179,7 +180,7 @@ fn answer(
             code,
         }) => {
             log("blocked", &format!("{agent}: {tokens} tokens"), "past-cap");
-            vec![Answer::Refuse(refusal(tokens, &handoff, code))]
+            vec![Answer::Refuse(refusal(tokens, cap, &handoff, code))]
         }
         Some(Said::Band(what)) => {
             log("passed", &what, "wrap-up");
@@ -196,7 +197,7 @@ fn answer(
                 &format!("{agent}: {tokens} tokens: {what}"),
                 "wrap-up-refused",
             );
-            vec![Answer::Refuse(band_refusal(tokens, &handoff, &what))]
+            vec![Answer::Refuse(band_refusal((tokens, cap), &handoff, &what))]
         }
         Some(Said::Split(Split::Refused(kind))) => {
             log("blocked", &kind, "builder-split");
@@ -244,7 +245,9 @@ fn answer(
                 Stale::Landed(t) => (format!("resume {agent}: {t} landed"), "resume-landed"),
             };
             log("blocked", &detail, rule);
-            vec![Answer::Refuse(resume_refusal(&agent, &stale, &handoff))]
+            vec![Answer::Refuse(resume_refusal(
+                &agent, &stale, cap, &handoff,
+            ))]
         }
     }
 }
@@ -367,7 +370,7 @@ fn own_cap(
             Escape::None => {}
         }
     }
-    if tokens <= cap + (band::CEILING_TOKENS - CONTEXT_CAP_TOKENS) {
+    if tokens <= ceiling_of(cap) {
         let home_dir = env("HOME").unwrap_or_default();
         let own = band::plan::Own::of(&brief);
         let at = band::At {
@@ -638,7 +641,7 @@ fn real(d: &Path) -> PathBuf {
 
 // The refusal: the context against the cap, the handoff file, the next step, the escape. A code builder's (`code`) also
 // says that the claims round is not its own, since a builder that ran it could use up its context there.
-fn refusal(tokens: u64, handoff: &Path, code: bool) -> String {
+fn refusal(tokens: u64, cap: u64, handoff: &Path, code: bool) -> String {
     let path = handoff.display();
     let split = if code {
         "\n     A code builder hands off at its STOP POINT and does not run the claims round: say what of it is left."
@@ -646,7 +649,7 @@ fn refusal(tokens: u64, handoff: &Path, code: bool) -> String {
         ""
     };
     format!(
-        "\n\u{1b}[1mBLOCKED: this builder's context is {tokens} tokens, past the cap of {CONTEXT_CAP_TOKENS}.\u{1b}[0m\n\n\
+        "\n\u{1b}[1mBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}.\u{1b}[0m\n\n\
 Long contexts slow model calls, so the task goes on in a fresh builder:\n\n\
   1. Write the handoff file - what is done, what is left, the files touched and the next command - with the Write tool,\n\
      the one call this guard lets through:\n\n       {path}{split}\n\n\
@@ -655,13 +658,19 @@ Escape: {TOKEN}=\"<reason>\" (two words or more) in a Bash command, recorded in 
     )
 }
 
+// The wrap-up band's ceiling over the cap `cap`: as far above it as [`band::CEILING_TOKENS`] is above the default.
+// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band
+const fn ceiling_of(cap: u64) -> u64 {
+    cap + (band::CEILING_TOKENS - CONTEXT_CAP_TOKENS)
+}
+
 // The wrap-up band's refusal: where the builder stands, what was refused, what it may still run, the handoff.
-fn band_refusal(tokens: u64, handoff: &Path, what: &str) -> String {
+fn band_refusal((tokens, cap): (u64, u64), handoff: &Path, what: &str) -> String {
     let path = handoff.display();
-    let ceiling = band::CEILING_TOKENS;
+    let ceiling = ceiling_of(cap);
     let make = band::MAKE.join(", ");
     format!(
-        "\n\u{1b}[1mBLOCKED: this builder's context is {tokens} tokens, past the cap of {CONTEXT_CAP_TOKENS}: in its wrap-up band, up to {ceiling}, it only finishes its stop point.\u{1b}[0m\n\n\
+        "\n\u{1b}[1mBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}: in its wrap-up band, up to {ceiling}, it only finishes its stop point.\u{1b}[0m\n\n\
 Refused: {what}.\n\
 Still allowed: make {make}; git status or git diff; a Read or Grep; the reads head, tail, grep, cut, cat, echo,\n\
 ls, wc, sort, tr, date, and sed or awk that write no file; cd and export; an Edit of its own plan section;\n\
@@ -674,11 +683,11 @@ Escape: {TOKEN}=\"<reason>\" (two words or more) in a Bash command, recorded in 
 
 // A resume's refusal: why the builder is stale, the fresh dispatch with its handoff, the escape and the permit after
 // it.
-fn resume_refusal(agent: &str, stale: &Stale, handoff: &Path) -> String {
+fn resume_refusal(agent: &str, stale: &Stale, cap: u64, handoff: &Path) -> String {
     let path = handoff.display();
     let (why, brief) = match stale {
         Stale::PastCap(n) => (
-            format!("its context is {n} tokens, past the cap of {CONTEXT_CAP_TOKENS}"),
+            format!("its context is {n} tokens, past the cap of {cap}"),
             "its handoff file as the brief",
         ),
         Stale::Landed(t) => (
@@ -700,7 +709,7 @@ Dispatch a fresh builder (the Agent tool) with {brief}:\n\n       {path}\n{writt
 Escape: {TOKEN}=\"<reason>\" (two words or more) in the SendMessage's summary.\n\
 Even resumed, a builder past the cap may run only its stop point's steps and its handoff up to {ceiling} tokens,\n\
 and only its handoff past that, unless the session grants it an hour: make context-ok AID={agent} WHY=\"<reason>\"\n",
-        ceiling = band::CEILING_TOKENS
+        ceiling = ceiling_of(cap)
     )
 }
 

@@ -16,6 +16,7 @@ pub const TAIL_BYTES: u64 = 16 << 20;
 // with the context, a builder takes about as long under any cap from 300k to 800k, and the tokens favor handing off sooner
 // (`docs/process/BUILDER_CONTEXT_CAP/measurements/`). It is the context-cap guard's (`context_cap_hooks::CONTEXT_CAP_TOKENS`), kept here so
 // that the idle check can tell a builder past it, which only a fresh dispatch resumes, from one that a message wakes.
+// It is the default of the setting `builder-context-cap` (`knobs::context_cap_at`).
 // PROCESS: BUILDER_CONTEXT_CAP.cap
 // PROCESS: BUILDER_CONTEXT_CAP.idle_shared
 pub const CAP_TOKENS: u64 = 300_000;

@@ -18,6 +18,10 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
     },
@@ -57,6 +61,7 @@
     "rust/gate/crates/lane_tier/src/tiers.rs",
     "rust/gate/crates/lane_tier/src/tiers/off_staging/tests.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
     "rust/guard/shared/lane/src/compiler_places.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
@@ -194,6 +199,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/tiers/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
     },
     {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",

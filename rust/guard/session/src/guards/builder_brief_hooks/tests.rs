@@ -143,7 +143,7 @@ fn a_marker_is_held_to_its_kind_its_jobs_and_the_pool() {
     let odd = marker("mechanism", 1, "T334", T271);
     assert_eq!(with(&odd), Said::Kind(odd.clone()));
     let many = marker("fix", 4, "T334", T271);
-    assert_eq!(with(&many), Said::Jobs(many.clone()));
+    assert_eq!(with(&many), Said::Jobs(many.clone(), 3));
     assert_eq!(with(&marker("fix", 3, "T334", T271)), Said::Pass);
     // a tree no pool holds (no pool tree named either: the marker alone is judged), another task's, a free one, another feature's
     let gone = marker("fix", 1, "T334", "/m/.worktrees/b9");
@@ -268,8 +268,8 @@ fn each_refusal_prints_the_command_that_makes_the_brief() {
         (Said::NoMarker("T334".to_owned(), "451".to_owned()), "no-marker", format!("make builder-brief T=T334 F=451 {all} [JOBS=<n>]")),
         (Said::NoMarker(String::new(), String::new()), "no-marker", format!("make builder-brief T=<task> F=<feature> {all}")),
         (Said::Kind(m.clone()), "unknown-kind", format!("KIND=measurement is no builder's kind.\n\nRun: make builder-brief T=T334 F=451 {all}")),
-        (Said::Jobs(m.clone()), "too-many-jobs", "JOBS=5 - a brief holds at most 3 jobs".to_owned()),
-        (Said::Jobs(m.clone()), "too-many-jobs", "make builder-brief T=T334 F=451 KIND=measurement JOBS=<1-3>".to_owned()),
+        (Said::Jobs(m.clone(), 3), "too-many-jobs", "JOBS=5 - a brief holds at most 3 jobs".to_owned()),
+        (Said::Jobs(m.clone(), 3), "too-many-jobs", "make builder-brief T=T334 F=451 KIND=measurement JOBS=<1-3>".to_owned()),
         (Said::Tree(m.clone(), "held by 451 T9".to_owned()), "tree-not-held", format!("{T271} is not held by 451 T334 in the pool (held by 451 T9).\n\nRun: make builder-brief T=T334 F=451 KIND=measurement")),
         (Said::Edits(m.clone(), "Job 2: fix it".to_owned()), "measurement-edits", "`Job 2: fix it`".to_owned()),
         (Said::Edits(m.clone(), String::new()), "measurement-edits", "then: make builder-brief T=T334 F=451 KIND=fix".to_owned()),

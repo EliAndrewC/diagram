@@ -216,13 +216,16 @@ pub struct Unsized {
 // none where the brief takes it. NOT a `fix` whose line names a new mechanism: that test misreads lines (a quoted phrase, `make
 // -C`), so such an entry stays READY and named, FLAGGED with its build-half command and its `SIZING_OK` escape.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
-pub(super) fn refusal(e: &Entry) -> Option<String> {
+pub(super) fn refusal(e: &Entry, facts: &crate::builder_queue::Facts) -> Option<String> {
     let jobs = if e.jobs.is_empty() {
         1
     } else {
         e.jobs.parse().unwrap_or(0)
     };
-    l7r_lane_facts::builder_brief::oversize(&e.kind, jobs, &e.measures)
+    let most = facts
+        .jobs_max
+        .unwrap_or(l7r_lane_facts::builder_brief::JOBS_MAX);
+    l7r_lane_facts::builder_brief::oversize(&e.kind, jobs, &e.measures, most)
         .map(l7r_lane_facts::builder_brief::Oversize::said)
 }
 
@@ -235,7 +238,7 @@ pub fn set_aside(boards: &[Board]) -> Vec<Unsized> {
     for b in boards {
         for &i in &b.next.free {
             let e = &b.entries[i];
-            if let Some(why) = refusal(e) {
+            if let Some(why) = refusal(e, &b.facts) {
                 out.push(Unsized {
                     name: format!("{} {}", b.key, e.name()),
                     command: e.command(&b.key),
@@ -280,6 +283,6 @@ fn command_refusal(command: &str) -> Option<String> {
             .find_map(|w| w.strip_prefix(name))
             .unwrap_or_default()
     };
-    l7r_lane_facts::builder_brief::oversize(of("KIND="), 1, of("MEASURES="))
+    l7r_lane_facts::builder_brief::oversize(of("KIND="), 1, of("MEASURES="), 1)
         .map(l7r_lane_facts::builder_brief::Oversize::said)
 }

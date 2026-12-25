@@ -110,10 +110,10 @@ fn a_host_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
     )
     .unwrap();
     assert_eq!((up.to, up.owed), (5, Owed::default()));
-    assert!(up.why.starts_with("no other container busy for 10 min, host io full avg300 only reported, host-io-report-only on (13.6% now), build-slot waits under 6 min a tree-hour for 10 min (none now) and process slots under"), "{}", up.why);
+    assert!(up.why.starts_with("no other container busy for 5 min, host io full avg300 only reported, host-io-report-only on (13.6% now), build-slot waits under 6 min a tree-hour for 10 min (none now) and process slots under"), "{}", up.why);
     // the own reading's give-back: another reason held calm short of its time, so the all-calm up does not hold
     let late = hist(10_000, HOST_UP_S, |at| Seen {
-        busy: if at < 10_000 - 300 {
+        busy: if at < 10_000 - 100 {
             vec![("other".to_owned(), 9.0, 0.1)]
         } else {
             Vec::new()

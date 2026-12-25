@@ -29,7 +29,10 @@ is "a builder's gate build has a line of its own" wait-gate-4-2-8-111- "$(_build
 # same words); a build may start on every place added, the memory limit lowers them, and the run's own variable stands over them. In a
 # directory of its own: a build killed here leaves its ticket
 P="$TMP/places"; mkdir -p "$P"
-places() { printf "$1" > "$P/compiler-places"; _build_slot_places "$P"; echo "$_BUILD_SLOT_PLACES"; }
+places() { printf "$1" > "$P/compiler-places"; _build_slot_laid "$P" compiler-places 8; echo "$_BUILD_SLOT_LAID"; }
+laid() { printf "$2" > "$P/laid"; _build_slot_laid "$P" laid 2 $1; echo "$_BUILD_SLOT_LAID"; rm "$P/laid"; }  # <none or ""> <text>
+is "a share laid as 0 is none, 00 and a word are no count" "0 2 2 5" "$(laid none 0) $(laid none 00) $(laid none x) $(laid none 5)"
+is "...and 0 is no count where one at least is asked" 2 "$(laid "" 0)"
 is "the places: the words that are a count and those that are none" "10 9 99 8 8 8 8 8 8 8" \
   "$(echo $(for w in '10\n' ' 9 \n12\n' 99 100 0 010 +9 ten '\n' ''; do places "$w"; done))"
 # starts [critical]: how many builds hold a first token at once, each its own process, until one more would wait

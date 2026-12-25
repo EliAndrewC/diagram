@@ -175,7 +175,19 @@
     },
     {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/compiler_places.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/compiler_places.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/compiler_places.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.short_builds_apart"
     },
     {
       "file": "rust/guard/shared/lane/src/lane_log/promotion.rs",
@@ -227,6 +239,10 @@
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - `mem_limit.rs`'s `WIDE`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - a GUESS: `mem_limit.rs`' `FRESH_S`"
     },
     {
@@ -243,10 +259,6 @@
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "# PROCESS: COMPILER_PLACES_SHARED.one_pool - a GUESS: the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.short_builds_apart - the lane's own tokens, `slot/pool.rs`'s `EXPRESS_DEFAULT`"
     },
     {
@@ -256,6 +268,10 @@
     {
       "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back - a GUESS: the room slots past the count, `slot/room.rs`'s `OPEN_DEFAULT`, and `EXTRA_DEFAULT` at `places` (494 T22, 489 T74)"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "case $count in ''|*[!0-9]*) # PROCESS: COMPILER_PLACES_SHARED.one_pool - a GUESS: the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`"
     }
   ],
   "named_by": [
@@ -283,6 +299,7 @@
     "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-150.md",
+    "docs/settings/knobs.json",
     "rust/gate/crates/measure_lane/src/measure/crate_split/build.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
@@ -503,6 +520,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "499 T72"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "499 T83"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -916,7 +937,19 @@
     },
     {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/compiler_places.rs",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/compiler_places.rs",
       "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/compiler_places.rs",
+      "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
     },
     {
       "file": "rust/guard/shared/lane/src/lane_log/promotion.rs",

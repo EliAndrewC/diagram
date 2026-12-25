@@ -33,5 +33,10 @@
   "coordinator-foreground-s": {"takes": "seconds", "default": "5"},
   "start-room-mib": {"takes": "whole", "default": "2560"},
   "start-stall-pct": {"takes": "whole", "default": "10"},
-  "builder-mem-gib": {"takes": "whole", "default": "3"}
+  "builder-mem-gib": {"takes": "whole", "default": "3"},
+  "brief-jobs": {"takes": "count", "default": "3"},
+  "builder-context-cap": {"takes": "count", "default": "300000"},
+  "build-wide": {"takes": "count", "default": "2"},
+  "critical-places": {"takes": "whole", "default": "2"},
+  "short-places": {"takes": "whole", "default": "2"}
 }

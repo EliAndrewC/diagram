@@ -44,6 +44,8 @@ pub enum Takes {
     Count,
     // `whole`: a whole number, 0 or more.
     Whole,
+    // `number`: a number, 0 or more, a decimal point allowed.
+    Number,
 }
 
 impl Takes {
@@ -61,6 +63,7 @@ impl Takes {
             "targets" => Some(Self::Targets),
             "count" => Some(Self::Count),
             "whole" => Some(Self::Whole),
+            "number" => Some(Self::Number),
             _ => None,
         }
     }
@@ -86,6 +89,7 @@ impl Knob {
             Takes::Targets => "make targets, a space between (rust-test hooks-test)".to_owned(),
             Takes::Count => "a whole number, at least 1".to_owned(),
             Takes::Whole => "a whole number, 0 or more".to_owned(),
+            Takes::Number => "a number, 0 or more (2.5)".to_owned(),
         }
     }
 
@@ -99,6 +103,9 @@ impl Knob {
             Takes::Seconds | Takes::Whole => value.parse::<u64>().is_ok(),
             Takes::Targets => !value.is_empty() && value.split(' ').all(target),
             Takes::Count => value.parse::<usize>().is_ok_and(|n| n >= 1),
+            Takes::Number => value
+                .parse::<f64>()
+                .is_ok_and(|n| n.is_finite() && n >= 0.0),
         };
         if fits {
             return Ok(());
@@ -178,7 +185,7 @@ impl Knobs {
         };
         let (Some(takes), Some(default)) = (Takes::read(&row["takes"]), row["default"].as_str())
         else {
-            return Err(format!("the {name} row of {LIST} is MALFORMED: it needs takes (a list of words, or seconds, targets, count or whole) and default (a string)"));
+            return Err(format!("the {name} row of {LIST} is MALFORMED: it needs takes (a list of words, or seconds, targets, count, whole or number) and default (a string)"));
         };
         Ok(Knob {
             name: name.to_owned(),

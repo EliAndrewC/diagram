@@ -192,3 +192,11 @@
 - **Rejected**: `WHO_MAY_WRITE_WHERE`, which rules where a builder writes and shares the guard alone; `BUILDER_BRIEF_FROM_TOOLING`, since
   neither rule is a brief's; an ident of its own, since this one fits.
 - **Reopens**: either rule kept for a reason other than a builder's context.
+
+## 2026-12-25: the cap is a setting (499 T83)
+
+- **Weighed**: the cap as a constant, moved by a task and a rebuild, or as a recorded setting.
+- **Taken**: the setting `builder-context-cap`, in `cap`, its default the measured 300,000. `wrap_up_band` keeps its 40,000 past whatever
+  cap is set.
+- **Rejected**: the band's width as a setting too: nobody has asked to move it.
+- **Reopens**: a cap is set at which the band no longer holds a stop point's steps.

@@ -8,23 +8,26 @@ A place is one compiler running at once (a `token` in the code). A build starts 
 - `slots_hold_nothing_back`: a build waits for its first place alone, with no ceiling, never for one of the older build slots.
 - `awaited_is_critical`: critical are the checks of promotion and of the landing gate, develop's tool refresh, a repair that promotion or
   validation waits for, main's conflict while validation stands for it, and a batch's fix-up. No other builder's build is.
-- `critical_first`: places 0 and 1 (two, a GUESS) are the critical builds' own. While one waits for its first, the next place freed is its;
-  while one is short of a further place, no other build grows. A first place does not give way to one that is only growing.
-- `idle_critical_place_lent`: no ordinary build grows by those two. The long build first in line may start on place 1 once it has stood idle
-  10 s (a GUESS) with place 0 free.
-- `short_builds_apart`: a build told beforehand to compile one crate alone has a lane two wide and places 2 and 3 for its first, and goes
-  before a long build.
+- `critical_first`: places 0 and 1 (the setting `critical-places`, 2, a GUESS) are the critical builds' own. While one waits for its
+  first, the next place freed is its; while one is short of a further place, no other build grows. A first place does not give way to
+  one that is only growing.
+- `idle_critical_place_lent`: no ordinary build grows by those two. The long build first in line may start on place 1 once it has stood
+  idle 10 s (a GUESS) with place 0 free.
+- `short_builds_apart`: a build told beforehand to compile one crate alone has a lane two wide and places 2 and 3 (the setting
+  `short-places`, 2) for its first, and goes before a long build.
 - `extra_short_place`: one place past the count, a short build's first alone, where every other is held and memory has room.
 - `gate_build_first`: a builder's `l7r-gate` build goes before every build but a critical or a short one.
 - `longest_waiter_first`: among builds that may start on the same places, the longest waiter goes first.
-- `one_wait_a_run`: a run keeps its place from one build it owes to the next, before any test; it gives it up where a critical build waits.
-- `builds_joined_by_family`: the builds a run owes, and each pass of a lint fix, are made by one cargo call a family - the gate's crates, or
-  the guard's. Up to 8 crates (a GUESS), each told to compile alone, are built in turn in the short lane instead.
-- `no_place_held_idle`: a build keeps a place only with its target directory's turn; where another holds that directory it waits with none.
+- `one_wait_a_run`: a run keeps its place from one build it owes to the next, before any test; it gives it up where a critical build
+  waits.
+- `builds_joined_by_family`: the builds a run owes, and each pass of a lint fix, are made by one cargo call a family - the gate's
+  crates, or the guard's. Up to 8 crates (a GUESS), each told to compile alone, are built in turn in the short lane instead.
+- `no_place_held_idle`: a build keeps a place only with its target directory's turn; where another holds that directory it waits with
+  none.
 - `abandoned_place_taken_back`: a waiter ends a process that holds a place with its working directory deleted and no compiler under it. A
   holder with a live directory is never touched.
-- `limit_lowers_places`: a memory limit lowered to 8 GiB leaves 4 places, for builds that start afterwards. The session tells the GM and
-  does nothing else.
+- `limit_lowers_places`: a memory limit lowered to 8 GiB leaves 4 places and one wide slot of two (the setting `build-wide`), for builds
+  that start afterwards. The session tells the GM and does nothing else.
 - `builders_yield_cpu`: a run in a builder's tree lowers its CPU priority (`L7R_BUILDER_NICE`, 10, a GUESS); a critical one keeps its own.
 - `coordinator_waits_ahead`: a tool build in the coordinator's tree that waits for a counted slot has the next one freed.
 

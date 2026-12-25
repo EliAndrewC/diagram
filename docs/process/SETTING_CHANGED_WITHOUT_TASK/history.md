@@ -55,3 +55,12 @@
 - **Taken**: `set_without_a_task` files the commit onto `staging` at once, and `make tiers` names a setting
   that differs from `staging`'s. The set that leaves `staged` is not filed, since the filing refuses at the base it leaves for; it says so.
 - **Reopens**: a setting lost again.
+
+## The counts still in the code made settings (2026-12-25, 499 T83)
+
+- **Weighed**: a second command and file for the counts of what runs at once (`make knob-set`, the build half of 2026-12-21), or more rows of
+  the list that `make tiers` already sets.
+- **Taken**: rows, thirteen of them: a brief's jobs, the context cap, the wide slots, the two shares of the compiler places, the sampler's
+  seven lines and waits, and its margin. `read_from_the_record` names the builds' files and `L7R_MEM_MARGIN_GIB` as its exceptions.
+- **Rejected**: the second command: two ways to set one record.
+- **Reopens**: a build found reading a count that differs from the record.

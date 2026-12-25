@@ -471,6 +471,7 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
     let (ejected, filed) = ejections(clone, reads, dir, &key, &ticked);
     Facts {
         key,
+        jobs_max: Some(l7r_lane_facts::knobs::jobs_max_at(clone)),
         promoted: ticked.clone(), // the one record where hand-ins do not go to `staging`; the board reads develop's where they do
         ticked,
         held: trees.iter().filter(|t| !t.free()).cloned().collect(),

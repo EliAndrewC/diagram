@@ -556,7 +556,7 @@ fn entries(boards: &[Board]) -> Vec<Work> {
     for b in boards {
         for &i in &b.next.free {
             let e = &b.entries[i];
-            if refusal(e).is_some() {
+            if refusal(e, &b.facts).is_some() {
                 continue;
             }
             let title = |t: &String| b.facts.open.get(t).map_or("", String::as_str);

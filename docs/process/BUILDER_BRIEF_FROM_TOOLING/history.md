@@ -240,3 +240,10 @@
 - **Taken**: the kind tag: a line tagged `docs` names no mechanism, for the command, the queue's flag and the ranking's kind alike.
 - **Rejected**: `SIZING_OK`, which the lane's runner never gives.
 - **Reopens**: a task tagged `docs` that builds a command or a guard.
+
+## 2026-12-25: a brief's most jobs is a setting (499 T83)
+
+- **Weighed**: the most jobs as a constant that three readers share, or as a recorded setting they all read.
+- **Taken**: the setting `brief-jobs`, in `sized_first`, its default the 3 it was. The command, the ranking and the guard read the one record.
+- **Rejected**: `MEASURES_MAX` as a setting too: nobody has asked to move it.
+- **Reopens**: a count set higher hands off unfinished as often as four jobs did.

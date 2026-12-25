@@ -378,7 +378,7 @@ fn entry_why(b: &super::Board, name: &str) -> Option<String> {
         Entered::Ready => {
             let clash = b.next.clashing.iter().find(|(n, _)| *n == i);
             clash.map(|(_, why)| why.clone()).or_else(|| {
-                let why = super::refusal(e)?;
+                let why = super::refusal(e, &b.facts)?;
                 Some(sized_out(&why))
             })
         }

@@ -236,5 +236,83 @@
     "default": "3",
     "sets": "the GiB of memory one builder's tree may take before the memory sampler has its builder warned, at the end of its next Bash call; 0 warns nobody",
     "why": "Measured 2026-12-24 over 668 tasks (docs/process/audits/builder-memory-cap.md): the 99th percentile task's peak was 3.24, and over the last 38 hours nobody passed 2.53."
+  },
+  "brief-jobs": {
+    "takes": "count",
+    "default": "3",
+    "sets": "the most jobs one builder's brief holds (JOBS=): make builder-brief, the scheduling policy and the guard on a dispatch refuse more",
+    "why": "A GUESS set where the measured rate of builders that hand off unfinished steps up: 52% at four or more jobs, 16 to 22% at one to three."
+  },
+  "builder-context-cap": {
+    "takes": "count",
+    "default": "300000",
+    "sets": "the context in tokens past which a builder's next tool call is refused but for its stop point's steps and its handoff; the wrap-up band runs 40,000 past it",
+    "why": "Measured: a call's speed does not change with the context, a builder takes about as long under any cap from 300k to 800k, and the tokens favor handing off sooner (docs/process/BUILDER_CONTEXT_CAP/)."
+  },
+  "build-wide": {
+    "takes": "count",
+    "default": "2",
+    "sets": "the wide build slots at the full memory limit, the builds of more than one crate that run in counted slots, 99 at most: a build that starts afterwards reads it, from the file make tiers lays beside the compiler places; a lowered memory limit still scales it, and L7R_BUILD_SLOTS in a build's own environment stands over it",
+    "why": "Two cargos fill the cores and a third adds memory and no throughput (docs/process/COMPILER_PLACES_SHARED/)."
+  },
+  "critical-places": {
+    "takes": "whole",
+    "default": "2",
+    "sets": "how many of the compiler places only a build on the critical path takes, 99 at most and never the last place: read as build-wide is, L7R_BUILD_TOKENS_RESERVED over it",
+    "why": "UNRESEARCHED: a reserve of two, to be moved on the waits of the correctness tier's and the lane's builds."
+  },
+  "short-places": {
+    "takes": "whole",
+    "default": "2",
+    "sets": "how many of the compiler places past the critical ones only a build of one crate, or a critical one, takes, 99 at most: read as build-wide is, L7R_BUILD_TOKENS_EXPRESS over it",
+    "why": "Measured by a replay of 12 hours: such builds wait 509 minutes at one, 64 at two and 2 at three, each place one fewer for the long builds (docs/process/audits/build-slot/part-4.md)."
+  },
+  "other-cpu-cores": {
+    "takes": "number",
+    "default": "2",
+    "sets": "another container's CPU, in cores, past which the memory sampler reads it as busy and steps the builder count down by one; a changed figure is read from the next sample on",
+    "why": "A GUESS: a build uses many cores, a session at rest a fraction of one."
+  },
+  "other-quiet-s": {
+    "takes": "seconds",
+    "default": "300",
+    "sets": "the seconds no other container may be busy before the sampler steps the builder count back up",
+    "why": "The GM, 2026-12-21: five minutes in place of ten 'would be a good start'. One 2.06-core reading had held the count at 4 of 6 for over 20 minutes."
+  },
+  "step-gap-s": {
+    "takes": "seconds",
+    "default": "300",
+    "sets": "the fewest seconds between two steps of the builder count by the sampler, but for a step down after a step up and the first one a lowered memory limit takes",
+    "why": "The GM, 2026-12-21: five minutes in place of ten 'would be a good start'. A pressure average over 300 s needs about that long to show a step."
+  },
+  "host-io-up-s": {
+    "takes": "seconds",
+    "default": "600",
+    "sets": "the seconds the host's io full avg300 must stay under host-io-up-pct before the sampler steps the builder count back up",
+    "why": "The GM, 2026-12-21: half of the twenty minutes it was, with the other waits before a step up."
+  },
+  "host-io-up-pct": {
+    "takes": "number",
+    "default": "3",
+    "sets": "the host's io full avg300, in percent, under which the sampler may step the builder count back up",
+    "why": "A GUESS."
+  },
+  "host-io-down-pct": {
+    "takes": "number",
+    "default": "5",
+    "sets": "the host's io full avg300, in percent, over which the sampler steps the builder count down once it has stayed so for host-io-down-s (only reported while host-io-report-only is on)",
+    "why": "A GUESS."
+  },
+  "host-io-down-s": {
+    "takes": "seconds",
+    "default": "600",
+    "sets": "the seconds the host's io full avg300 must stay over host-io-down-pct before the sampler steps the builder count down",
+    "why": "A GUESS."
+  },
+  "mem-margin-gib": {
+    "takes": "number",
+    "default": "0",
+    "sets": "the GiB of memory in use over which make sampler-report counts a sample as over its margin; 0 is the memory limit less its headroom, and L7R_MEM_MARGIN_GIB on the command stands over it",
+    "why": "0, since the margin follows the limit as the limit moves."
   }
 }

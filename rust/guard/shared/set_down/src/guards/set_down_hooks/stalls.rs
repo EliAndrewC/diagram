@@ -43,7 +43,7 @@ pub(super) struct Stall {
     pub last: String,
     // When its transcript last moved, seconds past the epoch.
     pub since: i64,
-    // Whether its context is past the cap (`context::CAP_TOKENS`), when only a fresh dispatch from its handoff may resume it.
+    // Whether its context is past the cap (`knobs::context_cap_at`), when only a fresh dispatch from its handoff may resume it.
     // PROCESS: BUILDER_CONTEXT_CAP.idle_shared
     pub capped: bool,
 }
@@ -291,7 +291,7 @@ pub(super) fn stalled(
                 .duration_since(SystemTime::UNIX_EPOCH)
                 .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX)),
             capped: l7r_lane_facts::context::context(&file)
-                .is_some_and(|c| c >= l7r_lane_facts::context::CAP_TOKENS),
+                .is_some_and(|c| c >= l7r_lane_facts::knobs::context_cap_at(root)),
         });
     }
     found
