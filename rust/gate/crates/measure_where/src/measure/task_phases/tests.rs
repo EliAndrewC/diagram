@@ -173,7 +173,7 @@ fn a_task_splits_into_phases_and_a_skeleton() {
             "| T01 | 10:05-10:10 | the tick or the last event | 0 | 0 | 0 | 0 | - |",
         ]
     );
-    let plan = "### T01 part B (2026-11-01T08:05Z)\n#### T01 Approach (re-answered 2026-11-01T08:06:30Z)\n### T02 part B (2026-11-01T08:05Z)\n### T01 part B (2026-11-02T08:05Z)\n";
+    let plan = "### T01 part B (2026-11-01T08:05Z)\n#### T01 Approach (re-answered 2026-11-01T08:06:30Z)\n### T02, T01 part B (2026-11-01T08:07Z)\n### T02, T03 part B (2026-11-01T08:08Z)\n### T02 part B (2026-11-01T08:05Z)\n### T01 part B (2026-11-02T08:05Z)\n";
     let sk = p
         .skeleton("T01", t("08:00:00"), t("10:10:00"), plan, true)
         .unwrap();
@@ -184,6 +184,7 @@ fn a_task_splits_into_phases_and_a_skeleton() {
             "| T01 | 08:01 | `make done` (1 min) | |",
             "| T01 | 08:05 | part B written | |",
             "| T01 | 08:06 | Approach re-answered | |",
+            "| T01 | 08:07 | part B written | |",
             "| T01 | 08:10 | spec-fidelity returned BLOCKED (8 min) | |",
             "| T01 | 08:11 | `make cohort-x` (2 min) | |",
             "| T01 | 08:11 | `make verify` (0 min) | |",

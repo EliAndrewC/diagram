@@ -485,6 +485,55 @@ fn owes_the_approach_again(home: &str) {
         .is_none());
 }
 
+// A bundle's one Decisions block is each listed task's, so a change to it after its CLEAR owes every one its Approach, and a bundle's one
+// re-answered block, reviewed beside it, answers for every one. Red where a heading is read for a single task alone.
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
+#[test]
+fn a_bundle_s_changed_decisions_block_owes_each_listed_task_its_approach() {
+    let root = scratch("plan-owes-bundle");
+    let key = "### T05, T06b, S07 Decisions";
+    let block = |rule: &str| format!("{key}\n\n**D1 - x.** {rule}\n\n");
+    let first = block("first");
+    let dir =
+        super::super::tests::feature_at(&root, Some(&format!("# p\n\n{first}")), None, "243-x");
+    git(&root, &["init", "-q", "-b", "main"]);
+    std::fs::create_dir_all(root.join("docs/process")).unwrap();
+    let list = root.join("docs/process/approach-checklist.md");
+    std::fs::write(list, "## A. x\n\n1. one\n").unwrap();
+    let review = |blocks: Value| {
+        let got = json!({"blocks": blocks, "decisions": []});
+        record_blocks(&dir, &got, "spec-fidelity", None).unwrap()
+    };
+    assert!(review(json!({key: block_digest(&first)}))
+        .get("approach_owed")
+        .is_none());
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "reviewed"]);
+    let changed = block("a wholly different rule stated here");
+    std::fs::write(dir.join("plan.md"), format!("# p\n\n{changed}")).unwrap();
+    let again = review(json!({key: block_digest(&changed)}));
+    let owed: Vec<&str> = again["approach_owed"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert_eq!(owed.len(), 3);
+    for (line, task) in owed.iter().zip(["T05", "T06b", "S07"]) {
+        assert!(line.contains(&format!("{key} - {task} owes")));
+    }
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "changed"]);
+    let redone = block("yet another rule altogether and more words");
+    let head = "### T05, T06b Approach (re-answered 2026-10-17T22:10Z)";
+    let answer = format!("{head}\n\n1. a\n");
+    std::fs::write(dir.join("plan.md"), format!("# p\n\n{redone}{answer}")).unwrap();
+    let left = review(json!({key: block_digest(&redone), head: block_digest(&answer)}));
+    let left = left["approach_owed"].as_array().unwrap();
+    assert_eq!(left.len(), 1);
+    assert!(left[0].as_str().unwrap().contains("- S07 owes"));
+}
+
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn the_arbiter_s_accept_is_the_plan_s_verdict() {

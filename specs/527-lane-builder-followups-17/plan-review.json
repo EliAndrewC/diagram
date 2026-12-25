@@ -1019,6 +1019,57 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T68": {
+   "section_sha256": "bc241dc8a2115511b631b77f8f89cf27e7f2dfe4c589740d48b39e1b6a82a403",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The code is brought to trigger_owes, whose text stands: redecided_tasks reads a comma-list Decisions heading and each listed task owes its Approach",
+     "class": "within",
+     "why": "This is the fix the task line names: fix: code, the decision's text stands."
+    },
+    {
+     "id": "D2",
+     "summary": "A re-answered Approach headed with a comma list excuses each task it lists and no other",
+     "class": "within",
+     "why": "answered_before_tick says a bundle's block answers for each task its heading lists; without this D1 would ask again for what was answered."
+    },
+    {
+     "id": "D3",
+     "summary": "Decisions joins the bundle markers of plan_text.rs's BUNDLE, so each listed task's tick asks the block's review",
+     "class": "within",
+     "why": "Same cause, and it widens what is checked: a listed task other than the first was ticked without its block's review being asked."
+    },
+    {
+     "id": "D4",
+     "summary": "task_phases' STAMP reads the list, so the time report counts a bundle's part B and re-answered Approach",
+     "class": "within",
+     "why": "Same cause in a report; it adds what was left out and exempts nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "Each task gets its own approach-owed line; one block headed with every task, stamped at or after it, answers for all",
+     "class": "within",
+     "why": "Each task still owes, and one block answering for all it lists is answered_before_tick's own rule."
+    },
+    {
+     "id": "D6",
+     "summary": "A range heading, ### T37-T43 Decisions, is left as it is and still owes no task its Approach",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "trigger_owes makes no exception, so this is judged as one. It is implied by the decision's own words: a bundle's block is one whose heading LISTS its tasks, and the task files the comma form only. By the plan, no reading of a section's owner knows a range, the Approach's included, so a range is no recognized bundle heading to any check, and owing by it in this one place would make a demand its matching range Approach could not meet. The plan states one such heading in all of specs/, in feature 444, so no open plan in 527 is let through. Judged on the plan's statements; the repository was not read."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests: the new bundle test run red on the old code first, a Decisions heading in the bundle test, a bundle's stamps in the skeleton test; typo, first review and unchanged block still owe nothing",
+     "class": "within",
+     "why": "The three cases that owe nothing are outside trigger_owes as the task line quotes it (re-reviewed after a CLEAR, changed by more than a typo)."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1402,6 +1453,18 @@
   },
   "### T61 Approach (checklist part A)": {
    "sha256": "7e0c8f3fc1a54e42166ce0d0664be2bd604e0a53e1de0b5f62a259887d3e7787",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T68 (a bundle's Decisions block, changed after its CLEAR, owed no task its Approach; found by process-drift in 526 T52's close-out)": {
+   "sha256": "8f300eb49a02796584cc6fa7650bee727289610ac9922f4c8179182ab0802339",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "8e1ea4589dd7679a6c8db5b50f31f16f5d42b404b2cf8bec0cdaca79a2ac94fa",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3584,6 +3647,59 @@
      "summary": "Other files with a merge rule (.jsonl, tasks.md) keep the stop where both sides add them",
      "class": "within",
      "why": "The task line names plan-review.json alone, and its six hand-ins stopped on that file; the other files were not asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T68 (a bundle's Decisions block, changed after its CLEAR, owed no task its Approach; found by process-drift in 526 T52's close-out)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The code is brought to trigger_owes, whose text stands: redecided_tasks reads a comma-list Decisions heading and each listed task owes its Approach",
+     "class": "within",
+     "why": "This is the fix the task line names: fix: code, the decision's text stands."
+    },
+    {
+     "id": "D2",
+     "summary": "A re-answered Approach headed with a comma list excuses each task it lists and no other",
+     "class": "within",
+     "why": "answered_before_tick says a bundle's block answers for each task its heading lists; without this D1 would ask again for what was answered."
+    },
+    {
+     "id": "D3",
+     "summary": "Decisions joins the bundle markers of plan_text.rs's BUNDLE, so each listed task's tick asks the block's review",
+     "class": "within",
+     "why": "Same cause, and it widens what is checked: a listed task other than the first was ticked without its block's review being asked."
+    },
+    {
+     "id": "D4",
+     "summary": "task_phases' STAMP reads the list, so the time report counts a bundle's part B and re-answered Approach",
+     "class": "within",
+     "why": "Same cause in a report; it adds what was left out and exempts nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "Each task gets its own approach-owed line; one block headed with every task, stamped at or after it, answers for all",
+     "class": "within",
+     "why": "Each task still owes, and one block answering for all it lists is answered_before_tick's own rule."
+    },
+    {
+     "id": "D6",
+     "summary": "A range heading, ### T37-T43 Decisions, is left as it is and still owes no task its Approach",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "trigger_owes makes no exception, so this is judged as one. It is implied by the decision's own words: a bundle's block is one whose heading LISTS its tasks, and the task files the comma form only. By the plan, no reading of a section's owner knows a range, the Approach's included, so a range is no recognized bundle heading to any check, and owing by it in this one place would make a demand its matching range Approach could not meet. The plan states one such heading in all of specs/, in feature 444, so no open plan in 527 is let through. Judged on the plan's statements; the repository was not read."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests: the new bundle test run red on the old code first, a Decisions heading in the bundle test, a bundle's stamps in the skeleton test; typo, first review and unchanged block still owe nothing",
+     "class": "within",
+     "why": "The three cases that owe nothing are outside trigger_owes as the task line quotes it (re-reviewed after a CLEAR, changed by more than a typo)."
     }
    ]
   }

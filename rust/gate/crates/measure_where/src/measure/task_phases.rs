@@ -28,7 +28,7 @@ use super::events::{
 static TOOL_ID: LazyLock<Regex> = LazyLock::new(|| re(r#""id":\s*"(toolu_[A-Za-z0-9_-]+)""#));
 static STAMP: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?m)^#{3,4}\s+([ST]\d+)\s+(part B|Approach \(re-answered)\s*\(?\s*(\d{4}-\d\d-\d\dT\d\d:\d\d)(?::\d\d)?Z",
+        r"(?m)^#{3,4}\s+([ST]\d+[a-z]?(?:,\s*[ST]\d+[a-z]?)*)\s+(part B|Approach \(re-answered)\s*\(?\s*(\d{4}-\d\d-\d\dT\d\d:\d\d)(?::\d\d)?Z",
     )
 });
 
@@ -466,7 +466,9 @@ impl<'a> Phases<'a> {
         }
         for c in STAMP.captures_iter(plan_text).map_while(Result::ok) {
             let when = ts(&format!("{}:00Z", &c[3]))?;
-            if &c[1] == task && start <= when && when <= end {
+            // a bundle's heading lists its tasks, and its block is each one's
+            let listed = c[1].split(',').any(|t| t.trim() == task);
+            if listed && start <= when && when <= end {
                 let what = if &c[2] == "part B" {
                     "part B written"
                 } else {

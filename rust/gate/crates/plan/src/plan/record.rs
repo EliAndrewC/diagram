@@ -302,8 +302,21 @@ pub(super) fn record(
     Ok(out)
 }
 
-// (task, block key) for each task's Decisions block re-reviewed after an earlier CLEAR on it and changed by more than a typo, but
-// for a task whose Approach block, re-answered, is among those reviewed.
+// The tasks a block's key lists before the words `after` matches: `### T1, T2 Decisions` lists two. None where the key is no such heading.
+fn listed_before(key: &str, after: &str) -> Vec<String> {
+    re(&format!(
+        r"^#{{2,4}}\s+([ST]\d+[a-z]?(?:,\s*[ST]\d+[a-z]?)*)\s+{after}"
+    ))
+    .captures(key)
+    .ok()
+    .flatten()
+    .map_or_else(Vec::new, |c| {
+        c[1].split(',').map(|t| t.trim().to_owned()).collect()
+    })
+}
+
+// (task, block key) for each task of a Decisions block re-reviewed after an earlier CLEAR on it and changed by more than a typo, but
+// for a task whose Approach block, re-answered, is among those reviewed. A bundle's block is each listed task's.
 // PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
 fn redecided_tasks(
     plan: &Path,
@@ -313,31 +326,19 @@ fn redecided_tasks(
     let history = History::new(plan, "HEAD");
     let text = std::fs::read_to_string(plan).unwrap_or_default();
     let bodies = blocks(&text);
-    let decisions = re(r"^#{2,4}\s+([ST]\d+[a-z]?)\s+Decisions\b");
-    let re_answered = re(r"^#{2,4}\s+([ST]\d+[a-z]?)\s+Approach\b.*re-answered");
     let answered: BTreeSet<String> = named
         .keys()
-        .filter_map(|k| {
-            re_answered
-                .captures(k)
-                .ok()
-                .flatten()
-                .map(|c| c[1].to_owned())
-        })
+        .flat_map(|k| listed_before(k, r"Approach\b.*re-answered"))
         .collect();
     let mut out = Vec::new();
     for (key, sha) in named {
-        let Some(task) = decisions
-            .captures(key)
-            .ok()
-            .flatten()
-            .map(|c| c[1].to_owned())
-        else {
-            continue;
-        };
+        let owing: Vec<String> = listed_before(key, r"Decisions\b")
+            .into_iter()
+            .filter(|task| !answered.contains(task))
+            .collect();
         let prior = before.get(key).unwrap_or(&Value::Null);
         let was = text_of(prior, "sha256");
-        if answered.contains(&task)
+        if owing.is_empty()
             || text_of(prior, "verdict") != Some("CLEAR")
             || was.is_none()
             || was == sha.as_str()
@@ -352,7 +353,7 @@ fn redecided_tasks(
             .block(key, was.unwrap_or(""))
             .is_none_or(|old| !typo_only(&old, body))
         {
-            out.push((task, key.clone()));
+            out.extend(owing.into_iter().map(|task| (task, key.clone())));
         }
     }
     out

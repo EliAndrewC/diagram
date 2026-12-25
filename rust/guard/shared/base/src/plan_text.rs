@@ -120,12 +120,12 @@ pub fn leading_task(title: &str) -> Option<&str> {
         .map(|m| m.as_str())
 }
 
-// A bundle's heading: a list of task ids, then its marker - `(bundle)`, or the Approach, part B or performance checklist headings
-// that the section's template writes. A list followed by anything else (`## T<a>, T<b> - <a title>`) is none, and is its first
+// A bundle's heading: a list of task ids, then its marker - `(bundle)`, or the Decisions, Approach, part B or performance
+// checklist heading of its section. A list followed by anything else (`## T<a>, T<b> - <a title>`) is none, and is its first
 // task's own.
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"^([ST]\d+[a-z]?(?:,\s*[ST]\d+[a-z]?)+)\s+(?:\(bundle\)|Approach\b|part B\b|Performance checklist\b)",
+        r"^([ST]\d+[a-z]?(?:,\s*[ST]\d+[a-z]?)+)\s+(?:\(bundle\)|Decisions\b|Approach\b|part B\b|Performance checklist\b)",
     )
 });
 
@@ -269,6 +269,8 @@ mod tests {
         assert_eq!(members, ["T05", "T06", "T07"]);
         let approach = leading_tasks("T05, T06 Approach (checklist part A)");
         assert_eq!(approach, ["T05", "T06"]);
+        let decisions = leading_tasks("T05, T06 Decisions");
+        assert_eq!(decisions, ["T05", "T06"]);
         let old = "# plan\n\n## T17, T16, T27 - three claims\n\nx\n\n## T16 its own\n\ny\n";
         let old_sections = task_sections(old);
         assert_eq!(old_sections["T16"], "## T16 its own\n\ny\n");
