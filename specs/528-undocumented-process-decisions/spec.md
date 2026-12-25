@@ -49,7 +49,8 @@ Out: changing what any tool does; a check or procedure to keep the gap from open
 
 ### User Story 2 - Each is documented as it stands now (Priority: P1)
 
-**Independent Test**: read a finding's card beside the code that carries it; the two agree.
+**Independent Test**: read a finding's card beside the code that carries it; the two agree, or `why.md` says where the code falls
+short and a task is filed for it.
 
 **Acceptance Scenarios**:
 
@@ -73,8 +74,9 @@ Out: changing what any tool does; a check or procedure to keep the gap from open
 - The survey finds a tool that does not do what was decided: the card keeps the rule, `why.md` says where the code falls short, and
   the fault is filed as a task (`old_rules_kept` in `docs/process/process-format.md` treats a conversion so).
 - A decision made in the span and since withdrawn: ruled out in the list, with that as its reason.
-- A number that was only tuned, with no choice about the work behind it: its citation may stay `PROCESS: GUESS`, and the list says
-  so where the survey raised it (an exception, the session's; FR-005).
+- A number the survey raised that chooses nothing about how the work is done is no process decision: it is ruled out in the list,
+  with that as its reason. A number that carries such a choice is a finding like any other, whether or not its value was ever
+  measured, and cites its `<IDENT>.<rule>`.
 
 ## Requirements
 
@@ -87,7 +89,7 @@ Out: changing what any tool does; a check or procedure to keep the gap from open
   `docs/process/process-format.md`, under the ident `docs/process/placement-checklist.md` gives it.
 - **FR-004** (US2): A reason is taken from a source that is named; where none records it, the files say it is not recorded.
 - **FR-005** (US3): The code and documents that carry each documented finding cite it, in the form
-  `docs/process/process-idents.md` gives. A number only tuned may stay `GUESS`.
+  `docs/process/process-idents.md` gives.
 - **FR-006** (US2, US3): Only documentation and comments change. No tool's behavior does; a fault found becomes a task.
 
 ## Success Criteria
@@ -111,3 +113,5 @@ Choices of this spec, none of them the GM's words:
   done tonight stands without the rest.
 
 ## Review history
+
+- 2026-12-24, round 1: CHANGES REQUIRED, 2 items (tuned-number exception removed; US2's test admits code falling short), applied.
