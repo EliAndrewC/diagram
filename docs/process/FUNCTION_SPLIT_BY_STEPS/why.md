@@ -1,5 +1,5 @@
-A refused function was being mended by moving a few lines out of it. That satisfies the bar and leaves the function as hard to read as it
-was: one refused at 106 lines came back at 91. The bar alone cannot tell such a trim from a split, so a refusal lowers it.
+Moving a few lines out of a refused function satisfies the bar and leaves it as hard to read as it was, so a refusal lowers the bar for that
+function.
 
 - `split_by_steps`: a step is a part that stands on its own and can be named, which is what makes the split easier to read than the
   whole. No check can judge whether the parts are steps; the lower bar only makes a trim not enough.
@@ -8,7 +8,8 @@ was: one refused at 106 lines came back at 91. The bar alone cannot tell such a 
   own and nothing here is a call for small functions.
 - `pieces_held_too`: otherwise the length could be moved whole into one new function. The piece is told by comparing lines, the easier
   route, so it errs both ways: a piece rewritten as it moved is missed, and a new function copied from a refused one is taken for its
-  piece. A missed piece still has the 100-line bar.
+  piece. A missed piece still has the 100-line bar. No source says why the search covers
+  every file the change touches and not the refused function's alone.
 - `one_step_reason`: a function with no second step has nothing to split, and a true split may leave one step longer than 70 lines;
   without the escape either would be cut where there is no step. It does not reach the 100-line cap, which has an exception of
   its own. On a trimmed function of several steps the reason is false, and a reader of the change sees it.

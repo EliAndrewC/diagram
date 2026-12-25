@@ -116,6 +116,8 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/CLAUDE.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/CLAUDE.md",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/CLAUDE.md",
@@ -129,6 +131,7 @@
     "docs/process/FEATURE_RUN_UNATTENDED/CLAUDE.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/FUNCTION_SPLIT_BY_STEPS/CLAUDE.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
@@ -394,6 +397,10 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
@@ -403,6 +410,10 @@
     },
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {

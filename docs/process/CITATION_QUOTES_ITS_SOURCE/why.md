@@ -8,9 +8,11 @@ source agreed.
 - **`gm_notes_excepted`: the notes decide what is so in the setting**, and support no claim about history. The exception is by source,
   so it cannot spread to a book that is merely hard to get.
 - **`quote_verified`: a script does the comparing because a model reads over small differences in spelling and punctuation.** Whether
-  the passage bears the claim takes a reader.
-- **`form_refused_at_build`: a rule of form needs no reader, so a script refuses it.** With nothing refusing it, 64 notes of no accepted
-  form were counted. It judges form alone: whether the words are on the page and bear the claim is `quote_verified`'s. A quotation counts
-  as foreign when more than half its letters are in those scripts, so a foreign word inside an English quotation passes, and one in
-  another language's Latin script is not seen. A work read links to its page, one not read to its registry entry. An entry with no page
-  says `URL: none` and why, and one marked as not read owes no date. An entry for the GM's notes links to them on GitHub.
+  the passage bears the claim takes a reader. A page the script cannot fetch is left to the agent, which reads a saved copy or fetches it
+  itself; a page that refuses that too is reported as such, never as unreadable, and the work can go on the GM's download list.
+- **`form_refused_at_build`: a rule of form needs no reader, so a script refuses it.** It judges form alone: whether the words are on the
+  page and bear the claim is `quote_verified`'s. A quotation counts as foreign when more than half its letters are in those scripts (a
+  GUESS), so a foreign word inside an English quotation passes, and one in another language's Latin script is not seen; no source says why
+  the check stops at those three. The two passes are the research doctrine's: a second pass once found readable sources for 90 of 162 notes
+  that a first had called absent. A work read links to its page, one not read to its registry entry. An entry with no page says `URL: none`
+  and why, and one marked as not read owes no date. An entry for the GM's notes links to them on GitHub.

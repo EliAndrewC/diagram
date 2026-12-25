@@ -24,10 +24,12 @@
 
 - **Weighed**: whoever changes a refusal left to remember its decision, against a tool that asks; and, for the tool, the plan review
   against the hand-in.
-- **Taken**: `changed_exit_cites_rule` and `changed_rule_in_same_hand_in`. The GM asked whether such work updates its decision by
-  itself (477 `request.md`, 2026-12-12), and 483 T19 was filed from that. Of the two places its task line allows, the hand-in, because
-  it is a check in code.
-- **Reopens**: a rule found to differ from its code after a hand-in that said `Rule unchanged`.
+- **Weighed**: a lane's repair, fix-up and lint fixes asked as a builder's hand-in is, or more loosely.
+- **Rejected**: the lane's repair asked for an entry naming its own task: ejected work brought back with its entry would be asked again.
+- **Taken**: `changed_exit_cites_rule` and `changed_rule_in_same_hand_in`, the lane's lint fixes left out. The GM asked whether such work
+  updates its decision by itself (477 `request.md`, 2026-12-12), and 483 T19 was filed from that. Of the two places its task line allows,
+  the hand-in, because it is a check in code (483 T19's plan section, as is the lane's part).
+- **Reopens**: a rule found to differ from its code after a hand-in that said `Rule unchanged`, or after a lane's repair or lint fix.
 
 ## Where the rule on a changed refusal belongs (2026-12-25, 528 T66)
 
@@ -36,4 +38,5 @@
 - **Rejected**: `DECISION_FILES_HELD_TO_FORMAT`: it says how a decision's files are written, not when they must change, and either could
   change without the other.
 - **Rejected**: `CONCERN_FITS_EXISTING_IDENT`: it says which decision takes a concern, for another reason, and is worked by hand.
+- **Rejected**: an ident of its own: no reason beyond the Taken bullet's is recorded.
 - **Reopens**: a change to `same_landing` that would not hold for a changed refusal.

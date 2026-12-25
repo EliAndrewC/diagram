@@ -2,12 +2,12 @@
 
 - **Weighed**: the 100-line bar alone, or a lower one for a function already refused; which refusals a tree knows of; whether the pieces
   of a split are held too; and whether anything passes above the lower bar.
-- **Rejected**: the bar alone: 494 T63's `bundle` was refused at 106 lines and its fix, one 15-line step moved out, left it at 91. The GM
-  asked for a split in its place (497 `request.md`, 2026-12-19).
+- **Rejected**: the bar alone: 494 T63's `bundle` was refused at 106 lines and its fix, one 15-line step moved out, left it at 91. That bar
+  cannot tell a trim from a split. The GM asked for a split in its place (497 `request.md`, 2026-12-19).
 - **Taken**: `split_by_steps`, `lower_bar_once_refused` at 70 lines, `pieces_held_too`, `one_step_reason` and `refusal_remembered`, asked
   by the builder's checks and, for the one mending a red batch, as `asked_of_the_mender` says.
-- **Reopens**: more than 5% of the functions refused in a run of the self-assessment taking the `ONE STEP` reason, or a split a reviewer
-  finds made the code harder to read (each a GUESS).
+- **Reopens**: more than 5% of the last 200 landed tasks adding a `ONE STEP` reason, each reason taken as a task and so a bound, or a split
+  a reviewer finds made the code harder to read (each a GUESS).
 
 ## Length leaves the builder's own checks (2026-12-23, 516 T21)
 

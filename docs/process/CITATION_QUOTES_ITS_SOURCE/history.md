@@ -3,9 +3,10 @@
 - **Weighed**: a source's name with a link, against its words on a page that can be opened.
 - **Taken**: `passage_quoted`, `readable_page` and `quote_verified`. The GM asked for it:
   `specs/194-quoted-footnotes-html-record/request.md`.
-- **Rejected**: a source seen only in a search summary, cited with a label saying so.
-- **Reopens**: claims left without a note because their sources, though sound, are on no public page, in more than half of a page's
-  notes (a GUESS).
+- **Rejected**: a source seen only in a search summary, cited with a label saying so: a summary is no page on which the
+  quotation can be read (195's `spec.md`).
+- **Reopens**: claims left without a note because their sources, though sound, are on no public page, in more than 5% of the last 200
+  landed tasks that write record entries (a GUESS).
 
 ## The GM's own notes (2026-09-07)
 
@@ -16,7 +17,8 @@
 ## Rules of the record's guide, or a decision (2026-12-23, 503 T43)
 
 - **Weighed**: the rule left in the guide, against a decision the checks cite.
-- **Taken**: a decision (503 request.md, 2026-12-22).
+- **Taken**: a decision, by the standard of 503's request (2026-12-22): the choice could have gone otherwise, a wrong record results when it is
+  broken, and a check can hold it.
 - **Reopens**: the record cited in another form than footnotes.
 - **Measurements**: the check's rows
   - `2026-12-23T17-31-51Z`: 1,098 rows of the review ledger name it
@@ -26,8 +28,8 @@
 - **Weighed**: the tests that held these rules went with pytest, and `make footnote-census` counted 64 notes of no form with nothing
   refusing them (496 T26).
 - **Weighed**: which decision owns it: this one, `RECORD_PAGE_WRITTEN_FOR_READER` or `RECORD_CHECKS_OWED_BY_WORDS`.
-- **Taken**: `form_refused_at_build`, here: it applies `passage_quoted` and `readable_page` at the build. Each definition was first run
-  over the live record and narrowed to the doctrine's words, never to a count.
+- **Taken**: `form_refused_at_build`, here: it applies `passage_quoted` and `readable_page` at the build (528 T64's plan section places it).
+  Each definition was first run over the live record and narrowed to the doctrine's words, never to a count.
 - **Rejected**: `RECORD_PAGE_WRITTEN_FOR_READER`: the same file's refusals of a shown session note, a `Sources:` roster and a misplaced
   intro concern how a page reads, and are not this rule's.
 - **Rejected**: `RECORD_CHECKS_OWED_BY_WORDS`: it says when an agent's check is owed, and the build reads every note each time.

@@ -9,7 +9,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a kept build that answers otherwise than the tree's own would, more than two rebuilds a day of a key the store had held, or a promotion laid to the older tools it ran"
+      "case": "a kept build that answers otherwise than the tree's own would, rebuilds of a key the store had removed past 5% of the last 200 landed tasks (a GUESS; each rebuild taken as a task, so a bound), or a promotion laid to the older tools it ran"
     }
   ],
   "enforcement": [

@@ -59,6 +59,7 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
@@ -84,6 +85,14 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/CLAUDE.md",
       "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/CLAUDE.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/CLAUDE.md",
+      "name": "rust/guard"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
@@ -139,7 +148,19 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
       "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
+      "name": "docs/process/process-decisions.md"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
+      "name": "docs/records/measurements"
     }
   ],
   "rules": [
