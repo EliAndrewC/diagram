@@ -294,7 +294,6 @@
 {"file":"rust/guard/shared/src/builder_queue/policy/passed.rs","name":"NAMED","kind":"rust","init":"8"}
 {"file":"rust/guard/shared/src/builder_queue/policy/stopped.rs","name":"NEAR_WORDS","kind":"rust","init":"3"}
 {"file":"rust/guard/shared/src/builder_queue/repairs.rs","name":"NAMED","kind":"rust","init":"5"}
-{"file":"rust/guard/shared/src/checks.rs","name":"SERIAL","kind":"rust","init":"AtomicU64::new(0)"}
 {"file":"rust/guard/shared/src/checks.rs","name":"PARSES","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/guard/shared/src/checks/handle.rs","name":"BATCHES_FRESH_S","kind":"rust","init":"7200.0"}
 {"file":"rust/guard/shared/src/checks/rounds/freeze.rs","name":"COUNTED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
