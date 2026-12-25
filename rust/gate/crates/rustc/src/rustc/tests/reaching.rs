@@ -86,6 +86,7 @@ fn on_a(root: &Path, world: &World) -> Vec<String> {
     exes
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_changed_function_runs_the_tests_that_reach_it_alone() {
     let (root, world) = shape();
@@ -97,6 +98,7 @@ fn a_changed_function_runs_the_tests_that_reach_it_alone() {
     assert!(!done.stdout.contains("NOT kept"), "{}", done.stdout);
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_changed_test_runs_and_a_changed_helper_runs_the_tests_that_call_it() {
     let (root, world) = shape();
@@ -107,6 +109,7 @@ fn a_changed_test_runs_and_a_changed_helper_runs_the_tests_that_call_it() {
 }
 
 // Tests kept in a file that a `#[path]` names: libtest knows them by their module, never by the file.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_test_file_a_path_names_is_its_module_s() {
     let (root, world) = shape();
@@ -114,6 +117,7 @@ fn a_test_file_a_path_names_is_its_module_s() {
     assert_eq!(on_a(&root, &world), ["a-lib warm::tests::warms"]);
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_change_no_test_reaches_is_compiled_and_runs_none() {
     let (root, world) = shape();
@@ -125,6 +129,7 @@ fn a_change_no_test_reaches_is_compiled_and_runs_none() {
     assert!(done.stdout.contains("(489 T80, 490 T43): nothing a test can see\nrust-checks: test on rust/a: none of its 4 test(s) reaches the change, so it is compiled alone\n"), "{}", done.stdout);
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_file_no_test_can_be_followed_from_runs_the_crate_whole() {
     for (path, text) in [
@@ -149,6 +154,7 @@ fn a_file_no_test_can_be_followed_from_runs_the_crate_whole() {
     }
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_change_the_scan_cannot_follow_runs_the_crate_whole() {
     // an integration test is no function of `src/`
@@ -177,6 +183,7 @@ fn a_change_the_scan_cannot_follow_runs_the_crate_whole() {
     assert!(root.join(".git/rust-checks/test-b").exists());
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn outside_a_repository_every_crate_runs_whole() {
     let (root, ..) = two_crates();
@@ -188,6 +195,7 @@ fn outside_a_repository_every_crate_runs_whole() {
 }
 
 // Catches a compile left out of the tests' run, or its red: the crate no test reaches is compiled beside the other's tests, once.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_crate_with_no_test_to_run_is_compiled_beside_the_others_tests() {
     let shaped = || {
@@ -218,6 +226,7 @@ fn a_crate_with_no_test_to_run_is_compiled_beside_the_others_tests() {
 }
 
 // Two crates named run in one run, each its own tests; one named whose dependency changed, named or not, is reached through it.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_changed_dependency_reaches_the_named_crate_s_tests() {
     let (root, world) = shape();
@@ -237,6 +246,7 @@ fn a_changed_dependency_reaches_the_named_crate_s_tests() {
     assert_eq!(exes, ["b-lib"]);
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_declared_reader_always_runs_and_a_moved_read_with_no_reader_named_runs_the_crate() {
     let (root, world) = shape();
@@ -288,6 +298,7 @@ fn a_red_test_fails_the_run_and_a_bare_or_unknown_name_is_read_as_any_run_s() {
 }
 
 // An attribute of several lines between `#[test]` and the function does not hide the test from the scan.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_test_under_an_attribute_of_several_lines_is_a_test() {
     let (root, world) = shape();
@@ -301,6 +312,7 @@ fn a_test_under_an_attribute_of_several_lines_is_a_test() {
 }
 
 // `rust/guard` and `checks` read the coverage build's cfg, which keeps their green from the coverage run's word, not a selection.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_crate_reading_the_coverage_cfg_is_selected_and_one_whose_binary_holds_a_test_runs_whole() {
     let (root, world) = shape();

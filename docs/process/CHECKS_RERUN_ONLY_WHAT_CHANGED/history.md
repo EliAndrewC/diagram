@@ -25,6 +25,43 @@
 - **Taken**: `partial_rerun`. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`.
 - **Reopens**: the re-runs no shorter than whole ones. Four batches were too few to say (468 T205).
 
+## A moved file and the tests that read it (2026-12-07 to -09, 477 T122, T246, T251)
+
+- **Weighed**: every test of a crate at each move of a file it declares it reads, or the tests that read those files.
+- **Taken**: `tree_readers_apart`. From 2026-11-27 to 12-07, 3,488 test runs, 32,844 s, followed a build that compiled nothing
+  (`docs/records/measurements/2026-12-07/477-t120-binary-key/record.md`). In the checks crate the readers were 75 of 407 tests, 2.69 s
+  against a median of 5.47 s. A review then found a helper called from another file could hide an unlisted reader, so its callers are
+  looked for in every file that sees it.
+- **Reopens**: a red on main that the readers alone had passed over, in more than 1 of the last 50 landed batches (a GUESS).
+
+## The same chosen tests asked twice (2026-12-18, 489 T61)
+
+- **Weighed**: a green of chosen tests kept nowhere, or kept under its own words; and before a coverage run, the whole crate or nothing.
+- **Rejected**: that green taken as the crate's: 451 T435's rule, that chosen tests never stand for the crate, was kept.
+- **Taken**: `filtered_green_kept` and `whole_left_to_coverage`. Over 28 pairs of runs with no edit between, 13,179 s, the first would
+  have saved 1,920 s and the second 165 s.
+- **Reopens**: a test red at a landing that its builder's checks had passed over by either rule.
+
+## Tests chosen within the changed crate (2026-12-18, 489 T70, T79, T80)
+
+- **Weighed**: every test of a changed crate in the builder; those the change reaches, with the whole crate where a test's helper changed;
+  or a changed helper followed to the tests that call it.
+- **Rejected**: the whole crate at a changed helper: it saves 502 s where following saves 1,219 s, and caught no further real red.
+- **Taken**: `builder_runs_reached_tests`; the GM asked for selection within a crate (489 request.md, 2026-12-18). The 1,219 s are modeled,
+  of 4,193 s in 18.3 hours, and the choosing itself costs about 2.1 s a call. Of 29 builder reds whose tests were found it would have
+  missed four failing tests, each already known to fail at random
+  (`docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
+- **Reopens**: a test red at promotion in a changed crate that its builder's checks had not run, in more than 1 of the last 50 landed
+  tasks (a GUESS).
+
+## A kept green that a fresh run contradicts (2026-12-22, 501 T60)
+
+- **Weighed**: a key of everything a test depends on; the one green at the red's key dropped; or every kept green of the crate's tests.
+- **Rejected**: the wider key: the test had read the machine's own processes, and no key made from the tree holds those.
+- **Rejected**: one green dropped: the green kept by the built test binary would bring it back.
+- **Taken**: `fresh_red_drops_greens`, after a green 7 hours old hid a red of `develop` and the changes under test were blamed for it.
+- **Reopens**: a kept green found standing over a red that a fresh run had shown.
+
 ## Three rulings in three places, or a decision (2026-12-23, 503 T43)
 
 - **Weighed**: the rulings on the test tool, the lint fix and the second run kept apart, against one decision.
@@ -32,3 +69,14 @@
 - **Reopens**: the guard suites' own choice by change (`HOOK_SUITES_RUN_BY_CHANGE`) found to be the same rule when it is converted.
 - **Measurements**: how the second run is set
   - `2026-12-23T17-31-51Z`: it stands at `fixup-partial` since 2026-12-05, and the lane has made 374 fix-ups
+
+## Where five more behaviors belong (2026-12-25, 528 T53)
+
+- **Weighed**: this decision, `CHECK_RUN_AT_LATEST_STAGE`, `GATE_RUNS_WHOLE_SUITE` and `COVERAGE_FLOOR_FULL`, for the tests a builder
+  runs, a filtered green, the tests that read the tree, a fresh red and a change of comments.
+- **Taken**: this one for the first four, by the same rule: each asks whether a change, or a fresh answer, could alter what a check said.
+- **Rejected**: `CHECK_RUN_AT_LATEST_STAGE` for those: it says which stage runs a check, not which of its tests a change calls for. The
+  change of comments is its own already, `comments_compile_nothing`, and is not said again here.
+- **Rejected**: `GATE_RUNS_WHOLE_SUITE`: it forbids a subset picked by hand before the gate; these are picked by a tool.
+- **Rejected**: `COVERAGE_FLOOR_FULL`: it keeps a coverage result, for coverage's own reasons.
+- **Reopens**: one of the four changed for a reason that leaves the others as they were.

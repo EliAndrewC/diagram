@@ -37,6 +37,7 @@ fn exe_calls(world: &World) -> Vec<String> {
 const WHOLE: &str = "exe exe -Z unstable-options --report-time";
 const READERS: &str = "exe exe -Z unstable-options --report-time tree::reads";
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart.
 #[test]
 fn a_moved_read_over_a_binary_that_passed_whole_runs_the_named_readers_alone() {
     let (root, world) = readers_world();
@@ -78,6 +79,7 @@ fn a_moved_read_over_a_binary_that_passed_whole_runs_the_named_readers_alone() {
     assert_eq!(exe_calls(&world)[5..], [READERS, READERS]);
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart.
 #[test]
 fn a_crate_naming_no_readers_or_a_builder_s_filter_runs_as_before() {
     let (root, world) = readers_world();
@@ -110,6 +112,7 @@ fn a_crate_naming_no_readers_or_a_builder_s_filter_runs_as_before() {
     );
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart.
 #[test]
 fn every_test_that_names_the_tree_is_a_named_reader_or_the_run_is_refused() {
     let (root, world) = readers_world();
@@ -180,6 +183,7 @@ fn every_test_that_names_the_tree_is_a_named_reader_or_the_run_is_refused() {
 
 // Under `"."` the crate's own files and the workspace's manifests stay in the binaries' key without the reads: any of its tests may
 // read them, so a move there runs the whole crate.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart.
 #[test]
 fn under_the_whole_tree_the_crate_s_own_files_and_the_manifests_run_it_whole() {
     let (root, world) = readers_world();
@@ -205,6 +209,7 @@ fn under_the_whole_tree_the_crate_s_own_files_and_the_manifests_run_it_whole() {
 // A helper whose callers in its own file are named tests, but which an unnamed test of another file also calls, is no helper of the
 // named ones alone. Its callers are looked for wherever its visibility reaches: a private one's module and the modules under it, any
 // other's the crate's every file.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart.
 #[test]
 fn a_helper_called_from_another_file_by_an_unnamed_test_is_refused() {
     let (root, _world) = readers_world();
@@ -255,6 +260,7 @@ fn a_helper_called_from_another_file_by_an_unnamed_test_is_refused() {
 
 // A line naming the tree after a named test's body, outside every function, is its module's. A function ends at its closing brace, a `{`
 // or `}` in a string, a character or a comment not counted, after an escaped quote `'\''` too.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart.
 #[test]
 fn a_module_item_after_a_named_test_s_body_is_its_module_s() {
     let (root, _world) = readers_world();
@@ -285,6 +291,7 @@ fn a_module_item_after_a_named_test_s_body_is_its_module_s() {
 
 // A test in an inline module (`mod tests { }`) is named by its true path, the module's name in it: `tree::tests::reads`. Its helpers'
 // callers and its module's own lines read the same way, a nested module's too.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart.
 #[test]
 fn a_test_in_an_inline_module_is_named_by_its_true_path() {
     let (root, _world) = readers_world();
@@ -327,6 +334,7 @@ fn a_test_in_an_inline_module_is_named_by_its_true_path() {
 
 // A method of the same name (`self.top()`, `stack.toplevel()`) names no tree: a parser may keep a stack whose `top()` its own code
 // calls. The free `top()` still names it.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart.
 #[test]
 fn a_method_called_top_names_no_tree() {
     let (root, _world) = readers_world();

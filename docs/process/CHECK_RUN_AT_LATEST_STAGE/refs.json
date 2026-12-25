@@ -69,6 +69,8 @@
   "named_by": [
     "Makefile",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",

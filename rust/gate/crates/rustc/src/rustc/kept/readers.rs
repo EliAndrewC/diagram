@@ -1,3 +1,4 @@
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart
 // THE TESTS THAT READ THE TREE KEYED APART: a crate's declared reads (`reads`) move its whole test run, every test of it, though
 // perhaps only a few of its tests read them. A crate may name those tests beside its reads (`[package.metadata.l7r] readers =
 // ["<test path>", "<module>::"]`): where its test binaries already passed WHOLE with every input of theirs but the declared reads as it

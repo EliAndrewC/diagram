@@ -1,3 +1,5 @@
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage
 // A FILTERED RUN'S OWN GREEN. A filtered run (`--only`, and the picks of `test --reaching`) keeps its green under the crate's own
 // test key and its filter words (`rust-checks/part-<crate>`), never as the crate's: the same words over unmoved inputs stand before any
 // build is asked, and any other words, a moved input or a fresh run (`L7R_RUST_FRESH`) run. Without it a second `make builder-checks`

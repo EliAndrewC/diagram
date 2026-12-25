@@ -33,6 +33,7 @@ fn kept(root: &Path, name: &str) -> bool {
 
 // A second filtered run over an unchanged tree: without a green of its own it would ask cargo for the crate's build and run its tests
 // again.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept.
 #[test]
 fn a_filtered_run_again_on_unmoved_code_builds_and_runs_nothing() {
     let (root, world) = built("part");
@@ -60,6 +61,7 @@ fn a_filtered_run_again_on_unmoved_code_builds_and_runs_nothing() {
     assert!(!kept(&root, "test-a") && !kept(&root, "binary-a"));
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept.
 #[test]
 fn a_red_filtered_run_keeps_nothing() {
     let (root, world) = built("part-red");
@@ -73,6 +75,7 @@ fn a_red_filtered_run_keeps_nothing() {
 }
 
 // Outside a repository no key can be read, so a green part keeps nothing and runs again.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept.
 #[test]
 fn a_green_part_outside_a_repository_is_kept_nowhere() {
     let (root, ..) = two_crates();
@@ -88,6 +91,7 @@ fn a_green_part_outside_a_repository_is_kept_nowhere() {
 
 // `make rust-test ONLY=` green, then `make builder-checks` on the same code: the whole run is the coverage run's, which runs every
 // test, so nothing builds or runs here and no green of the crate is kept.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage.
 #[test]
 fn a_green_part_leaves_the_whole_run_to_the_coverage_after_it() {
     let (root, world) = built("part-cover");
@@ -108,6 +112,7 @@ fn a_green_part_leaves_the_whole_run_to_the_coverage_after_it() {
     assert_eq!(made.len(), 3, "{made:?}");
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage.
 #[test]
 fn the_whole_crate_runs_before_its_coverage_where_no_part_answers_for_this_code() {
     // no filtered run at all

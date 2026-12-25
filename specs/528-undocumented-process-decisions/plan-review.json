@@ -1480,6 +1480,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T53": {
+   "section_sha256": "cb8dcca65f883eb5d92da0dd513f8fcb17556ad88280d8c0ef942b2f613ee89d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All findings but 05.15 go under CHECKS_RERUN_ONLY_WHAT_CHANGED; its summary stays and the card is grouped in two",
+     "class": "within",
+     "why": "FR-003 places each finding by the placement checklist; the GM asked for either a new ident or a new rule, and grouping is presentation"
+    },
+    {
+     "id": "D2",
+     "summary": "Four rules added under the survey's names",
+     "class": "within",
+     "why": "This is the documentation the GM asked for (FR-003)"
+    },
+    {
+     "id": "D3",
+     "summary": "A fifth rule, whole_left_to_coverage, added past the survey",
+     "class": "within",
+     "why": "The GM asked for all such choices since the idents were made to be found and documented; this adds one no card stated and drops nothing"
+    },
+    {
+     "id": "D4",
+     "summary": "Finding 05.15 is left to CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing, with no second rule here",
+     "class": "within",
+     "why": "The finding still has a rule that documents it, as FR-002 requires, and the GM's second message asks for a check whether a rule already exists in another decision"
+    },
+    {
+     "id": "D5",
+     "summary": "builder_runs_reached_tests is recorded as the GM's request, its form chosen by measurement",
+     "class": "within",
+     "why": "FR-004: the reason comes from a named source, 489's request.md"
+    },
+    {
+     "id": "D6",
+     "summary": "Known limits of the reach and of the tree-reader scan are written in why.md, and no task is opened for them",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented and FR-006 bars a behavior change; its task duty is for a fault found, and the plan says the code already states both as known limits"
+    },
+    {
+     "id": "D7a",
+     "summary": "Rules are cited in the files that carry them, the Makefile target, the checks crate's readers and the 489 T61 amendment; other crates' readers lists are not cited one by one",
+     "class": "within",
+     "why": "FR-005 asks for a citation where a finding is carried; the code that reads the lists carries the rule and is cited, and a crate's list is its input"
+    },
+    {
+     "id": "D7b",
+     "summary": "Tests that read the command line or word a green's time stand in untested_by_design; the rest name their rule",
+     "class": "within",
+     "why": "Neither the request nor the spec asks every test to name a rule; approach item 9 still has each rule named by a test"
+    },
+    {
+     "id": "D8",
+     "summary": "The two new Reopens shares are guesses and are written as guesses",
+     "class": "within",
+     "why": "FR-004: what has no recorded source is said to have none"
+    },
+    {
+     "id": "approach",
+     "summary": "Documents and comments alone change; done when process-idents passes, each rule is cited and no finding lacks an outcome",
+     "class": "within",
+     "why": "FR-006, FR-002 and SC-002 restated"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2997,6 +3065,76 @@
      "summary": "The reason is sourced to 486 request.md and the choice of a line over a check to 486 D1",
      "class": "within",
      "why": "FR-004 asks for a named source, and both are named."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T53 (the survey's findings of one subject, 2026-12-24: a crate's tests that need not run again)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All findings but 05.15 go under CHECKS_RERUN_ONLY_WHAT_CHANGED; its summary stays and the card is grouped in two",
+     "class": "within",
+     "why": "FR-003 places each finding by the placement checklist; the GM asked for either a new ident or a new rule, and grouping is presentation"
+    },
+    {
+     "id": "D2",
+     "summary": "Four rules added under the survey's names",
+     "class": "within",
+     "why": "This is the documentation the GM asked for (FR-003)"
+    },
+    {
+     "id": "D3",
+     "summary": "A fifth rule, whole_left_to_coverage, added past the survey",
+     "class": "within",
+     "why": "The GM asked for all such choices since the idents were made to be found and documented; this adds one no card stated and drops nothing"
+    },
+    {
+     "id": "D4",
+     "summary": "Finding 05.15 is left to CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing, with no second rule here",
+     "class": "within",
+     "why": "The finding still has a rule that documents it, as FR-002 requires, and the GM's second message asks for a check whether a rule already exists in another decision"
+    },
+    {
+     "id": "D5",
+     "summary": "builder_runs_reached_tests is recorded as the GM's request, its form chosen by measurement",
+     "class": "within",
+     "why": "FR-004: the reason comes from a named source, 489's request.md"
+    },
+    {
+     "id": "D6",
+     "summary": "Known limits of the reach and of the tree-reader scan are written in why.md, and no task is opened for them",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented and FR-006 bars a behavior change; its task duty is for a fault found, and the plan says the code already states both as known limits"
+    },
+    {
+     "id": "D7a",
+     "summary": "Rules are cited in the files that carry them, the Makefile target, the checks crate's readers and the 489 T61 amendment; other crates' readers lists are not cited one by one",
+     "class": "within",
+     "why": "FR-005 asks for a citation where a finding is carried; the code that reads the lists carries the rule and is cited, and a crate's list is its input"
+    },
+    {
+     "id": "D7b",
+     "summary": "Tests that read the command line or word a green's time stand in untested_by_design; the rest name their rule",
+     "class": "within",
+     "why": "Neither the request nor the spec asks every test to name a rule; approach item 9 still has each rule named by a test"
+    },
+    {
+     "id": "D8",
+     "summary": "The two new Reopens shares are guesses and are written as guesses",
+     "class": "within",
+     "why": "FR-004: what has no recorded source is said to have none"
+    },
+    {
+     "id": "approach",
+     "summary": "Documents and comments alone change; done when process-idents passes, each rule is cited and no finding lacks an outcome",
+     "class": "within",
+     "why": "FR-006, FR-002 and SC-002 restated"
     }
    ]
   }

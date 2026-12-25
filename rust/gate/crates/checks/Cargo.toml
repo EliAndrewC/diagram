@@ -11,6 +11,7 @@ publish = false
 reads = ["docs/settings/md-rolling.jsonl", ".tooling/templates/spec-template.md", "specs/236-catch-mistakes-early-and-cheaply/spec.md", "rust/gate/crates/cohort/src/push.rs", "rust/gate/crates/land_run/src/lib.rs", "rust/gate/crates/land_run/src/cheap.rs", "rust/gate/crates/land_run/src/carry_done.rs", "rust/gate/crates/land_run/src/long_runs.rs"]
 # The tests that read them (477 T122, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run.
 # A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
+# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart
 readers = [
   "checks::audit_register::detect::tests::each_landing_steps_reader_finds_the_steps_that_stand_in_the_tree",
   "checks::md_size::tests::a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_part_is_judged",
