@@ -1,3 +1,4 @@
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`
 // A key account's month-to-date spend. Each builder launch the runner recorded on that account this month
 // (`l7r_lane_facts::launched`, its `account` field, written by `super::super::alone::start`) is matched to its session's
 // transcript: the first in the tree's directory under `projects` whose first timestamp is at or after the launch and within
@@ -22,7 +23,7 @@ pub const PRICES: [(&str, [f64; 4]); 3] = [
     ("claude-haiku-5-5", [0.10, 0.50, 0.01, 0.125]),
 ];
 // The longest a launch's session takes to write its first line.
-// PROCESS: GUESS
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`
 pub const WITHIN_S: f64 = 600.0;
 // The dollars already counted, by transcript, in the lane's agents' directory.
 pub const CACHE: &str = "key-spend.json";

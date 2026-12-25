@@ -50,6 +50,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T02": {
+   "section_sha256": "f0302fce487d4c863504008d2896ffe5f7f5bfd6294b988f9b9ee322ed4573f1",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, BUILDER_ACCOUNT_BY_KNOB, documents both findings as one subject under seven rules",
+     "class": "within",
+     "why": "The GM asked that undocumented choices become new idents or new rules; the task line names this ident and both findings, and each is given an outcome naming a rule (FR-002, FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "Placement: three standing idents weighed and none takes the subject",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM described at 11:58 PM, and FR-003's placement checklist."
+    },
+    {
+     "id": "D3",
+     "summary": "The runner's pause at the soft cap is left to POOL_TREES_KEPT_BUSY; only that a key's builders stand outside the pause is taken here",
+     "class": "within",
+     "why": "The pause is a finding of another group, documented there; splitting it by subject avoids the duplicates the GM named and drops nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "Documents and comments alone change",
+     "class": "within",
+     "why": "The GM asked for a documentation task with annotation in the code; FR-006 says the same."
+    },
+    {
+     "id": "D5",
+     "summary": "Named sources; a reason none of them gives is written as unexplained",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D6",
+     "summary": "The $30 margin and the 600 s transcript window are values of the ident, marked GUESS; the price table keeps its NONE",
+     "class": "within",
+     "why": "Both numbers that carry a choice are documented. A price table is the provider's rates, not a choice about how the work is done, which is what the request covers."
+    },
+    {
+     "id": "D7",
+     "summary": "Each rule cited where carried, in the audit entry and in its tests; tests of other subjects listed in untested_by_design",
+     "class": "within",
+     "why": "FR-005's citations; the listing is of tests that carry none of these rules, so no carrier goes uncited."
+    },
+    {
+     "id": "D8",
+     "summary": "A launch with no matching transcript counts nothing: written in why.md as a limit, not filed as a fault",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented, and it is. With no transcript there is no recorded usage to count, and the section reports no wrong outcome from it, so FR-006's task for a fault is not owed on what the bundle shows."
+    },
+    {
+     "id": "D9",
+     "summary": "L7R_SPENT_BEFORE_<ACCOUNT> carries no month and counts until edited: written in why.md as a limit, not filed as a fault",
+     "class": "within",
+     "why": "It is a figure set by hand, and one standing until it is changed by hand is how a setting behaves. The current state is documented, and the section reports no wrong outcome from it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -61,6 +123,18 @@
   },
   "### T03 Approach (checklist part A)": {
    "sha256": "dc21371af2c8fd0ce6b11b2dd4d7c21ed48f9f8605f241fbe375b8822e87b081",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T02 (the survey's findings 11.29 and 12.74: the account the lane's runner starts a builder on has no process decision)": {
+   "sha256": "d7cef3f681875dbca9d33060fa705f5ff03de59b7e83d82a713fb1f6263d6497",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "61a58ba03b4c44dec5358a7e9414aee99643d7d27a2a41482dba39705393970d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -116,6 +190,70 @@
      "summary": "A sampler re-run can tell one crossing twice; why.md says so and the fix is filed as T92, before T91",
      "class": "within",
      "why": "FR-006: no tool's behavior changes here and a fault found becomes a task. The request is a documentation task, and the card does not hide the fault."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T02 (the survey's findings 11.29 and 12.74: the account the lane's runner starts a builder on has no process decision)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, BUILDER_ACCOUNT_BY_KNOB, documents both findings as one subject under seven rules",
+     "class": "within",
+     "why": "The GM asked that undocumented choices become new idents or new rules; the task line names this ident and both findings, and each is given an outcome naming a rule (FR-002, FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "Placement: three standing idents weighed and none takes the subject",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM described at 11:58 PM, and FR-003's placement checklist."
+    },
+    {
+     "id": "D3",
+     "summary": "The runner's pause at the soft cap is left to POOL_TREES_KEPT_BUSY; only that a key's builders stand outside the pause is taken here",
+     "class": "within",
+     "why": "The pause is a finding of another group, documented there; splitting it by subject avoids the duplicates the GM named and drops nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "Documents and comments alone change",
+     "class": "within",
+     "why": "The GM asked for a documentation task with annotation in the code; FR-006 says the same."
+    },
+    {
+     "id": "D5",
+     "summary": "Named sources; a reason none of them gives is written as unexplained",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D6",
+     "summary": "The $30 margin and the 600 s transcript window are values of the ident, marked GUESS; the price table keeps its NONE",
+     "class": "within",
+     "why": "Both numbers that carry a choice are documented. A price table is the provider's rates, not a choice about how the work is done, which is what the request covers."
+    },
+    {
+     "id": "D7",
+     "summary": "Each rule cited where carried, in the audit entry and in its tests; tests of other subjects listed in untested_by_design",
+     "class": "within",
+     "why": "FR-005's citations; the listing is of tests that carry none of these rules, so no carrier goes uncited."
+    },
+    {
+     "id": "D8",
+     "summary": "A launch with no matching transcript counts nothing: written in why.md as a limit, not filed as a fault",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented, and it is. With no transcript there is no recorded usage to count, and the section reports no wrong outcome from it, so FR-006's task for a fault is not owed on what the bundle shows."
+    },
+    {
+     "id": "D9",
+     "summary": "L7R_SPENT_BEFORE_<ACCOUNT> carries no month and counts until edited: written in why.md as a limit, not filed as a fault",
+     "class": "within",
+     "why": "It is a figure set by hand, and one standing until it is changed by hand is how a setting behaves. The current state is documented, and the section reports no wrong outcome from it."
     }
    ]
   }

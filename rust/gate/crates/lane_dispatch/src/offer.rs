@@ -174,6 +174,7 @@ fn fix_room(common: &Path, trees: &[l7r_base::builder_pool::Tree]) -> bool {
     l7r_queue::builder_queue::fix_room(&read, trees, builders)
 }
 
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`
 // THE SOFT CAP'S PAUSE HOLDS ONLY THE CAPPED ACCOUNT'S BUILDERS: the pool's pause as it holds the lane's runner. A pause the weekly
 // soft cap set is none where `keyed`, the knob `builder-account` naming an API key with budget left
 // (`crate::dispatch::run::soft_cap::keyed`), since no builder the runner starts then runs on the capped login. The GM's own pause holds

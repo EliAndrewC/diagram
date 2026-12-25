@@ -560,6 +560,7 @@ fn the_read_bar_is_the_record_s_bytes_and_0_is_none() {
 }
 
 // The builders' account is the record's word, the login unset or unread.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.account_by_knob.
 #[test]
 fn the_builder_account_is_the_record_s_word_and_inherit_unset() {
     for (record, account) in [

@@ -17,5 +17,8 @@ covers: WITHIN_S
 covers: MARGIN
 ---
 
+<!-- PROCESS: BUILDER_ACCOUNT_BY_KNOB.account_by_knob -->
+<!-- PROCESS: BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over -->
+<!-- PROCESS: BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts -->
 The margin's $30 default and the ten minutes a launch's transcript is looked for after it are the stopgap's GUESSes, kept. The
 session's sub-agents' transcripts are counted, which the stopgap did not: they are billed to the same key.

@@ -47,6 +47,7 @@ fn none(_: &str) -> f64 {
     0.0
 }
 
+// Asserts BUILDER_ACCOUNT_BY_KNOB.account_by_knob.
 #[test]
 fn the_login_is_passed_through_at_the_knob_s_default() {
     let t = TempDir::new("account-inherit");
@@ -63,6 +64,8 @@ fn the_login_is_passed_through_at_the_knob_s_default() {
     );
 }
 
+// Asserts BUILDER_ACCOUNT_BY_KNOB.key_replaces_login.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file.
 #[test]
 fn a_key_account_is_given_its_key_and_workspace_never_shown() {
     let (_t, common) = clone("account-julie", "julie", Some(KEYS));
@@ -95,6 +98,8 @@ fn a_key_account_is_given_its_key_and_workspace_never_shown() {
     assert!(env.contains("CLAUDE_CODE_OAUTH_TOKEN=login"), "{env}");
 }
 
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
 #[test]
 fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
     let (_t, common) = clone("account-failover", "julie", Some(KEYS));
@@ -142,6 +147,8 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
     assert!(!err.contains("sk-"));
 }
 
+// Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over.
 #[test]
 fn the_account_named_missing_a_variable_refuses_the_start_naming_it() {
     let keys = "L7R_KEY_JULIE=sk-julie-secret\nL7R_BUDGET_JULIE=100\n";
@@ -159,6 +166,7 @@ fn the_account_named_missing_a_variable_refuses_the_start_naming_it() {
     assert!(err.contains("julie's key has spent $1.00 of $10.00 this month (margin $30.00); eli's key has no L7R_KEY_ELI, L7R_WORKSPACE_ELI, L7R_BUDGET_ELI - no builder started"), "{err}");
 }
 
+// Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
 #[test]
 fn a_key_account_with_no_secrets_file_refuses_the_start() {
     let (_t, common) = clone("account-no-file", "eli", None);
@@ -173,6 +181,8 @@ fn a_key_account_with_no_secrets_file_refuses_the_start() {
 }
 
 // Catches a key account's builder started on the login, or on keys of another place, where the runner's `HOME` holds no secrets file.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
 #[test]
 fn the_keys_are_read_under_home_alone() {
     let (t, common) = clone("account-home", "eli", None);
@@ -192,6 +202,7 @@ fn the_keys_are_read_under_home_alone() {
     }
 }
 
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over.
 #[test]
 fn the_file_s_lines_are_read_quotes_and_comments_dropped() {
     assert_eq!(
@@ -215,6 +226,7 @@ fn the_file_s_lines_are_read_quotes_and_comments_dropped() {
 }
 
 // The launch on a key account records the account on its line, which its spend is counted by; the login's records none.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.
 #[test]
 fn a_launch_on_a_key_records_its_account() {
     let (t, common) = clone("account-launch", "julie", Some(KEYS));
@@ -245,6 +257,8 @@ fn a_launch_on_a_key_records_its_account() {
 }
 
 // A fix-up whose account refuses its start is written unmoved, saying why, and starts nothing.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.account_by_knob.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
 #[test]
 fn a_fix_up_on_a_spent_account_is_left_to_the_session_saying_why() {
     let (t, common) = clone("account-fixup", "eli", None);
@@ -267,6 +281,7 @@ fn a_fix_up_on_a_spent_account_is_left_to_the_session_saying_why() {
 }
 
 // A month's spend: this account's launches this month matched to their transcripts (sub-agents too), priced, and cached by bytes.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.
 #[test]
 fn a_key_s_spend_is_its_launches_transcripts_this_month() {
     let (t, common) = clone("account-spend", "julie", Some(KEYS));
@@ -329,6 +344,7 @@ fn a_key_s_spend_is_its_launches_transcripts_this_month() {
     assert!((usd - 102.0).abs() < 1e-9, "{usd}");
 }
 
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.
 #[test]
 fn a_transcript_is_priced_by_model_each_message_once() {
     let line = |id: &str, model: &str, u: serde_json::Value| {
@@ -345,6 +361,7 @@ fn a_transcript_is_priced_by_model_each_message_once() {
     assert!(spend::cost("").abs() < 1e-9);
 }
 
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.
 #[test]
 fn the_transcripts_are_under_the_config_dir_else_home() {
     let both = [("CLAUDE_CONFIG_DIR", "/c"), ("HOME", "/h")];
@@ -364,6 +381,7 @@ fn the_transcripts_are_under_the_config_dir_else_home() {
 }
 
 // Two transcripts begun within a launch's ten minutes: the launch's is the first begun.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.
 #[test]
 fn of_two_transcripts_after_a_launch_the_first_begun_is_its() {
     let t = TempDir::new("account-transcript-first");

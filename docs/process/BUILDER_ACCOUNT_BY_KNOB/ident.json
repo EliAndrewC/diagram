@@ -1,0 +1,35 @@
+{
+  "label": "RULED",
+  "summary": "The lane's runner starts a builder on the account a setting names: the login, or an API key with budget left",
+  "values": [
+    {"name": "MARGIN", "value": 30, "date": "2026-12-20", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs:MARGIN"},
+    {"name": "WITHIN_S", "value": 600, "date": "2026-12-20", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs:WITHIN_S"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a key's counted spending more than 10% under the Anthropic Console's at a month's end, or a builder started on a key past its budget less the margin"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs chooses the account at each start, passes a spent key over and refuses; account/spend.rs counts the spending"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs and src/offer.rs keep the soft cap's pause off a key's builders"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the runner's launch and lane logs read by jq for the starts on a key, the starts refused and the soft-cap pauses, beside the setting's state, recorded under measurements/results/; a key's spending compared with the Console's by hand"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_dispatch/src/offer/tests.rs", "why": "which task the walk offers a free tree and under which pause, POOL_TREES_KEPT_BUSY's rules; the soft cap's pause passed for a key is asserted in soft_cap/tests.rs and the lane's flow test"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap/tests.rs", "why": "the reading of the soft cap and the runner's pause at it, not which account it holds"},
+    {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "the other settings of the record and how it is read and written, plumbing no card rule states"}
+  ]
+}

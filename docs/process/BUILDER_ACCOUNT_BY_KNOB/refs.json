@@ -1,0 +1,217 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/audits/builder-account.md",
+      "citation": "<!-- PROCESS: BUILDER_ACCOUNT_BY_KNOB.account_by_knob -->"
+    },
+    {
+      "file": "docs/process/audits/builder-account.md",
+      "citation": "<!-- PROCESS: BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts -->"
+    },
+    {
+      "file": "docs/process/audits/builder-account.md",
+      "citation": "<!-- PROCESS: BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over -->"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.account_by_knob`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.key_replaces_login`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_not_login`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/offer.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.account_by_knob`"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/audits/builder-account.md",
+    "rust/gate/crates/lane/src/flow/tests/soft_cap.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/account.rs",
+    "rust/gate/crates/lane_dispatch/src/offer.rs",
+    "rust/guard/shared/lane/src/tiers.rs",
+    "rust/guard/shared/lane/src/tiers/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "499 T26"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "499 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "519 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "528 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/offer/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/audits/builder-account.md",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.account_by_knob"
+    },
+    {
+      "file": "docs/process/audits/builder-account.md",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
+    },
+    {
+      "file": "docs/process/audits/builder-account.md",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/soft_cap.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.account_by_knob"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.key_replaces_login"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_not_login"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.account_by_knob"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.key_replaces_login"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_not_login"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/account.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.account_by_knob"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/account.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_not_login"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/offer.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.account_by_knob"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.account_by_knob"
+    }
+  ]
+}

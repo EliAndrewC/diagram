@@ -115,6 +115,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     super::said(common, now, &owed, &mv)
 }
 
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`
 // Whether the runner's builders would run on an API key with budget left now: the account `builder-account` names is chosen as a
 // dispatch chooses it (`super::super::account::at_dispatch`), and it is a key's and not refused.
 #[must_use]

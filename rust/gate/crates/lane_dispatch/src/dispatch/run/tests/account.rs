@@ -7,6 +7,8 @@ use super::super::{next, REFUSED};
 use super::{repo, run_list, BY, PROGRAM};
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.account_by_knob.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
 #[test]
 fn a_run_list_pick_on_a_refused_account_briefs_nothing_and_says_why() {
     let (t, common) = repo("t26-account");

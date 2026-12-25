@@ -1,5 +1,8 @@
 # 528-undocumented-process-decisions - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T02 [kind: docs/tooling] BUILDER_ACCOUNT_BY_KNOB: a process decision made of the 2 findings of specs/528-undocumented-process-decisions/findings/BUILDER_ACCOUNT_BY_KNOB.jsonl, each cited where it is carried and given its outcome, by the how.md beside that file
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T03 [kind: docs/tooling] BUILDER_MEMORY_WARNED: a process decision made of the 3 findings of specs/528-undocumented-process-decisions/findings/BUILDER_MEMORY_WARNED.jsonl, each cited where it is carried and given its outcome, by the how.md beside that file
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

@@ -1,6 +1,46 @@
 # 528-undocumented-process-decisions - the plan's finished sections (feature 375 FR-044; no review reads this file)
 
 <!-- plan-archive: archived 2026-12-25 -->
+### T02 (the survey's findings 11.29 and 12.74: the account the lane's runner starts a builder on has no process decision)
+
+- **Approach**: a new ident, `docs/process/BUILDER_ACCOUNT_BY_KNOB/`, by `findings/how.md`. Both findings are one subject read twice, and the code (`rust/gate/crates/lane_dispatch/src/dispatch/account.rs`, `account/spend.rs`, `run/soft_cap.rs`, `offer.rs`) holds
+  these rules in it: `account_by_knob`, `key_replaces_login`, `keys_in_one_file`, `spent_key_passed_over`, `refused_not_login`,
+  `spend_from_transcripts`, `soft_cap_not_for_keys`. Documents and comments alone change.
+- **Placement** (`docs/process/placement-checklist.md`): no standing ident answers yes to either question. `POOL_TREES_KEPT_BUSY` says when a
+  free tree is filled, `MEASURED_MAX_BUILDERS` how many run, `BUILDER_SCHEDULING_POLICY` in what order; none is weighed again when the
+  account changes. The runner's pause at the soft cap is the finding `soft_cap_starts_nothing` of the group `POOL_TREES_KEPT_BUSY` and is
+  left to it; that a key's builders stand outside the pause follows from the account and is taken here.
+- **Sources**: 499 T26 and its request (the GM, 2026-12-20), 499 T40, 511 T23's plan item on the keys, 519 T20, `docs/process/audits/builder-account.md`.
+  A reason none of them gives is written as unexplained.
+- **The numbers**: the $30 margin and the 600 s a launch's transcript is looked for in carry a choice, so either is a value of the ident, a GUESS
+  as its source says. The price table chooses nothing about the work, so its `NONE` stays.
+- **Citations**: each `GUESS` mark of `account.rs` and `account/spend.rs` is answered, each rule is cited where it is carried, the audit entry cites those it states, and each test of a rule
+  names it (`Asserts`). The tests of other subjects in the citing files are listed in `untested_by_design`.
+- **Limits written in `why.md`, not faults**: a launch with no matching transcript counts nothing; `L7R_SPENT_BEFORE_<ACCOUNT>` carries no month,
+  so it counts until it is edited. No source decided otherwise for either.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T02 Approach (checklist part A)
+
+1. **The goal, in the world.** Someone changing which account builders run on finds what was chosen, and why, from the code's own citation.
+2. **The constraints.** 528 FR-002 to FR-006: documents and comments alone, a reason only from a named source, each finding given its outcome.
+3. **Where each comes from.** G: the GM 2026-12-24 (528 request.md) and 2026-12-20 (499 request.md, T26). O: the code as it stands at develop `ae7a15203a`.
+4. **Do they describe the world here?** Each rule was read in the code that carries it, not taken from the finding's words.
+5. **The order.** Independent: no task waits on it; the group `POOL_TREES_KEPT_BUSY` keeps the runner's pause.
+6. **The exits.** Green: `make builder-checks` with `check process-idents` in it. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** `check process-idents` passes over the ident, and both lines of the group's file hold an outcome naming a rule of its card.
+10. **Before moving a constant.** n/a, none is moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** n/a, no behavior changes.
+
+<!-- plan-archive: archived 2026-12-25 -->
 ### T03 (the survey's group BUILDER_MEMORY_WARNED: a builder's memory warning, built by 501 T12 and T24, that no card states)
 
 - **Approach**: a new ident, `docs/process/BUILDER_MEMORY_WARNED/`, made of the findings of the group's file as the code stands. Its rules:

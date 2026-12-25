@@ -100,6 +100,7 @@ pub const SESSION_RESTART: &str = "session-restart";
 // The bytes of files one call of a pool builder may read, all its reads together: [`read_bar`].
 pub const BUILDER_READ_BAR: &str = "builder-read-bar";
 
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.account_by_knob`
 // The account the lane's runner starts a builder on: [`builder_account`].
 pub const BUILDER_ACCOUNT: &str = "builder-account";
 
