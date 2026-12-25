@@ -70,11 +70,19 @@ printf 'make\0land\0' > "$P/300/cmdline"; echo make > "$P/300/comm"
 expect_block 'kill 100' 'make lane-stop NOW=1'
 expect_block 'kill -9 200' 'make lane-stop NOW=1'
 expect_block "pkill -f 'lane --work'" 'make lane-stop NOW=1'
+# 523 T92: a kill's options read as its program reads them - the group's `-<pgid>`, a pattern not written last, and a harmless held one
+expect_block 'kill -9 -100' 'make lane-stop NOW=1'
+expect_block "pkill -f 'lane --work' -u root" 'make lane-stop NOW=1'
+expect_block "killall -r 'l7r-gate.*'" 'make lane-stop NOW=1'
+expect_allow 'pkill -P $$'
+expect_allow 'pkill -0 l7r-gate'
 expect_block 'kill 100  # LANE_KILL_OK' 'with no reason'
 expect_allow 'kill 300'
 # 501 T77: a pattern reaching the gate under the runner (400, its text holding `feed`) refused, as another session's ended lane-648's
 mkdir -p "$P/400"; printf '/bin/sh\0-c\0: they feed the breakdown\0' > "$P/400/cmdline"; echo sh > "$P/400/comm"; echo '400 (sh) S 100 1 1 0' > "$P/400/stat"
 expect_block "pkill -f 'paid|fee'" "the lane's running gate (pid 400"
+expect_block "killall -s KILL sh" "the lane's running gate (pid 400"
+expect_block "pkill -P 100 sh" "the lane's running gate (pid 400"
 expect_allow 'pkill -f wages-paid'
 expect_allow 'kill -0 100'
 expect_allow 'echo kill 100'

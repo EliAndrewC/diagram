@@ -23,13 +23,13 @@ pub(super) fn keep_alive(proc: &Path) -> Vec<Seen> {
 }
 
 // A word of a command as written, and what it can be.
-pub(super) struct Word {
-    pub(super) raw: String,
-    pub(super) can: Values,
+pub(in super::super) struct Word {
+    pub(in super::super) raw: String,
+    pub(in super::super) can: Values,
 }
 
 // `words` without its redirects, nor the file after a bare operator.
-pub(super) fn unredirected(words: impl Iterator<Item = Word>) -> Vec<Word> {
+pub(in super::super) fn unredirected(words: impl Iterator<Item = Word>) -> Vec<Word> {
     let (mut out, mut file) = (Vec::new(), false);
     for w in words {
         if std::mem::take(&mut file) {
@@ -48,7 +48,7 @@ pub(super) fn unredirected(words: impl Iterator<Item = Word>) -> Vec<Word> {
 }
 
 // What one of these programs is asked: its options by letter with what each value can be, and its patterns or names.
-pub(super) struct Asked {
+pub(in super::super) struct Asked {
     program: String,
     options: Vec<(char, Values)>,
     operands: Vec<Values>,
@@ -56,8 +56,10 @@ pub(super) struct Asked {
 
 // The letter that stands for a signal's option here, `-s` meaning a session to `pkill`.
 const SIGNAL: char = '!';
+// The letter that stands for `--cgroup`, `--ns` and `--nslist`, which have none.
+const SPACE: char = '@';
 // The long options read, each with its letter: `pkill`'s and `pgrep`'s, then `killall`'s.
-const LONG: [(&str, char); 14] = [
+const LONG: [(&str, char); 19] = [
     ("parent", 'P'),
     ("pgroup", 'g'),
     ("session", 's'),
@@ -71,16 +73,29 @@ const LONG: [(&str, char); 14] = [
     ("inverse", 'v'),
     ("ignore-case", 'i'),
     ("older", 'O'),
+    ("runstates", 'r'),
+    ("queue", 'q'),
+    ("cgroup", SPACE),
+    ("ns", SPACE),
+    ("nslist", SPACE),
     ("signal", SIGNAL),
 ];
-const LONG_KILLALL: [(&str, char); 4] = [
+const LONG_KILLALL: [(&str, char); 9] = [
     ("regexp", 'r'),
     ("ignore-case", 'I'),
     ("user", 'u'),
+    ("process-group", 'g'),
+    ("younger-than", 'y'),
+    ("older-than", 'o'),
+    ("ns", 'n'),
+    ("context", 'Z'),
     ("signal", SIGNAL),
 ];
-const SIGNALS: [&str; 11] = [
-    "HUP", "INT", "QUIT", "KILL", "TERM", "STOP", "CONT", "USR1", "USR2", "ALRM", "PIPE",
+// Every signal's name but `IO`, which as `-io` is also two of `pkill`'s letters.
+const SIGNALS: [&str; 31] = [
+    "HUP", "INT", "QUIT", "ILL", "TRAP", "ABRT", "IOT", "BUS", "FPE", "KILL", "USR1", "SEGV",
+    "USR2", "PIPE", "ALRM", "TERM", "STKFLT", "CHLD", "CLD", "CONT", "STOP", "TSTP", "TTIN",
+    "TTOU", "URG", "XCPU", "XFSZ", "VTALRM", "PROF", "WINCH", "SYS",
 ];
 
 // The signal `raw` names as an option: `-9`, `-TERM`, `-sigterm`.
@@ -98,7 +113,7 @@ fn after(word: &Word, at: usize) -> Values {
 }
 
 impl Asked {
-    pub(super) fn of(program: &str, words: &[Word]) -> Asked {
+    pub(in super::super) fn of(program: &str, words: &[Word]) -> Asked {
         let mut out = Asked {
             program: program.to_owned(),
             options: Vec::new(),
@@ -126,8 +141,8 @@ impl Asked {
         match self.program.as_str() {
             "killall" => "!suyonZ",
             "pidof" => "oS",
-            "pkill" => "!PgsGUutFOrq",
-            _ => "!PgsGUutFOrd",
+            "pkill" => "!@PgsGUutFOrq",
+            _ => "!@PgsGUutFOrd",
         }
     }
 
@@ -172,6 +187,11 @@ impl Asked {
         }
     }
 
+    // Whether it is a `killall -g`, which ends the whole group of each process it names.
+    pub(in super::super) fn by_group(&self) -> bool {
+        self.program == "killall" && self.has("g")
+    }
+
     fn has(&self, letters: &str) -> bool {
         self.options.iter().any(|(l, _)| letters.contains(*l))
     }
@@ -188,12 +208,12 @@ impl Asked {
     }
 
     // Whether it sends signal 0, which only asks.
-    pub(super) fn probe(&self) -> bool {
+    pub(in super::super) fn probe(&self) -> bool {
         self.given("!").any(|v| v == "0")
     }
 
     // Whether it reaches the process `p`.
-    pub(super) fn reaches(&self, p: &Seen) -> bool {
+    pub(in super::super) fn reaches(&self, p: &Seen) -> bool {
         match self.program.as_str() {
             "killall" => self.named(p, "uyoZn"),
             "pidof" => self.named(p, ""),
@@ -201,19 +221,32 @@ impl Asked {
         }
     }
 
+    // Whether a file of `-F` holds `pid`. One the command does not spell out, or that is not there yet, is not guessed at.
+    fn filed(&self, pid: &str) -> bool {
+        self.given("F").any(|file| {
+            // no pipe or device is opened, which could hold the guard up
+            let text = Path::new(file)
+                .is_file()
+                .then(|| std::fs::read_to_string(file));
+            text.and_then(Result::ok)
+                .is_some_and(|t| ids(&t).any(|v| v == pid))
+        })
+    }
+
     // `pkill` and `pgrep`: every option that holds the search to some processes holds `p`, and the pattern matches; `-v` turns the
     // whole of that round. With neither an option that selects nor a pattern the program only prints its usage.
     fn searched(&self, p: &Seen) -> bool {
         let (pid, line, comm) = &p.live;
-        if self.operands.is_empty() && !self.has("PgsGUutFOr") {
+        if self.operands.is_empty() && !self.has("@PgsGUutFOr") {
             return false;
         }
         let within = |letter: &str, id: &String| {
             !self.has(letter) || self.given(letter).any(|v| ids(v).any(|v| v == id))
         };
-        let held = within("P", &p.parent) && within("g", pid) && within("s", pid);
-        // a terminal is a session's own, and a file's pids are not read
-        let held = held && !self.has("tF");
+        let held = within("P", &p.parent) && within("g", &p.group) && within("s", &p.session);
+        // a terminal of a kind `seen` does not name can be any
+        let terminal = p.terminal == "?" || within("t", &p.terminal);
+        let held = held && terminal && (!self.has("F") || self.filed(pid));
         let hay = if self.has("f") { line } else { comm };
         let all = vec![String::new()];
         let patterns = self.operands.first().unwrap_or(&all);

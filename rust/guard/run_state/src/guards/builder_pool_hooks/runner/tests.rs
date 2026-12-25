@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use super::{pids, refusal, KILL};
+use super::{refusal, KILL};
 
 fn proc(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = l7r_base::tempdir::TempDir::new(&format!("lane-kill-{tag}"));
@@ -43,6 +43,9 @@ fn a_kill_of_either_runner_is_refused() {
         "kill -TERM 200",
         "kill -s KILL 100",
         "kill -KILL -- -100",
+        "kill -9 -100",
+        "kill -s KILL -100",
+        "kill -n 9 300 -100",
         "sleep 1; kill 300 100",
         "cd /tmp && /bin/kill 200",
         "pkill -f 'lane --work'",
@@ -51,6 +54,17 @@ fn a_kill_of_either_runner_is_refused() {
         "pkill l7r-gate",
         "killall l7r-gate",
         "pkill -f 'lane --wor[k]'",
+        // a pattern that is not the last word, or is one of several names
+        "pkill -f 'lane --work' -u root",
+        "pkill l7r-gate 2> /dev/null",
+        "killall l7r-gate foo",
+        // the options that change how a pattern matches
+        "killall -r 'l7r-gate.*'",
+        "killall -I L7R-GATE",
+        "pkill -fi 'LANE --WORK'",
+        "pkill -v python",
+        // held to the runner's own group
+        "pkill -g 100",
         // a line no shell parse reads is read by its words
         "kill 100 'unclosed",
     ] {
@@ -80,11 +94,21 @@ fn a_kill_of_anything_else_or_a_mention_passes() {
         "kill 300",
         "kill -9 400",
         "kill -0 100 2>/dev/null || echo gone",
+        "kill -s 0 100",
+        "kill -9 -300",
         "kill -l",
         "kill $pid",
         "pkill -f 'make land'",
         "pkill lane",
         "killall make",
+        // a probe, and a `pkill` held to what is no runner
+        "pkill -0 l7r-gate",
+        "killall -s 0 l7r-gate",
+        "pkill -P $$",
+        "pkill -P 300 l7r-gate",
+        "pkill -g 300 -f lane",
+        "pkill -s 300 -f lane",
+        "pkill -x l7r",
         "echo kill 100",
         "grep -n 'kill 100' notes.txt",
         "make lane-stop NOW=1",
@@ -99,13 +123,17 @@ fn a_kill_of_anything_else_or_a_mention_passes() {
     assert_eq!(ask("kill 100", &p.join("none")), None);
 }
 
-// A process `pid` of `parent` added to `dir`, its command line and name.
+// A process `pid` of `parent` added to `dir`, its command line and name, in the runner's group (100) and session (90).
 fn add(dir: &Path, pid: &str, parent: &str, argv: &str, comm: &str) {
     let at = dir.join(pid);
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("cmdline"), argv).unwrap();
     std::fs::write(at.join("comm"), format!("{comm}\n")).unwrap();
-    std::fs::write(at.join("stat"), format!("{pid} ({comm}) S {parent} 1 1 0")).unwrap();
+    std::fs::write(
+        at.join("stat"),
+        format!("{pid} ({comm}) S {parent} 100 90 0"),
+    )
+    .unwrap();
 }
 
 // A gate and its recipe's shell under the runner (500, 501), beside a headless agent the runner started (600) and the agent's own
@@ -145,13 +173,89 @@ fn a_pattern_reaching_the_lane_s_gate_is_refused_and_one_held_or_missing_it_pass
     }
 }
 
+// A gate (500, 501) in the group and session of its runner, and another session's `make` (700) in its own.
+// Asserts LANE_STOPPED_BY_COMMAND.gate_pattern.
+#[test]
+fn a_pattern_s_options_are_read_as_the_program_reads_them() {
+    let p = proc("held");
+    add(&p, "500", "100", "make\0hooks-test\0", "make");
+    add(&p, "501", "500", "/bin/sh\0-c\0feed\0", "sh");
+    add(&p, "700", "1", "make\0mine\0", "make");
+    std::fs::write(p.join("700/stat"), "700 (make) S 1 700 700 0").unwrap();
+    for cmd in [
+        "pkill -P 100",
+        "pkill -P 500 -f fee",
+        "pkill -g 100 make",
+        "pkill -s 90 make",
+        "pkill -f fee -u root",
+        "pkill -fi FEE",
+        "killall -s KILL make",
+        "killall -r 'mak.*'",
+        "killall --signal=KILL -I MAKE",
+    ] {
+        let said = ask(cmd, &p).unwrap_or_default();
+        assert!(said.contains("running gate"), "{cmd}: {said}");
+    }
+    for cmd in [
+        "pkill -P 1 make",
+        "pkill -g 700 make",
+        "pkill -s 700 make",
+        "pkill -f mine",
+        "killall -s KILL python",
+    ] {
+        assert_eq!(ask(cmd, &p), None, "{cmd}");
+    }
+}
+
+// A headless agent (600) in the runner's group: `killall -g claude` ends that whole group, the runner with it.
 // Asserts LANE_STOPPED_BY_COMMAND.kill_refused.
 #[test]
-fn a_kill_s_operands_are_its_pids() {
-    let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
-    assert_eq!(pids(&w(&["-9", "12", "-s", "TERM", "34"])), ["12", "34"]);
-    assert_eq!(pids(&w(&["-n", "9", "--", "-56", "x"])), ["56"]);
-    assert!(pids(&w(&["-l"])).is_empty());
+fn a_killall_of_a_group_reaches_the_runner_through_any_process_in_it() {
+    let p = proc("group");
+    add(&p, "600", "100", "claude\0-p\0", "claude");
+    for cmd in ["killall -g claude", "killall --process-group claude"] {
+        assert_eq!(ask(cmd, &p).as_deref(), Some(KILL), "{cmd}");
+    }
+    for cmd in [
+        "killall claude",
+        "killall -g python",
+        "killall -g -0 claude",
+    ] {
+        assert_eq!(ask(cmd, &p), None, "{cmd}");
+    }
+}
+
+// A runner (500) on the terminal pts/3, its number 34819, and files of pids: the terminal and the file are read, and a file that is
+// not there is not guessed at.
+// Asserts LANE_STOPPED_BY_COMMAND.kill_refused.
+#[test]
+fn a_pkill_by_terminal_or_pid_file_reaches_the_runner_it_names() {
+    let p = proc("terminal");
+    let argv = "/x/l7r-gate\0lane\0--work\0";
+    add(&p, "500", "1", argv, "l7r-gate");
+    let on = |tty: &str| {
+        let stat = format!("500 (l7r-gate) S 1 500 500 {tty} 0");
+        std::fs::write(p.join("500/stat"), stat).unwrap();
+    };
+    let refused = |cmd: &str| ask(cmd, &p).as_deref() == Some(KILL);
+    on("34819");
+    assert!(refused("pkill -t pts/3") && refused("pkill -t pts/1,pts/3 -f 'lane --work'"));
+    assert!(!refused("pkill -t pts/4") && !refused("pkill -t pts/3 python"));
+    on("1025");
+    assert!(refused("pkill -t tty1") && !refused("pkill -t pts/3"));
+    // a kind of terminal no name is known for can be the one named
+    on("1088");
+    assert!(refused("pkill -t ttyS0"));
+    on("0");
+    assert!(!refused("pkill -t pts/3"));
+    let file = |name: &str, pids: &str| {
+        std::fs::write(p.join(name), pids).unwrap();
+        p.join(name).display().to_string()
+    };
+    let (ours, other) = (file("ours", "500\n"), file("other", "300\n"));
+    assert!(refused(&format!("pkill -F {ours}")) && refused(&format!("pkill --pidfile={ours}")));
+    assert!(!refused(&format!("pkill -F {other}")) && !refused(&format!("pkill -F {ours} python")));
+    assert!(!refused("pkill -F /nowhere/x.pid") && !refused("pkill -F \"$file\" -f lane"));
 }
 
 // The guard's whole answer (`builder_pool_hooks::decide`): a kill of a runner refused and logged, its escape taken with a reason

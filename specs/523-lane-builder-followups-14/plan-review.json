@@ -877,6 +877,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T92 (the hand-kill guard reads a kill's options as the program does; 522 T72's close-out and 523 T67, T80, T97)": {
+   "sha256": "f9630dc4b2b2906c8d54cd31078a8e98b0874ecf171f621e40e94095ceed0b0a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T92 Approach (checklist part A)": {
+   "sha256": "22ce34111d5a2adf27d30e0ed14d72e56e261b6d2af4729e0f85e40ab92ca1e8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2538,6 +2550,175 @@
    ],
    "tasks": [
     "T59"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T92 (the hand-kill guard reads a kill's options as the program does; 522 T72's close-out and 523 T67, T80, T97)",
+    "### T92 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T92-1",
+     "summary": "The runner's own word reader is deleted; Asked (search.rs) and targets (whole.rs) judge in its place",
+     "class": "within",
+     "why": "The means of the code fix T92 asks for; both decisions' text stands."
+    },
+    {
+     "id": "T92-2",
+     "summary": "Group and session come from /proc/<pid>/stat, and -g and -s are compared with those",
+     "class": "within",
+     "why": "T92 names -g and -s held to the gate's group or session as passing wrongly."
+    },
+    {
+     "id": "T92-3",
+     "summary": "kill: a pid reaches that runner, -<n> a runner whose group is n; signal 0 and -l reach nothing",
+     "class": "within",
+     "why": "T92 asks for the group form without --, and names a -0 probe as wrongly refused. Neither signal 0 nor -l ends anything."
+    },
+    {
+     "id": "T92-4",
+     "summary": "pkill and killall judged by Asked::reaches for a runner, then its gate's processes: pattern anywhere, -r -I -i -x -v read, killall -s a signal, -P -g -s hold",
+     "class": "within",
+     "why": "Each is a fault T92 names or the same reading of the program's options."
+    },
+    {
+     "id": "T92-5",
+     "summary": "killall -g reaches every process whose group holds a named one, for the runner's rules alone; CONTAINER_KILL_REFUSED left",
+     "class": "within",
+     "why": "T92 names killall -g under LANE_STOPPED_BY_COMMAND only; the other rule is not in the task."
+    },
+    {
+     "id": "T92-6",
+     "summary": "Signal names and value-taking long options are completed for both kill rules",
+     "class": "within",
+     "why": "The same misreading of options, closed in the shared reader."
+    },
+    {
+     "id": "T92-7",
+     "summary": "Options narrowing by user, age or state are not judged, so such a kill is still refused when its pattern matches",
+     "class": "within",
+     "why": "Errs toward refusing, so no kill that reaches a runner passes by it; T92 asks that -u root forms be refused and names only -P and -0 as wrong refusals. LANE_KILL_OK remains."
+    },
+    {
+     "id": "T92-8a",
+     "summary": "A pkill -t passes, the terminal not being read",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "T92's standing decision is that a pkill reaching a live runner, or a pattern reaching its gate, is refused; the plan's own goal says the same. pkill -t <the runner's tty> -f 'lane --work' reaches one and would pass. It is not impossible to judge: the controlling terminal is a field of the /proc/<pid>/stat this plan already reads. Failing that, it can be refused where the pattern matches, as T92-7 does for -u. That search.rs already says so for another rule is existing behavior, not a reason; and by T92's account the present runner rule never asks what a pkill is held to, so a form refused today would start to pass."
+    },
+    {
+     "id": "T92-8b",
+     "summary": "A pkill -F passes, the file's pids not being read",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "pkill -F <file holding the runner's pid> ends the runner and would pass, against the same decision. A file whose path the command spells out can be read when the guard runs. Only a path not spelled out, or a file not there yet, is unknowable, and T92-9 already covers that kind."
+    },
+    {
+     "id": "T92-9",
+     "summary": "A value the command does not spell out (-P $x, kill $pid) is not guessed at",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The guard sees the command before the shell expands it, so the value cannot be known; and refusing every such form would refuse the harmless pkill -P $$ the task asks to pass."
+    },
+    {
+     "id": "T92-10",
+     "summary": "why.md drops the repaired faults, history.md takes an entry, refusal wording unchanged",
+     "class": "within",
+     "why": "Follows from the repair; the decision's text stands."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T92 (the hand-kill guard reads a kill's options as the program does; 522 T72's close-out and 523 T67, T80, T97)",
+    "### T92 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T92-1",
+     "summary": "The runner's own word reader is deleted; Asked and targets judge both kill rules",
+     "class": "within",
+     "why": "The task asks for code that applies the two rules' standing text; which reader does it is the build's choice."
+    },
+    {
+     "id": "T92-2",
+     "summary": "Group and session come from /proc/<pid>/stat, the pid itself where the file does not say",
+     "class": "within",
+     "why": "It is what makes a kill of the runner's group, and a pkill held by -g or -s, judged by what they reach."
+    },
+    {
+     "id": "T92-3",
+     "summary": "kill: the targets past its one signal, -<n> a group; signal 0 and -l reach nothing",
+     "class": "within",
+     "why": "The task line names kill -9 -<runner's pgid> as wrongly passing and a signal 0 probe as wrongly refused."
+    },
+    {
+     "id": "T92-4",
+     "summary": "pkill and killall: the pattern wherever it stands, matching options read, held kills judged by what they are held to, for the runner and its gate",
+     "class": "within",
+     "why": "Each case the task line names in (1) and (2) gets the verdict it asks for."
+    },
+    {
+     "id": "T92-5",
+     "summary": "killall -g reaches the whole group of each process it names, for the runner's rules alone; CONTAINER_KILL_REFUSED left as it stands on this",
+     "class": "within",
+     "why": "The task names killall -g under LANE_STOPPED_BY_COMMAND only and asks nothing of the container rule's group handling."
+    },
+    {
+     "id": "T92-6",
+     "summary": "Every signal name and every long option taking a value is known, for both rules",
+     "class": "within",
+     "why": "Closes gaps of the same cause; nothing asked for is left out."
+    },
+    {
+     "id": "T92-7",
+     "summary": "Options narrowing by user, age or state are not judged, so such a kill is still refused",
+     "class": "within",
+     "why": "The task line itself asks that pkill -f 'lane --work' -u root be refused; the unread option errs on the side of the rule."
+    },
+    {
+     "id": "T92-8a",
+     "summary": "pkill -t is read against the terminal in /proc/<pid>/stat; a terminal of a kind the guard cannot name counts as the one asked for",
+     "class": "within",
+     "why": "Repairs round 1's finding: a pkill -t reaching a runner or its gate is refused. The unnameable terminal falls to refusal, so no kill the rule covers passes by it."
+    },
+    {
+     "id": "T92-8b",
+     "summary": "pkill -F is read against the pids in the file, for both rules",
+     "class": "within",
+     "why": "Repairs round 1's finding: a pkill -F whose file names a runner or a process of its gate is refused."
+    },
+    {
+     "id": "T92-9",
+     "summary": "A value the command does not spell out (-P $x, kill $pid, -F $file) is not guessed at",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The guard sees the command's text before the shell expands it, so what it reaches cannot be known; refusing every such kill would refuse the harmless kills the task wants passed. -F $file is the same case as the two ruled on in round 1."
+    },
+    {
+     "id": "T92-10",
+     "summary": "A pkill -F file that is not there when the guard runs is not guessed at",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There are no pids to read at that moment. If the file stays absent pkill has no pid to kill; if the same command writes it first, its contents do not exist yet, so judging them is impossible, not merely awkward."
+    },
+    {
+     "id": "T92-11",
+     "summary": "kill -9 -1 is left to CONTAINER_KILL_REFUSED.one_target, which refuses it first",
+     "class": "within",
+     "why": "The kill is refused either way, which is what the rule asks; the plan states which rule does it."
+    },
+    {
+     "id": "T92-12",
+     "summary": "why.md drops the repaired faults, history.md takes an entry, the refusals' wording and LANE_KILL_OK stay",
+     "class": "within",
+     "why": "The task says the decision's text stands and the fix is code."
+    }
    ]
   }
  ]

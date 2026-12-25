@@ -11,7 +11,11 @@ fn add(dir: &Path, pid: &str, parent: &str, line: &str, comm: &str) {
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("cmdline"), line.replace(' ', "\0") + "\0").unwrap();
     std::fs::write(at.join("comm"), format!("{comm}\n")).unwrap();
-    std::fs::write(at.join("stat"), format!("{pid} ({comm}) S {parent} 1 1 0")).unwrap();
+    std::fs::write(
+        at.join("stat"),
+        format!("{pid} ({comm}) S {parent} {pid} {pid} 0"),
+    )
+    .unwrap();
 }
 
 // The container's own: init 1 and its sleep 7, beside another child of 1's, a session's sleep under 40, and one that lost its parent.
@@ -59,6 +63,10 @@ fn a_kill_reaching_the_keep_alive_is_refused_naming_it() {
         "pkill -i SLEEP",
         "pkill --ignore-case --signal TERM SLEEP",
         "pkill -term sleep",
+        "pkill -TRAP sleep",
+        "pkill --queue 5 sleep",
+        "pkill --ns 5",
+        "killall --older-than 5m sleep",
         "pkill -n sleep",
         "pkill -u agent 2> /dev/null",
         "pkill -v python",

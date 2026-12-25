@@ -25,6 +25,8 @@
   "named_by": [
     "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+    "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "rust/guard/guide/03-guards.md",

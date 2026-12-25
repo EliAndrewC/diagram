@@ -7,15 +7,16 @@
 // or the correctness tier's (`--work --tier check`), is refused naming `make lane-stop NOW=1` with the runner's `TIER=`, which ends
 // that runner's whole process group and writes its `stop` line.
 //
-// A `kill` operand is a pid (or `-<pgid>`) read against `/proc`. The pattern of a `pkill` or `killall` is matched as each would
-// match it over the live processes: a `pkill -f` against the whole command line, any other against the process's name. A pid that
-// the text does not hold (`$pid`, `$(...)`) is not guessed at. `LANE_KILL_OK` with a reason of two words or more is the escape,
-// checked first.
+// A `kill` operand is a pid (or `-<pgid>`) read against `/proc`. The options and the pattern of a `pkill` or `killall` are read as
+// each program reads them and matched over the live processes (`whole/search.rs`), so one held to a parent, group or session reaches
+// only what it is held to; a `killall -g` reaches the whole group of each process it names. Signal 0 only asks and passes. A pid
+// that the text does not hold (`$pid`, `$(...)`) is not guessed at. `LANE_KILL_OK` with a reason of two words or more is the
+// escape, checked first.
 //
 // A pattern may not reach the runner's gate either: a short one meant for a job of the session's own can match a word in a gate
 // recipe's text (`fee` in `feed`) and end its shell. So a `pkill` or `killall` pattern reaching a process under a live runner is
-// refused, naming that process. A kill by pid means the process it names and passes, as does a `pkill` held to a parent, group or
-// session. A headless agent the runner started (`claude`) and what it runs are no part of the gate.
+// refused, naming that process. A kill by pid means the process it names and passes. A headless agent the runner started
+// (`claude`) and what it runs are no part of the gate.
 
 use std::path::Path;
 
@@ -27,6 +28,9 @@ use l7r_base::shape::shlex;
 use l7r_base::spelled;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_tree_walk::tree::{commands, shown};
+
+use super::whole::search::{unredirected, Asked, Word};
+use super::whole::targets;
 
 pub(super) const KILL: &str = "BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill can leave its make land gate running in the lane's tree.
 
@@ -56,19 +60,42 @@ pub(crate) fn is_runner(argv: &[&str]) -> bool {
     matches!(argv, [exe, "lane", "--work", ..] if is_gate(exe))
 }
 
-// The live lane runners under `proc`, and the processes of their gates: every one under a runner, but a headless agent and what
-// it runs.
+// The live lane runners under `proc`, the processes of their gates (every one under a runner, but a headless agent and what it
+// runs), and every other process.
 struct Lane {
-    runners: Vec<Live>,
-    gate: Vec<Live>,
+    runners: Vec<Seen>,
+    gate: Vec<Seen>,
+    others: Vec<Seen>,
 }
 
-// Process `pid` under `proc`, whether it is a lane runner or an agent, and its parent.
+impl Lane {
+    fn all(&self) -> impl Iterator<Item = &Seen> {
+        self.runners.iter().chain(&self.gate).chain(&self.others)
+    }
+}
+
+// Process `pid` under `proc`, whether it is a lane runner or an agent, its parent, its process group and session (its own
+// pid where `/proc` does not say), and its terminal.
 pub(super) struct Seen {
     pub(super) live: Live,
     runner: bool,
     agent: bool,
     pub(super) parent: String,
+    pub(super) group: String,
+    pub(super) session: String,
+    pub(super) terminal: String,
+}
+
+// The terminal of the device number `stat` gives, as `pkill -t` names it: none for 0, `?` for a kind not named here.
+fn terminal(number: &str) -> String {
+    let number: u32 = number.parse().unwrap_or_default();
+    let (major, minor) = ((number >> 8) & 0xfff, number & 0xff);
+    match major {
+        _ if number == 0 => String::new(),
+        4 if minor < 64 => format!("tty{minor}"),
+        136..=143 => format!("pts/{}", (major - 136) * 256 + minor),
+        _ => "?".to_owned(),
+    }
 }
 
 pub(super) fn seen(proc: &Path, pid: String) -> Option<Seen> {
@@ -78,15 +105,19 @@ pub(super) fn seen(proc: &Path, pid: String) -> Option<Seen> {
     let argv: Vec<&str> = line.split('\0').filter(|w| !w.is_empty()).collect();
     let read = |name: &str| std::fs::read_to_string(at.join(name)).unwrap_or_default();
     let comm = read("comm").trim_end().to_owned();
-    // `<pid> (<comm>) <state> <ppid> ...`, the comm's own parentheses passed by
-    let parent = read("stat")
-        .rsplit_once(')')
-        .and_then(|(_, rest)| rest.split_whitespace().nth(1).map(str::to_owned))
-        .unwrap_or_default();
+    // `<pid> (<comm>) <state> <ppid> <pgrp> <session> <tty> ...`, the comm's own parentheses passed by
+    let stat = read("stat");
+    let field = |n: usize| {
+        let (_, rest) = stat.rsplit_once(')')?;
+        rest.split_whitespace().nth(n).map(str::to_owned)
+    };
     Some(Seen {
         runner: is_runner(&argv),
         agent: comm == "claude",
-        parent,
+        parent: field(1).unwrap_or_default(),
+        group: field(2).unwrap_or_else(|| pid.clone()),
+        session: field(3).unwrap_or_else(|| pid.clone()),
+        terminal: field(4).map(|n| terminal(&n)).unwrap_or_default(),
         live: (pid, argv.join(" "), comm),
     })
 }
@@ -104,83 +135,41 @@ pub(super) fn processes(proc: &Path) -> impl Iterator<Item = Seen> + '_ {
 
 fn lane(proc: &Path) -> Lane {
     let (runners, mut left): (Vec<Seen>, Vec<Seen>) = processes(proc).partition(|s| s.runner);
-    let mut out = Lane {
-        runners: runners.into_iter().map(|s| s.live).collect(),
-        gate: Vec::new(),
-    };
-    let mut above: Vec<String> = out.runners.iter().map(|r| r.0.clone()).collect();
+    let mut above: Vec<String> = runners.iter().map(|s| s.live.0.clone()).collect();
+    let mut gate = Vec::new();
     while !above.is_empty() {
         let (under, rest) = left
             .into_iter()
             .partition::<Vec<Seen>, _>(|s| above.contains(&s.parent) && !s.agent);
         left = rest;
         above = under.iter().map(|s| s.live.0.clone()).collect();
-        out.gate.extend(under.into_iter().map(|s| s.live));
+        gate.extend(under);
     }
-    out
-}
-
-// A `kill`'s pid operands: each word past its options (a signal, `-s <sig>`, `-n <num>`), a group's `-<pgid>` past `--` as its
-// pgid.
-fn pids(words: &[String]) -> Vec<String> {
-    let (mut out, mut past, mut skip) = (Vec::new(), false, false);
-    for w in words {
-        if skip {
-            skip = false;
-        } else if past || !w.starts_with('-') {
-            out.push(w.trim_start_matches('-').to_owned());
-        } else if w == "--" {
-            past = true;
-        } else {
-            skip = w == "-s" || w == "-n";
-        }
+    Lane {
+        runners,
+        gate,
+        others: left,
     }
-    out.retain(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()));
-    out
 }
 
-// Does a `pkill` (`full`: its `-f`) or `killall` (`exact`) pattern `pat` reach the process `r`?
-fn reaches(pat: &str, full: bool, exact: bool, r: &Live) -> bool {
-    let (_, line, comm) = r;
-    if exact {
-        return pat.rsplit('/').next() == Some(comm.as_str());
+// Whether a `kill` of `targets` reaches one of `some`: by its pid, or by its group as `-<pgid>`.
+fn killed(targets: &[Word], some: &[Seen]) -> bool {
+    targets.iter().any(|w| {
+        let group = w.raw.strip_prefix('-');
+        some.iter()
+            .any(|p| group.map_or(w.raw == p.live.0, |g| g == p.group))
+    })
+}
+
+// The first of `some` that a `pkill` or `killall` asked `asked` reaches, a `killall -g` through any process of its group.
+fn searched<'a>(asked: &Asked, some: &'a [Seen], lane: &Lane) -> Option<&'a Seen> {
+    if asked.probe() {
+        return None;
     }
-    let hay = if full { line } else { comm };
-    l7r_base::regex::build(pat).map_or_else(
-        |_| hay.contains(pat),
-        |re| re.is_match(hay).unwrap_or(false),
-    )
-}
-
-// The first process of `live` the pattern of `pkill` or `killall` (`name`) with words `rest` reaches.
-fn matched<'a>(name: &str, rest: &[String], live: &'a [Live]) -> Option<&'a Live> {
-    let full = rest
-        .iter()
-        .any(|w| w == "--full" || (w.starts_with('-') && !w.starts_with("--") && w.contains('f')));
-    let pat = rest.iter().rev().find(|w| !w.starts_with('-'))?;
-    live.iter()
-        .find(|r| reaches(pat, full, name == "killall", r))
-}
-
-// Whether a `pkill`'s words `rest` hold it to a parent, a process group or a session, or send no signal.
-fn held(rest: &[String]) -> bool {
-    let to = ["-P", "-g", "-s", "--parent", "--pgroup", "--session"];
-    rest.iter()
-        .any(|w| w == "-0" || to.iter().any(|t| w.starts_with(t)))
-}
-
-// Does the command `name` with words `rest` reach a runner of `live`?
-fn hits(name: &str, rest: &[String], live: &[Live]) -> bool {
-    if name == "kill" {
-        // `kill -0 <pid>` only asks whether it lives (the no-poll guard's own wait names it): no signal is sent
-        let probe = rest
-            .iter()
-            .zip(rest.iter().skip(1).chain([&String::new()]))
-            .any(|(w, next)| w == "-0" || (w == "-s" && next == "0"));
-        let targets = if probe { Vec::new() } else { pids(rest) };
-        return live.iter().any(|(pid, _, _)| targets.contains(pid));
-    }
-    matched(name, rest, live).is_some()
+    some.iter().find(|p| {
+        let mut mates = lane.all().filter(|q| q.group == p.group);
+        asked.reaches(p) || (asked.by_group() && mates.any(|q| asked.reaches(q)))
+    })
 }
 
 // PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused
@@ -201,13 +190,22 @@ pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<String> {
             continue;
         }
         let live = live.get_or_insert_with(|| lane(proc));
-        if hits(name, rest, &live.runners) {
+        let rest = unredirected(rest.iter().map(|w| Word {
+            raw: w.clone(),
+            can: vec![w.clone()],
+        }));
+        if name == "kill" {
+            if killed(targets(&rest), &live.runners) {
+                return Some(KILL.to_owned());
+            }
+            continue;
+        }
+        let asked = Asked::of(name, &rest);
+        if searched(&asked, &live.runners, live).is_some() {
             return Some(KILL.to_owned());
         }
-        if name != "kill" && !held(rest) {
-            if let Some(p) = matched(name, rest, &live.gate) {
-                return Some(gate_refusal(p));
-            }
+        if let Some(p) = searched(&asked, &live.gate, live) {
+            return Some(gate_refusal(&p.live));
         }
     }
     None

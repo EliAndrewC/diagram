@@ -1,3 +1,13 @@
+## 2026-12-24: the guard reads a kill's options as the program does (523 T92)
+
+- **Weighed**: how the code is brought to `kill_refused` and `gate_pattern`, whose text
+  stands: the guard's own small word reader mended for each form found (523 T67, T80, T92, T97), or that reader dropped for the one
+  `CONTAINER_KILL_REFUSED` uses, which reads the options one by one.
+- **Taken**: the one reader for both. A kill of a runner's group, a pattern wherever it stands, `killall -r` and `-g`, `pkill -i`, `-t` and
+  `-F`, and a `pkill` held to the gate's own parent, group or session are refused; a `pkill` held elsewhere and a signal 0 pass.
+- **Rejected**: each form mended in the old reader: four tasks had found its faults one form at a time, all with one cause.
+- **Reopens**: a kill form that ended a runner or a gate's process and that the shared reader misread.
+
 ## 2026-12-24: the card states what was decided, and the guard's differences are faults (522 T72)
 
 - **Weighed**: the guard refuses a `pkill -P $$`, which cannot reach a runner. Either `kill_refused` is written as the guard behaves,

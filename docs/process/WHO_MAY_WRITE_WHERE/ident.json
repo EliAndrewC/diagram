@@ -151,6 +151,13 @@
       "why": "the same guard's sleep refusal (sleep.rs), a builder's wait on its plan review, which no rule of this card holds"
     },
     {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs", "why": "the same guard's whole-read refusal (whole.rs, 499 T20), a builder's large file read by its part, which no rule of this card holds"},
+    {"tests": "tests/hooks/test-builder-pool-hooks.sh::kill -9 -100", "why": "a kill of the lane's runner or its gate, LANE_STOPPED_BY_COMMAND's"},
+    {"tests": "tests/hooks/test-builder-pool-hooks.sh::pkill -f 'lane --work' -u root", "why": "a kill of the lane's runner or its gate, LANE_STOPPED_BY_COMMAND's"},
+    {"tests": "tests/hooks/test-builder-pool-hooks.sh::killall -r 'l7r-gate.*'", "why": "a kill of the lane's runner or its gate, LANE_STOPPED_BY_COMMAND's"},
+    {"tests": "tests/hooks/test-builder-pool-hooks.sh::pkill -P $$", "why": "a kill of the lane's runner or its gate, LANE_STOPPED_BY_COMMAND's"},
+    {"tests": "tests/hooks/test-builder-pool-hooks.sh::pkill -0 l7r-gate", "why": "a kill of the lane's runner or its gate, LANE_STOPPED_BY_COMMAND's"},
+    {"tests": "tests/hooks/test-builder-pool-hooks.sh::killall -s KILL sh", "why": "a kill of the lane's runner or its gate, LANE_STOPPED_BY_COMMAND's"},
+    {"tests": "tests/hooks/test-builder-pool-hooks.sh::pkill -P 100 sh", "why": "a kill of the lane's runner or its gate, LANE_STOPPED_BY_COMMAND's"},
     {"tests": "tests/hooks/test-builder-pool-hooks.sh::pkill -f 'sleep 300'", "why": "a kill that can reach the whole container, CONTAINER_KILL_REFUSED's"},
     {"tests": "tests/hooks/test-builder-pool-hooks.sh::kill 7", "why": "a kill that can reach the whole container, CONTAINER_KILL_REFUSED's"},
     {"tests": "tests/hooks/test-builder-pool-hooks.sh::pkill sleep", "why": "a kill that can reach the whole container, CONTAINER_KILL_REFUSED's"},

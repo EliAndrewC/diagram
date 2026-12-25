@@ -30,7 +30,7 @@ use l7r_tree_walk::tree::{steps, Step};
 
 use super::runner::Seen;
 
-mod search;
+pub(super) mod search;
 use search::{keep_alive, unredirected, Asked, Word};
 
 // The pattern is `<pattern>`, never `'...'`: as a regex that is any three characters, so the line run as printed would kill nearly
@@ -53,7 +53,7 @@ For one already running, `pgrep -af '<pattern>'` lists the pids."
 }
 
 // What a word can be. A part the command does not say is [`OTHER`], a character no pid, name or pattern holds.
-type Values = Vec<String>;
+pub(super) type Values = Vec<String>;
 const OTHER: &str = "\u{1}";
 // PROCESS: GUESS - knobs that bound the work on a name built from itself (`p=$p$p`): the longest value kept, and the most values two
 // parts of a word are joined into before each part is cut to what `one_target` needs.
@@ -428,7 +428,7 @@ const KEYWORDS: [&str; 9] = [
 
 // The targets of a `kill` with words `rest`, none where it sends no signal: the words past its one signal and its `--`. A first word
 // that opens with `-` is the signal, but alone is a target.
-fn targets(rest: &[Word]) -> &[Word] {
+pub(super) fn targets(rest: &[Word]) -> &[Word] {
     let words: Vec<&str> = rest.iter().map(|w| w.raw.as_str()).collect();
     let past = match words[..] {
         ["-0" | "-l" | "-L" | "--list" | "--table", ..] | ["-s" | "-n" | "--signal", "0", ..] => {
