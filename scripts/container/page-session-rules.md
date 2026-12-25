@@ -36,10 +36,12 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   English translation marked as one (the original after). A source that cannot be read is not cited. A source only
   the GM can fetch is appended with `make download-add FILE=<draft>` to `research/to-download/` (never the GM's copy).
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
-- Look in the archive before the web (feature 309): start the pass with `make archive-inbox` (the GM's downloads
+- Search the record and the archive before the web (feature 309): start the pass with `make archive-inbox` (the GM's downloads
   archived and moved out of `academic-sources/`; a NEW download is listed WAITING until you read its first page and give
-  its keys - `MATCH='<file>=<key>'`, or `NONE='<file>'` if it copies no cited source), then `make archive-find URL=<u> | KEY=<k> | TERMS="a|b"` for every
-  source before searching or fetching - it names the local copy to read. A page you record
+  its keys - `MATCH='<file>=<key>'`, or `NONE='<file>'` if it copies no cited source). Then, for each question, run
+  `make research-search Q="<question>" TERMS="a|b" KEY=<short key for the question>` and open the record's question pages and the
+  archived texts it names that bear on it: what another question already found is not researched again. Then ask
+  `make archive-find URL=<u> | KEY=<k> | TERMS="a|b"` for every source before fetching - it names the local copy to read. A page you record
   `make source-outcome OUTCOME=cited:<key>` is archived for the next session; an uncited read stays on the ledger.
 - The record is written for a casual reader: glossary tooltips for terms, session notes in HTML comments, nothing
   about what an entry used to say. Never edit a built page; edit the question's file (`research/questions/NNNN-<id>.html`, its `.drawing.html`, its
