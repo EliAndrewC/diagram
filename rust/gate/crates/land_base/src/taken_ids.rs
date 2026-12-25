@@ -1,10 +1,10 @@
 // A task id on two task lines, asked where a commit reaches `staging` or `develop`. It is spec-lint's check (`task id T<n> is taken`),
-// read by the shared [`l7r_records::features::tasks::taken`] over each feature's tasks (tasks.md and its archive, as one) at two
-// commits. Only what the later one adds is named: a duplicate already standing at the earlier is not this commit's.
+// read by the shared [`l7r_records::features::tasks::taken`] over each feature's tasks (tasks.md, its archive and the tasks that are
+// files of their own, as one) at two commits. Only what the later one adds is named: a duplicate already standing at the earlier is not this commit's.
 //
 // It is asked where a branch moves because git's text merge lets a second line through as a clean change: a commit applied a second
 // time, after its revert kept `specs/`, adds its task line again below the first copy. Unasked, the duplicate would be met by the
-// landing gate, with a whole batch behind it. Asked by `make file-staged` before it moves `staging`, by a filing laid onto
+// landing gate, with a whole batch behind it. Asked by `make file-staged` before it moves `staging`, by the hand-in before it commits (`own_tick.rs`), by a filing laid onto
 // `develop` alone, and by the correctness tier before it moves `develop`.
 
 use std::collections::BTreeSet;
@@ -65,7 +65,7 @@ pub fn introduced(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, Stri
         for id in taken(&all_text_at(tree, to, &dir)) {
             if !before.contains(&id_key(&id)) {
                 out.push(format!(
-                    "feature {}: task id {id} is on two task lines at {} (tasks.md and its archive read as one) where {} had it on one - keep one line with its indented lines and remove the other (a different task takes the next free id by make task-add)",
+                    "feature {}: task id {id} is on two task lines at {} (tasks.md, its archive and the tasks' own files read as one) where {} had it on one - keep one line with its indented lines and remove the other (a different task takes the next free id by make task-add)",
                     number(&dir),
                     short(to),
                     short(from)

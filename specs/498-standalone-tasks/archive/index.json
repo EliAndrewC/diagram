@@ -96,7 +96,8 @@
         "plan-done/030-T15-T15.md"
       ],
       "T37": [
-        "plan-done/031-T37-T37.md"
+        "plan-done/031-T37-T37.md",
+        "plan-done/034-T37-T37.md"
       ],
       "T08": [
         "plan-done/032-T08-T08.md"
@@ -244,7 +245,8 @@
       "plan-done/030-T15-T15.md",
       "plan-done/031-T37-T37.md",
       "plan-done/032-T08-T08.md",
-      "plan-done/033-T16-T16.md"
+      "plan-done/033-T16-T16.md",
+      "plan-done/034-T37-T37.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T01-T04.md",

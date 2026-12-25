@@ -66,3 +66,20 @@ fn a_pair_of_two_widths_already_standing_is_not_named_when_its_lines_swap() {
     let swapped = git(&root, &["rev-parse", "HEAD"]);
     assert!(introduced(&root, &pair, &swapped).unwrap().is_empty());
 }
+
+// Asserts SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move.
+#[test]
+fn a_task_s_own_file_under_the_id_of_a_line_is_named() {
+    // 528's T92, 2026-12-25: a line written by hand on `staging`, and a file that another tree's filing had taken the id for
+    let (_dir, root) = repo("taken-ids-file");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let file = "---\nid: F451.T9\ntitle: another task\n---\n\nWhy.\n";
+    put(&root, "specs/451-x/tasks/F451.T9.md", file);
+    git(&root, &["add", "-A"]);
+    // the tree a commit would be made of, asked before the commit is
+    let tree = git(&root, &["write-tree"]);
+    let said = introduced(&root, &base, &tree).unwrap();
+    assert_eq!(said.len(), 1, "{said:?}");
+    let named = said[0].starts_with("feature 451: task id T9 is on two task lines at ");
+    assert!(named, "{said:?}");
+}

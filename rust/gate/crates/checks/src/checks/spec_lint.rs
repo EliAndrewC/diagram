@@ -28,6 +28,7 @@ use l7r_hooks::guards::feature_approval_hooks::{
     form_problem, FIRST as APPROVAL_FIRST, FORM as APPROVAL_FORM,
 };
 use l7r_records::features::stood::Stood;
+use l7r_records::features::task_view;
 use serde_json::Value;
 
 use super::spec_figures::{check_measured_figures, figure_source, is_check5, FIGURE};
@@ -412,7 +413,8 @@ const FILE_ANOTHER: &str =
 // Check 7's fix for one box laid twice, its words the same. A carry did that, and filing a new task would not mend it.
 const CARRIED: &str = "- the same box twice: a carry (a pick or merge) laid it again, not a second filing - remove the later copy with the lines under it, and mend the carry that laid it";
 
-// Check 7: a task id on two task lines of one feature's tasks. The open tasks and the ticked ones archived are read as one list,
+// Check 7: a task id on two task lines of one feature's tasks, a task's own file counted as a line. The open tasks and the ticked ones
+// archived are read as one list,
 // because an id archived and filed again is taken as surely as one filed twice. Ids of two widths (`T076`, `T76`) are one id, and the
 // first line's id is named where it is written otherwise. Each file comes with its text.
 // PROCESS: SPEC_WORKING_FILES_WHOLE.task_id_on_one_line
@@ -608,7 +610,12 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
             bad.extend(check_waits(f, body));
             bad.extend(check_appended(f, body));
         }
-        bad.extend(check_duplicate_tasks(&texts));
+        // a task that is a file of its own holds its id as a line does, open or closed: read as the line the lists' readers make of it
+        let own = task_view::of_dir(spec_dir)
+            .into_iter()
+            .map(|f| (task_view::on_disk(spec_dir, &f), task_view::line(&f)));
+        let ids: Vec<(PathBuf, String)> = texts.into_iter().chain(own).collect();
+        bad.extend(check_duplicate_tasks(&ids));
     }
     bad.extend(check_measured_figures(spec_dir));
     bad.extend(check_approval(spec_dir));

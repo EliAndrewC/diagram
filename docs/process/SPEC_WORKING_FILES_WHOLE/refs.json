@@ -24,6 +24,10 @@
     {
       "file": "rust/gate/crates/land_base/src/taken_ids.rs",
       "citation": "// PROCESS: SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/twice.rs",
+      "citation": "// PROCESS: SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move"
     }
   ],
   "named_by": [
@@ -43,7 +47,10 @@
     "rust/gate/crates/checks/src/checks/spec_lint/plan_twice.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
     "rust/gate/crates/land_base/src/taken_ids.rs",
-    "rust/gate/crates/land_base/src/taken_ids/tests.rs"
+    "rust/gate/crates/land_base/src/taken_ids/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/own_tick/twice.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/own_tick/twice/tests.rs",
+    "rust/gate/crates/lane/src/flow/tests/one_id.rs"
   ],
   "names": [
     {
@@ -89,6 +96,10 @@
     {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
       "name": "495 T78"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "498 T42"
     },
     {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
@@ -170,6 +181,18 @@
     },
     {
       "file": "rust/gate/crates/land_base/src/taken_ids/tests.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/twice.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/twice/tests.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/one_id.rs",
       "rule": "SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move"
     }
   ]

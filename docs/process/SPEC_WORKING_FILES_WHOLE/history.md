@@ -58,3 +58,11 @@
   - `measurements/results/2026-12-25T07-16-29Z/` - 2 task ids standing on two lines, in 147 and 463, both from before the rule they break; no
     other damage; 13 lines of the lane's log for a snapshot held, on 5 days from 2026-12-01 to 2026-12-24.
 - **Reopens**: a form of damage found that no rule here holds.
+
+## A line and a file of one id (2026-12-25, 498 T42)
+
+- **Weighed**: refusing a task line written by hand, or seeing the clash wherever it reaches `staging`.
+- **Rejected**: refusing the hand-written line: a new feature's first tasks are written so.
+- **Taken**: `task_id_on_one_line` counts a task's own file, and the hand-in asks `new_double_id_stops_a_move`. 528's T92 was reserved by a
+  filing at 00:09:43, written by hand as a line on `staging` by 00:09:58, and brought there as a file at 00:28 by a hand-in that asked nothing.
+- **Reopens**: a hand-in refused for an id that it did not add.

@@ -432,6 +432,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T42 (one id on a line and on a task's own file is refused where it enters, and 528's second T92 is gone)": {
+   "sha256": "d3ace25bea8bb7b802e63fc05f66032f7901ae6469b50453b90e55158e075ba5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "a2e52db607ccd4f2cc9d89ee894423859d7a7aa951f71b0145ef5505da341e27",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4379,6 +4391,59 @@
      "why": "The task's own waits; before the move fits his 'high-priority change'."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T42 (one id on a line and on a task's own file is refused where it enters, and 528's second T92 is gone)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A line written by hand is not refused when written; the later of the line and the file to reach staging by a tool is refused and files anew",
+     "class": "within",
+     "why": "The task line asks that the cause be found and that the duplicate checks see a line and a file of one id; it asks for no ban on hand-written lines. SC-001's two filings at once concern the filing tool, which gave T92 once. The clash is still refused on entry by a tool and by the lint."
+    },
+    {
+     "id": "D2",
+     "summary": "The hand-in asks taken_ids::introduced after its ticks, and a refusal puts the ticks' writes back",
+     "class": "within",
+     "why": "An added place where the check is asked, beyond the two the line names; the order is mechanism, and nothing asked for is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "147 T10 and 463 T76, each an id on two finished lines, are left",
+     "class": "within",
+     "why": "The task line names 528's T92 alone. SC-005 counts open tasks once each; these are finished and stop no move, so no wrong outcome is left."
+    },
+    {
+     "id": "D4",
+     "summary": "528's closed file F528.T92.md is removed rather than given a new id, its task being 527 T98 already",
+     "class": "within",
+     "why": "The task line's new id exists already as 527 T98, whose text the section says is the same; a third id would make two files of one task, against FR-001's one file a task. The task stays in git (FR-013) and one id names one task."
+    },
+    {
+     "id": "D5",
+     "summary": "528's archived T03 section goes on saying T92 for the sampler's task, though the task line lists archive/plan-done among the references to change",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the request: the proposal the GM answered leaves historical records as written and rewrites references in living documents and code. This is an archive part of finished work, no tool acts on it, and 527 T98's title names the old id, so a reader can still reach it. The purpose, one id for one task so that make specs-move does not stop, is met whole."
+    },
+    {
+     "id": "D6",
+     "summary": "Check 7 counts a task's own file, open or closed, as a line; an id that stood twice at the base is no fault of the change",
+     "class": "within",
+     "why": "What the task line asks of spec-lint, on closed files as well; the base rule is the standing decision new_double_id_stops_a_move."
+    },
+    {
+     "id": "D7",
+     "summary": "land_base's taken_ids is only pinned by a test and its message reworded, since it already sees a line and a file",
+     "class": "within",
+     "why": "The task line asks that the check see both; the section reports that it does through all_text_at, and a test holds it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5355,6 +5420,57 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "T42": {
+   "section_sha256": "285eda011af493917f3c8a0fadc76daa54b05f99187310d2ce28a4b86ac91994",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A line written by hand is not refused when written; the later of the line and the file to reach staging by a tool is refused and files anew",
+     "class": "within",
+     "why": "The task line asks that the cause be found and that the duplicate checks see a line and a file of one id; it asks for no ban on hand-written lines. SC-001's two filings at once concern the filing tool, which gave T92 once. The clash is still refused on entry by a tool and by the lint."
+    },
+    {
+     "id": "D2",
+     "summary": "The hand-in asks taken_ids::introduced after its ticks, and a refusal puts the ticks' writes back",
+     "class": "within",
+     "why": "An added place where the check is asked, beyond the two the line names; the order is mechanism, and nothing asked for is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "147 T10 and 463 T76, each an id on two finished lines, are left",
+     "class": "within",
+     "why": "The task line names 528's T92 alone. SC-005 counts open tasks once each; these are finished and stop no move, so no wrong outcome is left."
+    },
+    {
+     "id": "D4",
+     "summary": "528's closed file F528.T92.md is removed rather than given a new id, its task being 527 T98 already",
+     "class": "within",
+     "why": "The task line's new id exists already as 527 T98, whose text the section says is the same; a third id would make two files of one task, against FR-001's one file a task. The task stays in git (FR-013) and one id names one task."
+    },
+    {
+     "id": "D5",
+     "summary": "528's archived T03 section goes on saying T92 for the sampler's task, though the task line lists archive/plan-done among the references to change",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the request: the proposal the GM answered leaves historical records as written and rewrites references in living documents and code. This is an archive part of finished work, no tool acts on it, and 527 T98's title names the old id, so a reader can still reach it. The purpose, one id for one task so that make specs-move does not stop, is met whole."
+    },
+    {
+     "id": "D6",
+     "summary": "Check 7 counts a task's own file, open or closed, as a line; an id that stood twice at the base is no fault of the change",
+     "class": "within",
+     "why": "What the task line asks of spec-lint, on closed files as well; the base rule is the standing decision new_double_id_stops_a_move."
+    },
+    {
+     "id": "D7",
+     "summary": "land_base's taken_ids is only pinned by a test and its message reworded, since it already sees a line and a file",
+     "class": "within",
+     "why": "The task line asks that the check see both; the section reports that it does through all_text_at, and a test holds it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

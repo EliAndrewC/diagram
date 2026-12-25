@@ -11,6 +11,7 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_6_a_new_feature_without_the_approval_line_and_never_before_377", "why": "the approval line is FEATURE_FILED_WITH_GM_APPROVAL's rule, held by this lint"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_7_a_task_id_taken_twice", "why": "damage to a working file is SPEC_WORKING_FILES_WHOLE's rule, held by this lint"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_7_a_line_and_a_task_s_own_file_of_one_id", "why": "damage to a working file is SPEC_WORKING_FILES_WHOLE's rule, held by this lint"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_8_an_archive_index_entry_with_no_file", "why": "damage to a working file is SPEC_WORKING_FILES_WHOLE's rule, held by this lint"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_9_a_task_s_plan_section_standing_twice", "why": "damage to a working file is SPEC_WORKING_FILES_WHOLE's rule, held by this lint"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_9_a_repair_section_in_another_part_is_no_second_section", "why": "damage to a working file is SPEC_WORKING_FILES_WHOLE's rule, held by this lint"},

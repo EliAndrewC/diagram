@@ -18,6 +18,7 @@
 //   hand-in as a refused tick does.
 // - A feature the work or its ticks closed goes to `specs/closed/features/`, and one they reopened back, in the same commit
 //   (`features::shelf`, 498 FR-012); a move that fails refuses the hand-in as a refused tick does.
+// - A task id the commit would put on a second task line refuses the hand-in the same way (`twice.rs`).
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
 use std::fmt::Write as _;
@@ -76,6 +77,7 @@ pub(super) fn in_commit(
         .map(|said| said + &waiting_said(hand.f.feature(), hand.f.tasks(), message))
     };
     let ticks = ticks.and_then(|said| Ok(said + &settled(hand, message, staged)?));
+    let ticks = ticks.and_then(|said| twice::refused(&hand.tree, &hand.base).map(|()| said));
     stepped(hand.f, "tick", began, i32::from(ticks.is_err()));
     let said_ticks = match ticks {
         Ok(said_ticks) => said_ticks,
@@ -300,3 +302,4 @@ pub fn ticked(
 mod open_copy;
 #[cfg(test)]
 mod tests;
+mod twice;

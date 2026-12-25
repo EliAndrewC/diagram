@@ -5,12 +5,15 @@ work. Each rule holds one form of damage that was met.
 - `task_id_on_one_line`: a brief, a tick and a reader find a task by its id, and cannot tell two apart.
   - The archive is read with the open tasks because an id archived and filed again is taken as surely as one filed twice. Two widths
     are one id because one feature held both, for two different tasks.
+  - A task's own file is a line too: read by the lists alone, the lint passed 528's T92, held by a line and by a file.
   - A half of a task, `T93a`, is an id of its own beside `T93`. Why is unexplained, no source giving a reason.
   - The refusal tells the two causes apart by the words of the lines: the same words are a carry's copy, and filing a new task would
     not mend that.
 - `new_double_id_stops_a_move`: git's merge lets a second line through as a clean change, and met only at the landing it stops a
   whole batch. An id already on two lines before the move is not that move's, and passes. The snapshot ejects nothing because an ejection
   keeps `specs/` as it stands, so it would not take the line away.
+  - The hand-in asks because it moves `staging` itself: a line written by hand can take an id that another tree's filing has reserved and
+    not yet committed. Of the two, the later to reach `staging` is refused.
 - `plan_section_stands_once`: a tool that reads the stub judges the wrong text and says nothing. What passes:
   - two written sections of one task in one file: an unsplit plan of the old layout wrote a task's sub-sections apart;
   - an addition to a section: its Approach, a lettered part, a performance checklist, or a repair's own section

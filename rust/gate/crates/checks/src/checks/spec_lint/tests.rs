@@ -263,6 +263,34 @@ fn check_4_a_task_citing_a_lost_id_and_another_feature_s_requirement() {
     assert!(got[0].contains(":2: cites FR-013") && got[0].contains("spec.md does not define"));
 }
 
+// A line and a task's own file of one id are two tasks to every reader, the file open or closed: 528's T92 stood so and no check named it.
+// Asserts SPEC_WORKING_FILES_WHOLE.task_id_on_one_line.
+#[test]
+fn check_7_a_line_and_a_task_s_own_file_of_one_id() {
+    let line = "- [ ] T92 a figure\n      research: rendering\n";
+    let (_dir, dir) = feature(GOOD, Some(line), None);
+    let named = || -> Vec<String> {
+        let found = lint(&dir, &dir).into_iter();
+        found.filter(|b| b.contains(" is taken (")).collect()
+    };
+    let feature = dir.file_name().unwrap().to_string_lossy().into_owned();
+    let number = feature.split('-').next().unwrap();
+    let text = |id: &str| format!("---\nid: F{number}.{id}\ntitle: a page\n---\n\nWhy.\n");
+    std::fs::create_dir_all(dir.join("tasks/closed")).unwrap();
+    std::fs::write(dir.join(format!("tasks/F{number}.T93.md")), text("T93")).unwrap();
+    assert_eq!(named(), Vec::<String>::new());
+    for at in ["tasks", "tasks/closed"] {
+        let file = dir.join(at).join(format!("F{number}.T92.md"));
+        std::fs::write(&file, text("T92")).unwrap();
+        let said = named();
+        assert_eq!(said.len(), 1, "{said:?}");
+        let says =
+            format!("{at}/F{number}.T92.md:1: task id T92 is taken (tasks.md:1) -file a task");
+        assert!(said[0].contains(&says), "{said:?}");
+        std::fs::remove_file(&file).unwrap();
+    }
+}
+
 // Asserts SPEC_WORKING_FILES_WHOLE.task_id_on_one_line.
 #[test]
 fn check_7_a_task_id_taken_twice() {
