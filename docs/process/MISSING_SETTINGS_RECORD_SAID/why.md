@@ -1,7 +1,7 @@
 One build reads another tree's records: a hook's gate reads the coordinator's switches, and the lane's runner reads them for every tree.
-Each looks at a path fixed when it was built, so once a layout moves a record, a build made before the move finds nothing there. When
-the settings moved folder, the hourly step-back, suspended for weeks, refused dispatches because its switch was not found, and the
-runner worked from the wrong hand-in base. Neither said that a file was missing.
+Each looks at a path fixed when it was built, so once a layout moves a record, a build made before the move finds nothing there. Read
+as unset, a missing record makes a suspended hold refuse work, or the runner work from the wrong hand-in base, and nothing points at the
+missing file.
 
 - `never_read_as_unset`: every tree of this project tracks its records, so a missing one was moved or deleted, and what was set in it is
   unknown.
@@ -13,6 +13,8 @@ runner worked from the wrong hand-in base. Neither said that a file was missing.
     record as the default order, the hold of `make tick` reads a missing `step-back.json` as on, and the shell's choice of tools
     (`tools_develop`) reads a missing `switches.json` as not staged. None of them says so.
 - `rule_kept_meanwhile`: a file that is gone may have held either state. The step-back is a hold the GM asked for, and `open` is the state
-  in which the research rules bind, so nothing is set aside on a guess. The port's committed state is the one in force when the file
-  was deleted; where the layout moved the committed file too, it reads `rust-only`.
+  in which the research rules bind, so nothing is set aside on a guess. At `clean` the claims gate refuses every open finding; at `report`
+  it refuses only owed claims and faults of form, so `clean` holds the more in force. The port's committed state is the one in force when the file
+  was deleted; where the layout moved the committed file too, it reads `rust-only`, the
+  state of a switch never set. No source says why that one and not `integrated`.
   - A reader that needs no answer gives none: the knobs' reader refuses, and the lane's step ends before any batch or tick.

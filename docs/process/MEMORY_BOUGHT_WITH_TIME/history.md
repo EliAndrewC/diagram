@@ -1,8 +1,7 @@
 ## Fast, or fit to share (2026-09-07)
 
 - **Weighed**: a full run made as fast as one session could have it, against one that several sessions can run side by side.
-- **Taken**: `slower_is_fine`. The GM asked for both a short run and no overload: `specs/503-top-level-tidy/rulings-2026-09-07.md`. How
-  long the run may take is `TARGET_TIME_RATCHETED`'s.
+- **Taken**: `slower_is_fine`. The GM asked for both a short run and no overload: `specs/503-top-level-tidy/rulings-2026-09-07.md`.
 - **Reopens**: the sessions moved to machines of their own.
 
 ## Three tiles at once (2026-10-04, 324)
@@ -11,12 +10,16 @@
 - **Taken**: `width_measured` and `undoing_put_to_gm`. The GM accepted the slower render:
   `specs/503-top-level-tidy/rulings-2026-10-04.md`.
 - **Rejected**: the count chosen at launch from the machine's load, which changes too fast to be read once.
+- **Rejected**: a finer grid of tiles (2026-10-05, 326): it saved 10 to 20 MB more, and each one broke the bound of 3.81 s on a render, 324's
+  mean of 3.41 s and 0.4 s more (`specs/326-tile-clip/spec.md`, SC-002).
 - **Reopens**: a render's peak that no longer rises with the tiles at once.
 
 ## A table in the engine's guide, or a decision (2026-12-23, 503 T43)
 
 - **Weighed**: the trades left in a table, against a decision the settings cite.
 - **Taken**: a decision (503 request.md, 2026-12-22).
+- **Rejected**: the table alone: a ruling kept outside the process decisions is a second way of tracking what was decided, by whom and why
+  (the same request, about 10:45 AM). The table stays, for its figures.
 - **Reopens**: the memory limit raised well past what the sessions use together.
 - **Measurements**: the setting as it stands
   - `2026-12-23T17-31-51Z`: `TILE_WORKERS` is 3, as first measured (324)
@@ -26,7 +29,10 @@
 - **Weighed**: how check bundles started together are kept from filling the memory. On 2026-12-23 seven, of 208 to 228 MB each, started
   within a minute, and three processes were killed (`docs/process/audits/record-places.md`).
 - **Weighed**: which decision owns it: this one, `MEASURED_MAX_BUILDERS`, `WAIT_BOUNDED_BY_PRODUCER` and `RECORD_CHECKS_OWED_BY_WORDS`.
+- **Weighed**: a wait with no end for every caller, against one that ends for a landing.
 - **Taken**: `record_takes_turns`, here: the same rule, time given up for memory, at another place.
+- **Taken**: a landing's wait ends at 900 s, a GUESS (`docs/process/audits/record-places.md`); `why.md` has the reason, under
+  `record_takes_turns`.
 - **Rejected**: a `make` put on the research sessions' PATH, the stopgap of 2026-12-22: it held only the calls whose session's PATH named
   it, and said nothing of the wait.
 - **Rejected**: `MEASURED_MAX_BUILDERS`: it sets how many builders work at once, by what lands; the record's commands are no builders.

@@ -115,10 +115,6 @@
       "name": "scripts/hooks/l7r-hook"
     },
     {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
-      "name": "tests/hooks/test-one-build.sh"
-    },
-    {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "docs/process/audits/tools-red-repair.md"
     },
@@ -128,7 +124,15 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "scripts/hooks/lib/tool-source.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-12-07.md"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-23.md"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -172,6 +176,14 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "tests/hooks/test-one-build.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/why.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/why.md",
       "name": "tests/hooks/test-one-build.sh"
     }
   ],

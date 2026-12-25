@@ -5,6 +5,8 @@
   turn once for each pending agent and handed over a watchdog to run.
 - **Taken**: the report and the watch, as `stall_reported`, `watched_midturn` and `stall_shape`, at the merge of 2026-08-29. The
   dropped script's one extra answer was carried over as `pending_listed`, for the pairing guard (151 T031).
+- **Taken**: the limit of 2 days, there since the script's first form (commit 0eada3a01c, `AGENT_RECENT_S`). The decision's text did not
+  name it until 2026-12-22. No ruling and no reason for it is recorded.
 - **Rejected**: the Stop hook. It would have held a turn for an agent, which the doctrine the GM had ruled on declines
   (`docs/process/iteration-loop/part-2.md` records the choice).
 - **Reopens**: a stall found by hand that neither the prompt nor the watch reported.
@@ -62,7 +64,7 @@
 ## Where the code and the text disagreed at the close-out (502 T59, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `scan` in `agent_stall_hooks.rs` (502 T62): `std::fs::read_dir(dir)` lists the `subagents` directory alone and never the directories below it.
-- **Taken**: the text stands, decided before the conversion ("A background agent whose transcript ends on a tool result, unchanged for 5 minutes, is reported at the session's next prompt"), and the code is to follow, filed as 502 T62.
+- **Taken**: the text stands, as decided before the conversion (`stall_shape`, `stall_reported`), and the code is to follow, filed as 502 T62.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a stalled agent launched by a workflow is reported neither at a prompt nor by the watch, so the session goes on waiting for it. No ruling narrowed `stall_shape`.
 - **Reopens**: a workflow is found to tell the session itself of each of its agents that hangs, so a report at the prompt only repeats a stall already announced (502 T62).
 
@@ -71,25 +73,31 @@
 - **Weighed**: `scan` read the `subagents` directory alone. Of the transcripts kept on 2026-12-23, 5,357 are workflow agents', in
   `subagents/workflows/<run>/`, and 5,287 of those end on a `user` record though they finished: their structured answer's tool
   result, marked `toolEndsTurn`. Two workflow agents had hung, 20 and 29 hours before, each on an `api-request`, a record the harness
-  writes after the `user` record as it asks the model; neither was reported.
+  writes after the `user` record as it asks the model; neither was reported. The figures are from 502 T62's plan section, a script's
+  reading of the last record of every transcript kept. The task line's 1,008, counted the day before, has no method recorded, so why it is
+  smaller is not known.
 - **Taken**: `stall_reported` reads the workflow directories and names the run to resume. `stall_shape` counts an `api-request` as
-  waiting, and a `toolEndsTurn` result or an interruption as ended.
+  waiting, and a `toolEndsTurn` result or an interruption as ended. No ruling of the GM's changed that condition: the task's plan section
+  did, to report the agents that hang and none that finished.
 - **Rejected**: reading the directories with the old shape, which would have reported every finished workflow agent at every prompt.
 - **Reopens**: the harness stops writing `toolEndsTurn`, or a workflow is found to tell the session of each of its agents that hangs.
 
 ## 2026-11-23: a builder waiting on a dead watch is named (451 T193)
 
 - **Weighed**: which agents to name. A builder waited about an hour on a watch that had ended, while the idle check stayed silent
-  because a tracked agent counted as running. Replayed over that day's Stops, every agent with no live work would have been 21 named.
+  because a tracked agent counted as running. Replayed over that day's Stops, every agent with no live work would have been 21 named
+  (the replay is in 451 T193's plan section, as is every figure here).
 - **Taken**: `stalled_builder_named`, for builders of an open task: 5 named in the same replay, none of them at work.
 - **Rejected**: every agent that reads as running, since the oldest of the 21 had been silent 6.7 days.
 - **Reopens**: a builder named while it was at work, or one found stuck by hand that the check did not name.
 
 ## 2026-11-23: the check outlasts a watch, and names only work in progress (451 T201)
 
-- **Weighed**: a wait of 600 s, against one that covers a `Monitor`'s cap; and an open box, against a task in progress. A builder whose
+- **Weighed**: a wait of 600 s, against one that covers a `Monitor`'s cap; an open box, against a task in progress; and
+  every hold read, against only one that names the task. A builder whose
   watch ended after the wait was named only at a later Stop, and two builders of tasks that were waiting or set down were named.
-- **Taken**: `looks_outlast_a_watch`, and `stalled_builder_named` held to a task in progress.
+- **Taken**: `looks_outlast_a_watch`, and `stalled_builder_named` held to a task in progress, a hold that names the task alone read
+  (451 T201's plan section; `why.md` has the reason).
 - **Rejected**: a detached process that goes on looking: only the hook's own exit wakes the session.
 - **Reopens**: the harness changes a `Monitor`'s cap, or stops honoring a hook `timeout` of 2,760 s.
 

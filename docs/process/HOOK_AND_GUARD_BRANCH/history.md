@@ -5,10 +5,10 @@
 - **Taken**: `guard_from_develop`, for now, until the process review rules. The GM's words are in
   `specs/503-top-level-tidy/rulings-2026-12-07.md`, RN-101. The guard binary had come from `develop` since 464 T62.
 - **Taken**: `crash_falls_back` and `failed_build_falls_back`, at about 0.6 ms a call for reading the input first.
-- **Rejected**: the wrapper from `develop` too: a syntax error in it exits 2, which the harness reads as a block on every call.
+- **Rejected**: the wrapper from `develop` too: nothing then stood between a broken wrapper and every session's calls.
 - **Rejected**: the last good build of `develop` answering while a build stands failed, as it had until then: the task asked for `main`'s.
-- **Reopens**: the process review taking the guards back to `main`; a wrong block of a `develop` guard that locks sessions out; or
-  `main`'s guard answering for long stretches, when the last good build may be the better fallback.
+- **Reopens**: the process review taking the guards back to `main`; or a wrong block of a `develop` guard that locks sessions
+  out.
 
 ## A log entry with a name waiting, or a decision (2026-12-22, 503 T42)
 
@@ -35,18 +35,36 @@
 
 - **Weighed**: each tree that is no builder's compiling the tools where its code differs from `develop`'s, as it had, against `develop`'s
   copy for all of them. The coordinator's tree alone had built 46 times, 246 minutes, in 36 hours.
-- **Taken**: `guard_from_develop` for every call and for the gate's tools, on the GM's words of 2026-11-29 and 2026-12-20 to 24. A copy
-  older than the code of the tree it runs in says so in one line.
+- **Taken**: `guard_from_develop` for every call and for the gate's tools, on the GM's words of 2026-11-29 to 2026-12-24, which stand in
+  the comment on `tools_which` in `scripts/hooks/lib/tool-source.sh` and in commit `49f94c5abc`; no feature or task records them. Those for a
+  builder's tree are in `specs/503-top-level-tidy/rulings-2026-12-23.md`. A copy older than the code of the tree it runs in says so in one line.
 - **Taken**: `failed_build_falls_back` gives the last good build of `develop`, in place of `main`'s guard, which had to be compiled.
+- **Taken**: `crash_falls_back` gives another kept guard, else the last one the tree has, in place of `main`'s guard (commit `49f94c5abc`):
+  no hook compiles.
 - **Rejected**: the tree's own build where a reader is older than the data it reads (477 T72): it is a second place that compiles, and
   the line names the setting that asks for it.
-- **Reopens**: a record misread by an older copy and acted on, or `develop`'s refresh failing for long stretches.
+- **Reopens**: a record misread by an older copy and acted on, or more than 5% of the last 200 landed tasks landed while
+  `develop`'s last build stood failed (a GUESS).
 
 ## A failed build of the tools opens a repair (2026-12-23, recorded 2026-12-25 by 528 T48)
 
 - **Weighed**: a compile check kept in the promotion, or a failed refresh after it that reaches somebody as blocking work.
 - **Taken**: `failed_build_opens_repair`, from commit `e303837123`. The GM's words stand in `docs/process/audits/tools-red-repair.md`; no feature or
   task records them.
+- **Rejected**: the compile check in the promotion: a break there reaches `develop` and not `main`, and validation enforces more before `main`
+  (the GM, `specs/503-top-level-tidy/rulings-2026-12-23.md`). Of 16 failed builds from 2026-12-20 to 2026-12-23, 12 were one break of two
+  tasks that crossed (`docs/process/audits/tools-red-repair.md`).
 - **Rejected**: an ident of its own, or `TOOL_BUILD_SHARED_BY_CONTENT`, for this rule: it is owed only because `failed_build_falls_back` lets
   the work go on, and changing either would mean weighing the other again.
-- **Reopens**: such failures often enough to cost throughput; the compile check in the promotion is then weighed again.
+- **Reopens**: repairs opened by `failed_build_opens_repair` past 5% of the last 200 landed tasks (a GUESS); the compile check in the
+  promotion is then weighed again.
+
+## A command the kept copy does not know, in promotion (2026-12-24)
+
+- **Weighed**: the check tree building its own tool for such a command, as commit `a209f79190` had left it; a red; or the command left out
+  and counted. In the 36 hours before that commit the check tree had made 60 builds, 156 minutes.
+- **Taken**: left out, named in one line and counted (`guard_from_develop`), on the GM's word that promotion has no compile check (commit
+  `2995c0a386`; no feature or task records it). No such command had come up since `a209f79190`.
+- **Rejected**: the build: it is a second place that compiles.
+- **Rejected**: a red: no source gives a reason.
+- **Reopens**: a fault validation finds in a command that promotion left out.

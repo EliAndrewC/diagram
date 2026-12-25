@@ -3,8 +3,8 @@ certificate wrote no further record, and its session took it to be running for t
 
 - `stall_shape`: the transcript is the only sign of life there is. An agent waiting for its next turn leaves a tool result last, or
   the `api-request` the harness writes as it asks the model; a finished one leaves its own reply.
-  - A workflow's agent asked for a structured answer finishes on that answer's tool result, which the harness marks `toolEndsTurn`:
-    5,287 of the 5,357 workflow agents' transcripts kept on 2026-12-23. Without the mark each would be reported as stalled.
+  - A workflow's agent asked for a structured answer finishes on that answer's tool result, which the harness marks `toolEndsTurn`,
+    so the mark means that it has ended.
   - An agent that was stopped ends on `[Request interrupted by user`. Nothing is owed to it, so it is not reported.
   - An agent hung inside a tool call ends on the `assistant` record that made the call, so it is not reported. A long call at work
     looks the same.
@@ -33,7 +33,8 @@ certificate wrote no further record, and its session took it to be running for t
 - `stalled_builder_named`: a watch can end without its notice reaching the builder that started it. The builder has ended its turn,
   so its transcript ends on its own reply and `stall_shape` takes it for finished; only its live work tells the two apart. The
   session gets no prompt while it waits, so the check that runs after its Stop is what speaks.
-  - A hold does not silence it, because a hold stops new tasks and this builder was started already.
+  - A hold on the feature stops tasks not yet started, and this builder was started already. A hold that names its task is on that task,
+    started or not, so its builder is meant to stand still.
   - The 600 s is about twice the longest silence measured of an agent at work, 281 s. A longer foreground call is no stall: the
     harness lists an agent in mid-turn as running.
   - Only a builder of a task in progress is named: its box open, started since it last landed, not waiting on another task, not held by

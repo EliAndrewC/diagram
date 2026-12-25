@@ -90,6 +90,10 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+      "name": "specs/326-tile-clip/spec.md"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
       "name": "specs/501-lane-builder-followups-8/request.md"
     },
     {

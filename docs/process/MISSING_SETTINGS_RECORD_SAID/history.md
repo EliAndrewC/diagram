@@ -1,7 +1,9 @@
 ## Said, not read as unset (2026-12-08, 477 T174)
 
-- **Weighed**: after 484 T13 moved the settings and two tools took the files for unset: read the switch at both paths during a move; run
-  the build of the tree being judged; or have the reader say that the record is missing.
+- **Weighed**: 484 T13 had moved the settings, and two tools took the files for unset. The hourly step-back, suspended since 2026-10-21,
+  refused every builder's dispatch; the lane's runner batched staged hand-ins as ones from `origin` (477 T176). Neither said that a file was
+  missing. The remedies: read the switch at both paths during a move; run the build of the tree being judged; or have the reader say that
+  the record is missing. The reasons below are those of the hand-in, commit `7c5f15512f`.
 - **Rejected**: both paths: a build cannot know a path chosen after it was made, so that mends only the direction that did not fail.
 - **Rejected**: the judged tree's own build as the whole answer: it would build the coordinator's gate inside a dispatch hook, and the
   runner is one process for every tree.
@@ -12,8 +14,10 @@
 
 - **Weighed**: for the research switch, `make switches` and the port switch, each found reading a missing record as unset: refuse, or
   answer with a state and say that the record is missing.
-- **Rejected**: a refusal by the shared research reader itself: its callers want a state. The guard on research starts refuses instead.
+- **Rejected**: a refusal by the shared research reader itself: its callers want a state. The guard on research starts refuses instead
+  (the hand-in, commit `56fc4acf65`).
 - **Taken**: `rule_kept_meanwhile` for the three, `make switches` treating a missing record as it does a malformed one.
+  What the claims switch's two states refuse is 445 T02's.
 - **Reopens**: a reader whose kept state stops work that the missing record had allowed.
 
 ## An ident of its own (2026-12-25, 528 T89)
