@@ -604,6 +604,10 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests/apply.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests/apply.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
     },
     {

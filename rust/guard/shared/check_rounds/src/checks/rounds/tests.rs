@@ -844,23 +844,6 @@ fn a_silent_check_is_closed_by_name_or_silence() {
     assert_eq!((empty.closed, empty.still_running), (0, 0));
 }
 
-// An `apply-edits` after many `make` words is read in steps that grow with the text: `APPLY` starts at its segment's first `make`, since
-// trying each one to its segment's end takes the square of their count. The steps are the measure, so a slow machine changes nothing.
-#[test]
-fn an_apply_edits_after_many_makes_is_read_without_trying_each() {
-    let command = format!("{}; make apply-edits FROM=r.md", "make x ".repeat(1_000));
-    let within = |pattern: &str| {
-        let mut built = l7r_base::regex::builder(pattern);
-        let bounded = built.backtrack_limit(100_000).build().unwrap();
-        let found = bounded.captures(&command);
-        found.map(|c| c.map(|c| c[1].to_owned())).ok()
-    };
-    let found = Some(Some("r.md".to_owned()));
-    assert_eq!(within(super::APPLY.as_str()), found);
-    let each = r"\bmake\b[^;&|]*?\bapply-edits\b[^;&|]*\bFROM=(\S+)";
-    assert_eq!(within(each), None);
-}
-
 #[test]
 fn a_reversal_refuses_its_own_builders_dispatch_and_lets_another_builders_through() {
     // A reversal holds only the builder who made it: another builder never touched the file.
