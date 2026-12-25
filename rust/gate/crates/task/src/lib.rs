@@ -36,6 +36,7 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "task-tag" => task_tag::cli(args, cwd),
         // a closing feature's open tasks carried into its successors
         "task-move" => task_add::task_move::cli(args, cwd),
+        "specs-move" => task_add::task_move::layout::cli(args, cwd),
         "task-add" => task_add::cli(args, cwd, &std::env::var("TASK_TITLE").unwrap_or_default()),
         "set-down" => set_down::cli(args, cwd),
         // the picks held for the GM's go, which the scheduling policy passes over

@@ -52,6 +52,11 @@ fn a_research_feature_owes_each_question_its_claims_or_its_line() {
         json!(each[..1])
     );
     assert_eq!(ask(&root, &["--missing-json"]).stdout, "[]\n");
+    // and it is the same of a feature moved to the folder of its state, whose claims stand in the same repository
+    let to = root.join("specs/closed/features/500-x");
+    std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+    std::fs::rename(&d, &to).unwrap();
+    assert_eq!(missing_each(&[&to]).unwrap(), each[..1]);
 }
 
 // The cases below each have a tree of their own, so that each reads only the index it writes and stays quick.

@@ -2,6 +2,7 @@
 // a change's words and re-pointing; an accept's audit and its hold of one counted figure to its budget. `rules.rs` asks each at a
 // hamlet stage's sizes, `sheets.rs` on a pool-sheet stage's sheets.
 
+use l7r_gate_core::spec_dir::resolve;
 use std::path::Path;
 
 use l7r_base::pyjson::py_str;
@@ -89,7 +90,7 @@ pub(in super::super) fn repoint_refusal(root: &Path, derivation: &str, verdict: 
     if derivation.is_empty() != verdict.is_empty() {
         return Ok("re-pointing a stage names both its DERIVATION= and its VERDICT=".to_owned());
     }
-    if !derivation.is_empty() && !root.join(derivation).is_file() {
+    if !derivation.is_empty() && !resolve(root, derivation).is_file() {
         return Ok(format!("no derivation at {derivation}"));
     }
     if !verdict.is_empty() && verdict_of(&root.join(verdict))? != SOUND {

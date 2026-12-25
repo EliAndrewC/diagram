@@ -25,6 +25,8 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-md-size";
 use super::MD_SIZE_CAP as CAP;
 // One row `{"file","bytes"}` per .md that was over the bar when the check began.
 pub(super) use l7r_records::features::archive::size_row::BASELINE;
+use l7r_records::features::lookup::{features, At, Feature, Which};
+use l7r_records::features::spec_dir::placed;
 // One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
 // PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls
 pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
@@ -100,9 +102,11 @@ fn rolling_row(v: &Value) -> Option<Rolling> {
     })
 }
 
-fn baseline(text: &str, bad: &mut String) -> BTreeMap<String, usize> {
+// The baseline's rows, each file at the path it stands at now: a row names a feature's by its number, as the rolling list's do.
+fn baseline(homes: &[Feature], text: &str, bad: &mut String) -> BTreeMap<String, usize> {
     rows(text, BASELINE, bad, baseline_row)
         .into_iter()
+        .map(|(file, bytes)| (placed(homes, &file), bytes))
         .collect()
 }
 
@@ -240,6 +244,7 @@ fn judge(
 // PROCESS: MARKDOWN_SIZE_CAPPED.baseline_shrinks
 fn raised(
     root: &Path,
+    homes: &[Feature],
     base: &str,
     listed: &BTreeMap<String, usize>,
     moved: &BTreeMap<&str, &str>,
@@ -248,7 +253,7 @@ fn raised(
     if base.is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
         return String::new();
     }
-    let was = baseline(&git_text(root, &["show", &spec]), &mut String::new());
+    let was = baseline(homes, &git_text(root, &["show", &spec]), &mut String::new());
     let mut out = String::new();
     for (file, n) in listed {
         let then = was
@@ -319,16 +324,21 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     }
     let base = base.unwrap_or_else(|| l7r_gate_core::delta_base::of(root));
     let mut err = String::new();
+    let homes = features(At::Tree(root), Which::All).unwrap_or_default();
     let listed = baseline(
+        &homes,
         &std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default(),
         &mut err,
     );
-    let rolling = rows(
+    let mut rolling = rows(
         &std::fs::read_to_string(root.join(ROLLING)).unwrap_or_default(),
         ROLLING,
         &mut err,
         rolling_row,
     );
+    for series in &mut rolling {
+        series.file = placed(&homes, &series.file);
+    }
     for file in listed.keys().filter(|f| !root.join(f).is_file()) {
         let _ = writeln!(err, "md-size: {BASELINE} names {file}, no file - a moved file's row takes its new path, a removed file's row goes.");
     }
@@ -370,7 +380,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
         .iter()
         .filter_map(|(f, o)| Some((f.as_str(), o.as_deref()?)))
         .collect();
-    err += &raised(root, &base, &listed, &moved);
+    err += &raised(root, &homes, &base, &listed, &moved);
     if err.is_empty() {
         Outcome::out(String::new())
     } else {

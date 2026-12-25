@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 use super::super::{overlap, Entry, State};
 use super::{boxes, dir_of, Board, Source, Tree, Work};
 use l7r_base::builder_pool::crates_of;
-use l7r_records::features::task_view;
+use l7r_records::features::{lookup, task_view};
 
 // The repository's top directories a path in a line starts with.
 const TOPS: [&str; 11] = [
@@ -302,6 +302,9 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
             } else {
                 word.to_owned()
             }]
+        } else if lookup::in_numbered(word).is_some() {
+            // a feature's file by its number, `F498/plan.md`, the form it has wherever the feature stands (498 FR-009)
+            vec![word.to_owned()]
         } else if word.contains("::") {
             crates.of_module(word)
         } else if Path::new(word).extension().is_some_and(|e| e == "rs") && !word.starts_with('/') {

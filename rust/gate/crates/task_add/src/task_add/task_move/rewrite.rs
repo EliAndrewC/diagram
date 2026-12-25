@@ -16,6 +16,7 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::names::STANDALONE;
 use l7r_records::features::lookup::{same_number, task_file};
 use l7r_records::features::task_view::{MOVED_FROM, WAITS_ON};
 use l7r_records::features::tasks::id_key;
@@ -72,6 +73,24 @@ fn lead(before: &str) -> Option<&'static str> {
 // Where the move sends the closing feature's tasks: each moved id's key (`T241`) to its new feature number and id.
 pub(crate) type Moved = BTreeMap<String, (String, String)>;
 
+// Task `n` of the feature `f` as a text names it, `489 T07`; a standalone one by its id alone.
+pub(crate) fn said(f: &str, n: &str) -> String {
+    if f == STANDALONE {
+        n.to_owned()
+    } else {
+        format!("{f} {n}")
+    }
+}
+
+// The whole id of task `n` of the feature `f`, `F489.T07`; a standalone one's is `S118`.
+pub(crate) fn whole_id(f: &str, n: &str) -> String {
+    if f == STANDALONE {
+        n.to_owned()
+    } else {
+        format!("F{f}.{n}")
+    }
+}
+
 // The feature a moved line or section reads its bare references in: the origin its line names, else the closing feature.
 pub(crate) fn origin(line: &str, closing: &str) -> String {
     ORIGIN
@@ -93,7 +112,7 @@ pub(crate) fn qualify(text: &str, from: &str, to: &str, closing: &str, moved: &M
             Some((f, new)) if f == to && lead(&out).is_some() => {
                 write!(out, "{new}")
             }
-            Some((f, new)) => write!(out, "{f} {new}"),
+            Some((f, new)) => write!(out, "{}", said(f, new)),
             None => write!(out, "{from} {id}"),
         };
         last = at.end;
@@ -162,7 +181,7 @@ fn waited(list: &str, closing: &str, moved: &Moved) -> Vec<String> {
     let new = |word: &str| {
         let ours = task_file(word).filter(|(f, _)| same_number(f, closing));
         let at = ours.and_then(|(_, t)| moved.get(&id_key(t)));
-        at.map_or_else(|| word.to_owned(), |(f, n)| format!("F{f}.{n}"))
+        at.map_or_else(|| word.to_owned(), |(f, n)| whole_id(f, n))
     };
     words.map(new).collect()
 }
@@ -198,7 +217,7 @@ pub(crate) fn crossing(
             };
             if let Some((home, (f, n))) = moved.get(&waiter).zip(moved.get(&on)) {
                 if home.0 != *f {
-                    out.entry(waiter).or_default().push(format!("F{f}.{n}"));
+                    out.entry(waiter).or_default().push(whole_id(f, n));
                 }
             }
         }
@@ -232,7 +251,7 @@ pub(crate) fn own_file(
     let mut out: Vec<(&str, String)> = Vec::new();
     for (key, value) in fields {
         let value = match key {
-            "id" => format!("F{to}.{id}"),
+            "id" => whole_id(to, id),
             "touches" => value.to_owned(),
             "waits-on" | MOVED_FROM => continue,
             _ => qualify(value, &from, to, closing, moved),
@@ -279,11 +298,8 @@ pub(crate) fn section(
 ) -> String {
     let (to, id) = new;
     let qualified = |text: &str| qualify(text, from, to, closing, moved);
-    let whole = format!("F{closing}.{old}");
-    let forms = [
-        (old, id.to_owned()),
-        (whole.as_str(), format!("F{to}.{id}")),
-    ];
+    let was = whole_id(closing, old);
+    let forms = [(old, id.to_owned()), (was.as_str(), whole_id(to, id))];
     let line = |l: &str| {
         let title = l.trim_start_matches('#');
         let hashes = &l[..l.len() - title.len()];

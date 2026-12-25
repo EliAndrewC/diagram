@@ -1,7 +1,8 @@
 # The types of work
 
 A draft for the GM's review (495 T37, 2026-12-19; the shapes added after his first round and moved to [shapes.md](shapes.md) after
-his second, 500 T54, 2026-12-22). Nothing reads this file, and nothing is in force until he signs it off.
+his second, 500 T54, 2026-12-22). No tool reads this file; `make specs-move`
+(498 T12) has its signs copied in `types.rs`, to give each open task its type. Nothing else is in force until he signs it off.
 
 A **type** says what a piece of work is about, so that the questions worth asking about such work can be kept in one place. There
 are eleven, in two groups. The first eight say what the work touches; the last three say what it does. A task can be of several

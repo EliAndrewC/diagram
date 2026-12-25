@@ -270,6 +270,30 @@ fn a_rename_a_renumber_and_a_copy() {
     assert!(!is_new(&at, "specs/392-held/spec.md", "held"));
 }
 
+// Catches the commit of a moved feature refused as a new one when it is run from another repository: the spec's old directory is gone, and
+// the session's own repository holds no such spec. One truly new there is still asked for its approval.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
+#[test]
+fn a_moved_feature_committed_from_another_repository_is_not_new() {
+    let (_dir, at, _) = repo("moved-there");
+    let (_other, here, _) = repo("moved-here");
+    git(&here, &["mv", "specs/377-held", "specs/300-other"]);
+    git(&here, &["commit", "-q", "-m", "none of that name"]);
+    moved(&at, "specs/377-held", "specs/open/features/377-held");
+    // too little left alike for git to call it a rename
+    let to = format!("{at}/specs/open/features/377-held/spec.md");
+    std::fs::write(to, "another text of the same feature\n").unwrap();
+    git(&at, &["add", "-A"]);
+    let cmd = format!("cd {at} && git commit -m x");
+    let none: [String; 0] = [];
+    assert_eq!(judge_staging(&cmd, &here, || &none[..]), []);
+    spec(&at, "390-new", "# new\n");
+    git(&at, &["add", "-A"]);
+    let new = judge_staging(&cmd, &here, || &none[..]);
+    assert_eq!(new.len(), 1);
+    assert!(new[0].1.contains("390-new"));
+}
+
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved.
 #[test]
 fn an_issue_filed_for_the_gm_is_approved_by_his_standing_words() {

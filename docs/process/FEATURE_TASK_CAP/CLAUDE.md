@@ -9,6 +9,8 @@ A feature holds fewer than 100 tasks: a full one stays open and takes no more, a
   under `task_cap`.
 - `moved_only_at_close`: `make task-move` carries every open task of a feature into its successors, under new numbers, so that the
   feature can close. It is for a feature the GM asks to close.
+- `general_to_standalone`: with `TO=standalone`, `make task-move` turns the open tasks of a feature that only gathers follow-ups into
+  standalone tasks, which no cap counts. A task that a builder's tree or a waiting hand-in holds stays until it is let go.
 - `successor_part_filled`: the move fills each successor to 50 tasks at most (a GUESS), its own among them, and never to the cap,
   whatever the fill is set to. The rest go to a further successor, which the move claims. A queue entry's tasks go together, and
   one too large for an empty successor is refused: split the entry.

@@ -330,8 +330,9 @@ impl Memo {
     }
 }
 
-// What is missing for each feature directory of `dirs`, in order, each item opening with its feature. The repository is taken to be
-// two directories above each, as it is for `specs/NNN-<name>`. This is what the closing check refuses on (`reviews::closing::ImplCheck`).
+// What is missing for each feature directory of `dirs`, in order, each item opening with its feature. The repository is the
+// one whose `specs/` holds each, in either layout: read as two directories above, a feature in `specs/closed/features/` found no claim
+// and owed every check (498 T12). This is what the closing check refuses on (`reviews::closing::ImplCheck`).
 //
 // # Errors
 //
@@ -342,11 +343,11 @@ pub fn missing_each(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     let mut out = Vec::with_capacity(dirs.len());
     for d in dirs {
         let real = super::flight::resolved(d);
-        let root = real
-            .parent()
-            .and_then(Path::parent)
-            .ok_or_else(|| "IndexError: 1".to_owned())?;
-        let (_, miss) = report(root, d, &mut |r| memo.get(r))?;
+        if real.parent().and_then(Path::parent).is_none() {
+            return Err("IndexError: 1".to_owned());
+        }
+        let root = l7r_records::features::lookup::place_of(&real).0;
+        let (_, miss) = report(&root, d, &mut |r| memo.get(r))?;
         let n = name(d);
         out.push(
             miss.iter()

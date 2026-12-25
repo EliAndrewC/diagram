@@ -251,3 +251,35 @@ fn a_text_is_handed_on_at_its_last_asking_and_copied_before_it() {
     assert_eq!(got[3].as_ref().map(|t| t.as_ptr()), at, "the very text");
     assert_eq!(read.keys().collect::<Vec<_>>(), ["b"]);
 }
+
+// Catches a settings row that names a feature's file by its number and is read as a path: its file is found in whichever folder the
+// feature stands, and a number two features share, or no feature has, names none.
+#[test]
+fn a_row_s_file_is_placed_where_its_feature_stands_and_known_by_either_form() {
+    let t = TempDir::new("spec-dir-placed");
+    let root = t.path();
+    for d in ["open/features/498-y", "closed/features/196-x", "196-w"] {
+        mk(root, &format!("specs/{d}"));
+    }
+    let homes = lookup::features(lookup::At::Tree(root), lookup::Which::All).unwrap();
+    for (said, at) in [
+        ("F498/plan.md", "specs/open/features/498-y/plan.md"),
+        ("F498/plan/*.md", "specs/open/features/498-y/plan/*.md"),
+        ("specs/498-y/plan.md", "specs/open/features/498-y/plan.md"),
+        ("196-x/a/b.md", "specs/closed/features/196-x/a/b.md"),
+        ("F196/a.md", "F196/a.md"),
+        ("F7/a.md", "F7/a.md"),
+        ("docs/a.md", "docs/a.md"),
+        ("README.md", "README.md"),
+    ] {
+        assert_eq!(placed(&homes, said), at);
+    }
+    let plan = "specs/open/features/498-y/plan.md";
+    for said in [plan, "F498/plan.md", "498-y/plan.md"] {
+        assert!(names(said, plan), "{said}");
+    }
+    for said in ["F498/spec.md", "F49/plan.md", "plan.md", ""] {
+        assert!(!names(said, plan), "{said}");
+    }
+    assert!(names("docs/a.md", "docs/a.md") && !names("F498/a.md", "docs/a.md"));
+}

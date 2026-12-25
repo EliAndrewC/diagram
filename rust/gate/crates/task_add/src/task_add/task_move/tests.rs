@@ -403,6 +403,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
         date: "2026-12-17".into(),
         common: Some(common.clone()),
         open_repairs: Vec::new(),
+        stay: std::collections::BTreeSet::new(),
         claim: &claim,
     };
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
@@ -489,6 +490,7 @@ fn a_refused_move_writes_nothing() {
         date: "d".into(),
         common: Some(common),
         open_repairs: Vec::new(),
+        stay: std::collections::BTreeSet::new(),
         claim: &claim,
     };
     let err = run(&root, &d, &[root.join("specs/9002-y-2")], &s).unwrap_err();
@@ -624,6 +626,7 @@ fn a_full_successor_receives_none_and_an_oversized_entry_is_refused() {
         date: "d".into(),
         common: Some(common),
         open_repairs: Vec::new(),
+        stay: std::collections::BTreeSet::new(),
         claim: &claim,
     };
     let err = run(&root, &d, &[to.clone()], &one).unwrap_err();
@@ -635,6 +638,7 @@ fn a_full_successor_receives_none_and_an_oversized_entry_is_refused() {
         date: "d".into(),
         common: None,
         open_repairs: Vec::new(),
+        stay: std::collections::BTreeSet::new(),
         claim: &claim,
     };
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
@@ -693,6 +697,7 @@ fn a_map_that_does_not_read_or_would_loop_refuses_the_move_before_any_write() {
         date: "d".into(),
         common: Some(common),
         open_repairs: Vec::new(),
+        stay: std::collections::BTreeSet::new(),
         claim: &claim,
     };
     put(&root.join(super::MAP), "not a map line\n");
@@ -775,6 +780,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
                 ..Default::default()
             })
             .into(),
+        stay: std::collections::BTreeSet::new(),
         claim: &claim,
     };
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
@@ -858,6 +864,7 @@ fn a_fix_made_before_the_move_stands_made_in_the_successor() {
         date: "2026-12-18".into(),
         common: None,
         open_repairs: Vec::new(),
+        stay: std::collections::BTreeSet::new(),
         claim: &|_: &str| Err("no further successor".to_owned()),
     };
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
@@ -894,6 +901,7 @@ fn a_wait_between_two_successors_is_carried() {
         date: "2026-12-24".into(),
         common: None,
         open_repairs: Vec::new(),
+        stay: std::collections::BTreeSet::new(),
         claim: &claim,
     };
     // T01 and T02 to 9002 as T03 and T04; T03, T05 and T04 to 9003
@@ -957,6 +965,7 @@ fn a_task_that_is_a_file_moves_as_one() {
         date: "2026-12-24".into(),
         common: Some(common.clone()),
         open_repairs: Vec::new(),
+        stay: std::collections::BTreeSet::new(),
         claim: &|_: &str| Err("no further successor".to_owned()),
     };
     assert!((s.claim)("x").is_err());
@@ -1002,4 +1011,52 @@ fn a_task_that_is_a_file_moves_as_one() {
         String::from_utf8_lossy(&staged),
         "specs/9001-x/tasks/closed/F9001.T07.md\nspecs/9001-x/tasks/closed/F9001.T08.md\nspecs/9002-y-2/tasks/F9002.T03.md\nspecs/9002-y-2/tasks/F9002.T06.md\n"
     );
+}
+
+// `make task-move F=9001 TO=standalone`: the tasks that are files become standalone ones, their old files and reviews gone and the map
+// saying where they went; one that a tree of the pool holds stays, file and review; and a feature with a task that is still a line is
+// refused with nothing written.
+// Asserts FEATURE_TASK_CAP.general_to_standalone.
+#[test]
+fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
+    let dir = crate::held::repo("move-alone");
+    let root = crate::tests::root_of(&dir);
+    let env = crate::tests::env_of(&[]);
+    let cli = || super::cli_with(&words(&["9001", "standalone"]), &root, &env);
+    let d = root.join("specs/9001-x");
+    for (t, title) in [
+        ("T07", "seven, after T08"),
+        ("T08", "eight"),
+        ("T09", "held"),
+    ] {
+        let text = format!("---\nid: F9001.{t}\ntitle: {title}\nkind: local/tooling\n---\n\n### {t} (why)\n\nIt.\n");
+        put(&d.join(format!("tasks/F9001.{t}.md")), &text);
+    }
+    put(&d.join("tasks.md"), "# Tasks\n\n- [ ] T10 a line\n");
+    let review = json!({"tasks": {"T07": {"verdict": "CLEAR"}, "T09": {"verdict": "CLEAR"}}});
+    put(&d.join("plan-review.json"), &review.to_string());
+    let common = l7r_base::layout::common_dir(&root).unwrap();
+    let trees = json!({"trees": [
+        {"tree": "/x/b1", "feature": "9001-x", "tasks": ["T09"], "since": ""},
+        {"tree": "/x/b2", "feature": "77", "tasks": ["T07", "9001:T09"], "since": ""},
+    ]});
+    put(&common.join("builder-pool.json"), &trees.to_string());
+    let line = cli();
+    assert_eq!(line.code, 2, "{}", line.stdout);
+    assert!(line.stderr.contains("T10 is a line"), "{}", line.stderr);
+    assert!(d.join("tasks/F9001.T07.md").is_file());
+    put(&d.join("tasks.md"), "# Tasks\n");
+    let done = cli();
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert!(done.stdout.contains("9001 T07 -> S1"), "{}", done.stdout);
+    let home = root.join("specs/open/standalone-tasks");
+    let first = read(&home.join("S1.md"));
+    assert!(first.contains("title: seven, after S2"), "{first}");
+    assert!(first.contains("moved-from: F9001.T07"), "{first}");
+    assert!(home.join("S2.md").is_file() && !home.join("S3.md").exists());
+    assert!(!d.join("tasks/F9001.T07.md").exists() && !d.join("tasks/closed").exists());
+    assert!(d.join("tasks/F9001.T09.md").is_file());
+    let left: Value = serde_json::from_str(&read(&d.join("plan-review.json"))).unwrap();
+    assert_eq!(left, json!({"tasks": {"T09": {"verdict": "CLEAR"}}}));
+    assert!(read(&root.join(super::MAP)).contains("9001 T08\tS2\t"));
 }

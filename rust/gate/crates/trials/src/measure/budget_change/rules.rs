@@ -2,6 +2,7 @@
 // words when not (`accept_stage` the sizes accepted at, or those words), and an error where a file or the table does not read as it
 // should.
 
+use l7r_gate_core::spec_dir::resolve;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -112,7 +113,7 @@ fn grandparent(path: &Path) -> R<&Path> {
 // at `trigger` naming `phase` - in its trigger or its instruction? A greenfield derivation's rounds run under its own name
 // (`<stage>_greenfield`), so an accept naming that names the stage too.
 fn accepted_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<bool> {
-    let path = grandparent(&root.join(derivation))?.join("arbiter.jsonl");
+    let path = grandparent(&resolve(root, derivation))?.join("arbiter.jsonl");
     ruled_by(&[path], derivation, phase, trigger, &["accept"])
 }
 
@@ -193,7 +194,7 @@ fn today_at_40(root: &Path, phase: &str) -> Option<f64> {
 
 // The items under the derivation's `MISSED` section - its `- ` lines up to the next heading - or none when it has none.
 pub(super) fn missed_work(root: &Path, derivation: &str) -> R<Vec<String>> {
-    let text = match std::fs::read_to_string(root.join(derivation)) {
+    let text = match std::fs::read_to_string(resolve(root, derivation)) {
         Ok(t) => l7r_gate_core::record::repo::universal(&t),
         Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
             return Err("UnicodeDecodeError: the derivation".to_owned())
@@ -390,7 +391,7 @@ pub(super) fn set_budget(root: &Path, pin: &Pin) -> R<String> {
             "`{phase}` has no budget to lower - a first one is set without LOWER"
         ));
     }
-    if !root.join(derivation).is_file() {
+    if !resolve(root, derivation).is_file() {
         return Ok(format!("no derivation at {derivation}"));
     }
     let got = if pin.arbiter.is_empty() || opened {
@@ -413,7 +414,7 @@ pub(super) fn set_budget(root: &Path, pin: &Pin) -> R<String> {
             if got.is_empty() { "nothing" } else { &got }
         ));
     }
-    let sz = sizes(&read(&root.join(derivation))?);
+    let sz = sizes(&read(&resolve(root, derivation))?);
     let item = |h: i64| {
         pin.items
             .iter()
@@ -519,13 +520,13 @@ pub(super) fn set_budget(root: &Path, pin: &Pin) -> R<String> {
     if !pin.arbiter.is_empty() && !opened {
         entry.insert("pinned_on".to_owned(), json!("accept"));
         // the derivation was found to be a file above; one gone since then gives an empty file's digest
-        let bytes = std::fs::read(root.join(derivation)).unwrap_or_default();
+        let bytes = std::fs::read(resolve(root, derivation)).unwrap_or_default();
         entry.insert(
             "derivation_sha".to_owned(),
             json!(l7r_base::sha256::hex(&bytes)),
         );
         // its recorded work-budget verdicts
-        let dir = root.join(derivation);
+        let dir = resolve(root, derivation);
         let rounds = glob(
             dir.parent().unwrap_or(root),
             &format!("{}.verdict-", stem(derivation)),

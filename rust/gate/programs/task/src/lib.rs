@@ -20,6 +20,7 @@ pub const VERBS: &[&str] = &[
     "task-unstart",
     "task-withdraw",
     "task-move",
+    "specs-move",
     "task-add",
     "task-tag",
     "set-down",

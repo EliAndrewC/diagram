@@ -617,3 +617,38 @@ fn a_rolling_part_the_base_lacks_is_let_through_as_a_merge_s_overflow() {
     let said = run(&dir).stderr;
     assert!(said.contains("ledger/2.md is 20,400 bytes"), "{said}");
 }
+
+// Catches a baseline or rolling row that names its feature by number and is taken for a missing file, or loses its file when the feature
+// closes: the same rows hold the same file before the feature moves and after, and still cap it.
+#[test]
+fn a_row_by_its_feature_s_number_holds_wherever_the_feature_stands() {
+    let open = "specs/open/features/498-y";
+    let row = |n: usize| format!("{{\"file\":\"F498/big.md\",\"bytes\":{n}}}\n");
+    let rolls = "{\"file\":\"F498/log*.md\",\"rolls\":true,\"task\":\"498 T12\"}\n";
+    let big = bytes(CAP + 100);
+    let files = [
+        (&*format!("{open}/spec.md"), "# y\n"),
+        (&*format!("{open}/big.md"), &*big),
+        (BASELINE, &*row(CAP + 100)),
+        (ROLLING, rolls),
+    ];
+    let dir = at_base("numbered", &files);
+    let log = format!("{open}/log-1.md");
+    put(&dir, &log, &bytes(CAP + 1));
+    // past the bar, which is refused in a new file of no rolling row
+    assert_eq!(run(&dir).stderr, "");
+    std::fs::remove_file(dir.join(&log)).unwrap();
+    std::fs::create_dir_all(dir.join("specs/closed/features")).unwrap();
+    git(&dir, &["mv", open, "specs/closed/features/498-y"]);
+    assert_eq!(run(&dir).stderr, "");
+    put(
+        &dir,
+        "specs/closed/features/498-y/big.md",
+        &bytes(CAP + 101),
+    );
+    let grown = run(&dir).stderr;
+    assert!(grown.contains("big.md is 20,101 bytes, past the 20,100"));
+    put(&dir, BASELINE, &row(CAP + 101));
+    let raised = run(&dir).stderr;
+    assert!(raised.contains("raises or adds"), "{raised}");
+}

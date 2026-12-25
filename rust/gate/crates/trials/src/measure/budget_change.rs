@@ -21,6 +21,7 @@
 // agent judges the excess (its LEEWAY verdict), and a raise reaches at most `RAISE_CAP` times the first figure. Neither loosens the
 // caps on growth: a constant factor is affordable, while a stage that grows faster than its map becomes a problem in any language.
 
+use l7r_gate_core::spec_dir::resolve;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
@@ -331,7 +332,7 @@ fn items_of(a: &Args, sizes: &[i64]) -> Result<Vec<(i64, i64)>, crate::Reply> {
 
 // Whether the derivation at `derivation` sizes the pool sheets: it is then of a building-map stage, budgeted per sheet.
 fn is_pool(root: &Path, derivation: &str) -> bool {
-    std::fs::read_to_string(root.join(derivation)).is_ok_and(|t| pool_sheets(&t).is_some())
+    std::fs::read_to_string(resolve(root, derivation)).is_ok_and(|t| pool_sheets(&t).is_some())
 }
 
 fn run(a: &Args) -> Result<R<(String, String)>, crate::Reply> {

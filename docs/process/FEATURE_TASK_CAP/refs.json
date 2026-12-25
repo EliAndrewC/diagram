@@ -39,6 +39,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
+      "citation": "// PROCESS: FEATURE_TASK_CAP.general_to_standalone"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
       "citation": "// PROCESS: FEATURE_TASK_CAP.moved_only_at_close"
     },
     {
@@ -115,6 +119,10 @@
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
       "name": "494 T99"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "498 T12"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
@@ -200,6 +208,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
+      "rule": "FEATURE_TASK_CAP.general_to_standalone"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
       "rule": "FEATURE_TASK_CAP.moved_only_at_close"
     },
     {
@@ -209,6 +221,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/fill.rs",
       "rule": "FEATURE_TASK_CAP.successor_part_filled"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs",
+      "rule": "FEATURE_TASK_CAP.general_to_standalone"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs",
