@@ -1,0 +1,231 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/shared/base/src/tool.rs",
+      "citation": "// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
+    },
+    {
+      "file": "scripts/hooks/lib/suite-build.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.none_built_ahead"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.promotion_waits_for_no_build"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-store.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-store.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-store.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
+    }
+  ],
+  "named_by": [
+    "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+    "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
+    "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "rust/guard/shared/base/src/tool.rs",
+    "scripts/gates/l7r-gate.sh",
+    "scripts/hooks/l7r-guard.sh",
+    "scripts/hooks/lib/suite-build.sh",
+    "scripts/hooks/lib/tool-refresh.sh",
+    "scripts/hooks/lib/tool-source.sh",
+    "scripts/hooks/lib/tool-store.sh",
+    "tests/hooks/test-l7r-gate.13.sh",
+    "tests/hooks/test-l7r-gate.16.sh",
+    "tests/hooks/test-l7r-gate.17.sh",
+    "tests/hooks/test-l7r-gate.5.sh",
+    "tests/hooks/test-l7r-gate.6.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "docs/process/audits/build-slot/part-8.md"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "489 T01"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "495 T36"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "497 T90"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "501 T19"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "501 T73"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "501 T97"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "516 T51"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "526 T12"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "528 T48"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "rust/guard/shared/base/src/tool.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "scripts/hooks/lib/suite-build.sh"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "scripts/hooks/lib/tool-source.sh"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "scripts/hooks/lib/tool-store.sh"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-23/501-t19-tool-keep/keep.py"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/guard/shared/base/src/tool.rs",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
+    },
+    {
+      "file": "scripts/hooks/lib/suite-build.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.none_built_ahead"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.promotion_waits_for_no_build"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-store.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-store.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.13.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.13.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.16.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.promotion_waits_for_no_build"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.17.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.none_built_ahead"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
+    }
+  ]
+}

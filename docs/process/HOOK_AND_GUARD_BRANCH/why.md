@@ -13,3 +13,5 @@ every session, so a bad one can lock all of them out at once.
   unguarded.
 - **`failed_build_falls_back`: a build that fails says nothing against the one that passed before it.** What it costs is that a mended
   rule waits until `develop` builds again.
+- **`failed_build_opens_repair`: builders and promotion compile no tool**, so a change that stops another crate from compiling is first
+  met in `develop`'s refresh, and the build that goes on running would hide it. A build ended by the machine says nothing of the code.

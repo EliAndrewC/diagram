@@ -83,6 +83,8 @@
     "docs/process/POOL_TREE_PREWARMED/why.md",
     "docs/process/RUST_BUILD_SETTINGS/history.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
+    "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+    "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",

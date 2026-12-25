@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # test-l7r-gate.17.sh - A SHELL SUITE WAITS FOR NO COMPILE OF THE TOOLS (516; scripts/hooks/lib/suite-build.sh): develop's build is kept,
 # staging is one Rust commit past it, and a fake suite in a tree standing there calls the real launchers; a fake cargo logs each build.
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$TMP"' EXIT

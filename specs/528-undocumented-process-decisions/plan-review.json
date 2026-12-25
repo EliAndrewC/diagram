@@ -1224,6 +1224,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T48": {
+   "section_sha256": "f2b9a1a11ff9550fb105d3632d424f6d2a685a403e25534be6c2552022561df5",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The group's findings are read against the code and records and documented as one new decision and one rule of a standing one; documents and comments alone change",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as a documentation task with annotation in the code; FR-006 limits code changes to comments."
+    },
+    {
+     "id": "D1",
+     "summary": "A new ident, TOOL_BUILD_SHARED_BY_CONTENT, instead of placing the findings under HOOK_AND_GUARD_BRANCH as most of them proposed",
+     "class": "within",
+     "why": "The request allows either a new ident or a new rule. A finding's proposed ident is not binding, and the section gives a separation test (either can change with the other unchanged). Nothing is left undocumented."
+    },
+    {
+     "id": "D2",
+     "summary": "Eight rules, with three that share one reason kept apart because each has its own exception",
+     "class": "within",
+     "why": "Granularity of the rules; the overlap is weighed openly, as the GM's second message asks, and no content is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "Finding 11.12 goes to HOOK_AND_GUARD_BRANCH as failed_build_opens_repair, and that ident's guard_from_develop is brought up to the code",
+     "class": "within",
+     "why": "A new rule on an existing decision and a stale card corrected to the current state are both what was asked (FR-002, FR-003)."
+    },
+    {
+     "id": "D4",
+     "summary": "The store's three numbers are recorded as values and labeled guesses; UNBUILT, SUITE_RUN, the waits and the look's clock keep their NONE or GUESS marks",
+     "class": "within",
+     "why": "The numbers left off choose nothing about how the work is done, so they are not process decisions or rules; they keep a mark in the code. No constant moves."
+    },
+    {
+     "id": "D5",
+     "summary": "Where a reason or the GM's words are not in a request file, history.md names the audit entry or commit that holds them",
+     "class": "within",
+     "why": "This is FR-004's named source."
+    },
+    {
+     "id": "D6",
+     "summary": "Each rule is cited where it is carried and named by an existing test; no fault of the code was found",
+     "class": "within",
+     "why": "This is the annotation the GM asked for and FR-005; using tests that already ran the rule adds no behavior."
+    },
+    {
+     "id": "Exits and done",
+     "summary": "Done is process-idents passing, each rule cited and test-named, and no finding without an outcome; one hand-in",
+     "class": "within",
+     "why": "It matches SC-001 and SC-002 and leaves out no finding of the group."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2445,6 +2501,64 @@
      "summary": "A lint fix-up the lane commits itself is not merged early; left as the open task 497 T56, no new task filed",
      "class": "within",
      "why": "FR-006: a fault found becomes a task, and by the plan's account it already is one."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T48 (the survey's findings of one subject, 2026-12-24: when a tool is compiled, and who waits for it)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The group's findings are read against the code and records and documented as one new decision and one rule of a standing one; documents and comments alone change",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as a documentation task with annotation in the code; FR-006 limits code changes to comments."
+    },
+    {
+     "id": "D1",
+     "summary": "A new ident, TOOL_BUILD_SHARED_BY_CONTENT, instead of placing the findings under HOOK_AND_GUARD_BRANCH as most of them proposed",
+     "class": "within",
+     "why": "The request allows either a new ident or a new rule. A finding's proposed ident is not binding, and the section gives a separation test (either can change with the other unchanged). Nothing is left undocumented."
+    },
+    {
+     "id": "D2",
+     "summary": "Eight rules, with three that share one reason kept apart because each has its own exception",
+     "class": "within",
+     "why": "Granularity of the rules; the overlap is weighed openly, as the GM's second message asks, and no content is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "Finding 11.12 goes to HOOK_AND_GUARD_BRANCH as failed_build_opens_repair, and that ident's guard_from_develop is brought up to the code",
+     "class": "within",
+     "why": "A new rule on an existing decision and a stale card corrected to the current state are both what was asked (FR-002, FR-003)."
+    },
+    {
+     "id": "D4",
+     "summary": "The store's three numbers are recorded as values and labeled guesses; UNBUILT, SUITE_RUN, the waits and the look's clock keep their NONE or GUESS marks",
+     "class": "within",
+     "why": "The numbers left off choose nothing about how the work is done, so they are not process decisions or rules; they keep a mark in the code. No constant moves."
+    },
+    {
+     "id": "D5",
+     "summary": "Where a reason or the GM's words are not in a request file, history.md names the audit entry or commit that holds them",
+     "class": "within",
+     "why": "This is FR-004's named source."
+    },
+    {
+     "id": "D6",
+     "summary": "Each rule is cited where it is carried and named by an existing test; no fault of the code was found",
+     "class": "within",
+     "why": "This is the annotation the GM asked for and FR-005; using tests that already ran the rule adds no behavior."
+    },
+    {
+     "id": "Exits and done",
+     "summary": "Done is process-idents passing, each rule cited and test-named, and no finding without an outcome; one hand-in",
+     "class": "within",
+     "why": "It matches SC-001 and SC-002 and leaves out no finding of the group."
     }
    ]
   }

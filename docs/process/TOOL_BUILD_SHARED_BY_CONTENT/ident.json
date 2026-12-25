@@ -1,0 +1,38 @@
+{
+  "label": "RULED",
+  "summary": "A tool is compiled once for each content, every tree takes that build, and a call with one to run waits for no compile",
+  "values": [
+    {"name": "L7R_TOOLS_STORE_KEEP", "value": 6, "date": "2026-12-23", "measurement": 1, "at": "scripts/hooks/lib/tool-store.sh:L7R_TOOLS_STORE_KEEP"},
+    {"name": "L7R_TOOLS_STORE_HOURS", "value": 8, "date": "2026-12-23", "measurement": 1, "at": "scripts/hooks/lib/tool-store.sh:L7R_TOOLS_STORE_HOURS"},
+    {"name": "L7R_TOOLS_STORE_MOST", "value": 64, "date": "2026-12-23", "measurement": 1, "at": "scripts/hooks/lib/tool-store.sh:L7R_TOOLS_STORE_MOST"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a kept build that answers otherwise than the tree's own would, more than two rebuilds a day of a key the store had held, or a promotion laid to the older tools it ran"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "scripts/hooks/lib/tool-store.sh keys, keeps, hands out and removes the builds"
+    },
+    {
+      "kind": "tool",
+      "what": "scripts/hooks/lib/tool-source.sh and tool-refresh.sh compare the tools' sources and answer promotion's query with the kept build"
+    },
+    {
+      "kind": "tool",
+      "what": "scripts/gates/l7r-gate.sh and scripts/hooks/l7r-guard.sh ask the store before they compile, skip a hook's query and build a builder's tool in the dev profile; scripts/hooks/lib/suite-build.sh gives a suite a kept build"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the store's log, asks.log, read by awk for the asks by outcome and the builds of a key the store had held, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/shared/base/src/tool.rs", "why": "how a guard starts, bounds and reads any program, git's index and file locks, plumbing no card rule states"}
+  ]
+}

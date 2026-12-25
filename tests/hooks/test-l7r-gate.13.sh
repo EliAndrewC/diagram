@@ -3,6 +3,7 @@
 # T90; scripts/hooks/lib/tool-store.sh). Two trees of equal sources, and the shared refresh, over a fake cargo that writes each binary
 # with its `.d` as cargo does: a second tree, an engine, the guard and the refresh take the kept build; a call waits for one compiling;
 # an edit, a source the key lacks, one edited and put back mid-build, a flag and a failed build each still cost a build of their own.
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -223,6 +224,7 @@ is "a detached build: from /, in the tools' own temporary directory" "/ $TMP/too
 
 # 8. a kept binary cut short (a container killed mid-write) is built again; one unused for hours goes, but for the newest few, and past
 # the most kept the least used go (501 T19); a fixture asks no store
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use.
 again; run "$A" x > /dev/null; built > /dev/null; : > "$(ls -d "$TMP"/tools/store/l7r-gate.*/)l7r-gate"
 is "a kept binary cut short: built" "l7r-gate of b" "$(run "$B" x)"
 kept() { ls -d "$TMP"/tools/store/l7r-gate.*/ | wc -l; }

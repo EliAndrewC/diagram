@@ -202,6 +202,7 @@ is "tools refresh: one binary with no list: a slot, the critical one" "mark=1 sm
 
 # 10b. A DEVELOP THAT MOVED ONLY COMMENTS BUILDS NO TOOL (516 T51; the GM, 2026-12-23): the good build is kept under the new commit too; one
 # changed line of code beside the comment, and it is built
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change.
 refresh10() { L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" 2>&1; }
 moved10() { mkdir -p "$R/rust/gate/src"; printf '%b' "$1" > "$R/rust/gate/src/q.rs"; git -C "$R" add -A; git -C "$R" commit -qm q; }
 moved10 '// one\nfn q() {}\n'; refresh10 > /dev/null; : > "$CALLS"

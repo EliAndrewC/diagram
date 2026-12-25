@@ -29,6 +29,7 @@
 # NOTHING IS BUILT FOR STAGING'S TIP AHEAD OF AN ASK (the GM, 2026-12-23, taking out what 495 T36 and 501 T73 added): a tree there runs
 # develop's copy, a builder's the nearest kept one (`tools_kept_any`). The builds made as staging moved
 # cost more compile minutes than they saved (docs/process/audits/build-slot/part-8.md, with what would bring them back).
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.none_built_ahead
 #
 # KEEP THE LAST GOOD BUILD: a develop that does not compile, or whose `l7r-guard --self-check` or `l7r-gate --version` fails, is
 # stamped `failed` and leaves `good` where it was. With no good build yet a call waits for the refresh and, with none after it, is refused.
@@ -48,7 +49,7 @@ TOOLS_SOURCES=(rust/gate rust/guard rust/Cargo.toml rust/Cargo.lock .cargo/confi
 # same sources, leaving out a change whose lines are all `//` comments or blank. The program such a change builds is the same, and on a day
 # of comment tidying each batch had every tree and the shared refresh build all the tools again, three at once for 17 to 20 minutes. What it
 # cannot tell: a line of a string literal that itself opens with `//` reads as a comment, so a change of that alone waits for the next one.
-# PROCESS: NONE
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change
 # (the blank pattern asks for ONE character at least: git reads a line with its newline, and `^[[:space:]]*$` matches the nothing past it,
 # so it passed every change of every line)
 TOOLS_QUIET=(diff --quiet -I '^[[:space:]]*//' -I '^[[:space:]][[:space:]]*$')
@@ -62,7 +63,7 @@ TOOLS_QUIET=(diff --quiet -I '^[[:space:]]*//' -I '^[[:space:]][[:space:]]*$')
 # more without its closing test module (`tools_untested`).
 # WHY (526 T12): of develop's 120 builds after a move of these sources, 2026-12-23T06:30Z to 2026-12-24T18:30Z, 24 changed no program, 10
 # of them past what the comment compare alone would have caught.
-# PROCESS: NONE
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change
 tools_quiet() {
   local tree=$1 list=$2 from=$3 to=$4 names f was now count=()
   shift 4
@@ -345,7 +346,7 @@ tools_use() {
 # tools_ahead <clone> <name>: promotion's query answered with no wait: TOOLS_BIN, the good build's binary <name> by its own folder, since the
 # refresh may move `good` before the runner has read the build's id; TOOLS_OWED set while develop's tip has neither that build nor a
 # failed one. A refresh that was cut short leaves neither, so it stays owed and the next query starts it again
-# PROCESS: NONE
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.promotion_waits_for_no_build
 tools_ahead() {
   TOOLS_OWED=
   tools_check "$1" ahead; tools_use "$1" "$2"
@@ -571,7 +572,7 @@ tools_behind() {
 # them), or, wherever it stands, one on a `task/` branch. WHY NOT THE BRANCH ALONE: a hand-in detaches its tree and a builder resumed
 # after a conflict works on there, and a handout whose carried work conflicts is never put on its branch (git makes none over an
 # unmerged index), so on 2026-12-23 four trees with builders in them (b1, b2, b6, b9) read as no builder's and built the tools again.
-# PROCESS: NONE
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 tools_builder_tree() {
   local at
   tools_common_of "$1"; at=${TOOLS_COMMON%/.git}/.worktrees
@@ -608,7 +609,7 @@ tools_own() {
 # other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests.
 # THE ONE CASE THAT BUILDS: a command the kept build does not know (`tools_unknown`), a task's that adds one and calls it.
 # What an older copy does miss is a changed rule or a key newly read from the tree; the launcher's line says so under a red.
-# PROCESS: NONE
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 tools_kept_any() {
   local tree=$1 name=$2 sha
   tools_builder_tree "$tree" || return 1

@@ -139,6 +139,7 @@ fresh; BREAK=1 background; wait "$BG"; is "a failed build: stamped, exit 1" "1 $
 
 # 10. PROMOTION'S QUERY WAITS FOR NO BUILD (`tools_ahead`): the kept build that stands is named at once and the refresh runs apart from it, in a
 # runner's place
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.promotion_waits_for_no_build.
 ahead() { ( . "$LIB"; TOOLS=$T; L7R_GATE_TOOLS=1 tools_ahead "$C" l7r-gate; [ -z "$TOOLS_OWED" ] || TOOLS_OWED=owed; echo "${TOOLS_BIN#"$T"/} ${TOOLS_OWED:-settled}" ); }
 in_place() { ! flock -n -s "$T/lane-wait" true && [ "$(cat "$T/lane-wait")" = "$1 $at" ]; }  # a runner's wait stands, for <sha>
 free() { flock -n "$T/lane-wait" true; }

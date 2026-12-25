@@ -39,6 +39,7 @@ pub const UNBUILT: i32 = 75;
 // A hook's gate query never compiles. Every gate asker here is a guard's, run inside a hook, where a build of the gate would hold the
 // call for minutes. So each runs the binary there is, stale or not (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`), and with none it answers
 // [`UNBUILT`] (`L7R_GATE_HOOK`), which says when the launcher starts a detached build.
+// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles
 pub fn hook_query(bash: &mut Command) {
     bash.env("L7R_GATE_STALE_OK", "1")
         .env("L7R_GATE_NO_BUILD", "1")
@@ -876,6 +877,7 @@ mod tests {
     // A hook's state query through the real launcher, its binary stale (older than every source), runs that binary and builds nothing:
     // the stand-in cargo is never called. With no binary at all it answers `UNBUILT` at once. The binary is `l7r-gate-rest`, the area
     // program the launcher runs for `lock` and `own-make`.
+    // Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
     #[test]
     fn a_hooks_gate_query_runs_the_stale_binary_and_builds_nothing() {
         let d = crate::tempdir::TempDir::new("ask-gate-built");
@@ -934,6 +936,7 @@ mod tests {
     // A hook's query through the real launcher with no binary compiles nothing in its own call: it answers `UNBUILT` at once and starts
     // one detached build. A second query while that build runs starts none, and a call after it ends runs what it built. The binary
     // built and run is `l7r-gate-rest`, since `plan` is one of that area program's subcommands.
+    // Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
     #[test]
     fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
         let d = crate::tempdir::TempDir::new("ask-gate-unbuilt");

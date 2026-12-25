@@ -1,0 +1,92 @@
+## A hook's query compiles nothing (2026-12-17, 489 T01)
+
+- **Weighed**: a hook's gate query compiling a missing tool in its call, as it had, against skipping its check. In a fresh container one such
+  hook compiled from 18:27:57Z until it was cancelled at 18:33:50Z.
+- **Rejected**: four guards refusing where the gate could not answer, as they had: the GM's words, in 489's `request.md`, are to skip.
+- **Taken**: `hook_never_compiles`, with one detached build.
+- **Reopens**: a check skipped this way outside the start of a container.
+
+## One build for every tree (2026-12-20, 497 T90)
+
+- **Weighed**: sharing by commit, which held for two of the programs, against sharing by content for all. Of 147 builds of a night in trees
+  at a commit, 115 made content already built.
+- **Taken**: `one_build_serves_all`, on the GM's words in 497's `request.md`. A build under way is waited for.
+- **Rejected**: the lock taken before the compiler token: a build queued for its token then held up another tree's build of the same tool.
+- **Reopens**: a tool that behaves otherwise than its own tree's build, or a build of a key whose kept build was neither removed nor failed.
+
+## The lockfile hashed for what a tool reads of it (2026-12-22, 501 T97)
+
+- **Weighed**: the lockfile and the manifest hashed whole, or without other crates' lines.
+- **Rejected**: whole: any crate's new dependency gave every tool a new key. For the search program, 32 commits of a week made 29 keys, and make 3
+  without those lines.
+- **Taken**: the narrower key, in `one_build_serves_all`.
+- **Reopens**: as 497 T90's entry.
+
+## Kept by last use (2026-12-23, 501 T19)
+
+- **Weighed**: the newest 12 of a program, as it was; a larger count; or an age with a floor and a ceiling. The count had removed 32 builds
+  asked for again within 3.44 days, 4,073 s of compiling.
+- **Rejected**: a count of 48: it avoids 27 of the 32, at 10.3 GB. A count of 73 avoids all, at 14.1 GB.
+- **Rejected**: every build used within a day: it avoids all 32, at 17.5 GB, for which the disk had no room.
+- **Taken**: `kept_by_last_use`, which avoids all 32 at 7.8 GB. Its three values are GUESSES fitted to those 32.
+- **Reopens**: more than two rebuilds a day of a key kept before, or the store past 12 GB.
+
+## Comments build nothing (2026-12-23, 516 T51)
+
+- **Weighed**: each move of the tools' sources built, or one of comments alone let pass. On a day of comment tidying every batch had all three
+  tools built, three at once for 17 to 20 minutes.
+- **Taken**: the first half of `rebuilt_on_program_change`. Commit `6c186ae760` says it was made on the GM's word; no file found holds the words.
+- **Reopens**: a program that differs from the kept one it was taken for.
+
+## A suite takes a kept build (2026-12-23, 516)
+
+- **Weighed**: a suite building the tools of the tree it stands in, or running kept ones. Three suites of a shell edit stood over 12 minutes
+  each in line for a compiler token.
+- **Taken**: `suite_waits_no_compile`, by hand on the GM's word as commit `5cbba42282` has it; no task records it.
+- **Reopens**: a suite green on a kept build that hid a red of the tree's own code.
+
+## A builder's own build is the cheap one (2026-12-23)
+
+- **Weighed**: the `tool` profile or the `dev` profile, for the few tools a builder's tree still compiles.
+- **Taken**: `builder_build_cheap`. The GM's words stand in `docs/process/audits/build-slot/part-8.md`; no feature or task records them.
+- **Reopens**: builders' tool builds taking a visible part of their day again.
+
+## Nothing built ahead (2026-12-23)
+
+- **Weighed**: the shared builds of `staging`'s tools, made as its tip moved since 495 T36 and 501 T73, against none.
+- **Rejected**: keeping them: on 2026-12-23 they compiled for 527 minutes and saved `develop`'s builds 137 to 309, and 29 of 89 tips were never
+  used.
+- **Rejected**: one shared build of `staging`'s made on demand: `one_build_serves_all` already hands a tree's build to the next.
+- **Taken**: `none_built_ahead`, by hand on the GM's word as `docs/process/audits/build-slot/part-8.md` has it.
+- **Reopens**: `develop`'s refresh shown to hold work up.
+
+## Compared by what cargo compiled (2026-12-24, 526 T12)
+
+- **Weighed**: test files left out by name, or every file cargo did not list. Of 120 builds after a move of the tools' sources, 24 changed no
+  program, 10 of them past what comments explain.
+- **Rejected**: by name: a name does not say what cargo compiles.
+- **Taken**: cargo's list, in `rebuilt_on_program_change`.
+- **Reopens**: as 516 T51's entry.
+
+## Promotion waits for no build (2026-12-24)
+
+- **Weighed**: promotion waiting for `develop`'s refresh, or going on with the kept build. It had stood 21.8 minutes in 24 hours, 20.6 of them with
+  a hand-in waiting.
+- **Rejected**: builds made ahead brought back to shorten the wait, for the reason of the entry "Nothing built ahead".
+- **Taken**: `promotion_waits_for_no_build`. The GM's words stand in `docs/process/audits/build-slot/part-8.md`; no feature or task records them.
+- **Reopens**: a wrong promotion laid to the older tools.
+
+## An ident of its own (2026-12-25, 528 T48)
+
+- **Weighed**: which decision owns when a tool is compiled and who waits for it: `HOOK_AND_GUARD_BRANCH`, `SYNC_IN_LOCK_BOUNDED`,
+  `COMPILER_RUNS_SUPERVISED`, or an ident of its own.
+- **Rejected**: `HOOK_AND_GUARD_BRANCH`: it says whose copy a call runs, for the sake of rules that reach every session soon. The same copy could be
+  compiled twice or waited for with that unchanged.
+- **Rejected**: `SYNC_IN_LOCK_BOUNDED` for `hook_never_compiles`: it states this for the edit hook's sync alone, to bound that hook's time.
+- **Rejected**: `COMPILER_RUNS_SUPERVISED`: it governs a compile that runs, and not whether one is needed.
+- **Taken**: this ident, its rules as the code and its sources have them; no behavior changed. The one repair a failed refresh opens went to
+  `HOOK_AND_GUARD_BRANCH`, whose fallback is what would hide the failure.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-12-14Z/` - of 6,946 asks since 2026-12-20, 3,969 were served, 197 waited for another tree's build and
+    2,547 built. 32 built a key the store had held, all by 2026-12-22, the day before `kept_by_last_use`; none since. The store stood at 3.9 GB.
+- **Reopens**: a rule on when a tool is compiled found in the code that this card does not hold.

@@ -30,6 +30,7 @@
 # reason, 499 T29), `-` on every other line. WHY
 # (499 T86): test-l7r-gate.13.sh's refresh case went red twice under the lane's load (2026-12-21 03:27Z and 05:02Z), its guard's build
 # unkept or unserved, and the log could not say which: 221 runs of it here (2026-12-21) never failed. It was `moved` (501 T25, `tool_store_open`).
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all
 
 declare -F tools_closure > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
 
@@ -308,9 +309,11 @@ tool_store_fail() {
 # removed 32 builds asked again within 7 hours (3.44 days to 2026-12-23), up to 61 builds of their program later on a busy day.
 # SET FOR EVERY TREE AT ONCE, no commit (the GM's RN-222): `echo '6 8 64' > ~/.cache/l7r-tools/store/keep`, the newest, the hours and the
 # most; a file that is not three whole numbers from 1 up is passed over, and a variable of a call's own stands over it
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use
 tool_store_prune() {
   # replayed on asks.log, the three avoid those 32 and hold 7.8 GB at the busiest, against 3.5 for the count of 12
-  # PROCESS: GUESS - all three (docs/process/audits/build-slot/part-7.md, "The tool store keeps by last use")
+  # all three GUESSES (docs/process/audits/build-slot/part-7.md, "The tool store keeps by last use")
+  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use
   local keep=${L7R_TOOLS_STORE_KEEP:-6} hours=${L7R_TOOLS_STORE_HOURS:-8} most=${L7R_TOOLS_STORE_MOST:-64} at d n=0 old set=
   { read -r set < "$STORE/keep"; } 2>/dev/null
   if [[ $set =~ ^([1-9][0-9]*)\ ([1-9][0-9]*)\ ([1-9][0-9]*)$ ]]; then

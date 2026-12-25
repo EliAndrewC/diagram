@@ -509,6 +509,7 @@ elif stale; then
   fi
   # A BUILD OF THE SAME CONTENT, WHICHEVER TREE MADE IT (497 T90, `../hooks/lib/tool-store.sh`): any of the six programs, copied into this
   # tree's own target, so it is this tree's build from here on. A test's fixture (a seam and no `L7R_TOOLS_DIR`) asks no store.
+  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all
   STORE_PLAIN=1  # PROCESS: NONE - the build below clears the compiler flags itself (`plain`)
   . "$HERE/../hooks/lib/tool-store.sh"
   ! tools_no_compile "$TREE" "$SHARED" || exit 1
@@ -516,7 +517,7 @@ elif stale; then
   # slow-to-build version we all use for tools"): the dev profile, whose crates the tree's own test builds have mostly compiled
   # (`<target>/debug`), copied to `<target>/cheap/`, never `tool/`: so no store keeps it, and nothing that shares or adopts a build
   # looks there. The drawing programs keep the tool profile: a map's engine id is its binary's, and their run is the work.
-  # PROCESS: NONE
+  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap
   CHEAP= PROFILE=tool OUT=tool
   if [ -n "${TOOLS_CLONE:-}" ] && { gate_like || [ "$SHARED" = l7r-rust ] || [ -n "$SIDE" ]; } && tools_builder_tree "$TREE"; then
     CHEAP=1 PROFILE=dev OUT=debug BIN="$TARGET/cheap/${BIN##*/}"; RUN=$BIN; mkdir -p "$TARGET/cheap"
@@ -532,6 +533,7 @@ elif stale; then
   # kept good build matching its sources (above), a hook's query starts one detached build where no compile holds the tool profile
   # (cargo's `.cargo-lock`) and no detached build of this one runs, and exits 75 at once: the guard asking skips its check (`tool.rs`'
   # `UNBUILT`), and a call after the build ends runs what it built - the guard binary's own rule (451 T452, 467 T27)
+  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles
   if [ -n "$HOOK" ]; then
     own_detached
     echo "l7r-gate: ${BIN##*/} is not built in ${TREE##*/}, so this hook's query is skipped; $SAID (489 T01)" >&2

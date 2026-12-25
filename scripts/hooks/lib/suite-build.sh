@@ -3,7 +3,7 @@
 # tools for them: on 2026-12-23 three suites of a shell edit stood over 12 minutes each in line for a compiler token.
 # L7R_SUITE_BUILD=own builds the tree's own, as `make hooks-test` whole does; `kept` is a call made for suites and not under one
 # (hookrun.sh's), and the one a fixture's seam does not turn away.
-# PROCESS: NONE
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile
 
 # suite_engine <name>: TOOLS_BIN, the tool store's newest build of an engine (mode-a, hamlet), of which no shared build is
 # kept. The store records no commit, so TOOLS_SHA is empty: always other code
