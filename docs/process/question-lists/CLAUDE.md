@@ -7,6 +7,8 @@ call them drafts that are not in force: that was true before the sign-off, not n
 - `answering.md` - the four rules for whoever answers a list, and what counts as an answer.
 - `hooks.md` - the ten questions for a new, changed or standing hook, and which of them a small change answers.
 - `measurements.md` - the ten questions for a measurement or a measuring tool, and which a quick count or a message to the GM answers.
+- `task-handling.md` - the ten questions for work on how tasks are filed, kept, ranked and given to a builder, by the kind of change;
+  written after the sign-off (S1095), so the GM has not read it yet.
 - `types.md` (as signed) - the eleven types of work and the signs that suggest them: when a task's types are settled.
 - `shapes.md` (as signed) - the four shapes of a feature, and how a task gets its feature's shape.
 - `overhaul.md`, `changeover.md` (as signed) - the ten questions of each of those two shapes, answered once for the feature.
