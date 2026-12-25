@@ -3,6 +3,7 @@
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::Reply;
 use l7r_gate_land_carry::eject_revert::{eject, Ejection};
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
@@ -14,13 +15,20 @@ const OWN: &str = "---\nid: S2\ntitle: the flow's own task\nkind: mechanism/tool
 
 // `OPEN` filed onto `staging`, the pool tree at that tip and held for S2.
 fn filed(w: &World) -> String {
+    filed_beside(w, &[])
+}
+
+// [`filed`], with the files `others` (path, text) in the same filing.
+fn filed_beside(w: &World, others: &[(&str, &str)]) -> String {
     let filing = w.root.parent().unwrap().join("filing");
     let at = filing.to_string_lossy().into_owned();
     git(
         &w.root,
         &["worktree", "add", "-q", "--detach", &at, STAGING],
     );
-    put(&filing, OPEN, OWN);
+    for (rel, text) in others.iter().chain(&[(OPEN, OWN)]) {
+        put(&filing, rel, text);
+    }
     git(&filing, &["add", "-A"]);
     git(&filing, &["commit", "-qm", "S2: filed"]);
     let was = git(&filing, &["rev-parse", "HEAD"]).trim().to_owned();
@@ -108,6 +116,33 @@ fn a_standalone_task_ejected_is_open_again() {
     assert_eq!(open[0].tasks, ["S2"]);
 }
 
+const RECORD: &str = "specs/open/standalone-tasks/plan-review.json";
+
+// `task`'s hand-in from the pool tree.
+fn hand_in(w: &World, task: &str) -> Reply {
+    let msg = format!("{task}: the flow's work");
+    let var = |name: &str| match name {
+        "MSG" => msg.clone(),
+        _ => String::new(),
+    };
+    l7r_gate_land::hand_in_with(&[task.to_owned(), KEY.to_owned()], &w.tree, &var)
+}
+
+// `task`'s CLEAR, recorded in the pool tree by the verb a reviewer's `make plan-verdict` runs.
+fn cleared(w: &World, task: &str) {
+    let plan = |words: &[&str]| {
+        let words: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
+        let said = l7r_gate_plan::plan::cli(&words, &w.tree);
+        assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+        said.stdout
+    };
+    let sha = plan(&["section-sha", KEY, task]);
+    let verdict = serde_json::json!({"section_sha256": sha.trim(), "decisions": []}).to_string();
+    put(&w.common, "verdict.json", &verdict);
+    let at = w.common.join("verdict.json").display().to_string();
+    plan(&["record-task", KEY, task, &at, "--as", "spec-fidelity"]);
+}
+
 // Catches S2's review looked for in a feature's record, or not asked at all: at review-tier `builder` its hand-in is refused while no CLEAR
 // stands for its section, and taken with one in the record beside its file, which the hand-in's one commit carries.
 #[test]
@@ -118,37 +153,53 @@ fn a_standalone_task_s_hand_in_asks_its_own_plan_review() {
     put(&w.tree, WORK, "the flow's work\n");
     let section = "\n### S2 (the flow's own task)\n\n- **Approach**: the flow's work, reviewed.\n";
     put(&w.tree, OPEN, &format!("{OWN}{section}"));
-    let hand_in = || {
-        let var = |name: &str| match name {
-            "MSG" => "S2: the flow's work".to_owned(),
-            _ => String::new(),
-        };
-        l7r_gate_land::hand_in_with(&["S2".to_owned(), KEY.to_owned()], &w.tree, &var)
-    };
-    let refused = hand_in();
+    let refused = hand_in(&w, "S2");
     assert_ne!(refused.code, 0, "{}", refused.stdout);
     let said = format!("{}{}", refused.stdout, refused.stderr);
     // its own section is named, and no plan stage that the standalone tasks have not
     let own = said.contains("### S2 (the flow's own task)") && said.contains("make plan-delta");
     assert!(own && !said.contains("request.md"), "{said}");
     assert_eq!(w.tip(STAGING), was);
-    // the CLEAR, recorded by the verb a reviewer's `make plan-verdict` runs
-    let plan = |words: &[&str]| {
-        let words: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
-        let said = l7r_gate_plan::plan::cli(&words, &w.tree);
-        assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-        said.stdout
-    };
-    let sha = plan(&["section-sha", KEY, "S2"]);
-    let verdict = serde_json::json!({"section_sha256": sha.trim(), "decisions": []}).to_string();
-    put(&w.common, "verdict.json", &verdict);
-    let at = w.common.join("verdict.json").display().to_string();
-    plan(&["record-task", KEY, "S2", &at, "--as", "spec-fidelity"]);
-    handed(&hand_in());
+    cleared(&w, "S2");
+    handed(&hand_in(&w, "S2"));
     let changed = w.changed(&w.tip(STAGING));
-    let record = "specs/open/standalone-tasks/plan-review.json";
-    assert!(changed.iter().any(|p| p == record), "{changed:?}");
+    assert!(changed.iter().any(|p| p == RECORD), "{changed:?}");
     assert!(changed.iter().any(|p| p == CLOSED), "{changed:?}");
+}
+
+// Catches a hand-in stopped on the tasks' one record because another task's review reached `staging` first (S8, 2026-12-25, three times): S3
+// is reviewed, handed in and closed while S2 is worked from the tip before it, and S2's hand-in keeps the verdicts of both.
+#[test]
+fn a_standalone_task_is_handed_in_over_another_s_review() {
+    const THIRD: &str = "specs/open/standalone-tasks/S3.md";
+    let w = World::new("flow-standalone-records");
+    let third = OWN.replace("id: S2", "id: S3");
+    // the record stands already, so both sides change it and neither adds the file
+    let empty = "{\n \"feature\": \"standalone-tasks\",\n \"blocks\": {},\n \"tasks\": {}\n}\n";
+    let was = filed_beside(&w, &[(THIRD, &third), (RECORD, empty)]);
+    w.review_by_builder();
+    let pool = builder_pool::read_all(&w.common);
+    for (task, file, text, work) in [
+        ("S3", THIRD, &*third, "rust/third.txt"),
+        ("S2", OPEN, OWN, WORK),
+    ] {
+        git(&w.tree, &["checkout", "-q", "--detach", &was]);
+        let mut trees = pool.clone();
+        for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
+            t.tasks = vec![task.to_owned()];
+        }
+        builder_pool::write(&w.common, &trees).unwrap();
+        put(&w.tree, work, "the flow's work\n");
+        let section = format!("\n### {task} (the flow's own task)\n\n- **Approach**: {task}'s.\n");
+        put(&w.tree, file, &format!("{text}{section}"));
+        cleared(&w, task);
+        handed(&hand_in(&w, task));
+    }
+    let record = git(&w.root, &["show", &format!("{STAGING}:{RECORD}")]);
+    let got: serde_json::Value = serde_json::from_str(&record).unwrap();
+    for task in ["S2", "S3"] {
+        assert_eq!(got["tasks"][task]["verdict"], "CLEAR", "{got}");
+    }
 }
 
 // Catches a landing that passes over a started standalone task, their home having no `tasks.md`: S3, started in the lane's tree, refuses T01's

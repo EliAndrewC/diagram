@@ -5,7 +5,8 @@ use serde_json::{json, Value};
 
 use super::super::apply::{apply, Applied};
 use super::super::{resolve_all, Form};
-use super::{carried, commit, git, trees, REVIEW};
+use super::{carried, commit, git, trees, TempDir, REVIEW};
+use std::path::{Path, PathBuf};
 
 const PLAN: &str = "specs/451-x/plan.md";
 const KEY: &str = "### T5 Approach (checklist part A)";
@@ -257,4 +258,174 @@ fn a_tree_s_record_that_says_nothing_leaves_the_three_sides_merge() {
         assert_eq!(got["blocks"][KEY]["verdict"], "BLOCKED", "{tag}: {got}");
         assert_eq!(got["blocks"]["### T9 (nine)"]["verdict"], "CLEAR", "{tag}");
     }
+}
+
+// The standalone tasks' home, whose plan is its tasks' own files, and the record beside them.
+const HOME: &str = "specs/open/standalone-tasks";
+pub(super) const HOME_REVIEW: &str = "specs/open/standalone-tasks/plan-review.json";
+const S5: &str = "### S5 Approach (checklist part A)";
+const S8: &str = "### S8 (the lane's wait)";
+const DAY: &str = "2026-12-25";
+
+// The path and text of the task `id`'s file under `specs/<folder>/standalone-tasks`, its section `body`.
+fn filed(folder: &str, id: &str, body: &str) -> (String, String) {
+    (
+        format!("specs/{folder}/standalone-tasks/{id}.md"),
+        format!("---\nid: {id}\ntitle: a task\nkind: mechanism/tooling\nresearch: rendering\n---\n\n{body}"),
+    )
+}
+
+fn s5(goal: &str) -> String {
+    format!("{S5}\n\n1. **The goal, in the world.** {goal}\n")
+}
+
+fn sha(text: &str) -> String {
+    l7r_base::sha256::hex(text.as_bytes())
+}
+
+// A record of `blocks` and `tasks`, its one round's row that of `who`.
+fn home_record(blocks: &Value, tasks: &Value, who: &str) -> String {
+    json!({"blocks": blocks, "tasks": tasks, "block_reviews": [{"by": who}]}).to_string() + "\n"
+}
+
+// Commits `files` in `tree`.
+fn laid(tree: &Path, subject: &str, files: &[(String, String)]) {
+    let files: Vec<(&str, &str)> = files.iter().map(|(p, t)| (&**p, &**t)).collect();
+    commit(tree, subject, &files);
+}
+
+fn json_at(root: &Path, rel: &str) -> Value {
+    serde_json::from_str(&std::fs::read_to_string(root.join(rel)).unwrap()).unwrap()
+}
+
+// S8's work in the builder's tree - its stub filled, reviewed and its file closed in one commit, its tree's review having read S5's stub
+// and S7 too - and the clone's record grown meanwhile by S5, filled and cleared on the same day.
+pub(super) fn home_met(world: (TempDir, PathBuf, PathBuf)) -> (TempDir, PathBuf, PathBuf) {
+    let (_dir, root, builder) = &world;
+    let was = json!({"S7": verdict("s7", "BLOCKED", "2026-12-24")});
+    let rows = |text: String| (HOME_REVIEW.to_owned(), text);
+    laid(
+        root,
+        "filed",
+        &[
+            filed("open", "S5", &s5("<the place as it should be>")),
+            filed("open", "S7", "### S7 (seven)\n\nDone.\n"),
+            filed("open", "S8", "### S8 (<why>)\n\n- **Approach**: <what>.\n"),
+            rows(home_record(&json!({}), &was, "S7's round")),
+        ],
+    );
+    git(builder, &["merge", "-q", "--ff-only", "main"]);
+    let (stub, filled) = (s5("<the place as it should be>"), s5("Both are kept."));
+    std::fs::remove_file(builder.join(HOME).join("S8.md")).unwrap();
+    laid(
+        builder,
+        "S8: the work",
+        &[
+            ("rust/eight.rs".to_owned(), "fn eight() {}\n".to_owned()),
+            filed("closed", "S8", &format!("{S8}\n\n- **Approach**: built.\n")),
+            rows(home_record(
+                &json!({S5: verdict(&sha(&stub), "BLOCKED", DAY), S8: verdict("s8", "CLEAR", DAY)}),
+                &json!({"S7": verdict("s7", "CLEAR", DAY), "S8": verdict("s8", "CLEAR", DAY)}),
+                "S8's round",
+            )),
+        ],
+    );
+    let mut tasks = was;
+    tasks["S5"] = verdict("s5", "CLEAR", DAY);
+    laid(
+        root,
+        "S5 filled and reviewed",
+        &[
+            filed("open", "S5", &filled),
+            rows(home_record(
+                &json!({S5: verdict(&sha(&filled), "CLEAR", DAY)}),
+                &tasks,
+                "S5's round",
+            )),
+        ],
+    );
+    world
+}
+
+// S8's hand-in of 2026-12-25 stopped three times on this. It catches the record left to the rule of a file none names; the filled heading
+// of the task the commit closes taken for another's, and dropped; and the tree's verdict on S5's stub, or on S7, put over the clone's.
+#[test]
+fn the_standalone_tasks_record_keeps_both_sides_entries() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+    let (_dir, root, builder) = home_met(trees("carry-record-home"));
+    let (code, out, err) = carried(&root, &builder);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    let got = json_at(&root, HOME_REVIEW);
+    assert_eq!(got["blocks"][S5]["verdict"], "CLEAR", "{got}");
+    assert_eq!(got["blocks"][S8]["verdict"], "CLEAR", "{got}");
+    let of = |t: &str| got["tasks"][t]["verdict"].clone();
+    assert_eq!(
+        [of("S5"), of("S7"), of("S8")],
+        ["CLEAR", "BLOCKED", "CLEAR"]
+    );
+    let rows = json!([{"by": "S5's round"}, {"by": "S8's round"}]);
+    assert_eq!(got["block_reviews"], rows);
+}
+
+// Catches a standalone task's ref read as no name of the home's: the commit changes no word of S7, so the ref alone makes S7's verdict its
+// own.
+#[test]
+fn a_standalone_task_the_commit_is_kept_for_has_its_verdict_taken() {
+    let (_dir, root, builder) = home_met(trees("carry-record-home-ref"));
+    git(
+        &builder,
+        &["update-ref", "refs/l7r/done/standalone-S7", "HEAD"],
+    );
+    let (code, out, err) = carried(&root, &builder);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    let got = json_at(&root, HOME_REVIEW);
+    assert_eq!(got["tasks"]["S7"]["verdict"], "CLEAR", "{got}");
+}
+
+// S5's file and its record changed on both sides, `theirs` the builder's section: what the apply of it answers, and the root.
+fn both_changed(tag: &str, theirs: &str) -> (TempDir, PathBuf, Applied) {
+    let (dir, root, builder) = trees(tag);
+    let (stub, ours) = (
+        s5("<the place>"),
+        s5("Both are kept.\n2. **Rows.** Each once."),
+    );
+    let side = |body: &str, word: &str| {
+        let blocks = json!({S5: verdict(&sha(body), word, DAY)});
+        let record = home_record(&blocks, &json!({}), word);
+        [filed("open", "S5", body), (HOME_REVIEW.to_owned(), record)]
+    };
+    // the record's driver, which a pick makes fail: git then leaves the clone's text, with no markers
+    let rule = "plan-review.json merge=plan-review\n";
+    git(&root, &["config", "merge.plan-review.driver", "false"]);
+    commit(&root, "the driver", &[(".gitattributes", rule)]);
+    laid(&root, "filed", &side(&stub, "NONE"));
+    git(&builder, &["merge", "-q", "--ff-only", "main"]);
+    laid(&builder, "S5, in part", &side(theirs, "BLOCKED"));
+    laid(&root, "S5, whole", &side(&ours, "CLEAR"));
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    let met = apply(&root, &sha, false).unwrap();
+    (dir, root, met)
+}
+
+#[test]
+fn a_task_file_resolved_in_the_same_pass_is_read_as_resolved() {
+    // the clone's lines hold the tree's, so S5's file is the clone's, and its verdict stands on that text; read from the working tree, whose
+    // file still has git's conflict markers, the text would hold neither digest and the tree's BLOCKED win the day's tie
+    let (_dir, root, met) = both_changed("carry-record-file", &s5("Both are kept."));
+    assert!(matches!(met, Applied::Verified { .. }), "{met:?}");
+    let got = json_at(&root, HOME_REVIEW);
+    assert_eq!(got["blocks"][S5]["verdict"], "CLEAR", "{got}");
+}
+
+#[test]
+fn a_task_file_that_stops_leaves_the_record_as_git_left_it() {
+    // merged by the day alone, the text shown would put the tree's BLOCKED over the clone's CLEAR, and the resume would take it for a verdict
+    // recorded since
+    let (_dir, root, met) = both_changed("carry-record-stop", &s5("One is kept."));
+    let Applied::Conflict(stops) = met else {
+        panic!("{met:?}")
+    };
+    assert!(stops[0].contains("S5.md (both sides changed"), "{stops:?}");
+    let got = json_at(&root, HOME_REVIEW);
+    assert_eq!(got["blocks"][S5]["verdict"], "CLEAR", "{got}");
 }

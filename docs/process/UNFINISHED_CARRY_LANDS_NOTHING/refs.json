@@ -149,6 +149,7 @@
     "rust/gate/crates/land_carry/src/carry/tests/no_commit.rs",
     "rust/gate/crates/land_carry/src/carry/tests/notes.rs",
     "rust/gate/crates/land_carry/src/carry/tests/predecessor.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/record.rs",
     "rust/gate/crates/land_carry/src/carry/tests/spec.rs",
     "rust/gate/crates/land_carry/src/carry/tests/tasks_union.rs",
     "rust/gate/crates/land_carry/src/pull_archive/tests.rs",
@@ -1271,6 +1272,10 @@
     {
       "file": "rust/gate/crates/land_carry/src/carry/tests/predecessor.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/record.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/tests/spec.rs",

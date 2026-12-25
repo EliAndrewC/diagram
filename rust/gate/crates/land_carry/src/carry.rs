@@ -22,10 +22,10 @@
 // - `specs/*/request.md`, where every conflicting hunk is one both sides only added to and each side's addition opens with a
 //   `## ` heading, a dated section of the GM's words: ours, a blank line, then the sections of theirs that ours lacks. One heading over
 //   different words on the two sides stops.
-// - `specs/*/plan-review.json`, three-way by the record's own merge, always in process: the pick runs with the record's git driver
-//   failing, so that the merge can be given the merged plan.md and keep the verdict on the text there. It is also told which entries
-//   are the carried commit's own, and a verdict recorded in the tree while the file stood unmerged wins over both sides'
-//   ([`reviewed`]).
+// - `specs/*/plan-review.json` and the one beside the standalone tasks, three-way by the record's own merge, always in process:
+//   the pick runs with the record's git driver failing, so that the merge can be given the merged plan.md and keep the
+//   verdict on the text there. It is also told which entries are the carried commit's own, and a verdict recorded in the tree while the
+//   file stood unmerged wins over both sides' ([`reviewed`]).
 // - a page session's `specs/*/briefs/*-checks.md` that both sides added, one side's text opening with the other's whole: the longer
 //   ([`crossed`]).
 //
@@ -73,7 +73,7 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_records::features::archive::plan_parts;
-use l7r_records::features::marks;
+use l7r_records::features::{lookup, marks, task_file, task_view};
 
 use super::unfinished::{git, git_dir, lines, refusals};
 
@@ -90,7 +90,7 @@ pub mod once;
 pub mod overlap;
 mod paths;
 pub use paths::tasks_md;
-pub use paths::{feature_dir, plan_file, spec_file};
+pub use paths::{feature_dir, plan_file, record_file, spec_file};
 mod notes;
 pub use notes::{holds_itself as notes_hold_themselves, is_part as is_notes_part};
 pub mod pick;
@@ -349,7 +349,8 @@ pub(super) const RECORD: &str = "plan-review.json";
 const NO_DRIVER: &str = "merge.plan-review.driver=false";
 
 // The merged plan beside the record at `path`, whole: plan.md and each rolled-over part it lists, each file as this pass resolved it
-// where it was unmerged, else as the pick wrote it. None where there is no plan.md to read, or this pass could not resolve it.
+// where it was unmerged, else as the pick wrote it; then the section of each open task that is a file of its own, which is all the
+// standalone tasks' home has. None where a feature has no plan.md to read, or this pass could not resolve one of these files.
 fn merged_plan(
     root: &Path,
     path: &str,
@@ -357,15 +358,29 @@ fn merged_plan(
     texts: &[Option<Result<(String, &'static str), String>>],
 ) -> Option<String> {
     let dir = path.strip_suffix(RECORD)?;
+    // a file's text as this pass resolved it, none where it could not; None for a file that was not unmerged
+    let given = |file: &str| {
+        let i = merged.iter().position(|p| *p == file)?;
+        let text = texts[i].as_ref().and_then(|t| t.as_ref().ok());
+        Some(text.map(|(t, _)| t.clone()))
+    };
     let read = |rel: &str| {
         let file = format!("{dir}{rel}");
-        match merged.iter().position(|p| **p == file) {
-            Some(i) => texts[i].as_ref()?.as_ref().ok().map(|(t, _)| t.clone()),
-            None => std::fs::read_to_string(root.join(&file)).ok(),
-        }
+        given(&file).unwrap_or_else(|| std::fs::read_to_string(root.join(&file)).ok())
     };
-    read(plan_parts::PLAN)?;
-    Some(plan_parts::full_with(&read))
+    let home = root.join(dir);
+    if !lookup::is_home_dir(&home) {
+        read(plan_parts::PLAN)?;
+    }
+    let mut files = task_view::of_dir(&home);
+    for file in &mut files {
+        if let Some(text) = given(&file.path) {
+            let name = file.path.rsplit('/').next().unwrap_or_default();
+            file.task = task_file::read(name, &text?);
+        }
+    }
+    let plan = plan_parts::full_with(&read);
+    Some(task_view::with_sections(plan, &files, true))
 }
 
 // The refs a hand-in keeps the full sha `sha` under in `root`, done refs and task branches, one entry for each name a ref stands for
@@ -410,10 +425,8 @@ fn resolved(
     plan: Option<&str>,
     sha: &str,
 ) -> Result<(String, &'static str), String> {
-    let spec = |name: &str| spec_file(path, name);
-    let named = ["request.md", "plan-review.json"]
-        .iter()
-        .any(|name| spec(name))
+    let named = spec_file(path, "request.md")
+        || record_file(path)
         || tasks_md(path)
         || plan_file(path)
         || path == claims_rows::INDEX
@@ -461,7 +474,6 @@ fn ruled(
     (sha, union): (&str, bool),
     sides: &[String],
 ) -> Result<(String, &'static str), String> {
-    let spec = |name: &str| spec_file(path, name);
     let prose = words::kind(path);
     let records = Path::new(path)
         .extension()
@@ -493,7 +505,7 @@ fn ruled(
             "by section",
         ));
     }
-    if spec("request.md") {
+    if spec_file(path, "request.md") {
         let merged = merge_file(root, &files)?;
         return Ok((
             keep_both(&merged, Kind::Request)?,
@@ -535,7 +547,7 @@ fn ruled(
     if let Some(kind) = prose {
         return added::merged(&merge_file(root, &files)?, kind);
     }
-    if !spec(RECORD) {
+    if !record_file(path) {
         return added::held_only(&merge_file(root, &files)?);
     }
     let text = reviewed::merged(root, (path, sha), plan, &files, &sides[1])?;

@@ -84,6 +84,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S75 (the carry took the standalone tasks' review record for a file no rule names)": {
+   "sha256": "898b01976cd28d9e2c509ec6955f0fee1b188bfc28333f00e4af5df8fc8c53f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S75 Approach (checklist part A)": {
+   "sha256": "2e6e2dcbf159bf957ec8d39b3db6813ab54b589072e5421e3b081dd416509913",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -772,6 +784,71 @@
      "summary": "Only documents and citation comments change; two code defects found on the way are filed as S72 (lands before S74) and S74 (lands before S16)",
      "class": "within",
      "why": "The task asks for verdicts applied to four decisions' files. Both defects are in tool code, outside that ask, and each is filed with a landing order, so nothing asked for is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S75 (the carry took the standalone tasks' review record for a file no rule names)",
+    "### S75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S75-D1",
+     "summary": "The carry knows the standalone tasks' plan-review.json as a review record, so the record's own merge keeps both sides' entries",
+     "class": "within",
+     "why": "It is the asked outcome: two sides that only added entries no longer stop a hand-in."
+    },
+    {
+     "id": "S75-D2",
+     "summary": "The cause is placed in spec_file/feature_of, not in merged_plan as the filing guessed, and no run on the old code is owed",
+     "class": "within",
+     "why": "The filing offers merged_plan as a place to look first, read and not run. The stop's own quoted words name the last rule as the one asked, and merged_plan is still changed where it lacks the task files."
+    },
+    {
+     "id": "S75-D3",
+     "summary": "Every site that reads the path the same way is fixed by one path test: hand-in, carry, promotion pick, develop taken into staging, the early question, the commit's own entries",
+     "class": "within",
+     "why": "The same defect at its other sites; it covers the reported hand-in and leaves none of it out."
+    },
+    {
+     "id": "S75-D4",
+     "summary": "The early conflict question names the home for the record alone; a conflict in one task's file still reads nothing beside it",
+     "class": "within",
+     "why": "The request is about the record, which is covered. The task-file case keeps its present behavior and was not asked about."
+    },
+    {
+     "id": "S75-D5",
+     "summary": "The merge is given the open task files' sections, for the home and for a feature whose tasks are files",
+     "class": "within",
+     "why": "The merge needs the text its entries judged; the feature half is the same gap in the same function."
+    },
+    {
+     "id": "S75-D6",
+     "summary": "Where a task file itself could not be resolved in the pass, no plan is given and the record is left as git left it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Which entries stand depends on the text they judged, and that text does not exist while the task file is in conflict. The hand-in is already stopped by that file, so no stop is added, and the reported case, where only the record conflicted, is not reached by it."
+    },
+    {
+     "id": "S75-D7",
+     "summary": "The commit's text also holds the sections of the task files it closes, for a feature and for the home",
+     "class": "within",
+     "why": "Without it a hand-in that fills and closes its own task would lose the very entries the request wants kept."
+    },
+    {
+     "id": "S75-D8",
+     "summary": "The merge's standing rules hold for the home: an entry stands only on the text it judged, and the tree's verdict on another task's stub is not taken over the clone's of the same day",
+     "class": "within",
+     "why": "The request is for entries each side added. Two verdicts on one key cannot both stand, and the commit's own new entries are still added, as the hand merges did."
+    },
+    {
+     "id": "S75-D9",
+     "summary": "Done is the flow test: S2 handed in over a staging that gained S3's entries, the record holding both; no process rule changes",
+     "class": "within",
+     "why": "It measures the reported case at the hand-in itself."
     }
    ]
   }

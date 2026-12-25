@@ -1,4 +1,4 @@
-use super::{feature_dir, plan_file, spec_file, tasks_md};
+use super::{feature_dir, plan_file, record_file, spec_file, tasks_md};
 
 // A feature's files are read alike in both layouts of the spec directories; a deeper path or a standalone task's is none of them.
 #[test]
@@ -18,4 +18,23 @@ fn a_features_files_are_read_in_either_layout() {
     assert!(!spec_file("specs/open/standalone-tasks/S1.md", "S1.md"));
     assert!(!spec_file("docs/plan.md", "plan.md"));
     assert_eq!(feature_dir("docs/x/y.md"), "docs/x/");
+}
+
+// Catches the standalone tasks' review record taken for a file no rule names, as [`spec_file`] alone takes it.
+#[test]
+fn a_review_record_is_a_features_or_the_standalone_tasks() {
+    for held in [
+        "specs/451-x/plan-review.json",
+        "specs/open/features/451-x/plan-review.json",
+        "specs/open/standalone-tasks/plan-review.json",
+    ] {
+        assert!(record_file(held), "{held}");
+    }
+    for other in [
+        "specs/open/standalone-tasks/S1.md",
+        "specs/open/plan-review.json",
+        "docs/plan-review.json",
+    ] {
+        assert!(!record_file(other), "{other}");
+    }
 }

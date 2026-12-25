@@ -453,6 +453,36 @@ fn a_review_record_is_merged_by_its_own_form_keeping_the_entries_main_gained_bef
     assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
 }
 
+// Catches the record beside the standalone tasks stopping the taking, and one merged with no word of the tasks' files: S5's section stands
+// as staging's verdict judged it, where main's is of the same day on another text.
+#[test]
+fn the_standalone_tasks_record_is_merged_beside_their_files() {
+    const HOME_REVIEW: &str = "specs/open/standalone-tasks/plan-review.json";
+    let section = "### S5 (the wait)\n\nBuilt.\n";
+    let file = format!("---\nid: S5\ntitle: a task\nkind: mechanism/tooling\nresearch: rendering\n---\n\n{section}");
+    let entry =
+        |sha: &str, word: &str| json!({"sha256": sha, "verdict": word, "reviewed": "2026-12-25"});
+    let of = |blocks: Value| json!({"blocks": blocks}).to_string() + "\n";
+    let w = World::new(
+        "take-main-record-home",
+        &[
+            (HOME_REVIEW, &of(json!({}))),
+            ("specs/open/standalone-tasks/S5.md", &file),
+        ],
+    );
+    let held = l7r_base::sha256::hex(section.as_bytes());
+    let ours = json!({"### S5 (the wait)": entry(&held, "CLEAR")});
+    w.on_staging(&[(HOME_REVIEW, &of(ours))]);
+    let theirs = json!({"### S5 (the wait)": entry("other", "BLOCKED"), "### S6 (six)": entry("six", "CLEAR")});
+    let main = w.on_main(&[(HOME_REVIEW, &of(theirs))]);
+    let resolved = vec![format!("{HOME_REVIEW} (the record's merge)")];
+    let took = take_main(&w.tree, NOW);
+    assert_eq!(took, Ok(merged(&w, main, resolved)));
+    let got: Value = serde_json::from_str(&w.text(HOME_REVIEW)).unwrap();
+    let of = |key: &str| got["blocks"][key]["verdict"].clone();
+    assert_eq!([of("### S5 (the wait)"), of("### S6 (six)")], ["CLEAR"; 2]);
+}
+
 #[test]
 fn a_record_no_merge_can_take_stops_the_taking() {
     // one side's record is no JSON

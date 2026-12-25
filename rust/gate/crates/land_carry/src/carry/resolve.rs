@@ -4,9 +4,12 @@
 
 use std::path::Path;
 
+use l7r_records::features::archive::plan_parts;
+use l7r_records::features::lookup;
+
 use super::super::unfinished::{git, git_dir, lines};
 use super::{
-    boxes, claims_rows, ident_json, merged_plan, refs_ident, resolved, spec_file, Form, PAGE,
+    boxes, claims_rows, ident_json, merged_plan, record_file, refs_ident, resolved, Form, PAGE,
     RECORD,
 };
 
@@ -66,7 +69,7 @@ pub(super) fn resolve_parts(
     let read = super::Unmerged::read(root, &merged)?;
     let mut texts: Vec<Option<Result<(String, &'static str), String>>> = merged
         .iter()
-        .map(|p| (!spec_file(p, RECORD)).then(|| resolved(root, &scratch, (p, &read), None, sha)))
+        .map(|p| (!record_file(p)).then(|| resolved(root, &scratch, (p, &read), None, sha)))
         .collect();
     for i in 0..merged.len() {
         if texts[i].is_none() {
@@ -213,8 +216,8 @@ fn new_layout(root: &Path, name: &str) -> bool {
 // A stop's review records, written in the working tree as their rule merges them and each left unmerged. The pick fails the record's
 // driver, and git then keeps ours' text with no conflict markers: a person who `git add`ed the file would drop the commit's own verdicts
 // without a sign. Since the record is still unmerged, a hand-in's resume merges it again from its stages, beside the plan as then resolved;
-// after a stopped `make carry`, the text written here is what a person adds. A record whose plan.md is itself a stop is left as git left
-// it, since its merge reads the merged plan and there is none yet.
+// after a stopped `make carry`, the text written here is what a person adds. A record whose plan.md is itself a stop, or a task's file
+// beside it, is left as git left it, since its merge reads the merged plan and there is none yet.
 fn shown(
     root: &Path,
     merged: &[&String],
@@ -223,11 +226,16 @@ fn shown(
 ) -> Result<(), String> {
     for (path, text) in merged.iter().zip(texts) {
         let Ok((text, _)) = text else { continue };
-        let plan = path
-            .strip_suffix(RECORD)
-            .map(|dir| format!("{dir}plan.md ("));
-        let plan_stopped = plan.is_some_and(|p| stops.iter().any(|s| s.starts_with(&p)));
-        if spec_file(path, RECORD) && !plan_stopped {
+        // a stop is its path and why
+        let of_plan = |stop: &String, dir: &str| {
+            let file = stop.split(" (").next().unwrap_or_default();
+            let name = file.rsplit('/').next().unwrap_or_default();
+            let task = name.strip_suffix(".md").is_some_and(lookup::is_task_id);
+            file.strip_prefix(dir)
+                .is_some_and(|rel| rel == plan_parts::PLAN || task)
+        };
+        let dir = path.strip_suffix(RECORD).unwrap_or_default();
+        if record_file(path) && !stops.iter().any(|s| of_plan(s, dir)) {
             std::fs::write(root.join(path), text).map_err(super::super::io)?;
         }
     }

@@ -21,7 +21,10 @@ use super::super::unfinished::{git, git_apart, lines, merge_tree};
 use super::super::{common_dir, io};
 pub use super::ledger::unions;
 use super::ledger::NO_UNION;
-use super::{claims_rows, feature_dir, ident_json, refs_ident, resolve_all, Form, NO_DRIVER, PAGE};
+use super::{
+    claims_rows, feature_dir, ident_json, record_file, refs_ident, resolve_all, Form, NO_DRIVER,
+    PAGE,
+};
 
 // A plan's driver set to its own fallback (`scripts/container/setup-dev-env.sh`): outside a `git merge` it leaves every plan to that
 // (`pull_plan.rs`), after a start of the gate for each.
@@ -151,7 +154,7 @@ pub fn beside(path: &str) -> Vec<String> {
             .to_vec();
     }
     let of_ident = refs_ident(path).or_else(|| ident_json(path)).is_some();
-    let dir = if of_ident {
+    let dir = if of_ident || record_file(path) {
         path.rsplit_once('/').map(|(dir, _)| dir.to_owned())
     } else {
         l7r_gate_core::spec_dir::feature_of(path).map(|_| feature_dir(path))

@@ -7,6 +7,7 @@ use l7r_gate_land_base::testkit::repo;
 use super::super::apply::{apply, resolve_kept, Applied};
 use super::super::foresee::{beside, stopped_index, stops};
 use super::claims_rows::{block, met_in, read, row, unmerged, BLOCKS, INDEX};
+use super::record::{home_met, HOME_REVIEW};
 use super::{carried, cli, commit, has, trees_in, with_line, TASKS_MD};
 
 // 519 T68's hand-in against `staging` at 727bfc8146 (2026-12-24): the row both changed, some that one side alone added, changed or
@@ -185,4 +186,15 @@ fn a_pick_that_cannot_start_or_continue_is_stopped_with_gits_words() {
         &err,
         "(CHERRY_PICK_HEAD, 1 staged path(s) uncommitted) - finish it: `git -C ",
     );
+}
+
+// Catches the early question reading out nothing beside the standalone tasks' record: it would merge it with no task's text.
+#[test]
+fn the_standalone_tasks_record_is_foreseen_as_the_carry_merges_it() {
+    let (_dir, root, builder) = home_met(trees_in(repo("record-home")));
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    let onto = git(&root, &["rev-parse", "HEAD"]);
+    assert_eq!(beside(HOME_REVIEW), ["specs/open/standalone-tasks"]);
+    assert_eq!(beside("specs/open/standalone-tasks/S8.md"), [""; 0]);
+    assert_eq!(stops(&root, &sha, &onto), Ok(Vec::new()));
 }

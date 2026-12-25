@@ -14,10 +14,10 @@
 //   commit, `origin/main`'s tip.
 // - Git's own `union` driver is made to fail (`carry::ledger::NO_UNION`), as in a pick, because it writes a row that both sides hold
 //   twice. The review ledger's month files (`docs/records/review-ledger/`) are merged by their rows.
-// - The review record (`specs/*/plan-review.json`) has its own form here ([`records`]). The registered driver runs where the clone's
-//   config defines it, and a record still unmerged is merged in process, three ways, beside the merged plan.md. The carry's form reads
-//   the commit's parent to tell the carried commit's own entries from the rest, and the parent of a merged tip says nothing of the
-//   entries main gained before it.
+// - The review record (`specs/*/plan-review.json`, and the one beside the standalone tasks) has its own form here
+//   ([`records`]). The registered driver runs where the clone's config defines it, and a record still unmerged is
+//   merged in process, three ways, beside the merged plan.md. The carry's form reads the commit's parent to tell the carried commit's
+//   own entries from the rest, and the parent of a merged tip says nothing of the entries main gained before it.
 // - [`carry::missing`] names a file of main's tip that the merge dropped, but it reads that tip's own files only. So the end of a merge
 //   asks more ([`verified`]): nothing in progress, unmerged or staged, the merge's first parent the tip `staging` held, and
 //   `origin/main` an ancestor of the merge.
@@ -90,7 +90,8 @@ fn records(tree: &Path, unmerged: &[String]) -> Result<Result<Vec<String>, Vec<S
         }
         let plan = path
             .strip_suffix(carry::RECORD)
-            .filter(|dir| tree.join(format!("{dir}plan.md")).is_file())
+            // the standalone tasks' home has no plan.md: their files are the plan
+            .filter(|dir| l7r_records::features::spec_dir::has_plan(&tree.join(dir)))
             // the whole plan, the parts rolled over to other files included
             .map(|dir| l7r_records::features::archive::plan_parts::full(&tree.join(dir)));
         if l7r_gate_plan::plan::merge_files(&files[0], &files[1], &files[2], plan.as_deref()).code
@@ -119,9 +120,8 @@ pub fn resolve(tree: &Path, main: &str) -> Result<Result<Vec<String>, Vec<String
             "no unmerged path: the merge did not start".to_owned()
         ]));
     }
-    let (record, rest): (Vec<String>, Vec<String>) = unmerged
-        .into_iter()
-        .partition(|p| carry::spec_file(p, carry::RECORD));
+    let (record, rest): (Vec<String>, Vec<String>) =
+        unmerged.into_iter().partition(|p| carry::record_file(p));
     let mut kept = match carry::resolve_all(tree, &rest, main, Form::Commit)? {
         Ok(kept) => kept,
         Err(stops) => return Ok(Err(stops)),

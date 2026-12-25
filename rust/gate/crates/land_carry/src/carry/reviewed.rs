@@ -4,8 +4,11 @@
 use std::collections::HashMap;
 use std::path::Path;
 
+use l7r_base::names::STANDALONE;
 use l7r_gate_plan::plan::blobs;
 use l7r_records::features::archive::plan_parts;
+use l7r_records::features::task_file::Listed;
+use l7r_records::features::{lookup, task_view};
 
 use super::super::unfinished::{git, lines};
 use super::{kept_at, RECORD};
@@ -18,8 +21,11 @@ fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<
     let dir = path.strip_suffix(RECORD).unwrap_or_default();
     let sides = [format!("{sha}^"), sha.to_owned()];
     let files = plans_read(root, dir, &sides);
-    // the whole plan at `rev`, its rolled-over parts too; "" where it holds no plan.md
-    let at = |rev: &str| -> Result<String, String> {
+    let home = lookup::is_home_dir(Path::new(dir));
+    let within = dir.trim_end_matches('/');
+    let within = within.strip_prefix("specs/").unwrap_or(within);
+    // the whole plan at `rev`, its rolled-over parts too, with the section of each of its open `tasks`; "" where a feature holds no plan.md
+    let at = |rev: &str, tasks: &[Listed]| -> Result<String, String> {
         let show = |rel: &str| {
             let name = format!("{rev}:{dir}{rel}");
             match files.get(&name) {
@@ -27,18 +33,29 @@ fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<
                 None => git(root, &["show", &name]),
             }
         };
-        if show(plan_parts::PLAN)?.0 != 0 {
+        if !home && show(plan_parts::PLAN)?.0 != 0 {
             return Ok(String::new());
         }
         let read = |rel: &str| show(rel).ok().filter(|(rc, _)| *rc == 0).map(|(_, t)| t);
-        Ok(plan_parts::full_at(&read, root, rev, dir))
+        Ok(task_view::with_sections(
+            plan_parts::full_with(&read),
+            tasks,
+            true,
+        ))
     };
-    // the feature's name read from its path, in either layout of the spec directories
+    let filed = |rev: &str| task_view::of_revision(root, rev, &[within]).concat();
+    let (was, mut now) = (filed(&sides[0]), filed(&sides[1]));
+    // a task whose file the commit closes was reviewed as the commit fills it, its headings in no open text of either side
+    for file in now.iter_mut().filter(|f| !f.open) {
+        file.open = was.iter().any(|w| w.open && w.id() == file.id());
+    }
+    // the feature's name read from its path, in either layout of the spec directories; the standalone tasks' refs open with their key
     let number = l7r_gate_core::spec_dir::feature_of(dir)
         .map_or(dir, |(f, _)| f)
         .split('-')
         .next()
         .unwrap_or_default();
+    let number = if home { STANDALONE } else { number };
     let standing = git(
         root,
         &[
@@ -61,7 +78,7 @@ fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<
         .filter_map(|name| name.strip_prefix(number)?.strip_prefix('-'))
         .map(str::to_owned)
         .collect();
-    Ok((at(&sides[0])?, at(&sides[1])?, tasks))
+    Ok((at(&sides[0], &was)?, at(&sides[1], &now)?, tasks))
 }
 
 // The plan.md of `dir` at each of `revs` and the parts it lists, by `<rev>:<path>`, in two processes: a plan of many parts, a process
