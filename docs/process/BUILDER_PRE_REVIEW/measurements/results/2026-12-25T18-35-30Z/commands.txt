@@ -1,0 +1,22 @@
+make pre-review-figures UNTIL=2026-12-21T07:06:00Z HOURS=48 N=60 START=2026-12-09T14:48:38Z OUT=<scratch>
+# the last 48 h in which a change reached main: figures.txt; its tables left out
+make pre-review-figures UNTIL=2026-12-25T18:35:30Z HOURS=48 N=60 START=2026-12-09T14:48:38Z OUT=<scratch>
+# the 48 h before the check-in: 0 changes landed, main taking none since 2026-12-21T07:05:27Z; its last 60 changes are figures.txt's; 8 min 09 s wall
+make pre-review-figures UNTIL=2026-12-11T14:48:38Z HOURS=48 N=60 START=2026-12-09T14:48:38Z OUT=<scratch>
+# the trial's first 48 h: 0 changes of the sample in 37 batches, the builder transcripts that date a first brief deleted after 10 days (S1553)
+jq -s --arg a 2026-12-19T07:06:00Z --arg b 2026-12-21T07:06:00Z -f <the filter below, in a file> <git common dir>/l7r-events/usage/usage.jsonl
+# the review's own share of the hand-in lines of figures.txt's window: usage-split.json; `by` is minutes summed by category
+# the filter:
+def med: sort | if length==0 then null else .[(length/2|floor)] end;
+[ .[] | select(.tasks and (.after|not) and (.for|not) and .utc>=$a and .utc<$b and (.minutes|type)=="object" and (.minutes.wall|type)=="number") ] as $r
+| ($r|map(.minutes.by|keys[])|unique) as $cats
+| { lines:($r|length),
+ wall_med:($r|map(.minutes.wall)|med), tok_med:($r|map(.tokens.total|numbers)|med),
+ wall_sum:($r|map(.minutes.wall)|add), tok_sum:($r|map(.tokens.total|numbers)|add),
+ builder_review_tok_sum:($r|map(.activity.review.tokens.total // 0)|add), builder_review_tok_med:($r|map(.activity.review.tokens.total // 0)|med),
+ reviewer_agent_tok_sum:($r|map([.parts[]?|select(.agent=="plan review")|.tokens.total|numbers]|add // 0)|add),
+ reviewer_agent_min_med:($r|map([.parts[]?|select(.agent=="plan review")|.minutes|numbers]|add // 0)|med),
+ reviewer_agent_min_sum:($r|map([.parts[]?|select(.agent=="plan review")|.minutes|numbers]|add // 0)|add),
+ no_review:($r|map(select(([.parts[]?|select(.agent=="plan review")]|length)==0))|length),
+ passes:($r|map([.parts[]?|select(.agent=="plan review")]|length)|add),
+ by:([$cats[] as $c|{c:$c,sum:($r|map(.minutes.by[$c] // 0)|add|round)}]|sort_by(-.sum)|.[0:16]|map("\(.c): \(.sum)")) }

@@ -67,3 +67,23 @@
   before the first check-in what was left to the check-ins, a tie or any larger cost putting the knob back.
 - **Taken**: `five_figures`' test as it was decided, (2)'s reading of 0 at `builder` said beside it as a limit.
 - **Reopens**: a check-in, which may take the relative reading or another on its figures.
+
+## The first check-in: the knob kept at `builder` (2026-12-25, S897)
+
+- **Weighed**: the knob kept at `builder`, against put back to `develop-to-main`, on 48 h of figures. Against the baseline's week:
+  (1) 0.51 follow-ups a landed change for 0.62, down 18%; (3) 5.31 changes an hour for 4.53, up 17%; (4) a median 34.6 min a
+  task for 10.6 and (5) 6.11 M tokens for 3.23 M, up 226% and 89%. (2) reads 0 by construction.
+- **Taken**: kept for two reasons, though `five_figures`' test is not met: (1) fell by less than (4) and (5) rose. First,
+  most of the rise in (4) and (5) is not the review's: in the usage log it is 1.7% of the window's minutes and 13.2% of its
+  tokens, where compiling, waiting on a build slot and tests are 58.7% of the minutes. Read by the review's own share, the
+  figures neither show it earning its place nor show it failing to.
+  Second, putting it back now would leave work unreviewed: at `develop-to-main` the landing tier's batch asks the review, and
+  validation, which forms that batch, has been held since 2026-12-22 (the lane's `hold.json`).
+- **Rejected**: reading (1)'s fall as the review's doing: it read 0.61 over the trial's first 163.65 h (`measurements.jsonl` line
+  2) and 0.67 over the last 60 changes, against the baseline's 0.55 over its own last 60.
+- **Reopens**: the second check-in (S898), which should weigh (4) and (5) by the review's own share; validation resumed, which
+  removes the second reason.
+- **Measurements**:
+  - `measurements/results/2026-12-25T18-35-30Z/` (`measurements.jsonl` line 4): the last 48 h in which a change reached main,
+    to 2026-12-21T07:06:00Z, and the review's share. The check-in's two other windows read no change: the 48 h before it, main
+    having taken nothing, and the trial's first 48 h, whose transcripts are deleted (S1553), so no two-day figure exists.
