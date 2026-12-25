@@ -72,3 +72,41 @@
   the new tip; the same with a real conflict since, with no merge, and with a commit of `develop`'s, stops with `staging` unmoved; the flow
   test gains the first case.
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T33 (the close-out refuses the make-targets page the hand-in itself wrote; found closing out 524 T58, 526 T07)
+
+- **Approach**: `out_of_scope_at` in `rust/gate/crates/plan_procedure/src/procedure/close/scope.rs` passes `docs/generated/make-targets.html` where the
+  same change also touches the `Makefile`. (a) The cause: the hand-in writes the page into any commit that changes the Makefile
+  (`land_hand_in`'s `hand_in/page.rs`), but the scope rule's list of what the hand-in writes (the citation baseline, other idents' `refs.json`, the
+  ledger's month files) never named it, so it was read as a hand edit with no citation. Seen on commit e029ccf0f5 (observed 2026-12-25, method: `git show`): one
+  citation line of the Makefile changed, and the page's diff held two rows that an earlier Makefile change had left stale, so the page moves even for a
+  comment. (b) The other places with that cause: the two files that write generated records into a hand-in's commit were read (observed 2026-12-25, method: read whole): `page.rs` writes this page
+  alone; `generated.rs` writes the `refs.json` lists and the claims index, both in scope already. The hand-in's own scope question
+  (`at_hand_in`) reads the same function, so a resumed hand-in holding the page is mended by the same line.
+- **What still refuses**: the page with the Makefile untouched (nothing writes it then), and any change of the Makefile beyond comments, which is read
+  as before. The page's text is not compared with what `make docs` writes: the plan crate does not build on `cohort`, which holds the writer, and the
+  push's `make-docs` row refuses a stale or hand-edited page.
+- **Rule**: none changes. PLAN_REVIEWED_BEFORE_TICK's `reviewer_records` says records a make target writes are in scope; the code missed one.
+- **Test**: `the_make_targets_page_is_in_scope_beside_the_makefile_alone` commits three conversions in a scratch repository and asks the close-out's
+  own reading: the page beside a citation change passes; the page alone is refused; the page beside a recipe change is refused for the Makefile.
+
+### T33 Approach (checklist part A)
+
+1. **The goal, in the world.** A conversion that cites its ident in the Makefile can be closed out; today it cannot, whatever its builder does.
+2. **The constraints.** PLAN_REVIEWED_BEFORE_TICK's `reviewer_records`: a conversion changes comments alone outside its ident's directory, and records a make target writes are in scope.
+3. **Where each comes from.** O: the task line, filed from the refused close-out of 524 T58, and the commit itself.
+4. **Do they describe the world here?** Yes: the commit's Makefile change is one comment line, and its page change is the hand-in's own write.
+5. **The order.** No task waits on it.
+6. **The exits.** Green: the test above and the crate's suite. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none
+8. **The budget.** One landing.
+9. **Done, measured.** The test's cases pass on the new code.
+10. **Before moving a constant.** n/a: none moves.
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** `make procedure-close` refuses a sound conversion, and its only way past is an arbiter's ruling.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

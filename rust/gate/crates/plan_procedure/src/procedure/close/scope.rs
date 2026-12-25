@@ -32,6 +32,10 @@
 // - A month file of the review ledger, where its change is whole rows added ([`unlogged`]): the hand-in writes them, another task's
 //   among them. A row taken out passes where the same commit adds it to another month file: two parts merged over the md-size bar are
 //   brought back under it by moving rows.
+// - [`PAGE`], where the same change touches the Makefile: the hand-in writes the page again beside any change of the Makefile (the
+//   `land_hand_in` crate's `hand_in/page.rs`). What it changes may be more than the conversion's own line, since a page stale on the
+//   base is mended there too. The Makefile's own change is read as any other file's, and the push refuses a page that is not what
+//   `make docs` writes.
 //
 // A commit read by its subject alone, with neither a hand-in ref nor the hand-in's mark ([`HAND_IN_MARK`]), is a session's commit
 // about the task. The specs and reviewer notes it changes ([`session_record`]) are the session's paperwork and are passed over;
@@ -94,6 +98,10 @@ impl Scope<'_> {
 // The citation baseline `check process-idents` reads. Its name is repeated here because the plan crate cannot build on the checks,
 // which build on it.
 const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
+
+// The page generated from the Makefile, repeated here for the same reason: `make_docs`, which writes it, is in a crate this one does
+// not build on.
+const PAGE: &str = "docs/generated/make-targets.html";
 
 // The first line of `f`, a change of [`BASELINE`], that does not belong to the prune of a setting the conversion cites; none where
 // every line does. What does not belong is a line added, a binary change, or a removed row whose `file` cites no `PROCESS: <ident>`
@@ -298,8 +306,12 @@ fn out_of_scope_at(
 ) -> Vec<(String, String)> {
     let mut why = Vec::new();
     let files = files_of(diff);
+    let makefile = files.iter().any(|f| f.path == "Makefile");
     for f in &files {
-        if scope.by_path(&f.path) || (session && session_record(&f.path)) {
+        if scope.by_path(&f.path)
+            || (session && session_record(&f.path))
+            || (makefile && f.path == PAGE)
+        {
             continue;
         }
         if f.path == BASELINE {
