@@ -235,4 +235,4 @@ Out:
 
 Earlier rounds: `spec-history.md`.
 
-- 2026-12-25, FR-010, round 1: CHANGES REQUIRED, 2 items (US2's exception; T14's title), applied.
+- 2026-12-25, FR-010, round 2: FAITHFUL.

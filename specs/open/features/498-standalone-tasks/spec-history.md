@@ -1,4 +1,4 @@
-# 498's spec: its review rounds of 2026-12-19, and of 2026-12-25 on FR-014
+# 498's spec: its review rounds of 2026-12-19, and of 2026-12-25
 
 Moved out of `spec.md` as they stood, to keep it within the size bar.
 
@@ -16,3 +16,4 @@ Moved out of `spec.md` as they stood, to keep it within the size bar.
 - 2026-12-19, a feature's task as a file, round 2: FAITHFUL.
 - 2026-12-25, edits onto `develop` (FR-014), round 1: CHANGES REQUIRED, 3 items (edits' ground; no tests; plan D3), applied.
 - 2026-12-25, edits onto `develop` (FR-014), round 2: FAITHFUL.
+- 2026-12-25, FR-010, round 1: CHANGES REQUIRED, 2 items (US2's exception; T14's title), applied.
