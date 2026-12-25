@@ -12,11 +12,8 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 <!-- plan-archive: T34 to T34 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 
 <!-- plan-archive: T36 to T36 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T37 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
 <!-- plan-archive: T38 to T38 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+
 ### T39 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

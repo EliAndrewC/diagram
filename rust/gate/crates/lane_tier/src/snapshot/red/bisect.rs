@@ -587,6 +587,7 @@ fn checked(
 // where no unit is a suite's, or where a fix on `staging` mends the red meanwhile; the record's charge then stands. A prefix that lacks
 // what a cure was built on is run once more without its cures, and a suite counts only where it is red both times and
 // not for two reasons (`cures.rs`).
+// PROCESS: RED_BATCH_SEARCH.red_suite_run_on_prefix
 pub(super) fn stands_before(
     t: &Tier,
     snap: &Snap,

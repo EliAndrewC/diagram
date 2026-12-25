@@ -66,6 +66,9 @@
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/RED_BATCH_SEARCH/history.md",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
+    "docs/process/RED_BATCH_SEARCH/why.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
@@ -147,6 +150,14 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/why.md",
+      "rule": "FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/why.md",
+      "rule": "FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms"
+    },
     {
       "file": "rust/gate/crates/lane_base/src/attribute.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing"

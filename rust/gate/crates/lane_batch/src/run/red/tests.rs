@@ -98,6 +98,7 @@ fn a_halving_reads_a_set_red_only_in_its_own_one_pass_reds_green_until_the_fix_u
 
 // A red that names no unit is never halved: the set that ran is filed whole, and the batch ends. That holds inside a halving too,
 // whose halves would be red in no unit again, down to one change. A placed red is ejected.
+// Asserts RED_BATCH_SEARCH.unnamed_red_not_split.
 #[test]
 fn a_red_in_no_unit_is_one_repair_never_halved() {
     let out = redden(&reds(&[], ""), &changes(&["a.txt", "b.txt"]));

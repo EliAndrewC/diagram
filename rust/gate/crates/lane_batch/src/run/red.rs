@@ -89,6 +89,7 @@ pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
 
 // What the record's verdict asks of the set that `d` describes. Changes the red is placed on are ejected; candidates that a red
 // unit names are halved with the others riding; a red in no unit is filed whole; otherwise every change that ran is halved.
+// PROCESS: RED_BATCH_SEARCH.unnamed_red_not_split
 fn placed(verdict: &Verdict, d: &Desc) -> Fin {
     let all = 0..d.changes;
     let (named, how) = match verdict {

@@ -156,6 +156,7 @@ fn ejected_and_reverted(w: &World) -> String {
     r
 }
 
+// Asserts RED_BATCH_SEARCH.cut_at_chain_ends.
 #[test]
 fn a_bisection_cuts_only_at_a_repair_chain_s_ends_and_a_part_refused_on_a_file_is_its_red() {
     let w = world();
@@ -221,6 +222,7 @@ fn a_bisection_cuts_only_at_a_repair_chain_s_ends_and_a_part_refused_on_a_file_i
     assert!(!main.lines().any(|p| p == BAD), "{main}");
 }
 
+// Asserts RED_BATCH_SEARCH.chain_red_read_on_repair.
 #[test]
 fn a_red_over_a_repair_chain_ejects_the_repair_and_not_the_mender_that_closes_it() {
     let w = world();

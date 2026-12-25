@@ -2631,6 +2631,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T37": {
+   "section_sha256": "af82b31d0a5be784ef9ffdeabe338fe6146d8c70773860bd9290df352d17450f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, RED_BATCH_SEARCH, holds all four findings as four rules, each as the code has it today",
+     "class": "within",
+     "why": "The request asks for new idents or rules documenting the current state; FR-003 asks the same. All four findings of the task get a rule, none dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "The files state what the findings left out: validation-only scope, promotion's differing treatment with its reason unrecorded, carried against snapshot batches",
+     "class": "within",
+     "why": "Current state documented in full, and an unrecorded reason said to be unrecorded, as FR-004 requires."
+    },
+    {
+     "id": "D3",
+     "summary": "red_suite_run_on_prefix is documented though idle, and its idleness is stated; the missing hook target is left to T96",
+     "class": "within",
+     "why": "FR-006: only documentation and comments change, and a fault found becomes a task."
+    },
+    {
+     "id": "D4",
+     "summary": "A part refused on its own files is not made a rule here; why.md points to FOREIGN_RED_EJECTS_NOTHING, which states it",
+     "class": "within",
+     "why": "The GM's second message asks to check whether a thing already exists in another process decision and to avoid duplicates. The choice stays documented, once."
+    },
+    {
+     "id": "D5",
+     "summary": "Placed by the checklist: three neighboring idents weighed and set aside, reasons in history.md",
+     "class": "within",
+     "why": "FR-003's placement checklist and the GM's check against existing decisions, with the reasons recorded."
+    },
+    {
+     "id": "D6",
+     "summary": "Reasons are taken from the named 499 tasks, plan sections, request and code comments",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source."
+    },
+    {
+     "id": "D7",
+     "summary": "Citations go in the three crates that carry the rules and in the tests that assert them, as comments only",
+     "class": "within",
+     "why": "The request's annotation in the code and documentation; FR-005, FR-006 and SC-004."
+    },
+    {
+     "id": "D8",
+     "summary": "A first self-assessment measurement is recorded with the ident",
+     "class": "within",
+     "why": "It narrows nothing and changes no behavior; the figures carry their date and method."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5523,6 +5579,64 @@
      "summary": "Comments and documents alone change",
      "class": "within",
      "why": "FR-006 and SC-004 as written."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (survey findings 08.9 to 08.12: how a red batch is searched for its change, held by no ident)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, RED_BATCH_SEARCH, holds all four findings as four rules, each as the code has it today",
+     "class": "within",
+     "why": "The request asks for new idents or rules documenting the current state; FR-003 asks the same. All four findings of the task get a rule, none dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "The files state what the findings left out: validation-only scope, promotion's differing treatment with its reason unrecorded, carried against snapshot batches",
+     "class": "within",
+     "why": "Current state documented in full, and an unrecorded reason said to be unrecorded, as FR-004 requires."
+    },
+    {
+     "id": "D3",
+     "summary": "red_suite_run_on_prefix is documented though idle, and its idleness is stated; the missing hook target is left to T96",
+     "class": "within",
+     "why": "FR-006: only documentation and comments change, and a fault found becomes a task."
+    },
+    {
+     "id": "D4",
+     "summary": "A part refused on its own files is not made a rule here; why.md points to FOREIGN_RED_EJECTS_NOTHING, which states it",
+     "class": "within",
+     "why": "The GM's second message asks to check whether a thing already exists in another process decision and to avoid duplicates. The choice stays documented, once."
+    },
+    {
+     "id": "D5",
+     "summary": "Placed by the checklist: three neighboring idents weighed and set aside, reasons in history.md",
+     "class": "within",
+     "why": "FR-003's placement checklist and the GM's check against existing decisions, with the reasons recorded."
+    },
+    {
+     "id": "D6",
+     "summary": "Reasons are taken from the named 499 tasks, plan sections, request and code comments",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source."
+    },
+    {
+     "id": "D7",
+     "summary": "Citations go in the three crates that carry the rules and in the tests that assert them, as comments only",
+     "class": "within",
+     "why": "The request's annotation in the code and documentation; FR-005, FR-006 and SC-004."
+    },
+    {
+     "id": "D8",
+     "summary": "A first self-assessment measurement is recorded with the ident",
+     "class": "within",
+     "why": "It narrows nothing and changes no behavior; the figures carry their date and method."
     }
    ]
   }

@@ -1,0 +1,54 @@
+## A red that names no change (2026-12-20, 499 T34)
+
+- **Weighed**: splitting the batch as for any red, or one repair on the whole candidate.
+- **Rejected**: splitting: lane-628's red was cargo failing to load the workspace over a file left in a directory with no manifest. It was
+  split and run whole again for two hours, and the GM asked for a change of structure (499's `request.md`, 2026-12-20).
+- **Taken**: `unnamed_red_not_split`, for the snapshot batch.
+- **Reopens**: a red in no unit that one change of the batch had caused.
+
+## Where a batch may be cut (2026-12-20, 499 T35)
+
+- **Weighed**: a cut at any commit; none inside the chain of any change; none inside a repair's chain.
+- **Rejected**: any commit: lane-628's first half ended between a repair and the commit that mended it, and spec-lint refused a state no
+  change had handed in.
+- **Rejected**: every change's chain, for the reason `cut_at_chain_ends` has in `why.md`; on lane-628's candidate 236 links covered every cut
+  but the whole.
+- **Taken**: `cut_at_chain_ends`.
+- **Reopens**: a part refused for a fault of its cut, as between a mender and the commit that mends it.
+
+## Which change of a chain is charged (2026-12-21, 499 T43)
+
+- **Weighed**: the chain's last change, the repair, or a run at each change of the chain.
+- **Rejected**: the last: over lane-628's chain it would have ejected 495 T85 for a red the repair r663 laid.
+- **Rejected**: a run at each: it runs the states `cut_at_chain_ends` forbids.
+- **Taken**: `chain_red_read_on_repair`.
+- **Reopens**: a repair ejected so whose red the next search found on another change.
+
+## A suite broken outside its hook (2026-12-21, 499 T04)
+
+- **Weighed**: charging the change the record names, or running the suite by name before it.
+- **Rejected**: the record alone: check-3378 ejected 496 T20 for touching a script whose suite a stale list had broken, a list 495 T77's
+  close-out wrote.
+- **Taken**: `red_suite_run_on_prefix`; just before the change only the hook checks are run, not the snapshot's whole set.
+- **Reopens**: a change ejected for a suite that was red before it.
+
+## The carried batch too (2026-12-21, 499 T48)
+
+- **Weighed**: the snapshot batch's end, one repair of `develop` with nothing ejected, or every change ejected into one repair a feature.
+- **Rejected**: the snapshot's end, for the reason `unnamed_red_not_split` has in `why.md`.
+- **Taken**: `unnamed_red_not_split` for a carried batch, inside a split as well.
+- **Reopens**: a batch carried to `main` split over a red in no unit.
+
+## An ident of its own (2026-12-25, 528 T37)
+
+- **Weighed**: `FOREIGN_RED_EJECTS_NOTHING`, `EJECTED_COMMITS_ONE_REPAIR`, `HOOK_SUITES_RUN_BY_CHANGE`, or an ident of its own.
+- **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: it begins where the content at fault is no change's. These rule a red whose cause is not known
+  yet, and the search could be cut otherwise with that decision standing.
+- **Rejected**: `EJECTED_COMMITS_ONE_REPAIR`: it rules the repair of a change once ejected, and these which change that is.
+- **Rejected**: `HOOK_SUITES_RUN_BY_CHANGE`: it says which suites a change owes. `red_suite_run_on_prefix` adds to them only so that the search
+  charges the right change.
+- **Taken**: this ident, its rules as the code has them; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T07-17-10Z/` - before the rules, 85 of 1,020 validation runs were red in no unit, 10 of them lane-628's; since,
+    1 of 32, which ended its batch with one repair. No promotion run named a suite and no change was spared.
+- **Reopens**: a change ejected by a search and found not to be the cause.

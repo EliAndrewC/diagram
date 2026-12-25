@@ -1,0 +1,2 @@
+# at f7b9607b3b, 2026-12-25T07-17-10Z; the lane's log is not versioned
+python3 -I searches.py /diagram/.git/l7r-lane/lane.jsonl > searches.tsv

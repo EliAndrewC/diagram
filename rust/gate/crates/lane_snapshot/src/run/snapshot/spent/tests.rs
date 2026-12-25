@@ -34,6 +34,7 @@ fn a_repair_answered_on_staging_alone_holds_the_next_snapshot_until_develop_has_
 
 // A red that named no unit ends its batch with a line of its own event, read by the same rule: its repair open holds the next
 // snapshot, a spent end's event does not stand for it, and a snapshot batch formed since holds nothing.
+// Asserts RED_BATCH_SEARCH.unnamed_red_not_split.
 #[test]
 fn the_end_of_a_red_that_names_no_unit_holds_the_next_snapshot_while_its_repair_is_open() {
     let dir = l7r_base::tempdir::TempDir::new("lane-whole-open");

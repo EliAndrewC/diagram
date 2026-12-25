@@ -70,6 +70,9 @@
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
+    "docs/process/RED_BATCH_SEARCH/history.md",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
+    "docs/process/RED_BATCH_SEARCH/why.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/audits/citation-trials/522-T66.md",
@@ -236,6 +239,10 @@
     {
       "file": "docs/guidance/engine/test-cost.md",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/why.md",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
     {
       "file": "docs/process/claims-index.json",

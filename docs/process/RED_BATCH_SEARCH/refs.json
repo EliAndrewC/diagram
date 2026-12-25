@@ -1,0 +1,246 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/red.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/chains.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.cut_at_chain_ends"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.chain_red_read_on_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.cut_at_chain_ends"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.red_suite_run_on_prefix"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/named.rs",
+      "citation": "// PROCESS: RED_BATCH_SEARCH.red_suite_run_on_prefix"
+    }
+  ],
+  "named_by": [
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "rust/gate/crates/lane/src/flow/tests/bisect.rs",
+    "rust/gate/crates/lane_batch/src/run/red.rs",
+    "rust/gate/crates/lane_batch/src/run/red/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/sets/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/chains.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/chains/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/whole.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/spent/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/named.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/named/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/spared.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "495 T77"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "495 T85"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "496 T20"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "499 T04"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "499 T34"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "499 T35"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "499 T43"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "499 T48"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/history.md",
+      "name": "528 T37"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane/src/flow/tests/bisect.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/red.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/red/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/sets/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/chains/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/ejection.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/spent/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/red/named.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/red/named/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/measurements/results/2026-12-25T07-17-10Z/searches.py",
+      "name": "499 T04"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/measurements/results/2026-12-25T07-17-10Z/searches.py",
+      "name": "499 T34"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/measurements/results/2026-12-25T07-17-10Z/searches.py",
+      "name": "499 T35"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/bisect.rs",
+      "rule": "RED_BATCH_SEARCH.chain_red_read_on_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/bisect.rs",
+      "rule": "RED_BATCH_SEARCH.cut_at_chain_ends"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/red.rs",
+      "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/red/tests.rs",
+      "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/sets/tests.rs",
+      "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",
+      "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/chains.rs",
+      "rule": "RED_BATCH_SEARCH.cut_at_chain_ends"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/chains/tests.rs",
+      "rule": "RED_BATCH_SEARCH.cut_at_chain_ends"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step.rs",
+      "rule": "RED_BATCH_SEARCH.chain_red_read_on_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step.rs",
+      "rule": "RED_BATCH_SEARCH.cut_at_chain_ends"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step/tests.rs",
+      "rule": "RED_BATCH_SEARCH.chain_red_read_on_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step/tests.rs",
+      "rule": "RED_BATCH_SEARCH.cut_at_chain_ends"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
+      "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/whole.rs",
+      "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/spent/tests.rs",
+      "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
+      "rule": "RED_BATCH_SEARCH.red_suite_run_on_prefix"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/named.rs",
+      "rule": "RED_BATCH_SEARCH.red_suite_run_on_prefix"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/named/tests.rs",
+      "rule": "RED_BATCH_SEARCH.red_suite_run_on_prefix"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/spared.rs",
+      "rule": "RED_BATCH_SEARCH.red_suite_run_on_prefix"
+    }
+  ]
+}

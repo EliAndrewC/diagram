@@ -190,6 +190,7 @@ fn a_red_placed_on_no_change_and_no_review_is_bisected_unless_its_content_is_no_
 // A red that names no unit, as when cargo cannot load the workspace, is never bisected, since it points at no change and a search
 // cannot find a fault that no change holds alone: one repair on the whole candidate, whose line ends the batch. A red on content no
 // change wrote still ends it first where `develop` is past the snapshot.
+// Asserts RED_BATCH_SEARCH.unnamed_red_not_split.
 #[test]
 fn a_red_that_names_no_unit_files_one_repair_on_the_whole_candidate_and_is_not_bisected() {
     let unnamed = Desc {

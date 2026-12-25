@@ -34,6 +34,7 @@ pub(in crate::run) struct Links<'a> {
 
 // Each repair chain of `chain` (its commits read as `origin`, a hold-out's copy as the change it was picked from): its first and last
 // place, where they differ, and the repair's.
+// PROCESS: RED_BATCH_SEARCH.cut_at_chain_ends
 pub(in crate::run) fn of(chain: &[Point], origin: &[String], links: &Links) -> Vec<Chain> {
     let at = |sha: &str| {
         (0..chain.len()).find(|&k| log::names(&chain[k].sha, sha) || log::names(&origin[k], sha))

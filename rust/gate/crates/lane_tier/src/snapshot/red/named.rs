@@ -25,6 +25,7 @@ pub(super) fn is_suite(unit: &str) -> bool {
 
 // `target` as a prefix runs it over the red `units`: `hooks-changed` with ` HOOKS_NAMED=<guard>,<guard>` where any is a suite's, else
 // as it stands (a guard file holds no comma or space; the run's words are split on spaces, `snapshot::command`).
+// PROCESS: RED_BATCH_SEARCH.red_suite_run_on_prefix
 pub(super) fn target(target: &str, units: &[String]) -> String {
     let names = suites(units);
     if names.is_empty() || target.split_whitespace().next() != Some(OWN) {

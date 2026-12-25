@@ -5,6 +5,7 @@
 use super::*;
 
 // Cargo failing to load the workspace is such a red.
+// Asserts RED_BATCH_SEARCH.unnamed_red_not_split.
 #[test]
 fn a_red_that_names_no_unit_files_one_develop_repair_on_the_whole_candidate() {
     let b = bare("lane-red-whole");
@@ -37,6 +38,7 @@ fn a_red_that_names_no_unit_files_one_develop_repair_on_the_whole_candidate() {
 
 // a preflight's red, no unit read: the line names its check and first refusal, and at `lane-dispatch=runner` with no shell to
 // brief, its builder is left to the session's line
+// Asserts RED_BATCH_SEARCH.unnamed_red_not_split.
 #[test]
 fn a_preflight_red_s_repair_names_its_refusal_and_a_builder_not_started_is_the_session_s() {
     let b = bare("lane-red-whole-runner");
