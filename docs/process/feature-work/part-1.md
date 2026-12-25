@@ -15,10 +15,10 @@ incidents behind them.*
   1. The claim: `make claim SLUG=<slug>` takes the number and makes `specs/NNN-<slug>/` ([`worktrees/part-3.md`](../worktrees/part-3.md), "Concurrent sessions"); export both lines it prints.
   2. The GM's words, as he wrote them, in that directory's `request.md`.
   3. The spec and its review: the coordinating session dispatches `spec-cycle`, whose `spec-amend` writes `spec.md` and whose `spec-fidelity` judges it against `request.md`. The plan's decisions (`plan.md`) are written and reviewed the same way.
-  4. The tasks: `make task-add F=<NNN> TITLE="..."` files each in `tasks.md`, with its stub in `plan.md`.
+  4. The tasks: `make task-add F=<NNN> KIND=<kind>/<domain> TITLE="..."` files each as a file of its own in the feature's `tasks/`, its plan section in the same file ("A standalone task or a feature", below).
   5. Each task: its plan section is filled, decided (`make decide`) and reviewed, and the task built, handed in and ticked.
 
-  No tool copies a template into a feature, and none is needed: `spec-amend` writes the first spec and the first plan, each from its template (`.tooling/templates/spec-template.md`, `plan-template.md`), never over a file already there. `tasks.md` has no template: a title and a `## Tasks` heading, under which `make task-add` writes each box.
+  No tool copies a template into a feature, and none is needed: `spec-amend` writes the first spec and the first plan, each from its template (`.tooling/templates/spec-template.md`, `plan-template.md`), never over a file already there. `tasks.md` has no template: a title and a `## Tasks` heading. It holds what is no task, such as the box for the GM's review, and the tasks filed as lines before 2026-12-24.
 - **Tweaks and iteration** (wording fixes, regenerating one item, fixing one bug) -> just do the work directly. The project's rules still apply, but the formal spec/plan/tasks flow is overkill.
 - **Ambiguous cases** -> ask before claiming a number and starting the route.
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->
@@ -41,6 +41,47 @@ incidents behind them.*
 - **A SPEC IS REVIEWED AGAINST THE GM'S OWN WORDS, BY SOMEONE ELSE** (the same rule). Before implementation, hand the finished `spec.md` and the GM's request AS WRITTEN to an independent subagent: does this specify what was asked, and does it add anything that was not? Not the plan - a spec graded against its own plan is being checked for self-consistency, which a wrong spec passes. **The review ends at the first FAITHFUL**: there is no quota of rounds, and a spec already passed is not reviewed again until it is amended. **"This spec does more than was asked" is a finding like any other** (GM 2026-08-24, declining a tighter rule a session proposed): revised and reviewed again, with no stop of its own. Adjust and re-review up to **five** times; if the FIFTH round still returns changes, the round arbiter rules before a sixth (feature 379: never the GM first; its `accept` stands as the verdict at the review gate), because that many failures means a persistent misunderstanding another attempt will not find. The cap exists to end an argument going nowhere, NOT to cut off a review still finding new, smaller things each round. **Watch the number**: if features start hitting five, the drafting is the problem, not the cap. **THE CAP COUNTS THE INITIAL REVIEW ONLY** (GM 2026-09-12, `specs/503-top-level-tidy/rulings-2026-09-12.md`, "A SPEC IS REVIEWED AGAINST THE GM'S OWN WORDS, BY SOMEONE ELSE (2026-09-12)"): the five rounds are the spec's first acceptance; a spec amended AFTER it was accepted - mid-implementation, because the design changed under measurement, or later - is re-reviewed on a counter reset to zero, five rounds again from the amendment, numbered as their own series in the spec's Review history.
 <!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.rule_in_its_owner -->
 - **A domain's rules live with the domain** (GM 2026-08-15): each domain's working doctrine is in the `CLAUDE.md` of its directory, which loads itself there (`l7r/diagram/CLAUDE.md` is the example), and a rule that binds one domain alone belongs there, never in a document every session reads.
+
+## A standalone task or a feature
+
+Every task is one file, named by its id, which never changes. Why, with the numbers and what would reopen it: "Every task is a file of
+its own" in [`process-decisions/part-11.md`](../process-decisions/part-11.md).
+
+**Which it is.** Ask whether the work has a goal and an end of its own.
+
+- **A feature's task** serves the goal of a feature that is open: file it there.
+- **A standalone task** is an improvement or a fix that serves no open feature's goal: one small change, one of several separate fixes, a
+  follow-up, a question that one measurement answers. It has no spec and no task cap, and needs no approval from the GM. Never open a
+  feature, or a successor of one, to gather such tasks.
+- **A new feature** is right where the work needs a spec: a goal several tasks reach together, or a choice to be judged against the GM's
+  words before anything is built. It is filed only with their approval ("A feature is filed only with the GM's approval", above).
+
+**Filing one.** `make task-add` gives the id, writes the file and warns of a field it takes for a misspelling. Never write one by hand.
+
+| | a feature's task | a standalone task |
+|---|---|---|
+| filed by | `make task-add F=498 KIND= TITLE=` | `make task-add FORM=file KIND= TITLE=`, with no `F=` |
+| its id | `F498.T06` | `S118` |
+| its file | in the feature's `tasks/` | in `specs/open/standalone-tasks/` |
+
+The file opens with a header between two `---` lines: `id`, `title`, `kind`, and where they apply `type` (`TYPE=`), `waits-on` (`WAITS=`)
+and `touches` (`FILES=`). Its plan section stands under the header. `make task-files` lists every such file, a malformed one with what is wrong.
+
+**Working one.** The same commands work both, given the id: `make builder-brief`, `make plan-section`, `make decide`, `make builder-done`,
+`make tick`, `make task-withdraw`. For a standalone task give `T=S118` and no `F=`. Closing moves the file to its `closed/` folder in the same
+change. Who works a task, what is held and the order of the queue are never written in its file.
+
+**References are ids.** Write `S118` for a standalone task, `F123.T118` for a feature's, `F123` for a feature and `F123/spec.md` for a file in
+one, never a path, since closing moves the file. In a header a bare number or a lone `T118` is malformed; in prose "498 T06" is understood too.
+`scripts/gates/l7r-gate.sh find <id>` prints the path to open.
+
+**What goes straight onto `develop`.** `make file-staged` decides it, and its reply says which way a filing went.
+
+- A filing that only adds files goes onto `develop` at once, waiting for no promotion: a new feature, a new standalone task, a new task of a
+  feature that stands.
+- Any other change of a feature goes through `staging` and reaches `develop` at the next promotion: its spec, its plan, a task that stands,
+  words added to its `request.md`. Until F498.T16 lands, such a change is laid on `develop` at once too where it touches the record alone
+  and merges cleanly (`docs/process/FILING_STRAIGHT_TO_DEVELOP/`).
 
 ## The trial form, dropped (438; dropped by 502 T20)
 

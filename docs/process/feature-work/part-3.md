@@ -23,7 +23,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open -->
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line -->
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.proposed_last -->
-- Open work lives in `specs/` only (feature 330: the old backlog directory became features). **A feature is filed only
+- Open work lives in `specs/` only, as features and standalone tasks ([part-1.md](part-1.md), "A standalone task or a feature"). **A feature is filed only
   with the GM's approval** (feature 377, GM 2026-10-10, `specs/377-feature-filing-needs-approval/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"): propose it in the turn's FINAL message, never only mid-stream, and prefer extending and reopening the
   feature the work came from over a new one. A session may reopen a feature to do work itself and close it again
   without asking; a reopen that LANDS open needs the approval too (amendment 1: the count of features with open work

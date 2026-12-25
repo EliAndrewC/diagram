@@ -366,6 +366,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "round-arbiter"
+  },
+  "### T15 (the guidance describes filing a task as a line; the tools have made each a file since T33)": {
+   "sha256": "f8b6d4c0cdfc1135d834d75b6279313165298018da63cd3a7cd717c8ebe68d42",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "25be507cb7360b5d38f945e37e5642deffed858163e04038d048358f63ed8c84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3589,6 +3601,64 @@
    ],
    "tasks": [
     "T12"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T15 (the guidance describes filing a task as a line; the tools have made each a file since T33)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T15-one-place",
+     "summary": "The rules stand in full in feature-work/part-1.md; the root CLAUDE.md and common-end.md say them briefly and point there; contrary passages are corrected in place",
+     "class": "within",
+     "why": "Where the guidance stands is left open by the request and spec; every place and subject the task names (which kind, how filed and worked, ids, what goes straight onto develop) is covered."
+    },
+    {
+     "id": "T15-decision-record",
+     "summary": "The decision, its numbers and what reopens it go in process-decisions/part-11.md; the 2026-11-26 line declining one file a task is closed with a pointer",
+     "class": "within",
+     "why": "The GM: 'we can reevaluate if it ever makes sense to do so'; the record keeps the grounds for that, and the old line contradicts his one-file-a-task words."
+    },
+    {
+     "id": "T15-before-the-move",
+     "summary": "The guidance lands before T13 and not with it, naming only what holds on both sides of the move",
+     "class": "within",
+     "why": "Neither the request nor FR-011's first sentence ties the guidance to the move's own landing; it is in place when the move lands and true after it, so nothing asked for is left out."
+    },
+    {
+     "id": "T15-old-lines",
+     "summary": "That lines filed earlier are worked as lines until T13 is said once, in the decision",
+     "class": "within",
+     "why": "A transitional fact; FR-006 has the tools read both layouts, and new tasks are described as files everywhere."
+    },
+    {
+     "id": "T15-FR-014-as-built",
+     "summary": "The guidance states FR-014's rule and, in one sentence T16 removes, that a clean record-only change is still laid on develop too",
+     "class": "within",
+     "why": "The GM's rule is stated as the rule; the sentence reports what the stopgap still does until T16 removes it, as FR-014 requires, and does not adopt it as an exception."
+    },
+    {
+     "id": "T15-feature-approval",
+     "summary": "A feature is still filed only with the GM's approval",
+     "class": "within",
+     "why": "Carries on a standing rule; his 2026-12-19 words are about which branch a new feature's filing goes to, not who approves one."
+    },
+    {
+     "id": "T15-done-check",
+     "summary": "Done is a git grep finding no line in the three guidance places that says a new task is a line of tasks.md",
+     "class": "within",
+     "why": "A check of the corrections; the Approach still owes the positive guidance and the decision record, so it limits neither."
+    },
+    {
+     "id": "T15-S5",
+     "summary": "why.md's garbled sentence is fixed here; the guard that garbles a here-document's prose is filed as S5, to land before T14",
+     "class": "within",
+     "why": "The guard is outside this request and this documents-only task; the defect is filed with a task to land before, not left, and is filed as the standalone task the GM asked for."
+    }
    ]
   }
  ],

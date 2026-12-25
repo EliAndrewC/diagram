@@ -97,7 +97,8 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   what reaches him varies run to run.
 - **A merge driver for a feature's `tasks.md` and `plan.md`, and one file a task** (declined 2026-11-26 by the GM, `specs/459-multi-session-builders/request.md`, "The GM's request (verbatim)").
   Within one session `make carry` keeps both sides (451 T289); across sessions no two append to one feature's files. One file a
-  task stays a question of how features are laid out, for the structural discussion, not of conflicts.
+  task stays a question of how features are laid out, for the structural discussion, not of conflicts. **Closed 2026-12-19**: the GM
+  took one file a task (F498); [part-11.md](part-11.md), "Every task is a file of its own".
 - **A session's own edits in a pool tree ("worktrees always")** (declined 2026-11-26, talked through with the GM): the rule is
   one writer a tree, not everything in a worktree - the clone is the session's tree and must exist as the place work is carried
   into and landed from; a tree for a one-line edit would add a handout, a carry and a release to the cheapest changes; the

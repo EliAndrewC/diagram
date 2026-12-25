@@ -21,8 +21,8 @@ The GM's setting notes are in `/host-l7r-repo/setting/` (the canonical campaign 
 is written here follows them in tone, style and detail. Nothing under `/host-l7r-repo` is edited, committed or pushed from here.
 
 A feature number is this repository's own: gm-assistant numbers its features too, so name the repository when citing one of its.
-A feature, a task or a file in a feature is written by number, `F498`, `F498.T09`, `F498/spec.md`, never by its path: they move between
-folders, and the landing refuses a new path. `scripts/gates/l7r-gate.sh find F498/spec.md` prints the path to open.
+A feature, a task or a file in a feature is written by number, `F498`, `F498.T09`, `F498/spec.md`, a standalone task by its id, `S118`,
+never by its path: they move between folders, and the landing refuses a new path. `scripts/gates/l7r-gate.sh find F498/spec.md` prints the path to open.
 
 ## Core rules
 
@@ -67,6 +67,9 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 - Feature work is a feature under `specs/`: the claim (`make claim SLUG=<slug>`, export both lines it prints), the GM's words in
   `request.md`, the spec and its `spec-fidelity` review against those words, the plan sections, the tasks
   (`docs/process/feature-work/part-1.md`, "The route"); a tweak needs no feature.
+- A task is one file, never a line you write. An improvement that serves no feature's goal is a STANDALONE TASK, with no spec and no
+  cap: `make task-add FORM=file KIND= TITLE=` and no `F=`. A feature is for work with a goal and an end of its own
+  (`docs/process/feature-work/part-1.md`, "A standalone task or a feature").
 - The coordinating session talks to the GM and hands the work out: a code change goes to a builder, a spec or plan to a spec agent, and
   a hook refuses it the edit. A small wording edit of a document is its own (`docs/process/COORDINATOR_ONLY_ORCHESTRATES/`).
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
@@ -144,5 +147,5 @@ names, since no test sees a folder that such a list misses.
   `parked/` (stages set aside, resumed only on the word of the GM). The tooling: `gate/` (`l7r-gate`, the checks and tools),
   `guard/` (the hook guards), `browser/` (headless Chromium), `embed/` (the record's semantic search).
 - `scripts/` - the shell behind the make targets and hooks; `container/builder/` holds a builder's rules.
-- `specs/` - the features, `NNN-*/` (request.md, spec, plan, tasks): when you work a task.
+- `specs/` - the features (request.md, spec, plan, `tasks/`) and the standalone tasks, a file each: when you work a task.
 - `tests/` - the hook tests and the fixtures; a crate's own tests stand in the crate.

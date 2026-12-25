@@ -48,8 +48,8 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   reviewed by the same agent before a task is ticked (`make tick`, `scripts/gates/plan-gate.sh`) - block by block since 375
   amendment 11: a changed block owes `make plan-delta F=<n>` (a review of that block alone, on a lean bundle), never the whole
   plan again, and `make plan-archive F=<n>` moves finished sections to `plan-done.md`, which no review reads. The tick
-  also moves each ticked task, its lines with it, from `tasks.md` to `tasks-done.md` (feature 449 T142), so `tasks.md` holds the open
-  tasks; every tool that counts ticked tasks reads both (`l7r_records::features::tasks`), and `make plan-archive` runs the same move by hand (`scripts/gates/l7r-gate.sh tick --archive <F>` the tasks' alone). A later
+  also moves a task's file to the `closed/` folder beside it (498), and a task that is still a line, its lines with it, from `tasks.md` to
+  `tasks-done.md` (feature 449 T142), so what is left holds the open tasks; every tool that counts ticked tasks reads both (`l7r_records::features::tasks`), and `make plan-archive` runs the same move by hand (`scripts/gates/l7r-gate.sh tick --archive <F>` the tasks' alone). A later
   round is handed the previous verdict and the diff by `rust/guard/session/src/guards/review_round_hooks.rs`.
 - No known regressions ([part-2.md](part-2.md)). A regression is measured, never remembered: the baseline
   is taken in a detached worktree (`git worktree add --detach /tmp/base HEAD`, never a stash) and
@@ -141,7 +141,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
 <!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->
 - A builder's brief is SIZED - one task, at most three jobs - and opens with the block `make builder-brief T= F= KIND=` prints
   (`scripts/container/builder-brief.md`); a one-turn edit is the session's own.
-- `specs/NNN-*/` - the features. There is deliberately no single active-plan pointer; current status
+- `specs/` - the features and the standalone tasks. There is deliberately no single active-plan pointer; current status
   is the highest-numbered spec, its `tasks.md` and `git log`. A path in a spec before 329 that starts with
   the old skill directory (`.claude/skills/` + the project's name) now drops that prefix (the specs are history and keep their words); the Markdown that
   feature 329 moved or retired is listed in `specs/329-unskill-the-repo/audit.md`.
