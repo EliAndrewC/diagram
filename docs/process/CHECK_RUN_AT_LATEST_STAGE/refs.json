@@ -73,6 +73,8 @@
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",

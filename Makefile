@@ -2086,6 +2086,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # citations at the end of a run of over 20 min. So the format (first, as it rewrites what the rest read), the
 # audit register on its knob, spec-lint, process-idents and the comment form all run, each red printed, and one red or more ends it
 # there: no test, no compile, no build slot.
+# PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
 # PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 # THE HAND-IN'S DELTA CHECKS ARE ASKED HERE ALONE (516 T01; the GM, 2026-12-23: "why any testing is happening at hand-in at all"):

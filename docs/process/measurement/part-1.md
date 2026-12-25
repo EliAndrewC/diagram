@@ -68,6 +68,7 @@ time breakdown (451 T243)".
 
 So blocking is a **dependency**: work blocks a task when that task's next step waits on its result.
 
+<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->
 **Every report, checklist and audit entry that states time says which of its minutes block** (the GM,
 `F516/request/01-2026-12-23-a-hand-in-confirms-it-does.md`, "2026-12-23: are plan reviews in builders worth it, and blocking against
 parallel time in every report and checklist (RN-243)"). Each figure is one of three - the work waits on it, it runs beside the work,

@@ -42,6 +42,7 @@ the time, and it costs readability. Combining functions to lower the count is po
 
 ## The questions (answer each in the task's plan, in a sentence or two)
 
+<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->
 1. **Where does the time go, and does anything wait on it?** (the GM, 2026-12-23, RN-243) Say of each figure whether the work
    waits on it, it runs beside the work, or that was not measured; rank by the first and never add the kinds. Minutes cut from what
    runs beside the work save no time, though they may save memory, CPU or tokens. Then, not only the calls: the wall time of the

@@ -13,6 +13,12 @@ something only of the tree it ran on.
   for a red the session cannot or should not fix, and a known, filed red in a check the change cannot affect is one, its
   owning task named so the red stays owned; any other red costs seconds to fix here, so the session fixes it and runs `make
   done` again.
+- **`builder_checks_cheap_first`: a builder learns of a cheap red before it pays for a build.** One builder read of an overlong function
+  and four missing citations only at the end of a run of over 20 minutes. Here every cheap check runs whatever the one before it
+  said, where the gate's preflight stops at its first red: they are seconds together, and one run then names all there is to mend.
+  The format goes first, since it rewrites what the others read. The price is that a cheap red hides a test's red until it is mended,
+  and the mend would have made the tests run again anyway. A check that an older build of the tool does not know is skipped and stops
+  nothing. On a change of comments alone nothing compiles either way.
 - **`verified_skips`: a tree already verified runs no test.** The gate's reuse path, for a tree nothing the gate exercises has
   changed on since its last green, starts nothing, and the preflight would start `make quick`. Its limit: a stale derived file
   is invisible to the reuse key, so this path does not catch it; `derived_in_quick` catches it at a builder's

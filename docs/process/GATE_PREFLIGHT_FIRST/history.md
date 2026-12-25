@@ -211,3 +211,20 @@
 - **Taken**: both ways of calling the launcher are read, and a `_quick:` with no engine line the test can read fails it.
 - **Rejected**: the new form alone added: the next change of form would pass in silence as this one did.
 - **Reopens**: `make quick` no longer builds the engine.
+
+## A builder's cheap checks: after its builds, or before them (2026-12-19, 497 T36)
+
+- **Weighed**: the checks that compile nothing run after the tests, one run showing both kinds of red, against run first with a red
+  ending the run.
+- **Taken**: `builder_checks_cheap_first`, at the GM's question of 2026-12-19 (497 T36), for the reason why.md gives (commit c35c7906dc).
+- **Rejected**: the cheap checks run side by side: their lines would come out of order, and they are seconds together (497 T36's plan
+  section).
+- **Reopens**: the checks that compile nothing taking a minute or more of a builder's run (a GUESS).
+
+## Where a builder's order of checks belongs (2026-12-25, 528 T62)
+
+- **Weighed**: this decision, `CHECK_RUN_AT_LATEST_STAGE` and `BUILDER_STEP_WEIGHED`.
+- **Taken**: this one, by the same rule for the same reason, at another place: what is cheap is asked before what is dear.
+- **Rejected**: `CHECK_RUN_AT_LATEST_STAGE`: it says which stage runs a check, not the order within one.
+- **Rejected**: `BUILDER_STEP_WEIGHED`: it says whether a builder runs a step at all.
+- **Reopens**: a builder's checks ordered by something other than their cost.

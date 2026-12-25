@@ -35,7 +35,7 @@ impl Kind {
 // A report's name on its command line, and its figures.
 type Report = (&'static str, &'static [(Kind, &'static str)]);
 
-// PROCESS: NONE (what each report's figures are, no process decision)
+// PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`
 pub const REPORTS: [Report; 28] = [
     (
         "task-time",
@@ -213,7 +213,7 @@ pub const REPORTS: [Report; 28] = [
 ];
 
 // The subcommands of `l7r-gate measure` that state no time to a reader, or whose output a recipe or a recorded measurement reads.
-// PROCESS: NONE (what each report's figures are, no process decision)
+// PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`
 pub const NO_TIME: [&str; 26] = [
     "figures",
     "gatecost",
@@ -311,6 +311,7 @@ mod tests {
         (r.stdout, r.stderr)
     }
 
+    // Asserts GATE_TIME_ATTRIBUTED.blocking_told_apart.
     #[test]
     fn a_report_is_headed_by_what_each_of_its_figures_is() {
         let (out, err) = asked(&["where-time", "451"], false, ("| task |\n", 0));

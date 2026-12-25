@@ -1,6 +1,6 @@
 {
   "label": "GUESS",
-  "summary": "A feature's time is booked to its tasks by piece, and a check's compile time to what it compiled",
+  "summary": "A feature's time is booked by task and piece, compile time by what it compiled, and each figure says if work waited",
   "values": [
     {
       "name": "NOOP_BELOW_S",
@@ -28,6 +28,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/rustc/src/rustc/phase.rs cites it: cargo's count written on each compile line"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/core/src/measure/time_kind.rs cites it: which of each report's figures the work waits on, printed above them"
     }
   ],
   "self_assessment": [
@@ -37,6 +41,18 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/core/src/measure/time_kind.rs::what_a_program_reads_is_left_whole",
+      "why": "where a report's row of kinds is printed when a program reads the report, which no rule of the card states"
+    },
+    {
+      "tests": "rust/gate/crates/core/src/measure/time_kind.rs::each_second_goes_to_the_span_that_ends_last",
+      "why": "the arithmetic of overlapping spans"
+    },
+    {
+      "tests": "rust/gate/crates/measure/src/measure.rs",
+      "why": "the doors of l7r-gate measure and its small helpers; the one test of a rule here names it"
+    },
     {
       "tests": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
       "why": "how a window, a row of no event, a start undone and a dead run's end are read from the log, which no rule of the card states"

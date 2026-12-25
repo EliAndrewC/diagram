@@ -121,6 +121,8 @@
   "named_by": [
     "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+    "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",

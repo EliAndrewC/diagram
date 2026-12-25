@@ -17,14 +17,7 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-<!-- plan-archive: T58 to T58 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-
-<!-- plan-archive: T61 to T61 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-
-### T62 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
+<!-- plan-archive: T58 to T62 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### T63 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -132,29 +125,6 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 <!-- plan-archive: T17 to T59 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T59 Approach (checklist part A)
-
-1. No map changes. A session that changes the count, a hold, the search model or a waiting tool finds the rule it carries out, and its reason.
-2. FR-003 to FR-006 of the spec, the group's `how.md`, `docs/process/process-format.md` and the ident check.
-3. G: a count raised quickly (524's request file, 2026-12-24), one archive search's model at a time (501's, 2026-12-22), repairs outside the
-   count (499 T81's line, 2026-12-21). O: the figures of both `history.md` files, each from the task it names. The rest are the sessions' choices.
-4. Yes: each rule was read against the code as it stands on `staging` on 2026-12-25.
-5. After T51, whose rewrite of `POOL_TREES_KEPT_BUSY` this edits; nothing waits on it.
-6. Green: `make builder-checks`, then a CLEAR review. Red: what failed recorded and the task set down, a claim that it cannot
-   be done ruled through `make arbiter-ask`.
-7. The search smell: none.
-8. One landing.
-9. Done: every line of the group file has an outcome that names a rule of a card, and the ident check is clean.
-10. No constant is moved.
-11. n/a, nothing is fitted into room.
-12. n/a, no fix of a fault.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
 ### T44 Approach (checklist part A)
 
 1. **The goal, in the world.** Someone about to change how a task is written, or where a feature stands, reads what was chosen and why, in

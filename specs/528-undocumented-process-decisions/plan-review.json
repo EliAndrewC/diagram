@@ -3457,6 +3457,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T62": {
+   "section_sha256": "fc7cbda8a553da9520a2ff03735c9a162235d9db165991ffd54d7f59ff53e066",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The five findings are written into the cards, why.md and history.md of three standing idents, cited where carried; documents and comments alone change",
+     "class": "within",
+     "why": "FR-003, FR-005 and FR-006 as written, and the GM's 'document the current state of it, and then do the annotation in the code'. All five findings of the task line are placed by D1, D3 and D4."
+    },
+    {
+     "id": "D1",
+     "summary": "Findings 11.32 and 07.30 are one rule, COMPILER_RUNS_SUPERVISED.overlong_run_killed; LANE_HOLD_RELEASED refused as its home",
+     "class": "within",
+     "why": "Both findings get an outcome (FR-002). Joining two reports of one rule is the duplicate check the GM asked for; the ident is chosen with a stated reason."
+    },
+    {
+     "id": "D2",
+     "summary": "slow_runs_recorded also takes the SLOW line and SLOWEST, past the survey's own words",
+     "class": "within",
+     "why": "A stale card brought to the current state, on a rule the code already cites. It documents more than the survey named, not less."
+    },
+    {
+     "id": "D3",
+     "summary": "Findings 10.9 and 11.30 are one rule, GATE_TIME_ATTRIBUTED.blocking_told_apart; BUILDER_STEP_WEIGHED.waits_apart stays as it is",
+     "class": "within",
+     "why": "Both findings get an outcome, and the neighbouring rule was compared, as the GM's second message asks."
+    },
+    {
+     "id": "D3-left",
+     "summary": "What makes a minute blocking stays in process-decisions/part-3.md",
+     "class": "within",
+     "why": "It is already documented there and no finding of this group is about it, so nothing the task owes is left undocumented."
+    },
+    {
+     "id": "D4",
+     "summary": "Finding 07.22 is its own rule, GATE_PREFLIGHT_FIRST.builder_checks_cheap_first, beside cheap_first",
+     "class": "within",
+     "why": "The existing rule was checked first and a concrete difference is stated: every cheap check is asked and all reds are printed, where the gate stops at the first."
+    },
+    {
+     "id": "D5",
+     "summary": "The three summaries are widened to cover what their cards now say",
+     "class": "within",
+     "why": "The current state of the decision, FR-003."
+    },
+    {
+     "id": "D6",
+     "summary": "The ceiling's figure is taken from 461 T107 with its date and method, not measured again; the 15 minutes stay marked a GUESS",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, and what is not sourced is said to be so."
+    },
+    {
+     "id": "Left",
+     "summary": "490 T46's box is left to the coordinating session and the report says so",
+     "class": "within",
+     "why": "The rule it asks for is documented by D1; only another feature's bookkeeping is left, and it is reported."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3738,6 +3800,18 @@
   },
   "### T44 Approach (checklist part A)": {
    "sha256": "4cf3bc29d970162d7ba0a5ab6d4e2b2cf8a58b0282a307f1db576c844719a771",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T62 (the survey's findings of one subject, 2026-12-24: a crate's test run, with three that name two other idents)": {
+   "sha256": "76f0f8b2068ac9dd5477532e2aa1c81e13d822a8677ec55d05894f63d0c6566a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "3ae198f3f40d431747c7269f37c0b61a5f6da6a21712b8784ffdb21907884e44",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -7275,6 +7349,70 @@
      "summary": "Rules cited at each site the findings name, at relocated.rs, and in the tests that assert them; comments and documents alone",
      "class": "within",
      "why": "FR-005 and the GM's annotation in the code and the documentation; comments alone is FR-006."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T62 (the survey's findings of one subject, 2026-12-24: a crate's test run, with three that name two other idents)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The five findings are written into the cards, why.md and history.md of three standing idents, cited where carried; documents and comments alone change",
+     "class": "within",
+     "why": "FR-003, FR-005 and FR-006 as written, and the GM's 'document the current state of it, and then do the annotation in the code'. All five findings of the task line are placed by D1, D3 and D4."
+    },
+    {
+     "id": "D1",
+     "summary": "Findings 11.32 and 07.30 are one rule, COMPILER_RUNS_SUPERVISED.overlong_run_killed; LANE_HOLD_RELEASED refused as its home",
+     "class": "within",
+     "why": "Both findings get an outcome (FR-002). Joining two reports of one rule is the duplicate check the GM asked for; the ident is chosen with a stated reason."
+    },
+    {
+     "id": "D2",
+     "summary": "slow_runs_recorded also takes the SLOW line and SLOWEST, past the survey's own words",
+     "class": "within",
+     "why": "A stale card brought to the current state, on a rule the code already cites. It documents more than the survey named, not less."
+    },
+    {
+     "id": "D3",
+     "summary": "Findings 10.9 and 11.30 are one rule, GATE_TIME_ATTRIBUTED.blocking_told_apart; BUILDER_STEP_WEIGHED.waits_apart stays as it is",
+     "class": "within",
+     "why": "Both findings get an outcome, and the neighbouring rule was compared, as the GM's second message asks."
+    },
+    {
+     "id": "D3-left",
+     "summary": "What makes a minute blocking stays in process-decisions/part-3.md",
+     "class": "within",
+     "why": "It is already documented there and no finding of this group is about it, so nothing the task owes is left undocumented."
+    },
+    {
+     "id": "D4",
+     "summary": "Finding 07.22 is its own rule, GATE_PREFLIGHT_FIRST.builder_checks_cheap_first, beside cheap_first",
+     "class": "within",
+     "why": "The existing rule was checked first and a concrete difference is stated: every cheap check is asked and all reds are printed, where the gate stops at the first."
+    },
+    {
+     "id": "D5",
+     "summary": "The three summaries are widened to cover what their cards now say",
+     "class": "within",
+     "why": "The current state of the decision, FR-003."
+    },
+    {
+     "id": "D6",
+     "summary": "The ceiling's figure is taken from 461 T107 with its date and method, not measured again; the 15 minutes stay marked a GUESS",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, and what is not sourced is said to be so."
+    },
+    {
+     "id": "Left",
+     "summary": "490 T46's box is left to the coordinating session and the report says so",
+     "class": "within",
+     "why": "The rule it asks for is documented by D1; only another feature's bookkeeping is left, and it is reported."
     }
    ]
   }

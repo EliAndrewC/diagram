@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": "Makefile",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "Makefile",
       "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first"
     },
     {
@@ -76,11 +80,17 @@
     {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first -->"
     }
   ],
   "named_by": [
     "Makefile",
     "docs/generated/make-targets.html",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/ident.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/why.md",
@@ -108,7 +118,9 @@
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
-    "tests/hooks/test-gate-write-hooks.sh"
+    "scripts/container/builder/common.md",
+    "tests/hooks/test-gate-write-hooks.sh",
+    "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
     {
@@ -221,7 +233,15 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "497 T36"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "516 T09"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "528 T62"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -234,6 +254,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/gate/crates/measure/src/preflight/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "tests/hooks/test-makefile-layout.sh"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-13T11-42-01Z/answers-reader.md",
@@ -531,6 +555,10 @@
   "rules": [
     {
       "file": "Makefile",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "Makefile",
       "rule": "GATE_PREFLIGHT_FIRST.cheap_first"
     },
     {
@@ -606,12 +634,20 @@
       "rule": "GATE_PREFLIGHT_FIRST.tree_still"
     },
     {
+      "file": "scripts/container/builder/common.md",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "tests/hooks/test-gate-write-hooks.sh",
       "rule": "GATE_PREFLIGHT_FIRST.tree_still"
     },
     {
       "file": "tests/hooks/test-gate-write-hooks.sh",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     }
   ]
 }
