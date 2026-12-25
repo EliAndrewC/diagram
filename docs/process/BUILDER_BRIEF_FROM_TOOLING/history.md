@@ -178,3 +178,38 @@
   in `measurement_edits_nothing`.
 - **Rejected**: the list of reporting words by itself: a report can be worded in any way, and each new wording would be refused again.
 - **Reopens**: a builder's HEAD moved on an order the place did not show.
+
+## 2026-12-07 to 12-21: a task whose line says it is built (477 T159, T333, T600, 501 T22)
+
+- **Weighed**: a fix-up or repair ticking the filed task whose work it did; the pick passing over a task whose check already holds; the
+  brief refusing a task whose line names evidence of being built. Then, as the refusal met lines that named a repair for another reason,
+  which repairs count.
+- **Taken**: the refusal, `built_already_refused`, after two tasks were each briefed only to be withdrawn (481 T22 and T07a). It was
+  narrowed three times: by the line's own words and the files the repair touched (477 T333), by where in the line the repair stands (477
+  T600), and by whether the feature's tasks named it when it was handed in, a taking of main never counting (501 T22).
+- **Rejected**: every repair a line names, which refused 477 T314 and T306 on 2026-12-09, then 477 T586, T599 and 485 T123 on each of the
+  runner's tries; the time the task was filed in place of the time its words were written, which would have cleared 481 T07a, the case the
+  rule is for (501 T22).
+- **Reopens**: `BUILT_OK` taken on more than 1 in 100 of the last 500 tasks (a GUESS; no source names a trigger), or a builder
+  withdrawing a task whose line named the work's own repair.
+- **Measurements**:
+  - 2026-12-21, every open task line added since 2026-12-01: nine named a repair so, seven of them one handed in; one was built by it.
+    The refusal then stood on that one and on three it should have passed (501 T22's plan section).
+
+## 2026-12-12: a conversion's source notes (477 T410)
+
+- **Weighed**: a fix round reading every source again; the converting builder leaving notes that the round reads instead. It is one of four
+  cuts in a conversion's time that the GM approved on 2026-12-12 (483's `request/04-the-gm-on-one-procedure-for-every-kind.md`).
+- **Taken**: the notes, their file named by the brief: `source_notes_named`.
+- **Rejected**: the reading again, for its cost.
+- **Reopens**: a fix round that read its notes and still opened most of the sources they list.
+
+## 2026-12-25: two rules the card did not state (528 T55)
+
+- **Weighed**: this card for what the command does with a task already built and with a conversion's notes; for the notes,
+  `DECISION_FILES_HELD_TO_FORMAT` too, and for the built task `BUILDER_SCHEDULING_POLICY`, whose ranking passes it over.
+- **Taken**: this card for both: each is the brief carrying, or refusing for want of, what its builder needs, weighed with the block and
+  the sizing.
+- **Rejected**: `DECISION_FILES_HELD_TO_FORMAT`, whose rules hold a decision's own files, and the notes are none of them;
+  `BUILDER_SCHEDULING_POLICY`, since a task briefed by hand meets the refusal with no ranking asked.
+- **Reopens**: the notes read by something other than a brief, or the refusal moved out of the command.

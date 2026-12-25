@@ -54,3 +54,23 @@ for the one pass that writes its handoff, not yet written. Any other resume is t
 
 `idle_shared` keeps one value for the cap and the idle check, so the idle check tells a builder past it - which only a fresh
 dispatch resumes - from a stalled builder that a message would wake.
+
+`call_reads_barred` works before the cap does: large reads are much of what fills a context up to it. The reads of one call are added
+up because a bar on each file alone let several reads in one call through, and a range as long as its file: 84,000 of the 173,000
+tokens of reads in a session that passed the cap. The bar is 8,000 bytes on an estimate, not a trial: for whole reads alone it would
+have kept 67 of 97 capped sessions under the cap with half the cut read back, and a higher bar fewer. It counts a Read, whole or by its
+range, and what `cat`, `nl`, `sed`, `head` and `tail` print. It leaves out a file the brief orders read whole, on its `Read first` or
+`REPORT` line, since every builder needs all of it; an image or a PDF, which is shown and not printed; a read piped on or written to a
+file; and what cannot be sized before the call runs, such as what `grep` prints or a `sed` address by pattern. Two calls sent
+together are two calls, because the guard sees one at a time. Instead: `grep -n` for the place, then `sed -n '<a>,<b>p'`.
+`WHOLE_READ_OK` is for a file every line of which the work needs. It holds a builder in a pool tree alone, as the rest of the guard that
+carries it does. Whether it lowers the share of builders that pass the cap is still to be measured
+(`docs/process/audits/builder-read-bar.md`).
+
+`conversion_reads_in_parts` is the same economy where a guard cannot judge it. A conversion has more to read than any other kind of
+task: one builder read for five minutes, passed the cap and lost the one command that would have written the directory, and two later
+ones had used 245,000 and 254,000 tokens at their first write. So the sources are listed with their bytes first. One over 10,000 bytes
+(a GUESS) is read by `grep` with about 15 lines round each hit (a GUESS), the decision's own old files excepted. Another decision's
+directory is never read as a model, `docs/process/process-format.md` being the model. Files written part by part are still in the tree
+if the builder is stopped. What reading less can lose is a behavior or a reason, which the format review names. It covers conversions
+alone because the builders measured were converting.

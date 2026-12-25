@@ -15,6 +15,8 @@ covers: builder-read-bar
 covers: BUILDER_READ_BAR
 ---
 
+<!-- PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred -->
+
 One call's reads count together since 501 T84: judged file by file, the bar let through several `cat`s and `sed` ranges in one call,
 84,000 of the 173,000 tokens of reads a session in the 24 capped sessions started 2026-12-21 on, and a range as long as the file.
 Two calls sent together are two calls, each with its own 8,000 bytes: the estimate cuts each result, so a builder that splits a

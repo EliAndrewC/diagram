@@ -549,6 +549,7 @@ fn the_session_is_restarted_only_where_the_record_says_on() {
 }
 
 // The read bar is the record's number, 8,000 bytes unset or unread, and 0 is no bar.
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn the_read_bar_is_the_record_s_bytes_and_0_is_none() {
     for (record, bar) in [

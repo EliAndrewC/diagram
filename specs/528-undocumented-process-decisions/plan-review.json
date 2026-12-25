@@ -2935,6 +2935,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T55": {
+   "section_sha256": "65272f6638b7feca3fbbe05b9966e60532fb3d4ff86b60559cc154374d38f92f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "built_already_refused",
+     "summary": "Rule placed on BUILDER_BRIEF_FROM_TOOLING, stated from the code as it stands after 501 T22 rather than from the finding's partial account",
+     "class": "within",
+     "why": "The GM asked to document the current state; FR-003 says the same."
+    },
+    {
+     "id": "guess-labels-built.rs",
+     "summary": "GUESS labels on the word lists in built.rs stay",
+     "class": "within",
+     "why": "They label something the rule does not settle; nothing asked for is left out, and removing them would claim a decision no source records (FR-004)."
+    },
+    {
+     "id": "source_notes_named",
+     "summary": "Rule placed on BUILDER_BRIEF_FROM_TOOLING, its ruler filled in from 483's request/04, named in history.md",
+     "class": "within",
+     "why": "FR-004 takes a reason from a named source; this supplies one the finding lacked."
+    },
+    {
+     "id": "call_reads_barred",
+     "summary": "09.14 and 11.23 documented as one rule on BUILDER_CONTEXT_CAP, its basis stated as an estimate with the trial unread",
+     "class": "within",
+     "why": "The GM's second message asks that duplicates be found; both findings keep an outcome, and the basis is stated honestly (FR-004)."
+    },
+    {
+     "id": "conversion_reads_in_parts",
+     "summary": "22.7 and 23.7 documented as one rule on BUILDER_CONTEXT_CAP, the card saying it is an instruction with no guard",
+     "class": "within",
+     "why": "Merges a duplicate and documents the current state; adding a guard would be outside FR-006."
+    },
+    {
+     "id": "no-new-ident",
+     "summary": "No CONVERSION_READS_BY_SEARCH ident; the rule goes under BUILDER_CONTEXT_CAP",
+     "class": "within",
+     "why": "The GM asked for a new ident or a new rule and for a check of existing decisions first; FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "summary-widened",
+     "summary": "BUILDER_CONTEXT_CAP's summary widened to cover reading in parts",
+     "class": "within",
+     "why": "Keeps the card true to the rules it now holds; documentation only."
+    },
+    {
+     "id": "knob-cited-elsewhere",
+     "summary": "builder-read-bar cited at its constant in tiers.rs and in its audit entry, not in knobs.json",
+     "class": "within",
+     "why": "JSON takes no comment; the rule is still cited in the code and the document that carry it (FR-005)."
+    },
+    {
+     "id": "guess-conversion-procedure",
+     "summary": "GUESS at the head of process-decision-conversion.md stays",
+     "class": "within",
+     "why": "It labels the procedure as a whole, not this rule."
+    },
+    {
+     "id": "documents-and-comments-alone",
+     "summary": "No tool's behavior changes; nothing found that the code does otherwise than decided",
+     "class": "within",
+     "why": "The GM called it a documentation task; FR-006 and SC-004."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6177,6 +6245,76 @@
      "summary": "Each rule cited in the source files, root CLAUDE.md, the two agents' files, the audit page, the tests and the guard's suite",
      "class": "within",
      "why": "This is the annotation in code and documentation the request asks for (FR-005)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T55 (rules on a builder's brief and its reads that hold today and no card states, as the survey found them)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "built_already_refused",
+     "summary": "Rule placed on BUILDER_BRIEF_FROM_TOOLING, stated from the code as it stands after 501 T22 rather than from the finding's partial account",
+     "class": "within",
+     "why": "The GM asked to document the current state; FR-003 says the same."
+    },
+    {
+     "id": "guess-labels-built.rs",
+     "summary": "GUESS labels on the word lists in built.rs stay",
+     "class": "within",
+     "why": "They label something the rule does not settle; nothing asked for is left out, and removing them would claim a decision no source records (FR-004)."
+    },
+    {
+     "id": "source_notes_named",
+     "summary": "Rule placed on BUILDER_BRIEF_FROM_TOOLING, its ruler filled in from 483's request/04, named in history.md",
+     "class": "within",
+     "why": "FR-004 takes a reason from a named source; this supplies one the finding lacked."
+    },
+    {
+     "id": "call_reads_barred",
+     "summary": "09.14 and 11.23 documented as one rule on BUILDER_CONTEXT_CAP, its basis stated as an estimate with the trial unread",
+     "class": "within",
+     "why": "The GM's second message asks that duplicates be found; both findings keep an outcome, and the basis is stated honestly (FR-004)."
+    },
+    {
+     "id": "conversion_reads_in_parts",
+     "summary": "22.7 and 23.7 documented as one rule on BUILDER_CONTEXT_CAP, the card saying it is an instruction with no guard",
+     "class": "within",
+     "why": "Merges a duplicate and documents the current state; adding a guard would be outside FR-006."
+    },
+    {
+     "id": "no-new-ident",
+     "summary": "No CONVERSION_READS_BY_SEARCH ident; the rule goes under BUILDER_CONTEXT_CAP",
+     "class": "within",
+     "why": "The GM asked for a new ident or a new rule and for a check of existing decisions first; FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "summary-widened",
+     "summary": "BUILDER_CONTEXT_CAP's summary widened to cover reading in parts",
+     "class": "within",
+     "why": "Keeps the card true to the rules it now holds; documentation only."
+    },
+    {
+     "id": "knob-cited-elsewhere",
+     "summary": "builder-read-bar cited at its constant in tiers.rs and in its audit entry, not in knobs.json",
+     "class": "within",
+     "why": "JSON takes no comment; the rule is still cited in the code and the document that carry it (FR-005)."
+    },
+    {
+     "id": "guess-conversion-procedure",
+     "summary": "GUESS at the head of process-decision-conversion.md stays",
+     "class": "within",
+     "why": "It labels the procedure as a whole, not this rule."
+    },
+    {
+     "id": "documents-and-comments-alone",
+     "summary": "No tool's behavior changes; nothing found that the code does otherwise than decided",
+     "class": "within",
+     "why": "The GM called it a documentation task; FR-006 and SC-004."
     }
    ]
   }

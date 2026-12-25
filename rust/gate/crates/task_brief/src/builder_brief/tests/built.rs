@@ -33,6 +33,7 @@ fn filed(tag: &str) -> (crate::told::Told, std::path::PathBuf, String) {
     (dir, root, built)
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.built_already_refused.
 #[test]
 fn the_2026_12_08_case_a_task_whose_line_names_its_standing_evidence_is_refused_its_withdrawal_named(
 ) {
@@ -60,6 +61,7 @@ fn builder_pool_free(t: &l7r_base::builder_pool::Tree) -> bool {
     t.free()
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.built_already_refused.
 #[test]
 fn evidence_that_does_not_stand_refuses_nothing_and_built_ok_briefs_it_anyway() {
     // T01's repair r9 has a done line whose commit no branch holds; T30's key is a baseline, never reviewed
@@ -91,6 +93,7 @@ fn evidence_that_does_not_stand_refuses_nothing_and_built_ok_briefs_it_anyway() 
 
 // The readings the briefs above leave unreached: a fix-up's qualified detail naming the task itself, a detail with no tasks, a done
 // line with no commit, and the record read at `staging` where the tier is `staged`.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.built_already_refused.
 #[test]
 fn a_repair_s_own_task_and_a_line_with_no_commit_are_no_evidence_and_staged_reads_staging() {
     use super::super::built::refusal;
@@ -128,6 +131,7 @@ fn a_repair_s_own_task_and_a_line_with_no_commit_are_no_evidence_and_staged_read
 // Catches a task refused for a repair that did not build it. A line that says the repair left it open names no evidence, nor does a
 // repair whose done commit touches none of the files the line names; one that touches a named file, or any where the line names no
 // file, still does.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.built_already_refused.
 #[test]
 fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_of_its_files_is_no_evidence(
 ) {
@@ -177,6 +181,7 @@ fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_
 // the task's own only where the line's head (its text to the first `: `, ` - ` or `; `) names `repair r<n>`, as `T07's rebuild
 // (repair r341)` and a plan heading's `T76 repair r554` do, or the line says it will `fix r<n>`. The done commit here touches every
 // file the four lines name, so only that reading clears them.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.built_already_refused.
 #[test]
 fn the_2026_12_16_case_a_line_that_names_a_repair_only_as_its_evidence_is_no_evidence() {
     use super::super::built::refusal;
@@ -235,6 +240,7 @@ fn the_2026_12_16_case_a_line_that_names_a_repair_only_as_its_evidence_is_no_evi
 // repair was handed in, the done commit's own tree naming the repair nowhere in the feature's tasks; and a task filed shortly
 // before the hand-in of a repair that takes main. Words that stood in a note as the repair was handed in, and became a box later,
 // stay evidence, as does a line that will `fix` a taking of main its feature named by then.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.built_already_refused.
 #[test]
 fn the_2026_12_19_case_a_repair_named_as_the_incident_behind_a_line_is_no_evidence() {
     use super::super::built::refusal;

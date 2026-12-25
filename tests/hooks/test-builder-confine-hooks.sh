@@ -122,6 +122,7 @@ expect_allow a1 Bash "$(b 'sleep 150')"
 
 # --- 499 T20, 501 T84: a call's reads over the bar together (builder-read-bar, 8,000 bytes) name each file's bytes and the ranged
 # read; a part under it passes
+# Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 head -c 9000 /dev/zero | tr '\0' 'x' > "$T/big.txt"
 expect_block a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')" '9000 of its 9000 bytes, 0 lines'
 expect_block a1 Bash "$(b "cd $T && cat big.txt")" "sed -n '<a>,<b>p'"

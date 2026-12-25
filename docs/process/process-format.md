@@ -113,6 +113,8 @@ of run 3's 103 fell on text there from the start).
 
 ## The conversion's source notes
 
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.source_notes_named -->
+
 477 T410 (the GM's four cuts, 2026-12-12, 483 request.md): 483 T33's fix round 1 spent 6 of its 14.7 minutes rereading every
 source its conversion had read (observed 2026-12-12, as 477 T410's line records it). A notes file is the builder's, never
 the ident's: the agent judges none, and no check reads it.

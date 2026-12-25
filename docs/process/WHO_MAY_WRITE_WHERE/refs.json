@@ -115,6 +115,8 @@
     ".claude/agents/spec-cycle.md",
     ".claude/agents/verdict-apply.md",
     "Makefile",
+    "docs/process/BUILDER_CONTEXT_CAP/history.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",

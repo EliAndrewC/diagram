@@ -101,6 +101,7 @@ pub const VALIDATION: &str = "validation";
 // PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`
 pub const SESSION_RESTART: &str = "session-restart";
 
+// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
 // The bytes of files one call of a pool builder may read, all its reads together: [`read_bar`].
 pub const BUILDER_READ_BAR: &str = "builder-read-bar";
 

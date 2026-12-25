@@ -24,6 +24,7 @@ pub(super) fn handoff_of(common: &Path, key: &str, bundle: &[String]) -> PathBuf
     }
 }
 
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.source_notes_named
 // A conversion's source notes for feature `key`'s `bundle`, where written: `<key>-<tasks>-sources.md` beside the handoffs
 // (`docs/process/process-format.md`, "The conversion's source notes") - which source holds each reason and figure, with path and
 // line, so a fix round reads them in place of every source, a large part of its time otherwise. Keyed as a build half's handoff is,

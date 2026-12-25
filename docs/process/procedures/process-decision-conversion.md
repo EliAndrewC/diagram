@@ -53,6 +53,8 @@ with no bundle ever written for it, so its close-out judged the old text with th
 
 ## Working checklist
 
+<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->
+
 - List the sources before reading any, in the source notes: `<git common dir>/l7r-handoffs/<feature>-<task>-sources.md`
   (process-format.md's `source_notes`; 477 T410), a bullet a source - the commit, the feature and task with its spec, plan or
   research item, the ruling, the file - with its path and its BYTES (`wc -c <files>`; `make plan-section T= F= | wc -c` for a

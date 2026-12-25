@@ -17,6 +17,15 @@ rules and prints the standing block, and the guard asks only that the block's ma
   known, so the task is not split; where its tree starts at `develop`, the command says it waits for that hand-in's promotion.
   A flag is no target. It misses a mechanism in other words. `SIZING_OK` is for a line that names a command or guard the
   task only repairs. A lane repair, and a brief again in the tree its task holds, are not asked: they were sized once.
+- `built_already_refused`: a task can be filed for work a repair or a fix-up has already done, and its builder would only withdraw it, the
+  handout wasted. The command reads two forms of evidence, the ones the tools can check: a `repair r<n>` whose hand-in stands on
+  `staging`, `develop` or `origin/main`, and a guard message's key with a `PASS` in `docs/records/guard-messages.tsv`. A line can also
+  name a repair to say what went wrong, so a repair counts only where the line's opening clause names it or the line says it will `fix`
+  it, and not where the line says it was left open, where the repair's commit touches none of the files the line names, where the
+  feature's tasks did not name it yet as it was handed in, or where it only took main into `staging`. The marks that end the opening
+  clause, the words for "left open" and the kinds of file read are GUESSes. It misses work built by anything the line does not name. A
+  lane repair is not asked. Instead: read the evidence, and withdraw the task where it is built; `BUILT_OK` is for one that is not. The
+  command's ranking passes such a task over by the same reading, so it never offers one the brief refuses.
 - `bundle_whole`: tasks one builder builds in one tree are one brief (the 2026-11-26 entry weighs refusing a bundle).
   Its jobs together are at most three. Where the tree is held for only some of them the command refuses, naming a brief for each,
   because the guard would refuse the block made on it. No escape: brief them apart.
@@ -25,6 +34,12 @@ rules and prints the standing block, and the guard asks only that the block's ma
   entry has them, so the command fits them. The marker keeps every task, since the guards read them there; the second line, the time
   of the briefing, keeps that list out of what a second briefing repeats. A test holds the length, so nothing fires at a dispatch
   and there is no escape.
+- `source_notes_named`: a fix round that rereads every source its conversion read spends a large part of its time on it, 6 of 14.7
+  minutes in the one measured. The notes say which source holds each reason and figure (`docs/process/process-format.md`, its
+  `source_notes`), so the round reads them and goes back to a source only for what they lack. The file is known by its name, the feature
+  and tasks of the brief, so another task's notes are never named. Its line takes the place of the block's `SHAPE` line, which keeps the
+  block within `block_short`. A measurement, a lane repair and a task whose line measures first are not told of it. It refuses nothing,
+  so it has no escape.
 
 ## The guard
 
