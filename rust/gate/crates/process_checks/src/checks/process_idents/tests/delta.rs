@@ -248,3 +248,44 @@ fn a_test_of_an_ident_whose_card_names_no_rule_is_told_to_name_one_there() {
         .contains("its card names no rule - name the rule each states on ");
     assert!(out.code == 1 && told, "{}{}", out.stdout, out.stderr);
 }
+
+// Catches a rule taken off a decision's card while an unchanged file still names it: that file is in no change, and only the decision's
+// stored list leads to it. Where a list is missing none can be trusted, and every file is read.
+#[test]
+fn a_rule_taken_out_is_met_in_the_unchanged_file_naming_it() {
+    let root = repo("pi-delta-rule-gone");
+    new_ident(&root, "NEW_RULE");
+    new_ident(&root, "SECOND_RULE");
+    let card = format!("{DIR}/NEW_RULE/CLAUDE.md");
+    let kept = std::fs::read_to_string(root.join(&card)).unwrap();
+    put(&root, &card, &format!("{kept}\n- `carries`: a carry.\n"));
+    put(&root, "docs/a.md", "held by NEW_RULE.carries here\n");
+    for name in ["NEW_RULE", "SECOND_RULE"] {
+        assert_eq!(run(&root, &["--refs", name]).code, 0);
+    }
+    commit(&root);
+    based(&root);
+    put(&root, &card, &kept);
+    let red = |out: &crate::checks::Outcome| {
+        out.code == 1 && out.stderr.contains("docs/a.md:1 names NEW_RULE.carries")
+    };
+    let out = run(&root, &["--delta"]);
+    assert!(red(&out), "{}{}", out.stdout, out.stderr);
+    std::fs::remove_file(root.join(format!("{DIR}/SECOND_RULE/refs.json"))).unwrap();
+    std::fs::write(root.join(format!("{DIR}/NEW_RULE/refs.json")), "{}").unwrap();
+    let out = run(&root, &["--delta"]);
+    assert!(red(&out), "{}{}", out.stdout, out.stderr);
+}
+
+// Catches a base git cannot read taken for a change of nothing.
+#[test]
+fn a_base_git_cannot_read_is_refused() {
+    let root = l7r_base::tempdir::TempDir::new("pi-delta-no-git");
+    let out = super::super::delta(&root);
+    assert_eq!(out.code, 1);
+    assert!(
+        out.stderr.starts_with("check-process-idents: git diff"),
+        "{}",
+        out.stderr
+    );
+}

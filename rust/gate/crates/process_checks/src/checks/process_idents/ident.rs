@@ -7,7 +7,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{place, DIR};
+use super::{place, Reach, DIR};
 use crate::checks::process_coverage::ledger::ident_form;
 use l7r_gate_claims::claims::process::{each::each, NEW_LAYOUT, OLD_LAYOUT};
 
@@ -42,6 +42,8 @@ pub(super) struct Ident {
     pub retired: Option<Retired>,
     // Its summary, where its `ident.json` holds a well-formed one.
     pub summary: Option<String>,
+    // Whether its `refs.json` is another text than its generator would write now ([`super::refs::stale`]); false in the old layout.
+    pub unwritten: bool,
 }
 
 pub(super) fn date_form(text: &str) -> bool {
@@ -63,14 +65,19 @@ fn text<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
 }
 
 // Each directory of `docs/process/`: an ident where its name is of an ident's form, refused where another name holds an `ident.json`.
-// `cited` is the tree's citations, read once a run and handed in, since each new-layout ident's references need them. With `only`
-// that ident alone is judged, the others read for what a citation of them is held to.
+// `cited` is the tree's citations, read once a run and handed in, since each new-layout ident's references need them. Where `reach` is
+// one ident, that one alone is judged, the others read for what a citation of them is held to.
 pub(super) fn read(
     root: &Path,
     cited: &[super::cite::Citation],
-    only: Option<&str>,
+    reach: Reach<'_>,
     problems: &mut Vec<String>,
 ) -> BTreeMap<String, Ident> {
+    let (only, change) = match reach {
+        Reach::Tree => (None, None),
+        Reach::One(one) => (Some(one.name), None),
+        Reach::Change(files) => (None, Some(files)),
+    };
     let mut names: Vec<String> = std::fs::read_dir(root.join(DIR))
         .into_iter()
         .flatten()
@@ -107,7 +114,7 @@ pub(super) fn read(
         .filter(|(n, .., new)| *new && only.is_none_or(|o| o == n))
         .map(|(n, ..)| n.as_str())
         .collect();
-    let scan = super::refs::Scan::read(root, cited, &fresh);
+    let scan = super::refs::Scan::read(root, cited, &fresh, change);
     let judged = each(&parsed, |(name, v, dir, new)| {
         let mut problems = Vec::new();
         if only.is_some_and(|o| o != name) {
@@ -115,6 +122,7 @@ pub(super) fn read(
                 triggers: Vec::new(),
                 retired: retired(name, v, &known, &mut problems),
                 summary: super::summary::field(name, v, &mut problems),
+                unwritten: false,
             };
             return (name.clone(), ident, Vec::new());
         }
@@ -140,9 +148,9 @@ fn judged(
     problems: &mut Vec<String>,
 ) -> Ident {
     fields(name, v, &dir.join("measurements.jsonl"), problems);
+    let unwritten = new && super::refs::stale(root, name, scan, problems);
     if new {
         measured_by_runs(name, v, dir, problems);
-        super::refs::stale(root, name, scan, problems);
         super::rules::check(root, name, scan, problems);
         super::format::check(name, dir, v, problems);
         super::tested::check(root, name, &scan.code(name), v, problems);
@@ -164,6 +172,7 @@ fn judged(
         triggers,
         retired,
         summary,
+        unwritten,
     }
 }
 

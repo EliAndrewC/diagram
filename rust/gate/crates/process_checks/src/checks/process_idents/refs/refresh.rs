@@ -93,6 +93,35 @@ fn listed(stored: &Value) -> BTreeSet<String> {
     files
 }
 
+// `change` and every file that a stored `refs.json` of `names` lists; none where one of those is missing or does not parse, a decision new
+// to the layout or a half-merged list, since a file that no list holds may then name it.
+pub(super) fn listed_in(
+    root: &Path,
+    names: &[&str],
+    change: &[String],
+) -> Option<BTreeSet<String>> {
+    let mut files: BTreeSet<String> = change.iter().cloned().collect();
+    for name in names {
+        let text = std::fs::read_to_string(root.join(place(name)).join(FILE)).ok()?;
+        files.extend(listed(&serde_json::from_str(&text).ok()?));
+    }
+    Some(files)
+}
+
+// Those of `unwritten`, idents whose `refs.json` is not as it would be written, that `changed` touches: the rest stood so without it.
+pub(in super::super) fn moved(
+    root: &Path,
+    unwritten: &[String],
+    changed: &[String],
+) -> Vec<String> {
+    if unwritten.is_empty() {
+        return Vec::new();
+    }
+    let mut touched = touched(root, changed, changed);
+    touched.retain(|n| unwritten.contains(n));
+    touched
+}
+
 // Whether some new-layout ident is touched both by `work` and by `moved`, another's change laid under it since the lists were written.
 // Where none is, each list the work wrote stands as it was written, and no grep is needed to know it. `placed` is what of `moved` was
 // added or deleted: only those paths can move `names` by the fourth way, never a file that was only modified.
@@ -179,7 +208,11 @@ pub(in super::super) fn refresh(
 
 // The `refs.json` of each ident of `start` written where it differs, and of each ident a written one moves, until none moves; nothing
 // is read where `start` is empty. The scan is of every new-layout ident, any of which may move.
-pub(super) fn settle(root: &Path, start: Vec<String>, hold: bool) -> Result<Refreshed, String> {
+pub(in super::super) fn settle(
+    root: &Path,
+    start: Vec<String>,
+    hold: bool,
+) -> Result<Refreshed, String> {
     if start.is_empty() {
         return Ok(Refreshed::default());
     }
@@ -191,7 +224,7 @@ pub(super) fn settle(root: &Path, start: Vec<String>, hold: bool) -> Result<Refr
     };
     let cited = cite::read(root);
     let each: Vec<&str> = all.iter().map(String::as_str).collect();
-    let mut scan = Scan::read(root, &cited, &each);
+    let mut scan = Scan::read(root, &cited, &each, None);
     let mut owed: BTreeSet<String> = start.into_iter().collect();
     let (mut written, mut left) = (BTreeSet::new(), BTreeSet::new());
     while let Some(name) = owed.pop_first() {
@@ -225,7 +258,11 @@ fn current(root: &Path, rel: &str, body: &str) -> bool {
 pub(in super::super) fn stands(root: &Path, name: &str) -> bool {
     standing(root, name) && {
         let cited = cite::read(root);
-        let body = text(&assemble(root, name, &Scan::read(root, &cited, &[name])));
+        let body = text(&assemble(
+            root,
+            name,
+            &Scan::read(root, &cited, &[name], None),
+        ));
         current(root, &format!("{}{FILE}", place(name)), &body)
     }
 }
@@ -296,7 +333,7 @@ pub(in super::super) fn regenerate(root: &Path, names: &[&str]) -> Result<Vec<St
         return Ok(Vec::new());
     }
     let cited = cite::read(root);
-    let scan = Scan::read(root, &cited, &names);
+    let scan = Scan::read(root, &cited, &names, None);
     let mut written = Vec::new();
     for name in names {
         written.extend(write(root, name, &scan)?.map(|(rel, _)| rel));

@@ -13,8 +13,9 @@
 //   it took a free wide slot instead. Booked to no category.
 //
 // - `reach-pick` (`reaching.rs`: which tests a change reaches), `lock-wait` (`runlock.rs`: another run's hold of the target directory)
-//   and `kept-read` (`kept.rs`: every source hashed for the kept keys): what a run does before its first build is told, each written
-//   only from [`UNSAID`] on. Booked to no category, so their seconds stay their run's. WHY: with no line of theirs, a builder's checks
+//   and `kept-read` (`kept.rs`: every source hashed for the kept keys, which a run that picked its tests did at its pick): what a run
+//   does before its first build is told, each written only from [`UNSAID`] on. Booked to no category, so their seconds stay their run's.
+//   They may overlap the lines of the checks that compile nothing, which run beside the pick. WHY: with no line of theirs, a builder's checks
 //   showed nothing between `comment-form` and `slot-tell`, a median 10 s and up to 11 minutes.
 //
 // A slot's wait or use on a scratch slot directory says `"scratch": true`, and its wait is booked to no category.

@@ -117,6 +117,8 @@ pub struct World {
     own: Option<String>,
     // Whether a coverage run over the same crates follows a `test` run (`--cover-next`, `kept/part.rs`).
     cover_next: bool,
+    // What a `test --reaching` run read of the tree to pick its tests (`reaching.rs`), so that it reads it no second time.
+    read: Option<Kept>,
     // Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`; `L7R_TESTS_TMPFS=0` turns it off).
     tmpfs: tmpfs::Tmpfs,
 }
@@ -559,6 +561,12 @@ fn answer_wide(
         map_work::kept(&world.root, crates(&world.root, &world.beside))
     };
     let inputs = reads.map(|r| {
+        if let Some(read) = &world.read {
+            return Kept {
+                reads: r,
+                ..read.clone()
+            };
+        }
         let began = std::time::SystemTime::now();
         let read = Kept::read(world, cmd, r, &[&found[..], &beside[..]].concat());
         phase::wrote_long(world, "kept-read", &found, began);
@@ -775,6 +783,7 @@ fn world_here(make: String) -> World {
         stay: slot::stay::Stay::default(),
         own: None,
         cover_next: false,
+        read: None,
     }
 }
 

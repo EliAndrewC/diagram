@@ -92,7 +92,8 @@ mod e2e {
                 .collect()
         };
         let crates = "--crate rust/a --crate rust/b";
-        let reaching = format!("rust test --reaching {crates}");
+        // the run is started beside the checks that compile nothing and waits on fd 4 for their word (`reaching.rs`)
+        let reaching = format!("rust test --reaching {crates} --after /dev/fd/4");
         assert_eq!(tested(&["builder-checks"]), [reaching]);
         let covered = format!("rust test --cover-next {crates}");
         assert_eq!(tested(&["builder-checks", "BUILDER_COVER=1"]), [covered]);
