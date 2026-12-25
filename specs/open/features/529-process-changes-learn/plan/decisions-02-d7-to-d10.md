@@ -46,9 +46,7 @@
   its hand-in check is T05's.
 - T09 to T11 wait on nothing of T01 to T08, nor on S1090. Either half can start first, or both at once. T07 and T11 both start work from the
   watchdog; whichever comes second uses what the first made.
-- **Nothing is filed yet.** `make task-add` in a paperwork tree or the coordinator's puts the task on `staging` and `develop` at once,
-  where a builder may take it, and the GM is to see the tasks first. On his word they are filed by the commands in `tasks.md`, in their
-  order. The feature holds no task yet, so the ids will be T01 to T11.
+- **The tasks are filed** on the GM's word of 2026-12-25, T01 to T11, each a file of its own in `tasks/`.
 
 ### D10 The rules this feature adds, and its own block (FR-017)
 
