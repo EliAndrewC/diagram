@@ -71,5 +71,5 @@ make task-add F=529 KIND=mechanism/tooling TYPE="Measurement, Rule text" SORT="t
 **T11**, large. Waits on T10.
 
 ```sh
-make task-add F=529 KIND=mechanism/tooling TYPE="Measurement, Lane" SORT="a tool" PRIORITY=no WAITS="F529.T10" TITLE="setting a value runs its sheet's commands by itself, before and again once the span has passed, and keeps both with the past trials, with which kinds of task were put first and what else was set; the look judges by those kinds, always gives the split, and says so where compiled work was squeezed out and nobody asked for it; a set is never held, a trial cut short is said to be so, a setting with no sheet is told so and owes one at its second move (529 plan D11; FR-023, FR-024)"
+make task-add F=529 KIND=mechanism/tooling TYPE="Measurement, Lane" SORT="a tool" PRIORITY=no WAITS="F529.T10" TITLE="setting a value runs its sheet's commands by itself, before and again once the span has passed, and keeps both with the past trials, with which kinds of task were put first and what else was set; the look judges by those kinds, always gives the split, and tells the session once where a figure it judges by got worse or compiled work was squeezed out and nobody asked for it; a set is never held, a trial cut short is said to be so, a setting with no sheet is told so and owes one at its second move (529 plan D11; FR-023, FR-024)"
 ```

@@ -225,3 +225,4 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
 - 2026-12-25, amendment round 2: FAITHFUL.
 - 2026-12-25, amended on his split words: a value is judged by the tasks landed split by kind, a squeeze is said as such, and the research
   places get a sheet.
+- 2026-12-25, split round 1: CHANGES REQUIRED, 2 items (scenario 3's judging figures; a figure that worsens told), applied.

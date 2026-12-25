@@ -31,8 +31,8 @@ the setting's sheet then says what this trial showed.
    kept with the change, and the set waits for none of it.
 2. **Given** the sheet's span has passed, **When** the look is taken, **Then** the same commands give the figures of after, and the sheet says
    what the tasks landed an hour did, in all and for each kind of task.
-3. **Given** waits that rose or a kill by the memory guard, while the tasks landed an hour did not fall, **When** the look is read, **Then**
-   it does not send the value back; it names what to mend.
+3. **Given** waits that rose or a kill by the memory guard, while the figures the set is judged by (FR-022) did not get worse, **When** the
+   look is read, **Then** it does not send the value back; it names what to mend.
 4. **Given** a setting moved again within the span, or another its sheet says must stand still, **When** that is set, **Then** it is set, and
    the trial cut short is recorded as not judged.
 5. **Given** a setting with no sheet of its own, **When** its value is set, **Then** the general sheet serves and the answer says that the
@@ -69,9 +69,10 @@ the setting's sheet then says what this trial showed.
   - A sheet whose setting does not bear on tasks landed names another figure to be judged by, and why.
 - **FR-023**: A tool runs the sheet's commands, over the span before when the value is set and over the span after at the look, and keeps both
   with the change; nobody types them again. The look comes due by itself. It adds to the sheet's past trials what this one showed: higher,
-  lower, no difference that counts, or a squeeze. With each trial it keeps which kinds were put first and what else was set. Where the figures
-  the set is judged by fell by a difference that counts, or a squeeze shows that nobody asked for, the session is told once; the tool sets no
-  value itself. A set is never refused or held for a trial under way: that trial is recorded as cut short, not judged.
+  lower, no difference that counts, or a squeeze. With each trial it keeps which kinds were put first and what else was set. Where a figure
+  the set is judged by got worse by a difference that counts (fewer tasks landed, or, where compiled work is first, compiled tasks taking
+  longer), or a squeeze shows that nobody asked for, the session is told once; the tool sets no value itself. A set is never refused or held
+  for a trial under way: that trial is recorded as cut short, not judged.
 - **FR-024**: The general sheet is the fallback, for a setting with none of its own. It asks for the figures of FR-022, what else changed in
   the same hours, what the last moves of the setting showed and when to look. A set through it says that the setting has no sheet, and one
   moved a second time through it owes a sheet: a task is filed for it (a GUESS, a knob).

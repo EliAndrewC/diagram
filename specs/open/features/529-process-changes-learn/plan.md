@@ -267,9 +267,10 @@ asks for the right checklist is added to both checklists (FR-017). The audit ent
 - **The tool** (T11): `make tiers SET=` and `make builders-set` write the value first, then start the sheet's commands over the span before as
   a process of their own. The watchdog starts those of after when the span has passed. Both are kept beside the sheet and in one line of its
   trials. A set that breaks a trial marks it cut short. `FIRST=` on either command names the kinds put first for now; left out, none is, and
-  the answer says so. The look judges by it (FR-022), prints the split each time, and tells the session once of a fall that counts or of a
-  squeeze nobody asked for. The trial's line keeps `FIRST=`, the values the other settings with sheets stood at, and each set made within the
-  span. With the general sheet the answer says "this setting has no sheet", and the second such set files a task for one.
+  the answer says so. The look judges by it (FR-022), prints the split each time, and tells the session once of a judging figure that got
+  worse by what counts, or of a squeeze nobody asked for. The trial's line keeps `FIRST=`, the values the other settings with sheets stood at,
+  and each set made within the span. With the general sheet the answer says "this setting has no sheet", and the second such set files a task
+  for one.
 - CHOICE: a set is never refused, and the tool never sets a value back. CHOICE: sheets before the tool, since the session can use a sheet by
   hand on the day it lands. The modes he describes are not built: each trial's line keeps what a set of values for one would be made from.
 - Its figures as a process change: it works - trials with both sets of figures, of the sets made (line: 9 in 10, a GUESS; before: none, as
