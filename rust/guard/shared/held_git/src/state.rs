@@ -315,6 +315,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "merge-base" => &["--all", "--is-ancestor", "--octopus"],
         "ls-files" => &[
             "--cached",
+            "--debug",
             "--error-unmatch",
             "--exclude-standard",
             "--full-name",

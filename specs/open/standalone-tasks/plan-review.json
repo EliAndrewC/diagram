@@ -60,6 +60,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S8 (the early conflict check went unanswered in its time and refused sound work)": {
+   "sha256": "3779ea10a048947e3c0cbd83b9f229dcb4491115f6ca3fae7ec89f0295f2fe75",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S8 Approach (checklist part A)": {
+   "sha256": "bec2cd1fb17b84b0f530f74f7535223cdbfc54a9a362bd5787b7d8ec9b22ef15",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -593,6 +605,123 @@
      "why": "Answers round 1's block. The task asks that the existing verdicts be applied, which is what done measures. The section no longer lets a sample stand for SC-003: it says SC-003 stays unmet by this task, owed by 528 on each ident, and reports the shortfall."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S8 (the early conflict check went unanswered in its time and refused sound work)",
+    "### S8 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "S8-kept-launcher",
+     "summary": "The ask starts develop's kept program through its kept launcher; a linked tree that edits the question is judged by develop's version until it lands; the tree's own launcher where no kept copy serves it.",
+     "class": "within",
+     "why": "Mends the start step the task names (3 of the 7 refusals). The question is still asked of every tree, and the hand-in asks it again."
+    },
+    {
+     "id": "S8-both-changed",
+     "summary": "both_changed reads what staging changed first, then the index and its records for those files alone; git's diff settles the ones that differ, and the whole tree is asked past 200.",
+     "class": "within",
+     "why": "Mends the second step the task names (b2 twice). The fallback past 200 bounds the method and gives the same answer."
+    },
+    {
+     "id": "S8-safe-side",
+     "summary": "A file no older than the index, unmerged, or with an unreadable record goes to git's diff.",
+     "class": "within",
+     "why": "Keeps true conflicts caught, as the task's 12 true conflicts require."
+    },
+    {
+     "id": "S8-limit-kept",
+     "summary": "The 10 s limit and the refusal of silence stand; a longer limit, naming files to git diff and core.fsync are left out.",
+     "class": "within",
+     "why": "The task says 'the limit kept'; the other two are methods weighed."
+    },
+    {
+     "id": "S8-other-callers",
+     "summary": "make builder-checks' quick checks and own_check.rs keep the launcher's choice of build.",
+     "class": "within",
+     "why": "The task is the early conflict check's ask; these callers refuse nothing on time."
+    },
+    {
+     "id": "S8-deleted-file-look",
+     "summary": "The commit-writing step keeps a whole-tree look where the work deleted a file staging changed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The mend does not reach this case, but the plan says git must find the file's new name there: skipping the look could miss a true conflict, which defeats the check's own purpose."
+    },
+    {
+     "id": "S8-commit-step-left",
+     "summary": "The step 'the work written as a commit' (4.6 s in light12, 7.8 s in b7) is not mended, and its slow case is not explained.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task names this step and both its refusals under 'find why and mend the ask'. The plan finds no why for it: its parts by hand took 0.1 to 0.7 s and the slow case did not come again. Room gained at the start covers light12, but the plan itself says b7 may still have failed, so a known refusal of sound work, a defect, stays. Not reproducing it by hand on 15 paths does not show it cannot be found or mended. 'Found and left? none' also contradicts this passage."
+    }
+   ],
+   "tasks": [
+    "S8"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S8 (the early conflict check went unanswered in its time and refused sound work)",
+    "### S8 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S8-kept-launcher",
+     "summary": "meets-staging.sh asks the launcher and program kept with develop's tools build; the tree's own launcher only where that copy does not serve this repository or no build is in it. A tree that edits the question is judged by develop's version until it lands.",
+     "class": "within",
+     "why": "It mends the first step the task names (the start, 7.0 to 10.2 s). The question is still asked of every tree, silence still refuses, and the hand-in asks again whatever was answered here."
+    },
+    {
+     "id": "S8-both-changed-by-record",
+     "summary": "both_changed looks on disk only at the files staging changed, by the index's own record, and settles the differing ones by git's diff; past 200 of those it asks of the whole tree as before.",
+     "class": "within",
+     "why": "It mends the second step the task names. Every doubtful file goes to git's diff, so no true conflict is dropped; the fallback past 200 is a choice of method for a rare case, with the cost of naming many files to git diff measured."
+    },
+    {
+     "id": "S8-commit-names-changed-only",
+     "summary": "The step that writes the work as a commit names, beside the conflicting paths, only the files of their directories the work changed.",
+     "class": "within",
+     "why": "It mends the third step the task names (4.6 and 7.8 s), left unmended in round 1, and its slow case is now explained and timed both ways. Unchanged files are the base's already, so the tree written is the same."
+    },
+    {
+     "id": "S8-deleted-file-look",
+     "summary": "The whole-tree look stays where the work deleted a file staging changed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Git must find the file's new name; skipping the look could pass over a true conflict, which defeats the purpose of the check being mended. It covers that one case only."
+    },
+    {
+     "id": "S8-busy-disk-left",
+     "summary": "A disk so busy that any step waits can still use up the limit: a refusal is made rare, not impossible (one ask of 12 took 9.1 s).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task keeps the limit and the rule refuses silence, so no program can promise an answer on a machine that serves no reads in time. All three named steps are mended, none of the 12 asks after passed the limit where 3 of 13 before did, and the rest is stated openly."
+    },
+    {
+     "id": "S8-limit-kept",
+     "summary": "The 10 s limit is not lengthened; names given to git diff at once and core.fsync=none are weighed and left out.",
+     "class": "within",
+     "why": "The task says the limit is kept; the other two are ways of working rejected on measurements."
+    },
+    {
+     "id": "S8-other-callers-left",
+     "summary": "The other callers of L7R_GATE_AS_BUILT keep the launcher's own choice of build.",
+     "class": "within",
+     "why": "The task names the early conflict check alone; the others refuse nothing on time."
+    },
+    {
+     "id": "S8-tests",
+     "summary": "Tests for each new part, the existing foreseen cases holding the answer, and no run on the old code since the fault was seen in the transcripts.",
+     "class": "within",
+     "why": "How the work is shown to be right; it narrows nothing asked."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -661,6 +790,64 @@
      "summary": "Done is every finding answered and builder-checks green; SC-003 is left open for 528, the task does not run the later format review, and the report says the job file's sample is less than SC-003's each ident",
      "class": "within",
      "why": "Answers round 1's block. The task asks that the existing verdicts be applied, which is what done measures. The section no longer lets a sample stand for SC-003: it says SC-003 stays unmet by this task, owed by 528 on each ident, and reports the shortfall."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S8": {
+   "section_sha256": "02c02315fcbfcb21e09d63977f0cec68bfdaba3575320a867d23d13a78eee290",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "S8-kept-launcher",
+     "summary": "meets-staging.sh asks the launcher and program kept with develop's tools build; the tree's own launcher only where that copy does not serve this repository or no build is in it. A tree that edits the question is judged by develop's version until it lands.",
+     "class": "within",
+     "why": "It mends the first step the task names (the start, 7.0 to 10.2 s). The question is still asked of every tree, silence still refuses, and the hand-in asks again whatever was answered here."
+    },
+    {
+     "id": "S8-both-changed-by-record",
+     "summary": "both_changed looks on disk only at the files staging changed, by the index's own record, and settles the differing ones by git's diff; past 200 of those it asks of the whole tree as before.",
+     "class": "within",
+     "why": "It mends the second step the task names. Every doubtful file goes to git's diff, so no true conflict is dropped; the fallback past 200 is a choice of method for a rare case, with the cost of naming many files to git diff measured."
+    },
+    {
+     "id": "S8-commit-names-changed-only",
+     "summary": "The step that writes the work as a commit names, beside the conflicting paths, only the files of their directories the work changed.",
+     "class": "within",
+     "why": "It mends the third step the task names (4.6 and 7.8 s), left unmended in round 1, and its slow case is now explained and timed both ways. Unchanged files are the base's already, so the tree written is the same."
+    },
+    {
+     "id": "S8-deleted-file-look",
+     "summary": "The whole-tree look stays where the work deleted a file staging changed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Git must find the file's new name; skipping the look could pass over a true conflict, which defeats the purpose of the check being mended. It covers that one case only."
+    },
+    {
+     "id": "S8-busy-disk-left",
+     "summary": "A disk so busy that any step waits can still use up the limit: a refusal is made rare, not impossible (one ask of 12 took 9.1 s).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task keeps the limit and the rule refuses silence, so no program can promise an answer on a machine that serves no reads in time. All three named steps are mended, none of the 12 asks after passed the limit where 3 of 13 before did, and the rest is stated openly."
+    },
+    {
+     "id": "S8-limit-kept",
+     "summary": "The 10 s limit is not lengthened; names given to git diff at once and core.fsync=none are weighed and left out.",
+     "class": "within",
+     "why": "The task says the limit is kept; the other two are ways of working rejected on measurements."
+    },
+    {
+     "id": "S8-other-callers-left",
+     "summary": "The other callers of L7R_GATE_AS_BUILT keep the launcher's own choice of build.",
+     "class": "within",
+     "why": "The task names the early conflict check alone; the others refuse nothing on time."
+    },
+    {
+     "id": "S8-tests",
+     "summary": "Tests for each new part, the existing foreseen cases holding the answer, and no run on the old code since the fault was seen in the transcripts.",
+     "class": "within",
+     "why": "How the work is shown to be right; it narrows nothing asked."
     }
    ],
    "verdict": "CLEAR"

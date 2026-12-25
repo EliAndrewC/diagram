@@ -47,3 +47,18 @@
 - **Measurements**:
   - `2026-12-25T08-03-50Z`: in the 6 hours since silence was refused, 12 conflicts were refused before a compile and 7 asks went
     unanswered, 3 of them with 7 s or more spent starting the program. The escape was not used; its 4 uses all came before. The slowness is filed as S8.
+
+## The ask made to look at less (2026-12-25, S8)
+
+- **Weighed**: which of the ask's steps to mend after 7 went unanswered in 6 hours; the changed files' names given to `git diff`; git's
+  writes left unsynced.
+- **Rejected**: the names given to `git diff`: it holds each against every file of the index, 2.6 to 3.2 s for 2,000 names.
+- **Rejected**: unsynced writes: git syncs no loose object by default.
+- **Taken**: develop's kept program asked at once, with no look for a build that fits the tree's sources; on disk only the files
+  `staging` changed looked at, not all 41,154; and of the directories a conflict's rules read, only the files the work changed read, not
+  each file in turn. The limit stands, and no rule's behavior changed.
+- **Reopens**: asks still unanswered in 10 s.
+- **Measurements**: the start, in 9 trees at a load of 30, took 0.14 to 2.26 s before and 0.02 to 0.06 s after. The first `git diff` of a
+  tree not used lately took 4.3 and 7.5 s, the next under 0.1 s. Directories of some 950 files added whole took 2.3 to 19.3 s while the disk
+  was written to, their changed files alone 0.1 to 2.7 s. The whole ask, in four held trees, some of it under added disk writes: 3 of 13 passed the
+  limit before, none of 12 after, the longest 9.1 s.

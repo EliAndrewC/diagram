@@ -312,6 +312,11 @@ fn a_git_fed_by_hand_is_answered_from_memory() {
     let index = ["update-index", "--add", "--index-info"];
     assert_eq!(git(&dir, &index, &rows).0, 0);
     assert_eq!(git(&dir, &["ls-files"], "").1, "full/1\nfull/2\n");
+    // as git 2.53 says it of a file put in the index by its blob alone
+    let unseen =
+        "  ctime: 0:0\n  mtime: 0:0\n  dev: 0\tino: 0\n  uid: 0\tgid: 0\n  size: 0\tflags: 0\n";
+    let records = git(&dir, &["ls-files", "--debug", "-z"], "").1;
+    assert_eq!(records, format!("full/1\0{unseen}full/2\0{unseen}"));
     std::fs::write(dir.join("a.md"), "").unwrap();
     let ids = ["hash-object", "--stdin-paths"];
     let two = format!("{empty}\n{empty}\n");

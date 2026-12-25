@@ -247,6 +247,21 @@ for target in rust-test crate-checks; do
   echo 0 > "$T/meets"; rm -f "$T/steps"; run "$Q" "$target" CRATE=rust/gate
   ok "...and past what is only told" '[ "$RC" = 0 ] && told && [ -s "$T/steps" ]'
 done
+# the copy kept with develop's tools build answers a linked tree of the repository it serves, the tree's own launcher not started (S8: its
+# look for a build that fits took 7 to 10 s of the 10); would catch it asked for another repository's tree, or a store with no build waited on
+K="$T/kept/good"; mkdir -p "$K/scripts/gates"; g -C "$Q" worktree add -q --detach "$T/linked"
+printf '#!/usr/bin/env bash\necho "the kept copy, $1 $2 in ${PWD##*/}"\nexit 3\n' > "$K/scripts/gates/l7r-gate.sh"
+printf '#!/bin/sh\n' > "$K/l7r-gate"; chmod +x "$K/l7r-gate" "$K/scripts/gates/l7r-gate.sh"; echo 3 > "$T/meets"
+asks() { # <the tree asked> <the checkout the kept copy serves>
+  echo "$2" > "$K/main-checkout"; rm -f "$T/met"; L7R_TOOLS_DIR="$T/kept" run "$1" rust-test CRATE=rust/gate
+}
+asks "$T/linked" "$Q"
+ok "the kept copy answers its repository's linked tree" '[ "$RC" != 0 ] && [ ! -e "$T/met" ] && case $OUT in *"the kept copy, meets-staging compile in linked"*) true ;; *) false ;; esac'
+asks "$T/linked" "$T/another"
+ok "...and not another repository's, whose own launcher does" '[ "$RC" != 0 ] && told && [ -e "$T/met" ]'
+rm "$K/l7r-gate"; asks "$T/linked" "$Q"
+ok "...nor with no build in it" '[ "$RC" != 0 ] && told && [ -e "$T/met" ]'
+g -C "$Q" worktree remove --force "$T/linked"
 rm -f "$T/meets"
 
 echo "case: a feature's number is asked of the one lookup (498 T05): found-list, found-close and use-feature in the new layout"

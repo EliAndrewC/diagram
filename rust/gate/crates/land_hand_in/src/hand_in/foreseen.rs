@@ -8,7 +8,7 @@
 // the tree moves: the work is a commit no ref names, written through an index of its own.
 //
 // Only a path that both the work and `staging` changed can conflict, so those are found first, from git's record of each file's time and
-// size, and they alone are read, with what their rules read beside them. With none there is no question.
+// size (`foreseen/touched.rs`), and they alone are read, with what their rules read beside them. With none there is no question.
 //
 // Asked only of a tree a builder holds and hands in onto `staging`. The lane's, the correctness tier's and the coordinator's trees hold no
 // task, and a build half, a batch's fix-up and an integrate repair do not go onto the tip this way (`onto_staging::refused`).
@@ -17,6 +17,8 @@ use std::collections::HashSet;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
+
+mod touched;
 
 use l7r_base::builder_pool::{self, Base};
 use l7r_base::tempdir::TempDir;
@@ -37,6 +39,10 @@ pub const CONFLICT: i32 = 3;
 // The files named, the rest counted.
 // PROCESS: GUESS
 const SHOWN: usize = 5;
+
+// The files named to one `git diff`, which holds each name against each file of the index: past these it is asked of the whole tree.
+// PROCESS: GUESS
+const NAMED: usize = 200;
 
 const USAGE: &str =
     "usage: l7r-gate meets-staging refuse|compile   (scripts/gates/meets-staging.sh asks it)\n";
@@ -130,7 +136,7 @@ fn met(
         to.map_or(head, |(_, to)| to)
     };
     steps.begin("what the work and staging each changed");
-    let both = both_changed(&top, &from, &tip)?;
+    let (both, staged) = both_changed(&top, &from, &tip)?;
     if both.is_empty() {
         return Ok(None);
     }
@@ -141,8 +147,9 @@ fn met(
     let work = if both.iter().any(|p| !stands(&top, p)) {
         kept_work::snapshot_by(&top, &index)?
     } else {
-        let mut paths: Vec<String> = both.iter().flat_map(|p| foresee::beside(p)).collect();
-        paths.retain(|p| stands(&top, p));
+        let mut dirs: Vec<String> = both.iter().flat_map(|p| foresee::beside(p)).collect();
+        dirs.retain(|p| stands(&top, p));
+        let mut paths = touched::below(&top, &staged, &dirs)?;
         paths.extend(both);
         paths.sort();
         paths.dedup();
@@ -173,7 +180,9 @@ fn met(
 // The paths that both the work since `from`, uncommitted edits and new files with it, and `staging`'s `tip` changed, but for a file of
 // git's union merge that both edited: its rule keeps both sides' lines and never stops a hand-in (`carry/ledger.rs`). Reading and
 // merging one of many megabytes, `research/source-attempts.jsonl`, took an ask past its limit.
-fn both_changed(top: &Path, from: &str, tip: &str) -> Result<Vec<String>, String> {
+//
+// Beside them, every path the index holds otherwise than `from`.
+fn both_changed(top: &Path, from: &str, tip: &str) -> Result<(Vec<String>, Vec<String>), String> {
     let changed = |format: &str, revs: &[&str]| {
         let args = ["diff", "--no-renames", "-z", format];
         let (rc, out, err) = git_apart(top, &[&args[..], revs].concat())?;
@@ -183,10 +192,29 @@ fn both_changed(top: &Path, from: &str, tip: &str) -> Result<Vec<String>, String
             Err(format!("git diff said: {}", lines(&err).join(" | ")))
         }
     };
-    let mine = changed("--name-only", &[from])?;
-    let mine: HashSet<&str> = mine.split_terminator('\0').collect();
     let theirs = changed("--name-status", &[from, tip])?;
     let theirs: Vec<&str> = theirs.split_terminator('\0').collect();
+    if theirs.is_empty() {
+        return Ok((Vec::new(), Vec::new()));
+    }
+    // the index against `from` reads no file of the tree; then only what `staging` changed is looked at on disk
+    let staged = changed("--name-only", &["--cached", from])?;
+    let mut mine: HashSet<&str> = staged.split_terminator('\0').collect();
+    let named: HashSet<&str> = theirs.chunks_exact(2).map(|row| row[1]).collect();
+    let touched = touched::since_index(top, &[], &|p| named.contains(p))?;
+    // a time alone may have moved, which git settles by reading: of these files where they are few
+    let named = touched::literal(&touched);
+    let mut args = vec![from];
+    if touched.len() <= NAMED {
+        args.push("--");
+        args.extend(named.iter().map(String::as_str));
+    }
+    let edited = if touched.is_empty() {
+        String::new()
+    } else {
+        changed("--name-only", &args)?
+    };
+    mine.extend(edited.split_terminator('\0'));
     // git's diff of a tree names no new file, so one that `staging` added is looked for on disk
     let met = |row: &&[&str]| mine.contains(row[1]) || (row[0] == "A" && stands(top, row[1]));
     let both: Vec<&[&str]> = theirs.chunks_exact(2).filter(met).collect();
@@ -196,7 +224,9 @@ fn both_changed(top: &Path, from: &str, tip: &str) -> Result<Vec<String>, String
     let edited: Vec<String> = edited.map(|row| row[1].to_owned()).collect();
     let union = foresee::unions(top, &edited.iter().collect::<Vec<_>>())?;
     let both = both.iter().map(|row| row[1].to_owned());
-    Ok(both.filter(|p| !union.contains(p)).collect())
+    let both = both.filter(|p| !union.contains(p)).collect();
+    let staged = staged.split_terminator('\0').map(str::to_owned);
+    Ok((both, staged.collect()))
 }
 
 fn stands(top: &Path, path: &str) -> bool {

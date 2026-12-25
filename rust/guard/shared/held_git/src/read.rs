@@ -65,6 +65,10 @@ fn side(at: usize, count: usize) -> String {
     }
 }
 
+// What `ls-files --debug` says of a file the index holds no time of.
+const UNSEEN: &str =
+    "  ctime: 0:0\n  mtime: 0:0\n  dev: 0\tino: 0\n  uid: 0\tgid: 0\n  size: 0\tflags: 0\n";
+
 // Names as a command prints them: a line each, or with `-z` each ended by a NUL.
 pub(super) fn listed(w: &Words, each: &[String]) -> Said {
     if w.has("-z") || w.has("-coz") {
@@ -451,7 +455,8 @@ impl Repo {
         parent.map_or_else(Tree::new, |p| p.tree.clone())
     }
 
-    // `ls-files`, each tracked file - with `-s`, its blob too; with `--modified`, those edited or gone from the disk - or
+    // `ls-files`, each tracked file - with `-s`, its blob too; with `--debug -z`, the times and size the index holds of it, which here are
+    // the zeros git gives a file it has not looked at, no time being kept; with `--modified`, those edited or gone from the disk - or
     // `ls-files --others`, each untracked one, but with `--exclude-standard` none git ignores, or with `-co` those and then the tracked;
     // the ones under the paths named, or the directory asked from, each as it is named there, or with
     // `--full-name` from the top.
@@ -520,6 +525,14 @@ impl Repo {
             }
         };
         let each: Vec<_> = each.iter().map(named).collect();
+        if w.has("--debug") {
+            assert!(w.has("-z"), "ls-files --debug is known with -z alone");
+            return said(
+                each.iter()
+                    .map(|e| format!("{e}\0{UNSEEN}"))
+                    .collect::<String>(),
+            );
+        }
         Said {
             code,
             ..listed(w, &each)

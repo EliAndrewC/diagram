@@ -12,6 +12,15 @@ set -uo pipefail
 LIMIT=10  # PROCESS: GUESS - the seconds the answer is waited for
 here=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
 gate="$here/l7r-gate.sh"
+# THE COPY KEPT WITH DEVELOP'S TOOLS BUILD ANSWERS, where it serves this tree's repository: it starts its program at once. The tree's own
+# launcher first finds which build fits the tree's sources, some 15 processes that took 7 to 10 s of LIMIT on a busy machine (S8). Read by
+# the shell alone, no process started; a tree with no such copy asks its own launcher.
+kept="${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good" at='' main=''
+[ ! -f "$here/../../.git" ] || read -r _ at < "$here/../../.git"
+[ ! -r "$kept/main-checkout" ] || read -r main < "$kept/main-checkout"
+ask=$gate
+[ -z "$main" ] || [ "${at%/worktrees/*}" != "$main/.git" ] || [ ! -x "$kept/l7r-gate" ] || [ ! -x "$kept/scripts/gates/l7r-gate.sh" ] ||
+  ask="$kept/scripts/gates/l7r-gate.sh"
 
 # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused
 if [ -n "${STAGING_CONFLICT_OK:-}" ]; then
@@ -26,7 +35,7 @@ fi
 steps=$(mktemp "${TMPDIR:-/tmp}/l7r-meets.XXXXXX") || steps=/dev/null
 trap '[ "$steps" = /dev/null ] || rm -f "$steps"' EXIT
 began=${EPOCHREALTIME/,/.}
-said=$(L7R_MEETS_STEPS="$steps" L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 timeout "$LIMIT" "$gate" meets-staging "${1:-}" 2>&1)
+said=$(L7R_MEETS_STEPS="$steps" L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 timeout "$LIMIT" "$ask" meets-staging "${1:-}" 2>&1)
 rc=$?
 case $rc in
   0 | 3) [ -z "$said" ] || printf '%s\n' "$said" >&2; exit "$rc" ;;
