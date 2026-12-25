@@ -2,14 +2,15 @@ A landing's gate takes many minutes, and a claims refusal that only an edit, a r
 stands just as firm after it. The landing knows this from the claims gate's own lines, in seconds, so it is told before the gate
 is paid for.
 
-- **`stopped_before_gate`**: what is saved is a whole gate, about 19 minutes as observed when the rule was set, spent on a
-  landing whose claim had no check dispatched. The rule covers every refusal no waiting can end, not only the three kinds the next rules name. The code falls
-  short of that: a claim written in a wrong form, and any open finding refused with the claims switch at `clean`, are read as ones a
-  wait may answer, so the gate and the wait are both spent on them. That is a fault of the code, filed for it.
-- **`introduced_stops`**: the finding is the result of a check already made, so no other check changes it; it takes an edit, or the
-  round arbiter's accept, which the next landing reads. Whether the claims gate refuses an introduced finding at all, or only
-  prints it, is that gate's and its switch's (`docs/process/RESEARCH_CLAIMS_CHECKED/`); one it only prints stops nothing here. A
-  finding the gate calls pre-existing is not the delta's and is never counted.
+- **`stopped_before_gate`**: what is saved is a whole gate, about 19 minutes as observed when the rule was set, spent on a landing whose
+  claim had no check dispatched. The rule covers every refusal no waiting can end, not only the three kinds the next rules name. The code
+  falls short of that: a claim written in a wrong form, and any open finding the delta did not introduce, refused with the claims switch
+  at `clean`, are read as ones a wait may answer, so the gate and the wait are both spent on them. The shortfall is known and left as it
+  is: no landing has met it.
+- **`introduced_stops`**: the finding is the result of a check already made, so no other check changes it; it takes an edit, or the round
+  arbiter's accept, which the next landing reads. The claims gate refuses an introduced finding with its switch at `clean` and only prints
+  it at `report` (`docs/process/RESEARCH_CLAIMS_CHECKED/`); one it only prints stops nothing here. A finding the gate calls pre-existing
+  is not the delta's and is never counted.
 - **`owed_unchecked_stops`**: with no check running, nothing is coming. Its cure is `make claims-triage` or `make claims-bundle
   OWED=1`, the agent dispatched on the bundle, and its reply recorded by `make claims-triaged` or `make claims-checked`.
 - **`unported_stops`**: a check judges a claim on a unit that exists, so none can answer for a deleted one. Where the unit
@@ -46,4 +47,4 @@ is paid for.
 - **`hand_in_asks_too`**: the builder can answer for the claims its work left owed or wrongly written before the work reaches a
   landing. A check already in flight is left to the landing because the landing is what waits; a hand-in does not. The code falls
   short of the rule: a claim written in a wrong form, printed beside an owed claim with a check in flight, is left to the landing
-  with it, unsaid. It is part of the same filed fault.
+  with it, unsaid. That is part of the same known shortfall.

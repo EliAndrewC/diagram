@@ -3,7 +3,8 @@
 - **Weighed**: leaving what the reviews kept finding to more care, or a lint for it. The session offered six fixes after a 201-minute
   session, this the fifth, and the GM asked for all six (236 request.md).
 - **Taken**: the lint, with four checks: `figure_pointed`, `withdrawn_gone`, `requirements_matched` and `task_ids_defined`, run where
-  `run_before_round` says, for the cost `why.md` opens with. The checks that need a task list pass a spec without one (236 FR-010a).
+  `run_before_round` says, for the cost `why.md` opens with. The places it ran were then two, the static checks and the push. The checks
+  that need a task list pass a spec without one (236 FR-010a).
 - **Rejected**: banning a withdrawn bare number. It fires on correct work: feature 234's spec narrates its withdrawn figures in at least
   six places (236 research.md R5).
 - **Reopens**: a check loosened because it refused correct text.
@@ -47,6 +48,13 @@
 - **Rejected**: updating the 14, since none of the findings was about the links; and leaving the specs as written, for which no source gives a reason.
 - **Reopens**: a fault that landed unseen because it was counted as the base's.
 
+## 2026-10-08: `make quick` runs it too (feature 328, commit `551c4969c9`)
+
+- **Weighed**: the lint in the static checks and at the push alone, or in `make quick` beside them. A spec finding of 328's third batch had
+  just been met only at the gate's static checks.
+- **Taken**: `make quick` too, as the file-scale check runs there, at 0.16 s: `run_before_round`.
+- **Reopens**: `make quick` past its time target because of this lint.
+
 ## 2026-11-15: the archived tasks read with the open ones (449 T142, 451 T537, 477 T330)
 
 - **Weighed**: `task_ids_defined` over `tasks.md` alone once ticked tasks moved out of it, or over every file a feature's tasks stand in.
@@ -86,6 +94,7 @@
 - **Weighed**: for a builder, the findings its work adds to its own base, or every finding in the files it touches. Two tasks handed in 14 unlabeled
   figures between them, each stalling a batch.
 - **Taken**: the whole file, less what main holds: `touched_files_whole`.
+- **Taken**: `BUILDER_SPEC_LINT=0` beside it, in the form of the knobs next to it (commit `ea8c3a0501`); no source says what case it is for.
 - **Rejected**: setting aside what the builder's base holds. That base may already hold another builder's fault, which the comparison
   hides and the push then refuses.
 - **Reopens**: a builder refused for a fault main already holds.
@@ -109,19 +118,26 @@
 
 ## Where the code and the text disagreed at the close-out (495 T77, drift run 1)
 
-- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `spec_lint.rs` (495 T86): at_base lints the base's copy of the spec directory but has check_withdrawn scan the CURRENT tree at `root`.
-- **Taken**: the text stands and the code is to follow, filed as 495 T86.
-- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes - where a landed research.md already holds the `WITHDRAWN:` marker, a change that touches that spec and puts the withdrawn text back, in its spec.md or anywhere in the tree.
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `spec_lint.rs` (495 T86): `at_base` linted the base's copy of the spec directory but had `check_withdrawn` scan the current tree.
+- **Taken**: the text stands. The code followed in 495 T82 (`87738cd184`), so 495 T86, filed for it, was withdrawn as already built.
+- **Rejected**: the text brought to the code: it would accept what the fault did: a wrong write passed - where a landed research.md already held the `WITHDRAWN:` marker, a change that touched that spec and put the withdrawn text back, in its spec.md or anywhere in the tree.
 - **Reopens**: withdrawn text that already stood on main refused as the change's own, once the base is scanned as it stood there.
 
 ## 2026-12-23: the hand-in confirms a builder's lint and asks none itself (516 T01)
 
 - **Weighed**: the lint asked again at the hand-in, as `touched_files_whole` said, or the green of `make builder-checks` confirmed there. The
   first passes, this lint among their checks, took 1,371 minutes over 796 hand-ins in four days (`docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md`).
-- **Taken**: the green confirmed, for exactly the files handed in, and a hand-in without one refused. The GM, 2026-12-23: "shouldn't we
-  merely be confirming that it did and quickly rejecting the hand-in if it wasn't run". The push still lints.
+- **Taken**: the green confirmed, for exactly the files handed in, and a hand-in without one refused: the GM's ruling
+  (516 `request.md`). The push still lints.
 - **Rejected**: the lint left out of the hand-in with nothing confirmed. A plan section written after the checks would reach `staging` unread.
 - **Reopens**: a finding on `staging` in a file whose builder's checks were green.
+
+## 2026-12-24: the base set aside is `develop`'s (commit `8f44fde02c`, which names no task)
+
+- **Weighed**: main's findings set aside in a file a builder touches, or `develop`'s.
+- **Taken**: `develop`'s, under `touched_files_whole` and `landed_spec_delta`, with every other check of the gate; the reason is
+  `docs/process/WORK_COMPARED_WITH_DEVELOP/`'s, `base_from_helper`. No source weighs it for this lint alone.
+- **Reopens**: a builder refused for a finding `develop` already holds.
 
 ## 2026-12-25: the unowned checks placed (528 T42)
 

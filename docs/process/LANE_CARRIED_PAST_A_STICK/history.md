@@ -11,18 +11,23 @@
 - **Weighed**: the lane saying only that it forms no batch, or finding who has the repair and filing one where nobody does.
 - **Rejected**: the word alone: main stood over 75 minutes with 15 hand-ins waiting, the repair r489 closed and `develop` unmoved, and the
   session had no command to file another.
-- **Rejected**: a second repair beside an open one: two builders on one conflict.
+- **Rejected**: a second repair beside an open one: two builders on one conflict (477 T476's plan section).
 - **Taken**: `stalled_main_owned`; `OWED_S` 900 s, the bound 477 T314 had set for any state in which no batch forms.
-- **Reopens**: the session woken for a taking that promotion then settled within five minutes; or one stalled past the bound and not said.
+- **Reopens**: in the span of the last 200 landed tasks, the session woken more than 2 times (1%) for a taking that promotion then settled
+  within five minutes (both a GUESS; a bound, each wake taken as a task of its own); or one stalled past the bound and not said.
 
 ## The cut that could not go green (2026-12-13, 477 T500, `ask:tier-dcd61d460b-no-carry`, `ask:tier-cut-1e9f056751`)
 
 - **Weighed**: a restart of promotion's runner; every snapshot taken at `staging`'s tip; or the cut carried to the repair, with a command for
-  what the lane does not see.
+  what the lane does not see. And a red cut run again each time `staging` moves, or left.
 - **Rejected**: the restart: it moved the cut one revert further, onto the next that could not go green.
-- **Rejected**: always the tip, for the reason `cut_carried_through_repair` has in `why.md`.
+- **Rejected**: always the tip, which the first ruling had asked for, for the reason `cut_carried_through_repair` has in `why.md` (477
+  T500's plan section).
+- **Rejected**: the red cut run again: check-2527 to check-2536 were ten runs of one cut, about 10 minutes each, red on the same known case
+  (`ask:tier-dcd61d460b-no-carry`).
 - **Taken**: `cut_carried_through_repair`, `red_cut_not_rerun` and `carried_by_hand_on_ruling`.
-- **Reopens**: more than 1 in 100 of the last 500 promotions needing a carry by hand (GUESS), each one a repair the lane did not see.
+- **Reopens**: in the span of the last 500 landed tasks, more than 5 carries by hand (1%, a GUESS; a bound, each carry taken as a task of
+  its own), each one a repair the lane did not see.
 
 ## No second repair for one conflict (2026-12-17, 477 T652)
 
@@ -41,7 +46,9 @@
 ## A fix no repair entry names (2026-12-23, 519 T29)
 
 - **Weighed**: a mend known only by the repair filed for it, or also by the red's tests passing on `staging`'s tip.
-- **Rejected**: the entry alone: check-3772, check-3781 and check-3782 were searched for reds that `staging` had already mended.
+- **Rejected**: the entry alone: check-3772 ejected a change whose fix was on `staging` already, which cost a promotion and 14 minutes with
+  `develop` held (519 T29's line). check-3781 charged one the same way, and check-3782 was cut before the mend and red again (commit
+  `12bf873058`).
 - **Taken**: `cut_carried_through_repair`, to the tip those tests passed at.
 - **Reopens**: a red promoted because a test that passed at the tip did not cover it.
 

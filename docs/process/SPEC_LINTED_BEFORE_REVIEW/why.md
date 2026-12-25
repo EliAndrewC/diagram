@@ -3,7 +3,8 @@ of their findings were mechanical. The rules hold the faults those rounds kept f
 
 **What a figure is.** `figure_pointed`, `figure_keyed` and `unkeyed_not_reviewable` read one definition: a number with a unit of
 measure. The units the lint reads are lengths and areas (`ft`, `m`, `km`, `ha`, `mu`, `sq ft`, `px`), times (`ms`, `s`, `min`,
-`minute`, `minutes`, `h`), sizes (`MB`, `MiB`, `GB`, `GiB`) and `%`. So a percentage is a figure, and a ratio written `2x` is not.
+`minute`, `minutes`, `h`), sizes (`MB`, `MiB`, `GB`, `GiB`) and `%`. So a percentage is a figure, and a ratio written `2x` is not. `hours`,
+`seconds` and `KB` are not read either. No source says why the list stops at these units, or why a ratio is outside it.
 A count with no unit is none, since a rule over every number would fire on ids and counts. A count or a ratio may still be recorded
 in `measurements.json`, and `figures_rerun` then runs its command again, though no rule asks for its key.
 
@@ -36,10 +37,11 @@ without a key:
 - a figure in a backtick span, which is named and not asserted;
 - one labeled `observed <YYYY-MM-DD>, method: <how>` in its own sentence or clause, for what no command can produce again;
 - in the Review history, one labeled `on round <n>'s own run`, since that section records what a round measured.
-
-A label covers its own clause alone, since a whole list is one paragraph, and a label vouches only for the figure it stands with. A `varies` entry in `measurements.json` must
-be a timing, a percentage or a ratio and must name its sample: a count repeats exactly, or the thing counted changed. When the rule
-fires, record the figure with the command that measured it, or label it. Old specs are not let off: the case that prompted the rule was one.
+A label covers its own clause alone, since a whole list is one paragraph, and a label vouches only for the figure it stands with. A
+`varies` entry in `measurements.json` must be a timing, a percentage or a ratio and must name its sample: a count repeats exactly, or the
+thing counted changed. `m:<key>` names an entry of the feature's own `measurements.json`, which the harness that measured the figure
+writes, never a hand. When the rule fires, run the harness so that it records the figure, or label it. Old specs are not let off: the case
+that prompted the rule was one.
 
 **`unkeyed_not_reviewable`.** The reviewer answers `NOT-REVIEWABLE`, lists the figures and reads nothing else, and no round is counted,
 because nothing was reviewed. Record or label the figures and ask again. It covers a first review and a later one alike. The
@@ -56,7 +58,10 @@ the one drift measured beside it was 3.4%. A command that cannot be run again, i
 because that is asked before a round. `make decide` and `make plan-delta` ask it over the one feature they name, so that a
 writer meets there what the push would refuse. A hand-in does not ask it again: it is refused where no green `make builder-checks` stands for
 what it hands in. Only `BUILDER_SPEC_LINT=0` on `make builder-checks` skips it, for that run alone; no source says what case it is for, and
-the push still asks.
+the push still asks. The rule also times the checks this lint carries for other decisions: the GM's approval line
+(`docs/process/FEATURE_FILED_WITH_GM_APPROVAL/`), damage to a feature's task, plan or archive files
+(`docs/process/SPEC_WORKING_FILES_WHOLE/`) and a wait no tool reads (`docs/process/POOL_TREES_KEPT_BUSY/`). `landed_spec_delta` and
+`touched_files_whole` set aside their findings alike.
 
 **`landed_spec_delta`.** A rule added after a spec landed would turn a sweep through old specs into a rewrite of them. Findings are compared without
 their locations and counted, so a moved line is not new and a second copy of an old fault is. The base is main
@@ -66,5 +71,4 @@ Where there is no base to compare with, the spec is judged whole.
 
 **`touched_files_whole`.** Only what `develop` holds is set aside: it was judged there, and work is compared with `develop`, never with main. A spec file the work leaves alone is not its to mend.
 
-The same lint holds rules of other decisions: the GM's approval line (`docs/process/FEATURE_FILED_WITH_GM_APPROVAL/`), damage to a feature's
-task, plan or archive files (`docs/process/SPEC_WORKING_FILES_WHOLE/`) and a wait no tool reads (`docs/process/POOL_TREES_KEPT_BUSY/`).
+

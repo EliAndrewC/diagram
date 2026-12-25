@@ -448,6 +448,10 @@
       "rule": "RESEARCH_CLAIMS_CHECKED.hand_in_own_claims"
     },
     {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.hand_in_own_claims"
+    },
+    {
       "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/why.md",
       "rule": "RESEARCH_CLAIMS_CHECKED.carried_filed"
     },

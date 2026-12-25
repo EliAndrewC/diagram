@@ -6,8 +6,8 @@
 - **Rejected**: counting every pass. The session had declined it because it would undo the rule that a later change to a page owes
   its checks again, with their rounds counted afresh (391's `arbiter.jsonl`); the GM's words choosing the skip give no reason of
   their own (399's `request.md`). A limit on the length of the fix, which the GM ruled out (399's `report.md`, "For the GM").
-- **Taken**: `quotation_and_claim`, `other_fix_settles` and `hand_fix_declared`. Of 0251's last two passes the locator fix is now
-  skipped; the corrected translation still owes its pass, being inside the quotation.
+- **Taken**: `quotation_and_claim`, `other_fix_settles` and `hand_fix_declared`. Of 0251's last two passes one is now skipped, the locator
+  fix's; the other is still owed (`why.md`, `quotation_and_claim`).
 - **Reopens**: a later quote-check finding fault with a footnote that was settled so and has not changed since.
 
 ## 2026-11-23: a wording round settles other checks, quote-check excepted (451 T188)
@@ -57,12 +57,14 @@
 
 - **Weighed**: the tool compared the source keys a footnote names and not its link, so a link moved to another page of the same source
   settled unread. How to compare the link, and what the answers recorded before it are worth.
-- **Rejected**: refusing every older answer, which would owe a pass for thousands of footnotes whose links never moved.
+- **Rejected**: refusing every older answer. All 7,573 records counted the day before (the run of 2026-12-24T15-21-24Z) were kept with no
+  link, and each would owe a pass again; how many had a link that moved is not known, and 524 T42 gives no reason of its own.
 - **Taken**: `quotation_and_claim` and `hand_fix_declared` compare
   the link. An older answer counts unless main's footnote links another page. `other_fix_settles`
   also leaves owed a footnote whose link was moved by hand since its answer, and `variant_settles`
   no longer covers a mark inside a link.
-- **Reopens**: a footnote owed again for a change of its address that opens the same page, more than once in a month (a GUESS).
+- **Reopens**: footnotes owed again for a change of address that opens the same page, more than 1 in the span of the last 50 landed tasks
+  (2%, a GUESS; a bound, each such footnote taken as a task of its own).
 
 ## 2026-12-25: apart from the decision on what each check reads (528 T93)
 

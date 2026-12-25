@@ -21,4 +21,6 @@ A change the claims gate would refuse, with no wait to cure it, is stopped befor
   check in flight is left to the landing; any other claims refusal
   stops the hand-in.
 
-No rule here has an escape of its own. Instead: do what the stop names, then run the same command again.
+No rule here has an escape of its own. Where one stops a command, do what the stop names, then run the same command again. A change
+held out is named, with the commands of its claims round, by an `owed` line in the lane's log: the session runs that round and
+records it, and a later batch takes the change with nothing handed in again.

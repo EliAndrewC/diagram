@@ -90,6 +90,8 @@
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/audits/start-base.md",
     "docs/process/hand-edit-checklist.md",
     "docs/records/review-ledger/2026-12-146.md",

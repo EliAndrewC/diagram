@@ -9,7 +9,7 @@
 ## 2026-10-26: the wait ends when nothing can arrive
 
 - **Weighed**: what the wait may wait for (426 T01). The landing took an owed claim to mean a check was running, and 417 T50's
-  landing waited its full 20 minutes twice for a round no agent was running.
+  landing waited its full 20 minutes twice with no claims check in flight (426 `research.md` R1).
 - **Taken**: `introduced_stops`, `owed_unchecked_stops` and `wait_ends_at_once`, with `in_flight_waits` read from a mark the claims
   commands write and clear (426's plan D1). A mark counts for 1,200 s (`MAX_AGE_S`; its reason in `why.md`).
 - **Rejected**: inferring that a check is in flight from a claim being owed. It is what waited twice for nothing.
@@ -42,8 +42,8 @@
   refuses every open finding.
 - **Taken**: this decision's reading was left as it was (445's FR-002), so `introduced_stops` holds where the gate refuses the
   finding, at `clean`, and a warning stops nothing.
-- **Reopens**: the switch thrown to `clean`, where an open finding the delta did not introduce is refused and waited on; 502 T85
-  holds that fault.
+- **Reopens**: the switch thrown to `clean`, where an open finding the delta did not introduce is refused and waited on: a
+  shortfall of the code, left unrepaired (502 T85, withdrawn).
 
 ## 2026-11-17: a claim on a deleted unit
 
@@ -85,6 +85,8 @@
   D4).
 - **Taken**: `hand_in_asks_too`: an owed claim with no check in flight is the hand-in's refusal, one with a check in flight is the
   landing's to wait on, and any other claims refusal is the builder's.
+- **Taken**: of the owed claims, only those the hand-in answers for (461 T40, the same day), for the reason
+  `RESEARCH_CLAIMS_CHECKED.hand_in_own_claims` has.
 - **Rejected**: the whole first pass unchanged in the builder's tree. It refuses there for reasons no builder can cure (461's plan D4).
 - **Reopens**: 1 or more of the last 50 landed tasks stopped at the landing on a claims refusal the hand-in let through (a GUESS).
 
@@ -119,7 +121,7 @@
 ## Where the code and the text disagreed at the close-out (502 T76, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `Land.wait_for_claims` in `claims_wait.rs` (502 T85): the wait ends early only when `claims_cure` returns text, and it returns "" for any refusal that is not `introduced:`, `unported:` or `owed (`. `claims_route` in `claims_wait.rs` (502 T85): `if cure.is_empty() { (true, ..) }` defers every refusal `claims_cure` does not know, even with no check in flight, as why.md itself admits.
-- **Taken**: the text stands, decided before the conversion ("the landing stops at once on a claims refusal no wait can cure"; "sends a claims refusal that no waiting can end ... to its stops, so the gate is not paid for a landing that cannot finish"), and the code is to follow, filed as 502 T85.
+- **Taken**: the text stands, decided before the conversion ("the landing stops at once on a claims refusal no wait can cure"; "sends a claims refusal that no waiting can end ... to its stops, so the gate is not paid for a landing that cannot finish"), and the code's shortfall is left as it is: 502 T85, filed for it, was withdrawn on 2026-12-23, no landing having met it.
 - **Rejected**: the text brought to the code: it would accept what the faults do: the landing sits up to 20 min on a refusal only an edit cures, then says "did not finish"; the landing pays its whole gate and up to 20 min of waiting before it refuses on something it had read in its first pass.
 - **Reopens**: a wrongly written claim first met in the after-gate wait is cleared by a commit made during that same wait, and the landing goes on to push (502 T85); a landing whose first pass met a malformed claim or a `clean`-switch finding has it answered while its gate runs, and lands on that same run (502 T85).
 

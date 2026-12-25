@@ -124,6 +124,7 @@
     "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
     "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -151,6 +152,10 @@
     "tests/hooks/test-sync-with-main.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "name": "docs/process/WORK_COMPARED_WITH_DEVELOP"
+    },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
       "name": "docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md"
@@ -222,6 +227,10 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
       "name": "495 T79"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "name": "495 T82"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",

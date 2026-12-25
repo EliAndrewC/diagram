@@ -4,7 +4,7 @@
   "values": [{"name": "DEFAULT_BAND", "value": 0.10, "date": "2026-09-13", "measurement": null, "at": "rust/gate/crates/measure_time/src/measure/figures.rs:DEFAULT_BAND"}],
   "triggers": [{"kind": "event", "case": "a check of the lint refuses correct text, or a review returns a figure the lint passed"}],
   "enforcement": [
-    {"kind": "tool", "what": "l7r-gate check spec-lint refuses each finding in make quick, the static checks, a builder's checks and hand-in, and the push"},
+    {"kind": "tool", "what": "l7r-gate check spec-lint refuses each finding in make quick, the static checks, a builder's checks and the push; a hand-in is refused where no green make builder-checks stands for what it hands in"},
     {"kind": "tool", "what": "make figures runs each recorded command again and fails on a moved count"}
   ],
   "self_assessment": [{"kind": "tool", "what": "measurements/results/<run>/count.sh counts the lint's refusals and the reviews returned as not reviewable"}],

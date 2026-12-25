@@ -13,7 +13,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "more than 1 in 100 of the last 500 promotions needing a carry by hand (GUESS); a cut that ran red run again with nobody asking; or a taking of main stalled past the bound and not said"
+      "case": "in the span of the last 500 landed tasks, more than 5 carries by hand (1%, a GUESS; a bound, each carry taken as a task of its own); a cut that ran red run again with nobody asking; or a taking of main stalled past the bound and not said"
     }
   ],
   "enforcement": [

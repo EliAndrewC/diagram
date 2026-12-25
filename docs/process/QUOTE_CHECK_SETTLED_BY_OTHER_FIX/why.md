@@ -18,7 +18,7 @@ supports the claim. A fix that touches none of the three gives it nothing new to
 - `variant_settles`: such a swap changes no word a check reads. It covers a mark replaced in place by the same mark in another
   width or script. A mark added, removed or turned into a different one is a change, and so is a full-width letter: the narrowest
   reading was taken. A mark swapped inside a link's address makes it another address, so the
-  footnote stays owed. If one EDIT of the reply is more than a variant, `quotation_and_claim` decides for every footnote, since
-  the change to a quotation may then be one of fact. A hand fix gets no such allowance; no source says why.
+  footnote stays owed. If one EDIT of the reply is more than a variant, `quotation_and_claim` decides for every footnote. A hand fix gets
+  no such allowance; no source says why.
   The rule covers the same replies as `other_fix_settles`: one that names no check does not show whose fix it is. No source says
   why a reply that names quote-check is left out.
