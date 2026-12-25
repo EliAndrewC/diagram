@@ -43,6 +43,10 @@
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
@@ -51,6 +55,14 @@
     },
     {
       "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/land-tooling.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/measure/callgrind.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     }
   ],
@@ -69,6 +81,9 @@
     "scripts/hooks/l7r-kept.sh",
     "scripts/hooks/lib/tool-refresh.sh",
     "scripts/hooks/lib/tool-source.sh",
+    "scripts/land-tooling.sh",
+    "scripts/measure/callgrind.sh",
+    "tests/hooks/test-l7r-gate.19.sh",
     "tests/hooks/test-l7r-hook.sh",
     "tests/hooks/test-one-build.sh"
   ],
@@ -173,10 +188,26 @@
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
       "file": "scripts/hooks/lib/tool-source.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/land-tooling.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/measure/callgrind.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.19.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
