@@ -64,13 +64,13 @@ pub fn started(root: &Path, feature: &str, task: &str) -> Raise<Value> {
 // It is read here, and not written by the handout as a start, because the start log's other readers would take it for a start somebody made
 // (`event_log_hooks/filed.rs`'s `pool_task`).
 fn briefed(root: &Path, feature: &str, task: &str) -> Raise<Value> {
-    let log = PathBuf::from(common_text(root)?).join(l7r_base::names::POOL_LOG);
+    let common = PathBuf::from(common_text(root)?);
     let number = feature.split('-').next().unwrap_or_default();
     let names = |line: &Value| {
         let detail = line["detail"].as_str().and_then(|d| d.split_once(' '));
         detail.is_some_and(|(f, ts)| f == number && ts.split(',').any(|t| t == task))
     };
-    let last = l7r_lane::lane_log::lines_with(&log, &["\"brief\""])
+    let last = l7r_lane::lane_log::kept::pool_lines(&common, &["\"brief\""])
         .into_iter()
         .rfind(|l| l["event"] == "brief" && names(l));
     Ok(last.map_or_else(|| Value::from(""), |l| l["utc"].clone()))
@@ -126,8 +126,7 @@ fn changed_in_what_runs(root: &Path, since: &str, free: Free) -> Vec<String> {
 // The commits since the task's start would not do in its place: in a lane batch they hold other tasks' hand-ins too, and the task would be
 // refused for those.
 fn own_hand_ins(common: &Path, key: &str, task: &str) -> Vec<String> {
-    let pool =
-        l7r_lane::lane_log::lines_with(&common.join(l7r_base::names::POOL_LOG), &["\"done\""]);
+    let pool = l7r_lane::lane_log::kept::pool_lines(common, &["\"done\""]);
     let me = (key.to_owned(), task.to_owned());
     l7r_lane::lane_log::hand_ins(&pool)
         .into_iter()

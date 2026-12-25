@@ -136,7 +136,7 @@ pub(super) fn moot_ticked(
 // no base, which means main). They are the tasks of the hand-ins whose commits its changes are, each under its own feature, once,
 // in the log's order.
 fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
-    let pool = l7r_lane::lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
+    let pool = l7r_lane::lane_log::kept::hand_in_lines(common);
     let Some(line) = pool
         .iter()
         .rev()

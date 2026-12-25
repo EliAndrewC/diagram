@@ -15,12 +15,10 @@ use super::{Pool, BUILDS_ON};
 // The tree the pool's log says a done commit was made in; the clone where it names none (every worktree shares its objects, so
 // the carry finds the commit from any of them).
 fn tree_of(p: &Pool, sha: &str) -> PathBuf {
-    let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
-    log.lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|e| e["event"] == "done" && e["commit"] == sha)
-        .filter_map(|e| e["tree"].as_str().map(PathBuf::from))
-        .next_back()
+    l7r_lane::lane_log::kept::pool_lines(&p.common, &["\"done\""])
+        .iter()
+        .rfind(|e| e["event"] == "done" && e["commit"] == sha && e["tree"].is_string())
+        .and_then(|e| e["tree"].as_str().map(PathBuf::from))
         .unwrap_or_else(|| p.clone.clone())
 }
 

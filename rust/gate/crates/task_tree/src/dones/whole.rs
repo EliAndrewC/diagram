@@ -105,7 +105,7 @@ pub fn lane_line(base: Option<&str>, feature: &str, tasks: &[String], also: &[St
 // Each done commit's `done` lines on the pool's log under the git common directory `common`.
 fn done_lines(common: Option<&Path>) -> Vec<Value> {
     common
-        .map(|c| l7r_lane::lane_log::lines_of(&c.join(l7r_base::names::POOL_LOG)))
+        .map(|c| l7r_lane::lane_log::kept::pool_lines(c, &["\"done\""]))
         .unwrap_or_default()
         .into_iter()
         .filter(|l: &Value| l["event"] == "done")

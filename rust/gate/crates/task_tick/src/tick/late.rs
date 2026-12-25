@@ -18,9 +18,8 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_base::names::POOL_LOG;
 use l7r_gate_plan::plan::folded;
-use l7r_lane::lane_log::lines_of;
+use l7r_lane::lane_log::kept::pool_lines;
 use l7r_records::features::tasks::{done_text, id_key};
 use l7r_records::features::{task_file, task_view};
 
@@ -49,7 +48,7 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
 fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
     let name = dir.file_name()?.to_string_lossy().into_owned();
     let key = l7r_gate_task_base::place::feature_key(&name);
-    let pool = lines_of(&l7r_check_rounds::checks::common_dir(root).join(POOL_LOG));
+    let pool = pool_lines(&l7r_check_rounds::checks::common_dir(root), &["\"done\""]);
     let sha = pool
         .iter()
         .rev()

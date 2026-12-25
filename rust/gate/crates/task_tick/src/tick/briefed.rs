@@ -27,8 +27,8 @@ pub(crate) fn tier(root: &Path, dir: &Path, task: &str) -> ReviewTier {
 #[must_use]
 pub fn of(root: &Path, feature: &str, tasks: &[String]) -> ReviewTier {
     let now = l7r_lane_facts::knobs::review_tier_at(root);
-    let log = l7r_lane_facts::knobs::common_of(root)
-        .and_then(|c| std::fs::read_to_string(c.join(l7r_base::names::POOL_LOG)).ok())
+    let briefs = l7r_lane_facts::knobs::common_of(root)
+        .map(|c| l7r_lane::lane_log::kept::pool_lines(&c, &["\"brief\""]))
         .unwrap_or_default();
     let number = feature.split('-').next().unwrap_or_default();
     let names = |line: &Value| {
@@ -39,10 +39,9 @@ pub fn of(root: &Path, feature: &str, tasks: &[String]) -> ReviewTier {
                 f == number && ts.split(',').any(|t| tasks.iter().any(|k| t.trim() == k))
             })
     };
-    log.lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|l| l["event"] == "brief" && names(l))
-        .next_back()
+    briefs
+        .iter()
+        .rfind(|l| l["event"] == "brief" && names(l))
         .map_or(now, |l| match l["tier"].as_str() {
             Some("builder") => ReviewTier::Builder,
             Some("staged-to-develop") => ReviewTier::StagedToDevelop,

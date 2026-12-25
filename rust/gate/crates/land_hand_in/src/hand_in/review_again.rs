@@ -52,11 +52,11 @@ pub fn refusal(asked: &Asked, d: &Path, at_builder: bool) -> Option<String> {
         return None;
     }
     let common = super::super::common_dir(asked.tree).ok()?;
-    let lane = lane_log::lines_of(&lane_log::write::path(&common));
+    let lane = lane_log::kept::fate_lines(&common);
     if lane.is_empty() {
         return None;
     }
-    let pool = lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
+    let pool = lane_log::kept::hand_in_lines(&common);
     let all = lane_log::hand_ins(&pool);
     let name = d.file_name()?.to_string_lossy().into_owned();
     let key = l7r_base::names::key_of(&name);

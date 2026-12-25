@@ -29,6 +29,27 @@ pub fn lines_kept(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
     ))
 }
 
+// The lines of the pool's log under `common` holding one of `tokens`, as [`lines_kept`] keeps them.
+#[must_use]
+pub fn pool_lines(common: &Path, tokens: &[&str]) -> Vec<Value> {
+    lines_kept(&common.join(l7r_base::names::POOL_LOG), common, tokens)
+}
+
+// The lines of the pool's log under `common` that its hand-ins, their kinds and the moots are read from ([`super::hand_ins`],
+// [`super::mooted`]). WHY: one hand-in asked these several times over of a log of 50 MB, parsing every line of it each time.
+#[must_use]
+pub fn hand_in_lines(common: &Path) -> Vec<Value> {
+    let [done, take, make, adopt, brief] = super::DONE_LINES_READ;
+    pool_lines(common, &[done, take, make, adopt, brief, "\"moot\""])
+}
+
+// The lines of the lane's log under `common` that settle whether a change is ejected and name its repair ([`super::ejected_task`]).
+#[must_use]
+pub fn fate_lines(common: &Path) -> Vec<Value> {
+    let tokens = ["\"eject\"", "\"landed\""];
+    lines_kept(&super::write::path(common), common, &tokens)
+}
+
 // [`lines_kept`] shared: while the logs are kept parsed ([`super::tail::enable`]), the kept rows themselves, not a copy. They hold the
 // lines with none of `tokens` too, which the caller's readers pass over ([`super::lines_with`]). WHY: a runner's sweeps ask at every poll,
 // from several threads, and nearly every line holds a token, so each copy was a second log of over 100 MB.

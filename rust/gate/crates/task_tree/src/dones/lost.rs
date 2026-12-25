@@ -16,7 +16,7 @@ use crate::builder_tree::Pool;
 // The last hand-in of any of `feature`'s `tasks`, where it is a build half's: no closing half has handed in after it.
 fn half(p: &Pool, tasks: &[String], feature: &str) -> Option<HandIn> {
     let ours: BTreeSet<(&str, &str)> = tasks.iter().map(|t| own(feature, t)).collect();
-    let pool = lane_log::lines_of(&p.common.join(l7r_base::names::POOL_LOG));
+    let pool = lane_log::kept::hand_in_lines(&p.common);
     lane_log::hand_ins(&pool)
         .into_iter()
         .rfind(|h| h.tasks.iter().any(|t| ours.contains(&own(&h.feature, t))))

@@ -168,28 +168,60 @@ fn wordings() -> [String; 12] {
 // written section because of a marker would ride in every `make plan-delta` bundle.
 #[must_use]
 pub fn stub_block(task: &str, block: &str) -> bool {
-    let bare = |text: &str| {
-        let mut text = text.trim_end_matches('\n');
-        while let Some(at) = text.rfind('\n').filter(|at| {
-            text[at + 1..]
-                .trim_start()
-                .starts_with("<!-- plan-archive:")
-        }) {
-            text = text[..at].trim_end_matches('\n');
-        }
-        text.to_owned()
-    };
     // the filing checklist as `make task-add` wrote it, its last item still the builder's; and the question lists as it wrote them, none answered
     let block = bare(block);
-    if super::checklist::filed(&block, task).is_some_and(|f| f == block)
-        || super::questions::filed(&block, task)
+    if super::checklist::filed(block, task).is_some_and(|f| f == block)
+        || super::questions::filed(block, task)
     {
         return true;
     }
-    let stubs = stubs(task);
-    let mut theirs = stubs.iter().flat_map(|s| l7r_base::plan_text::blocks(s));
-    theirs.any(|(key, body, _)| key != "preamble" && bare(&body) == block)
+    STUB_BLOCKS.iter().any(|b| b.reads(task, block))
 }
+
+// `text` without the newlines and the archive's markers that end it.
+fn bare(text: &str) -> &str {
+    let mut text = text.trim_end_matches('\n');
+    while let Some(at) = text.rfind('\n').filter(|at| {
+        text[at + 1..]
+            .trim_start()
+            .starts_with("<!-- plan-archive:")
+    }) {
+        text = text[..at].trim_end_matches('\n');
+    }
+    text
+}
+
+// One block of a stub's wordings, cut where the task's id stands.
+struct StubBlock(Vec<String>);
+
+impl StubBlock {
+    // Whether `block` is this one written for `task`.
+    fn reads(&self, task: &str, block: &str) -> bool {
+        let mut parts = self.0.iter().map(String::as_str);
+        let Some(mut left) = parts.next().and_then(|p| block.strip_prefix(p)) else {
+            return false;
+        };
+        for part in parts {
+            let after = left.strip_prefix(task).and_then(|l| l.strip_prefix(part));
+            let Some(after) = after else { return false };
+            left = after;
+        }
+        left.is_empty()
+    }
+}
+
+// Each block of the stub's wordings, once. WHY: the plan gate asks [`stub_block`] of every block of a plan, and the standalone tasks' is
+// their hundreds of files as one. Writing the wordings for the task and parsing them at each ask was most of a tick (2026-12-25).
+static STUB_BLOCKS: LazyLock<Vec<StubBlock>> = LazyLock::new(|| {
+    let wordings = wordings();
+    let blocks = wordings.iter().flat_map(|w| l7r_base::plan_text::blocks(w));
+    let bodies: std::collections::BTreeSet<String> = blocks
+        .filter(|(key, ..)| key != "preamble")
+        .map(|(_, body, _)| bare(&body).to_owned())
+        .collect();
+    let cut = |b: &String| StubBlock(b.split("{T}").map(str::to_owned).collect());
+    bodies.iter().map(cut).collect()
+});
 
 // `plan` without the task's unfilled stub: `Ok(None)` where the plan holds no section of it, `Err` where what it holds is not the stub
 // alone (filled in, or more than the template under the task's headings). THE ONE COPY: `make task-withdraw` removes a stub by it, and the
@@ -238,7 +270,40 @@ pub fn without_stub(plan: &str, task: &str) -> Result<Option<String>, ()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{stub_block, stubs, without_stub, PERFORMANCE_WAS, TEMPLATE};
+    use super::{bare, stub_block, stubs, without_stub, PERFORMANCE_WAS, TEMPLATE};
+
+    // Would catch a stub's block told apart by the cut wordings where the wording written for the task holds it, or the other way.
+    #[test]
+    fn a_block_is_a_stub_s_exactly_where_a_wording_written_for_its_task_holds_it() {
+        let held = |task: &str, block: &str| {
+            let stubs = stubs(task);
+            let mut theirs = stubs.iter().flat_map(|s| l7r_base::plan_text::blocks(s));
+            theirs.any(|(key, body, _)| key != "preamble" && bare(&body) == bare(block))
+        };
+        let mut asked = 0;
+        for stub in stubs("S15") {
+            for (_, body, _) in l7r_base::plan_text::blocks(&stub) {
+                let end = bare(&body);
+                let cut = end.replacen(' ', "", 1);
+                let changed = [
+                    body.clone(),
+                    format!("{end} more"),
+                    cut,
+                    body.replace("S15", "S151"),
+                    body.replacen("S15", "S1", 1),
+                    body.replacen('<', "", 1),
+                ];
+                for block in &changed {
+                    for task in ["S15", "S1", "S151"] {
+                        let want = held(task, block);
+                        assert_eq!(stub_block(task, block), want);
+                        asked += usize::from(want);
+                    }
+                }
+            }
+        }
+        assert!(asked > 0);
+    }
 
     #[test]
     fn a_stub_s_blocks_are_the_template_s_with_the_id_filled() {

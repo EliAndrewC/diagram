@@ -4495,6 +4495,68 @@
      "why": "The filing asks that speed tasks be pointed at the list and the rule name it; it asks for no refusal."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1510 (a tick parses the pool's whole log once for each of its questions)",
+    "### S1510 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Cut the tick's parsing of the pool's log, by reading only the needed lines through the existing index",
+     "class": "within",
+     "why": "The task asks for the dearest to be cut. The ticks themselves (3.9 s) are the largest single part in the plan's table, and the tick is the step furthest over its guessed time (5.7 s against 2 s). The sentence 'the dearest of the three steps now is the tick' is not what the table says of whole steps (keep is 6.1 s): it should say the dearest part."
+    },
+    {
+     "id": "D2",
+     "summary": "The bytes read with the files out of memory are counted for the tick alone; keep and apply get step times only and are left as 'git's own work'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task says to count the bytes EACH of the three reads on a tree whose files are not in memory. The plan does so for the tick (9 MB) and gives no count for keep or apply, nor says it left them out; item 3 quotes the task with the words 'on a tree whose files are not in memory' elided. The count was possible, as the tick's shows. It is what the task uses to test the guessed 3, 3 and 2 s and to choose what to cut, so without it the claim that what remains of keep and apply is git's own work is unsupported, while keep is still the longest step at twice its guess. Remedy: count keep and apply the same way, state the figures, and confirm or change the choice of what to cut on them."
+    },
+    {
+     "id": "D3",
+     "summary": "keep and apply are not themselves cut",
+     "class": "within",
+     "why": "The task asks for the dearest to be cut, not all three. This holds so long as D2's counts bear out the choice."
+    },
+    {
+     "id": "D4",
+     "summary": "No step of the hand-in is taken out; what a tick refuses and the tier it is judged at stay",
+     "class": "within",
+     "why": "The task leaves a step's removal to the GM."
+    },
+    {
+     "id": "D5",
+     "summary": "The same reading is changed at the rarer hand-in ways and the landing",
+     "class": "within",
+     "why": "The same cause at further sites; it adds to the cut and takes nothing from what was asked."
+    },
+    {
+     "id": "D6",
+     "summary": "Fix-up hand-ins' readings of the lane's log and the make commands no hand-in runs are left",
+     "class": "within",
+     "why": "The task is the median hand-in's time and its dearest read; the plan says an ordinary hand-in does not wait on these, and names them."
+    },
+    {
+     "id": "D7",
+     "summary": "Kept done lines come without built_on; a log with no index or a torn one is scanned from its start",
+     "class": "within",
+     "why": "How the index works; the plan says no reader here uses that list, and the answers are tested against both logs read whole."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is the equality test, the crates' own tests and the tick timed before and after, with a 2 to 3 s saving stated as a guess",
+     "class": "within",
+     "why": "The task sets no target figure that this lowers."
+    }
+   ],
+   "tasks": [
+    "S1510"
+   ]
   }
  ],
  "tasks": {
@@ -6473,6 +6535,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "S1510": {
+   "section_sha256": "3f19947b90782b536481d0e4c1b90de1508e2b83a1bca4798cca9d1b3d9c11e0",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Cut the tick's parsing of the pool's log, by reading only the needed lines through the existing index",
+     "class": "within",
+     "why": "The task asks for the dearest to be cut. The ticks themselves (3.9 s) are the largest single part in the plan's table, and the tick is the step furthest over its guessed time (5.7 s against 2 s). The sentence 'the dearest of the three steps now is the tick' is not what the table says of whole steps (keep is 6.1 s): it should say the dearest part."
+    },
+    {
+     "id": "D2",
+     "summary": "The bytes read with the files out of memory are counted for the tick alone; keep and apply get step times only and are left as 'git's own work'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task says to count the bytes EACH of the three reads on a tree whose files are not in memory. The plan does so for the tick (9 MB) and gives no count for keep or apply, nor says it left them out; item 3 quotes the task with the words 'on a tree whose files are not in memory' elided. The count was possible, as the tick's shows. It is what the task uses to test the guessed 3, 3 and 2 s and to choose what to cut, so without it the claim that what remains of keep and apply is git's own work is unsupported, while keep is still the longest step at twice its guess. Remedy: count keep and apply the same way, state the figures, and confirm or change the choice of what to cut on them."
+    },
+    {
+     "id": "D3",
+     "summary": "keep and apply are not themselves cut",
+     "class": "within",
+     "why": "The task asks for the dearest to be cut, not all three. This holds so long as D2's counts bear out the choice."
+    },
+    {
+     "id": "D4",
+     "summary": "No step of the hand-in is taken out; what a tick refuses and the tier it is judged at stay",
+     "class": "within",
+     "why": "The task leaves a step's removal to the GM."
+    },
+    {
+     "id": "D5",
+     "summary": "The same reading is changed at the rarer hand-in ways and the landing",
+     "class": "within",
+     "why": "The same cause at further sites; it adds to the cut and takes nothing from what was asked."
+    },
+    {
+     "id": "D6",
+     "summary": "Fix-up hand-ins' readings of the lane's log and the make commands no hand-in runs are left",
+     "class": "within",
+     "why": "The task is the median hand-in's time and its dearest read; the plan says an ordinary hand-in does not wait on these, and names them."
+    },
+    {
+     "id": "D7",
+     "summary": "Kept done lines come without built_on; a log with no index or a torn one is scanned from its start",
+     "class": "within",
+     "why": "How the index works; the plan says no reader here uses that list, and the answers are tested against both logs read whole."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is the equality test, the crates' own tests and the tick timed before and after, with a 2 to 3 s saving stated as a guess",
+     "class": "within",
+     "why": "The task sets no target figure that this lowers."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  }
 }

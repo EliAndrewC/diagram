@@ -205,8 +205,7 @@ fn also_lines(dir: &Path) -> Vec<(String, Vec<String>)> {
     let Some(common) = l7r_base::layout::common_dir(dir) else {
         return Vec::new();
     };
-    let log = common.join(l7r_base::names::POOL_LOG);
-    let lines = l7r_lane::lane_log::lines_with(&log, &["\"also\""]);
+    let lines = l7r_lane::lane_log::kept::pool_lines(&common, &["\"also\""]);
     lines
         .iter()
         .filter(|l| l["event"] == "done")

@@ -15,9 +15,11 @@ use super::sections::{
 };
 
 mod kept;
+mod places;
 mod scope;
 mod stubs;
 pub(super) use kept::{at_texts, reviewed};
+use places::Places;
 use scope::cited_scope;
 pub(super) use scope::{push_scope, scope_of, Scope};
 
@@ -149,10 +151,6 @@ fn moved_from(
         })
 }
 
-fn span_of(plan: &str, section: &str) -> Option<(usize, usize)> {
-    plan.find(section).map(|at| (at, at + section.len()))
-}
-
 fn inside(spans: &[(usize, usize)], at: usize) -> bool {
     spans.iter().any(|(lo, hi)| *lo <= at && at < *hi)
 }
@@ -181,15 +179,16 @@ pub(super) fn block_status_of(
     history: Option<&History>,
     done: &str,
 ) -> (Vec<String>, Vec<String>) {
+    let places = Places::of(plan);
     let out_of: Vec<(usize, usize)> = sections
         .iter()
         .filter(|(t, _)| ruled.contains(*t))
-        .filter_map(|(_, s)| span_of(plan, s))
+        .filter_map(|(_, s)| places.span_of(s))
         .collect();
     let words: Vec<(usize, usize)> = sections
         .values()
         .filter(|s| super::checklist::unreviewed(s))
-        .filter_map(|s| span_of(plan, s))
+        .filter_map(|s| places.span_of(s))
         .collect();
     let have = reviewed_blocks(review);
     let (mut owed, mut blocked) = (Vec::new(), Vec::new());
@@ -264,6 +263,10 @@ pub fn unwritten(plan: &str) -> BTreeSet<String> {
 // `keys` without the blocks of an unwritten section ([`unwritten`]) but those of `kept`'s tasks. A stub decides nothing until it is
 // written, so a reviewer handed one spends a round on nothing; the tick of its own task still owes it (`kept`).
 pub(super) fn written_only(keys: Vec<String>, plan: &str, kept: &BTreeSet<String>) -> Vec<String> {
+    // nothing to leave out: the plan is not read for it
+    if keys.is_empty() {
+        return keys;
+    }
     let blank = unwritten(plan);
     if blank.is_empty() {
         return keys;
@@ -448,12 +451,13 @@ impl Layout {
         sections: &BTreeMap<String, String>,
         archived: &BTreeSet<String>,
     ) -> Self {
+        let places = Places::of(plan);
         let spans = sections
             .iter()
             .filter_map(|(t, s)| {
                 let first = heading_text(s.lines().next().unwrap_or_default());
                 let own = leading_tasks(&first).contains(&t.as_str());
-                span_of(plan, s).map(|at| (t.clone(), own, at))
+                places.span_of(s).map(|at| (t.clone(), own, at))
             })
             .collect();
         let offsets = blocks(plan).into_iter().map(|(k, _, at)| (k, at)).collect();

@@ -178,8 +178,8 @@ pub(crate) fn ejected_refusal(
             return format!("{task}'s hand-in cannot be read against the lane's log, so whether the lane ejected it is unknown - run this again: {why}")
         }
     };
-    let pool = l7r_lane::lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
-    let lane = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&common));
+    let pool = l7r_lane::lane_log::kept::hand_in_lines(&common);
+    let lane = l7r_lane::lane_log::kept::fate_lines(&common);
     if pool.is_empty() || lane.is_empty() {
         return String::new();
     }
