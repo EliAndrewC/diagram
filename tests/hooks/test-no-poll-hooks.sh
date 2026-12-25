@@ -264,7 +264,7 @@ printf '%s' "$U_PAYLOAD" \
 
 case_4b() {
 echo "4b. an escaped wait still gets the self-match correction"
-ESCAPED_SELF='POLL_OK="waits on the detached page-check gate writing its log"; L=/tmp/pc.log; until grep -qE "passed|failed" $L 2>/dev/null && ! pgrep -f "make page-check" >/dev/null; do sleep 5; done; tail -6 $L'
+ESCAPED_SELF='true POLL_OK waits on the detached page-check gate writing its log; L=/tmp/pc.log; until grep -qE "passed|failed" $L 2>/dev/null && ! pgrep -f "make page-check" >/dev/null; do sleep 5; done; tail -6 $L'
 rewritten "the 2026-09-08 waiter: escaped AND corrected (scoped since 2026-09-28)" "$ESCAPED_SELF" 'l7r-gate.sh own-make page-check'
 # GUARD_EDIT_OK: 2026-09-08 - both entries land: the escape (rule poll-ok) and the rewrite
 if grep -rlq 'poll-ok' "$GUARD_LOG_ROOT" && grep -rlq 'escaped-self-match' "$GUARD_LOG_ROOT"; then
@@ -522,9 +522,8 @@ seen Q_OUT -q 'WAIT TIMED OUT' && bash -n <(printf '%s\n' "$Q_OUT") 2>/dev/null 
 # ...and so does its proof of life, escaped for the double quotes: a unit test of `l7r_base::wait::proof_of_life` now
 # (`rust/guard/shared/base/src/wait/tests.rs`), since the case asked `hm_shape.py proof` by path, which feature 449 T129 deleted, and the
 # guard itself never reaches a loop inside `bash -c "..."` without an escape (its quoted body is not scanned)
-# its patterns are names, not the letters X and Y: `[X]` holds the X it matches, so one letter is refused (`wait/tests.rs`)
 check "the R7 command: a sleep before a for loop, none inside it" ok \
-  'pkill -f cherryd ; sleep 1; cd /tmp; for p in $(pgrep -f resvg); do echo "$p"; done'
+  'pkill -f X ; sleep 1; cd /tmp; for p in $(pgrep -f Y); do echo "$p"; done'
 check "a sleep inside the loop's body still is one" blocked 'for p in 1 2; do echo "$p"; sleep 1; done'
 check "...and inside a nested loop, after a done that only echoes" blocked 'while x; do echo done; sleep 1; done'
 
