@@ -15,9 +15,9 @@ any before-and-after wall time, read with the host's load beside it. The Tools t
   close. A timing depends on the host's load and on which core runs it (not every core here runs at one speed), and waiting
   for a quiet host to measure costs the time the work is meant to save.
 - **Call counts are the deterministic measure.** They do not move with load, so they find where work multiplies (`make
-  perf-fanout`, `make phase-calls`), and the call-count tripwire (feature 427) catches work creeping back.
+  work-budget`), and the push's ratchet (`make work-budget-review`) catches work creeping back.
 - **Time is evidence, read with judgment.** Compare under similar conditions where it is convenient - before and after
-  alternated, best of a few, the spread shown (`make perf-ab`) - and read the totality of what was done. Time falling with
+  alternated, best of a few, the spread shown - and read the totality of what was done. Time falling with
   calls confirms the work. Calls falling while time does not, across several comparisons, is a finding: it changes what you
   try next. It is never a failed check, and a single run proves nothing either way.
 - **The GM's words**: "timings are not a gate, but improving timings is the goal of any performance improvement ticket" (2026-10-27,
@@ -42,23 +42,25 @@ the time, and it costs readability. Combining functions to lower the count is po
 
 1. **Where does the time go, and does anything wait on it?** (the GM, 2026-12-23, RN-243) Say of each figure whether the work
    waits on it, it runs beside the work, or that was not measured; rank by the first and never add the kinds. Minutes cut from what
-   runs beside the work save no time, though they may save memory, CPU or tokens. Then, not only the calls: `make perf-profile SEED=<n> STAGE=<stage> HOUSEHOLDS=<n>` (cumulative
-   time) beside `make phase-calls` and `make perf-fanout` (calls and growth). Name the stage and the loop.
+   runs beside the work save no time, though they may save memory, CPU or tokens. Then, not only the calls: the wall time of the
+   roll (`make hamlet`, `make cohort`) beside each hamlet stage's counted operations and their growth (`make work-budget`), or a map
+   sheet's counts, which you give, against its budget (`make budget-sheets`). Name the stage and the loop.
 2. **Does the change remove work, or only move it?**
    - Removes work: fewer candidates tried, a cheap screen before an expensive test, a result kept instead of computed again, an
-     index asked instead of a scan, an early stop, a better algorithm, a loop moved into C (numpy, shapely's array functions).
+     index asked instead of a scan, an early stop, a better algorithm.
    - Only moves work: a helper inlined, functions merged, a builtin replaced by inline code, a `.get` replaced by a subscript.
      Never the goal. Do it only where the time evidence shows a gain worth its cost in readability.
 3. **What do you expect it to save, and why?** In time, before building: a share of the stage's profiled time, not a count.
-4. **How does the work grow with the settlement?** The fanout's growth exponent between sizes (20 -> 40 households now;
+4. **How does the work grow with the settlement?** The stage's exponent in `make work-budget` (10 to 80 households now;
    hundreds and thousands of buildings in a walled city later). Work that grows faster than what is placed is what will hurt
    at city scale - say whether this change bends that curve.
-<!-- PROCESS: PERF_AB_QUICK_FIRST.quick_first -->
-5. **What did the before and after show, and under what conditions?** Calls (exact) and time (`make perf-ab`: alternated,
-   best of N, the spread of each arm, wall and CPU, the host's load) - stated as evidence, not as a pass. QUICK FIRST
-   (feature 436): iterate on the quick form - one seed at one size, `make perf-ab A=<parent>` (seed 25 at 40 households) -
-   read against its noise floor (`make perf-ab AA=1`, once per form); then a subset (`SEEDS=`, `HOUSEHOLDS=` lists) or the
-   full sweep (`FULL=1`) once before landing. A wider run with no quick one of the same engines is refused.
+5. **What did the before and after show, and under what conditions?** Counted operations (exact: `make work-budget` for a hamlet
+   stage, run on the code before and after; for a stage of the building and compound maps, each version's counts given to
+   `make budget-sheets`, which compares them with the budget and counts nothing itself) and wall time
+   (`make hamlet SPEC=<spec>` or `make cohort N=<n> SEED=<first>`, the same spec or seeds on both), stated as evidence, not as a
+   pass. No command compares two versions' times for you: alternate the two by hand, take the best of a few, and give the spread
+   of each and the host's load. Time the old code against itself once: a difference no larger than that spread shows nothing.
+   Iterate on one hamlet or a few seeds, and time the wider set once before landing.
 6. **Did any map move, and does it still keep the research?** Speed work may move maps (the GM, 2026-10-18); hold them to the
    rules and the research claims, never to identical output.
 <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded -->
