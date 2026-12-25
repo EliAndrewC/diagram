@@ -325,6 +325,9 @@
       ],
       "T04": [
         "tasks-done/043-T04-T04.md"
+      ],
+      "T53": [
+        "tasks-done/044-T53-T53.md"
       ]
     }
   },
@@ -406,7 +409,8 @@
       "tasks-done/040-T67-T67.md",
       "tasks-done/041-T80-T80.md",
       "tasks-done/042-T97-T97.md",
-      "tasks-done/043-T04-T04.md"
+      "tasks-done/043-T04-T04.md",
+      "tasks-done/044-T53-T53.md"
     ]
   },
   "bound": 20000
