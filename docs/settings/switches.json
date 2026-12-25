@@ -36,10 +36,10 @@
     "utc": "2026-12-24T14:58:26Z"
   },
   "builders-light": {
-    "state": "17",
-    "why": "the GM, 2026-12-24 11:46 PM ET: research is nearly done, so documentation runs wider",
+    "state": "25",
+    "why": "the GM, 2026-12-24 11:54 PM ET: 25 to be tried while the undocumented decisions are written",
     "who": "Eli Courtwright",
-    "utc": "2026-12-25T04:47:46Z"
+    "utc": "2026-12-25T04:54:20Z"
   },
   "lane-dispatch": {
     "state": "runner",
