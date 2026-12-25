@@ -505,6 +505,71 @@
     "ruled": "ask:PUSH_NEEDS_GREEN_GATE-format-close",
     "waived": []
    }
+  },
+  "T47": {
+   "section_sha256": "17914fdc639cb0eb1b6e789de68214934ad163bc0244f4bc21b65a45de477c9a",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-shell-suite",
+     "summary": "The table comes back as a shell suite, tests/hooks/test-guard-log.sh, on the hooks-test roster, driving each guard through its link to the real binary; not as a Rust table in the crate",
+     "class": "within",
+     "why": "The task asks for a test that drives every guard with a real payload and asserts the event and rule of the entry that lands; the medium is left open, and this drives the guard as a session does."
+    },
+    {
+     "id": "D2-every-guard-check",
+     "summary": "A Rust test reads the suite and refuses any guard of guards() with no row",
+     "class": "within",
+     "why": "This is the task's own 'check that each guard has one', over the whole class rather than the 13 the old test held."
+    },
+    {
+     "id": "D3a-except-event-log-hooks",
+     "summary": "event-log-hooks is excepted by name from having a row",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It refuses, rewrites and reminds of nothing, so there is no firing and no entry to assert: the rule is impossible here, not awkward. The exception is named with its reason, and is red if it gains a row or stops being a guard."
+    },
+    {
+     "id": "D3b-except-idle-tests-hooks",
+     "summary": "idle-tests-hooks is excepted by name from having a row",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3a, since this one does act. The decision the task enforces, GUARD_FIRINGS_LOGGED, already exempts it by its clause runner_exempt: it keeps its own record, so no entry of its own is due in this log to assert. The exemption is the decision's, not one the plan makes. Rests on the plan's statement of that clause, which the bundle does not quote."
+    },
+    {
+     "id": "D4-gone-rules-left-out",
+     "summary": "An old case whose rule no longer exists is not ported; it is named in the report, and renamed events and rules are ported under today's names",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A rule that is gone cannot fire, so its case cannot be ported. It reaches only absent rules, each is named, and the guard still needs a row by D2."
+    },
+    {
+     "id": "D5-T36-built-here",
+     "summary": "T36's fix, the checks guard's refusal logged as blocked / held-text-restored, is built with this task",
+     "class": "within",
+     "why": "The task line names the checks guard's unlogged refusals as what went unseen; its row cannot fire without the fix."
+    },
+    {
+     "id": "D6-census-not-taken",
+     "summary": "The old file's census of escape tokens over the sources is not ported",
+     "class": "within",
+     "why": "The task asks for the cases that drive a guard and assert its entry, and the check that each guard has one; a source census is neither."
+    },
+    {
+     "id": "D7-one-row-a-guard",
+     "summary": "At least one row a guard, not a row for every rule of every guard",
+     "class": "within",
+     "why": "The task says every guard and 'each guard has one'; the old cases are ported beside that minimum."
+    },
+    {
+     "id": "D8-unlogged-guard-exit",
+     "summary": "A guard found to act unlogged is fixed here, or filed by name",
+     "class": "within",
+     "why": "Filing cannot stand in for a guard's row: D2 is red for any guard without one outside the two named exceptions. It can reach only a further unlogged rule of a guard that has its row, which the task does not ask this work to fix."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -636,6 +701,18 @@
   },
   "### T20 Approach (checklist part A)": {
    "sha256": "a02c588413b5d92d88b041d47ad9339859441752d5735431c132b248485aee95",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T47 (522 T60's close-out: GUARD_FIRINGS_LOGGED.act_logged says a test drives each guard with a real payload; none does)": {
+   "sha256": "72610a0c0795631a7a4bdf00a96977084ed4a09bab287214acf5230b8f9b5c24",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Approach (checklist part A)": {
+   "sha256": "a56046338e13db6056bda761a2b0f28e0c4c96e1e6b8910c441e5ca66347a464",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1238,6 +1315,73 @@
      "summary": "Goal, order before T59, exits, one landing, done when tests hold every spelling T20 and T45 name",
      "class": "within",
      "why": "The done test holds every spelling asked for; the red exit sets the task down recorded and sends a claim of impossibility to the arbiter."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T47 (522 T60's close-out: GUARD_FIRINGS_LOGGED.act_logged says a test drives each guard with a real payload; none does)",
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-shell-suite",
+     "summary": "The table comes back as a shell suite, tests/hooks/test-guard-log.sh, on the hooks-test roster, driving each guard through its link to the real binary; not as a Rust table in the crate",
+     "class": "within",
+     "why": "The task asks for a test that drives every guard with a real payload and asserts the event and rule of the entry that lands; the medium is left open, and this drives the guard as a session does."
+    },
+    {
+     "id": "D2-every-guard-check",
+     "summary": "A Rust test reads the suite and refuses any guard of guards() with no row",
+     "class": "within",
+     "why": "This is the task's own 'check that each guard has one', over the whole class rather than the 13 the old test held."
+    },
+    {
+     "id": "D3a-except-event-log-hooks",
+     "summary": "event-log-hooks is excepted by name from having a row",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It refuses, rewrites and reminds of nothing, so there is no firing and no entry to assert: the rule is impossible here, not awkward. The exception is named with its reason, and is red if it gains a row or stops being a guard."
+    },
+    {
+     "id": "D3b-except-idle-tests-hooks",
+     "summary": "idle-tests-hooks is excepted by name from having a row",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3a, since this one does act. The decision the task enforces, GUARD_FIRINGS_LOGGED, already exempts it by its clause runner_exempt: it keeps its own record, so no entry of its own is due in this log to assert. The exemption is the decision's, not one the plan makes. Rests on the plan's statement of that clause, which the bundle does not quote."
+    },
+    {
+     "id": "D4-gone-rules-left-out",
+     "summary": "An old case whose rule no longer exists is not ported; it is named in the report, and renamed events and rules are ported under today's names",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A rule that is gone cannot fire, so its case cannot be ported. It reaches only absent rules, each is named, and the guard still needs a row by D2."
+    },
+    {
+     "id": "D5-T36-built-here",
+     "summary": "T36's fix, the checks guard's refusal logged as blocked / held-text-restored, is built with this task",
+     "class": "within",
+     "why": "The task line names the checks guard's unlogged refusals as what went unseen; its row cannot fire without the fix."
+    },
+    {
+     "id": "D6-census-not-taken",
+     "summary": "The old file's census of escape tokens over the sources is not ported",
+     "class": "within",
+     "why": "The task asks for the cases that drive a guard and assert its entry, and the check that each guard has one; a source census is neither."
+    },
+    {
+     "id": "D7-one-row-a-guard",
+     "summary": "At least one row a guard, not a row for every rule of every guard",
+     "class": "within",
+     "why": "The task says every guard and 'each guard has one'; the old cases are ported beside that minimum."
+    },
+    {
+     "id": "D8-unlogged-guard-exit",
+     "summary": "A guard found to act unlogged is fixed here, or filed by name",
+     "class": "within",
+     "why": "Filing cannot stand in for a guard's row: D2 is red for any guard without one outside the two named exceptions. It can reach only a further unlogged rule of a guard that has its row, which the task does not ask this work to fix."
     }
    ]
   }

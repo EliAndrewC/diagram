@@ -9,8 +9,8 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   reason for where the line falls. A new acting branch calls `l7r_base::log::fire`, or `guard_log` from a shell. Where no guard
   binary was ever built, the shell writes the one entry `failed-open` without one: it is the only record that the guards did not
   run. The test drives the guard because a search of its code shows that a call to the log is there, not that it is reached.
-  Two faults of the code: the `checks` guard logs its escapes and not its refusals, so its rate reads 100%; and no test drives
-  every guard so. The suites of some guards assert their entries, and the `checks` guard's asserts none of its own.
+  Every guard has a row in that one suite, `tests/hooks/test-guard-log.sh`, because the guards' own suites assert their entries or
+  not as each was written: the `checks` guard logged its escapes and not its refusals for a month, and none of them said so.
 - `rule_named`: several guards enforce more than one thing, and a guard's count cannot say which rule carries the cost; a rule is
   what a later change acts on. A fault of the code: a branch that gives no rule is recorded under its event's name, so its entry
   names none.

@@ -30,6 +30,8 @@
   `suites_log_apart` (168 FR-005), after 24 entries of a suite's run had been found in the log; `runner_exempt` (168 FR-002).
   The test file that drove the guards, and that refused a call with no rule in a guard of several branches, was deleted with the
   Python tests (449 T78) and not ported: two faults 522 T60's close-out found, filed as 523 T47 (the test) and 523 T46 (the rule).
+  The test came back with 523 T47, over the guards' real binary, and a guard with no row in it is refused; the refusals of `checks`
+  are logged with it (523 T36).
 - **Reopens**: a guard that acts and has no entries in the log, or `idle-tests` given a branch that refuses or corrects a command.
 - **Measurements**:
   - `measurements/results/2026-12-24T08-49-44Z/` - the log of 2026-11-24 to 2026-12-24: 194,746 entries of 68 guards, 32,992

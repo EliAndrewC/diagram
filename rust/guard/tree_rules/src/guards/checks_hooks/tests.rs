@@ -55,13 +55,23 @@ fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
     let unnamed = run("PostToolUse", &bare);
     let untouched = std::fs::read_to_string(&state_file).unwrap();
     l7r_base::env::set("PWD", root.as_os_str());
+    let log = root.join("guard-log");
+    l7r_base::env::set("GUARD_LOG_DIR", log.as_os_str());
     let named = run("PostToolUse", &bare);
+    l7r_base::env::unset("GUARD_LOG_DIR");
     l7r_base::env::unset("PWD");
     let plan = std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap();
     assert!(unnamed.is_empty() && untouched == planted, "{untouched}");
     let refused = matches!(&named[..], [Answer::Refuse(t)] if t.contains("written back"));
     assert!(refused, "{named:?}");
     assert!(plan.contains("before"), "{plan}");
+    // the refusal is in the guard log, so that the census counts it beside the escapes
+    let entries: Vec<_> = std::fs::read_dir(&log).unwrap().flatten().collect();
+    assert_eq!(entries.len(), 1);
+    let entry = std::fs::read_to_string(entries[0].path()).unwrap();
+    let entry: serde_json::Value = serde_json::from_str(&entry).unwrap();
+    let said = ["guard", "event", "rule"].map(|k| entry[k].as_str().unwrap().to_owned());
+    assert_eq!(said, ["checks", "blocked", "held-text-restored"]);
 }
 
 // A state that is not UTF-8 holds no snapshot: a stream that skipped the check would let `handle` run on it, and its empty reading

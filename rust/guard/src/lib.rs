@@ -355,6 +355,23 @@ mod tests {
         assert_eq!(bare.collect::<Vec<_>>(), Vec::<&str>::new());
     }
 
+    // Every guard has its row in the suite that drives each with a real payload and reads the entry it logs, so that a guard which acts
+    // and logs nothing is seen: a guard with none is red here, before the landing runs the suite.
+    #[test]
+    fn every_guard_has_its_row_in_the_firing_log_suite() {
+        // the guards that log no firing: the event log's refuses, rewrites and reminds of nothing, and the idle tests keep a record of
+        // their own
+        let exempt = ["event-log-hooks", "idle-tests-hooks"];
+        let hooks = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/hooks"));
+        let suite = std::fs::read_to_string(hooks.join("test-guard-log.sh")).unwrap();
+        let rows = suite.lines().filter_map(|l| l.strip_prefix("fires "));
+        let rows: Vec<&str> = rows.filter_map(|l| l.split(' ').next()).collect();
+        let all = guards();
+        // the fix: a line of its own there, `fires <guard> <event> <rule> <mode> <payload>`
+        let bare = all.iter().map(|g| g.name).filter(|n| !rows.contains(n));
+        assert_eq!(bare.collect::<Vec<_>>(), exempt);
+    }
+
     // The guards' fixed order, by name: kept outside the test below, which would be longer than its line limit with it.
     const ORDER: &[&str] = &[
         "pair-hooks",

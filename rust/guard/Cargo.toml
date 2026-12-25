@@ -19,6 +19,7 @@ readers = [
   "guards::case_tables::the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts",
   "guards::case_tables::the_r6_corpus_replayed",
   "tests::every_guard_has_its_link_and_its_suite",
+  "tests::every_guard_has_its_row_in_the_firing_log_suite",
 ]
 
 [lib]

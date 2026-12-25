@@ -7,6 +7,7 @@
 
 use serde_json::Value;
 
+use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_check_rounds::checks;
 use l7r_check_rounds::checks::handle;
@@ -30,7 +31,7 @@ fn state_holds_snaps(input: &Value) -> bool {
         .is_some_and(|p| checks::scan::snaps(&checks::store::holds_path(&p)))
 }
 
-fn decide(event: &Event, _session: &Session) -> Vec<Answer> {
+fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if event.name == "SubagentStop" {
         let _ = handle::handle("returned", &event.input, None);
         return Vec::new();
@@ -41,11 +42,18 @@ fn decide(event: &Event, _session: &Session) -> Vec<Answer> {
         }
         // PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored
         let msg = handle::handle("after", &event.input, None);
-        return if msg.is_empty() {
-            Vec::new()
-        } else {
-            vec![Answer::Refuse(handle::blocked_text(&msg))]
-        };
+        if msg.is_empty() {
+            return Vec::new();
+        }
+        log::fire(
+            "checks",
+            "blocked",
+            &msg,
+            "held-text-restored",
+            &event.input,
+            session,
+        );
+        return vec![Answer::Refuse(handle::blocked_text(&msg))];
     }
     // a failed Agent or TaskStop call launched and stopped nothing: booked as a launch, it would set a pending hold running with no
     // agent to return it, and the text would stay frozen until the hold timed out

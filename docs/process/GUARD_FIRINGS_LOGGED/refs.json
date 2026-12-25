@@ -114,7 +114,8 @@
     "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
     "scripts/hooks/lib/failed-open-log.sh",
     "scripts/hooks/lib/guardlog.sh",
-    "tests/hooks/cited-idents.sh"
+    "tests/hooks/cited-idents.sh",
+    "tests/hooks/test-guard-log.sh"
   ],
   "names": [
     {
@@ -148,6 +149,10 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "522 T60"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "523 T36"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
@@ -200,6 +205,10 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "tests/hooks/test-idle-tests-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/why.md",
+      "name": "tests/hooks/test-guard-log.sh"
     }
   ],
   "rules": [
@@ -366,6 +375,14 @@
     {
       "file": "scripts/hooks/lib/guardlog.sh",
       "rule": "GUARD_FIRINGS_LOGGED.failure_swallowed"
+    },
+    {
+      "file": "tests/hooks/test-guard-log.sh",
+      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "tests/hooks/test-guard-log.sh",
+      "rule": "GUARD_FIRINGS_LOGGED.rule_named"
     }
   ]
 }
