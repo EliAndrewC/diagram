@@ -175,6 +175,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T94 (the builder's rules named two hand-in checks that no longer run, 528 T61's find)": {
+   "sha256": "55a09a409c8597548ebd868092258ebe2beff8b9a9f35deb30cc890d74c27ab9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "03e3f32b052e7a1237ad20cbc8bada00f0e32ab88dd1c5487d96f350b604e130",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -411,6 +423,52 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "A form to be followed is its wording, which the task line's exception covers, and the request is named. Same limit: its text and length were not in the bundle."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T94 (the builder's rules named two hand-in checks that no longer run, 528 T61's find)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T94-D1",
+     "summary": "Replace 'asks the landing's first pass there' with 'asks what the commit must answer (MSG, its tasks, their ticks and plan sections)'",
+     "class": "within",
+     "why": "The task line asks for exactly this: say what the staged hand-in asks, in fewer words. The short form summarises the plan's fuller list (process rule, repair review, Decisions list) rather than dropping a check; a refusal prints its own fix."
+    },
+    {
+     "id": "T94-D2",
+     "summary": "The refusal bullet drops 'first-pass' and the owed claims round to report with the tree held; it says an owed claims check is no refusal and the session is told",
+     "class": "within",
+     "why": "The task line names the owed-claims refusal as one of the two statements that are untrue at staged; the replacement states what happens there."
+    },
+    {
+     "id": "T94-D3",
+     "summary": "The other settings of hand-in-base, where the first pass is still asked, are not described",
+     "class": "within",
+     "why": "The task line asks for the staged hand-in, the recorded setting, only, and in fewer words."
+    },
+    {
+     "id": "T94-D4",
+     "summary": "The brief's HAND IN line in builder_brief.rs, wrong in the same way, is filed as T96 to land before T60 instead of being fixed here",
+     "class": "within",
+     "why": "The task line covers common-end.md alone, docs/tooling with touches: none. The code site is a further find beyond that ask, and it is filed with its place in the order, not left."
+    },
+    {
+     "id": "T94-D5",
+     "summary": "common.md and fixup.md are left as they stand",
+     "class": "within",
+     "why": "Outside the file the task names, and the plan gives why each is still right."
+    },
+    {
+     "id": "T94-D6",
+     "summary": "Done is: no 'first pass'/'first-pass' in the file, a lower word count, and make builder-checks clean",
+     "class": "within",
+     "why": "Measures the task line's own two conditions, the untrue statements gone and fewer words."
     }
    ]
   }

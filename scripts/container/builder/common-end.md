@@ -17,16 +17,16 @@ bar split before the conversion rollout). Every builder reads both.
   `builder` its plan review CLEAR), is `make builder-done T=<task(s)> F=<feature> MSG="<the commit's subject>" [GUARD="<guard-edit
   reason>"]`; when a `build-half` or a `measurement` hands in is in its kind's file, every other ask stands, and the landing
   asks all three whatever the kind. It applies the tree onto the switch's
-  `hand-in-base` (`staging`'s tip), asks the landing's first pass there, commits, keeps the commit on its task branch
-  `task/<feature>-<tasks>` (463 T159), releases the tree and prints `handed in to the lane` and the next dispatch.
+  `hand-in-base` (`staging`'s tip), asks what the commit must answer (`MSG`, its tasks, their ticks and plan sections), commits, keeps
+  the commit on its task branch `task/<feature>-<tasks>` (463 T159), releases the tree and prints `handed in to the lane` and the next dispatch.
   - It tests and builds nothing (516 T01): it confirms a green `make builder-checks` of exactly what the tree holds, and refuses at once
     where none stands. Anything written since the last green, your plan section too, wants `make builder-checks` once more just before the
     hand-in, with no `CRATE=` where no code moved: that compiles nothing. After a conflict you resolved in code, the refusal names its crates.
   - A conflict no rule resolves is left in the tree, its paths named: resolve them, `git add` those paths (the one hand `git add`
     in a pool tree) and run it again. A resume whose base moved meanwhile is applied again and names only what is new (461 T146).
   - To compile on `staging`'s tip before the hand-in: `make builder-done T= F= ONTO_STAGING=1` brings the tree's work there uncommitted and hands nothing in (494 T56).
-  - A first-pass refusal: answer it in the tree (each prints its fixing command) and run it again. One that is the session's (an
-    owed claims round, which a builder never dispatches): report it verbatim and stop, the tree held.
+  - A refusal: answer it in the tree (each prints its fixing command) and run it again. An owed claims check is
+    no refusal: the session is told.
   - Asked which rule of a process decision the work adds or changes (483 T19): a changed refusal or setting takes that rule in the
     decision's card, its history.md entry naming the task and `<IDENT>.<rule>` above the exit, in the same hand-in; where no rule's
     behavior changed, MSG's body says `Rule unchanged: <IDENT> - <why>`. `make builder-checks` says beforehand what will be asked.
