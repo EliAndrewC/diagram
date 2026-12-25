@@ -12,10 +12,10 @@
     "utc": "2026-11-07T05:22:23Z"
   },
   "research": {
-    "state": "open",
-    "why": "the GM 2026-11-25: We can also handle those open research tasks overnight as well, whenever it is convenient.",
+    "state": "deferred",
+    "why": "the GM, 2026-12-25 2:16 PM ET: I'd like research tasks turned off at the moment; Research tasks cost a lot of tokens, so I choose to do them when I've got the token budget available",
     "who": "Eli Courtwright",
-    "utc": "2026-11-26T04:22:44Z"
+    "utc": "2026-12-25T19:17:29Z"
   },
   "hand-in-base": {
     "state": "staged",
