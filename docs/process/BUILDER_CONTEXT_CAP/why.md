@@ -63,8 +63,9 @@ whole, on its `Read first` or `REPORT` line, since every builder needs all of it
 read piped on or written to a file; and what cannot be sized before the call runs, such as what `grep` prints or a `sed` address by
 pattern. Two calls sent together are two calls, because the guard sees one at a time. Instead: `grep -n` for the place, then
 `sed -n '<a>,<b>p'`. `WHOLE_READ_OK` is for a file every line of which the work needs. It holds a builder in a pool tree alone, as the rest of the
-guard that carries it does. Whether it lowers the share of builders that pass the cap is still to be measured
-(`docs/process/audits/builder-read-bar.md`).
+guard that carries it does. Since the bar
+counts a call's reads together, 8.1% of builders pass the cap, against 25.5% before, though their tasks changed over the same days. A refused read
+itself saves about nothing, 89% of it being read back (`docs/process/audits/builder-read-bar.md`).
 
 `conversion_reads_in_parts` is the same economy where a guard cannot judge it. A conversion has more to read than any other kind of
 task: one builder read for five minutes, passed the cap and lost the one command that would have written the directory, and two later

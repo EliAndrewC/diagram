@@ -200,3 +200,13 @@
   cap is set.
 - **Rejected**: the band's width as a setting too: nobody has asked to move it.
 - **Reopens**: a cap is set at which the band no longer holds a stop point's steps.
+
+## 2026-12-25: the read bar kept at its first audit (S1048)
+
+- **Weighed**: the bar at 8,000 bytes as it stands, or at 12,000, since refusals of calls asking less than that cost a little more than they
+  save, about 580 tokens a session.
+- **Taken**: 8,000, in `call_reads_barred`. The share of builders reaching the cap fell, and the reads after a refusal cost less than those they
+  replaced, so neither thing that would reopen it happened. Builders' tasks changed over the same days, so the fall is not shown to be the bar's.
+- **Rejected**: 12,000 bytes, estimated in 499 T16 to keep far fewer builders under the cap; the audit could not measure what a bar deters.
+- **Reopens**: as the entry of 2026-12-20 to 12-22 says, read again at the next audit.
+- **Measurements**: `docs/records/measurements/2026-12-25/s1048-read-bar-week/results.md`, 1,070 builder sessions under the bar.

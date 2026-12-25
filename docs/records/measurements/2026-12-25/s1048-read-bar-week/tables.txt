@@ -1,0 +1,102 @@
+
+## every session
+
+| sessions | n | past the cap | of them not handed in | peak, median | read tokens a session | in results over 8.2 kB | calls, median | M tokens spent a session |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| none | 734 | 106 (14.4%) | 82 | 162,874 | 76,081 | 49,143 | 36.0 | 6.33 |
+| each file | 379 | 61 (16.1%) | 48 | 176,016 | 81,583 | 52,774 | 43 | 7.39 |
+| a call's reads | 1070 | 130 (12.1%) | 101 | 183,826 | 92,056 | 49,371 | 29.0 | 4.88 |
+
+## opus-5-6 alone
+
+| sessions | n | past the cap | of them not handed in | peak, median | read tokens a session | in results over 8.2 kB | calls, median | M tokens spent a session |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| each file | 197 | 57 (28.9%) | 47 | 236,531 | 114,220 | 87,069 | 33 | 6.66 |
+| a call's reads | 1069 | 130 (12.2%) | 101 | 183,949 | 92,129 | 49,417 | 29 | 4.88 |
+
+## opus-5-6, 491's fixes apart
+
+| sessions | n | past the cap | of them not handed in | peak, median | read tokens a session | in results over 8.2 kB | calls, median | M tokens spent a session |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| each file | 184 | 47 (25.5%) | 40 | 230,476 | 111,238 | 85,200 | 33.0 | 6.36 |
+| a call's reads | 954 | 77 (8.1%) | 52 | 180,910 | 88,521 | 48,326 | 28.0 | 4.53 |
+
+## opus-5-6, 491's fixes apart, Rust trees
+
+| sessions | n | past the cap | of them not handed in | peak, median | read tokens a session | in results over 8.2 kB | calls, median | M tokens spent a session |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| each file | 98 | 32 (32.7%) | 28 | 249,250 | 114,360 | 85,179 | 44.0 | 8.26 |
+| a call's reads | 349 | 42 (12.0%) | 35 | 173,653 | 81,211 | 34,467 | 34 | 5.70 |
+
+## opus-5-6, 491's fixes apart, light trees
+
+| sessions | n | past the cap | of them not handed in | peak, median | read tokens a session | in results over 8.2 kB | calls, median | M tokens spent a session |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| each file | 86 | 15 (17.4%) | 12 | 197,749 | 107,679 | 85,224 | 25.0 | 4.20 |
+| a call's reads | 605 | 35 (5.8%) | 17 | 185,649 | 92,738 | 56,321 | 27 | 3.86 |
+
+## opus-5-6, 491's fixes apart, kind fix, Rust trees
+
+| sessions | n | past the cap | of them not handed in | peak, median | read tokens a session | in results over 8.2 kB | calls, median | M tokens spent a session |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| each file | 90 | 26 (28.9%) | 22 | 244,158 | 109,544 | 81,697 | 44.0 | 8.17 |
+| a call's reads | 346 | 41 (11.8%) | 35 | 173,804 | 81,173 | 34,437 | 34.0 | 5.68 |
+
+## opus-5-6, 491's fixes apart, by start day
+
+| sessions | n | past the cap | of them not handed in | peak, median | read tokens a session | in results over 8.2 kB | calls, median | M tokens spent a session |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12-21, each file, Rust | 24 | 5 (20.8%) | 4 | 177,652 | 90,188 | 69,356 | 35.5 | 5.75 |
+| 2026-12-21, each file, light | 1 | 0 (0.0%) | 0 | 78,822 | 22,386 | 10,975 | 8 | 0.47 |
+| 2026-12-22, a call's reads, Rust | 2 | 0 (0.0%) | 0 | 197,456 | 67,495 | 24,330 | 89.5 | 11.20 |
+| 2026-12-22, a call's reads, light | 19 | 1 (5.3%) | 1 | 226,379 | 115,573 | 61,501 | 42 | 7.00 |
+| 2026-12-22, each file, Rust | 74 | 27 (36.5%) | 24 | 260,786 | 122,200 | 90,311 | 45.5 | 9.07 |
+| 2026-12-22, each file, light | 85 | 15 (17.6%) | 12 | 198,621 | 108,682 | 86,097 | 25 | 4.24 |
+| 2026-12-23, a call's reads, Rust | 83 | 15 (18.1%) | 12 | 204,368 | 95,057 | 39,864 | 42 | 7.81 |
+| 2026-12-23, a call's reads, light | 182 | 30 (16.5%) | 12 | 263,511 | 127,624 | 99,447 | 28.0 | 5.02 |
+| 2026-12-24, a call's reads, Rust | 96 | 14 (14.6%) | 11 | 165,414 | 79,522 | 37,650 | 33.0 | 5.13 |
+| 2026-12-24, a call's reads, light | 185 | 1 (0.5%) | 1 | 132,659 | 65,318 | 29,864 | 25 | 2.93 |
+| 2026-12-25, a call's reads, Rust | 168 | 13 (7.7%) | 12 | 171,626 | 75,499 | 30,102 | 33.5 | 4.91 |
+| 2026-12-25, a call's reads, light | 219 | 3 (1.4%) | 3 | 182,231 | 84,927 | 42,380 | 26 | 3.41 |
+
+## After a refusal
+
+left out, no size or no file read from the refusal: 2
+
+| reads | n | tokens the read held, mean | read of the same files in the next 5 calls, mean | together | median | more than the read | message and commands, tokens, mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| refused under the bar on each file | 296 | 7,817 | 6,051 | 77% | 87% | 27% | 632 |
+| refused under the bar on a call's reads, all | 2281 | 6,479 | 5,738 | 89% | 100% | 30% | 800 |
+| the same, whole results counted (upper bound) | 2281 | 6,479 | 7,552 | 117% | 100% | 49% | 800 |
+| of them the builder rules' files | 276 | 4,679 | 4,569 | 98% | 100% | 18% | 440 |
+| of them any other file | 2005 | 6,727 | 5,899 | 88% | 97% | 32% | 849 |
+| any other file, WHOLE_READ_OK then given | 698 | 8,074 | 8,513 | 105% | 100% | 36% | 624 |
+| any other file, read by parts | 1307 | 6,008 | 4,503 | 75% | 77% | 30% | 969 |
+| control: a read over 8.2 kB let through, 12-21 00:01Z to 12-22 22:00Z | 2374 | 6,516 | 2,091 | 32% | 4% | 10% | 0 |
+
+refusals 2484; chains 2281 in 1017 sessions; nothing read back 161; in two calls or more 802; WHOLE_READ_OK given 874
+bytes the refused call asked, other files: {'to 24 kB': 526, 'to 10 kB': 644, 'to 16 kB': 227, 'to 12 kB': 330, 'over 24 kB': 278}
+| any other file, asked 8,000 to 10,000 | 644 | 3,904 | 3,727 | 95% | 90% | 37% | 997 |
+| any other file, asked 10,000 to 12,000 | 330 | 4,785 | 4,150 | 87% | 87% | 35% | 909 |
+| any other file, asked 12,000 to 16,000 | 227 | 6,090 | 5,242 | 86% | 91% | 32% | 749 |
+| any other file, asked 16,000 to 24,000 | 526 | 8,476 | 7,841 | 93% | 100% | 23% | 618 |
+| any other file, asked over 24,000 | 278 | 12,782 | 9,868 | 77% | 78% | 33% | 954 |
+
+most refused: scripts/container/builder/common-end.md 275; docs/process/process-format.md 167; specs/505-code-comments/spec.md 131; docs/process/procedures/process-decision-conversion.md 95;  68; specs/505-code-comments/batch-files.tsv 49; docs/process/procedures/close-out.md 38; docs/records/measurements/2026-12-21/test-census/results.md 29
+
+## Calls that returned refusals alone
+
+1070 sessions, input tokens spent 5,220,528,412; refusals 2482
+calls that returned refusals alone: 218, the next call's context 19,205,657 (0.37%)
+of them asking at most 12,000 bytes: 77, the next call's context 10,061,361 (0.19%)
+of them naming common-end.md: 7, the next call's context 194,066 (0.00%)
+
+## WHOLE_READ_OK
+
+WHOLE_READ_OK results over 8,000 bytes: 3513 in 1070 sessions, 23,846 tokens a session
+Rust files: 2157 results, 15,846 tokens a session, 66%
+other: 618 results, 3,722 tokens a session, 16%
+a procedure or format page (docs/process/*.md, procedures/): 336 results, 2,125 tokens a session, 9%
+505's spec and lists: 168 results, 1,110 tokens a session, 5%
+builder rules (scripts/container/builder): 234 results, 1,043 tokens a session, 4%
+{'light': (606, 33726), '491': (115, 22793), 'Rust': (349, 7038)}

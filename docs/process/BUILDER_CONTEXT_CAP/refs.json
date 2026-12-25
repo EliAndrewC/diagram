@@ -150,6 +150,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
+    "docs/records/measurements/2026-12-25/s1048-read-bar-week/results.md",
     "docs/records/review-ledger/2026-12-148.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-48.md",
@@ -197,6 +198,14 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "docs/process/process-decisions/part-3.md"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "docs/records/measurements/2026-12-25/s1048-read-bar-week/results.md"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S1048"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
