@@ -456,6 +456,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "round-arbiter"
+  },
+  "### T43 (a close-out finds the open tasks that are files of their own)": {
+   "sha256": "ca13aefbb4ab083d15e42a10919ebada8fbac16ac458a606f75565b28f9b9d29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "b7b59a79037fcf3bb923b2c55e7c1ff5e0db42cf5bbe9a2b724465f79f53f7d1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4704,6 +4716,115 @@
    ],
    "tasks": [
     "T20"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T43 (a close-out finds the open tasks that are files of their own)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T43-1 search in the gate",
+     "summary": "The shell search in close-out.js is replaced by one gate command (find --found-by) that reads lines and task files through the existing lookup",
+     "class": "within",
+     "why": "The task line asks for the gate's lookup in both layouts; FR-006 has features and tasks found by number through the lookup."
+    },
+    {
+     "id": "T43-2 which tasks",
+     "summary": "The same tasks as before (named, or whose line names the conversion, none with a procedure tag), plus the F485.T136 form, standalone tasks, and moved tasks followed through specs/task-map.tsv",
+     "class": "within",
+     "why": "Only widens what is found, to forms the GM named (S118, F123.T118) and to FR-008's rule that an old reference goes on working."
+    },
+    {
+     "id": "T43-3 a waiting task is not a found one",
+     "summary": "A task whose only mention of the conversion is a waits-on is not counted as holding its fault",
+     "class": "within",
+     "why": "A wait names an order, not a fault found; the old rule matched 'by T136' and 'in T136' only, so nothing asked for is left out."
+    },
+    {
+     "id": "T43-4 standalone reference",
+     "summary": "A standalone task is referred to by its id alone (S12) in the script, the filed line and the fix-reader's reply",
+     "class": "within",
+     "why": "The GM's own form, 'waits-on: S118', and FR-006's reference by number."
+    },
+    {
+     "id": "T43-5 unreadable is refused",
+     "summary": "A feature not in the tree or an unreadable list fails the command and stops the close-out at that step, instead of answering NONE",
+     "class": "within",
+     "why": "In line with FR-004, a malformed file is reported and never dropped from a list; the GM said malformed files are to be detected."
+    },
+    {
+     "id": "T43-6 other sites",
+     "summary": "fix-reader.md's search hint is mended to name task files; the Rust readers are left as the work of T07, T11 and T23",
+     "class": "within",
+     "why": "Mends the one other site found; the rest is assigned to tasks of this feature, nothing asked for is dropped."
+    },
+    {
+     "id": "T43-7 both layouts, before the move",
+     "summary": "Both layouts are read until T14 removes the old one, and the task lands before T13",
+     "class": "within",
+     "why": "D4 and the task line say the same."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T43 (a close-out finds the open tasks that are files of their own)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T43-search-in-gate",
+     "summary": "The close-out's search for open tasks moves from its own shell grep to a gate command that reads lines and task files alike, by the one lookup, in either layout; no second header reader in the shell.",
+     "class": "within",
+     "why": "The task line asks for exactly this (through the gate's lookup, both layouts); FR-006/SC-003 want no tool that looks in specs/ but through the lookup."
+    },
+    {
+     "id": "T43-which-tasks",
+     "summary": "Tasks named, and those whose line names the conversion, as before, none with a procedure label; added: the F485.T136 form, standalone tasks, and a moved task followed through task-map.tsv.",
+     "class": "within",
+     "why": "Keeps the present selection and only widens it to the ids the GM asked for (S118, F123.T118) and to moved tasks."
+    },
+    {
+     "id": "T43-waits-on-not-found-by",
+     "summary": "A task that only waits on the conversion is not counted as one it found.",
+     "class": "within",
+     "why": "Waiting on a task is a different relation from being found by it; the new id form in a waits-on field is not a find, so nothing asked for is left out."
+    },
+    {
+     "id": "T43-standalone-ref",
+     "summary": "A standalone task is referred to by its id alone (S12) in the script, in filed and in the fix-reader's reply.",
+     "class": "within",
+     "why": "The GM's own form for a standalone task's id."
+    },
+    {
+     "id": "T43-unreadable-refused",
+     "summary": "A feature not in the tree, or a list that cannot be read, fails the command and stops the close-out at that step instead of answering NONE.",
+     "class": "within",
+     "why": "FR-004's purpose, that nothing is silently dropped; a false NONE is the fault the task names."
+    },
+    {
+     "id": "T43-malformed-listed",
+     "summary": "New since round 1: one malformed task file does not stop the close-out; its line, naming its path in place of its title, is always listed, so the fix-reader opens the file.",
+     "class": "within",
+     "why": "FR-004 and the proposal the GM accepted: a malformed file is reported and never dropped from a list. It does not relax the refusal above, which is for a feature or list that cannot be read at all. The path is a printed locator for a file with no usable title, not a stored reference."
+    },
+    {
+     "id": "T43-other-sites",
+     "summary": "No other search in close-out.js; the Rust readers belonged to T07, T11 and T23; fix-reader.md's own search is mended here to name the task files.",
+     "class": "within",
+     "why": "Covers the remaining site of the same cause and defers no known defect."
+    },
+    {
+     "id": "T43-tests",
+     "summary": "Tests for lines, files in the new layout, unreadable, the command, and the script's own command with make a stand-in in close_out_dry/held.rs.",
+     "class": "within",
+     "why": "The task line asks for held.rs's cases; they are there."
+    }
    ]
   }
  ],

@@ -863,6 +863,11 @@ task-add:       ## [project] file a task with the next free id, as a file of its
 task-files:     ## [project] every task that is a file of its own, a line each: its id, open or closed, its title - a malformed file in its place, MALFORMED with its path and what is wrong (498 T06)   [F=<feature>, else the standalone ones and every feature's]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" find --tasks $(if $(F),"$(F)",)
 
+.PHONY: found-by
+# PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed
+found-by:       ## [project] the open tasks that may hold a code fault of a conversion, a line each, for its close-out: those NAMED= names and those whose line says the conversion found them, in its feature, that feature's successors or the standalone tasks, each a line of a tasks.md or a file of its own (498 T43)   F=<feature> T=T<n> [NAMED="T65,486 T3,S12"]
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" find --found-by "$(F)" "$(T)" "$(NAMED)"
+
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held
 # PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging

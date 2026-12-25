@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied -->"
     },
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
       "file": "docs/process/procedures/close-out.md",
       "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed -->"
     },
@@ -120,6 +124,10 @@
     {
       "file": "rust/guard/shared/records/src/procedure/close_out.rs",
       "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure/found_by.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
     }
   ],
   "named_by": [
@@ -129,6 +137,7 @@
     ".claude/agents/process-format.md",
     ".claude/agents/verdict-apply.md",
     ".claude/workflows/close-out.js",
+    "Makefile",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
@@ -164,7 +173,9 @@
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs",
-    "rust/guard/shared/records/src/procedure/close_out.rs"
+    "rust/guard/shared/records/src/procedure/close_out.rs",
+    "rust/guard/shared/records/src/procedure/found_by.rs",
+    "rust/guard/shared/records/src/procedure/found_by/tests.rs"
   ],
   "names": [
     {
@@ -434,6 +445,10 @@
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
     },
     {
+      "file": "Makefile",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
       "file": "docs/process/procedures/close-out.md",
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
     },
@@ -596,6 +611,14 @@
     {
       "file": "rust/guard/shared/records/src/procedure/close_out.rs",
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure/found_by.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure/found_by/tests.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
     }
   ]
 }

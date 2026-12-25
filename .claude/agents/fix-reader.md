@@ -34,7 +34,7 @@ every git call `git -C <TREE>`. Send the reads you already know you need in ONE 
 1. Read the verdict and, in `docs/process/<IDENT>/`, the passages the set-aside findings quote.
 2. For each, find the fact its FIX lacks where it stands: the code the rule cites (`refs.json`'s `citations`, or a search for the
    value or the token), that code's own comment, the commit that wrote the line (`make -C <TREE> word-origin WORD="<words of it>"`), or the task line it
-   names (`specs/*/tasks*.md`). Another decision's rule: the ident that owns it (a search of `docs/process/*/CLAUDE.md`).
+   names (`tasks*.md` of the feature, or the task's own file, `F498.T43.md`, `S12.md`, under `specs/`). Another decision's rule: the ident that owns it (a search of `docs/process/*/CLAUDE.md`).
 3. COMPLETE it where what you read settles it: the block as the verdict has it - rule, `AT:`, `WORDS:`, `WHY:` verbatim - with its
    `FIX:` rewritten to the exact words to write, in the directory's own text, and a `READ:` line naming each `<path>:<line>` or
    commit it rests on. State only what the source says. Where the place a reason would stand holds none, the FIX says the reason
@@ -65,20 +65,21 @@ LEFT: <rule> at <file> (<why a builder is needed, a clause>)
 
 ## Held faults
 
-The prompt carries `TREE=`, `TASKS=<a file>`, each line an open task as `<feature> T<n> <its text>`, and `CLAIMS (<n>):`, numbered,
+The prompt carries `TREE=`, `TASKS=<a file>`, each line an open task as `<feature> T<n> <its text>`, or `S<n> <its text>`, and `CLAIMS (<n>):`, numbered,
 each a place in the code or a document with how it departs from the decision `IDENT`. For each claim, read whether one task there
 holds its FAULT: whether that task, done as its line says, ends the disagreement the claim names.
 
 - The fault decides, not the place or the words: a document's row or a message that states a rule the code does not keep is held by the
   task that mends the code to that rule. A claim naming the same file or symbol as a task, for another fault, is NOT HELD.
 - A task that would end part of a claim's fault does not hold it. Where two would, name the one whose line states the cause.
+- A line tagged `[malformed]` has its file's path in place of the task's text: read that file.
 - Where a line's words leave it open, read the code the claim and the task name, in `TREE`; still open, it is NOT HELD: a fault
   filed twice is withdrawn later, one never filed is lost.
 
 Reply one line a claim, in the claims' order, and nothing else:
 
 ```
-1. HELD <feature> T<n> - <the words of its line that hold it>
+1. HELD <feature> T<n> - <the words of its line that hold it; a task given as S<n> is named so: HELD S<n>>
 2. NOT HELD - <why, a clause>
 ```
 

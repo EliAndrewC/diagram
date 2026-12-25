@@ -1,4 +1,4 @@
-// `l7r-gate find ...`: the lookup for the shell scripts and the Makefile. They build no path to a feature or a task and take none apart;
+// | l7r-gate find --found-by <feature> <task> <named tasks> `l7r-gate find ...`: the lookup for the shell scripts and the Makefile. They build no path to a feature or a task and take none apart;
 // they ask here, and `l7r_records::features::lookup` answers, as it does the guards and the gate's crates.
 //
 // - `find [--root <dir>] [--rev <rev>] <reference> [<file>]` - the path, from the root, of what the reference names (`498`,
@@ -7,6 +7,8 @@
 //   between: its name (`498-standalone-tasks`, `S123`), its own path, and the file inside it. Any other path prints nothing.
 // - `find --holders` - the directories whose started tasks a push of the changed paths on stdin asks after, each once: the features' whose
 //   files they are, and the standalone tasks' home for theirs (`lookup::holder_of`).
+// - `find --found-by <feature> <task> <named>` - the open tasks that may hold a code fault of the conversion `<task>`: those `<named>`
+//   names, a comma between, and those whose line says the conversion found them, a line each (`procedure::found_by`).
 // - `find --tasks [<feature>]` - every task that is a file of its own: the feature's, or with none the standalone ones and every
 //   feature's. A line each, a tab between: its id, `open` or `closed`, its title. A malformed file is in its place, `MALFORMED` and its
 //   path and faults for the title, so none drops out unseen.
@@ -21,6 +23,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::Reply;
 use l7r_records::features::lookup::{self, At, Feature, Missed, Which};
 use l7r_records::features::task_file;
+use l7r_records::procedure::found_by;
 
 const USAGE: &str = "usage: l7r-gate find [--root <dir>] [--rev <rev>] <feature or task> [<file in the feature>] | l7r-gate find --paths (changed paths on stdin) | l7r-gate find --holders (the same) | l7r-gate find --tasks [<feature>]\n";
 
@@ -88,6 +91,15 @@ pub fn cli(args: &[String], stdin: &mut dyn Read, root: &Path) -> Reply {
             [] => said(tasks(root, None)),
             [feature] => said(tasks(root, Some(feature))),
             _ => refused(USAGE, 2),
+        };
+    }
+    if args.first().is_some_and(|a| a == "--found-by") {
+        let [_, number, task, named] = args else {
+            return refused(USAGE, 2);
+        };
+        return match found_by::open(root, (number, task), named) {
+            Ok(lines) => printed(lines),
+            Err(why) => refused(&format!("l7r-gate find: {why}\n"), 2),
         };
     }
     let Some(asked) = parse(args, root) else {

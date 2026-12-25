@@ -1,0 +1,97 @@
+// THE OPEN TASKS THAT MAY HOLD A CONVERSION'S CODE FAULTS, for its close-out: a fault one of them holds is not filed again. They are the
+// tasks named to the close-out (its builder's report's, the session's) and those whose line says the conversion found them - in its own
+// feature, in the successors that take its filings, or among the standalone tasks, where a builder files a find that serves no feature.
+// A task is read as a line of a `tasks.md` or as a file of its own, in either layout of `specs/`.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed
+
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+
+use l7r_base::names::STANDALONE;
+
+use crate::features::lookup::{feature, word, At, Word};
+use crate::features::moved;
+use crate::features::task_view::{MALFORMED, WAITS_ON};
+use crate::features::tasks::{id_key, line_id, open_text};
+
+use super::{close_out, OPEN};
+
+// The open tasks under `root` that `named` names (`T65`, a task of `number`; `486 T3`; `F486.T3`; `S12`; a comma between) or that say
+// conversion `task` of feature `number` found them, a line each in order: `485 T65 <its line>`, `S12 <its line>`. A task with a
+// procedure, as the conversion and its close-out are, holds no fault and is left out; so is a name that is no open task's. A malformed
+// file of those places is listed whatever it says: its line has its path in place of its title, and the reader opens it.
+//
+// # Errors
+// Feature `number` is not in the tree, or an open task's list cannot be read: a list cut short would have its faults filed again.
+pub fn open(root: &Path, (number, task): (&str, &str), named: &str) -> Result<String, String> {
+    let homes = close_out::homes(root, number);
+    if homes.first().is_none_or(|(home, _)| home != number) {
+        return Err(format!("no feature {number} in this tree"));
+    }
+    let mut out = BTreeSet::new();
+    for name in named.split(',').map(str::trim) {
+        let Some((home, id)) = reference(root, number, name) else {
+            continue;
+        };
+        if let Some(d) = directory(root, &home) {
+            let key = id_key(&id);
+            out.extend(lines(&d, &home, |own, _| id_key(own) == key)?);
+        }
+    }
+    let far = [format!("{number} {task}"), format!("F{number}.{task}")];
+    let near = [&far[..], &[format!("by {task}"), format!("in {task}")]].concat();
+    for (home, d) in &homes {
+        let words = if home == number { &near[..] } else { &far[..] };
+        out.extend(lines(d, home, |_, line| finds(line, words))?);
+    }
+    if let Some(d) = directory(root, "") {
+        out.extend(lines(&d, "", |_, line| finds(line, &far))?);
+    }
+    Ok(out.into_iter().collect())
+}
+
+// The feature ("" for a standalone task) and id `name` names, where the task stands now; none where it names no task.
+fn reference(root: &Path, number: &str, name: &str) -> Option<moved::Reference> {
+    let whole = format!("{number} {name}");
+    match word(name).or_else(|| word(&whole))? {
+        Word::Task { feature, id } => Some(moved::resolve(root, &feature, &id)),
+        Word::Standalone(id) => Some((String::new(), id)),
+        Word::Feature { .. } => None,
+    }
+}
+
+// The directory of the feature `home`, or of the standalone tasks for "".
+fn directory(root: &Path, home: &str) -> Option<PathBuf> {
+    let home = if home.is_empty() { STANDALONE } else { home };
+    let found = feature(At::Tree(root), home).ok()?;
+    Some(root.join(found.path))
+}
+
+// The open tasks of `d` that `wanted` takes by id and line, each as [`open`] prints it.
+fn lines(d: &Path, home: &str, wanted: impl Fn(&str, &str) -> bool) -> Result<Vec<String>, String> {
+    let text = open_text(d)?;
+    let open = text.lines().filter(|l| l.starts_with("- [ ] "));
+    let taken = open.filter(|l| !l.contains(OPEN) && line_id(l).is_some_and(|id| wanted(id, l)));
+    let gap = if home.is_empty() { "" } else { " " };
+    Ok(taken
+        .map(|l| format!("{home}{gap}{}\n", &l["- [ ] ".len()..]))
+        .collect())
+}
+
+// Whether `line` has one of `words` whole, or is a malformed file's. What the task waits on is no word that the conversion found it.
+fn finds(line: &str, words: &[String]) -> bool {
+    if line.contains(MALFORMED) {
+        return true;
+    }
+    let (before, after) = line.split_once(WAITS_ON).unwrap_or((line, ""));
+    let after = after.split_once(']').map_or("", |(_, rest)| rest);
+    let joins = |c: char| c.is_alphanumeric() || c == '_';
+    let whole = |text: &str, w: &str| {
+        text.match_indices(w)
+            .any(|(at, _)| !text[..at].ends_with(joins) && !text[at + w.len()..].starts_with(joins))
+    };
+    words.iter().any(|w| whole(before, w) || whole(after, w))
+}
+
+#[cfg(test)]
+mod tests;

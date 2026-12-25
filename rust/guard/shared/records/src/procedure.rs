@@ -19,6 +19,7 @@ use std::path::Path;
 use crate::features::lookup;
 
 pub mod close_out;
+pub mod found_by;
 
 // The tag's opening; it closes at the next `]`.
 pub const OPEN: &str = "[procedure: ";

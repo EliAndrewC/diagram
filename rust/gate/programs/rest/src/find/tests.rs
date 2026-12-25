@@ -78,6 +78,20 @@ fn the_tasks_that_are_files_are_listed_the_malformed_ones_too() {
     assert_eq!(find(&d, &["--tasks", "498", "499"], "").2, 2);
 }
 
+// The open tasks a conversion found or is told of are printed, and a feature that is not there refused, never answered with none.
+#[test]
+fn the_tasks_a_conversion_found_are_printed() {
+    let d = tree();
+    let asked = |f: &str, named: &str| find(&d, &["--found-by", f, "T9", named], "");
+    // the tree's S7 is malformed, so it is listed with its path
+    let (out, why, code) = asked("498", "T6");
+    assert_eq!((why.as_str(), code), ("", 0));
+    let bad = "498 T06 six\nS7 [malformed] specs/open/standalone-tasks/S7.md is no task's file: ";
+    assert!(out.starts_with(bad), "{out}");
+    let none = "l7r-gate find: no feature 777 in this tree\n".to_owned();
+    assert_eq!(asked("777", ""), (String::new(), none, 2));
+}
+
 #[test]
 fn another_tree_or_a_revision_is_asked_by_its_option() {
     let (d, here) = (tree(), TempDir::new("gate-find-here"));
@@ -109,6 +123,7 @@ fn a_command_line_in_no_form_prints_the_usage() {
         &["a", "b", "c"],
         &["--bogus"],
         &["--paths", "x"],
+        &["--found-by", "498"],
     ] {
         let (out, why, code) = find(&d, args, "");
         assert_eq!((out.as_str(), code), ("", 2), "{args:?}");

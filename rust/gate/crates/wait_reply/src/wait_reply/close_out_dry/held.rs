@@ -109,6 +109,24 @@ fn an_entry_of_filed_that_matches_nothing_is_named_in_the_run_s_line() {
     has(&result, "STOPPED at step 4 - no space left");
 }
 
+// Catches a standalone task, whose reference is its id alone, taken for no task: a fault it holds filed again, or `filed` refusing it.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
+#[test]
+fn a_standalone_task_holds_a_fault_by_its_id_alone() {
+    let filed = json!([format!("S7 {ROUTE}")]);
+    let (result, calls) = held_run(&filed, "485 T65a,S12", &["1. HELD S12 - its words"]);
+    has(
+        &result,
+        &format!("settled for the close: S7 S12; held by a task open already, not filed again: {HOOKS} (S12); entries of filed that matched no code claim: none;"),
+    );
+    let asked = prompt_of(&calls, "fix-reader held1");
+    has(&asked, &format!("\n- S7: {ROUTE}\nCLAIMS (1):\n1. "));
+    let named = prompt_of(&calls, "runner drift1 naming");
+    has(&named, "filed as S7, S12.");
+    let (result, _) = held_run(&filed, "485 T65a,S12", &["1. HELD 485 T65a - its words"]);
+    has(&result, &format!("{HOOKS} (485 T65a);"));
+}
+
 // The test kept on the real program.
 mod e2e {
     use super::*;
@@ -116,28 +134,15 @@ mod e2e {
     use std::path::Path;
     use std::process::Command;
 
-    // The open tasks' own command, run as the script sends it on real `bash`: the command's own text is what it tests. Catches a task of the
-    // builder's report, of `filed` or found by the conversion, in a successor too, left out, and a closed one, the conversion,
-    // its close-out or another conversion's task put in.
+    // The open tasks' own command, run as the script sends it on real `bash`, `make` a stand-in that keeps what it was asked: which tasks
+    // are open is `make found-by`'s, tested with it. Catches a task of the builder's report or of `filed` not handed to it, one the
+    // report did not file handed over, its answer cut to other ids, and a refusal read as no open task.
     // Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
     #[test]
-    fn the_open_tasks_are_the_report_s_the_session_s_and_those_the_conversion_found() {
+    fn the_open_tasks_are_asked_of_the_gate_with_the_report_s_and_the_session_s() {
         let d = scratch("close-out-held");
         let at: &Path = &d;
-        put(at, "l7r-reports/485-T136.md", "CANDIDATES:\n- filed: T65 - the old lane tree\n- filed: 486 T3 another\n- filed: T66 closed since\n- NOT filed: seen once, T70\n");
-        put(at, "specs/485-x/tasks.md", "- [ ] T65 [bugfix] the old lane tree\n- [x] T66 done\n- [ ] T70 not filed\n- [ ] T136 [procedure: process-decision-conversion] by 485 T136\n- [ ] T655 longer\n");
-        put(at, "specs/485-x/tasks/01.md", "- [ ] T77 the text stands (process-drift in T136's close-out): x\n- [ ] T78 found by 485 T13\n- [ ] T140 [kind: docs/tooling] [procedure: close-out] found by 485 T136\n");
-        put(
-            at,
-            "specs/486-y/tasks.md",
-            "- [ ] T3 another\n- [ ] T4 found by T136\n",
-        );
-        put(at, "specs/487-z/tasks.md", "- [ ] T12 the session's\n");
-        // a feature at its cap has its filings in its successor, or in that one's (522 T92: 522 T41 and T89 one fault); their ring ends
-        put(at, "specs/485-x/spec.md", "**Successors**: 488\n");
-        put(at, "specs/488-a/spec.md", "**Successors**: 489, 485\n");
-        put(at, "specs/488-a/tasks.md", "- [ ] T41 a form in 485 T136's report\n- [x] T42 of 485 T136, done\n- [ ] T43 found by T136\n- [ ] T44 found by 485 T13\n");
-        put(at, "specs/489-b/tasks/01.md", "- [ ] T5 a form 485 T136 left\n- [ ] T6 [procedure: close-out] the close-out of 485 T136\n");
+        put(at, "l7r-reports/485-T136.md", "CANDIDATES:\n- filed: T65 - the old lane tree\n- filed: 486 T3 another\n- filed as F486.T04, a third\n- filed: `x`\n- filed: S12 a wait\n- NOT filed: seen once, T70\n");
         put(at, "l7r-close-out/x", "");
         let command = |filed: &Value| {
             let found = json!([drifted(&[(ROUTE, CODE)])]);
@@ -148,19 +153,28 @@ mod e2e {
             let line = step.lines().find_map(|l| l.strip_prefix("Run: "));
             line.unwrap().to_owned()
         };
-        let sh = |cmd: &str| {
-            let out = Command::new("bash").args(["-c", cmd]).output().unwrap();
-            assert!(out.status.success(), "{cmd}: {out:?}");
-            String::from_utf8(out.stdout).unwrap()
+        // the command's output and whether it held, `make` answering by `answer`
+        let sh = |answer: &str, cmd: &str| {
+            let whole = format!("make() {{ printf '%s\\n' \"$@\" > asked; {answer}; }}; {cmd}");
+            let out = Command::new("bash").args(["-c", &whole]).output().unwrap();
+            (String::from_utf8(out.stdout).unwrap(), out.status.success())
         };
-        let said = sh(&command(&json!(["487 T12 the session's words"])));
-        assert_eq!(said, "485 T65,485 T77,486 T3,487 T12,488 T41,489 T5\n");
+        let asked = || std::fs::read_to_string(at.join("asked")).unwrap();
+        let both = "printf '485 T65 the old 9 T9\\n486 T04 x\\nS12 y\\n'";
+        let said = sh(both, &command(&json!(["487 T12 its words", "S7 a wait"])));
+        assert_eq!(said, ("485 T65,486 T04,S12\n".to_owned(), true));
+        assert_eq!(
+            asked(),
+            "-s\nfound-by\nF=485\nT=T136\nNAMED=487 T12,S7,T65,486 T3,F486.T04,S12\n"
+        );
         let file = std::fs::read_to_string(at.join("l7r-close-out/485-T136-held1.md"));
-        has(&file.unwrap(), "485 T65 [bugfix] the old lane tree\n");
-        // no report and no task of the conversion's: none
+        has(&file.unwrap(), "485 T65 the old 9 T9\n");
+        // no report and no task open: none
         std::fs::remove_file(at.join("l7r-reports/485-T136.md")).unwrap();
-        put(at, "specs/485-x/tasks/01.md", "");
-        put(at, "specs/485-x/spec.md", "");
-        assert_eq!(sh(&command(&json!([]))), "NONE\n");
+        let none = command(&json!([]));
+        assert_eq!(sh("true", &none), ("NONE\n".to_owned(), true));
+        assert_eq!(asked(), "-s\nfound-by\nF=485\nT=T136\nNAMED=\n");
+        // refused: the step fails, never `NONE`
+        assert_eq!(sh("return 2", &none), (String::new(), false));
     }
 }
