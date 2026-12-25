@@ -65,6 +65,7 @@ fn owed(w: &World) -> Vec<Value> {
         .collect()
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again.
 #[test]
 fn the_same_case_red_twice_holds_the_snapshot_with_one_owed_line_and_nothing_ejected() {
     let runs = [
@@ -101,6 +102,7 @@ fn the_same_case_red_twice_holds_the_snapshot_with_one_owed_line_and_nothing_eje
     assert!(of(&w, "moved").is_empty());
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again.
 #[test]
 fn a_red_that_does_not_reproduce_ends_the_snapshot_green_and_moves_develop_to_it() {
     // run again green, or red only in yet another case of the same suite
@@ -122,6 +124,7 @@ fn a_red_that_does_not_reproduce_ends_the_snapshot_green_and_moves_develop_to_it
     }
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again.
 #[test]
 fn a_run_again_red_beyond_its_suite_s_cases_holds_the_snapshot() {
     let runs = [
@@ -140,6 +143,7 @@ fn a_run_again_red_beyond_its_suite_s_cases_holds_the_snapshot() {
     assert_ne!(develop_at(&w), staging_at(&w));
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again.
 #[test]
 fn a_prefix_red_on_the_snapshot_s_own_case_is_bisected_as_ever() {
     // the prefix of two red in case 1 (and case 12 beside it), the prefix of one green: the second change ejected, no run again

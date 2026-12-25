@@ -100,6 +100,7 @@ impl Shape {
     }
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone.
 #[test]
 fn a_change_of_an_open_snapshot_batch_is_asked_ejected_on_the_ruling_naming_the_batch_and_its_task()
 {
@@ -130,6 +131,7 @@ fn a_change_of_an_open_snapshot_batch_is_asked_ejected_on_the_ruling_naming_the_
     s.refused(("lane-292", &s.b, REASON), 1, "already asked");
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone.
 #[test]
 fn an_ask_with_no_batch_change_or_reason_or_naming_no_ruling_is_refused_with_its_usage() {
     let s = lane292("lane-eject-usage", "snapshot");
@@ -143,6 +145,7 @@ fn an_ask_with_no_batch_change_or_reason_or_naming_no_ruling_is_refused_with_its
     s.refused(("lane-292", &s.b, "eject it now"), 2, "ask:<trigger>");
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone.
 #[test]
 fn a_ruling_unrecorded_or_naming_another_batch_or_not_the_change_s_task_is_refused() {
     let s = lane292("lane-eject-ruling", "snapshot");
@@ -157,6 +160,7 @@ fn a_ruling_unrecorded_or_naming_another_batch_or_not_the_change_s_task_is_refus
     s.refused(("lane-292", &s.c, REASON), 1, "(477 T141)");
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone.
 #[test]
 fn a_ruling_ejecting_the_task_of_another_feature_is_refused() {
     // the ruling ejects 454 T17, not 999 T17, though the bare task id matches
@@ -230,6 +234,7 @@ fn a_live_runner_refuses_the_ask() {
     let _ = l7r_base::tool::flock(&lock, "-u");
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone.
 #[test]
 fn a_task_is_ejected_only_by_an_eject_word_before_its_feature_and_task_in_one_clause() {
     let what = serde_json::from_str::<Value>(RULED).unwrap()["what"]
@@ -253,6 +258,7 @@ fn a_task_is_ejected_only_by_an_eject_word_before_its_feature_and_task_in_one_cl
     assert!(!super::ejects("Keep S2", "standalone", "S2"));
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone.
 #[test]
 fn a_ruling_that_keeps_the_change_in_other_words_does_not_eject_it() {
     // a negating word anywhere in the clause before the task, not only the word just before the eject word

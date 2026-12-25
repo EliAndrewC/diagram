@@ -19,6 +19,7 @@ use crate::attribute::{Change, Red};
 type Writer = (String, bool);
 
 // `changes`, whose commits are `shas` in the chain's order, as the rows of `reds` are to be read against them in `tree`.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change
 #[must_use]
 pub fn narrowed(tree: &Path, reds: &[Red], changes: &[Change], shas: &[&str]) -> Vec<Change> {
     by_writer(reds, changes, shas, &|file| {

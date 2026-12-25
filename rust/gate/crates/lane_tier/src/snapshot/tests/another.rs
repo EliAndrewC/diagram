@@ -90,6 +90,7 @@ fn batch(tag: &str) -> (World, Vec<String>) {
     (w, shas)
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over.
 #[test]
 fn a_change_whose_own_red_the_batch_cures_is_passed_and_the_snapshot_s_two_reds_are_ejected() {
     let (w, shas) = batch("check-another");
@@ -117,6 +118,7 @@ fn a_change_whose_own_red_the_batch_cures_is_passed_and_the_snapshot_s_two_reds_
 
 // A prefix red with no test named may hide the snapshot's red (a crate that did not build): it is read as red, and the search
 // ends on it.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over.
 #[test]
 fn a_prefix_red_in_no_named_test_is_read_as_the_snapshot_s_red() {
     let (w, shas) = batch("check-another-silent");

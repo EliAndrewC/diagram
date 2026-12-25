@@ -60,6 +60,7 @@ pub(super) enum Again {
 // # Errors
 //
 // The rows' file or the log's line that could not be written, or an ejection's own.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together
 pub(super) fn eject(l: &Lane, s: &Snap, todo: &[&HandIn], n: usize) -> Result<Again, String> {
     let launcher = s.tree.join(LAUNCHER);
     if !launcher.is_file() {

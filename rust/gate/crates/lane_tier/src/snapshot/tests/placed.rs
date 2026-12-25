@@ -43,6 +43,7 @@ fn repairs(w: &World) -> Vec<Value> {
 
 // The change edits the file `develop` holds the finding in: `develop` is run once, nothing is ejected or bisected, and one repair is filed.
 // The next snapshot asks once more and joins it.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_finding_develop_holds_ejects_no_change_and_owes_one_repair() {
     let w = broken("placed-own");
@@ -68,6 +69,7 @@ fn a_finding_develop_holds_ejects_no_change_and_owes_one_repair() {
 }
 
 // `develop` green, red with nothing named, or red in another file's finding alone: the record's evidence stands and the change is ejected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_finding_develop_does_not_name_is_the_change_s_own() {
     for (tag, own) in [
@@ -93,6 +95,7 @@ fn a_finding_develop_does_not_name_is_the_change_s_own() {
 }
 
 // Two findings placed on one change, one of them `develop`'s: the change is ejected for the other alone.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_change_is_ejected_for_its_own_finding_alone() {
     let w = broken("placed-both");
@@ -118,6 +121,7 @@ fn cured(tag: &str, red: &dyn Fn(&dyn Fn(&str) -> bool) -> bool) -> (World, Stri
 }
 
 // Red with the cure and without it: `develop`'s own.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_finding_the_snapshot_s_cure_does_not_mend_is_develop_s_own() {
     let (w, _) = cured("placed-cured", &|has| has("broken.txt"));
@@ -127,6 +131,7 @@ fn a_finding_the_snapshot_s_cure_does_not_mend_is_develop_s_own() {
 }
 
 // The cure mends `develop`'s finding, and the change makes it again.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_finding_the_cure_mends_and_the_change_makes_again_is_the_change_s() {
     let (w, x) = cured("placed-mended", &|has| {
@@ -137,6 +142,7 @@ fn a_finding_the_cure_mends_and_the_change_makes_again_is_the_change_s() {
 }
 
 // Red with the cure alone: the red is not `develop`'s, and the record's charge stands.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_finding_only_the_cure_shows_is_not_develop_s() {
     let (w, x) = cured("placed-cure-red", &|has| has("uses.txt"));
@@ -146,6 +152,7 @@ fn a_finding_only_the_cure_shows_is_not_develop_s() {
 }
 
 // The cure was built on a change `develop` lacks: `develop` is run without it alone.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_cure_with_an_absent_base_is_left_out_of_the_run_of_develop() {
     let w = broken("placed-absent");
@@ -164,6 +171,7 @@ fn a_cure_with_an_absent_base_is_left_out_of_the_run_of_develop() {
 }
 
 // The cure edits a file a change made, so it does not apply on `develop`: the run that tried it is not judged by.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_cure_that_does_not_apply_on_develop_is_not_judged_by() {
     let w = broken("placed-unapplied");
@@ -220,6 +228,7 @@ fn names_the_red(w: &World) {
 }
 
 // A fix that names the red is handed in while `develop` is run: nothing is ejected or filed, and the line says so.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_fix_handed_in_as_develop_is_run_ends_the_red_with_nothing_ejected() {
     let w = world("placed-fixed");

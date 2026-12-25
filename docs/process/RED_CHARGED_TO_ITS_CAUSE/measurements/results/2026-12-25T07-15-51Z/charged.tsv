@@ -1,0 +1,67 @@
+day	promotion	validation	nothing to build	develop red itself	mended on staging	prefix cured later	asked by hand
+2026-11-28	0	24	0	0	0	0	0
+2026-11-29	5	4	2	0	0	0	0
+2026-11-30	17	5	1	0	0	0	0
+2026-12-01	5	4	0	0	0	0	0
+2026-12-02	14	0	2	1	0	0	0
+2026-12-03	3	4	0	0	0	0	0
+2026-12-04	3	0	0	0	0	0	0
+2026-12-05	6	3	2	2	0	0	0
+2026-12-06	6	2	2	1	0	0	0
+2026-12-07	9	2	1	1	0	0	0
+2026-12-08	6	4	4	6	1	0	0
+2026-12-09	7	3	2	4	0	0	0
+2026-12-10	2	3	1	0	0	0	0
+2026-12-12	3	1	0	0	0	0	0
+2026-12-13	2	4	2	0	0	0	0
+2026-12-14	4	3	0	0	0	0	0
+2026-12-15	6	1	1	0	0	0	0
+2026-12-16	8	3	1	0	0	0	0
+2026-12-17	3	1	0	0	0	0	0
+2026-12-18	10	2	3	5	1	0	0
+2026-12-19	3	0	0	0	0	0	0
+2026-12-20	13	1	1	0	0	0	0
+2026-12-21	6	0	1	4	0	0	0
+2026-12-22	6	0	3	0	0	0	0
+2026-12-23	5	0	3	0	0	0	0
+2026-12-24	11	0	5	2	10	2	0
+2026-12-25	2	0	0	0	0	0	0
+all	165	74	37	26	12	2	0
+
+2026-11-29T22:15:42Z	lane-24	6e1e5f4657	r49	the stale lane-25 eject's repair (2026-11-29 ~23:50Z), its change restored at 66103ae43e and on main
+2026-11-29T23:37:45Z	lane-25	a856c1616b	r51	the stale lane-25 eject's repair (2026-11-29 ~23:50Z), its change restored at 66103ae43e and on main
+2026-11-30T09:04:03Z	lane-38	393e7566a1	r71	T124 (393e7566a1) is on origin/main by the direct route; the duplicate T126 lived only in lane-38's stale snapshot
+2026-12-02T03:20:36Z	check-589	8f6b57b35b	r121	473 T08 re-applied by e62cc1c53b, on origin/main
+2026-12-02T11:42:28Z	check-668	7207d05bfe	r142	its reds were 474 T23's stale make spec-lint line and T02/T04's roster entries without fixture stubs, both fixed in r141 (a674584102); no revert of T02 or T04 o
+2026-12-05T04:05:38Z	lane-170	f41b970ba8	r224	already built - f41b970ba8 stands on staging (5bd70635d8) and develop (2631060bd1) unreverted: r224's eject revert could not be made, and the eject was owed onl
+2026-12-05T04:39:51Z	lane-171	562ef8922f	r228	already built - repair r228 answered moot as already built: 562ef8922f stands unreverted on develop and staging (the eject's revert was never made; ejected only
+2026-12-06T06:02:47Z	check-1352	7ed9cb4470	r275	already built - snapshot 7ed9cb4470's whole delta was a byte-identical second copy of runner.rs's test a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_i
+2026-12-06T22:31:27Z	lane-251	2575b63175	r295	already built - 8188bea022 (476 T12 repair r294, on staging) rebuilt test-clone-sync-hooks.sh's two sync-with-main cases in the new shape; at staging de0af45e3a
+2026-12-07T19:25:36Z	check-1688	5ab596eac1	r343	already built - staging's tip 4ef51085d7 (481 T07, repair r341) mends check-1688's red: tests/hooks/cited-idents.sh copies every ident scripts/ cites, T06's fou
+2026-12-08T14:07:09Z	lane-325	1daf3a2d01	r376	T24's 1daf3a2d01 was never reverted; it stands on staging and develop under T28's moved paths (ask:r376-t24-unrevertable)
+2026-12-08T20:36:40Z	lane-332	cbf12d974b	r394	ejected for a box ticked at develop, land/ticked.rs blind to archive parts - restored on staging, ask:lane-ejects-develop-ticks
+2026-12-08T20:37:09Z	lane-332	ff2303e44d	r399	ejected for a box ticked at develop, land/ticked.rs blind to archive parts - restored on staging, ask:lane-ejects-develop-ticks
+2026-12-08T20:37:17Z	lane-332	db20bde162	r401	ejected for a box ticked at develop, land/ticked.rs blind to archive parts - restored on staging, ask:lane-ejects-develop-ticks
+2026-12-09T04:05:01Z	lane-354	a97adfdf23	r414	ejected for 484's report.md over the md-size bar, a file T206 never touched - restored on staging, ask:report-over-size-bar
+2026-12-09T04:49:06Z	lane-355	5e7e02f44d	r416	already built - 5e7e02f44d on staging b363a7d990; lane-355's red was not T242's: preflight's regenerated building-programs part-2/3.md and specs/484 report.md o
+2026-12-10T19:37:36Z	lane-391	37a738ea58	r448	already built - r448 moot: 37a738ea58 (T11) stands on staging 1b14839434 beside T363's r449, whose refs.json rewrite over the batch cleared lane-391's refusal; 
+2026-12-13T13:54:49Z	lane-446	c7f6f2149e	r492	already built - c7f6f2149e (code) and 7fcdf095ad (477 T455 ticked, promoted onto develop at check-2514): both on develop and staging; its section archived fille
+2026-12-13T13:56:17Z	lane-446	574902e7ce	r496	already built - 574902e7ce (485 T17) on develop and staging, ticked at promotion by 8ebde2da3a (check-2518), its section archived filled in plan-done.md; lane-4
+2026-12-15T23:41:50Z	check-2821	fd0b68f209	r555	already built - 5ce1b38cc0 (485 T76 repair r554) put procedure-take in docs/records/measurement-ruled-out.jsonl on staging after check-2821's snapshot 3a1ecc855
+2026-12-16T11:03:38Z	check-2897	e8fefe7d76	r570	already built - e8fefe7d76 stands on staging unreverted; check-2897's red is 477 T573's tier-only l7r-guard.sh flake (the detached build's stderr is /dev/null (
+2026-12-18T16:33:55Z	lane-587	ab0cced003	r623	already built - eee2948b90 (490 T56 repair r621, on staging and develop): procedure/close/scope.rs's row in LEDGER_READERS, lane-587-1's one red
+2026-12-18T20:02:43Z	check-3163	4d5fe4a4b9	r628	already built - b9c08fe5b0, on staging and develop: repair r628 handed in as 490 T65 with ALSO=489:T80
+2026-12-18T20:03:07Z	check-3163	85bc2e5b89	r628	already built - b9c08fe5b0, on staging and develop: repair r628 handed in as 490 T65 with ALSO=489:T80
+2026-12-20T16:24:28Z	check-3381	770b8aab7c	r669	already built - d8462bd443 (495 T95, on staging): check-3381's one red, task crate builder_brief::tests::crate_checks::builder_checks_runs_the_tests_the_change_
+2026-12-21T20:36:44Z	check-3486	51ae244124	r688	already built - the snapshot's four reds are mended on staging after it: 62c608da0f (research pointer), c76a8b5e1b (crate_split's token), 491d186481 (stall watc
+2026-12-22T00:37:10Z	check-3491	dad7105cc1	r689	already built - a3d30bba51 on staging (501 T49): slot_tell/contents.rs:72 ends its captures_iter with .map_while(Result::ok), the only site check-3491's regex_s
+2026-12-22T00:46:02Z	check-3491	88da592419	r690	load-bound wall-clock flake, not 88da592419
+2026-12-22T19:21:50Z	check-3584	e36c49d6f8	r694	T62 is not at fault: the lane crate's flow::tests::stopped race also failed check-3580 without it, and 501 T91's 2de279bd64, on staging since 13:44 ET, already 
+2026-12-23T16:32:10Z	check-3716	1501752907	r696	498 T07 was not at fault: 509 T19's reworded comment was, its test mended; T07 is put back on staging
+2026-12-23T19:39:31Z	check-3729	5b6a96c29e	r698	its change was put back by hand as 9498236f0a, on develop since promotion 3731
+2026-12-23T20:28:50Z	check-3738	7c54119a0b	r699	T19 put back by hand with the count mended
+2026-12-24T01:21:11Z	check-3781	a29d9660a2	r702	the red is mended on staging already: 47c6efd363 corrects the two test calls, plan_procedure's tests green there
+2026-12-24T04:03:43Z	check-3795	236ca7fe5f	r704	both its changes stand on staging again, put back by hand
+2026-12-24T04:19:11Z	check-3797	37f1ebb5b2	r704	both its changes stand on staging again, put back by hand
+2026-12-24T07:37:09Z	check-3810	cb57fc4f86	r707	522 T02 was not at fault: 491 T37's crate was missing from core's closure table; both are on staging, T02 put back
+2026-12-24T16:43:49Z	check-3874	8ee807abfa	r712	mended on staging by 491 T49 c93ddd33d0

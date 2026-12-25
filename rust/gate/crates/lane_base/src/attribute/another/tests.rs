@@ -28,6 +28,7 @@ fn units(of: &[&str]) -> Vec<String> {
 const STALL: &str = "rust/guard/run_state test";
 const NOTES: &str = "rust/gate/crates/land_carry test";
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over.
 #[test]
 fn a_part_red_in_a_test_the_whole_passes_is_another_red_and_one_that_shares_a_test_is_the_whole_s()
 {
@@ -46,6 +47,7 @@ fn a_part_red_in_a_test_the_whole_passes_is_another_red_and_one_that_shares_a_te
     assert!(read(&sibling, &[STALL]));
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over.
 #[test]
 fn a_red_no_case_names_on_either_side_is_read_as_the_whole_s() {
     let red = units(&[STALL]);
@@ -60,6 +62,7 @@ fn a_red_no_case_names_on_either_side_is_read_as_the_whole_s() {
     assert!(!none(&stall(), &[STALL, "rust/guard/session test"]));
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over.
 #[test]
 fn a_suite_s_or_a_check_s_case_is_matched_by_its_unit() {
     let suite = |guard: &str, case: &str| format!("HOOK TESTS FAILED: {guard}\n  FAIL  {case}\n");
@@ -75,6 +78,7 @@ fn a_suite_s_or_a_check_s_case_is_matched_by_its_unit() {
     assert!(!another((&finding(6), &of), &finding(9), &|| of.clone()));
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over.
 #[test]
 fn a_unit_red_on_both_sides_is_another_red_only_where_each_names_its_tests() {
     let sibling = stall().replace("each_mode", "one_mode");
@@ -100,6 +104,7 @@ fn an_output_of_failing_tests_alone_is_told_from_a_suite_s_and_from_none() {
 
 // A change is spared only a red the run without it shows: the same test, or a run that names no test. A sibling test's red, or
 // another file's in the same crate, leaves the red the change's.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_red_is_there_without_its_changes_where_a_case_of_it_is_shared_or_it_names_none() {
     let sibling = stall().replace("each_mode", "one_mode");

@@ -39,6 +39,7 @@ fn walk(desc: &Desc, script: Vec<Outcome>) -> (Vec<Do>, bool) {
     (asked, end.unwrap())
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_red_is_re_checked_only_at_a_newer_staging_tip_not_yet_asked() {
     let asked = |d: &Desc| next(d, &[]) == Action::Do(Do::Tip("s1".to_owned()));
@@ -71,6 +72,7 @@ fn a_red_is_re_checked_only_at_a_newer_staging_tip_not_yet_asked() {
     }
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_green_re_check_drops_the_repair_once_the_tree_is_back_and_a_red_one_drops_nothing() {
     for (code, dropped) in [(0, true), (1, false), (-1, false)] {
@@ -105,6 +107,7 @@ fn a_checkout_that_fails_puts_head_back_discarding_nothing_and_drops_nothing() {
     assert!(!end);
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_tip_whose_crates_the_run_cannot_answer_runs_nothing() {
     let none: &[&str] = &[];

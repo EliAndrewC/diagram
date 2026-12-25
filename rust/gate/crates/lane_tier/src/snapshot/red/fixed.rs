@@ -54,6 +54,7 @@ fn answers(entries: &[Value], id: &str, batch: &str, units: &[String]) -> bool {
 
 // The newest hand-in on `staging` since the snapshot was cut that names its red, in `units` (the module's doc); none where git cannot
 // say.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search
 pub(super) fn on_staging(common: &Path, snap: &Snap, units: &[String]) -> Option<Fixed> {
     let range = format!("{}..{STAGING}", snap.s);
     let since = git(snap.tree, &["log", "--format=%H %s", &range])?;

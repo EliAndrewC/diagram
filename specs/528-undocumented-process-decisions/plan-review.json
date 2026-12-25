@@ -2457,6 +2457,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "d30afdec0a356df7782f90b7a19c39fd593321024bc0efcf0fed3554b6ac12f6",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, RED_CHARGED_TO_ITS_CAUSE, with eleven rules from the 13 findings; two pairs (10.6 with 07.18, 09.4 with 05.23) merged as one rule each",
+     "class": "within",
+     "why": "The GM asked for new idents and rules for undocumented decisions, and for duplicates to be looked for; a merged pair keeps both findings documented (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "The waiting half of 10.5 and the cut of 07.17 stay on DEPENDENT_WAITS_FOR_REPAIR, which already states them",
+     "class": "within",
+     "why": "The GM asked to check whether a thing already exists in another process decision; what is already documented is not written twice."
+    },
+    {
+     "id": "D3",
+     "summary": "How a search is cut and which suites it runs is left to T37's group, RED_BATCH_SEARCH",
+     "class": "within",
+     "why": "Placement between two groups of the same feature; the matter is still to be documented, not dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "The two names readers proposed, PROMOTION_RED_CHARGED_TO_ITS_CAUSE and REPAIR_ONLY_FOR_STANDING_RED, are not made; both tiers share one ident",
+     "class": "within",
+     "why": "Nothing is left undocumented: the rules stand on the one card, and separate idents would make the duplicates the GM warned of."
+    },
+    {
+     "id": "D5",
+     "summary": "Each rule is cited at the function that carries it in the four lane crates; a test names its rule or is listed in ident.json with why not",
+     "class": "within",
+     "why": "The GM asked for the annotation in the code and the documentation; FR-005 and SC-002."
+    },
+    {
+     "id": "D6",
+     "summary": "Comments and documents alone; no behavior changes, no code fault found and nothing filed",
+     "class": "within",
+     "why": "The GM called it a documentation task of the current state; FR-006 and SC-004."
+    },
+    {
+     "id": "D7",
+     "summary": "Labeled CONVENTION: the sessions' own choices, some on arbiter rulings; the reasons for 477 T146, T156 and T194 are said to be recorded only in their task lines",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, or the files say it is not recorded; nothing is attributed to the GM that he did not rule."
+    },
+    {
+     "id": "D8",
+     "summary": "Each rule is written as its code stands on 2026-12-25",
+     "class": "within",
+     "why": "The GM: document the current state of it."
+    },
+    {
+     "id": "D9",
+     "summary": "The measured figure (239 changes put out, 37 repairs with nothing to build) is stated as a bound, not a count of wrong charges",
+     "class": "within",
+     "why": "Dated, with its method named; it limits no work asked for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2648,6 +2710,18 @@
   },
   "### T47 Approach (checklist part A)": {
    "sha256": "700e71cf03be0cce64fb2277a149f8b1778551585f195270c610e95722f65d5d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T36 (the survey of 2026-12-24 found what a red is charged to held by no decision)": {
+   "sha256": "213cdf5ed5bdafc05ef4d893c75328ae887c0e0e048a771035e6fbc0756d0536",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "818a226a779958c4008c5639dfc01a1f44d0def511b2e8a06189725760536455",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -5093,6 +5167,70 @@
      "summary": "Comments and documents alone; no tool's behavior changes",
      "class": "within",
      "why": "FR-006 as written."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T36 (the survey of 2026-12-24 found what a red is charged to held by no decision)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, RED_CHARGED_TO_ITS_CAUSE, with eleven rules from the 13 findings; two pairs (10.6 with 07.18, 09.4 with 05.23) merged as one rule each",
+     "class": "within",
+     "why": "The GM asked for new idents and rules for undocumented decisions, and for duplicates to be looked for; a merged pair keeps both findings documented (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "The waiting half of 10.5 and the cut of 07.17 stay on DEPENDENT_WAITS_FOR_REPAIR, which already states them",
+     "class": "within",
+     "why": "The GM asked to check whether a thing already exists in another process decision; what is already documented is not written twice."
+    },
+    {
+     "id": "D3",
+     "summary": "How a search is cut and which suites it runs is left to T37's group, RED_BATCH_SEARCH",
+     "class": "within",
+     "why": "Placement between two groups of the same feature; the matter is still to be documented, not dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "The two names readers proposed, PROMOTION_RED_CHARGED_TO_ITS_CAUSE and REPAIR_ONLY_FOR_STANDING_RED, are not made; both tiers share one ident",
+     "class": "within",
+     "why": "Nothing is left undocumented: the rules stand on the one card, and separate idents would make the duplicates the GM warned of."
+    },
+    {
+     "id": "D5",
+     "summary": "Each rule is cited at the function that carries it in the four lane crates; a test names its rule or is listed in ident.json with why not",
+     "class": "within",
+     "why": "The GM asked for the annotation in the code and the documentation; FR-005 and SC-002."
+    },
+    {
+     "id": "D6",
+     "summary": "Comments and documents alone; no behavior changes, no code fault found and nothing filed",
+     "class": "within",
+     "why": "The GM called it a documentation task of the current state; FR-006 and SC-004."
+    },
+    {
+     "id": "D7",
+     "summary": "Labeled CONVENTION: the sessions' own choices, some on arbiter rulings; the reasons for 477 T146, T156 and T194 are said to be recorded only in their task lines",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, or the files say it is not recorded; nothing is attributed to the GM that he did not rule."
+    },
+    {
+     "id": "D8",
+     "summary": "Each rule is written as its code stands on 2026-12-25",
+     "class": "within",
+     "why": "The GM: document the current state of it."
+    },
+    {
+     "id": "D9",
+     "summary": "The measured figure (239 changes put out, 37 repairs with nothing to build) is stated as a bound, not a count of wrong charges",
+     "class": "within",
+     "why": "Dated, with its method named; it limits no work asked for."
     }
    ]
   }

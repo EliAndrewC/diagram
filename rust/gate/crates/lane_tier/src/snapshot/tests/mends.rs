@@ -81,6 +81,7 @@ fn ended(w: &World) {
 }
 
 // During the prefix of two, asked before the next prefix; during the prefix of three, asked before the charge.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_fix_filed_with_no_name_ends_the_search_at_the_next_prefix_or_before_the_charge() {
     for at in [2, 3] {
@@ -97,6 +98,7 @@ fn a_fix_filed_with_no_name_ends_the_search_at_the_next_prefix_or_before_the_cha
 }
 
 // A red the record places on its change at once is asked too.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_placed_change_mended_since_is_not_ejected() {
     let w = World::new("check-mends-placed");
@@ -112,6 +114,7 @@ fn a_placed_change_mended_since_is_not_ejected() {
 
 // A commit of the red's crate that mends nothing is tried once, and the search goes on to its charge; an unrelated commit after it,
 // or one alone, asks nothing.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_fix_that_mends_nothing_is_tried_once_and_an_unrelated_commit_never() {
     let (w, shas) = chain("check-mends-not");
@@ -137,6 +140,7 @@ fn a_fix_that_mends_nothing_is_tried_once_and_an_unrelated_commit_never() {
 
 // check-3782: a `[blocking]` hand-in between the red and its mend is taken first by no snapshot, which would lack the mend.
 // Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn the_next_snapshot_is_not_cut_at_a_blocking_hand_in_short_of_the_mend() {
     let (w, _) = chain("check-mends-blocking");
@@ -156,6 +160,7 @@ fn the_next_snapshot_is_not_cut_at_a_blocking_hand_in_short_of_the_mend() {
 
 // A cut is carried to the tip the red passed at, and no further; past a change whose repair was answered moot by hand, to `staging`'s.
 // Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_cut_is_carried_to_the_mend_and_past_a_moot_to_the_tip() {
     let w = World::new("check-mends-cut");
@@ -194,6 +199,7 @@ fn a_cut_is_carried_to_the_mend_and_past_a_moot_to_the_tip() {
 // A red change whose repair was ejected, that one's own repair answered moot: a cut after the change is carried to `staging`'s tip as
 // for a moot of the first repair.
 // Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_cut_is_carried_past_a_moot_of_the_repair_s_own_repair() {
     let w = World::new("check-mends-cut-next");

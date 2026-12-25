@@ -24,6 +24,7 @@ fn runs_at(w: &World, p: &str) -> Vec<(bool, i64)> {
 }
 
 // The cure's list stands in its `done` line, or in the lists' own file, or its line names its base's commit alone.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_cure_red_for_a_change_the_prefix_lacks_is_not_charged_and_the_red_change_is() {
     for form in ["in-line", "apart", "base-at"] {
@@ -63,6 +64,7 @@ fn absent(form: &str) {
     assert!(first.is_none(), "{first:?}");
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_cure_red_itself_is_charged_at_its_own_place_though_the_prefixes_lack_its_base() {
     let w = world("cures-red");
@@ -74,6 +76,7 @@ fn a_cure_red_itself_is_charged_at_its_own_place_though_the_prefixes_lack_its_ba
     assert_eq!(ejected(&w), [b]);
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_change_red_with_and_without_a_cure_whose_base_it_lacks_is_charged() {
     let w = world("cures-both");
@@ -88,6 +91,7 @@ fn a_change_red_with_and_without_a_cure_whose_base_it_lacks_is_charged() {
 
 // A suite's red is asked of the prefix before its placed change with the cures too (`red/named.rs`): red there for the cure's
 // absent base alone, the change is not spared.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_placed_change_is_not_spared_for_a_cure_whose_base_the_prefix_before_it_lacks() {
     let w = world("cures-spared");
@@ -198,6 +202,7 @@ fn passed_for_its_base(tag: &str, red: &dyn Fn(&dyn Fn(&str) -> bool) -> Option<
     assert_eq!(same, [false, true], "{at_base:?}");
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_prefix_red_twice_in_no_named_case_is_passed_where_the_cure_s_base_is_green() {
     passed_for_its_base("cures-two-silent", &|has| {
@@ -207,6 +212,7 @@ fn a_prefix_red_twice_in_no_named_case_is_passed_where_the_cure_s_base_is_green(
 }
 
 // Without the cure the prefix fails a case the snapshot fails too, for another reason; with it the crate does not build.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_prefix_red_twice_in_a_case_of_the_snapshot_is_passed_where_the_cure_s_base_is_green() {
     passed_for_its_base("cures-two-named", &|has| {
@@ -222,6 +228,7 @@ fn a_prefix_red_twice_in_a_case_of_the_snapshot_is_passed_where_the_cure_s_base_
 
 // The red change stands before the cure's base, so the longer prefix is red too. The two runs of the prefix before it fail a case
 // each and share none, so that one is passed over; the red change fails the same cases both times and is ejected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_prefix_red_in_two_cases_that_differ_is_passed_though_the_cure_s_base_is_red() {
     let w = broken("cures-two-apart");
@@ -242,6 +249,7 @@ fn a_prefix_red_in_two_cases_that_differ_is_passed_though_the_cure_s_base_is_red
 
 // The suite of a placed change is red before it with the cures and without, in a case each time that is not the other's: it is red
 // there for the cure's sake alone, and the change is not spared.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_placed_change_is_not_spared_for_two_reds_of_its_suite() {
     let w = broken("cures-two-spared");
@@ -302,6 +310,7 @@ fn silent(has: &dyn Fn(&str) -> bool) -> Option<String> {
     (absent || mends || own || has("worse.txt")).then(String::new)
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn of_the_changes_up_to_a_red_base_the_one_whose_removal_is_green_is_ejected() {
     let (w, y, after, _) = red_base("cures-brought", &[("T04", "bad.txt")]);
@@ -311,6 +320,7 @@ fn of_the_changes_up_to_a_red_base_the_one_whose_removal_is_green_is_ejected() {
 }
 
 // Two changes, each red in a crate of its own: the removal of the one turns its crate green and leaves the other's red.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn of_two_changes_red_in_their_own_crates_the_first_whose_removal_turns_its_crate_green_is_ejected()
 {
@@ -333,6 +343,7 @@ fn of_two_changes_red_in_their_own_crates_the_first_whose_removal_turns_its_crat
 }
 
 // Two changes that bring one red: no removal takes it away, so none is charged, and the red is one repair at `staging`'s tip.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_red_that_no_one_removal_takes_away_ejects_nothing_and_is_filed_as_the_hand_ins() {
     let then = [("T04", "bad.txt"), ("T02", "worse.txt")];
@@ -354,6 +365,7 @@ fn a_red_that_no_one_removal_takes_away_ejects_nothing_and_is_filed_as_the_hand_
 }
 
 // The red change's file is changed again after it, so its revert does not apply: it is not asked, and nothing is ejected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_change_whose_revert_does_not_apply_is_not_asked() {
     let w = broken("cures-no-revert");

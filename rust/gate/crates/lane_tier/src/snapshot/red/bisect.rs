@@ -358,6 +358,7 @@ type Prefixed = (Ran, PathBuf, Vec<String>, String);
 // One prefix of length `k` run (step 2), each repair it wants applied (step 2b) and each cure it lacks (step 2a), as `run` says
 // ([`Run`]), or answered without a run (`known.rs`): what it came to ([`Ran`]), the tier's tree, left clean at the prefix, the
 // repairs applied, and the commit its tree was run at. Length 0 is `develop`, run with every repair `with` holds.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged
 fn prefix(t: &Tier, snap: &Snap, with: &With, k: usize, run: Run) -> Result<Prefixed, End> {
     let With {
         spans,

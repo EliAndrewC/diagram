@@ -12,6 +12,7 @@ fn owned(xs: &[&str]) -> Vec<String> {
     units(xs)
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn one_step_over_crate_units_is_checkable_each_crate_once() {
     let got = checkable(&units(&[
@@ -28,6 +29,7 @@ fn one_step_over_crate_units_is_checkable_each_crate_once() {
 }
 
 // A cover-build or cover-run unit is the `cover` step over its crates, a file that the cover step names among them.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn cover_units_are_one_cover_step_over_their_crates_and_files() {
     let got = checkable(&units(&[
@@ -39,6 +41,7 @@ fn cover_units_are_one_cover_step_over_their_crates_and_files() {
     assert_eq!(got, Some(("cover".to_owned(), want)));
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_failing_test_s_file_is_the_test_step() {
     let got = checkable(&units(&["rust/a/src/x.rs test", "rust/b test"]));
@@ -48,6 +51,7 @@ fn a_failing_test_s_file_is_the_test_step() {
 
 // A test that fails under coverage is recorded as its crate's `cover-run` beside its file's `test`. The two are one `cover` run
 // over both, whichever comes first.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_test_beside_a_cover_run_is_one_cover_step() {
     let got = checkable(&units(&[
@@ -62,6 +66,7 @@ fn a_test_beside_a_cover_run_is_one_cover_step() {
     assert_eq!(got, Some(("cover".to_owned(), want)));
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn other_reds_are_not_checkable() {
     for us in [
@@ -103,6 +108,7 @@ fn a_file_s_crate_is_the_nearest_package_above_it() {
 }
 
 // Where the tip lacks a path, or a file is under no crate, no re-check is made and the red stands.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_missing_path_or_a_file_under_no_crate_is_not_checkable() {
     let d = tree("recheck-none");
@@ -239,6 +245,7 @@ fn an_attempt_file_that_cannot_be_created_is_a_run_that_could_not_start() {
 }
 
 // A red is checked again only where `staging` has moved since the batch's last re-check; another batch's does not count.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_batch_is_asked_once_a_tip() {
     let line = |id: &str, tip: &str| json!({"event": EVENT, "batch": id, "staging": tip});
@@ -249,6 +256,7 @@ fn a_batch_is_asked_once_a_tip() {
 }
 
 // A green re-check's end line names the units, the tip, the step and its output. Only the tip such a batch froze is waited on.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_green_re_check_ends_the_batch_by_its_line_and_holds_its_frozen_tip() {
     use crate::run::bare::{changes, gap, redden, reds};
@@ -328,6 +336,7 @@ mod e2e {
     }
 
     // The red of a crate of unit tests alone is one `cover` re-check. It is red here, since the fixture has no Makefile.
+    // Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
     #[test]
     fn a_test_of_a_unit_tests_only_crate_beside_a_cover_run_is_one_cover_re_check() {
         let w = world_with("lane-recheck-unit");
@@ -348,6 +357,7 @@ mod e2e {
 }
 
 // A test or a coverage run asks the machine as it is now; a lint and a format read the tree alone and stand on their kept greens.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_afresh.
 #[test]
 fn a_re_check_of_tests_stands_on_no_kept_green() {
     for (step, fresh) in [

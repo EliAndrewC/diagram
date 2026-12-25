@@ -27,6 +27,7 @@ const MAKEFILE: &str = concat!(
     "\tgit push -q origin HEAD:main\n",
 );
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together.
 #[test]
 fn a_batch_with_two_refused_changes_ejects_both_in_one_attempt() {
     let w = world_of("flow-rows-again", MAKEFILE, &|root| {

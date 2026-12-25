@@ -65,6 +65,7 @@ fn a_red_answers_the_crates_or_the_suite_it_is_run_again_over() {
 
 // The runs that answer a red's units, each crate and suite once: whole where every unit is answered by one, never over no unit, a
 // unit read as no red, a lint, or a crate the tree lacks.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_afresh.
 #[test]
 fn a_red_is_asked_afresh_over_its_crates_and_suites() {
     let dir = l7r_base::tempdir::TempDir::new("attribute-afresh");

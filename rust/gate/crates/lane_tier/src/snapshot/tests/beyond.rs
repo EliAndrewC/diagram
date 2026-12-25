@@ -71,12 +71,14 @@ fn waiting(tag: &str, sound: &str, red: &dyn Fn(&dyn Fn(&str) -> bool) -> Option
     assert_eq!(ejected(&w), [x]);
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_snapshot_cut_before_a_waiting_cure_ejects_no_change_for_the_red_the_cure_mends() {
     waiting("beyond-waits", "one.txt", &silent);
 }
 
 // The red names the suite of the sound change's own file, so the record places it there.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn nor_is_a_change_ejected_that_the_record_places_that_red_on() {
     waiting("beyond-placed", "scripts/sync-with-main.sh", &|has| {
@@ -114,6 +116,7 @@ fn two_cures(tag: &str, change: &str) -> (World, String, String) {
     (w, s, second)
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_first_cure_s_prefix_red_for_what_a_second_one_mends_ejects_nothing_and_the_whole_tip_is_run() {
     let (w, _, second) = two_cures("beyond-first", "one.txt");
@@ -125,6 +128,7 @@ fn a_first_cure_s_prefix_red_for_what_a_second_one_mends_ejects_nothing_and_the_
 }
 
 // `develop` green with the cures the snapshot holds: the red is the change's own.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_red_change_is_ejected_though_a_cure_stands_past_the_snapshot_where_develop_is_not_red() {
     let (w, x, second) = two_cures("beyond-green", "bad.txt");
@@ -139,6 +143,7 @@ fn a_red_change_is_ejected_though_a_cure_stands_past_the_snapshot_where_develop_
     assert!(holds(&w, DEVELOP, "uses2.txt"), "the second cure {second}");
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_cure_ejected_itself_is_no_cure_and_the_red_is_develop_s_to_repair() {
     let (w, _, second) = two_cures("beyond-ejected", "one.txt");
@@ -153,6 +158,7 @@ fn a_cure_ejected_itself_is_no_cure_and_the_red_is_develop_s_to_repair() {
 }
 
 // The second cure answers a repair filed for the snapshot: the red is said as mended by it, as a bisection ended by one says it.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_cure_that_names_the_red_ends_it_as_mended() {
     let (w, _, second) = two_cures("beyond-names", "one.txt");

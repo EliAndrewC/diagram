@@ -21,6 +21,7 @@ fn blamed(sha: &str, on_develop: bool) -> Vec<usize> {
     (0..out.len()).filter(holds).collect()
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change.
 #[test]
 fn a_failing_file_is_left_with_its_last_writer_alone_and_with_none_where_a_filing_wrote_it() {
     assert_eq!(blamed("c1", true), [0]);

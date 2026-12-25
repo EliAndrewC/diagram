@@ -22,6 +22,7 @@ fn a_red(b: &Bare) -> Redden {
 }
 
 // A unit no run of a crate or a suite answers is never asked of the base: a coverage gap, a crate it lacks, a review's finding.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn only_what_a_crate_s_or_a_suite_s_run_answers_is_asked() {
     let b = bare("lane-base-answered");
@@ -37,6 +38,7 @@ fn only_what_a_crate_s_or_a_suite_s_run_answers_is_asked() {
 }
 
 // The base's run counted, and its red read by the case it names: the change's own test is the base's, another test of its crate not.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_red_run_of_the_base_is_read_by_its_failing_case() {
     let b = bare("lane-base-asked");

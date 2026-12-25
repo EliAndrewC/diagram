@@ -36,6 +36,7 @@ fn mend(chain: &[String], under: &[usize], to: usize) -> Repair {
 }
 
 // The red changes a prefix lacks are applied before the mend, each once, and none that the prefix holds.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_mend_is_applied_behind_the_red_changes_the_prefix_lacks() {
     let (dir, c) = at_first(
@@ -60,6 +61,7 @@ fn a_mend_is_applied_behind_the_red_changes_the_prefix_lacks() {
 
 // A red change that stops here is left out and the mend tried alone. A mend that stops takes the red changes brought for it out with it,
 // and leaves what another repair applied.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn what_does_not_apply_is_left_out() {
     // the second change edits a file the first one adds, which this prefix lacks

@@ -1,0 +1,85 @@
+{
+  "label": "CONVENTION",
+  "summary": "A red puts out the changes that caused it and no others, and nothing where the cause is elsewhere or already mended",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a change put out for a red that develop, a lack of the prefix, the machine or another change explains, or with its mend on staging"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "promotion's reading and search of a red (rust/gate/crates/lane_tier/src/snapshot/red.rs and red/)"
+    },
+    {
+      "kind": "tool",
+      "what": "validation's (rust/gate/crates/lane_snapshot/src/run/snapshot/red/, recheck.rs, rows_again.rs) and make lane-eject (rust/gate/crates/lane_batch/src/eject_ask.rs)"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/charged.py counts, in the lane's and the pool's logs, the changes put out for a red and those whose repair had nothing to build, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_base/src/attribute/another/tests.rs::an_output_of_failing_tests_alone_is_told_from_a_suite_s_and_from_none",
+      "why": "how an output is read as failing tests alone, before the rule is asked"
+    },
+    {
+      "tests": "rust/gate/crates/lane_base/src/attribute/tests/answers.rs",
+      "why": "which step, crates or suite a red's name stands for"
+    },
+    {
+      "tests": "rust/gate/crates/lane_base/src/attribute/tests/located.rs",
+      "why": "how a shell check's finding and a refusal's checks are read; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/eject_ask/tests.rs",
+      "why": "which batches and changes the command can take at all, the live runner, and the log; not the ruling it needs"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/step/tests.rs",
+      "why": "how the tree is put back after a failed checkout"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/tests.rs",
+      "why": "how a file's crate and the tip are read, when a batch waits after its end, and a run that could not start"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
+      "why": "the order of the steps a red batch goes through, and the fix-up, review and bisection beside this rule"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
+      "why": "the fix-up's own delta and the words the gates are told; which changes leave together is the flow test's"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs",
+      "why": "how a revert falls back and which event log lines are kept"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/tip/tests.rs",
+      "why": "a repair's turn taken elsewhere, and a tree that cannot be read"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs",
+      "why": "an error of the step"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/tests/placed.rs",
+      "why": "an error of the step"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/tests/stray.rs",
+      "why": "an error of the step"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs",
+      "why": "where a snapshot is cut or carried for an unreverted change, DEPENDENT_WAITS_FOR_REPAIR's"
+    }
+  ]
+}

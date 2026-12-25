@@ -21,6 +21,7 @@ fn lane_328() -> [crate::attribute::Change; 2] {
     ]
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change.
 #[test]
 fn a_row_naming_a_failing_line_names_the_change_holding_its_file_alone() {
     let read = reds(&[], SPAN, &at("/lane"), LANE_328);
@@ -35,6 +36,7 @@ fn a_row_naming_a_failing_line_names_the_change_holding_its_file_alone() {
 }
 
 // The document a refusal cites is never the file at fault, so a failing line no change holds names no change.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change.
 #[test]
 fn a_failing_line_no_change_holds_names_no_change_whatever_its_message_cites() {
     let read = reds(&[], SPAN, &at("/lane"), LANE_328);
@@ -47,6 +49,7 @@ fn a_failing_line_no_change_holds_names_no_change_whatever_its_message_cites() {
 // The place an owed notice names is no problem's either.
 const LANE_606: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  push-checks: sync-with-main: a process ident's directory is incomplete or its ident.json malformed, or a PROCESS: citation or a COVERED row names no ident (above) - feature 479 T05, docs/process/process-idents.md; each line above says the fix - it said: check-process-idents: owed: scripts/a.sh:2 cites OLD_RULE, retired | check-process-idents: 110 ident(s) | (+1 more line(s)) | check-process-idents: 1 problem(s)\nmake: *** [Makefile:864: land] Error 2\n";
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change.
 #[test]
 fn a_change_holding_only_what_a_refusal_cites_or_a_notice_names_is_not_blamed() {
     let read = reds(&[], SPAN, &at("/lane"), LANE_606);
@@ -57,6 +60,7 @@ fn a_change_holding_only_what_a_refusal_cites_or_a_notice_names_is_not_blamed() 
 }
 
 // A check may open a failing line's path with a `/`: the change holding the file is named, not one holding a cited page.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change.
 #[test]
 fn a_failing_line_s_rooted_path_names_the_change_holding_its_file() {
     let said = "land: Every refusal:\n  push-checks: /specs/461-x/a.md:3: task id T01 is taken - see docs/b.md\n";
@@ -106,6 +110,7 @@ fn a_shell_check_s_finding_opening_with_no_path_is_read_by_the_paths_it_names() 
 }
 
 // The file a failing line stands in, read of one row, never of the document its message cites.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change.
 #[test]
 fn a_row_fails_in_the_file_of_its_failing_line_alone() {
     let read = reds(&[], SPAN, &at("/lane"), LANE_328);

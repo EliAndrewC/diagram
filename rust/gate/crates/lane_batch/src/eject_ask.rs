@@ -169,6 +169,7 @@ fn asked(
 // A ruling names every change of the batch, those it keeps among them, so the task's name alone proves nothing: "Re-run the batch
 // with 477 T141 and 454 T15 only", "Do not eject 454 T15". Nor is it enough to look at the word just before the eject word: "Re-run
 // without ejecting 454 T15" would be caught, but not "no need to eject 454 T15" or "Eject neither 454 T15 nor 477 T141".
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone
 fn ejects(what: &str, feature: &str, task: &str) -> bool {
     // a standalone task's id names it alone
     let id = if l7r_base::py_text::is_standalone(task) {

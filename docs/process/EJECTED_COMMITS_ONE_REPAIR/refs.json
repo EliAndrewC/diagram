@@ -32,6 +32,8 @@
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/process-decisions/part-9.md",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs"

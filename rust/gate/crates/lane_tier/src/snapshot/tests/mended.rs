@@ -91,6 +91,7 @@ fn mended(w: &World, fix: &str) {
 }
 
 // Wherever the hand-in comes, no check is begun after the one it came during.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_hand_in_naming_the_snapshot_ends_its_bisection_at_the_next_check() {
     for at in 1..=6 {
@@ -113,6 +114,7 @@ fn a_hand_in_naming_the_snapshot_ends_its_bisection_at_the_next_check() {
     }
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_repair_filed_for_the_snapshot_ends_its_bisection_and_is_named() {
     let (w, _) = chain("check-mended-repair");
@@ -141,6 +143,7 @@ fn ejected_all_the_same(w: &World, bad: &str, meanwhile: &dyn Fn()) {
     assert!(of(w, "owed").iter().all(|l| l["fixed"].is_null()));
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_filing_or_a_hand_in_that_names_nothing_ends_no_bisection() {
     let (w, shas) = chain("check-mended-filing");
@@ -155,6 +158,7 @@ fn a_filing_or_a_hand_in_that_names_nothing_ends_no_bisection() {
 }
 
 // A fix ejected since it was handed in mends nothing.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_hand_in_ejected_since_ends_no_bisection() {
     let (w, shas) = chain("check-mended-ejected");

@@ -16,6 +16,7 @@ use crate::log;
 
 // The commit the cut `to` of the chain `develop` `d`..`s` is carried to (the module's doc); none where it stands.
 // PROCESS: LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search
 pub(super) fn past(
     common: &Path,
     tree: &Path,

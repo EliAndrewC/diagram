@@ -63,6 +63,7 @@ fn cases_of(common: &Path, lane: &[Value], u: &Unreverted) -> Vec<Case> {
 
 // The units of `reds` that are an unreverted change's, taken out of them: each change with its units (the module's doc), read against
 // the failing cases of the snapshot's `output`.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.known_red_charged_once
 pub(super) fn take<'a>(
     common: &Path,
     lane: &[Value],

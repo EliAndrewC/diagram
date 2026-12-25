@@ -474,6 +474,7 @@ struct Own {
 // tests' files of such a crate ([`shows`]), asked before placement and bisection alike. None where there is no such unit: a unit of no
 // crate's `test` or `build`, a crate `develop` does not hold, a probe green. Each crate is probed once a snapshot, in one tree brought
 // once, and afresh ([`probe`]): it asks whether `develop` is red now, on this machine, which no kept green says.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first
 fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> {
     let attempt = snap
         .attempt

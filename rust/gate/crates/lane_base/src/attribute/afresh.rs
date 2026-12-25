@@ -12,6 +12,7 @@ use super::{Red, Rerun};
 pub const FRESH: &str = "L7R_RUST_FRESH=1";
 
 // The target that runs the tests of the crate at `dir` afresh.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_afresh
 #[must_use]
 pub fn probe(dir: &str) -> String {
     format!("rust-test CRATE={dir} {FRESH}")
@@ -19,6 +20,7 @@ pub fn probe(dir: &str) -> String {
 
 // The target that runs the hook suites of `guards` alone: nothing differs from `HEAD`, so no suite is picked but the named, which
 // stand on no stamp.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_afresh
 #[must_use]
 pub fn suites_alone(guards: &[String]) -> String {
     format!("hooks-test HOOKS_OWN=HEAD HOOKS_NAMED={}", guards.join(","))
