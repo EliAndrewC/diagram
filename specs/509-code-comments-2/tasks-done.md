@@ -105,6 +105,8 @@
 - [x] T48 [kind: docs/tooling] the Makefile's help of archive-split is stale: it says parts of at most 64 KiB where MD_BOUND is 20,000 bytes, and that it is the one way a feature is first split where a tick also splits a flat record past TRIGGER (Makefile:833)
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T49 [bugfix] [kind: local/tooling] the discard guard misreads two forms: `git checkout Makefile` (one name with no slash or dot, no `--`) passes as a branch switch though git restores the file, its uncommitted changes lost; and `git restore -S <file>`, the short form of --staged, is judged a discard (rust/guard/tree_rules/src/guards/discard_hooks.rs, targets; read from the code by 505 T69's reader, not run) Withdrawn 2026-12-25: done and on staging in 62b054c52f, the discard guard reads each git call by the shared reader, and T49's bare file name and -S by the same: no work dropped
+      research: rendering
 - [x] T58 [kind: docs/tooling] (waits: T34 lands) the last batch of 505 and 509: the comments of the 36 Rust files under rust/guard that no record of the two names as read (the builder-confine and builder-stop guards, moved to rust/guard/builders after their row was packed, and files other features added since) to the comment standard of spec 505, comments alone: its row of batch-files.tsv, and every .rs file no record names as done by then, so that it closes FR-001 of 505 (FR-002, held to T34's measure)
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
