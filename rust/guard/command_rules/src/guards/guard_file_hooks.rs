@@ -40,8 +40,10 @@ fn hit(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
+static RECIPE_COMMENT_OPENS: LazyLock<Regex> = LazyLock::new(|| re(r"^\t\s*@?\s*:"));
 static RECIPE_COMMENT: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"^\t\s*@?\s*:\s+"((?:[^"\\]|\\.)*)""#));
+    LazyLock::new(|| re(r#"^\t\s*@?\s*:\s+"((?:[^"\\]|\\.)*)("|\z)"#));
+static ONE_SHELL: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\.ONESHELL\s*:"));
 static UNESCAPED_SUBST: LazyLock<Regex> = LazyLock::new(|| re(r"(?<!\\)\$\$[({]"));
 
 fn git_out(path: &str, arg: &str) -> String {
@@ -208,17 +210,52 @@ pub(crate) fn read_context(path: &str) -> Option<&'static str> {
     })
 }
 
+// The command the shell is handed from `lines[0]` on, and whether it runs to the end of the text. Make hands over a line
+// ending in an odd run of backslashes with the next, whose leading tab it takes off, and inside a double-quoted string
+// the shell drops the backslash and the newline. Under `.ONESHELL` every line of a recipe goes to one shell.
+fn shell_command(lines: &[&str], one_shell: bool) -> (String, bool) {
+    let mut out = String::new();
+    for (i, line) in lines.iter().enumerate() {
+        let line = line.strip_prefix('\t').filter(|_| i > 0).unwrap_or(line);
+        let backslashes = line.bytes().rev().take_while(|b| *b == b'\\').count();
+        if backslashes % 2 == 1 {
+            out.push_str(&line[..line.len() - 1]);
+            continue;
+        }
+        out.push_str(line);
+        match lines.get(i + 1) {
+            Some(next) if one_shell && next.starts_with('\t') => out.push('\n'),
+            Some(_) => return (out, false),
+            None => {}
+        }
+    }
+    (out, true)
+}
+
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.tree_scanned
-// (1-based line, the line) of every `: "..."` recipe comment whose string would RUN something.
+// (1-based line, the line) of every `: "..."` recipe comment whose string would RUN something, whichever line the
+// string closes on; the line given is the one the comment opens on. A string the text ends inside is read as far as it
+// goes, since an Edit's new text can stop before the closing quote. One its finished command leaves open is a syntax
+// error to the shell, which runs none of it.
 pub(crate) fn recipe_hazards(text: &str) -> Vec<String> {
+    let lines: Vec<&str> = text.split('\n').collect();
+    let one_shell = hit(&ONE_SHELL, text);
     let mut out = Vec::new();
-    for (n, line) in text.split('\n').enumerate() {
-        let Ok(Some(m)) = RECIPE_COMMENT.captures(line) else {
+    for (n, line) in lines.iter().enumerate() {
+        if !hit(&RECIPE_COMMENT_OPENS, line) {
+            continue;
+        }
+        let (command, to_the_end) = shell_command(&lines[n..], one_shell);
+        let Ok(Some(m)) = RECIPE_COMMENT.captures(&command) else {
             continue;
         };
         let body = m.get(1).map_or("", |g| g.as_str());
+        let closed = m.get(2).is_some_and(|g| !g.as_str().is_empty());
+        if !closed && !to_the_end {
+            continue;
+        }
         if !executing_backticks(body, true).is_empty() || hit(&UNESCAPED_SUBST, body) {
             out.push(format!("{}: {}", n + 1, line.trim()));
         }
