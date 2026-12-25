@@ -23,3 +23,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T10 [bugfix] [kind: local/tooling] the review ledger records a reply with findings as FAITHFUL / nothing where the reply quotes a verdict word: verdict_of in rust/guard/shared/event_log/src/guards/event_log_hooks.rs takes the first VERDICT word in the first 600 characters before it reads the count on the opening line, so make ledger-owed WRITE= (rust/gate/crates/reviews/src/reviews/ledger_passes/rows.rs) wrote 3 of the 5 rows of 524 T59 wrong on 2026-12-24 (format1 with 4 findings, drift1 and drift2 with 1 DRIFTED each; put right by hand in 526 T01); process-format and process-drift replies are read by their own summary line
       research: rendering
+- [ ] T12 [detection] [bugfix] [kind: local/tooling] a paid CI run for a standalone task (specs/498-standalone-tasks) asks for a FAITHFUL spec, which a standalone task has none of by design, so the run could never start: ci/features.rs passes over the spec question there and asks what the task's own line and plan section owe (found by 498 T28, 2026-12-24)
+      research: rendering
