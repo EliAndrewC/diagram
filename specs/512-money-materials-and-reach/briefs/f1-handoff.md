@@ -19,3 +19,5 @@ THE ARCHIVE SEARCHES: 512a-1, 512b-1 and 512b-2 ran whole. The word half of 512a
 STILL OPEN: `found.jsonl`'s two rows on 0257; `osaka-shi-shi-2-ndl`'s words on the order of 1793 (m1-checks.md, FOR THE MERGE), its entry held by pages10; 0470's Koka 3, printed 1847 in the source, is told in its comment.
 
 CHECKS, one round each, on what this session changed: quote-check 0388 (1 PARTIAL, its EDIT applied), 0402, 0470 and 0576 (all SUPPORTS); translation-check on the four, 8 FAITHFUL, 0576's `city-wall-lime` among them; record-format on the four, no finding; source-reader on `suzhou-carriage`, READ, its scope narrowed to the three counties; source-applicability on the two entries (Kitano: its wages are two houses' figures and food is not told of, applied; Ito honest). The Zhenyang row behind 0470's `jiangsu-distance` and Suzhou's lime rows behind 0576, matched by no earlier round, were read in the served sheets and hold.
+
+T03 to T05 were ticked by another session the same evening, T01 and T02 by this one. The glossary term "Yuanhe era" now also says that Yuanhe is a county of Suzhou, since six notes name the county and their hover gave the Tang reign alone.
