@@ -212,7 +212,7 @@ fn a_finished_run_is_surfaced_once_with_its_age() {
 fn a_gate_whose_output_is_thrown_away_is_waited_on_by_its_pid() {
     assert_eq!(
         super::run_said(7, "done", "/dev/null"),
-        "  pid 7 `make done`, no output file: wait on it in the background: tail --pid=7 -f /dev/null"
+        "  pid 7 `make done`, no output file: tail --pid=7 -f /dev/null"
     );
 }
 
@@ -228,7 +228,8 @@ fn a_finished_run_rides_on_the_refusal_of_a_live_one() {
     let first = refused(&w.run("Stop"));
     assert!(
         first.contains("IS STILL RUNNING")
-            && first.contains("Another run, `make done`, finished 0s ago: failed (47s). Read it")
+            && first.contains("Another run, `make done`, finished 0s ago: failed (47s). Read its record before you report on it: /")
+            && first.contains("a.json")
     );
     assert!(w.run("UserPromptSubmit").is_empty());
     std::fs::remove_file(w.clone.join(".git/live-run.told")).unwrap();
@@ -285,12 +286,13 @@ fn an_unwatched_run_refuses_the_turn_once_per_root() {
     let first = refused(&w.run("Stop"));
     assert!(
         // the wait names the output, so the run line says it once
-        first.contains("IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT:")
+        first.contains("IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT. Wait on it in the background:\n")
             && first.contains(&format!(
-                "pid 100 `make done`: wait on it in the background: until grep -qE \"gate green|GATE NOT GREEN|GATE FAILED\" {}; do sleep 20; done",
+                "pid 100 `make done`: tail --pid=100 -f /dev/null; tail -20 {}\n",
                 log.display()
             ))
-            && first.contains("GATE FAILED")
+            && !first.contains("until ")
+            && first.matches("in the background").count() == 1
     );
     assert!(!first.contains("pid 101") && w.run("Stop").is_empty());
     std::fs::write(w.clone.join(".git/live-run.told"), "7,8").unwrap();
@@ -305,7 +307,10 @@ fn a_verify_gate_is_told_to_wait_with_make() {
     std::fs::write(&log, "").unwrap();
     w.add(100, "gmake", 1, &w.clone, &["make", "done"], Some(&log));
     let text = refused(&w.run("Stop"));
-    assert!(text.contains("pid 100 `make done`") && text.contains("make verify-wait"));
+    assert!(text.contains(&format!(
+        "pid 100 `make done`, output in {}: make verify-wait\n",
+        log.display()
+    )));
 }
 
 // Asserts LIVE_RUN_NOT_ABANDONED.tracked_passes.
@@ -499,7 +504,7 @@ fn a_run_its_still_running_builder_started_lets_the_turn_close_until_the_builder
     ]);
     let text = refused(&w.stop_in(&tr));
     let named = format!(
-        "pid 100 `make rust-test`: wait on it in the background: tail --pid=100 -f /dev/null; tail -20 {}",
+        "pid 100 `make rust-test`: tail --pid=100 -f /dev/null; tail -20 {}",
         out.display()
     );
     assert!(text.contains(&named));
@@ -559,9 +564,8 @@ fn a_run_that_ends_while_it_is_read_is_no_run() {
     std::fs::write(w.proc.join("100/stat"), "100 (make) Z 1 0 0").unwrap();
     assert!(w.run("Stop").is_empty());
     std::fs::write(w.proc.join("100/stat"), "100 (make) S 1 0 0").unwrap();
-    assert!(refused(&w.run("Stop")).contains(
-        "pid 100 `make quick`, no output file: wait on it in the background: tail --pid=100 -f /dev/null"
-    ));
+    assert!(refused(&w.run("Stop"))
+        .contains("pid 100 `make quick`, no output file: tail --pid=100 -f /dev/null"));
 }
 
 // A run is its starter's to wait on. One whose launch line has another session's `sid` is that session's run, its own Stop's to
@@ -599,8 +603,7 @@ fn another_session_s_run_or_a_builder_s_sub_agent_s_is_left_to_its_starter() {
     // the sub-agent has stopped: refused in full, and again in one line
     let ended = notice("asub", r#"Agent \"review\" completed"#);
     std::fs::write(own.join("agent-abuild.jsonl"), format!("{launch}{ended}\n")).unwrap();
-    assert!(refused(&sub.stop_in(&tr))
-        .contains("pid 100 `make rust-test`: wait on it in the background"));
+    assert!(refused(&sub.stop_in(&tr)).contains("pid 100 `make rust-test`: tail --pid=100 "));
     std::fs::remove_file(sub.clone.join(".git/live-run.told")).unwrap();
     assert!(refused(&sub.stop_in(&tr)).starts_with("still: A MAKE RUN THIS SESSION"));
     // a Stop that passes without the block - a waiter on the run's output - and its return is said in full
@@ -612,8 +615,7 @@ fn another_session_s_run_or_a_builder_s_sub_agent_s_is_left_to_its_starter() {
         .quiet_stop(Some(&tr))
         .contains("a waiter (pid 200) is watching"));
     std::fs::remove_dir_all(sub.proc.join("200")).unwrap();
-    assert!(refused(&sub.stop_in(&tr))
-        .contains("pid 100 `make rust-test`: wait on it in the background"));
+    assert!(refused(&sub.stop_in(&tr)).contains("pid 100 `make rust-test`: tail --pid=100 "));
 }
 
 // A compaction forgets what was said: a run refused in full, then in one line, is refused in full again, its command with it, after
@@ -626,7 +628,7 @@ fn after_a_compaction_the_run_refusal_is_said_in_full_again() {
     w.launched("bgone", Some("agone"));
     let tr = w.transcript(&[]);
     let first = refused(&w.stop_in(&tr));
-    let named = first.contains("pid 100 `make rust-test`: wait on it in the background");
+    let named = first.contains("pid 100 `make rust-test`: tail --pid=100 ");
     assert!(named, "{first}");
     std::fs::remove_file(w.clone.join(".git/live-run.told")).unwrap();
     assert!(refused(&w.stop_in(&tr)).starts_with("still: A MAKE RUN THIS SESSION"));

@@ -7,6 +7,7 @@ use serde_json::json;
 
 use super::{cli, corpus, record, NOTICE_BUDGET, REFUSE_BUDGET};
 use l7r_base::tempdir::TempDir;
+use l7r_guard_run_state::guards::finished_run_hooks::run_said;
 
 pub(super) fn put(dir: &Path, name: &str, lines: &[(&str, &str, String)]) {
     std::fs::create_dir_all(dir).unwrap();
@@ -532,10 +533,11 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
             assert_eq!(&m.text, keyed);
         } else {
             assert!(m.text.contains(" more: `"), "{}", m.text);
-            // a run with no output file is held here, waited on by its pid, a line no suite renders
+            // a run with no output file is held here, a line no suite renders; its words are run_state's own tests' to pin, never copied
+            // here, where a change of that crate alone does not test them
             assert!(
                 m.guard != "finished-run-hooks"
-                    || m.text.contains("  pid 950002 `make static`, no output file: wait on it in the background: tail --pid=950002"),
+                    || m.text.contains(&run_said(950_002, "static", "(no file)")),
                 "{}",
                 m.text
             );

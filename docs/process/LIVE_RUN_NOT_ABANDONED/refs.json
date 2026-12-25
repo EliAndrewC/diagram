@@ -90,6 +90,10 @@
       "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`"
     },
     {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`"
+    },
+    {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
       "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`"
     },
@@ -259,6 +263,10 @@
     {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
       "name": "526 T20"
+    },
+    {
+      "file": "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
+      "name": "527 T37"
     },
     {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",

@@ -23,14 +23,12 @@ put at the one moment it can still be answered, the end of the turn: is a run go
   gate is one run. The marks are a set: one run ending does not bring back the refusal of another, while a new unwatched root
   refuses again and names every unwatched run, those told included. The set is kept in the tree's own git directory, since the
   runs it lists are that tree's, and is cleared at a Stop with no run going.
-- **`wait_named`: the remedy fits the run, so it can be copied as it stands.** For the gate the loop greps the run's own output
-  for its closing lines every 20 s, a figure no source explains. Another run need not print those lines, and a loop on them would
-  then never end: it is waited on by its pid, and its output's end is then shown. A verify gate has `make verify-wait`, which ends
-  with the gate. A run with no output file is waited on by its pid (`tail --pid=<pid>`, since `no-poll` refuses a loop
-  that sleeps on a pid), the one thing of it that can be
-  watched. It says a background call needs no loop, so that none is built for an event the harness reports. The limit: neither
-  `make verify-wait` nor a wait on a pid is a waiter `watched_passes` reads; the run was refused when it was named, so the turn
-  closes by `once_per_root`. Why they are not read is unexplained.
+- **`wait_named`: the remedy fits the run, so it can be copied as it stands.** A run that is killed, or is no gate, prints none of
+  the gate's closing lines, and a loop on them would never end; the process always ends. So a run is waited on by its pid (`tail
+  --pid=<pid>`, since `no-poll` refuses a loop that sleeps on a pid), and its output's end is then shown. A verify gate has `make
+  verify-wait`, which ends with the gate and gives its verdict. That the wait goes in the background is said once, over the runs. The
+  limit: `make verify-wait` is no waiter `watched_passes` reads; the run was refused when it was named, so the turn closes by
+  `once_per_root`. Why it is not read is unexplained.
 - **`pass_silent`: a run that will wake the session, or that ends in no verdict, asks nothing of it.** Its pass is still written
   to the guard log, under `tracked-run`, `builder-running`, `another-session`, `waiter-armed` or `no-verdict`, so what the guard
   let through can be counted.
@@ -55,7 +53,8 @@ put at the one moment it can still be answered, the end of the turn: is a run go
   not, since a chain's waiter watches the last file of the chain. Names are compared after the loop's own simple assignments are
   filled in, the quoted command the harness runs included, and relative paths are read from its working directory. A loop on
   another file is no wait on this run. A loop is known by its command line alone: the word `until` or `while`, the word `grep`
-  after it on the same line, and `sleep` anywhere in the command. Why only this shape counts is unexplained. How such a wait ends
+  after it on the same line, and `sleep` anywhere in the command. The one other wait that counts is a `tail --pid` on the run's own
+  pid, the wait `wait_named` gives: unread, a run already waited on would be named again when a later one is refused. How such a wait ends
   when its run dies is `WAIT_BOUNDED_BY_PRODUCER`'s (`docs/process/WAIT_BOUNDED_BY_PRODUCER/`).
 - **`runner_set_aside`: the lane's runner waits on its own makes.** It runs detached, and briefs each builder by a make in the
   coordinator's tree, which had the shape of the session's own abandoned run. A make with a runner above it is set aside, read

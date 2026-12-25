@@ -207,7 +207,7 @@ check "detached and unwatched: the judge says so, naming the log" yes "$(has "$(
 setsid nohup bash -c "until grep -q $NEVER $T/other.log 2>/dev/null; do sleep 3; done" </dev/null >/dev/null 2>&1 &
 settle 'pgrep -f "grep -q $NEVER $T/other.log" >/dev/null'
 lstop; check "a waiter on a DIFFERENT file does not count: refused" 2 "$?"
-check "...and the refusal prescribes the loop on the run's OWN log" yes "$(has "$(cat "$T/fr.err")" "GATE FAILED\" $T/run.log")"
+check "...and the refusal prescribes a wait on the process, then the run's OWN log" yes "$(has "$(cat "$T/fr.err")" "/dev/null; tail -20 $T/run.log")"
 setsid nohup bash -c "until grep -q $NEVER $T/run.log; do sleep 3; done" </dev/null >/dev/null 2>&1 &
 settle 'pgrep -f "grep -q $NEVER $T/run.log" >/dev/null'
 rm -f "$LVG/live-run.told"
@@ -397,7 +397,7 @@ check "a run its still-running builder started lets the turn close" 0 "$RC"
 check "...saying nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes || echo no)"
 printf '%s\n' '{"type":"user","message":{"role":"user","content":"<task-notification>\n<task-id>abuild</task-id>\n<summary>Agent \"T85\" completed</summary>\n</task-notification>"}}' >> "$TR"
 vstop >/dev/null; check "...and once its builder has stopped, the run is refused" 2 "$?"
-check "...naming its output" yes "$(has "$(cat "$T/fr.err")" "$TO; do sleep 20; done")"
+check "...naming its output" yes "$(has "$(cat "$T/fr.err")" "/dev/null; tail -20 $TO")"
 RULES3=$(jq -rs 'map(.event + "/" + (.rule // "None")) | join(" ")' "$GUARD_LOG_DIR"/*.json 2>/dev/null)
 check "the builder's run let through is recorded with its own rule" yes "$(has "$RULES3" "permitted/builder-running")"
 endruns "$LV"; pkill -f "$TO" 2>/dev/null; settle '[ -z "$("$HOOK" live "$LV")" ]'
@@ -425,7 +425,7 @@ check "a run a builder's own sub-agent started lets the turn close while it runs
 check "...saying nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes || echo no)"
 printf '%s\n' '{"type":"user","message":{"role":"user","content":"<task-notification>\n<task-id>asub</task-id>\n<summary>Agent \"review\" completed</summary>\n</task-notification>"}}' >> "$SUB/agent-abuild.jsonl"
 vstop >/dev/null; check "...and once it has stopped, the run is refused" 2 "$?"
-check "...in full" yes "$(has "$(cat "$T/fr.err")" "$TO; do sleep 20; done")"
+check "...in full" yes "$(has "$(cat "$T/fr.err")" "/dev/null; tail -20 $TO")"
 rm -f "$LVG/live-run.told"
 vstop >/dev/null; check "the same refusal again (told cleared) is still a refusal" 2 "$?"
 check "...said in one line" yes "$(grep -qx 'still: A MAKE RUN THIS SESSION STARTED IS STILL - unchanged since [0-2][0-9]:[0-5][0-9]' "$T/fr.err" && echo yes)"

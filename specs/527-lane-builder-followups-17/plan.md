@@ -116,3 +116,40 @@ stand in other crates than this repair, and none is red. Filed as S119, a standa
 **Performance work?** no
 
 **Decided by a measurement?** no
+
+### T37 repair r716 (check-3957 red in rust-changed)
+
+- **Approach**: the lane ejected T37's commit because one test failed,
+  `every_list_growing_message_at_its_worst_case_is_within_its_budget` (`rust/guard/src/suite_tools/messages/tests.rs`). The message it
+  read was right and within its budget. The cause is that the test held its own copy of the finished-run guard's line for a run with no
+  output file. That line is worded in another crate (`rust/guard/run_state`), so T37's checks, which test the changed crate alone,
+  could not see the copy go stale.
+- **The mend**: the test now asks `run_said` itself for the line and looks for that in the message. What it holds is unchanged: the
+  worst case shows a run with no output file. The words stay pinned in `run_state`'s own tests, which a change of them runs.
+- **Every other site sharing the cause**: `git grep` of the old words ("wait on it in the background", the three verdict words, "Read
+  it before you report on it") on 2026-12-25 finds no other test or fixture that copies a wording T37 changed. The same test's other
+  copied words, of three other guards, are the few each arm holds as its fix command or escape; they are green and are left.
+- **T37's own work** is applied again unchanged, its message reviews with it.
+- **Rule unchanged**: `GUARD_MESSAGE_TERSE.worst_case_held` - the same worst cases are held to the same budget.
+
+### T37 Approach (repair r716, checklist part A)
+
+1. **The goal, in the world.** T37's work reaches `develop`, and rewording the line in its own crate no longer breaks a test elsewhere.
+2. **The constraints.** `GUARD_MESSAGE_TERSE.worst_case_held`; `LIVE_RUN_NOT_ABANDONED.wait_named`, as T37 left it.
+3. **Where each comes from.** O: `attempts/check-3957.log`, which prints the failing assertion and the message.
+4. **Do they describe the world here?** Yes: the log's message is the one `run_said` gives in this tree.
+5. **The order.** T37's commit, then this on top, handed in together.
+6. **The exits.** Green: `make builder-checks` of `rust/guard` and `rust/guard/run_state`. Red: what failed recorded and the task set down, a claim that it
+   cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Both crates' tests are green.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A copied wording ejected a sound change and cost a repair.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

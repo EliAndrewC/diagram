@@ -721,65 +721,39 @@
    "verdict": "CLEAR"
   },
   "T37": {
-   "section_sha256": "8eb35999d7a7020632456daa971aa841db56400e6ae556227dadc5861553863d",
+   "section_sha256": "d8effac321e801034193123534fb53d0970ffa29e5ff2b49501941002b734b2e",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity",
    "decisions": [
     {
      "id": "D1",
-     "summary": "The done and idle-tests waits become tail --pid=<pid> -f /dev/null; tail -20 <log>, and the wait on verdict words goes",
+     "summary": "The worst-case test asks run_said for the no-output-file line instead of holding a copy of its words",
      "class": "within",
-     "why": "The task line's own wording."
+     "why": "The test still requires the worst case to show a run with no output file, and the words stay pinned in run_state's own tests; the plan says the held condition is unchanged."
     },
     {
      "id": "D2",
-     "summary": "A verify gate keeps make verify-wait instead of the tail --pid line",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "The task asks that each wait be on the process, so that it ends however the run ends. verify-wait ends when no process holds the gate's log open, so a killed gate ends it too; it never waits on words, and its exit code gives the verdict. The purpose is kept whole; only the literal command differs."
+     "summary": "The same test's other copied words, of three other guards, are left as they are",
+     "class": "within",
+     "why": "The spec (FR-001) asks for T37 as filed, the finished-run guard's wordings; it asks nothing of three other guards. By the plan's account they are green and pin each arm's fix command or escape, so no wrong outcome is left, only a possible later one if those words change."
     },
     {
      "id": "D3",
-     "summary": "The second tail is left out where the run has no output file",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "Impossible otherwise: there is no log path to print. The wait on the process stays."
+     "summary": "T37's own work is applied again unchanged and its message reviews are kept with it",
+     "class": "within",
+     "why": "Nothing of the task is dropped; its two narrowings (the verify gate keeping make verify-wait, no second tail without an output file) were ruled LEGITIMATE in rounds 1 and 2 and are not changed here. Unchanged wordings keep their reviews."
     },
     {
      "id": "D4",
-     "summary": "'Wait on it in the background' is said once, in the header",
+     "summary": "GUARD_MESSAGE_TERSE.worst_case_held is left unchanged: same worst cases, same budget",
      "class": "within",
-     "why": "The task line asks for it."
+     "why": "No budget is raised and no worst case is dropped to turn the test green."
     },
     {
      "id": "D5",
-     "summary": "The two sentences to go are in no code; the first's description is taken out of why.md",
+     "summary": "The repair is shown green by builder-checks of both rust/guard and rust/guard/run_state, handed in as T37's commit with the mend on top",
      "class": "within",
-     "why": "The task asks that they go; the remaining trace is removed."
-    },
-    {
-     "id": "D6",
-     "summary": "Procs::pid_waiter reads a live tail --pid on the run's own pid as a waiter",
-     "class": "within",
-     "why": "Needed for the new wait to work: without it the guard would name a run already waited on."
-    },
-    {
-     "id": "D7",
-     "summary": "No other site is changed, the search finding no other printed wait on the verdict words",
-     "class": "within",
-     "why": "The task covers this guard's waits; the search leaves no known defect behind."
-    },
-    {
-     "id": "D8",
-     "summary": "The line for a finished recorded run that is not green now gives the record's path, at a prompt and in the refusal",
-     "class": "within",
-     "why": "A second failed message of the same guard, fixed where found. It adds to the task and takes nothing from it, as the standing fix-as-we-go rule has it."
-    },
-    {
-     "id": "D9",
-     "summary": "Tests pin each kind of run's line, the header, no until, one 'in the background', and the exact-pid waiter match; the wait_named and watched_passes rules are restated",
-     "class": "within",
-     "why": "They hold the asked wording and behavior in place."
+     "why": "It covers the crate whose test failed as well as the changed one, wider than the checks that missed the failure."
     }
    ],
    "verdict": "CLEAR"
@@ -1639,6 +1613,18 @@
   },
   "### T60 Approach (checklist part A)": {
    "sha256": "7792c1d13aae3ceac6749e7be9fe80990b141049419f909fdbe49877a9853e07",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T37 repair r716 (check-3957 red in rust-changed)": {
+   "sha256": "9e8df6c8e63e9a5e5b39354b8e9db38485d9e2407be7a0481cc2dae4c2daf94f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (repair r716, checklist part A)": {
+   "sha256": "5cfe96a539f50cbff3fcd77487f3ca4020fc02629deb9d86187da7c8058697ca",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4406,6 +4392,46 @@
      "summary": "Done is shown by the replay of the moved tree; compile memory and seconds are modeled, not measured.",
      "class": "within",
      "why": "The line names the replay as its measure, and the section says plainly what is modeled."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 Approach (repair r716, checklist part A)",
+    "### T37 repair r716 (check-3957 red in rust-changed)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The worst-case test asks run_said for the no-output-file line instead of holding a copy of its words",
+     "class": "within",
+     "why": "The test still requires the worst case to show a run with no output file, and the words stay pinned in run_state's own tests; the plan says the held condition is unchanged."
+    },
+    {
+     "id": "D2",
+     "summary": "The same test's other copied words, of three other guards, are left as they are",
+     "class": "within",
+     "why": "The spec (FR-001) asks for T37 as filed, the finished-run guard's wordings; it asks nothing of three other guards. By the plan's account they are green and pin each arm's fix command or escape, so no wrong outcome is left, only a possible later one if those words change."
+    },
+    {
+     "id": "D3",
+     "summary": "T37's own work is applied again unchanged and its message reviews are kept with it",
+     "class": "within",
+     "why": "Nothing of the task is dropped; its two narrowings (the verify gate keeping make verify-wait, no second tail without an output file) were ruled LEGITIMATE in rounds 1 and 2 and are not changed here. Unchanged wordings keep their reviews."
+    },
+    {
+     "id": "D4",
+     "summary": "GUARD_MESSAGE_TERSE.worst_case_held is left unchanged: same worst cases, same budget",
+     "class": "within",
+     "why": "No budget is raised and no worst case is dropped to turn the test green."
+    },
+    {
+     "id": "D5",
+     "summary": "The repair is shown green by builder-checks of both rust/guard and rust/guard/run_state, handed in as T37's commit with the mend on top",
+     "class": "within",
+     "why": "It covers the crate whose test failed as well as the changed one, wider than the checks that missed the failure."
     }
    ]
   }
