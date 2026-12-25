@@ -1,0 +1,6 @@
+# 514-money-debt-and-clothing-care - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
+
+- [x] T01 [kind: docs/map] S1+C1, queue A: interest by lender, borrower and period with Goldsmith's figures checked (diagram#50 Q1), who was in debt and how deep (Q4) (D1, D2, D5-D7; FR-001, FR-003 to FR-010, FR-012) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0502 to 0505, 0567 and 0568 on staging, their checks in briefs/c1-checks.md and c4-checks.md
