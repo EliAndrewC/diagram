@@ -10,10 +10,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T02 [kind: docs/map] P2+S3+S4+C2, queue B, arts and learning: lessons, the head schools' licenses, commissions, mounting (diagram#60 Q1-Q4) (D1, D3, D5-D7; FR-001, FR-003 to FR-011, FR-013) - briefs/p2-search.md, briefs/s3-write.md, briefs/s4-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+- [x] T02 [kind: docs/map] P2+S3+S4+C2, queue B, arts and learning: lessons, the head schools' licenses, commissions, mounting (diagram#60 Q1-Q4) (D1, D3, D5-D7; FR-001, FR-003 to FR-011, FR-013) - briefs/p2-search.md, briefs/s3-write.md, briefs/s4-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0548, 0549, 0561 and 0562 are on staging (8b31228196), their checks in briefs/c2-checks.md, both archive-search pairs run; the handoffs, passes and merge lines filed at bf8d6bc425 and df5541330d
 - [ ] T06 [kind: docs/map] What of diagram#60 waited, after T02: each `WAITS ON:` line of queue B's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
