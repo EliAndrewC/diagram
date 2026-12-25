@@ -123,3 +123,4 @@ Choices of this spec, none of them the GM's words:
 ## Review history
 
 - 2026-12-25, round 1: CHANGES REQUIRED, 2 items (rules answer notes, any form; state for notes asking nothing), applied.
+- 2026-12-25, round 2: FAITHFUL.
