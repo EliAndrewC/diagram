@@ -127,7 +127,11 @@ impl Sought<'_> {
                 lines.filter(|l| found.is_match(l).unwrap()).collect()
             }
             // told apart by how many there are, whatever each one reads
-            Self::Times(found) => found.find_iter(text).map(|_| "").collect(),
+            Self::Times(found) => found
+                .find_iter(text)
+                .map_while(Result::ok)
+                .map(|_| "")
+                .collect(),
             Self::Words(words) => text.matches(words).collect(),
         }
     }
@@ -529,8 +533,11 @@ impl Repo {
                 continue;
             }
             if alone {
-                let found = lines.flat_map(|(l, _)| only.iter().flat_map(|re| re.find_iter(l)));
-                out.extend(found.map(|m| m.unwrap().as_str().to_owned()));
+                let found = lines.flat_map(|(l, _)| {
+                    only.iter()
+                        .flat_map(|re| re.find_iter(l).map_while(Result::ok))
+                });
+                out.extend(found.map(|m| m.as_str().to_owned()));
                 continue;
             }
             if names {

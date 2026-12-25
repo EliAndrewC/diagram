@@ -13,7 +13,7 @@ publish = false
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_base = { path = "../../../guard/shared/base" }
+l7r_base = { path = "../../../guard/shared/base", features = ["testkit"] }
 
 [lints]
 workspace = true

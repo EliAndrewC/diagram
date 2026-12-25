@@ -587,13 +587,16 @@ fn unplaced(
     writing: &str,
     reads: &dyn Fn(&str, &dyn Fn(&str) -> bool) -> Option<String>,
 ) -> Option<String> {
-    PY_WRITE.captures_iter(writing).flatten().find_map(|c| {
-        let (write, name) = (c.get(0)?, c.get(1)?);
-        let (before, after) = (&writing[..name.start()], &writing[name.end()..]);
-        let asked = format!("{before}{ASKED}{after}");
-        let placed = reads(&asked, &|p| p.ends_with(ASKED)).is_some();
-        (!placed).then(|| write.as_str().to_owned())
-    })
+    PY_WRITE
+        .captures_iter(writing)
+        .map_while(Result::ok)
+        .find_map(|c| {
+            let (write, name) = (c.get(0)?, c.get(1)?);
+            let (before, after) = (&writing[..name.start()], &writing[name.end()..]);
+            let asked = format!("{before}{ASKED}{after}");
+            let placed = reads(&asked, &|p| p.ends_with(ASKED)).is_some();
+            (!placed).then(|| write.as_str().to_owned())
+        })
 }
 
 // `body` with each of its triple-quoted strings, a Python program's own words rather than its code, put down as `""`. The strings are

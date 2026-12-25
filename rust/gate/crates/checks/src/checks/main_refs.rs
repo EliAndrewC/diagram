@@ -42,6 +42,7 @@ const LISTED: &[(&str, &str)] = &[
         "rust/gate/crates/checks/src/checks/main_refs.rs",
         "this list",
     ),
+    ("rust/gate/crates/ci/src/ci/features.rs", LANDS),
     ("rust/gate/crates/ci/src/ci/gated.rs", LANDS),
     ("rust/gate/crates/claims/src/claims/carry/more.rs", TESTS),
     ("rust/gate/crates/claims/src/claims/commands/more.rs", TESTS),
@@ -93,6 +94,7 @@ const LISTED: &[(&str, &str)] = &[
     ),
     ("rust/gate/crates/task_add/src/held.rs", TESTS),
     ("rust/gate/crates/task_add/src/task_add/id.rs", BESIDE),
+    ("rust/gate/crates/task_base/src/history.rs", BESIDE),
     (
         "rust/gate/crates/task_brief/src/builder_brief/built.rs",
         BESIDE,
@@ -109,7 +111,6 @@ const LISTED: &[(&str, &str)] = &[
         "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
         VALIDATES,
     ),
-    ("rust/gate/crates/task_tree/src/dones/pool_log.rs", BESIDE),
     ("rust/gate/crates/task_tree/src/dones/whole.rs", BESIDE),
     ("rust/gate/crates/task_tree/src/told.rs", TESTS),
     ("rust/guard/shared/base/src/work_base.rs", "the helper"),

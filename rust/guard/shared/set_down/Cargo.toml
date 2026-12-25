@@ -48,6 +48,7 @@ l7r_records = { path = "../records", features = ["test-env"] }
 l7r_check_rounds = { path = "../check_rounds", features = ["test-env"] }
 l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
 l7r_hooks = { path = "../hooks", features = ["test-env"] }
+l7r_lane = { path = "../lane", features = ["test-env"] }
 l7r_lane_facts = { path = "../lane_facts", features = ["test-env"] }
 
 [lints.clippy]

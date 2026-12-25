@@ -178,7 +178,10 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
 // Whether the prompt names `PAIR_OK`, and the first reason given with it that clears the floor: a mention before the use, such as this
 // guard's own form quoted, hides no reason after it.
 fn one_sided(ptext: &str) -> Option<Option<String>> {
-    let mut named = PAIR_OK.captures_iter(ptext).flatten().peekable();
+    let mut named = PAIR_OK
+        .captures_iter(ptext)
+        .map_while(Result::ok)
+        .peekable();
     named.peek()?;
     Some(
         named

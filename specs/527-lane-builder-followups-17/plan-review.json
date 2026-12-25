@@ -1083,6 +1083,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T65": {
+   "section_sha256": "2b4ff6120ffbbe4717cac9a0ac8eb6a3e0e81c72743f3effa8bcd7616b5bb4cf",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The pool_log.rs row leaves LISTED; the scan, its message and its rule stay as they are",
+     "class": "within",
+     "why": "It is what the task line asks, in full."
+    },
+    {
+     "id": "D2",
+     "summary": "features.rs takes a row under LANDS and history.rs one under BESIDE, rather than going to the helper",
+     "class": "within",
+     "why": "The rule itself gives a file that must read main a row with its reason; each has its reason stated, and neither is said to compare work with main in place of develop. No scan is loosened."
+    },
+    {
+     "id": "D3",
+     "summary": "The regex-scans sites end at the engine's first error with map_while(Result::ok), and list.rs's unwrap of a match goes",
+     "class": "within",
+     "why": "Work beyond the task line toward the same green scan, in the form the scan prints; the plan states no input gives that error today, so no guard's verdict changes."
+    },
+    {
+     "id": "D4",
+     "summary": "memory, command_rules and set_down name the shared feature in dev-dependencies; Cargo.lock follows",
+     "class": "within",
+     "why": "Mends another class the same run names; takes nothing from what was asked."
+    },
+    {
+     "id": "D5",
+     "summary": "The scan is not moved to the first tier",
+     "class": "within",
+     "why": "The task line does not ask for a move, and the landing tier caught the fault."
+    },
+    {
+     "id": "D6",
+     "summary": "measurement-doc is left alone here, as it is mended on staging already",
+     "class": "within",
+     "why": "Not in the task line, which names main-refs alone; the mend exists and arrives with staging."
+    },
+    {
+     "id": "D7",
+     "summary": "research-boxes stays red on closed tasks of 504, 506 and 507, filed as S125",
+     "class": "within",
+     "why": "The task line asks for main-refs alone, so nothing asked is dropped; the red is stated and filed, and needs a form decided and a source-reader run that is owed."
+    },
+    {
+     "id": "D8",
+     "summary": "No new test: the scan over the real tree and the tests already there hold it",
+     "class": "within",
+     "why": "The task line asks for no test; the scan that was red is what shows the mend."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1490,6 +1546,18 @@
   },
   "### T23 Approach (checklist part A)": {
    "sha256": "4a0a942f756d57e9bc5ed59d6d314ff80daf98c10d076957141c22b6c80aac98",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "6bfec8801c34b1bcb561977850c542e441c73545c124b332b9000c89858e1579",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T65 (`check tree-scans` is red: a stale row at `main-refs`, and what the same run names beside it)": {
+   "sha256": "1fce2e27dc1feaae4e4c6127efd0a54d9e886f39a966e243462d8a736e031a89",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3853,6 +3921,98 @@
    ],
    "tasks": [
     "T23"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T65 (`check tree-scans` is red at `main-refs` on a row whose file names main no more)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The pool_log.rs row leaves LISTED in main_refs.rs; the scan, its message and its rule are unchanged",
+     "class": "within",
+     "why": "It is exactly what the task line asks; the rule stands at full strength and the list is brought to it."
+    },
+    {
+     "id": "D2",
+     "summary": "The other rows are covered by running the whole scan over the tree after the edit, which must be clean; another row or scan named is mended here or filed",
+     "class": "within",
+     "why": "Reaches past the one row named to every row the same scan judges, and leaves nothing it finds unrecorded."
+    },
+    {
+     "id": "D3",
+     "summary": "No new test: the scan over the real tree catches the fault, and main_refs/tests.rs already pins that a stale row is asked to go",
+     "class": "within",
+     "why": "Neither the request nor the task line asks for a new test, and by the plan's account the behavior is already pinned; no check is weakened."
+    },
+    {
+     "id": "D4",
+     "summary": "The scan stays in make static, the landing tier; the plan names this as why the builder's tree did not say it and does not move it",
+     "class": "within",
+     "why": "The task asks for the red to be mended, not for the scan's tier to change; the scan did catch the stale row, so no check passes bad work and no defect is left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T65 (`check tree-scans` is red: a stale row at `main-refs`, and what the same run names beside it)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The pool_log.rs row leaves LISTED; the scan, its message and its rule stay as they are",
+     "class": "within",
+     "why": "It is what the task line asks, in full."
+    },
+    {
+     "id": "D2",
+     "summary": "features.rs takes a row under LANDS and history.rs one under BESIDE, rather than going to the helper",
+     "class": "within",
+     "why": "The rule itself gives a file that must read main a row with its reason; each has its reason stated, and neither is said to compare work with main in place of develop. No scan is loosened."
+    },
+    {
+     "id": "D3",
+     "summary": "The regex-scans sites end at the engine's first error with map_while(Result::ok), and list.rs's unwrap of a match goes",
+     "class": "within",
+     "why": "Work beyond the task line toward the same green scan, in the form the scan prints; the plan states no input gives that error today, so no guard's verdict changes."
+    },
+    {
+     "id": "D4",
+     "summary": "memory, command_rules and set_down name the shared feature in dev-dependencies; Cargo.lock follows",
+     "class": "within",
+     "why": "Mends another class the same run names; takes nothing from what was asked."
+    },
+    {
+     "id": "D5",
+     "summary": "The scan is not moved to the first tier",
+     "class": "within",
+     "why": "The task line does not ask for a move, and the landing tier caught the fault."
+    },
+    {
+     "id": "D6",
+     "summary": "measurement-doc is left alone here, as it is mended on staging already",
+     "class": "within",
+     "why": "Not in the task line, which names main-refs alone; the mend exists and arrives with staging."
+    },
+    {
+     "id": "D7",
+     "summary": "research-boxes stays red on closed tasks of 504, 506 and 507, filed as S125",
+     "class": "within",
+     "why": "The task line asks for main-refs alone, so nothing asked is dropped; the red is stated and filed, and needs a form decided and a source-reader run that is owed."
+    },
+    {
+     "id": "D8",
+     "summary": "No new test: the scan over the real tree and the tests already there hold it",
+     "class": "within",
+     "why": "The task line asks for no test; the scan that was red is what shows the mend."
+    }
    ]
   }
  ]
