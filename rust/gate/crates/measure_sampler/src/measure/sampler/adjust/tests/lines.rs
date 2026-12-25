@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 use super::super::{decide_rule, Adjuster, Deciding, Lines, Owed};
 use super::{busy, calm, hist};
-use l7r_lane_facts::knobs::testkit::{recorded, write};
+use crate::measure::sampler::tests::record::{recorded, write};
 
 // Every setting of the rule at a value that is not its default.
 fn set() -> Value {
