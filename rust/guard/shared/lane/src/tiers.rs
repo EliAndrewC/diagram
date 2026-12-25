@@ -73,16 +73,16 @@ pub const RUN_DISPATCH: &str = "run-dispatch";
 // The seconds within which a dead lane or tier runner is started again by its supervisor. Five minutes is unmeasured, a GUESS;
 // the supervisor's own wait, `LANE_DEAD_GRACE_S` (30 s) plus the start's `START_WAIT_S` (5 s), stays under it.
 //
-// PROCESS: GUESS
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting
 pub const RESTART_S: &str = "restart-s";
 // How many restarts of one runner within [`RESTART_WINDOW_S`] its supervisor makes before it gives up and wakes the session once,
 // since a runner that dies on every start would otherwise restart forever. Three is unmeasured, a GUESS.
 //
-// PROCESS: GUESS
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped
 pub const RESTART_MAX: &str = "restart-max";
 // The window [`RESTART_MAX`] counts restarts in. An hour is unmeasured, a GUESS.
 //
-// PROCESS: GUESS
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped
 pub const RESTART_WINDOW_S: &str = "restart-window-s";
 
 // Whether the process checks build, test and run the map code, `rust/mode_a` and `rust/phases`, which can be switched off while

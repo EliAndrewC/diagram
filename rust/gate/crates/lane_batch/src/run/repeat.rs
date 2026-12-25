@@ -208,6 +208,7 @@ pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64
 // Why batch `id` stands stopped: its last line in the lane's `lines` is [`guard`]'s stop, at the bar or at a repeat whose refusal
 // no start by hand has answered, so a restarted runner would stop again at once with no gate run. None where a line of the batch
 // came after it, or a start by hand answers the refusal.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work
 #[must_use]
 pub fn stopped_before(lines: &[Value], id: &str) -> Option<&'static str> {
     let own = window(lines, id);

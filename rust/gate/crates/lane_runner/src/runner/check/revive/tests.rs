@@ -96,6 +96,7 @@ fn hold(common: &Path) -> std::fs::File {
     f
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
 #[test]
 fn a_kill_is_a_tier_s_last_line_that_is_no_stop() {
     let w = world("revive-killed");
@@ -120,6 +121,7 @@ fn a_kill_is_a_tier_s_last_line_that_is_no_stop() {
     assert_eq!(killed(&w.common), None);
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
 #[test]
 fn a_killed_tier_is_restarted_past_the_grace_under_the_line_and_says_so() {
     let w = world("revive-restart");
@@ -166,6 +168,7 @@ fn a_killed_tier_is_restarted_past_the_grace_under_the_line_and_says_so() {
     assert_eq!(calls.get(), 1);
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
 #[test]
 fn past_the_line_the_restart_waits_said_once_and_goes_once_under() {
     let w = world("revive-held");
@@ -196,6 +199,7 @@ fn past_the_line_the_restart_waits_said_once_and_goes_once_under() {
     assert_eq!(w.restarts().len(), 2);
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
 #[test]
 fn a_failed_start_is_said_once_and_tried_again_after_the_grace() {
     let w = world("revive-failed");
@@ -224,6 +228,7 @@ fn a_failed_start_is_said_once_and_tried_again_after_the_grace() {
     assert_eq!(w.restarts().len(), 1);
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
 #[test]
 fn nothing_is_restarted_off_staged_while_held_or_after_a_stop() {
     let w = world("revive-none");
@@ -256,6 +261,7 @@ fn nothing_is_restarted_off_staged_while_held_or_after_a_stop() {
     assert_eq!(calls.get(), 1);
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
 #[test]
 fn a_new_kill_restarts_its_grace() {
     let w = world("revive-new-kill");
@@ -299,6 +305,7 @@ fn the_live_start_is_the_tier_s_start() {
 
 // A tier's runner that stopped on its step's error is dead too, though its log ends on a `stop`. It is restarted past its own wait,
 // and the line names the error; otherwise it would stay down until the next hand-in or filing.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
 #[test]
 fn a_tier_stopped_on_an_error_is_restarted_past_its_wait_and_says_the_error() {
     let w = world("revive-errored");
@@ -342,6 +349,7 @@ fn a_tier_stopped_on_an_error_is_restarted_past_its_wait_and_says_the_error() {
 
 // A death that a live supervisor of the tier watches is that supervisor's to restart and to count toward its cap. While it holds
 // its lock no start is asked here; once the lock is free the look acts as before.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
 #[test]
 fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
     let w = world("revive-supervised");

@@ -1,0 +1,52 @@
+## A killed promotion runner (2026-12-02, 470 T39)
+
+- **Weighed**: the runner left until the next hand-in, or started by validation's runner once memory allows.
+- **Rejected**: the next hand-in: the memory guard had killed the runner, and it came back only when one arrived.
+- **Taken**: the kill's half of `unsupervised_promotion_restarted`, then the only restart there was.
+- **Reopens**: a restart killed for memory in its turn.
+
+## One stopped on an error (2026-12-12, 477 T433)
+
+- **Weighed**: an error's stop left standing, started again as fast as a kill, or after a longer wait.
+- **Rejected**: left standing: promotion stopped so four times on 2026-12-12, and only the session or a filing brought it back.
+- **Rejected**: as fast as a kill: an error every step meets would cost a start at each look.
+- **Taken**: the error's half of `unsupervised_promotion_restarted`, 120 s, a GUESS.
+- **Reopens**: more than 3 restarts in a row on one error in a day.
+
+## A supervisor for each runner (2026-12-13, 486 D9, 486 T12)
+
+- **Weighed**: the two runners restarting each other, or a parent process for each; and a restart without end, or a cap.
+- **Rejected**: each other: one may have stopped by design when the other dies with work waiting.
+- **Rejected**: without end: a runner that dies on every start would be restarted forever.
+- **Taken**: `restarted_with_work_waiting`, `designed_end_stands` and `restarts_capped`. The GM approved the restart as one of the
+  crucial fixes (486 request.md); the cap and its figures are the spec's own choice.
+- **Reopens**: a runner found dead with work waiting and no `restart` or `gave-up` line after it.
+
+## A batch already refused (2026-12-21, 499 T47)
+
+- **Weighed**: any open batch read as work, or one stopped for repeated reds left out.
+- **Rejected**: any open batch: on 2026-12-20 batch lane-628 took validation's runner through 3 restarts to 4 `gave-up` lines.
+- **Taken**: `refused_batch_is_no_work`.
+- **Reopens**: a batch left out so that a restart would have landed.
+
+## The builders as promotion's work (2026-12-23, 511 T23)
+
+- **Weighed**: promotion's runner restarted for changes on `staging` alone, or for the builders it starts too.
+- **Rejected**: changes alone: the pool would stand empty from that runner's death to the next hand-in.
+- **Taken**: the builders' part of `restarted_with_work_waiting`.
+- **Reopens**: the builders started by another process.
+
+## An ident of its own (2026-12-25, 528 T18)
+
+- **Weighed**: which decision owns the restart, which cited none: `COORDINATOR_KEPT_AWAKE`, `LANE_STOPPED_BY_COMMAND`,
+  `LANE_HOLD_RELEASED`, or an ident of its own.
+- **Rejected**: `COORDINATOR_KEPT_AWAKE`: it says what wakes the session, the `gave-up` line among it; the restart is what makes
+  waking it needless, and a change to either leaves the other as it is.
+- **Rejected**: `LANE_STOPPED_BY_COMMAND` and `LANE_HOLD_RELEASED`: how a runner is stopped or held on purpose. This card only reads
+  that it was.
+- **Taken**: this ident, each rule as the code has it; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-05-57Z/` - 43 restarts by the supervisors since 2026-12-15, 25 of promotion's runner and 18 of validation's: 7
+    after a kill and 36 after an error, those a median 32 s from the `stop` line, the longest 86; 7 `gave-up` lines, all validation's,
+    on two days; one restart by validation's runner, on 2026-12-13.
+- **Reopens**: a rule about a dead runner found in the code that this card does not hold.

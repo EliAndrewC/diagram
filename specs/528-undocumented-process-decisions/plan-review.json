@@ -881,6 +881,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T18": {
+   "section_sha256": "aa79532041f694d283f4614c61d66b10ce9e08fb891448afb92ba2beadad611b",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-ident",
+     "summary": "A new ident, DEAD_RUNNER_RESTARTS_ITSELF, with five rules, apart from COORDINATOR_KEPT_AWAKE, LANE_STOPPED_BY_COMMAND and LANE_HOLD_RELEASED",
+     "class": "within",
+     "why": "The GM asked for undocumented features to become new idents or new rules, and to check first whether another decision already holds them; the section weighs the three neighbors and says why none does (FR-003)."
+    },
+    {
+     "id": "D-merge",
+     "summary": "Findings 04.17 and 12.59 are documented as one rule read twice",
+     "class": "within",
+     "why": "Merging duplicates is what the GM's second message asks for; both findings still get an outcome (FR-002)."
+    },
+    {
+     "id": "D-02.15",
+     "summary": "Finding 02.15, named by the survey under LANE_CARRIED_PAST_A_STICK, is documented here; that group's own file is not touched",
+     "class": "within",
+     "why": "The finding stands in this group's file and is documented, once; nothing asked for is dropped."
+    },
+    {
+     "id": "D-sites",
+     "summary": "Citations go in supervise.rs, revive.rs, repeat.rs, tiers.rs and the tests that assert a rule; knobs.json takes no comment, so its keys' constants cite",
+     "class": "within",
+     "why": "FR-005 asks that the code carrying a finding cite it; a JSON file cannot hold a comment and the constants that carry the same settings do cite, so no carried rule goes uncited."
+    },
+    {
+     "id": "D-reasons",
+     "summary": "Reasons come from named task lines and plan sections; where none gives one, why.md says so",
+     "class": "within",
+     "why": "This is FR-004 as written."
+    },
+    {
+     "id": "D-limits",
+     "summary": "Two behaviors (restart-s has no effect until under the supervisor's own wait; a runner started soon after a gave-up gets no restart of its own) are stated in why.md and not changed or made tasks",
+     "class": "within",
+     "why": "The request is to document the current state and FR-006 forbids a behavior change. As the section describes them they are limits of how the wait and the cap work, not wrong outcomes, so FR-006's 'a fault found becomes a task' is not reached; they are disclosed, not left out."
+    },
+    {
+     "id": "D-measured",
+     "summary": "The first self-assessment run is recorded with its counts, date and method",
+     "class": "within",
+     "why": "Part of documenting an ident's current state; the figures carry a date and a method."
+    },
+    {
+     "id": "D-no-behavior",
+     "summary": "Comments and documents alone; the open memory-line defect stays with 493 T49",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes, and a fault is a task, which this one already is."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -916,6 +972,18 @@
   },
   "### T19 Approach (checklist part A)": {
    "sha256": "c848cc85cad24c54670add2f548c1411f6389d3e2c272145b2362ede2aa90bc5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T18 (the survey's group DEAD_RUNNER_RESTARTS_ITSELF: how a dead lane runner is started again, built by 470 T39, 477 T433 and 486 T12, that no card states)": {
+   "sha256": "bd64d9f74f325fd67e934a685eed3e0ca67d9ce36ad0b202d67cac9c4cff58b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "62de49c03b076d3051aa561a5c26373e906d847a7d5b2bde4b897d7614919f07",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1729,6 +1797,64 @@
      "summary": "The rules are stated to hold for new-layout decisions only, and why.md says so",
      "class": "within",
      "why": "The GM asked for the current state to be documented; this describes the reach the code has and changes no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T18 (the survey's group DEAD_RUNNER_RESTARTS_ITSELF: how a dead lane runner is started again, built by 470 T39, 477 T433 and 486 T12, that no card states)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-ident",
+     "summary": "A new ident, DEAD_RUNNER_RESTARTS_ITSELF, with five rules, apart from COORDINATOR_KEPT_AWAKE, LANE_STOPPED_BY_COMMAND and LANE_HOLD_RELEASED",
+     "class": "within",
+     "why": "The GM asked for undocumented features to become new idents or new rules, and to check first whether another decision already holds them; the section weighs the three neighbors and says why none does (FR-003)."
+    },
+    {
+     "id": "D-merge",
+     "summary": "Findings 04.17 and 12.59 are documented as one rule read twice",
+     "class": "within",
+     "why": "Merging duplicates is what the GM's second message asks for; both findings still get an outcome (FR-002)."
+    },
+    {
+     "id": "D-02.15",
+     "summary": "Finding 02.15, named by the survey under LANE_CARRIED_PAST_A_STICK, is documented here; that group's own file is not touched",
+     "class": "within",
+     "why": "The finding stands in this group's file and is documented, once; nothing asked for is dropped."
+    },
+    {
+     "id": "D-sites",
+     "summary": "Citations go in supervise.rs, revive.rs, repeat.rs, tiers.rs and the tests that assert a rule; knobs.json takes no comment, so its keys' constants cite",
+     "class": "within",
+     "why": "FR-005 asks that the code carrying a finding cite it; a JSON file cannot hold a comment and the constants that carry the same settings do cite, so no carried rule goes uncited."
+    },
+    {
+     "id": "D-reasons",
+     "summary": "Reasons come from named task lines and plan sections; where none gives one, why.md says so",
+     "class": "within",
+     "why": "This is FR-004 as written."
+    },
+    {
+     "id": "D-limits",
+     "summary": "Two behaviors (restart-s has no effect until under the supervisor's own wait; a runner started soon after a gave-up gets no restart of its own) are stated in why.md and not changed or made tasks",
+     "class": "within",
+     "why": "The request is to document the current state and FR-006 forbids a behavior change. As the section describes them they are limits of how the wait and the cap work, not wrong outcomes, so FR-006's 'a fault found becomes a task' is not reached; they are disclosed, not left out."
+    },
+    {
+     "id": "D-measured",
+     "summary": "The first self-assessment run is recorded with its counts, date and method",
+     "class": "within",
+     "why": "Part of documenting an ident's current state; the figures carry a date and a method."
+    },
+    {
+     "id": "D-no-behavior",
+     "summary": "Comments and documents alone; the open memory-line defect stays with 493 T49",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes, and a fault is a task, which this one already is."
     }
    ]
   }

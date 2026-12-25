@@ -27,13 +27,14 @@ pub const EVENT: &str = "restart";
 // GUESS: how many seconds a kill is seen before the runner is started again. `make lane-stop NOW=1` writes its `stop` line only
 // once the lock is free, which may take its own wait and then [`super::super::KILL_WAIT_S`] more, so a kill acted on sooner could
 // be a stop whose line is still to come. A start that failed is tried again after the same time.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted
 pub const GRACE_S: f64 = 30.0;
 
 // GUESS, unmeasured: how many seconds a runner stopped on its step's error waits before it is started again. It is longer than a
 // kill's grace, so that an error every step meets, such as a tree that cannot be brought or a missing ref, costs one start each
 // wait and not one each poll. A restart never runs the same red snapshot again: it waits for `staging` to move, as the stopped
 // runner would have.
-// PROCESS: GUESS
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted
 pub const ERROR_WAIT_S: f64 = 120.0;
 
 // How the `why` of [`super::work`]'s `stop` line opens where a step failed.
@@ -91,6 +92,7 @@ pub fn errored(common: &Path) -> Option<(u64, String)> {
 }
 
 // One look: the line written, where one was.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted
 pub fn look(ask: &Ask, watch: &mut Watch) -> Option<Value> {
     let common = ask.common;
     // A live supervisor restarts its runner itself, and counts the restart toward its cap. This look acts only where there is none,

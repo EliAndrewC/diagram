@@ -336,6 +336,7 @@ fn a_start_after_another_supervisor_s_restart_is_by_hand_and_a_batch_line_betwee
 
 // A batch whose last line is the guard's stop, at the bar or at a repeat that no start by hand has answered, stands stopped, so
 // the lane runner's supervisor reads it as no work. A line of the batch after it, or a refusal answered by hand, is work again.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work.
 #[test]
 fn a_batch_stopped_at_its_repeat_or_its_bar_stands_until_a_line_of_it_or_a_hand_start() {
     let mut lines = lane_628();
