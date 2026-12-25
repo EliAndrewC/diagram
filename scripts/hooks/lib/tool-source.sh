@@ -282,6 +282,14 @@ tools_unedited() {
   git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]
 }
 
+# tools_own_work <tree> <path>...: true where <tree> holds work of its own under the <path>s: an uncommitted edit, or a commit on neither
+# staging nor develop
+tools_own_work() {
+  local tree=$1
+  shift
+  ! tools_unedited "$tree" HEAD "$@" || [ -n "$(git -C "$tree" rev-list -n 1 HEAD --not '--branches=develo[p]' '--branches=stagin[g]' -- "$@")" ]
+}
+
 # tools_develop_owed: true where develop's tip (TOOLS_WANT, `tools_check` first) has no kept build, has not failed to make one and was not cut
 # as superseded (`superseded`, 502 T38), which no refresh makes any more
 tools_develop_owed() {
@@ -325,10 +333,12 @@ tools_develop_wait() {
 # was a build from before it put every session on a tool that did not know the new layout (`make file-staged` refused 'a linked
 # tree, not the clone'); until a build of the new clone's develop passes, each tree runs its own. `l7r-guard.sh`'s hook reads the same.
 tools_use() {
+  local at=$TOOLS/good
+  ! tools_side_paths "$2" || at=$TOOLS/side/$2  # the search and browser programs' own place (tool-refresh.sh)
   TOOLS_BIN=
   tools_first "$TOOLS/on"
-  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" = "$1" ] && [ -x "$TOOLS/good/$2" ] || return 0
-  tools_first "$TOOLS/good/clone"; [ "$TOOLS_LINE" = "$1" ] && TOOLS_BIN=$TOOLS/good/$2
+  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" = "$1" ] && [ -x "$at/$2" ] || return 0
+  tools_first "$at/clone"; [ "$TOOLS_LINE" = "$1" ] && TOOLS_BIN=$at/$2
   return 0
 }
 
@@ -457,7 +467,8 @@ tools_paper() {
 # tools_which <tree> <name> <ask> [wait|ahead]: WHICH COPY OF A TOOL A CALL RUNS, for both launchers (`l7r-gate.sh`, `l7r-guard.sh`). TOOLS_WHICH:
 # - `kept`, the default: develop's one build, TOOLS_BIN, empty where none is kept. Nothing is compiled for the call; where develop has
 #   moved on, its one refresh is started (`tools_check`), and with `wait` it is waited for (`ahead`: `tools_ahead`);
-# - `builder`: a tree work is done in (`tools_builder_tree`): a kept build, but for an edit of the tool's own code (`tools_kept_any`);
+# - `builder`: a tree work is done in (`tools_builder_tree`): a kept build, but for an edit of the tool's own code (`tools_kept_any`). The
+#   search and browser programs are `kept` there too, until the tree holds work of its own on them (`tools_own_work`);
 # - `own`: the launcher's own way: the tree's own build for a tree of no repository, or of one whose tools are off or another checkout's;
 #   and a call that asked by L7R_GATE_OWN_BUILD=1 or L7R_GUARD_OWN_BUILD=1, TOOLS_ASKED set, which the launcher says and logs.
 # A light tree, a paperwork one and PROMOTION'S CHECK TREE are `kept` whatever the tools are and whatever a call asks: none compiles
@@ -468,20 +479,23 @@ tools_paper() {
 # differed from develop's, 46 builds and 246 minutes in 36 hours. Don't put that compare back: its reason, develop's reader over
 # staging's re-keyed data (479 T30), is said in a line instead (`tools_behind`).
 tools_which() {
-  local tree=$1 name=$2 ask=$3 kept=
+  local tree=$1 name=$2 ask=$3 kept= side=
+  ! tools_side_paths "$name" || side=1
   TOOLS_WHICH=own TOOLS_BIN= TOOLS_ASKED=
   tools_clone_of "$tree"
   if tools_never "$tree"; then kept=1; fi
   if [ -z "$TOOLS_CLONE" ]; then TOOLS_LINE=
   else
     if [ "${4:-}" = ahead ]; then tools_ahead "$TOOLS_CLONE" "$name"; else tools_check "$TOOLS_CLONE" ${4:-}; fi
+    [ -z "$side" ] || { tools_side_start "$TOOLS_CLONE"; tools_side_paths "$name"; }  # the start's look at each of the two moved SIDE_PATHS
     tools_first "$TOOLS/on"
   fi
   if [ -z "$TOOLS_CLONE" ] || [ "$TOOLS_LINE" != "$TOOLS_CLONE" ]; then [ -z "$kept" ] || TOOLS_WHICH=kept; return 0; fi
   case $ask in hook|state|tools) kept=1 ;; esac
   tools_common_of "$tree"  # `tools_check` may have read another tree's
   if [ -n "$kept" ]; then TOOLS_WHICH=kept
-  elif tools_builder_tree "$tree"; then TOOLS_WHICH=builder; return 0
+  elif tools_builder_tree "$tree" && { [ -z "$side" ] || [ "$ask" = own ] || tools_own_work "$tree" "${SIDE_PATHS[@]}" ':(exclude)*tests*' ':(exclude)*.md'; }; then
+    TOOLS_WHICH=builder; return 0
   elif [ "$ask" = own ]; then TOOLS_ASKED=1; return 0
   else TOOLS_WHICH=kept; fi
   [ "${4:-}" = ahead ] || tools_use "$TOOLS_CLONE" "$name"
@@ -509,7 +523,8 @@ tools_left() {
 tools_kept_wait() {
   [ -n "$TOOLS_CLONE" ] || return 1
   echo "${0##*/}: waiting for develop's shared $1, which no tree but develop's refresh compiles" >&2
-  tools_check "$TOOLS_CLONE" wait; tools_use "$TOOLS_CLONE" "$1"
+  if tools_side_paths "$1"; then tools_side_wait "$TOOLS_CLONE"; else tools_check "$TOOLS_CLONE" wait; fi
+  tools_use "$TOOLS_CLONE" "$1"
   [ -n "$TOOLS_BIN" ]
 }
 
@@ -517,9 +532,11 @@ tools_kept_wait() {
 # A place that compiles stands in tests/hooks/test-one-build.sh's list, with its reason
 tools_no_compile() {
   [ "${TOOLS_WHICH:-own}" = kept ] || return 1
-  local own="L7R_GATE_OWN_BUILD=1"; [ "$2" != l7r-guard ] || own="L7R_GUARD_OWN_BUILD=1"
+  local own="L7R_GATE_OWN_BUILD=1" at="$TOOLS/good/$2" log=$TOOLS/build.log
+  [ "$2" != l7r-guard ] || own="L7R_GUARD_OWN_BUILD=1"
+  ! tools_side_paths "$2" || at=$TOOLS/side/$2/$2 log=$TOOLS/side/build.log
   if tools_never "$1"; then own="a builder's tree tries a change of the tool"; else own="$own builds and runs the tree's own"; fi
-  echo "${0##*/}: refused - ${1##*/} compiles no $2: it runs develop's kept copy, $TOOLS/good/$2, and none is there (why: $TOOLS/build.log; mend it on develop, whose next refresh builds it); $own" >&2
+  echo "${0##*/}: refused - ${1##*/} compiles no $2: it runs develop's kept copy, $at, and none is there (why: $log; mend it on develop, whose next refresh builds it); $own" >&2
 }
 
 # tools_good <name>: TOOLS_BIN, the good build's <name>, for a hook's call, whose tree may stand anywhere: `on` names a tree that stands
@@ -903,6 +920,21 @@ if [ "${1:-}" = develop ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   set -- refresh "$2" "$TOOLS_WANT"
 fi
 
+# `side <clone>`, under `side/lock`: the search and browser programs of develop's tip, where owed - once develop's refresh, which every hook
+# needs, has nothing left to build, and again where develop moved meanwhile
+if [ "${1:-}" = side ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  tools_at "$HOME"
+  . "${BASH_SOURCE[0]%/*}/build-slot.sh" && . "${BASH_SOURCE[0]%/*}/tool-store.sh" || exit 1
+  # PROCESS: GUESS - a look every two seconds, for as long as any call waits on the refresh
+  while tools_develop "$2"; tools_develop_owed && [ "$SECONDS" -lt "${L7R_TOOLS_WAIT_SECS:-1800}" ]; do sleep 2; done
+  for sha in 1 2; do
+    sha=$TOOLS_WANT; [ -n "$sha" ] || exit 0
+    tools_side_build "$2" "$sha" || exit 1
+    tools_develop "$2"; [ "$TOOLS_WANT" != "$sha" ] || exit 0
+  done
+  exit 0
+fi
+
 # `refresh <clone> <sha>`, under the lock: after each build develop is read again and its newer tip built (lane-40 f70): a move made
 # while this build ran found the lock held (`check`'s `flock -n`) and left; without the look it waited for the next gate call
 if [ "${1:-}" = refresh ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
@@ -919,7 +951,7 @@ if [ "${1:-}" = refresh ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
     [ "$rc" -ne 75 ] || [ "$TOOLS_GAVE" != lane ] || exit 75
     if [ "$rc" -eq 75 ]; then TOOLS_TO_END=1; printf '%s\n' "$sha" > "$TOOLS/superseded"; else TOOLS_TO_END=; fi
     tools_develop "$2"
-    [ -n "$TOOLS_WANT" ] && [ "$TOOLS_WANT" != "$sha" ] || exit $rc
+    [ -n "$TOOLS_WANT" ] && [ "$TOOLS_WANT" != "$sha" ] || { tools_side_start "$2"; exit $rc; }
     sha=$TOOLS_WANT
   done
 fi

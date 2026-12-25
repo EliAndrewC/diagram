@@ -1,6 +1,7 @@
 The guards and gate tools every call runs, and the scripts that start them, are the one copy built from `develop`
 
-- `guard_from_develop`: `develop`'s refresh compiles `l7r-guard`, `l7r-gate` and `l7r-rust`, and every tree, hook, runner and target runs
+- `guard_from_develop`: `develop`'s refresh compiles `l7r-guard`, `l7r-gate` and `l7r-rust`, and after them, where their own sources
+  moved, the search program and the browser program (`l7r-embed`, `l7r-browser`); every tree, hook, runner and target runs
   that kept copy. Its own build is run by a builder's tree for a command only its code has, and by a call with
   `L7R_GATE_OWN_BUILD=1` or `L7R_GUARD_OWN_BUILD=1`, which is said and logged. `tests/hooks/test-one-build.sh` lists the places that compile.
   Promotion's check tree compiles no tool: a command the kept copy does not know is not run there, is no red, and is counted on the

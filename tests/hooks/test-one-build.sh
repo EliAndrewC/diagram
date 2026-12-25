@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # test-one-build.sh - THE TOOLS ARE COMPILED IN ONE PLACE (the GM, 2026-12-24: "develop will compile the canonical copies of the tools,
-# and then we use those ... We don't want everyone to compile their own version"). l7r-gate and its parts, l7r-guard and l7r-rust are
+# and then we use those ... We don't want everyone to compile their own version"). l7r-gate and its parts, l7r-guard, l7r-rust, l7r-embed and l7r-browser are
 # built by develop's refresh, and every other caller runs that kept copy (`tools_which`, scripts/hooks/lib/tool-source.sh). This suite
 # reads the repository for a line that compiles one of them, calls the launchers' build functions or asks for a tree's own build, and
 # is red on one in a file not on the list below. A new place is no row for its author to add: it runs develop's copy - by the launcher,
@@ -16,21 +16,21 @@ is() { # label wanted got
 }
 
 # THE LIST: <file>|<why it may hold such a line>
-LIST="scripts/hooks/lib/tool-refresh.sh|the one place: develop's refresh compiles the three
+LIST="scripts/hooks/lib/tool-refresh.sh|the one place: develop's refresh compiles the three, and after them the search and browser programs
 scripts/hooks/lib/tool-source.sh|starts that refresh, and holds the question which copy a call runs
 scripts/hooks/lib/tool-store.sh|hands a build already made to the next that wants it; compiles nothing
 scripts/hooks/lib/build-slot.sh|reads the words a held slot was signed with; compiles nothing
 rust/gate/crates/rustc/src/rustc/slot.rs|reads those words too, for the same line; compiles nothing
-scripts/gates/l7r-gate.sh|a builder's cheap build, the engines, and L7R_GATE_OWN_BUILD=1; it asks tools_no_compile first
+scripts/gates/l7r-gate.sh|a builder's cheap build, the two drawing programs until 526 has them built once, and L7R_GATE_OWN_BUILD=1; it asks tools_no_compile first
 scripts/hooks/l7r-guard.sh|the same for the guard, L7R_GUARD_OWN_BUILD=1; it asks tools_no_compile first
 "
 
 # what a compile of a tool looks like: cargo building a tool's package or by the tools' profile, whatever cargo is called; the build
 # functions of the launchers and of the refresh; a call that asks a launcher for the tree's own build, or gives the guard a target of its own
-PLACES='build [^|;]*(-p|--package)[ =]"?l7r_(gate|guard|rust)([^a-z_]|$)'
+PLACES='build [^|;]*(-p|--package)[ =]"?l7r_(gate|guard|rust|embed|browser)([^a-z_]|$)'
 PLACES+='|build [^|;]*(-p|--package)[ =]"?l7r_gate_rustc'
 PLACES+='|cargo[})"]* build [^|;]*--profile'
-PLACES+='|(^|[^a-z_])(own_detached|detached_build|tools_compile|tools_build|tools_refresh|tool_store_turn)([^a-z_]|$)'
+PLACES+='|(^|[^a-z_])(own_detached|detached_build|tools_compile|tools_build|tools_refresh|tools_cargo_build|tools_side_build|tools_side_compile|tool_store_turn)([^a-z_]|$)'
 PLACES+='|L7R_(GATE|GUARD)_OWN_BUILD=1 +([A-Z0-9_]+=[^ ]* +)*("?[$./a-z{][^ ]*l7r-g(ate|uard)\.sh|make |"?\$[({]?MAKE)'
 PLACES+='|export [^|;]*L7R_(GATE|GUARD)_OWN_BUILD|L7R_GUARD_TARGET="?\$HOME'
 
@@ -66,6 +66,8 @@ found "the tools' profile over a manifest" '"$cargo" build --manifest-path rust/
 found "a launcher's build function" '  own_detached' found
 found "the refresh's own, called from elsewhere" 'tools_build "$clone" "$sha"' found
 found "a call that asks for the tree's own gate" 'L7R_GATE_OWN_BUILD=1 "$root/scripts/gates/l7r-gate.sh" check x' found
+found "the search program's package" 'cargo build --release -p l7r_embed' found
+found "the browser program's" '"$cargo" build -p l7r_browser' found
 found "a make that asks for it" 'L7R_GATE_OWN_BUILD=1 make decide' found
 found "a setting exported for every later call" 'export L7R_GUARD_OWN_BUILD=1' found
 found "a target of its own for the guard" 'export L7R_GUARD_TARGET="$HOME/.cache/l7r-cargo-target/mine"' found

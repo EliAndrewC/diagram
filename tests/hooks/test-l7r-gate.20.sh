@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# test-l7r-gate.20.sh - THE SEARCH PROGRAM AND THE BROWSER PROGRAM ARE BUILT ONCE, FOR DEVELOP (the GM, 2026-12-24; `tools_side_build` in
+# scripts/hooks/lib/tool-refresh.sh): after the refresh every hook needs, off its lock, only where their own sources moved; and every tree
+# runs that build, but one whose own work is on the program. A fake cargo logs each build.
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TMP=$(cd "$(mktemp -d)" && pwd -P); trap ': > "$TMP/go"; rm -rf "$TMP"' EXIT
+FAILED=0
+is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi; }
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+for v in $(compgen -e | grep -E '^L7R_|^CARGO_|^RUST|^MAKE|^MFLAGS$'); do unset "$v"; done
+M="$TMP/main" B="$TMP/main/.worktrees/b1" L="$TMP/main/.worktrees/light1" K="$TMP/main/.worktrees/check" TOOLS="$TMP/tools" H="$TMP/home"
+mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/scripts/container" "$M/docs/settings" "$M/.cargo" "$M"/rust/{gate,gate/crates/rustc,guard,embed,browser}/src "$H/.rustup/update-hashes"
+echo 1.87 > "$H/.rustup/settings.toml"; echo h > "$H/.rustup/update-hashes/x"  # the toolchain the store's key names
+cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"; cp -r "$ROOT/scripts/hooks/lib" "$ROOT/scripts/hooks/l7r-guard.sh" "$M/scripts/hooks/"
+pkg() { printf '[[package]]\nname = "%s"\nversion = "%s"\n' "$1" "$2"; }
+for c in gate gate/crates/rustc guard embed browser; do n=l7r_${c##*/}; [ "$n" != l7r_rustc ] || n=l7r_gate_rustc; echo 'fn a() {}' > "$M/rust/$c/src/main.rs"; printf '[package]\nname = "%s"\n' "$n" > "$M/rust/$c/Cargo.toml"; done
+for n in l7r_gate l7r_gate_rustc l7r_guard l7r_embed l7r_browser; do pkg "$n" 0.1.0; done > "$M/rust/Cargo.lock"
+: > "$M/rust/Cargo.toml"; : > "$M/.cargo/config.toml"; echo pin | tee "$M/scripts/container/onnxruntime.pin" > "$M/scripts/container/chromium.pin"
+printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$M/docs/settings/switches.json"
+git init -q -b main "$M"; git -C "$M" add -A; git -C "$M" commit -qm base; git -C "$M" branch staging; git -C "$M" checkout -q -b develop
+for t in "$B" "$L" "$K"; do git -C "$M" worktree add -q --detach "$t"; done
+cat > "$TMP/cargo" <<'EOS'
+#!/usr/bin/env bash
+tree="$*"; tree=${tree#*--manifest-path }; tree=${tree%%/rust/Cargo.toml*}; bins= out=tool
+case " $* " in *" dev "*) out=debug ;; esac
+for w in l7r_guard:l7r-guard:guard l7r_gate:l7r-gate:gate l7r_gate_rustc:l7r-rust:gate/crates/rustc l7r_embed:l7r-embed:embed l7r_browser:l7r-browser:browser; do
+  case "$* " in *"-p ${w%%:*} "*) bins+=" ${w#*:}" ;; esac
+done
+echo "$out$(for b in $bins; do printf ' %s' "${b%%:*}"; done)" >> "$CALLS"
+case "$bins" in *embed*|*browser*) [ ! -e "$HOLDS" ] || while [ ! -e "$GO" ]; do sleep 0.05; done ;; esac
+case "$bins" in *"$(cat "$BREAKS" 2>/dev/null || echo none)"*) echo "error: x" >&2; exit 101 ;; esac
+mkdir -p "$CARGO_TARGET_DIR/$out"; cd "$CARGO_TARGET_DIR/$out" || exit 1
+for b in $bins; do
+  n=${b%%:*}; v=$(grep -c 'fn' "$tree/rust/${b#*:}/src/main.rs")
+  rm -f "$n"; printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\n[ $# -gt 0 ] || { echo "usage: %s <cmd>" >&2; exit 2; }\necho "%s %s$v $*"\n' "$n" "$n" "$out" | sed "s/\$v/$v/" > "$n"; chmod +x "$n"
+  echo "$PWD/$n: $tree/rust/${b#*:}/src/main.rs" > "$n.d"
+done
+EOS
+chmod +x "$TMP/cargo"
+export HOME="$H" CALLS="$TMP/calls" HOLDS="$TMP/holds" GO="$TMP/go" BREAKS="$TMP/breaks" L7R_TOOLS_HOME="$H" L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo" \
+  L7R_GATE_CARGO="$TMP/cargo" L7R_GUARD_CARGO="$TMP/cargo" L7R_TOOL_PHASE_GATE=/bin/true L7R_TOOLS_WAIT_SECS=40 L7R_BUILD_SLOT_DIR="$TMP/slots"
+gate() { local t=$1; shift; L7R_GATE_TARGET="$TMP/t-${t##*/}" "$t/scripts/gates/l7r-gate.sh" "$@" 2> "$TMP/err" < /dev/null; }
+built() { sort "$CALLS" 2>/dev/null | paste -sd, -; : > "$CALLS"; }
+settle() { for _ in $(seq 400); do flock -n "$TOOLS/side/lock" true 2>/dev/null && return 0; sleep 0.05; done; return 1; }  # no side build runs
+tip() { git -C "$M" rev-parse develop; }
+move() { echo "${2:-fn b() {\}}" >> "$M/$1"; git -C "$M" commit -qam "$1"; }
+refresh() { flock "$TOOLS/lock" bash "$M/scripts/hooks/lib/tool-source.sh" refresh "$M" "$(tip)" > "$TMP/refresh" 2>&1; }
+side() { refresh; flock "$TOOLS/side/lock" bash "$M/scripts/hooks/lib/tool-source.sh" side "$M" > "$TMP/side" 2>&1; }
+at() { cat "$TOOLS/side/$1/commit" 2>/dev/null; }
+
+# 1. develop's refresh, then the two: the refresh ends, its lock free, while they still compile
+mkdir -p "$TOOLS"; echo "$M" > "$TOOLS/on"; : > "$HOLDS"; refresh
+is "the refresh ended with the three kept" "$(tip)" "$(cat "$TOOLS/good/commit")"
+for _ in $(seq 200); do grep -q embed "$CALLS" && break; sleep 0.05; done
+is "the search program compiles, after the three every hook needs" "tool l7r-embed" "$(tail -n 1 "$CALLS")"
+is "...and holds the refresh's lock back from nobody" free "$(flock -n "$TOOLS/lock" echo free)"
+is "...nor a call of the gate" "l7r-gate tool1 x" "$(gate "$L" x)"
+: > "$GO"; sleep 0.1; settle; rm -f "$HOLDS" "$GO"
+is "each of the two built once and kept, of develop's commit" "$(tip) $(tip)" "$(at l7r-embed) $(at l7r-browser)"
+is "...by the build that makes them fast" 2 "$(grep -cxE 'tool l7r-(embed|browser)' "$CALLS")"; built > /dev/null
+
+# 2. every tree runs that build and compiles none: the coordinator's clone, a light one, promotion's check tree, a builder's
+for t in "$M" "$L" "$K" "$B"; do is "${t##*/} runs the kept ones" "l7r-embed tool1 find x,l7r-browser tool1 crop y" "$(gate "$t" embed find x),$(gate "$t" browser crop y)"; done
+is "print-fresh names the kept one" "$TOOLS/side/l7r-embed/l7r-embed" "$(L7R_GATE_PRINT_FRESH=1 gate "$B" embed)"
+settle; is "nothing compiled" "" "$(built)"
+
+# 3. only where their own sources moved
+move rust/gate/src/main.rs; refresh; sleep 0.3; settle
+is "the gate's sources moved: the refresh alone compiles" "tool l7r-gate" "$(built)"
+pkg l7r_new 0.1.0 >> "$M/rust/Cargo.lock"; git -C "$M" commit -qam lock; side; is "another crate's line in the lockfile: neither of the two" "" "$(built | tr , '\n' | grep -E 'embed|browser')"
+is "...and it is not asked again: kept as this commit's" "$(tip)" "$(at l7r-embed)"
+move rust/embed/src/main.rs '// said'; side; is "a comment: none of the two" "" "$(built | tr , '\n' | grep -E 'embed|browser')"
+move rust/embed/src/main.rs; side
+is "the search program's own sources moved: it alone compiles, once" "tool l7r-embed" "$(built | tr , '\n' | grep -E 'embed|browser')"
+is "...and every tree runs the new one" "l7r-embed tool2 x,l7r-browser tool1 x" "$(gate "$L" embed x),$(gate "$L" browser x)"
+settle; is "...none compiled for it" "" "$(built)"
+
+# 4. a build that fails leaves the last kept one, says so once, and is not tried again within the hour
+move rust/browser/src/main.rs; echo browser > "$BREAKS"; side; built > /dev/null
+is "the last kept browser goes on" "l7r-browser tool1 x" "$(gate "$L" browser x)"
+settle; built > /dev/null; gate "$L" browser x > /dev/null; settle; is "not tried again at each call" "" "$(built)"
+is "...the line said" 1 "$(grep -c "l7r-browser of develop's .* the last kept one goes on" "$TOOLS/side/build.log" "$TMP/side" | awk -F: '$2 > 0 { n = 1 } END { print n + 0 }')"
+rm -f "$BREAKS"; touch -d '2 hours ago' "$TOOLS/side/failed.l7r-browser"; gate "$L" browser x > /dev/null; sleep 0.3; settle
+is "an hour on, a call starts it again" "l7r-browser tool2 x,no" "$(gate "$L" browser x),$([ -e "$TOOLS/side/failed.l7r-browser" ] && echo yes || echo no)"
+
+# 5. a builder's tree whose own work is on the program builds its own, the cheap way; the other program is the kept one still
+git -C "$B" checkout -q --detach develop; built > /dev/null; echo 'fn c() {}' >> "$B/rust/embed/src/main.rs"
+is "its own edit: the cheap build, none for anybody else" "l7r-embed debug3 x,debug l7r-embed,l7r-browser tool2 x" "$(gate "$B" embed x),$(built),$(gate "$B" browser x)"
+git -C "$B" commit -qam own; is "its commit, on neither branch" "l7r-embed debug3 x" "$(gate "$B" embed x)"
+
+# 6. none kept: a call waits for the build and runs it; where that fails it is refused, and no tree compiles one
+settle; rm -rf "$TOOLS/side" "$TOOLS/store"; built > /dev/null
+is "none kept: waited for" "l7r-embed tool2 x" "$(gate "$L" embed x)"
+settle; rm -rf "$TOOLS/side" "$TOOLS/store"; echo l7r- > "$BREAKS"; built > /dev/null
+gate "$L" embed x > /dev/null; is "it fails: refused, saying where" "1 1" "$? $(grep -c "$TOOLS/side/l7r-embed/l7r-embed, and none is there" "$TMP/err")"
+settle; [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
+exit "$FAILED"
