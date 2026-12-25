@@ -6,10 +6,11 @@ A dash or a British spelling is corrected where written; `make quick` fails on a
   correction is refused. No escape: write the house form, or quote the words (`quotations_held`).
 - `quotations_held`: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>` and a `SOURCE: GM NOTES` block keep their
   words, and in a `.md`, `.html` or `.txt` file a straight-quoted span on one line.
-- `gm_words_reported`: `specs/open/features/<feature>/request.md` and its `request/` parts are never corrected: an edit with a hit there is
-  refused, a Bash write warned and run as typed.
+- `gm_words_reported`: a feature's `request.md` and its `request/` parts, open or closed, are never corrected: an edit with a hit
+  there is refused, a Bash write warned and run as typed. No escape: record the GM's words as written by a Bash write.
 - `rule_files_exempt`: the files that state or quote the rule (the hook's `EXEMPT` list), `tests/hooks/fixtures/`,
-  `/host-l7r-repo`, `l7r.md` and `gm-request.md` are not read.
+  `/host-l7r-repo`, `l7r.md` and `gm-request.md` are not read; the delta check also passes a feature's `request.md` and its
+  `request/` parts, its `measure/` dumps (`*_cells_by_address.txt`, `*_rows_raw.txt`), and any path under a `.worktrees` directory.
 - `outside_left`: a write whose every resolved target is under `/tmp/` or `~/.claude/projects/` is not read; a command with no
   resolved target is judged by the paths it names.
 - `bash_corrected`: a Bash command is corrected where it writes.

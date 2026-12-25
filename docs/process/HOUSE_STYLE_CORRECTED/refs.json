@@ -225,10 +225,6 @@
   "names": [
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/CLAUDE.md",
-      "name": "specs/open/features"
-    },
-    {
-      "file": "docs/process/HOUSE_STYLE_CORRECTED/CLAUDE.md",
       "name": "tests/hooks/fixtures"
     },
     {
@@ -238,6 +234,10 @@
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "docs/process/audits/guards-text-and-commit-form.md"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "S1010"
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
@@ -277,10 +277,6 @@
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
-      "name": "481 T06"
-    },
-    {
-      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "495 T97"
     },
     {
@@ -290,6 +286,14 @@
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "495 T99"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "500 T01"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "500 T02"
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/ident.json",

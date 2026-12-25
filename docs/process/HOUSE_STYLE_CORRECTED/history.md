@@ -10,7 +10,8 @@
   and verb, so the substitution is as mechanical as the rest.
 - **Rejected**: correcting the GM's request files: they are the authority for every spec, so a person decides (164
   spec-fidelity round 1).
-- **Reopens**: a correction of text that was right in over 1 of the last 100 landed tasks that wrote prose (a GUESS).
+- **Reopens**: a correction of text that was right in over 1 of the last 100 landed tasks that wrote prose, each wrong
+  correction in their span taken as a task of its own (a bound; a GUESS).
 
 ## 2026-09-06: a quotation keeps its spelling (the GM 2026-09-06, `specs/503-top-level-tidy/rulings-2026-09-06.md`)
 
@@ -19,6 +20,8 @@
   people's quotes.
 - **Taken**: `quotations_held` (`why.md`): 「」, curly quotes, `<q>`, `<blockquote>` and the code span held in every file;
   the straight-quoted span in prose files alone.
+- **Reopens**: a quotation's words corrected in over 1 of the last 100 landed tasks that wrote prose, each such correction in
+  their span taken as a task of its own (a bound; a GUESS).
 
 ## 2026-09-13: Bash writes and the delta check (feature 236 FR-007 to FR-008c, D2, D7, D8)
 
@@ -38,6 +41,8 @@
   are other changes' text; the scan reads what this change wrote.
 - **Rejected**: a pytest test for the scan (FR-008c): selected by changed code, a scan whose own code never changes would
   sit unexecuted through the edits it exists to catch.
+- **Reopens**: a Bash write miscorrected, or a delta-check failure that was wrong, in over 1 of the last 100 landed tasks
+  that wrote prose, each such firing in their span taken as a task of its own (a bound; a GUESS).
 - **Measurements**: house-style firings 2026-08-30 to 2026-12-02 (`docs/process/audits/guards-text-and-commit-form.md`,
   `make audit`): rewrote 377, warned 217, blocked 1.
 
@@ -45,28 +50,52 @@
 
 - **Weighed**: a source write-up naming its compiler was reported as a British spelling; the check could Americanize every
   hit, or pass a word that stands inside a proper name.
-- **Taken**: `delta_fails_quick` passes a word with a capitalized word on each side (`why.md`); both neighbors are asked,
-  so a sentence opening on a British word is still reported. No task id records it; the commit's message and the function's
-  docstring then (`inside_a_name`) hold the reason.
+- **Taken**: `delta_fails_quick` passes a word with a capitalized word on each side (`why.md`). No task id records it; the
+  commit's message and the function's docstring then (`inside_a_name`) hold the reason.
+- **Reopens**: a delta-check pass or report of a word by its neighbors' case judged wrong in over 1 of the last 100 landed
+  tasks that wrote prose, each such firing in their span taken as a task of its own (a bound; a GUESS).
 
 ## 2026-10-21: a reply heredoc landing outside is a quotation (feature 405 T109)
 
 - **Weighed**: the hook rewrote a checker's words inside REPLY files written by heredoc for `make claims-checked`; the reply
   could stay a correctable write, or be held as the quotation it is.
-- **Taken**: `names_left` holds whole the body of a heredoc whose file lands outside the project (`outside_heredocs`), with a
-  test.
+- **Taken**: `names_left` holds whole the body of a heredoc whose file lands outside the project (`outside_heredocs`).
+- **Reopens**: a reply heredoc landing outside corrected, or a heredoc held whole that wrote a project file, in over 1 of the
+  last 100 landed tasks, each such firing in their span taken as a task of its own (a bound; a GUESS).
 
-## 2026-11-16: a copied media-type table keeps its spelling (feature 449 T146)
+## 2026-10-24: a source's cells dumped verbatim pass the delta check (commit e043dbc272)
 
-- **Weighed**: the archive crate's copy of CPython's media-type table holds registered names with British spellings.
-- **Taken**: `rule_files_exempt`: the delta check passes `mimetypes.tsv`, a quotation of another's table.
+- **Weighed**: a source's header cell, dumped as it stood for the quote checks of feature 412, held a British spelling and
+  stopped the gate. The cell could be corrected, or the dumps passed as the quotation they are.
+- **Taken**: `rule_files_exempt`: a feature's `measure/*_cells_by_address.txt` and `measure/*_rows_raw.txt` pass, by name
+  (`why.md`). No task id records it; the commit's message holds the reason.
+- **Rejected**: passing all of `measure/`: the commit's test keeps a script there and its output checked.
+- **Reopens**: a dump of another name reported, or the project's own text passed as a dump, in over 1 of the last 100 landed
+  tasks, each such firing in their span taken as a task of its own (a bound; a GUESS).
 
-## 2026-11-20: a named path is a file, never a directory (feature 451 T45)
+## 2026-11-16: a copied media-type table keeps its spelling (feature 449 T146, commit a88debbf4b)
 
-- **Weighed**: the hook's verdict on the same command varied between runs: a temporary directory whose random letters ran
-  past `.py`, `.sh` or `.md` was read as a named file under `/tmp`, so 11 project writes were judged outside.
-- **Taken**: `outside_left` reads a named path's extension as ending the name only where no path character follows, so the
-  verdict turns on the command, not on random letters.
+- **Weighed**: the archive crate's copy of CPython's media-type table holds a registered name with a British spelling
+  (`application/vnd.piaccess.application-licence`); the copy could be corrected, or the file exempted.
+- **Taken**: `rule_files_exempt`: the hook and the delta check pass `mimetypes.tsv` as they pass the other quoted tables
+  (`why.md`). The commit's message holds the reason; the task's line does not record the exemption.
+- **Rejected**: correcting the copy: the spelling is part of a registered name, not prose.
+- **Reopens**: a registered name in a copied table corrected or reported, or a prose word in `mimetypes.tsv` left
+  uncorrected, in over 1 of the last 100 landed tasks, each such firing in their span taken as a task of its own (a bound; a
+  GUESS).
+
+## 2026-11-20: a named path is a file, never a directory (feature 451 T45, commit bb22df150b)
+
+- **Weighed**: one replay of the hook's commands flipped 8 rows from rewrote to allowed and did not repeat. The task's line
+  suspected timing; its commit found the name of the replay's temporary directory, `run.py8Q`, read as a file `run.py` under
+  `/tmp`, so that project writes were judged outside. The file-name pattern could end a name at a plain word boundary, or
+  keep the extension's letters and allow no `/` after them.
+- **Taken**: `outside_left` reads a named path as a file, never as a directory on the way to one (`why.md`), so the verdict
+  turns on the command alone.
+- **Rejected**: the plain word boundary: tried first, it turned a program's write of a `.jsonl` or `.pyc` file under `/tmp`,
+  and of a transcript, from silent to corrected (451 T45's plan section).
+- **Reopens**: a named path misread as a file or a directory, or a verdict on the same command that varies between runs, in
+  over 1 of the last 100 landed tasks, each such firing in their span taken as a task of its own (a bound; a GUESS).
 
 ## 2026-11-27: a git search however git is spelled (feature 451 T453)
 
@@ -74,18 +103,16 @@
   readers could keep their own lists or move onto the shared `spelled` reader.
 - **Taken**: `names_left` holds a git search however git is spelled, through the shared reader; 0 uses of the house-style
   spelling in 71,565 Bash calls, so no verdict on a real command changed.
-
-## 2026-12-07: moved into its own directory (feature 481 T06, T13, T16)
-
-- **Weighed**: the guard table's rows for the decision (`docs/process/guards/01-guard-table.md`, `07-guard-table.md` and the
-  root `CLAUDE.md`'s old table) moved verbatim into `decision.md`, or left in the table.
-- **Taken**: the rows moved verbatim, label `CONVENTION`; no rule changed.
+- **Reopens**: a git search's words corrected, or a write held as a search, in over 1 of the last 100 landed tasks, each such
+  firing in their span taken as a task of its own (a bound; a GUESS).
 
 ## 2026-12-09: a split request is the GM's words too (feature 477 T294)
 
 - **Weighed**: a feature's `request.md` split into `request/<nn>-<heading>.md` parts at the md-size bar; the parts could take
   the correction as any file, or keep the request file's standing.
 - **Taken**: `gm_words_reported` and the delta check's exempt paths read the `request/` parts as `request.md`.
+- **Reopens**: a `request/` part corrected, or a file outside the request read as one, in over 1 of the last 100 landed
+  tasks, each such firing in their span taken as a task of its own (a bound; a GUESS).
 
 ## 2026-12-20: converted to the new layout (feature 495 T97)
 
@@ -109,6 +136,21 @@
   builder launch, stood at 19,996 bytes of `md-size`'s 20,000 cap (`wc -c`, 2026-12-20), so one line there turns it red.
 - **Rejected**: an ident of its own: the two mechanical rules are this one's, and no tool checks the rest of the style, so its
   card would hold no enforcement or trigger.
+- **Reopens**: a tool that checks one of the style's other rules, which would give an ident of its own an enforcement to
+  hold.
+
+## 2026-12-21: the text stands where the code did otherwise (feature 500 T01, T02)
+
+- **Weighed**: the code brought to the text, or the text to the code, where the two disagreed. The delta check passed a new
+  line whose text stood only inside a longer base line, and reported a line under 12 characters the base did hold; the tools'
+  helpers rewrote words inside a `SOURCE: GM NOTES` block; and a NotebookEdit cell was read by no rule.
+- **Taken**: the text stands and the code was brought to it: `delta_fails_quick` compares the whole line at any length (500
+  T01), `quotations_held` holds the GM's notes in every correction, and `corrected_not_refused` reads a cell as an Edit's
+  text (500 T02).
+- **Rejected**: the text brought to the code: it would accept a British word passing `make quick`, a correct line failing it,
+  the GM's words rewritten by a tool, and a cell written uncorrected.
+- **Reopens**: one of the four mended so that correct work is refused in over 1 of the last 100 landed tasks, each such
+  firing in their span taken as a task of its own (a bound; a GUESS).
 
 ## 2026-12-21: the tools' writers and the spec commit named (feature 495 T98)
 
@@ -121,3 +163,14 @@
   that check the house-style step assert its rule; their 19 test files' other tests are listed untested by design.
 - **Rejected**: the spec commit's spelling refusal under `WHO_MAY_WRITE_WHERE`: that ident's rules judge which paths a spec
   agent commits, while this refusal judges spelling by this decision's table and spans.
+- **Reopens**: a tool's written text that turned `make quick` red, or a quotation it rewrote, in over 1 of the last 100
+  landed tasks, each such firing in their span taken as a task of its own (a bound; a GUESS).
+
+## 2026-12-25: what the rules cover, said on the card (standalone S1010)
+
+- **Weighed**: 495 T97's close-out ruled that the card left out paths the delta check passes and the lack of an escape for
+  the GM's words, and its fixes never landed. The card could name those paths, or the check could stop passing them.
+- **Taken**: `rule_files_exempt` names them and `gm_words_reported` says it has no escape (`why.md`); no behavior changed.
+- **Rejected**: the check reading the request files: a red there would ask for an edit of the GM's words, which
+  `gm_words_reported` refuses.
+- **Reopens**: a path one of the two checks passes and the card does not name, found by process-drift or by a wrong firing.

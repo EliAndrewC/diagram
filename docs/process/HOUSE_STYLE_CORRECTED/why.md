@@ -8,7 +8,6 @@ of its own because the hook and the delta check both read it, so the two never d
 An edit still holding a hit after the correction is refused (`corrected_not_refused`): the correction left a word it could
 not place, and a person has to look. No rule here has an escape token: text that must keep another's spelling goes in a
 quotation span instead (`quotations_held`), and a word the hook warned on and left is the writer's to correct by hand.
-From 2026-08-30 to 2026-12-02 the guard log showed the hook rewrote 377 calls, warned on 217 and blocked 1 (measured 2026-12-02 by `make audit`'s guard firings).
 
 A quotation keeps its own spelling (`quotations_held`): correcting it would edit someone else's words, the GM ruled. A code
 span names a token rather than using a word. A straight quote counts as a quotation only in prose files: in a command or code
@@ -21,11 +20,17 @@ That the files may not be edited at all is `GM_SOURCE_BLOCKS_UNEDITABLE`'s rule 
 
 The files that state the rule must name the British words to say what is wrong (`rule_files_exempt`), and a fixture under
 `tests/hooks/fixtures/` is a verbatim record of real commands, some of them spelling sweeps, so correcting one would falsify
-the measurement it reproduces. A copied table of registered names (`mimetypes.tsv`) is a quotation of another's text, and
-the delta check passes it. Text landing outside the project owes the project's style nothing, and Claude Code's own
+the measurement it reproduces. A copied table of registered names (`mimetypes.tsv`) is a quotation of another's text, so
+neither the hook nor the delta check reads it. `/host-l7r-repo` holds the GM's setting notes, `l7r.md` is the chief of them, and
+`gm-request.md` is the older name of a request file: the GM's own writing, which the root `CLAUDE.md` holds out of the house
+style. The delta check passes the request files because the hook leaves their words as written, so a red there would ask for the
+edit the hook refuses; a `.worktrees` path is another tree's copy of a file. The `measure/` dumps are
+a source's own cells, a quotation by construction; they pass by name and not by folder, since a feature's scripts and their
+output stand beside them. Text landing outside the project owes the project's style nothing, and Claude Code's own
 memory index under `~/.claude/projects/` uses an em-dash in its format (`outside_left`). Where the write lands is read by the
-same walk the main-tree guard uses; a target it cannot resolve is never outside. A named path is a file and ends where no
-path character follows its extension, so a temporary directory whose letters run past `.py` names no file there.
+same walk the main-tree guard uses; a target it cannot resolve is never outside. A named path is a file: its
+extension keeps the letters after it (`.jsonl`, `.pyc`) and no `/` may follow, so a temporary directory named `run.py8Q` names no
+file there.
 
 A write through Bash (an `echo >>`, a heredoc, a `sed -i`) reaches a file just as an Edit does, so it is corrected too
 (`bash_corrected`). A command also carries words it only looks for or names, and correcting those breaks a command that was
@@ -42,7 +47,7 @@ The delta check (`delta_fails_quick`) catches what reached a file by any other r
 failures that prompted it were new files written through heredocs, which a diff against the base does not show. It judges a
 quotation from the whole file, since a line inside a multi-line `<blockquote>` or 「」 carries no opening mark of its own. It
 passes a moved line and a line the base already held, so that splitting a file at the 1,000-line bar never becomes a sweep
-of other people's spellings; the whole tree is not scanned for the same reason. A line the base held passes because a copy
+of other people's spellings. A line the base held passes because a copy
 leaves its original in place, which the moved-line test misses. A word with a capitalized word on each side is the middle of a
 proper name, and Americanizing it would misname a real person (a source's compiler, “Mary Neighbour Parent”, was reported);
 both neighbors are asked, so a sentence opening on a British word is still reported. It runs on every `make quick`, never chosen by
