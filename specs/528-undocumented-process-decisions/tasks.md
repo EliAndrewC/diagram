@@ -7,3 +7,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/01-t01-to-t45.md`
 - `tasks/02-t46-to-t90.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
+
+- [ ] T91 [kind: docs/tooling] UNATTENDED_RUN_STOP_RULES: a process decision made of the 1 finding of specs/528-undocumented-process-decisions/findings/UNATTENDED_RUN_STOP_RULES.jsonl, each cited where it is carried and given its outcome, by the how.md beside that file
+      research: rendering
