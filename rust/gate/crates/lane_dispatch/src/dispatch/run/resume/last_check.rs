@@ -9,6 +9,7 @@
 use std::path::Path;
 use std::process::Command;
 
+// PROCESS: CHECK_OUTLIVES_ITS_CALL.resumed_builder_told
 // The `LAST CHECK:` line of `tree`, held since `since`, where the builder before left work `open` or not; empty where the tree
 // keeps no check or cannot say.
 pub(super) fn line(tree: &Path, since: &str, open: bool) -> String {

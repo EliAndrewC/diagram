@@ -82,6 +82,7 @@ impl Asked {
 
 // The hand-in asked, its call cut, the same words asked again. The hand-in's apply lays another version of the script in the tree, one that
 // leaves out a name the first put in its words, so the first ask is by an older script, whose words hold a knob.
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
 #[test]
 fn a_cut_hand_in_begun_by_an_older_script_answers_the_same_words_from_the_new_one() {
     let w = World::new("flow-cut-call-older");

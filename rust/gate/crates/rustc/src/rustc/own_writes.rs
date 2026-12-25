@@ -47,6 +47,7 @@ pub(super) fn state_but(world: &World, but: &str) -> String {
         .unwrap_or_default()
 }
 
+// PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
 // `rewrite`, a rewrite of the tree by the checks themselves, done and said to the file; outside a stand-in's run, only done.
 pub(super) fn own<T>(world: &World, rewrite: impl FnOnce() -> T) -> T {
     let stood = stood(world);

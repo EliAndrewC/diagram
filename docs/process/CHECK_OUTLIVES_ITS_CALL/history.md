@@ -1,0 +1,104 @@
+## A check runs apart from its call (2026-12-18, 489 T68, with 489 T97)
+
+- **Weighed**: the check run inside the builder's call, with a longer limit; or in a session of its own, held by the checks' recipes or by
+  the stand-in `make` a builder's call is given.
+- **Rejected**: a longer limit: the harness gives none past the one already asked for.
+- **Rejected**: the recipe of `builder-checks`: `crate-checks` and `rust-test` would not have gained it, and the lane's and tiers' runs, which
+  have no such limit, would have changed.
+- **Taken**: `run_followed_not_restarted`; and of `ended_on_moved_code_alone`, that a run no call follows is stopped once its code moved.
+- **Reopens**: a same-command rerun after a stopped call that starts the check from its beginning, the code unmoved.
+
+## What a check does not read stops no run (2026-12-19, 494 T95, on the GM's words in it)
+
+- **Weighed**: any file of the tree moves a run, or only what the check builds from; and what then becomes of its answer.
+- **Rejected**: any file: a builder's plan section, written beside its check, started the check over.
+- **Taken**: `unread_edit_stops_no_run`, the green asked once more because parts of a check do read those files; and, for
+  `run_followed_not_restarted`, an end no call read given once, and one wait, `timeout 170 make ...` repeated.
+- **Reopens**: a check started over within a day with nothing it reads changed, or an old answer given for changed code.
+
+## A pass vouches for its own crate alone (2026-12-19, 494 T72)
+
+- **Weighed**: which moved files are a check's own rewrite: all that moved during a clippy pass, its wait for a slot included; none, where a
+  pass rewrote anything; or its own crate's sources, once it has its slot.
+- **Rejected**: all: a repair was given the old red for code it had mended while the pass waited.
+- **Rejected**: none: a cut `crate-checks` would start over after each of clippy's own fixes.
+- **Taken**: the crate's own sources, in `ended_on_moved_code_alone`. An edit to those while the pass compiles is still taken as the pass's,
+  since the steps after it read the file as it then stands.
+- **Reopens**: a red or a green shown for code it did not read.
+
+## The hand-in is followed as a check is (2026-12-20, 497 T14)
+
+- **Weighed**: a hand-in left to its call; followed as a check is, stopped once the tree moves; or followed whatever moves.
+- **Rejected**: left to its call: one was cut twice and ended at its third run.
+- **Rejected**: stopped once the tree moves: it lays the work onto `staging` itself.
+- **Taken**: `hand_in_followed`.
+- **Reopens**: a hand-in started again while the first still ran, or a builder told of one that was not its own.
+
+## A code that cannot be read has not moved (2026-12-20, 497 T15)
+
+- **Weighed**: a failed reading and a moved merge base taken as moved code, or not.
+- **Rejected**: taken as moved: two checks were ended so, their files unchanged. For the first a failed git call is the likely cause, not a
+  proved one.
+- **Taken**: `ended_on_moved_code_alone` as it stands, and the merge base in `unread_edit_stops_no_run`: the checks read the tree's change
+  from it, so it is not left out.
+- **Reopens**: as 494 T95's entry.
+
+## A check outlives its builder too (2026-12-20, 497 T38 and 497 T66)
+
+- **Weighed**: crates in another order as another check or the same; and the next builder left to find the last green or told of it, in the
+  runner's prompt or in the brief's own block.
+- **Rejected**: another check: a third builder ran the second's green whole again, 130 minutes.
+- **Rejected**: the brief's own block: it stands close to its 2,000-character cap.
+- **Taken**: the sorted crates of `run_followed_not_restarted`, and `resumed_builder_told`; then, by 497 T66, `hand in next` only where
+  nothing says work is open, a resumed builder having been told it over work left undone.
+- **Reopens**: a resumed builder that runs a check whole where the tree keeps its green, or one told to hand in over open work.
+
+## A hand-in is known by its words (2026-12-20, 497 T55)
+
+- **Weighed**: a hand-in under way found by the script's key, or by the words its run wrote down; or the refusal naming the run and its
+  output.
+- **Rejected**: the key: three cut hand-ins were refused as asked in other words, their own apply having changed the script.
+- **Rejected**: the refusal naming the run: the same words are no longer refused, so nothing is left for it to answer.
+- **Taken**: its own words, in `hand_in_followed`.
+- **Reopens**: the same words refused as others, or other words taken for the same.
+
+## The plan review's two commands are held (2026-12-21, 497 T64)
+
+- **Weighed**: `decide` and `plan-delta` followed like the checks, or a rule telling builders how to wait on them.
+- **Rejected**: a rule alone: four calls of up to 172 s had been killed while they built the tree's gate, with nothing to carry that on.
+- **Taken**: both in `run_followed_not_restarted`.
+- **Reopens**: another target of a builder's losing its build with its call. `make guard-messages` was found so at the time (501 T14).
+
+## Held however it is asked (2026-12-22, 500 T89)
+
+- **Weighed**: the guard reading the call's words alone, or the script a call runs as well; and the hold put in every target's recipe or in the
+  hand-in's alone.
+- **Rejected**: the call's words alone: three hand-ins run from a script file were killed with their call.
+- **Rejected**: every recipe: the lane and the tiers run the checks too and must always run; the hand-in has no such caller.
+- **Taken**: the script read, for `run_followed_not_restarted`, and the hand-in's own recipe, for `hand_in_followed`; `process-refs` held too, 6
+  of 57 calls of it having taken 165 s or more.
+- **Reopens**: a hand-in killed with its call, or a held check run from a script file that starts again with its code unmoved.
+
+## Git's longer names are no moved code (2026-12-23, 511 T84)
+
+- **Weighed**: a longer wait between two looks, or a reading that does not change while the repository is repacked.
+- **Rejected**: the longer wait: that stretch lasted minutes, and a run over code that did move should end soon.
+- **Taken**: whole object names, in `ended_on_moved_code_alone`.
+- **Reopens**: as 494 T95's entry.
+
+## An ident of its own (2026-12-25, 528 T07)
+
+- **Weighed**: which decision owns the cut call's run: `EXPENSIVE_RUN_NOT_REPEATED`, `CHECKS_RERUN_ONLY_WHAT_CHANGED`, `LIVE_RUN_NOT_ABANDONED`,
+  `POOL_TREES_KEPT_BUSY`, or an ident of its own; and whether the kept output goes with it.
+- **Rejected**: `EXPENSIVE_RUN_NOT_REPEATED`: it says which repeat is not worth running, and holds for a run that has ended; this one keeps a
+  first run from being lost. The kept output is that decision's, the same answer to a run repeated with nothing changed.
+- **Rejected**: `CHECKS_RERUN_ONLY_WHAT_CHANGED`: it concerns a landing's fix-up and what of a finished gate still stands.
+- **Rejected**: `LIVE_RUN_NOT_ABANDONED`: it holds a session's turn over a live run, and says nothing of the run's own life.
+- **Rejected**: `POOL_TREES_KEPT_BUSY` for `resumed_builder_told`: it says that the runner fills a tree, not what a resumed builder is told of the
+  last one's check.
+- **Taken**: this ident, its rules as the code and its sources have them; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T05-25-00Z/` - of 5,145 held calls in the day to 05:00Z, 1,898 were cut with their run going on. The next ask in
+    the same words joined the same run 1,097 times, read an end 356 times and found another run 104 times; whether the code had moved in
+    those 104 was not read.
+- **Reopens**: a rule of the stand-in found in the code that neither this card nor `EXPENSIVE_RUN_NOT_REPEATED`'s holds.

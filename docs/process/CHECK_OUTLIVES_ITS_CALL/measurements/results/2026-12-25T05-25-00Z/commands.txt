@@ -1,0 +1,4 @@
+# at ae7a15203a, run 2026-12-25T05:25Z, over the day 2026-12-24T05:00Z to 2026-12-25T05:00Z; about 5 minutes
+P=docs/records/measurements/2026-12-23/502-t47-cut-waits
+python3 $P/calls.py 2026-12-24T05:00:00Z 2026-12-25T05:00:00Z calls.jsonl
+python3 $P/cuts.py calls.jsonl

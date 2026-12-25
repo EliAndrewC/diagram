@@ -43,6 +43,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted
 // The make targets run so: `last-run.sh`'s GOALS.
 pub(crate) const SLOW: [&str; 7] = [
     "builder-checks",
@@ -54,6 +55,7 @@ pub(crate) const SLOW: [&str; 7] = [
     "process-refs",
 ];
 
+// PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed
 // The hand-in's target.
 const HAND_IN: &str = "builder-done";
 

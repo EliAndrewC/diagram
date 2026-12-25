@@ -27,6 +27,8 @@
     }
   ],
   "named_by": [
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",

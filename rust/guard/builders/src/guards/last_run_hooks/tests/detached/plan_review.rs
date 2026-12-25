@@ -17,6 +17,7 @@ fn planned(tag: &str) -> World {
     w
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn a_cut_decide_goes_on_and_the_same_words_follow_it_then_read_its_answer() {
     let w = planned("last-run-decide");
@@ -47,6 +48,7 @@ fn a_cut_decide_goes_on_and_the_same_words_follow_it_then_read_its_answer() {
 
 // `make process-refs` builds its tree's tool first, which can outlast its call. Catches one that dies with its call, and one whose own
 // write under docs/ leaves the next ask an older answer.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn a_cut_process_refs_goes_on_and_is_asked_once_more_for_what_it_wrote() {
     let w = built("last-run-refs");

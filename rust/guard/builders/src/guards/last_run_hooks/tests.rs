@@ -87,6 +87,7 @@ fn shell(w: &World, cmd: &str) -> (String, usize) {
     (said, runs.lines().count())
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn the_guard_takes_a_bash_call_before_and_after() {
     assert_eq!(GUARD.name, "last-run-hooks");
@@ -100,6 +101,7 @@ fn the_guard_takes_a_bash_call_before_and_after() {
 // taken for the main session, it would get no stand-in and lose each check its call cut. Its brief is the first prompt of its own
 // transcript, and its call is rewritten as a subagent's is. The same call from a hook in no child session is the main session's and is
 // left alone.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn a_child_session_builder_s_check_is_given_the_stand_in() {
     let w = built("last-run-child");
@@ -219,6 +221,7 @@ fn a_revision_a_flag_and_two_checks_are_answered_too() {
 }
 
 // A green asked again with its crates in another order, or one named twice, must not run whole again.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn the_same_crates_in_another_order_or_named_twice_are_the_same_check() {
     let w = built("last-run-order");
@@ -266,6 +269,7 @@ fn last(w: &World, since: &str) -> Vec<String> {
     said.trim_end().split('\t').map(str::to_owned).collect()
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
 #[test]
 fn the_last_kept_check_is_told_with_its_command_its_exit_and_whether_the_code_stands() {
     let w = built("last-run-last");
@@ -327,6 +331,7 @@ fn the_last_kept_check_is_told_with_its_command_its_exit_and_whether_the_code_st
 
 // Two trees' stand-ins on one PATH: a suite that runs this one in a fixture's tree, inside a call of a tree's own. A stand-in that took
 // out itself alone would find the other as its make, and follow the run it is in.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn another_tree_s_stand_in_on_the_path_is_no_make() {
     let w = built("last-run-two");
@@ -344,6 +349,7 @@ fn another_tree_s_stand_in_on_the_path_is_no_make() {
     assert_eq!((text.as_str(), runs), ("one\n2", 1));
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn every_other_call_is_left_alone() {
     let w = built("last-run-pass");

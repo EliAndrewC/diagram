@@ -9,11 +9,13 @@
 # stands beside it ([beside]), the merge base with develop too. The same key again prints the kept output and exits with its code, so `| grep` for another thing reads it all.
 # A CHECK THAT REWRITES THE CODE ITSELF (its format, clippy's fixes) is kept for the code it left: the Rust checks say each rewrite of
 # their own in the file L7R_LAST_RUN_STATE names (`rust/gate/crates/rustc/src/rustc/own_writes.rs`), by `last-run.sh --state`.
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted
 # THE CHECK OUTLIVES ITS CALL (489 T68): the harness moves a builder's long call to the background and stops it 10 minutes later, so a
 # check that had waited on a build slot was lost and paid the queue again. So make runs in a session of its own (THE WORKER, its files
 # in `last-run/live/<run>/`) and the call only follows its output. The same command on the same code, its first call cut, follows that
 # run from its first line to its end. A run that no call follows and whose code has moved answers nobody: the next ask of it stops it,
 # or its own watch does.
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run
 # WHAT STOPS NO RUN (494 T95; the GM 2026-12-19: "some of our builds were timing out and then having to be rerun"): a builder writes
 # its plan section while its check runs, and the plan was in the key, so the check was stopped and started over. The code is every file
 # but those set BESIDE it: specs/, docs/ but its settings, the crates' own notes, and each crate the check neither names nor builds
@@ -23,6 +25,7 @@
 # So is a run that ended before the next ask, where no call had read it.
 # THE BASE A CHECK READS ITS CHANGE FROM STANDS BESIDE THE CODE TOO (497 T15; 494 T41's check, 15 min in, was started over when develop
 # took in the commit its tree stood on, no file changed): the merge base with develop, and with the revision RUST_OWN= names.
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
 # A KEY THAT CANNOT BE READ IS NO MOVED CODE (497 T15): a git call failing on a busy machine prints nothing, which read as code that
 # moved, so a run no call followed was ended. A run is ended on a key read and different alone ([stands]). Where the checks' own rewrite
 # could not read the code, its file says `unread`: what the run checks is not known, so nothing ends it and no ask takes its answer -
@@ -32,6 +35,7 @@
 # same files (2026-12-23). The diff is read with whole names (`--full-index`), which its files alone decide.
 # NEVER KEPT: a run killed, or one whose tree anything else moved. An untracked `.log` outside rust/ is no part of the key: builders
 # write this very output to one.
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed
 # A HAND-IN IS FOLLOWED TOO (497 T14; 495 T29's, building its tree's tools cold, was cut twice by its call's limit): `builder-done`, refused
 # beside another goal, which would hold it to its call. It moves the tree itself and frees it, so no edit stops it or starts it over, and its output is kept for no later ask: an end no
 # call read is told to the next ask of the same words, once. In other words (a message exported is one of them) it is refused while one
@@ -42,6 +46,7 @@
 # THE SAME CHECK IN OTHER WORDS (497 T38; 494 T63's third builder ran the second's green whole again, 130 min, its crates in another
 # order): a check's answer does not hang on the order CRATE= names its crates in, or on one named twice, so the key sorts them, each
 # once; a hand-in keeps its words. Nor does it on what the launcher exports of its own binary, which each `l7r-gate.sh` call sets anew.
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.resumed_builder_told
 # THE LAST ONE KEPT (497 T38): `last-run.sh --last <epoch s>` says the tree's last kept check since then, for the brief of the builder
 # after (`dispatch/run/resume/last_check.rs`), from what the run wrote beside its output, `<key>.ran`.
 # THE PLAN REVIEW'S ASKS ARE CHECKS TOO (497 T64): `decide` and `plan-delta` build the tree's own `l7r-gate` before they answer, and
@@ -57,10 +62,12 @@
 set -u
 GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta process-refs '
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
 WATCH=${L7R_LAST_RUN_WATCH_S:-30}  # PROCESS: GUESS - the seconds between a run's looks at whether a call follows it or its code stands
 
 # The files beside the code, as git's own path words, and the code, all else but docs/settings, which [state] asks by itself; each
 # crate of [apart] joins them.
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run
 BESIDE=(specs docs ':(glob)rust/**/CLAUDE.md' ':(glob)rust/**/guide/*.md' ':(exclude)docs/settings')
 CODE=(. ':(exclude)specs' ':(exclude)docs' ':(exclude,glob)rust/**/CLAUDE.md' ':(exclude,glob)rust/**/guide/*.md')
 TEXTS=("${BESIDE[@]}") ALL=("${CODE[@]}")
@@ -284,6 +291,7 @@ followed() { ! flock -n -x "$1/callers" true; }
 unread() { [ "$(cat "$1/state")" = unread ]; }
 # Its code is still what it checks: a second look where it is not, since a rewrite of the checks' own may be under way. A look that
 # cannot read the code goes by $2, what the ask read of it; with none, the run's own watch, it says nothing and the run stands.
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
 stands() {
   local now
   ! unread "$1" || return 0
@@ -302,6 +310,7 @@ stopped() {
   flock -w 10 -s "$1/run" true || kill -KILL -- "-$pid" 2>/dev/null
 }
 
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted
 # THE WORKER: make to its end. Its lock is fd 9, taken by the call that started it and closed in everything it starts.
 if [ -n "$worker" ]; then
   store=${worker%/live/*} part=$worker/part

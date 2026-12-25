@@ -55,6 +55,7 @@ fn told(root: &Path) -> Told {
     }))))
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn a_rewrite_of_the_checks_own_is_followed_and_an_edit_between_two_is_not() {
     let (root, ..) = two_crates();
@@ -84,6 +85,7 @@ fn a_rewrite_of_the_checks_own_is_followed_and_an_edit_between_two_is_not() {
 }
 
 // Code that no git call could read is not code that moved, and the file says which of the two it was.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn a_rewrite_whose_code_cannot_be_read_is_said_to_be_unread() {
     let (root, ..) = two_crates();
@@ -142,6 +144,7 @@ fn followed(root: &TempDir, words: &[&str], cargo: &str) {
 }
 
 // Its format's rewrite and its clippy pass's, each another text.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn the_lint_s_fix_is_followed() {
     let (root, ..) = kept_crates();
@@ -155,6 +158,7 @@ fn the_lint_s_fix_is_followed() {
 // What a pass that rewrites one crate stands for, from the code beside its crate and the whole of it before and after: its own crate's
 // rewrite is its own, an edit beside it is not; a red pass is the old code's answer, so any edit at all is not, and one that wrote
 // nothing stands. Code that could not be read settles neither.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn a_pass_stands_for_its_own_crate_s_rewrite_and_a_red_one_for_no_edit() {
     let code = |beside: &str, whole: &str| (beside.to_owned(), whole.to_owned());
@@ -173,6 +177,7 @@ fn a_pass_stands_for_its_own_crate_s_rewrite_and_a_red_one_for_no_edit() {
 
 // A builder may edit one crate while another's fix pass waits in the queue. A pass that said the edited code was what it had left would
 // have the old red kept for the new code: the slot is taken first, and the code read after the wait.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn a_fix_pass_vouches_for_no_edit_made_in_its_wait() {
     let (root, ..) = two_crates();

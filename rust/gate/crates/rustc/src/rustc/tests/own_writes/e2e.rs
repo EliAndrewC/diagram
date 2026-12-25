@@ -7,6 +7,7 @@ use super::followed;
 use l7r_gate_core::ci::fixtures::git;
 
 // The real `last-run.sh --state`, over a real repository, leaves out the paths it is told to and no other.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn the_real_script_leaves_out_a_crate_s_sources_and_no_other_file() {
     let (root, ..) = two_crates();
@@ -30,6 +31,7 @@ fn the_real_script_leaves_out_a_crate_s_sources_and_no_other_file() {
     assert_ne!(beside(), began);
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn the_builder_s_format_is_followed() {
     let (root, ..) = two_crates();

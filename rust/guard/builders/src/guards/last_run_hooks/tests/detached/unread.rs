@@ -36,6 +36,7 @@ fn git(w: &World, args: &[&str]) {
 }
 
 // A git call that fails on a busy machine reads as nothing, which must not pass for code that moved and end the run.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn a_key_that_cannot_be_read_ends_no_run() {
     let w = gated("last-run-unread");
@@ -56,6 +57,7 @@ fn a_key_that_cannot_be_read_ends_no_run() {
 }
 
 // The ask read the moved code once, and no later look could: it answers by what it read, never with the old code's run.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn an_ask_whose_later_looks_fail_goes_by_the_code_it_read() {
     let w = gated("last-run-unread-ask");
@@ -76,6 +78,7 @@ fn an_ask_whose_later_looks_fail_goes_by_the_code_it_read() {
 
 // The checks report their own rewrite of the code through `--state`. A read that fails there must be tried again, or it is not known
 // which code the run checks.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn the_state_a_check_says_is_read_again_where_a_git_call_fails() {
     let w = gated("last-run-unread-state");
@@ -99,6 +102,7 @@ fn the_state_a_check_says_is_read_again_where_a_git_call_fails() {
 }
 
 // Every read of such a rewrite failed: which code the run checks is not known. Nothing ends it, and no ask takes its answer.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn a_run_whose_code_is_unread_ends_by_itself_and_answers_no_ask() {
     for ended in [false, true] {
@@ -134,6 +138,7 @@ fn a_run_whose_code_is_unread_ends_by_itself_and_answers_no_ask() {
 }
 
 // Develop taking in the commit a tree stands on moves the base and no file: a check under way must not be started over for it.
+// Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
 #[test]
 fn a_base_that_moves_under_the_same_files_stops_no_run() {
     for (tag, cmd) in [
@@ -172,6 +177,7 @@ fn a_base_that_moves_under_the_same_files_stops_no_run() {
 
 // Git shortens the object names in a diff by how many objects its packs hold, so a repack in any tree spells them longer for a while.
 // `core.abbrev` stands in for one here: the same files must stay the same code, to a run under way and to a kept answer.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn object_names_spelled_longer_stop_no_run_and_lose_no_kept_answer() {
     let w = gated("last-run-abbrev");

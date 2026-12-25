@@ -15,6 +15,7 @@ use crate::{log, moves};
 const RUN: &str = "2026-12-18T08:00:00Z";
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
 #[test]
 fn a_green_check_outlives_its_builder_and_the_next_one_is_told_to_hand_in() {
     let w = World::new("flow-last-check");

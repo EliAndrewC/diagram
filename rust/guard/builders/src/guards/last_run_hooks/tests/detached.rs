@@ -103,6 +103,7 @@ fn busy(tree: &Path) -> bool {
         .any(|at| at == tree)
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn a_cut_call_s_check_goes_on_and_the_same_command_follows_it_to_its_end() {
     let w = gated("last-run-cut-call");
@@ -135,6 +136,7 @@ fn a_check_whose_test_is_gone_ends_and_leaves_no_process() {
     assert!(within(|| !l7r_base::poll::named(&at)));
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn a_check_that_ended_after_its_call_was_cut_is_answered_from_its_output() {
     let w = gated("last-run-cut-kept");
@@ -147,6 +149,7 @@ fn a_check_that_ended_after_its_call_was_cut_is_answered_from_its_output() {
     assert!(text.starts_with("one\ntwo\nmake: ") && runs == 1);
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn a_cut_call_s_check_whose_code_moved_is_stopped_by_the_next_ask() {
     let w = gated("last-run-cut-moved");
@@ -162,6 +165,7 @@ fn a_cut_call_s_check_whose_code_moved_is_stopped_by_the_next_ask() {
     assert_eq!((lines(&w, "count"), lines(&w, "ends")), (2, 1));
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn a_check_no_call_follows_stops_itself_once_its_code_moved() {
     let w = gated("last-run-cut-watch");
@@ -174,6 +178,7 @@ fn a_check_no_call_follows_stops_itself_once_its_code_moved() {
     assert_eq!((finished(&w), lines(&w, "ends")), (0, 0));
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn a_check_another_call_follows_is_left_to_make_where_the_code_moved() {
     let w = gated("last-run-followed");
@@ -196,6 +201,7 @@ const TEXTS: [&str; 3] = [
 ];
 
 // A builder writes a figure into its plan while the check runs, and its call is cut: the same command must not start the check over.
+// Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
 #[test]
 fn a_cut_call_s_check_is_followed_where_only_text_moved() {
     let w = gated("last-run-cut-text");
@@ -217,6 +223,7 @@ fn a_cut_call_s_check_is_followed_where_only_text_moved() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("moved since it began"));
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
 #[test]
 fn a_followed_green_whose_text_moved_is_asked_once_more_for_what_reads_it() {
     let w = gated("last-run-green-text");
@@ -244,6 +251,7 @@ fn a_followed_green_whose_text_moved_is_asked_once_more_for_what_reads_it() {
     assert!(kept && runs == 2, "{text}");
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
 #[test]
 fn a_setting_is_no_text() {
     let w = gated("last-run-cut-setting");
@@ -256,6 +264,7 @@ fn a_setting_is_no_text() {
 }
 
 // The one wait the harness cuts nothing of (`common.md`): the check under `timeout`, asked again until it ends.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn a_check_asked_under_timeout_again_and_again_is_one_run() {
     let w = gated("last-run-timeout");
@@ -267,6 +276,7 @@ fn a_check_asked_under_timeout_again_and_again_is_one_run() {
 }
 
 // Four crates: `b` builds on `a` and `d`, `c` stands apart. A check of `a` reads `b`, built on it, and `d`, which `b` builds on.
+// Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
 #[test]
 fn a_crate_the_check_does_not_read_stops_no_run() {
     // `c` twice: its check still working at the next ask, and ended by then with no call to read it

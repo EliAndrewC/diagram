@@ -30,6 +30,7 @@ fn released(w: &World) {
     put(&w.clone.join(".git/builder-pool.json"), &pool.to_string());
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
 #[test]
 fn a_cut_hand_in_goes_on_whatever_it_moves_and_the_same_command_follows_it() {
     let w = handing("last-run-hand-cut", "exit 1");
@@ -61,6 +62,7 @@ fn a_cut_hand_in_goes_on_whatever_it_moves_and_the_same_command_follows_it() {
     assert_eq!(shell(&w, HAND).1, 2);
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
 #[test]
 fn a_hand_in_that_freed_its_tree_before_the_next_ask_is_told_once() {
     let w = handing("last-run-hand-freed", "exit 0");
@@ -78,6 +80,7 @@ fn a_hand_in_that_freed_its_tree_before_the_next_ask_is_told_once() {
 }
 
 // Two at once would apply the work twice over one tree; a message exported is part of the words.
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
 #[test]
 fn a_hand_in_in_other_words_starts_none_beside_the_one_under_way() {
     let w = handing("last-run-hand-words", "exit 0");
@@ -97,6 +100,7 @@ fn a_hand_in_in_other_words_starts_none_beside_the_one_under_way() {
 // The hand-in's apply onto staging can lay another version of the script in the tree, one whose key names other things; the same words
 // must still be read as the same words. The files are put as an older script leaves them: a name of its own for the run, and a knob
 // among the words.
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
 #[test]
 fn a_hand_in_another_version_of_the_script_began_is_followed_by_the_same_words() {
     let w = handing("last-run-hand-version", "exit 0");
@@ -130,6 +134,7 @@ fn a_hand_in_another_version_of_the_script_began_is_followed_by_the_same_words()
     assert_eq!(shell(&w, HAND).1, 3);
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
 #[test]
 fn a_hand_in_beside_another_goal_is_refused_naming_it() {
     let w = handing("last-run-hand-beside", "exit 0");
@@ -179,6 +184,7 @@ fn bare(w: &World, cmd: &str) -> Command {
 // A hand-in run from a script file is one the guard may never see, and make's own would die with its call. Catches a hand-in that dies
 // with its call however it is asked, one whose words differ by the way of asking, one asked again after a red end that is held no
 // more, and the mark left for what the hand-in starts.
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
 #[test]
 fn a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words() {
     let w = handing("last-run-hand-bare", "exit 1");
@@ -211,6 +217,7 @@ fn a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words() {
 }
 
 // The guard reads the script a call runs. Catches a slow check in a file, or in one the same call writes, that make runs bare.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn a_check_in_a_script_file_is_given_the_stand_in() {
     let w = built("last-run-script");

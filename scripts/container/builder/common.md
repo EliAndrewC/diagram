@@ -106,6 +106,8 @@ kind that changes source stops at the FIRST TIER's checks.
 <!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held -->
 - A process decision's `refs.json` is written by `make builder-checks` and the hand-in, never by you (516 T19).
 <!-- PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused -->
+<!-- PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted -->
+<!-- PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed -->
 - FOREGROUND (464 T68, T86): a builder runs its checks in the foreground, never in the background with its turn ended - each
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, and STOPS it 10 minutes after the move. THE ONE WAIT FOR A CHECK (494 T95): ask `builder-checks`,

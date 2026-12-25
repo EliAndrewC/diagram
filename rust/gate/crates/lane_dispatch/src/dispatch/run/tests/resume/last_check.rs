@@ -31,6 +31,7 @@ fn told(h: &Held) -> String {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
 #[test]
 fn a_green_whose_code_stands_is_handed_in_next() {
     for (code, also) in [("stands", false), ("beside", true)] {
@@ -46,6 +47,7 @@ fn a_green_whose_code_stands_is_handed_in_next() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
 #[test]
 fn a_red_a_moved_code_and_a_part_are_told_with_no_hand_in() {
     for (said, want) in [
@@ -79,6 +81,7 @@ fn a_red_a_moved_code_and_a_part_are_told_with_no_hand_in() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
 #[test]
 fn a_tree_that_keeps_none_or_cannot_say_is_told_nothing() {
     for said in ["", "torn\\n"] {

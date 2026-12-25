@@ -1066,6 +1066,7 @@ builder-brief:  ## [project] the standing block of a builder's brief, printed to
 # A MULTI-LINE MSG ARRIVES WHOLE AS AN ARGUMENT OR EXPORTED (464 T122): 461 T194's builder ran `MSG="$(printf ...)" make
 # builder-done ... MSG="$MSG"`, the shell expanding $MSG before its prefix assignment held, so make was handed an EMPTY MSG= that
 # masked the environment's and refused "MSG required"; the refusal names that trap (an empty MSG= in MAKEOVERRIDES) and the export.
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed
 # HELD HOWEVER IT IS ASKED (500 T89): a hand-in run from a script file, which the last-run guard does not read, was killed with its call
 # (498 T06, 500 T58, T59, 2026-12-22). The recipe puts itself under scripts/gates/last-run.sh, whose own make says it is held; the
 # mark is dropped at once, since a hand-in can start the lane's runner, whose builders would inherit it.

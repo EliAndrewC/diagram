@@ -769,6 +769,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T07": {
+   "section_sha256": "ffb09737a2160c94b2f47ae4a7e32e1576136d0e5a4aa3c0acad5c7a37381d54",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The group's findings are one decision, documented as CHECK_OUTLIVES_ITS_CALL; documents and comments alone change",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to get an ident, be documented and be annotated; FR-006 limits the change to documentation and comments."
+    },
+    {
+     "id": "D1",
+     "summary": "A new ident under the survey's name, after comparing three standing idents and folding in two duplicate new names",
+     "class": "within",
+     "why": "The request allows a new ident, and the 11:58 PM words ask for the check against existing decisions, which D1 states."
+    },
+    {
+     "id": "D2",
+     "summary": "Five rules, the last (resumed_builder_told) included because it applies the same rule from one builder to the next",
+     "class": "within",
+     "why": "Rules under a new ident are what was asked for; none of the group's findings is dropped, and step 9 requires an outcome for each."
+    },
+    {
+     "id": "D3",
+     "summary": "The kept output of a finished check (finding 05.12) goes to EXPENSIVE_RUN_NOT_REPEATED under T57; this card names that ident only",
+     "class": "within",
+     "why": "The finding is still documented, by a named task of this feature under an existing ident; it avoids the duplicate the GM warned of."
+    },
+    {
+     "id": "D4",
+     "summary": "WATCH is documented here as a GUESS; KEEP is left to T57; the wait between failed readings stays a GUESS and is no rule",
+     "class": "within",
+     "why": "FR-004 has an unrecorded reason said to be so; KEEP has a named owner, and a retry wait is not a choice about how the work is done."
+    },
+    {
+     "id": "D5",
+     "summary": "Citations in the script, guard, Makefile recipe, own_writes.rs, last_check.rs and common.md; tests name their rule or stand in untested_by_design with a reason; the audit entry is no site",
+     "class": "within",
+     "why": "FR-005 asks for citation where a finding is carried; an audit entry that instructs nobody carries none, and an untested rule is declared with its reason."
+    },
+    {
+     "id": "D6",
+     "summary": "No unfiled code fault found; make guard-messages ending with its call stays with open task 501 T14",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes here and a fault found becomes a task, which this one already is."
+    },
+    {
+     "id": "A5",
+     "summary": "T07 waits on nothing; T57 may come before or after",
+     "class": "within",
+     "why": "Ordering only; both tasks are still owed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1501,6 +1557,64 @@
      "summary": "The ident's first self-assessment run is taken now from the transcripts, its method and date stated",
      "class": "within",
      "why": "It adds a record to the documented decision and leaves out nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T07 (the survey's findings of one subject, 2026-12-24: a builder's slow check outlives the call that asked for it)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The group's findings are one decision, documented as CHECK_OUTLIVES_ITS_CALL; documents and comments alone change",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to get an ident, be documented and be annotated; FR-006 limits the change to documentation and comments."
+    },
+    {
+     "id": "D1",
+     "summary": "A new ident under the survey's name, after comparing three standing idents and folding in two duplicate new names",
+     "class": "within",
+     "why": "The request allows a new ident, and the 11:58 PM words ask for the check against existing decisions, which D1 states."
+    },
+    {
+     "id": "D2",
+     "summary": "Five rules, the last (resumed_builder_told) included because it applies the same rule from one builder to the next",
+     "class": "within",
+     "why": "Rules under a new ident are what was asked for; none of the group's findings is dropped, and step 9 requires an outcome for each."
+    },
+    {
+     "id": "D3",
+     "summary": "The kept output of a finished check (finding 05.12) goes to EXPENSIVE_RUN_NOT_REPEATED under T57; this card names that ident only",
+     "class": "within",
+     "why": "The finding is still documented, by a named task of this feature under an existing ident; it avoids the duplicate the GM warned of."
+    },
+    {
+     "id": "D4",
+     "summary": "WATCH is documented here as a GUESS; KEEP is left to T57; the wait between failed readings stays a GUESS and is no rule",
+     "class": "within",
+     "why": "FR-004 has an unrecorded reason said to be so; KEEP has a named owner, and a retry wait is not a choice about how the work is done."
+    },
+    {
+     "id": "D5",
+     "summary": "Citations in the script, guard, Makefile recipe, own_writes.rs, last_check.rs and common.md; tests name their rule or stand in untested_by_design with a reason; the audit entry is no site",
+     "class": "within",
+     "why": "FR-005 asks for citation where a finding is carried; an audit entry that instructs nobody carries none, and an untested rule is declared with its reason."
+    },
+    {
+     "id": "D6",
+     "summary": "No unfiled code fault found; make guard-messages ending with its call stays with open task 501 T14",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes here and a fault found becomes a task, which this one already is."
+    },
+    {
+     "id": "A5",
+     "summary": "T07 waits on nothing; T57 may come before or after",
+     "class": "within",
+     "why": "Ordering only; both tasks are still owed."
     }
    ]
   }

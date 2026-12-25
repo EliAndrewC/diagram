@@ -45,6 +45,7 @@ fn told(h: &Held) -> String {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
 #[test]
 fn the_handoff_its_final_message_ends_with_is_named_and_the_hand_in_is_not() {
     let h = held("t66-named", "unread");
@@ -62,6 +63,7 @@ fn the_handoff_its_final_message_ends_with_is_named_and_the_hand_in_is_not() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
 #[test]
 fn a_handoff_no_final_message_names_is_found_by_its_session_s_id() {
     let h = held("t66-session", "unread");
@@ -78,6 +80,7 @@ fn a_handoff_no_final_message_names_is_found_by_its_session_s_id() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
 #[test]
 fn the_hand_in_is_next_only_where_nothing_says_work_is_open() {
     for (said, next) in [
