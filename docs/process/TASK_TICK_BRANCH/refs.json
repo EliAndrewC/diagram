@@ -164,6 +164,7 @@
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -1077,6 +1078,10 @@
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
       "rule": "TASK_TICK_BRANCH.eject_unticks"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",

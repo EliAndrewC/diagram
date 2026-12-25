@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands -->"
     },
     {
+      "file": "rust/gate/crates/claims/src/claims/impl_check.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
       "file": "rust/gate/crates/cohort/src/close_check.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt"
     },
@@ -67,11 +71,27 @@
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/lookups.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick.rs",
@@ -106,6 +126,8 @@
     "docs/process/PLAN_READ_BY_SECTION/CLAUDE.md",
     "docs/process/PLAN_READ_BY_SECTION/ident.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
+    "docs/process/RESEARCH_CLAIMS_CHECKED/CLAUDE.md",
+    "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
     "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
@@ -128,6 +150,8 @@
     "docs/records/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
     "docs/records/review-ledger/2026-12-102.md",
     "docs/records/review-ledger/2026-12-147.md",
+    "rust/gate/crates/claims/src/claims/impl_check.rs",
+    "rust/gate/crates/claims/src/claims/impl_check/tests.rs",
     "rust/gate/crates/cohort/src/close_check.rs",
     "rust/gate/crates/cohort/src/close_check/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
@@ -140,12 +164,17 @@
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/lane/src/flow/tests/promotion.rs",
+    "rust/gate/crates/lane/src/flow/tests/shelved.rs",
     "rust/gate/crates/lane_tier/src/snapshot/closes.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/closes.rs",
     "rust/gate/crates/reviews/src/reviews/closing.rs",
+    "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs",
+    "rust/gate/crates/reviews/src/reviews/closing/follow_ups/tests.rs",
     "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
     "rust/gate/crates/reviews/src/reviews/gm_review.rs",
     "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/lookups.rs",
+    "rust/gate/crates/task_add/src/task_add/lookups/tests.rs",
     "rust/gate/crates/task_tick/src/tick.rs",
     "rust/gate/crates/task_tick/src/tick/tests.rs",
     "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
@@ -156,10 +185,6 @@
     "scripts/sync-with-main.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
-      "name": "docs/process/RESEARCH_CLAIMS_CHECKED"
-    },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
       "name": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE"
@@ -175,6 +200,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "docs/settings/builder-steps.json"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "S1579"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -226,6 +255,10 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/impl_check/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/gate/crates/cohort/src/close_check/tests.rs"
     },
     {
@@ -246,6 +279,10 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs"
     },
     {
@@ -262,11 +299,19 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "rust/gate/crates/lane/src/flow/tests/shelved.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/closes.rs"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/gate/crates/reviews/src/reviews/closing.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
@@ -279,6 +324,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/lookups.rs"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
@@ -331,6 +380,10 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.large_report_cut"
     },
     {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/CLAUDE.md",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
@@ -369,6 +422,14 @@
     {
       "file": "docs/process/feature-work/part-3.md",
       "rule": "FEATURE_CLOSES_WITH_REPORT.report_stands"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/impl_check.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/impl_check/tests.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
       "file": "rust/gate/crates/cohort/src/close_check.rs",
@@ -439,6 +500,10 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/closes.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
@@ -460,7 +525,19 @@
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.report_stands"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing/follow_ups/tests.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
@@ -469,6 +546,10 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
@@ -483,6 +564,18 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/lookups.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/lookups/tests.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/tick.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
@@ -493,6 +586,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
       "file": "rust/guard/shared/records/src/features.rs",

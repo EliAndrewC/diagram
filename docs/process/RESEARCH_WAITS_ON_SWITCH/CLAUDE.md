@@ -27,3 +27,7 @@ The switch is the `research` entry of `docs/settings/switches.json`, `open` or `
   `starts_refused` or `missing_record_refused`, and is recorded: in the prompt of a dispatch, in the command of a `make page-session`.
   The bare token is refused. It is for the one search that cannot wait: one the GM asks for. A decision that other
   code builds on, or whose guess is likely to look wrong, is drawn `UNRESEARCHED` like any other.
+- `follow_up_filed`: a hand-in files a standalone task of the type Research for the `UNRESEARCHED` decisions in the files it changed
+  that no open task holds, one task a code file, in its own commit; the feature closes without them. `make research-backlog` names
+  each entry's task, or says `[no task]`; `make research-backlog FILE=1` files those. A backlog that cannot be read is said and refuses
+  nothing.

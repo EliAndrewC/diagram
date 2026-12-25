@@ -4,13 +4,15 @@
   "values": [],
   "triggers": [
     {"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log GUARD=research-switch shows"},
-    {"kind": "event", "case": "a deferral ends: the decisions drawn UNRESEARCHED meanwhile are searched and those that change a map counted"}
+    {"kind": "event", "case": "a deferral ends: the decisions drawn UNRESEARCHED meanwhile are searched and those that change a map counted"},
+    {"kind": "event", "case": "an entry of make research-backlog with no task a day after its hand-in, or such a task closed with its label still UNRESEARCHED"}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs refuses a research-pass dispatch and make page-session while the switch is deferred or its record is missing"},
     {"kind": "tool", "what": "rust/guard/shared/lane_facts/src/switches.rs reads the switch, a malformed entry as open"},
     {"kind": "tool", "what": "rust/gate/crates/task_tick/src/tick/text.rs takes a box answered deferred: UNRESEARCHED while research is deferred and refuses it while open; rust/gate/crates/checks/src/checks/documents/research_boxes.rs passes a ticked task holding one"},
-    {"kind": "tool", "what": "rust/gate/crates/ci/src/ci/switches.rs throws the switch, refused without a reason"}
+    {"kind": "tool", "what": "rust/gate/crates/ci/src/ci/switches.rs throws the switch, refused without a reason"},
+    {"kind": "tool", "what": "rust/gate/crates/claims/src/claims/backlog.rs files the task for the UNRESEARCHED decisions none holds, called by rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the deferrals and their length, and the guard's refusals and escapes, counted by the commands in a run's commands.txt"}
@@ -19,6 +21,9 @@
     {"tests": "rust/gate/crates/task_tick/src/tick/text/tests.rs", "why": "how a tick rewrites a task's lines, its other refusals and the box rule that stands whatever the switch says; the answered box is asserted beside them"},
     {"tests": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs", "why": "which boxes a ticked physical task owes and which files the scan reads, whatever the switch says; the answered box is asserted beside them"},
     {"tests": "rust/gate/crates/ci/src/ci/switches/tests.rs", "why": "the claims and port switches, the idle timer's mark, the knobs and how the show and the command line answer; the throw's reason is asserted beside them"},
-    {"tests": "rust/guard/shared/lane_facts/src/switches/tests.rs::a_thrown_entry_reads_with_its_reason", "why": "the reading of an entry's fields, which the guard's tests assert as a refusal"}
+    {"tests": "rust/guard/shared/lane_facts/src/switches/tests.rs::a_thrown_entry_reads_with_its_reason", "why": "the reading of an entry's fields, which the guard's tests assert as a refusal"},
+    {"tests": "rust/gate/crates/claims/src/claims/backlog/tests.rs", "why": "what the backlog lists, by which file, and its errors; the filing is asserted beside them"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs", "why": "the hand-in's ticks themselves, which are TASK_TICK_BRANCH.tick_in_hand_in's; the filing at a hand-in is asserted in the lane's flow tests"},
+    {"tests": "rust/gate/crates/lane/src/flow/tests/shelved.rs", "why": "the move of a closed feature's folder and its taking back; the filing at a hand-in is asserted beside them"}
   ]
 }

@@ -18,6 +18,9 @@
 //   hand-in as a refused tick does.
 // - A feature the work or its ticks closed goes to `specs/closed/features/`, and one they reopened back, in the same commit
 //   (`features::shelf`, 498 FR-012); a move that fails refuses the hand-in as a refused tick does.
+// - What the feature left to look up or to check goes to standalone tasks, filed in the same commit: its decisions drawn `UNRESEARCHED`
+//   ([`unresearched`]), its own open tasks that only look something up (`task_add::lookups`), and what its closing check says a task may
+//   hold (the tick itself).
 // - A task id the commit would put on a second task line refuses the hand-in the same way (`twice.rs`).
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
@@ -27,6 +30,7 @@ use std::time::SystemTime;
 
 use l7r_base::names::own;
 use l7r_gate_core::Reply;
+use l7r_gate_task_add::task_add::lookups;
 use l7r_gate_task_tick::tick;
 use l7r_queue::builder_queue::policy::{completes, on_main};
 use l7r_records::features::{lookup, shelf};
@@ -65,6 +69,7 @@ pub(super) fn in_commit(
         Ok(String::new())
     } else {
         let pairs = closed(hand.f, message);
+        let filed = unresearched(hand, staged);
         let repair = hand.f.repair();
         ticked(
             &hand.tree,
@@ -74,7 +79,7 @@ pub(super) fn in_commit(
             &|t, f| closing_report::write(t, f, hand.named.home),
             &|name, at| hand.f.part(name, at),
         )
-        .map(|said| said + &waiting_said(hand.f.feature(), hand.f.tasks(), message))
+        .map(|said| filed + &said + &waiting_said(hand.f.feature(), hand.f.tasks(), message))
     };
     let ticks = ticks.and_then(|said| Ok(said + &settled(hand, message, staged)?));
     let ticks = ticks.and_then(|said| twice::refused(&hand.tree, &hand.base).map(|()| said));
@@ -106,6 +111,27 @@ pub(super) fn in_commit(
     let alone = |p: &String| took(p) || !staged.contains(p);
     let tick_only = now.into_iter().filter(alone).collect();
     Ok(Ok((said_ticks, tick_only)))
+}
+
+// The decisions the work draws `UNRESEARCHED` in the files of `staged`, each held by a standalone Research task filed in the hand-in's one
+// commit, so that none keeps its feature open; a line for each task. It asks the claims only where a changed file holds the label. A
+// backlog that cannot be read is said and refuses nothing: the claims gate judges the claims, and `make research-backlog FILE=1` files
+// them later.
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.follow_up_filed
+fn unresearched(hand: &Hand, staged: &[String]) -> String {
+    let labeled = |p: &&String| {
+        let text = std::fs::read(hand.tree.join(p)).unwrap_or_default();
+        (p.starts_with("rust/") || p.starts_with("docs/guidance/") || p.starts_with("research/"))
+            && String::from_utf8_lossy(&text).contains("UNRESEARCHED")
+    };
+    if !staged.iter().any(|p| labeled(&p)) {
+        return String::new();
+    }
+    let from = format!("{} {}", hand.f.feature(), hand.f.tasks().join(", "));
+    match l7r_gate_claims::claims::backlog::filed(&hand.tree, Some(staged), &from) {
+        Ok(said) => said.iter().map(|s| format!("hand-in: {s}\n")).collect(),
+        Err(why) => format!("hand-in: the UNRESEARCHED decisions have no task yet, make research-backlog FILE=1 files them - {}\n", why.trim_end()),
+    }
 }
 
 // Each feature the work or its ticks closed or reopened moved to the folder of its state, in the hand-in's one commit; a line for each.
@@ -265,6 +291,13 @@ pub fn ticked(
             .filter(|t| !l7r_records::features::tasks::archived(&text, t))
             .cloned()
             .collect();
+        // the feature's own open tasks that only look something up go before the report, whose writer reads what is left open
+        let went = lookups::let_go(tree, feature, &open, &env);
+        let went = went.map_err(|e| {
+            let e = e.trim_end();
+            format!("{feature}'s last open tasks only look something up, and could not be made standalone:\n{e}")
+        })?;
+        out += &went.unwrap_or_default();
         let began = SystemTime::now();
         let report = closing_report::written(tree, feature, &open, write);
         mark("report", began);

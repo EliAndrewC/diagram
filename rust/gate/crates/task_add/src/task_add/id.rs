@@ -7,11 +7,14 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::py_text::SPACE_CLASS;
+use l7r_gate_reviews::reviews::closing::follow_ups::{filed, left, REFS};
+// one home with the closing check, which files a standalone task itself
+pub(super) use l7r_gate_reviews::reviews::closing::follow_ups::{next_standalone, reserve};
 use l7r_records::features::lookup::{self, At};
 #[cfg(test)]
 pub(super) use l7r_records::features::tasks::RESERVED;
 use l7r_records::features::tasks::{reserved, reserved_path};
-use l7r_records::features::{archive, moved, task_file};
+use l7r_records::features::{archive, moved};
 
 use crate::re;
 use crate::read_strict;
@@ -139,46 +142,6 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
     Ok((digits, reserved(d)))
 }
 
-// The ids of the tasks that are files of their own, in the tree `root` and on each of [`REFS`]: the feature `name`'s, each `T<n>`, or
-// with no name the standalone ones, each `S<n>`. A ref the clone lacks, or one with no such feature, has none.
-fn filed(root: &Path, name: Option<&str>) -> Vec<String> {
-    let mut found = Vec::new();
-    for at in std::iter::once(At::Tree(root)).chain(REFS.map(|r| At::Rev(root, r))) {
-        let home = name.map(|n| lookup::feature(at, n)).transpose();
-        let ids = home.map(|home| task_file::ids(at, home.as_ref()).unwrap_or_default());
-        found.extend(ids.unwrap_or_default().into_iter().map(|id| {
-            let own = id.split_once('.').map(|(_, own)| own.to_owned());
-            own.unwrap_or(id)
-        }));
-    }
-    found
-}
-
-// The ids the task map records as moved out of the feature numbered `number`, "" for the standalone tasks.
-// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
-fn left(root: &Path, number: &str) -> Vec<String> {
-    let moves = moved::read(root).unwrap_or_default().into_iter();
-    moves
-        .filter(|m| m.from.0 == number)
-        .map(|m| m.from.1)
-        .collect()
-}
-
-// The next standalone id: one past every one that stands, open or closed, in the tree `root` or on [`REFS`], past those moved out, and past those
-// [`RESERVED`] holds for `d`, the folder they are written in.
-// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
-pub(super) fn next_standalone(root: &Path, d: &Path) -> String {
-    let mut stand = filed(root, None);
-    stand.extend(left(root, ""));
-    let top = stand
-        .iter()
-        .filter_map(|id| id[1..].parse::<u128>().ok())
-        .chain(reserved(d))
-        .max()
-        .unwrap_or(0);
-    format!("S{}", top + 1)
-}
-
 // Whether `id` (`S12`, `F498.T06`) is free: refused where a task already stands under it, as a file or a line, in the tree `root` or on
 // `develop` or `staging`, since an id is never given twice.
 // PROCESS: TASK_ID_FROM_ONE_WRITER.standing_id_refused
@@ -197,16 +160,6 @@ pub(super) fn free(root: &Path, id: &str) -> Result<(), String> {
     Ok(())
 }
 
-// The refs whose files' ids are taken beside the tree's own: `main` and `origin/main` as last fetched, and the lane's `staging` and
-// `develop`, which hold ids that builders handed in and the filing tree has not merged yet. Each is read where the clone has it.
-// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
-const REFS: [&str; 4] = [
-    "main",
-    "origin/main",
-    "refs/heads/staging",
-    "refs/heads/develop",
-];
-
 // The files whose ids are taken: the feature's tasks and its plan's sections, open and finished.
 const FILES: [&str; 4] = [
     "tasks.md",
@@ -214,22 +167,6 @@ const FILES: [&str; 4] = [
     "plan.md",
     "plan-done.md",
 ];
-
-// `tid` recorded as handed out for `d`'s feature, under the filing lock.
-// PROCESS: TASK_ID_FROM_ONE_WRITER.reserved_before_written
-pub(super) fn reserve(d: &Path, tid: &str) -> Result<(), String> {
-    use std::io::Write as _;
-    let Some(path) = reserved_path(d) else {
-        return Ok(());
-    };
-    let name = d.file_name().unwrap_or_default().to_string_lossy();
-    std::fs::OpenOptions::new()
-        .append(true)
-        .create(true)
-        .open(&path)
-        .and_then(|mut f| writeln!(f, "{name} {tid}"))
-        .map_err(|e| format!("{}: {e}", path.display()))
-}
 
 // `tid` given back, so that a withdrawn filing's id is the next filing's. A file that cannot be rewritten leaves a gap, never a clash.
 // PROCESS: TASK_ID_FROM_ONE_WRITER.unfiled_id_given_back

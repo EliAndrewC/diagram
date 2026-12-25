@@ -41,3 +41,16 @@ file of the repository is held to, which the check `md-size` refuses past. A sec
 one, and each part repeats the heading and the table's header, so that a part reads alone; where the small sections together
 would pass the bar, the largest of them move to parts too. `INLINE` was guessed beside one report, whose sections ran from 83 to
 24,344 bytes but for its few large tables: most stay in the index, where they are read at once.
+
+`follow_up_held`: the GM (2026-12-25): "we should turn those into standalone tasks instead of blockers for closing out the feature".
+Six features stood open with no task of their own left, each for a comparison of a page with the code that another task already had.
+The check is still counted: `make impl-check` and `make claims-owed` list it until it is done, and name the task. Only an open task
+holds it, so one closed with the check unpaid has the next push that touches the feature refused again. The routes that only read
+write no task, because a push or a promotion that changed the tree would no longer be of the commit it was asked about. The task is
+documentation, not research, by the GM's ruling of the same day: it reads our own pages beside our own code, so it runs while research
+is off. The other reasons are not follow-ups: a report and a carried key are the feature's own work, and a tooling fix is a ruling.
+
+`lookup_let_go`: a feature's own open lookup keeps it open merely by standing in its task list. It goes only when all else is done,
+so that a lookup the feature still means to use stays beside the work that uses it. A fix of a research tool is of the type Research
+too, and its `research` field, `rendering`, keeps it in its feature. A `make tick` run by hand lets nothing go: its crate is below the
+one that moves tasks, and a refused tick there puts nothing back.

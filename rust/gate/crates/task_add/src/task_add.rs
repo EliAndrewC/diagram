@@ -909,6 +909,7 @@ mod held;
 mod id;
 pub mod in_flight;
 mod kind;
+pub mod lookups;
 mod own_file;
 mod parents;
 mod priority;

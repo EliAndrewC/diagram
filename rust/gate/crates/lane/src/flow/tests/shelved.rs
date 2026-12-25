@@ -122,3 +122,37 @@ fn a_filing_that_moves_many_files_starts_no_more_than_one_that_moves_few() {
     let many = starts_to_close("flow-shelved-many", 40);
     assert_eq!(few, many);
 }
+
+// What a feature leaves to look up never keeps it open: the hand-in of its last build task files, in its one commit, the task that holds
+// the decision its work draws UNRESEARCHED, makes its open lookup a standalone task, and closes it.
+// Asserts FEATURE_CLOSES_WITH_REPORT.lookup_let_go.
+// Asserts RESEARCH_WAITS_ON_SWITCH.follow_up_filed.
+#[test]
+fn a_hand_in_closes_its_feature_and_leaves_its_research_to_standalone_tasks() {
+    let w = world("flow-follow-ups");
+    let lookup = "---\nid: F900.T03\ntitle: how long a hut ran\ntype: Research\nresearch: physical\n---\n\nWhy.\n";
+    put(&w.tree, &format!("{OPEN}/tasks/F900.T03.md"), lookup);
+    git(&w.tree, &["add", "-A"]);
+    git(&w.tree, &["commit", "-qm", "T03 filed"]);
+    let tip = git(&w.tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &tip]);
+    let page = "research/questions/0003-tree.drawing.html";
+    let item = "<ul><li>A gate, UNRESEARCHED.<span class=\"item\" data-item=\"gate\" data-label=\"UNRESEARCHED\"></span></li></ul>\n";
+    put(&w.tree, page, item);
+    let said = w.hand_in();
+    handed(&said);
+    assert!(
+        said.stdout.contains("hand-in: 900-flow is closed"),
+        "{}",
+        said.stdout
+    );
+    let all = specs(&w.root);
+    assert!(!all.contains(OPEN), "{all}");
+    let of = |id: &str| {
+        let at = format!("{STAGING}:specs/open/standalone-tasks/{id}.md");
+        git(&w.root, &["show", &at])
+    };
+    let held = format!("- Holds: `{page}#gate` - A gate, UNRESEARCHED.");
+    assert!(of("S1").contains(&held), "{}", of("S1"));
+    assert!(of("S2").contains("moved-from: F900.T03"), "{}", of("S2"));
+}

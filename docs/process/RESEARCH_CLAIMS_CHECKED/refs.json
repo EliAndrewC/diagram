@@ -215,6 +215,7 @@
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
@@ -281,11 +282,19 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "S65"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "S1526"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "S1579"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
@@ -468,6 +477,14 @@
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
       "rule": "RESEARCH_CLAIMS_CHECKED.hand_in_own_claims"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
     },
     {
       "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/why.md",

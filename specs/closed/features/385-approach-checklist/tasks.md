@@ -12,6 +12,6 @@ what the hamlet maps draw (their lanes); its decisions are the GM's ruling and 0
 
 ## Tasks
 
-- [ ] GM review (make gm-reviewed F=385) [lands-open]
+- [x] GM review (make gm-reviewed F=385) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

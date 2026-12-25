@@ -295,6 +295,13 @@ fn another(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Ok(vec![vec!["another".to_owned()]; dirs.len()])
 }
 
+// An implementation check owed on one question of each directory.
+#[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
+fn a_question(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
+    let owed = "530-x owes its implementation check (feature 378): 0123: cite it".to_owned();
+    Ok(vec![vec![owed]; dirs.len()])
+}
+
 // An implementation check that fails.
 fn raises(_: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Err("ValueError: the claims are unreadable".to_owned())
@@ -393,6 +400,38 @@ fn an_overturned_row_goes_only_to_another_open_feature() {
     for at in ["specs", "specs/530-x", "specs/531-done", "specs/532-status"] {
         assert!(!d.join(at).join("found.jsonl").exists(), "{at}");
     }
+}
+
+// A check that only compares our page with our code never keeps the box open: a standalone task holds it, written with the close.
+// Asserts FEATURE_CLOSES_WITH_REPORT.follow_up_held.
+#[test]
+fn an_owed_implementation_check_goes_to_a_task_and_the_box_is_ticked() {
+    let d = dir("gm-reviewed-follow-up");
+    let at = "specs/open/features/530-x";
+    let boxed = "- [x] T01\n- [ ] GM review (make gm-reviewed F=530)\n";
+    put(&d, &format!("{at}/tasks.md"), boxed);
+    put(&d, "specs/open/standalone-tasks/S4.md", "no task\n");
+    // another reason refuses still, and files nothing
+    let got = run_with(&d, &["reviewed", "530"], "", 100, a_question);
+    assert!(
+        got.stderr.contains("530-x has no report.md"),
+        "{}",
+        got.stderr
+    );
+    assert!(!got.stderr.contains("0123"), "{}", got.stderr);
+    assert!(!d.join("specs/open/standalone-tasks/S5.md").exists());
+    put(&d, &format!("{at}/report.md"), "r");
+    let got = run_with(&d, &["reviewed", "530"], "", 100, a_question);
+    assert_eq!(got.stderr, "");
+    assert_eq!(got.stdout, "gm-reviewed: S5 filed: it holds the implementation check of 1 question(s) that 530-x closes without\ngm-reviewed: 0 row(s) of 530-x reviewed\n");
+    let task = read(&d, "specs/open/standalone-tasks/S5.md");
+    let line = "- Holds: `F530 question 0123` - cite it\n";
+    assert!(task.contains(line), "{task}");
+    assert!(read(&d, &format!("{at}/tasks.md")).contains("- [x] GM review"));
+    // held already, it is not filed again
+    put(&d, &format!("{at}/tasks.md"), boxed);
+    let got = run_with(&d, &["reviewed", "530"], "", 100, a_question);
+    assert_eq!(got.stdout, "gm-reviewed: 0 row(s) of 530-x reviewed\n");
 }
 
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.

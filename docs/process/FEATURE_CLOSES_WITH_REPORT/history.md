@@ -86,3 +86,15 @@
 - **Taken**: `every_route_asks` at promotion, once a batch, of each feature the batch turned to closed; the batch is held and the change
   named.
 - **Reopens**: a feature closed after this that the push to main is the first to refuse.
+
+## What a feature leaves to check later goes to a task (2026-12-25, S1579)
+
+- **Weighed**: the GM's words, 2026-12-25: a feature may make a judgment call and record that its research comes later, "but we should turn
+  those into standalone tasks instead of blockers for closing out the feature"; 385, 413, 488, 504, 506 and 521 stood open for it. The check dropped from the close, against one that a task must hold; the task written by hand, against one the close writes;
+  a feature's own open lookups moved by hand, against moved by the hand-in that closes the feature.
+- **Taken**: `follow_up_held` and `lookup_let_go`.
+- **Rejected**: the check dropped: what is owed would be held by nobody.
+- **Rejected**: a task of the type Research for a check of our page against our code: research, the GM said the same day, is "doing internet
+  searches for new academic papers and wikipedia articles"; the rest is documentation, and runs while research is off.
+- **Reopens**: a task that holds a check closed with the check still owed; or more than 20 such tasks open at once (a GUESS), which
+  would say that they are filed and not done.

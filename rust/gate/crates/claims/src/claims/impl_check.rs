@@ -13,6 +13,9 @@
 // - only for a question that no code decides, a line in the feature's `implementation-check.md`:
 //   `- NNNN: no code implements it - <why>; searched: <the units and the grep that found none>`.
 //
+// A question still missing its answer keeps no feature open once an open standalone task holds it (`reviews::closing::follow_ups`): it is
+// counted here all the same, its task named, and `FILE=1` files that task.
+//
 // It stands in this crate because it reads the claims, the index and what is owed. The closing check (`reviews::closing`) is in a crate
 // below this one and cannot call it, so its callers hand it [`missing_each`] as a function.
 
@@ -28,6 +31,7 @@ use serde_json::Value;
 
 use super::index::{current, owed, QUESTIONS};
 use crate::record::repo::universal;
+use crate::reviews::closing::follow_ups;
 use crate::reviews::gm_review::name;
 use crate::Reply;
 
@@ -314,12 +318,46 @@ pub fn report(
             missing.push(format!("{q}: cite it in the `Research:` claim of the code that decides it (then its impl-drift check), or, only if NO code decides it, add `- {q}: no code implements it - <why>; searched: <what>` to {n}/{RECORD}"));
         }
     }
-    lines.push(if missing.is_empty() {
-        "impl-check: nothing missing".to_owned()
-    } else {
-        format!("impl-check: {} missing", missing.len())
-    });
+    lines.push(counted(root, number, &missing)?);
     Ok((lines, missing))
+}
+
+// The report's last line: how much of feature `number` is `missing`, and which standalone tasks hold it. What a task holds is still
+// counted as missing, though the feature closes without it.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held
+fn counted(root: &Path, number: i128, missing: &[String]) -> Result<String, String> {
+    if missing.is_empty() {
+        return Ok("impl-check: nothing missing".to_owned());
+    }
+    let held = follow_ups::held(root)?;
+    let mut by: BTreeMap<&str, usize> = BTreeMap::new();
+    for line in missing {
+        let question = line.split(':').next().unwrap_or_default();
+        let key = follow_ups::question_key(&format!("{number:03}"), question);
+        if let Some(id) = held.get(&key) {
+            *by.entry(id).or_default() += 1;
+        }
+    }
+    let by: String = by
+        .iter()
+        .map(|(id, n)| format!(", {n} held by {id}"))
+        .collect();
+    Ok(format!("impl-check: {} missing{by}", missing.len()))
+}
+
+// What feature directory `d` of `root` misses and no open standalone task holds, filed as one: `make impl-check F= FILE=1`.
+fn file_unheld(root: &Path, d: &Path) -> Result<String, String> {
+    let held = follow_ups::held(root)?;
+    let found = missing_each(&[d])?.concat();
+    let mut left: Vec<_> = found
+        .iter()
+        .filter_map(|r| follow_ups::of_reason(r))
+        .collect();
+    left.retain(|item| !held.contains_key(&item.key));
+    if left.is_empty() {
+        return Ok("nothing to file: what is missing, if anything, a task holds".to_owned());
+    }
+    follow_ups::checks_filed(root, &name(d), &left)
 }
 
 // The claims of each root, read once a run: the reading is the expensive part, and nothing a report does changes what it reads.
@@ -395,6 +433,7 @@ fn feature_dir(word: &str, root: &Path) -> Result<PathBuf, String> {
 }
 
 // `l7r-gate impl-check <F | feature dir>` (`make impl-check F=`), `root` the repository whose features and claims it reads.
+// `<F> --file` files what no standalone task holds ([`file_unheld`]).
 // `--missing-json DIR...` asks [`missing_each`] from a command line and prints one JSON list a directory.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> Reply {
@@ -416,6 +455,16 @@ pub fn cli(args: &[String], root: &Path) -> Reply {
             code: 2,
         };
     };
+    if args.get(1).map(String::as_str) == Some("--file") {
+        return match feature_dir(word, root).and_then(|d| file_unheld(root, &d)) {
+            Ok(said) => Reply {
+                stdout: format!("impl-check: {said}\n"),
+                stderr: String::new(),
+                code: 0,
+            },
+            Err(why) => raised(&why),
+        };
+    }
     let run = || -> Result<(Vec<String>, Vec<String>), String> {
         let d = feature_dir(word, root)?;
         let mut memo = Memo::default();

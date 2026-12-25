@@ -16,6 +16,13 @@ No route closes a feature without its report and the measurements other specs ca
   two words or more and eight characters. The tick, `make gm-reviewed` and promotion have no escape.
 - `large_report_cut`: a report past 20,000 bytes is written as an index and parts under `report/`; a section past `INLINE`
   (16,384 bytes, a GUESS) moves to parts. Nothing is refused, so there is no escape.
+- `follow_up_held`: an implementation check owed (`RESEARCH_CLAIMS_CHECKED.closes_checked`) is no reason once an open standalone task
+  holds it, by a line ``- Holds: `F<feature> question <NNNN>` - <what is owed>``. A hand-in, `make tick` and `make gm-reviewed`, where nothing
+  else refuses the close, file that task themselves, one documentation task a feature. The push, promotion and `make file-staged` only
+  read, and refuse a check no task holds: run `make impl-check F=<n> FILE=1`, which files it.
+- `lookup_let_go`: a hand-in whose ticks leave nothing open in its feature but tasks that only look something up makes each of those
+  a standalone task, and the feature closes. Such a task has `Research` as its one type, a kind of `docs/` or none, and `physical` or
+  `sources` in its `research` field. A move that is refused refuses the hand-in, with no escape: mend what it names and hand in again.
 
-The same check gives two more reasons: an open tooling fix (`docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/`, `fix_held`) and an
-implementation check owed (`docs/process/RESEARCH_CLAIMS_CHECKED/`).
+The same check gives one more reason, which no task can hold: an open tooling fix
+(`docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/`, `fix_held`).

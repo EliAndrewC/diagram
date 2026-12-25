@@ -236,10 +236,13 @@ fn a_reply_s_lines_are_vetted_and_its_outside_rows_filed() {
     let reply = "VERDICT a::b#c IN-STEP - fine\nVERDICT a::b#c IN-STEP - research/questions/0001-gap.html fine\n\n## OUTSIDE THE CHANGE\n- `x.py` | the block | a finding | effect: sheet - a wrong door\n- `y.py` | a block | a difference; effect: none\n";
     let (kept, bad) = vet(reply, &units, &root, None, &mut said, &mut warned).unwrap();
     assert!(bad.is_empty() && kept.contains("OUTSIDE"));
+    // the folder is the caller's `SPECIFY_FEATURE_DIRECTORY`, which a builder's shell exports, or `specs/_unfiled`
+    let (listed, folder) = said.split_once("kept in ").unwrap();
     assert_eq!(
-        said,
-        "claims-checked: filed, not fixed - x.py | the block | a finding | effect: sheet - a wrong door\nclaims-checked: listed, not filed - y.py | a block | a difference; effect: none\nclaims-checked: a note outside the change is filed only where it ends `| effect: <map|sheet|page|tool> - <the wrong outcome its reader or user meets>` (451 T219); the rest are listed, not filed, and kept in specs/_unfiled/noted.jsonl (451 T229)\n"
+        listed,
+        "claims-checked: filed, not fixed - x.py | the block | a finding | effect: sheet - a wrong door\nclaims-checked: listed, not filed - y.py | a block | a difference; effect: none\nclaims-checked: a note outside the change is filed only where it ends `| effect: <map|sheet|page|tool> - <the wrong outcome its reader or user meets>` (451 T219); the rest are listed, not filed, and "
     );
+    assert!(folder.ends_with("/noted.jsonl (451 T229)\n"), "{folder}");
     assert!(warned.is_empty());
 }
 

@@ -60,3 +60,12 @@
 - **Rejected**: `MAPS_FOLLOW_RESEARCH_UNASKED`: it rules what a map does with a finding, and here no search has run.
 - **Rejected**: an ident of its own for either: one decision fits both.
 - **Reopens**: a state of the switch beside `open` and `deferred`; or research boxes asked of a task that is not `research: physical`.
+
+## 2026-12-25: each decision drawn UNRESEARCHED has a task (S1579)
+
+- **Weighed**: the backlog alone, a list that nobody is sent to, against a task for its entries; the task at the hand-in, against the close.
+- **Taken**: `follow_up_filed`, at the hand-in, one task a file. The GM the same day: such decisions become "standalone
+  tasks instead of blockers for closing out the feature".
+- **Rejected**: the close: a file's label can land long before its feature closes, and by then nobody has the call in mind.
+- **Rejected**: a task for each decision: 13 entries stood that day, several to a file.
+- **Reopens**: an entry of the backlog with no task a day after its hand-in; or such a task closed with its label still `UNRESEARCHED`.

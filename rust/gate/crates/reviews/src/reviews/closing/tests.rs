@@ -260,3 +260,24 @@ fn an_open_tooling_fix_holds_the_feature_until_settled() {
             && got[0][0].contains("make arbiter-fix-declined")
     );
 }
+
+// Two questions owed of each directory.
+#[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
+fn two_questions(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
+    let owed = |q: &str| format!("400-a owes its implementation check (feature 378): {q}: cite it");
+    Ok(vec![vec![owed("0001"), owed("0002")]; dirs.len()])
+}
+
+// A route that only reads refuses the question no task holds, and names the command that has one hold it.
+// Asserts FEATURE_CLOSES_WITH_REPORT.follow_up_held.
+#[test]
+fn a_question_that_an_open_task_holds_is_no_reason() {
+    let d = dir("closing-held");
+    put(&d, "specs/open/features/400-a/report.md", "r");
+    let task = "---\nid: S1\ntitle: t\ntype: Rule text\n---\n\n- Holds: `F400 question 0001` - x\n";
+    put(&d, "specs/open/standalone-tasks/S1.md", task);
+    let of = || ask(&d, two_questions, &["open/features/400-a"]).unwrap();
+    assert_eq!(of(), [["400-a owes its implementation check (feature 378): 0002: cite it; or leave it to a standalone task: make impl-check F=400 FILE=1"]]);
+    std::fs::remove_file(d.join("specs/open/standalone-tasks/S1.md")).unwrap();
+    assert_eq!(of()[0].len(), 2);
+}

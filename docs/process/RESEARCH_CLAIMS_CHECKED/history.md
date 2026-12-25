@@ -206,3 +206,10 @@
 - **Taken**: the task's file, `known_drift_recorded`, where `ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task` puts a ruling: the drift
   asks the GM nothing, and the queue's file is one all of a feature's tasks share.
 - **Reopens**: a recorded drift that its task's builder did not find.
+
+## 2026-12-25: a feature closes on a check that a task holds (S1579)
+
+- **Weighed**: `closes_checked` refusing until the check is done, against passing once a standalone task holds it.
+- **Taken**: the second, by the GM's words of that day; the weighing is in `docs/process/FEATURE_CLOSES_WITH_REPORT/history.md`. What is owed is
+  counted as before, and the push refuses an owed claim as before (`owed_refused`).
+- **Reopens**: as that entry says.

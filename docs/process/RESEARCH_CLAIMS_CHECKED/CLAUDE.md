@@ -22,5 +22,6 @@ The code's research claims are checked against the research, and stay checked
   until `make claims-known` records it with that task. One already at the base refuses as an open finding, recorded or not.
 - `phase_task_clean`: a phase task of the Rust rewrite lands with no open finding in the code it changes, at either state.
 - `closes_checked`: a `research record` feature closes only when each question it changed is cited by a checked claim, or
-  recorded as decided by no code. `make impl-check F=<n>` says what is missing.
+  recorded as decided by no code, or its check is held by an open standalone task (`FEATURE_CLOSES_WITH_REPORT.follow_up_held`).
+  `make impl-check F=<n>` says what is missing and which task holds it.
 - `push_escape`: `CLAIMS_OK="<reason>"` on the push skips the claims gate whole, and is recorded.

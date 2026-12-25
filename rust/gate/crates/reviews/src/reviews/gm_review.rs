@@ -347,13 +347,14 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
         && whole.matches("- [ ] ").count() == 1
         && !features::gm_box_alone(&features::tasks::all_text(d).map_err(Raised::Trace)?)
     {
-        let why = close_reasons(ctx, d)?;
-        if !why.is_empty() {
+        let close = closes(ctx, d)?;
+        if !close.reasons.is_empty() {
             return Err(Raised::Refused(format!(
                 "the GM's box closes the feature, and: {}",
-                why.join("; ")
+                close.reasons.join("; ")
             )));
         }
+        msgs.extend(close.hold(d).map_err(Raised::Trace)?);
     }
     let mut out = Vec::with_capacity(rs.len());
     for r in &rs {
@@ -386,15 +387,14 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
     Ok(msgs)
 }
 
-// Why `d` may not close, from the closing check ([`super::closing`]).
+// What the closing check ([`super::closing`]) says of `d`.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
-fn close_reasons(ctx: &Ctx, d: &Path) -> R<Vec<String>> {
+fn closes(ctx: &Ctx, d: &Path) -> R<super::closing::Closes> {
     let tools = super::closing::Tools {
         tree: ctx.tree,
         impl_check: ctx.impl_check,
     };
-    super::closing::reasons(&tools, &spec_dir::root_of(ctx.root), &[d.to_path_buf()])
-        .map(|mut found| found.each.pop().unwrap_or_default())
+    super::closing::closes(&tools, &spec_dir::root_of(ctx.root), d)
         .map_err(|e| Raised::Trace(format!("close_check.reasons raised:\n{e}")))
 }
 

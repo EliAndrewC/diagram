@@ -24,6 +24,7 @@
   ],
   "untested_by_design": [
     {"tests": "rust/gate/crates/task_add/src/task_add/tests.rs", "why": "the filing's other parts: its form, its checks, its tags and what it says, none of them how an id is given"},
-    {"tests": "rust/gate/crates/task_add/src/task_add/tests/", "why": "the filing's other parts: its form, its checks, its tags and what it says, none of them how an id is given"}
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/", "why": "the filing's other parts: its form, its checks, its tags and what it says, none of them how an id is given"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/closing/follow_ups/tests.rs", "why": "which checks a task holds and what its file says, none of them how an id is given; the id's own case is asserted beside them"}
   ]
 }

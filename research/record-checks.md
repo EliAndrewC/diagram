@@ -62,7 +62,7 @@ in `make claims-report`; it names its fix, `fix: claim` or `fix: code`, and its 
 match, where the behavior is fine (nothing a reader of the map would see, no finding contradicted), is fixed by RESTATING THE
 CLAIM, never the code (`docs/process/feature-work/part-2.md`, GM 2026-11-19); a `fix: code` drift is a defect, fixed
 where the feature's spec asks or as that file says. `make impl-check F=<n>` lists what is
-owed, and no feature of this type closes until it reports nothing missing.
+owed, and a feature of this type closes once it reports nothing missing or an open standalone task holds what is (`FILE=1` files it).
 
 ## When a section a modal was written FROM moves (GM 2026-09-12, feature 234)
 

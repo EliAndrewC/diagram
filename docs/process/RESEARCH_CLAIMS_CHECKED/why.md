@@ -79,7 +79,7 @@ which finding it rests on, and a judge reads the two together whenever either si
 - **`closes_checked`**: a finding nobody holds against the code changes nothing. It asks that the comparison was made, never
   that it came out well: a drifted claim closes the feature and stands in the claims report. A question no code decides takes a
   line in the feature's `implementation-check.md` saying what was searched. The closing check asks it
-  (`docs/process/FEATURE_CLOSES_WITH_REPORT/`), with that check's escape at the push and none of its own.
+  (`docs/process/FEATURE_CLOSES_WITH_REPORT/`, whose `follow_up_held` says how a task comes to hold it instead), with that check's escape at the push and none of its own.
 - **`push_escape`**: for a push that must go while what the gate names is recorded elsewhere, as when the open findings of a
   rewrite were already listed in the claims report. The reason says which claims go unchecked and why. With one under the
   floor of `GUARD_ESCAPE_STATES_REASON.reason_floor` (`docs/process/GUARD_ESCAPE_STATES_REASON/`) the gate refuses the push,

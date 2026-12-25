@@ -12,9 +12,13 @@
 // It is in this crate so that `gm_review`, which closes a feature on its last ticked box, calls it in process, and so that the crates
 // built on this one ask the same check. It is not in `core`, where an edit would rebuild every gate crate.
 //
+// An implementation check that an open standalone task holds is no reason ([`follow_ups`]). One that none holds is, for a route that only
+// reads; a route that closes the feature itself asks [`closes`] and files the task ([`Closes::hold`]) as it closes.
+//
 // The implementation check lives in the `claims` crate, which is built on this one, so each caller hands it in as a function
 // ([`ImplCheck`]): the binary for `l7r-gate close-check` and `l7r-gate gm-review`, and `task`, which builds on `claims`, for the tick.
 
+pub mod follow_ups;
 pub mod landing;
 #[cfg(test)]
 mod tests;
@@ -289,6 +293,66 @@ fn first_reasons(
     Ok(out)
 }
 
+// What the closing check says of one feature to a route that closes it.
+pub struct Closes {
+    // What refuses the close.
+    pub reasons: Vec<String>,
+    // The checks that no task holds yet, which [`Closes::hold`] files.
+    pub left: Vec<follow_ups::Item>,
+}
+
+impl Closes {
+    // The standalone task that holds what feature `d` closes without, filed in its tree: the line that says so, none where nothing is left.
+    // Called once nothing else refuses the close.
+    //
+    // # Errors
+    // The task cannot be written.
+    // PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held
+    pub fn hold(&self, d: &Path) -> Result<Option<String>, String> {
+        if self.left.is_empty() {
+            return Ok(None);
+        }
+        let root = l7r_records::features::lookup::place_of(d).0;
+        follow_ups::checks_filed(&root, &name(d), &self.left).map(Some)
+    }
+}
+
+// [`reasons`] of the feature `d` for a route that closes it: what a task can hold is parted from what refuses.
+//
+// # Errors
+// As [`reasons`].
+pub fn closes(tools: &Tools, specs: &Path, d: &Path) -> Result<Closes, String> {
+    let found = reasons(tools, specs, &[d.to_path_buf()])?.each.concat();
+    let (mut refusing, mut left) = (Vec::new(), Vec::new());
+    for reason in found {
+        match follow_ups::of_reason(&reason) {
+            Some(item) => left.push(item),
+            None => refusing.push(reason),
+        }
+    }
+    Ok(Closes {
+        reasons: refusing,
+        left,
+    })
+}
+
+// What the implementation check says `missing` of the feature `d`, less what an open standalone task of its tree holds; each left over
+// says how a task comes to hold it.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held
+fn unheld(d: &Path, missing: Vec<String>) -> Result<Vec<String>, String> {
+    if missing.is_empty() {
+        return Ok(missing);
+    }
+    let held = follow_ups::held(&l7r_records::features::lookup::place_of(d).0)?;
+    let left = missing.into_iter().filter_map(|reason| {
+        let Some(item) = follow_ups::of_reason(&reason) else {
+            return Some(reason);
+        };
+        (!held.contains_key(&item.key)).then(|| follow_ups::or_held(&reason, &item))
+    });
+    Ok(left.collect())
+}
+
 // Why each of `dirs` may not close, in order: no report, a carried key missing from its `measurements.json`, its implementation check
 // owed, an open arbiter tooling fix. None for a feature on the list of exempt ones.
 //
@@ -331,19 +395,18 @@ pub fn reasons(tools: &Tools, specs: &Path, dirs: &[PathBuf]) -> Result<Closing,
         return Err(e);
     }
     let mut missing = missing.into_iter();
-    let each = dirs
-        .iter()
-        .zip(firsts)
-        .map(|(d, first)| {
-            first.map_or_else(Vec::new, |mut out| {
-                out.extend(missing.next().unwrap_or_default());
-                let hold = fix_hold(d);
-                if !hold.is_empty() {
-                    out.push(hold);
-                }
-                out
-            })
-        })
-        .collect();
+    let mut each = Vec::with_capacity(dirs.len());
+    for (d, first) in dirs.iter().zip(firsts) {
+        let Some(mut out) = first else {
+            each.push(Vec::new());
+            continue;
+        };
+        out.extend(unheld(d, missing.next().unwrap_or_default())?);
+        let hold = fix_hold(d);
+        if !hold.is_empty() {
+            out.push(hold);
+        }
+        each.push(out);
+    }
     Ok(Closing { each })
 }

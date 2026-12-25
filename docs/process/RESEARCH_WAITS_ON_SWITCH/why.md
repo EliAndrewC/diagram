@@ -37,3 +37,8 @@ why the commands write the tree they are run in and refuse no other than the coo
 `escape_with_reason` makes no exception for the decisions that are searched first while research is open, because the GM put off all of
 it. The escape looks in the prompt or the command because that is where the start is written. In a prompt the token and its reason are
 read as prose, since the shell's reading would take an apostrophe for a quote.
+
+`follow_up_filed` is there because a call made on a guess is worth making only if somebody comes back to it, and the feature that made it
+closes first (the GM, 2026-12-25). It is filed at the hand-in, where the tool first sees the label. The task is Research, because only a
+search of new sources can settle the guess, and so it waits while research is off. One task takes a whole file, since its decisions are
+read together. A backlog that cannot be read refuses nothing, because the claims gate judges the claims.

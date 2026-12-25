@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::tick;
 use crate::ask::ask;
@@ -91,4 +91,38 @@ fn the_last_tick_ticks_the_gm_box_where_no_row_waits_and_the_close_check_passes(
     put(&d, "measurements.json", "5");
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 1);
     assert_eq!(tasks(&d), open);
+}
+
+// A tick that closes a research feature whose question no code cites yet closes it, and files the task that holds the question: by the
+// GM's box, and by the last task's own tick.
+// Asserts FEATURE_CLOSES_WITH_REPORT.follow_up_held.
+#[test]
+fn a_closing_tick_files_the_implementation_check_it_closes_without() {
+    for (tag, gm) in [
+        ("tick-follow-up", ""),
+        (
+            "tick-follow-up-gm",
+            "- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n",
+        ),
+    ] {
+        let dir = held_repo(tag);
+        let root = root_of(&dir);
+        let d = root.join("specs/9001-x");
+        put(&d, "spec.md", "# x\n\n**Affects**: research record\n");
+        put(&d, "report.md", "# r\n");
+        put(&root, "research/questions/0001-gap.html", "<h1>Gap</h1>\n");
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "9001: the gap"]);
+        put(&d, "tasks.md", &format!("- [x] T01 a\n- [ ] T02 b\n{gm}"));
+        let done = tick(&ask(&root, &d, "T02", "n"), false, false);
+        assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
+        assert!(done.stdout.contains("tick: S1 filed: it holds the implementation check of 1 question(s) that 9001-x closes without"), "{}", done.stdout);
+        assert!(
+            done.stdout.contains("0 task(s) still open"),
+            "{}",
+            done.stdout
+        );
+        let task = std::fs::read_to_string(root.join("specs/open/standalone-tasks/S1.md"));
+        assert!(task.unwrap().contains("- Holds: `F9001 question 0001` - "));
+    }
 }

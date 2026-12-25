@@ -174,7 +174,8 @@ fn close_owed(
     if open != ticking {
         return Ok(());
     }
-    let mut reasons = closing_reasons(&Ask::with_env(root, dir, &last.task, note, env))?;
+    // what a task can hold is no reason here: the tick files that task
+    let mut reasons = closes_of(&Ask::with_env(root, dir, &last.task, note, env))?.reasons;
     // a tooling fix pending on one of these tasks is carried by the landing that ticks them, so it is no reason here
     let own: Vec<String> = rows.iter().map(|r| r.task.clone()).collect();
     let landing = [landing::of(dir, &own), batch.to_vec()].concat();
@@ -253,29 +254,28 @@ fn no_dir(feature: &str, root: &Path) -> Reply {
     )
 }
 
-// The closing check at the tick that would close the feature: may it close? The refusal goes to `err`.
+// The closing check at the tick that would close the feature: may it close? The refusal goes to `err`, and the task that holds what it
+// closes without to `out`.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
-fn closing(ask: &Ask, err: &mut String) -> Raise<bool> {
-    let reasons = closing_reasons(ask)?;
-    if reasons.is_empty() {
-        return Ok(true);
+fn closing(ask: &Ask, out: &mut String, err: &mut String) -> Raise<bool> {
+    let close = closes_of(ask)?;
+    if !close.reasons.is_empty() {
+        let _ = writeln!(err, "{}", closing_said(&close.reasons));
+        return Ok(false);
     }
-    let _ = writeln!(err, "{}", closing_said(&reasons));
-    Ok(false)
+    if let Some(said) = close.hold(ask.dir)? {
+        let _ = writeln!(out, "tick: {said}");
+    }
+    Ok(true)
 }
 
-// The closing check's reasons for the feature of `ask`, none where it may close.
-fn closing_reasons(ask: &Ask) -> Raise<Vec<String>> {
+// What the closing check says of the feature of `ask`.
+fn closes_of(ask: &Ask) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
     let tools = l7r_gate_reviews::reviews::closing::Tools {
         tree: &ask.tree,
         impl_check: l7r_gate_claims::claims::impl_check::missing_each,
     };
-    let mut found = l7r_gate_reviews::reviews::closing::reasons(
-        &tools,
-        &ask.root.join("specs"),
-        &[ask.dir.to_path_buf()],
-    )?;
-    Ok(found.each.pop().unwrap_or_default())
+    l7r_gate_reviews::reviews::closing::closes(&tools, &ask.root.join("specs"), ask.dir)
 }
 
 // The tick's refusal for the closing check's `reasons`.
@@ -353,7 +353,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     let closes = remaining == 0 && !is_home_dir(dir);
     if closes && gm_said.as_ref().is_none_or(|(ticked, _)| !ticked) {
         // the last tick closes the feature, so what its close owes is asked first
-        match closing(ask, &mut err) {
+        match closing(ask, &mut out, &mut err) {
             Ok(true) => {}
             Ok(false) => return reply(out, err, 2),
             Err(why) => return raised("tick", out, &err, &why),
@@ -499,18 +499,22 @@ fn gm_box(ask: &Ask, new: String) -> Raise<(String, Option<(bool, String)>)> {
     if l7r_records::features::gm_rows(ask.dir)? > 0 {
         return Ok((new, None));
     }
-    let reasons = closing_reasons(ask)?;
-    if !reasons.is_empty() {
+    let close = closes_of(ask)?;
+    if !close.reasons.is_empty() {
         let said = format!(
             "tick: the GM review box stays open - its close check owes: {}",
-            reasons.join("; ")
+            close.reasons.join("; ")
         );
         return Ok((new, Some((false, said))));
     }
     let ticked = new.replacen(&gm, &gm.replacen("- [ ] ", "- [x] ", 1), 1);
-    let said =
-        "tick: the GM review box ticked too - no row of his to review, the close check passed";
-    Ok((ticked, Some((true, said.to_owned()))))
+    let mut said =
+        "tick: the GM review box ticked too - no row of his to review, the close check passed"
+            .to_owned();
+    if let Some(held) = close.hold(ask.dir)? {
+        let _ = write!(said, "\ntick: {held}");
+    }
+    Ok((ticked, Some((true, said))))
 }
 
 // `new`, the tasks' text with `task` ticked on `line`, with ` built inside T<host>` appended to that line where a section names the

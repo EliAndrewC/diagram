@@ -3,6 +3,10 @@
 // - UNRESEARCHED[ <file>#<id>]`) or an item tagged on a page (`data-label="UNRESEARCHED"`). A page item belongs to the files of
 // the claims that name it; one no claim names is listed under its page. `make claims-report`'s UNRESEARCHED list is this list's
 // claims, unscoped.
+//
+// EACH ENTRY HAS ITS TASK: a standalone one of the type Research, which waits for the research switch, so that a decision drawn on a
+// guess never keeps its feature open (the GM, 2026-12-25). The list names it at the entry's end. A hand-in files the entries of the files
+// its work changed that no task holds ([`filed`]), one task a code file; `make research-backlog FILE=1` files every one.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -15,6 +19,7 @@ use super::index;
 use super::item_labels::every_tag;
 use super::units::{rel, rglob, walked};
 use crate::record::args::{parse, Spec};
+use crate::reviews::closing::follow_ups::{self, Item, Kind};
 use crate::Reply;
 
 // The work budget, whose stages a `STAGE=` names.
@@ -86,8 +91,119 @@ fn glob(g: &str) -> Regex {
     crate::record::units::re(&out)
 }
 
-// The backlog's text: its head line, then each code file (or page no claim names) with its claims and items.
-fn render(root: &Path, cur: &index::Cur, scope: &Scope) -> String {
+// An entry as a task holds it: its key, the file its task is filed for, and the guess drawn meanwhile.
+struct Entry {
+    path: String,
+    item: Item,
+}
+
+// Every entry of the backlog, claims before page items. A page item stands with the first file whose claim names it, or its page.
+fn entries(root: &Path, cur: &index::Cur) -> Vec<Entry> {
+    let mut out = Vec::new();
+    let mut named: BTreeMap<String, String> = BTreeMap::new();
+    for r in cur.iter() {
+        for (page, id) in &r.claim.items {
+            named
+                .entry(format!("{page}#{id}"))
+                .or_insert_with(|| r.unit.path.clone());
+        }
+        if r.claim.backing == LABEL {
+            out.push(Entry {
+                path: r.unit.path.clone(),
+                item: Item {
+                    key: r.key.clone(),
+                    said: r.claim.account.clone(),
+                },
+            });
+        }
+    }
+    for (page, it) in every_tag(root) {
+        if it.label != LABEL {
+            continue;
+        }
+        let key = format!("{page}#{}", it.id);
+        let path = named.get(&key).cloned().unwrap_or(page);
+        let guess = it.guess.trim();
+        let said = if guess.is_empty() { &it.block } else { guess };
+        out.push(Entry {
+            path,
+            item: Item {
+                key,
+                said: said.to_owned(),
+            },
+        });
+    }
+    out
+}
+
+// The task that holds each of `entries`, by key. One whose file or page moved is held still by the task that names its old path: the
+// part of the key after it is the same, and no entry has the old key.
+fn holders(root: &Path, entries: &[Entry]) -> Result<BTreeMap<String, String>, String> {
+    let held = follow_ups::held(root)?;
+    let gone: BTreeMap<&str, &String> = held
+        .iter()
+        .filter(|(key, _)| !entries.iter().any(|e| e.item.key == **key))
+        .map(|(key, id)| (within(key), id))
+        .collect();
+    let of = |key: &str| held.get(key).or_else(|| gone.get(within(key)).copied());
+    Ok(entries
+        .iter()
+        .filter_map(|e| Some((e.item.key.clone(), of(&e.item.key)?.clone())))
+        .collect())
+}
+
+// An entry's `key` less the path of its file: the unit and the label, or the page item's id.
+fn within(key: &str) -> &str {
+    key.split_once("::")
+        .or_else(|| key.split_once('#'))
+        .map_or(key, |(_, rest)| rest)
+}
+
+// Files the entries that no task holds, one task a file: those of the files `only` names, or with none every one. `from` says whose work
+// made the calls ("" where that is not known). A line for each task filed.
+//
+// # Errors
+// The claims, or the standalone tasks, cannot be read, or a task cannot be written.
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.follow_up_filed
+pub fn filed(root: &Path, only: Option<&[String]>, from: &str) -> Result<Vec<String>, String> {
+    let cur = index::current(root, &root.join(index::QUESTIONS))?;
+    let entries = entries(root, &cur);
+    let holders = holders(root, &entries)?;
+    let mut left: BTreeMap<String, Vec<Item>> = BTreeMap::new();
+    for e in entries {
+        // a page item is the change's where its page is, too
+        let page = e.item.key.split('#').next().unwrap_or_default().to_owned();
+        let asked = only.is_none_or(|o| o.contains(&e.path) || o.contains(&page));
+        if asked && !holders.contains_key(&e.item.key) {
+            left.entry(e.path).or_default().push(e.item);
+        }
+    }
+    let mut out = Vec::new();
+    for (path, items) in left {
+        let n = items.len();
+        let title = format!("research: {n} decision(s) of {path} drawn on a best guess, UNRESEARCHED, looked up in the sources");
+        let whose = if from.is_empty() {
+            String::new()
+        } else {
+            format!(" by {from}")
+        };
+        let call = format!("Decided{whose} without a search, so that the work could go on. The call made on each is in its own words below, and stands on our maps until this is done. A source that gives another size, place or use, for the settings the page is about, shows it wrong. For each: search (`docs/guidance/research/research-doctrine.md`), write what is found on its page, and relabel the decision ATTESTED or GUESS, the drawing changed where it was wrong.");
+        let id = follow_ups::file(root, Kind::Research, &title, &call, &items)?;
+        out.push(format!(
+            "{id} filed: it holds {n} UNRESEARCHED decision(s) of {path}"
+        ));
+    }
+    Ok(out)
+}
+
+// The backlog's text: its head line, then each code file (or page no claim names) with its claims and items, each with the task that
+// holds it.
+fn render(root: &Path, cur: &index::Cur, scope: &Scope) -> Result<String, String> {
+    let holders = holders(root, &entries(root, cur))?;
+    let by = |key: &str| {
+        let id = holders.get(key);
+        id.map_or(" [no task]".to_owned(), |id| format!(" [{id}]"))
+    };
     let mut groups: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut claims = 0;
     // (page, id) -> the files of the claims naming it
@@ -104,7 +220,12 @@ fn render(root: &Path, cur: &index::Cur, scope: &Scope) -> String {
             groups
                 .entry(scope.heading(&r.unit.path))
                 .or_default()
-                .push(format!("  claim  {} - {}", r.key, r.claim.account));
+                .push(format!(
+                    "  claim  {} - {}{}",
+                    r.key,
+                    r.claim.account,
+                    by(&r.key)
+                ));
         }
     }
     let mut items = 0;
@@ -117,7 +238,8 @@ fn render(root: &Path, cur: &index::Cur, scope: &Scope) -> String {
         } else {
             &it.guess
         };
-        let line = format!("  item   {page}#{} - {shown}", it.id);
+        let key = format!("{page}#{}", it.id);
+        let line = format!("  item   {key} - {shown}{}", by(&key));
         let mut files = named
             .get(&(page.clone(), it.id.clone()))
             .cloned()
@@ -152,7 +274,7 @@ fn render(root: &Path, cur: &index::Cur, scope: &Scope) -> String {
         lines.push(home);
         lines.extend(entries);
     }
-    lines.join("\n") + "\n"
+    Ok(lines.join("\n") + "\n")
 }
 
 // The work budget's stages, read from `docs/settings/work-budget.json`; none where it does not read.
@@ -227,7 +349,7 @@ fn stage_scope(root: &Path, stage: &str, stages: &[String]) -> Scope {
     }
 }
 
-// `l7r-gate research-backlog --root <root> [--stage <stage or path glob>]`.
+// `l7r-gate research-backlog --root <root> [--stage <stage or path glob>] [--file]`.
 #[must_use]
 pub fn backlog_cli(args: &[String]) -> Reply {
     let reply = |stdout: String, stderr: String, code: i32| Reply {
@@ -235,7 +357,9 @@ pub fn backlog_cli(args: &[String]) -> Reply {
         stderr,
         code,
     };
-    let p = match parse(args, &[Spec::value("--root"), Spec::value("--stage")]) {
+    let file = args.iter().any(|a| a == "--file");
+    let args: Vec<String> = args.iter().filter(|a| *a != "--file").cloned().collect();
+    let p = match parse(&args, &[Spec::value("--root"), Spec::value("--stage")]) {
         Ok(p) => p,
         Err(why) => return super::usage("l7r-gate research-backlog", &why),
     };
@@ -253,8 +377,21 @@ pub fn backlog_cli(args: &[String]) -> Reply {
             }
         }
     };
-    match index::current(&root, &root.join(index::QUESTIONS)) {
-        Ok(cur) => reply(render(&root, &cur, &scope), String::new(), 0),
+    if file {
+        return match filed(&root, None, "") {
+            Ok(said) if said.is_empty() => reply(
+                "research-backlog: nothing to file, each entry has its task\n".to_owned(),
+                String::new(),
+                0,
+            ),
+            Ok(said) => reply(said.join("\n") + "\n", String::new(), 0),
+            Err(why) => reply(String::new(), format!("research-backlog: {why}\n"), 1),
+        };
+    }
+    let said = index::current(&root, &root.join(index::QUESTIONS))
+        .and_then(|cur| render(&root, &cur, &scope));
+    match said {
+        Ok(said) => reply(said, String::new(), 0),
         Err(why) => reply(
             String::new(),
             format!("research-backlog: the claims could not be read\n{why}\n"),

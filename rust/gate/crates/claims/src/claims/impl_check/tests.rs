@@ -208,3 +208,30 @@ fn a_verdict_is_printed_as_the_python_formatted_it() {
     );
     assert_eq!(super::py_type(&json!(true)), "'bool'");
 }
+
+// `FILE=1` files what no standalone task holds, once; what is held is still counted as missing, and the task named.
+// Asserts FEATURE_CLOSES_WITH_REPORT.follow_up_held.
+#[test]
+fn what_is_missing_is_filed_once_and_counted_still() {
+    let root = fixture("impl-check-file");
+    let d = feature(&root, "500", "500: the gap");
+    let got = ask(&root, &["500", "--file"]);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert_eq!(got.stdout, "impl-check: S1 filed: it holds the implementation check of 1 question(s) that 500-x closes without\n");
+    let held = ask(&root, &["500"]);
+    assert_eq!(held.code, 1);
+    assert!(
+        held.stdout
+            .ends_with("impl-check: 1 missing, 1 held by S1\n"),
+        "{}",
+        held.stdout
+    );
+    assert_eq!(missing_each(&[&d]).unwrap()[0].len(), 1);
+    let again = ask(&root, &["500", "--file"]);
+    assert_eq!(
+        again.stdout,
+        "impl-check: nothing to file: what is missing, if anything, a task holds\n"
+    );
+    let bad = ask(&root, &["no-feature", "--file"]);
+    assert_eq!(bad.code, 1);
+}

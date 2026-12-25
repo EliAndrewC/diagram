@@ -70,17 +70,17 @@ fn every_unresearched_claim_and_item_is_listed_by_its_code_file() {
         "research-backlog: 5 UNRESEARCHED claim(s), 2 UNRESEARCHED page item(s) - not yet searched, a guess drawn meanwhile: \
 work a stage's own at its end (feature 451 T236; make research-backlog STAGE=<stage or path glob>)
 research/questions/0003-tree.drawing.html (no claim names the item)
-  item   research/questions/0003-tree.drawing.html#gate - A gate, UNRESEARCHED.
+  item   research/questions/0003-tree.drawing.html#gate - A gate, UNRESEARCHED. [no task]
 rust/mode_a/src/labels/place.rs
-  claim  rust/mode_a/src/labels/place.rs::place#a label's offset - 4 ft
+  claim  rust/mode_a/src/labels/place.rs::place#a label's offset - 4 ft [no task]
 rust/phases/src/driver.rs
-  claim  rust/phases/src/driver.rs::stage_seat#the grave - 13 ft
+  claim  rust/phases/src/driver.rs::stage_seat#the grave - 13 ft [no task]
 rust/phases/src/seat.rs
-  claim  rust/phases/src/seat.rs::fence#the fence's height - 4 ft
-  claim  rust/phases/src/seat.rs::tree#the tree - one tree
-  item   research/questions/0003-tree.drawing.html#tree - The tree: not yet searched
+  claim  rust/phases/src/seat.rs::fence#the fence's height - 4 ft [no task]
+  claim  rust/phases/src/seat.rs::tree#the tree - one tree [no task]
+  item   research/questions/0003-tree.drawing.html#tree - The tree: not yet searched [no task]
 rust/phases/src/seat/fords.rs
-  claim  rust/phases/src/seat/fords.rs::gapped#the ford's length - 60 ft
+  claim  rust/phases/src/seat/fords.rs::gapped#the ford's length - 60 ft [no task]
 "
     );
     // the claims are claims-report's own UNRESEARCHED list
@@ -153,5 +153,68 @@ fn an_unreadable_source_is_reported() {
             .starts_with("research-backlog: the claims could not be read"),
         "{}",
         got.stderr
+    );
+}
+
+// Each entry's task: the entries of the files the change names, one task a file, then every other by `--file`; the list names each, none is
+// filed twice, and an entry whose file moved keeps the task that names its old path.
+// Asserts RESEARCH_WAITS_ON_SWITCH.follow_up_filed.
+#[test]
+fn an_unresearched_decision_is_filed_as_one_research_task_a_file() {
+    let root = fixture_with("claims-backlog-file", &tree);
+    let home = root.join("specs/open/standalone-tasks");
+    let read = |id: &str| std::fs::read_to_string(home.join(format!("{id}.md"))).unwrap();
+    let changed = ["rust/phases/src/seat.rs".to_owned()];
+    let of = |only: Option<&[String]>| super::filed(&root, only, "452 T7").unwrap();
+    assert_eq!(of(Some(&["README.md".to_owned()])), Vec::<String>::new());
+    let said = of(Some(&changed));
+    assert_eq!(
+        said,
+        ["S1 filed: it holds 3 UNRESEARCHED decision(s) of rust/phases/src/seat.rs"]
+    );
+    let first = read("S1");
+    for line in [
+        "\ntype: Research\n",
+        "\nresearch: sources\n",
+        "Decided by 452 T7 without a search",
+        "\n- Holds: `rust/phases/src/seat.rs::fence#the fence's height` - 4 ft\n",
+        "\n- Holds: `research/questions/0003-tree.drawing.html#tree` - The tree: not yet searched\n",
+    ] {
+        assert!(first.contains(line), "{line}: {first}");
+    }
+    assert_eq!(of(Some(&changed)), Vec::<String>::new());
+    // a page named by the change brings its own items
+    let page = ["research/questions/0003-tree.drawing.html".to_owned()];
+    assert_eq!(of(Some(&page)).len(), 1);
+    assert!(read("S2").contains("0003-tree.drawing.html#gate` - A gate, UNRESEARCHED."));
+    let rest = run(&root, &["--file"]);
+    assert_eq!(rest.stdout.lines().count(), 3, "{}", rest.stdout);
+    assert!(read("S3").contains("Decided without a search"));
+    let none = run(&root, &["--file"]);
+    assert_eq!(
+        none.stdout,
+        "research-backlog: nothing to file, each entry has its task\n"
+    );
+    let listed = run(&root, &[]).stdout;
+    assert!(!listed.contains("[no task]"), "{listed}");
+    let entry = "fence#the fence's height - 4 ft [S1]\n";
+    assert!(listed.contains(entry), "{listed}");
+    std::fs::rename(
+        root.join("rust/phases/src/seat.rs"),
+        root.join("rust/phases/src/seated.rs"),
+    )
+    .unwrap();
+    let moved = run(&root, &[]).stdout;
+    let line = "rust/phases/src/seated.rs::fence#the fence's height - 4 ft [S1]\n";
+    assert!(moved.contains(line), "{moved}");
+    // a task that cannot be read into the list is an error, said
+    std::fs::remove_dir_all(&home).unwrap();
+    put(&root, "specs/open/standalone-tasks", "a file\n");
+    let bad = run(&root, &["--file"]);
+    assert_eq!(bad.code, 1, "{}", bad.stdout);
+    assert!(
+        bad.stderr.starts_with("research-backlog: "),
+        "{}",
+        bad.stderr
     );
 }
