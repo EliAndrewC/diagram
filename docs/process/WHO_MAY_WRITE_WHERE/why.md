@@ -44,7 +44,7 @@ directory, which the shell refuses; a directory a file tool names (`rm -r`, a `c
   until it joined the first list. It stops at what only reads, such as `log`, `diff` or `status`. Instead: give git
   `git -C <dir>`, and make a `cd` sure as `mkdir -p <dir> && cd <dir> || exit 1`. Its escape is `builder_confined`'s.
 - **`spec_commits_own_feature`: a spec agent's commit carries only its own feature's files.** `spec-amend` and `spec-cycle`
-  commit in the coordinator's tree, where cycles run side by side; a plain `git commit` takes everything staged, so one
+  commit in the tree their dispatch names, where cycles may run side by side; a plain `git commit` takes everything staged, so one
   cycle's commit could sweep in what another had just staged. Its paths are asked of git - the staged ones, the tracked
   changes under `-a`, a pathspec's changed paths - and each must lie under the feature the message opens with: its leading
   digits before a colon or a space, as in `<feature>:` or `<feature> <task>:`. A message opening with no feature is judged as a
@@ -63,3 +63,13 @@ directory, which the shell refuses; a directory a file tool names (`rm -r`, a `c
   `make ledger-owed WRITE="<...>" AGENT="<ids>" COMMIT="<feature> <task>: its ledger rows"`, which its refusal alone names;
   rows already written without `COMMIT=`, where `git status --short` shows only the cycle's own, are committed whole under
   `SPEC_COMMIT_OK`, as the refusal prints.
+- **`paperwork_own_tree`: in the coordinator's tree, a document agent and the session stop each other.** They collide on git's lock
+  and can lose commits when the tree moves, or the session holds back its own filings, the GM's words and the reviewer notes till
+  the agent is done. The tree is one dispatch's, so what stands in it is that dispatch's work. It has no build cache, so it is
+  made in seconds, and `make file-staged` knows it by a mark the make target alone writes, never by its name: a worktree made by
+  hand files nothing. The drop is refused over an uncommitted path, a commit whose content `staging` lacks, or the kept place of a
+  held filing, since each would go with the tree. It covers the agents that write documents alone; a builder has its pool tree,
+  and a close-out that is a builder's task, its `verdict-apply` with it, runs in the one held for that task.
+  Its limit: no guard refuses such an agent the coordinator's tree, which the `spec-cycle` and `verdict-apply` briefs still admit.
+  The code falls short in one place: the refusal of the session's own write of a spec prints a dispatch naming the coordinator's
+  tree, not a tree of the cycle's own, a fault filed to be mended.

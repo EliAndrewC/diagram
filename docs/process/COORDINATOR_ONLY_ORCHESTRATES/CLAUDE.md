@@ -33,7 +33,21 @@ alone:
 
 - `filings_own_files`: `make file-staged` commits the kept files, the writes of the session's make targets and `FILES`' paths, for
   any filing in the coordinator's tree or a paperwork dispatch's, whoever runs it; a builder's tree is refused, sent to
-  `make builder-done`.
+  `make builder-done`;
+- `task_filed_at_once`: with `hand-in-base` at `staged`, `make task-add` in either of those trees commits the task's box and plan
+  stub alone and files them onto `staging` in the same run; where a step fails it exits 1, naming the `make file-staged` that
+  finishes it.
+
+**Its turn kept free** by `rust/guard/session/src/guards/foreground_hooks.rs`, which refuses nothing and so has no escape:
+
+- `long_calls_leave_turn`: the session's foreground Bash call goes on in the background past the setting
+  `coordinator-foreground-s` (5 s, a GUESS; 0 lifts the cap); one running a make target of `SLOW` starts there, its `timeout`
+  dropped, whatever the cap. A call in the background already is left as it stands.
+
+**Its own agents**, by its judgment, no tool holding it:
+
+- `ends_own_sessions`: it ends an agent or session it started without asking the GM, once it has read the process's tree and command
+  line and kept its committed work as a bundle. The GM's own sessions, the host's and another project's are not its to end.
 
 **Escapes**: `CARRY_HERE_OK` for `carries`, `SCRATCH_READ_OK` for `scratchpad_reads`, `BUILDER_BRIEF_OK` in the dispatch or
 the open edit permit for `unbriefed_edits`, `COORDINATOR_EDIT_OK` for the rest; `archive_merge` has none.

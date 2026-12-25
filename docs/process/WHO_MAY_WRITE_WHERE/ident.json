@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "Who may write where: a builder in its own pool tree, a spec agent commits its own feature, the rest by narrower idents",
+  "summary": "Who may write where: a builder or document agent in its own tree, a spec agent in its feature, others by narrower idents",
   "values": [],
   "triggers": [
     {
@@ -19,6 +19,10 @@
     },
     {
       "kind": "tool",
+      "what": "rust/gate/crates/task_base/src/paperwork_tree.rs makes a document agent's tree and refuses its drop while it holds unfiled work"
+    },
+    {
+      "kind": "tool",
       "what": "rust/guard/command_rules/src/guards/make_only_hooks.rs, builder_pool_hooks.rs and coordinator_hooks.rs cite its pointer rules after their narrower idents"
     }
   ],
@@ -29,6 +33,11 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/task_base/src/paperwork_tree/tests.rs::refused_off_the_layout_with_no_staging_a_bad_name_or_no_verb", "why": "plumbing: where and by what name a tree can be made, no rule's outcome"},
+    {"tests": "rust/gate/crates/task_base/src/paperwork_tree/tests.rs::a_git_that_fails_is_said_with_its_own_words", "why": "plumbing: the words of a failed git step"},
+    {"tests": "rust/gate/crates/task_base/src/paperwork_tree/tests.rs::a_git_that_does_not_start_and_a_mark_that_cannot_be_written_are_said", "why": "plumbing: the words of a git that does not start and of an unwritable mark"},
+    {"tests": "rust/gate/crates/task_base/src/paperwork_tree/tests.rs::a_worktree_entry_with_no_gitdir_is_passed_over_in_the_list", "why": "a corner of the list's reading"},
+    {"tests": "rust/gate/crates/task_base/src/paperwork_tree/tests.rs::the_cli_stamps_the_clock_s_time", "why": "a seam: the clock the command reads"},
     {"tests": "rust/guard/session/src/guards/coordinator_hooks/tests/", "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"},
     {
       "tests": "tests/hooks/test-coordinator-hooks.sh",

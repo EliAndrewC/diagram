@@ -17,6 +17,7 @@ seeing a LOT of chatter in this session ... and also a lot of stuff about specs 
 main session anymore"). `coordinator_hooks.rs` refuses the session's own write of a spec or plan and names this dispatch. The prompt
 carries:
 
+<!-- PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree -->
 - `TREE=<the tree>` (`<TREE>` below): the cycle's own paperwork tree, `make paperwork-tree FOR=spec-cycle-<feature>`'s printed
   path, made off `staging`'s tip so the session never waits on its own tree (477 T656), or the coordinator's tree
   (`/diagram/.worktrees/coordinator`; the key `coordinator_hooks.rs` writes, `CLONE=` until 476 T16); and `FEATURE=<the number>` (its

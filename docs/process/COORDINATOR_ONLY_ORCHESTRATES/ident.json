@@ -5,12 +5,15 @@
     {"name": "PERMIT_SECONDS", "value": 600, "date": "2026-11-28", "measurement": null, "at": "rust/guard/session/src/guards/coordinator_hooks.rs:PERMIT_SECONDS"},
     {"name": "ONE_LINE_COMMANDS", "value": 2, "date": "2026-11-30", "measurement": null, "at": "rust/guard/session/src/guards/coordinator_hooks/logs.rs:ONE_LINE_COMMANDS"},
     {"name": "SMALL_LINES", "value": 6, "date": "2026-12-09", "measurement": null, "at": "rust/guard/session/src/guards/coordinator_hooks/doc.rs:SMALL_LINES"},
-    {"name": "SMALL_BYTES", "value": 1200, "date": "2026-12-09", "measurement": null, "at": "rust/guard/session/src/guards/coordinator_hooks/doc.rs:SMALL_BYTES"}
+    {"name": "SMALL_BYTES", "value": 1200, "date": "2026-12-09", "measurement": null, "at": "rust/guard/session/src/guards/coordinator_hooks/doc.rs:SMALL_BYTES"},
+    {"name": "FOREGROUND_S", "value": 5, "date": "2026-12-21", "measurement": null, "at": "rust/guard/shared/lane_facts/src/knobs.rs:FOREGROUND_S"}
   ],
   "triggers": [{"kind": "event", "case": "its escapes, by make guard-log GUARD=coordinator EVENT=escaped, above 10% of the last 50 landed tasks (a bound from above: each escape counted as a task of its own), or a held file found written unseen"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/session/src/guards/coordinator_hooks.rs cites it"}],
+  "enforcement": [{"kind": "tool", "what": "rust/guard/session/src/guards/coordinator_hooks.rs cites it"}, {"kind": "tool", "what": "rust/guard/session/src/guards/foreground_hooks.rs moves the session's long calls to the background"}],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=coordinator counts each event since 2026-11-28, recorded under measurements/results/"}],
   "untested_by_design": [
+    {"tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs", "why": "the other settings of the record and how it is read, plumbing no card rule states; long_calls_leave_turn is asserted on the foreground cap's own test"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/review/at_once/tests.rs::the_entry_answers_a_refused_filing_as_it_stands", "why": "plumbing: the command's entry passes the task crate's refusal on"},
     {"tests": "rust/gate/crates/land_filing/src/file_staged/tests/archive_stop.rs", "why": "the filing's own mechanics (its replay, swap, rollovers past the size bars, held specs, the pages tree); filings_own_files, which files it commits, is cited on the tests asserting it"},
     {"tests": "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs", "why": "the filing's own mechanics (its replay, swap, rollovers past the size bars, held specs, the pages tree); filings_own_files, which files it commits, is cited on the tests asserting it"},
     {"tests": "rust/gate/crates/land_filing/src/file_staged/tests/coverage.rs", "why": "the filing's own mechanics (its replay, swap, rollovers past the size bars, held specs, the pages tree); filings_own_files, which files it commits, is cited on the tests asserting it"},

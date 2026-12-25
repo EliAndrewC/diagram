@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` -->"
     },
     {
+      "file": "docs/process/audits/coordinator-foreground-cap.md",
+      "citation": "<!-- PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn -->"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files`"
     },
@@ -22,6 +26,10 @@
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/review/at_once.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
+    },
+    {
       "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
     },
@@ -262,12 +270,28 @@
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`"
     },
     {
+      "file": "rust/guard/session/src/guards/foreground_hooks.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
+      "file": "rust/guard/session/src/guards/foreground_hooks.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
+      "file": "rust/guard/session/src/guards/foreground_hooks.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
     },
     {
       "file": "rust/guard/shared/paths/src/coordinator.rs",
@@ -300,6 +324,7 @@
     "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/CONTAINER_KILL_REFUSED/refs.json",
     "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
     "docs/process/COORDINATOR_HANDOVER_NOTE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
@@ -339,9 +364,11 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/history.md",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/coordinator-foreground-cap.md",
     "docs/process/audits/coordinator-guard.md",
     "docs/process/audits/decision-quiz-agents.md",
     "docs/process/claims-blocks.json",
@@ -374,6 +401,8 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
+    "rust/gate/crates/lane_dispatch/src/review/at_once.rs",
+    "rust/gate/crates/lane_dispatch/src/review/at_once/tests.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/guide/06-guards-more.md",
@@ -393,15 +422,24 @@
     "rust/guard/session/src/guards/coordinator_hooks/tests/takes.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs",
     "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs",
+    "rust/guard/session/src/guards/foreground_hooks.rs",
+    "rust/guard/session/src/guards/foreground_hooks/tests.rs",
     "rust/guard/shared/lane_facts/src/agent.rs",
+    "rust/guard/shared/lane_facts/src/knobs.rs",
+    "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "rust/guard/shared/paths/src/coordinator.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",
-    "tests/hooks/test-coordinator-hooks.sh"
+    "tests/hooks/test-coordinator-hooks.sh",
+    "tests/hooks/test-foreground-hooks.sh"
   ],
   "names": [
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
       "name": "rust/guard/session/src/guards/coordinator_hooks.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
+      "name": "rust/guard/session/src/guards/foreground_hooks.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -413,7 +451,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "docs/process/audits/coordinator-foreground-cap.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "specs/501-lane-builder-followups-8/request.md"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -421,23 +467,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "463 T003"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "468 T81"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "470 T13"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "470 T102"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "470 T103"
+      "name": "specs/526-lane-builder-followups-16/request.md"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -481,19 +511,19 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "477 T542"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "477 T656"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "479 T02"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "479 T18"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "481 T10"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "481 T20"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -541,7 +571,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "501 T30"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "502 T02"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "528 T54"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
@@ -585,6 +623,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
+      "name": "463 T003"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
       "name": "464 T84"
     },
     {
@@ -593,11 +635,35 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
+      "name": "468 T81"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
+      "name": "470 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
+      "name": "470 T102"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
+      "name": "470 T103"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
       "name": "477 T262"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
       "name": "477 T395"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
+      "name": "481 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
+      "name": "481 T20"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
@@ -697,6 +763,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review/at_once/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/session/src/guards/coordinator_hooks.rs"
     },
     {
@@ -717,7 +787,19 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/guard/session/src/guards/foreground_hooks.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/shared/lane_facts/src/agent/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/knobs.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
@@ -1750,6 +1832,10 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
     },
     {
+      "file": "CLAUDE.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.ends_own_sessions"
+    },
+    {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
@@ -1764,6 +1850,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
+    },
+    {
+      "file": "docs/process/audits/coordinator-foreground-cap.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
     },
     {
       "file": "docs/process/audits/coordinator-guard.md",
@@ -1876,6 +1966,14 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/at_once.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/at_once/tests.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
     },
     {
       "file": "rust/guard/guide/03-guards.md",
@@ -2086,8 +2184,24 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     },
     {
+      "file": "rust/guard/session/src/guards/foreground_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
+      "file": "rust/guard/session/src/guards/foreground_hooks/tests.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
     },
     {
       "file": "rust/guard/shared/paths/src/coordinator.rs",
@@ -2160,6 +2274,10 @@
     {
       "file": "tests/hooks/test-coordinator-hooks.sh",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
+    },
+    {
+      "file": "tests/hooks/test-foreground-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
     }
   ]
 }

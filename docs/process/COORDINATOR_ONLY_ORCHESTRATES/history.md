@@ -1,62 +1,3 @@
-## The coordinator's tree: the registry's, not the session's clone (2026-12-01, 463 T003)
-
-- **Weighed**: the claim map's clone, or the registry's coordinator tree.
-- **Taken**: the registry's tree, the claim map where it names none (463 T003, D3): a session needs no particular
-  name (why.md).
-- **Reopens**: a registry naming no coordinator tree.
-
-## A session the lane's runner started: held, or passed (2026-12-02, 468 T81)
-
-- **Weighed**: holding a session the lane's runner started (`L7R_LANE_AGENT`, no `agent_id`, as the coordinator), or passing
-  it as clone-sync and pool-idle did.
-- **Rejected**: holding it: 468 T81's line asked whether any hook read such a session as the coordinator; the runner's
-  headless session talks to no GM.
-- **Taken**: passing it, `main_session_alone` (why.md); the rules every session meets still hold it.
-- **Reopens**: a runner-started session doing hand work this guard sends to a builder.
-
-## A hand-briefed builder in the coordinator's tree (2026-12-02, 470 T13)
-
-- **Weighed**: judging it by the dispatch record at its first edit, refusing the tree's edits to any subagent without a brief
-  marker, or recording why not from a week since the pool.
-- **Rejected**: judging a dispatch by its prompt, as the STOP POINT rule does: it cannot see a builder naming nothing (of 357
-  hand dispatches of 2026-11-20 to 27 writing source in no pool tree, 23 refused, 334 missed), and a brief kept in a file hides
-  its STOP POINT line (470 T13; `unbriefed.rs`'s header).
-- **Rejected**: the dispatch and the record: no source records why; the commit (b098f0c09b) took the second option with no
-  reason against either.
-- **Taken**: the coordinator's tree's files refused to a subagent whose dispatch carried no `BUILDER-BRIEF` line,
-  `unbriefed_edits`, `BUILDER_BRIEF_OK` its escape (why.md).
-- **Reopens**: a reader refused, or a brief line got without `make builder-brief`.
-
-## Scratchpad files: the Read tool refused, a Bash read free (2026-12-04, 470 T102)
-
-- **Weighed**: leaving the Read tool free.
-- **Rejected**: leaving it free: a file it read is re-attached whole after every compaction; on 2026-12-04 four stale scratchpad
-  files, 20,886 bytes, came back into the session's context a day after they were read.
-- **Taken**: the Read tool refused, `scratchpad_reads` (why.md).
-- **Weighed**: the session's own scratchpad, as 470 T102's line names it, or any Claude scratchpad.
-- **Taken**: any, `scratchpad_reads`, built so by 470 T102 itself (`scratch.rs`).
-- **Rejected**: the session's own alone: a handover it reads is often an earlier session's, re-attached as its own would be.
-- **Reopens**: `SCRATCH_READ_OK` used for a file that is not an image in over 10% of the last 50 landed
-  tasks, counted as the first entry's, a GUESS.
-
-## The `builder` agent with no brief line: passed, or held (2026-12-04, 470 T103)
-
-- **Weighed**: passing the new defined `builder` agent as any defined agent, or holding it unbriefed as an ad-hoc builder.
-- **Rejected**: passing it: a builder briefed by hand under the defined name would build in the coordinator's tree unseen, the
-  case 470 T13 drew the rule for; red first, the old code passed a builder-typed agent as a check.
-- **Taken**: held, `unbriefed_edits` (why.md); one helper (`builder_brief::defined_check`) never counts
-  `builder` as a check, so every guard agrees.
-- **Reopens**: another defined agent found building in the coordinator's tree by hand.
-
-## Folded into `WHO_MAY_WRITE_WHERE`, or standing alone (2026-12-07, 481 T10, T20)
-
-- **Weighed**: the coordinator-edit, make-only and builder-tree guards as three idents, or one who-may-write-where decision,
-  the grouping the GM approved (481 spec FR-003).
-- **Rejected**: three idents alone: the count recorded no reason to depart from it (481 T20, tier-review finding f354).
-- **Taken**: both: the guard's row folded into `WHO_MAY_WRITE_WHERE` (481 T10), this ident kept beside it as the narrower
-  decision, since FR-003 lets one guard serve two.
-- **Reopens**: the three guards found not one decision, brought to spec-fidelity as an exception.
-
 ## The coverage ledger and its rulings: kept by the session, or a builder's (2026-12-07, 479 T02, T18)
 
 - **Weighed**: keeping `coverage.jsonl` (479 T02) and `coverage-rulings.jsonl` beside the reviewer notes, or leaving them to a
@@ -215,7 +156,7 @@
 ## The status line's format is the session's to edit (2026-12-22, 502 T02)
 
 - **Weighed**: the format, `docs/settings/status-line.jinja`, left to a builder's task, to `COORDINATOR_EDIT_OK`, or kept.
-- **Rejected**: a task a wording: the GM, 2026-12-22, wants to "experiment with the status line" with no new task. An escape
+- **Rejected**: a task a wording: the GM, 2026-12-22, wants to try wordings with no new task. An escape
   each time: it would record as a bypass what he asked for.
 - **Taken**: kept, `other_writes` and `filings_own_files` (why.md); `make status-line DRAFT=<file>` names a draft's errors, and a
   broken file shows the last good format.
@@ -231,3 +172,44 @@
 - **Taken**: the new file under `docs/` is taken, `filings_own_files` (why.md), and a ruling commits its row alone.
 - **Reopens**: a new kept file under `specs/` left behind that a filed page links, or an agent's draft under `docs/` taken.
 - **Measurements**: none; the one red, correctness batch check-3863, 2026-12-24.
+
+## A filed task's box and stub: left for the next filing, or sent at once (2026-12-15, 477 T542)
+
+- **Weighed**: `make task-add` leaving its writes uncommitted for a later `make file-staged`, or committing and filing them itself.
+- **Rejected**: leaving them: about four hand merges on 2026-12-14, each under `CARRY_HERE_OK` or `COORDINATOR_EDIT_OK`, of a stub
+  that landed beside its builder's filled section (477 T542).
+- **Taken**: filed at once, `task_filed_at_once` (why.md); a paperwork dispatch's tree joined with 477 T656.
+- **Reopens**: a stub found on `staging` beside its task's filled section.
+
+## The session's long calls: remembered, refused, or moved out of its turn (2026-12-21, 501 T30)
+
+- **Weighed**: the session choosing each `timeout` with care, a refusal of a long one, or the call rewritten.
+- **Rejected**: care: a `make file-staged` held the turn 7 min 45 s under a 500 s `timeout`, and the GM asked that tooling, not the
+  session's memory, see to it (`specs/501-lane-builder-followups-8/request.md`).
+- **Rejected**: a refusal: it costs a turn for a call the guard can rebuild.
+- **Taken**: the rewrite, `long_calls_leave_turn` (why.md). In the session's transcript of 2026-12-18 to 12-21, 1,456 of 3,978
+  foreground calls ran past 5 s and held the turn 962.3 minutes beyond it; 23 were moved by their `timeout` and none was killed.
+- **Weighed**: a cap of 15 s, the task line's, or of 5 s.
+- **Taken**: 5 s, the GM's figure; the 15 s was the session's own guess (501 T30's plan section).
+- **Reopens**: a moved call killed, or its work run a second time (`docs/process/audits/coordinator-foreground-cap.md`).
+
+## Ending a session it started: the GM's leave, or its own judgment (2026-12-24, RN-263)
+
+- **Weighed**: asking the GM before it ends another Claude session, or ending one it started on its own judgment.
+- **Rejected**: asking: no rule of the project had asked it, and a duplicate session started by mistake held compile places for 23
+  minutes meanwhile.
+- **Taken**: its own judgment, `ends_own_sessions` (why.md), by the GM's ruling
+  (`specs/526-lane-builder-followups-16/request.md`).
+- **Reopens**: a session ended that it had not started, or work lost with one it had.
+
+## Three rules placed here, one beside (2026-12-25, 528 T54)
+
+- **Weighed**: which decision owns each rule above, none of which any card stated: this one, or for the filed task
+  `FILING_REPLAYED_NEVER_MERGED`, for the long calls `COORDINATOR_KEPT_AWAKE`, for the ended session `CONTAINER_KILL_REFUSED`.
+- **Rejected**: `FILING_REPLAYED_NEVER_MERGED`: it says how commits are laid on `staging`, whenever they are sent.
+- **Rejected**: `COORDINATOR_KEPT_AWAKE`: it says what must wake the session, and would stand unchanged were no call ever moved.
+- **Rejected**: `CONTAINER_KILL_REFUSED`: it says which signals nobody may send, not whose sessions the coordinator may end.
+- **Taken**: this ident, weighed together with what it holds: what the session files, and that its turn is for the GM and for
+  handing out work. That a document agent works in a tree of its own went to `WHO_MAY_WRITE_WHERE.paperwork_own_tree`, whose
+  subject is each writer's place.
+- **Reopens**: any of the three claimed by a narrower ident.

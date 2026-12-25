@@ -27,6 +27,8 @@ expect_quiet() {  # <what>
   if [ "$RC" -eq 0 ] && [ -z "$OUT" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: $1 should pass untouched, got rc=$RC: $OUT"; fi
 }
 
+# --- the coordinating session's calls, and who passes
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
 run "" '{"command":"make file-staged MSG=x","timeout":500000}'
 expect "a slow target is backgrounded, its timeout dropped" '.updatedInput == {"command":"make file-staged MSG=x","run_in_background":true}'
 expect "a slow target's notice names it" '.additionalContext | contains("`make file-staged` was started in the background")'

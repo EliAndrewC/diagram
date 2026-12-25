@@ -70,6 +70,7 @@ fn shown(dir: &Path, rel: &str) -> String {
     git(dir, &["show", &format!("HEAD:{rel}")])
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
 #[test]
 fn a_coordinator_s_filing_is_committed_alone_beside_a_draft_and_filed_at_once() {
     let (dir, wrote, gate) = world("at-once", 0);
@@ -102,6 +103,7 @@ fn a_coordinator_s_filing_is_committed_alone_beside_a_draft_and_filed_at_once() 
 }
 
 // A task's own file, no line of it on HEAD yet, is committed whole and alone.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
 #[test]
 fn a_task_s_own_file_is_committed_alone_and_filed_at_once() {
     let (dir, _, gate) = world("at-once-own-file", 0);
@@ -130,6 +132,7 @@ fn a_task_s_own_file_is_committed_alone_and_filed_at_once() {
 
 // Off `staged` (or out of the coordinator's tree), a refused filing, and a kept one that wrote nothing: as they stand, nothing
 // committed or run.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
 #[test]
 fn a_filing_off_staged_refused_or_writing_nothing_is_left_as_it_stands() {
     let (dir, wrote, gate) = world("at-once-off", 0);
@@ -151,6 +154,7 @@ fn a_filing_off_staged_refused_or_writing_nothing_is_left_as_it_stands() {
 
 // A text no longer in its file commits nothing and names `make file-staged`; a door that refuses, or a gate that cannot start,
 // names `make file-staged COMMITTED=1`.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
 #[test]
 fn a_commit_or_a_filing_that_fails_says_the_command_that_does_it() {
     let (dir, mut wrote, gate) = world("at-once-gone", 0);
@@ -190,6 +194,7 @@ fn the_entry_answers_a_refused_filing_as_it_stands() {
 }
 
 // A filing whose only write is a record changed whole, its reply naming no id: the record is committed alone, its subject "a task".
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
 #[test]
 fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
     let (dir, _, gate) = world("at-once-moved", 0);
@@ -221,6 +226,7 @@ fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
 
 // Where a step of the filing staged plan.md before the stub went in (here a roll-over, `write_room`), the index is left at the commit
 // the filing made. Left at the rolled text without the stub, it would hold the next `make file-staged` as unfinished work.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
 #[test]
 fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
     let dir = stand::over(repo("at-once-rolled"));
@@ -289,6 +295,7 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
 }
 
 // A paperwork dispatch's filing is committed and filed the same, its subject naming the tree it came from.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
 #[test]
 fn a_paperwork_tree_s_filing_names_its_tree() {
     let (dir, wrote, gate) = world("at-once-paperwork", 0);

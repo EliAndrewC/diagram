@@ -87,6 +87,7 @@
     }
   ],
   "named_by": [
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",

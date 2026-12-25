@@ -50,7 +50,7 @@ pub const COORDINATOR_FOREGROUND_S: &str = "coordinator-foreground-s";
 // The cap where the record names none, or does not read: the GM's "like, five seconds probably" (2026-12-21), a GUESS to tune by
 // guess and check.
 //
-// PROCESS: GUESS
+// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn
 pub const FOREGROUND_S: u64 = 5;
 
 // The seconds a foreground Bash call of the coordinating session may hold its turn ([`COORDINATOR_FOREGROUND_S`]) in the clone whose

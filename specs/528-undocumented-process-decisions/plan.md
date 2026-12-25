@@ -18,9 +18,6 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 <!-- plan-archive: T45 to T52 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T54 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 ### T55 (<why: the finding or measurement that files it>)
 
@@ -163,31 +160,26 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-<!-- plan-archive: T17 to T33 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+<!-- plan-archive: T17 to T54 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+### T54 Approach (checklist part A)
 
-### T35 Approach (checklist part A)
-
-1. **The goal, in the world.** Someone about to give a kind of task its own procedure, or to change how one is checked, reads what was
-   chosen and why, in one place the code names.
-2. **The constraints.** The spec's FR-002 to FR-006, `findings/how.md`, `docs/process/process-format.md`.
-3. **Where each comes from.** G: the GM's request of 2026-12-24 (`request.md`); O: the format's rules, checked by `check process-idents`.
-4. **Do they describe the world here?** Yes: each rule was read in the code that carries it, and each reason in its source.
-5. **The order.** The files, then the citations, then the outcomes in the group's file.
-6. **The exits.** Green: `make builder-checks` and a CLEAR review. Red: what failed recorded and the task set down, a claim that it cannot
-   be done ruled through `make arbiter-ask`.
+1. **The goal, in the world.** Someone changing how the session files a task, holds its turn, ends an agent or places a document agent finds
+   what was chosen, and why, on a card.
+2. **The constraints.** No tool's behavior changes (FR-006); a reason comes from a source that is named, or is said not to be recorded
+   (FR-004); each finding has an outcome (FR-002).
+3. **Where each comes from.** G: the GM, 2026-12-24, 528's `request.md`. O: the code, and the tasks and rulings `history.md` names.
+4. **Do they describe the world here?** Yes: each rule was read in the code and its tests as they stand on this tree's base.
+5. **The order.** Nothing waits on it, and it waits on nothing.
+6. **The exits.** Green: `make builder-checks` and the plan review. Red: what failed recorded and the task set down, a claim that it cannot be done
+   ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One hand-in.
-9. **Done, measured.** `check process-idents` passes, and no finding of the group is without an outcome.
-10. **Before moving a constant.** n/a: none moves.
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: nothing is fixed.
+9. **Done, measured.** `check process-idents` passes, each rule cited where it is carried, and no finding of the group without an outcome.
+10. **Before moving a constant.** n/a: none is moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** n/a: no fault is fixed.
 
-**Found and left?** A close-out's opening check runs again for a lane repair, and would refuse it once the conversion is ticked: read in
-the code, never seen happen, and `why.md` says so. Not fixed here: it changes code, which a light tree does not. Filed as T105; lands before T90.
-The help text of `make task-add` is out of date, as said above. Not fixed here: a light tree cannot run the checks a `Makefile` line outside a
-comment asks. Filed as T105 too, as a note under it; lands before T90.
+**Found and left?** none
 
 **Performance work?** no
-
-**Decided by a measurement?** No.
 

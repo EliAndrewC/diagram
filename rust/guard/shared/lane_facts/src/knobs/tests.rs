@@ -154,6 +154,7 @@ fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_defau
 }
 
 // The coordinating session's foreground cap is the record's seconds, 5 where it is unset or unread, and 0 is no cap.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
 #[test]
 fn the_foreground_cap_is_the_record_s_seconds_and_0_is_none() {
     for (record, cap) in [

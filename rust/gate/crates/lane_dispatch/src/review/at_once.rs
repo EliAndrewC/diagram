@@ -37,6 +37,7 @@ pub fn task_add(args: &[String], cwd: &Path) -> Reply {
 
 // A filing's reply and what it wrote, committed alone on `root`'s HEAD and filed onto `staging` through the gate binary `gate`
 // where it was kept and `staged` (the coordinator's or a paperwork tree at `staged`); else the reply as it stands.
+// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once
 #[must_use]
 pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate: &Path) -> Reply {
     if said.code != 0 || !staged {

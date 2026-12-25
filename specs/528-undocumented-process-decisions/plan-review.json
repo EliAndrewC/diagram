@@ -2873,6 +2873,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T54": {
+   "section_sha256": "30a2fc39e5e4a3ac363f31be2e43f51ea77392dccf53cdd79c5bf5f35e4a9bd3",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The six findings are documented on two existing idents; documents and comments alone change",
+     "class": "within",
+     "why": "The request asks for undocumented rules to be documented and annotated; FR-006 limits the change to documentation and comments. All six findings are placed by D1 to D4."
+    },
+    {
+     "id": "D1",
+     "summary": "task_filed_at_once (03.32) becomes a rule of COORDINATOR_ONLY_ORCHESTRATES",
+     "class": "within",
+     "why": "A finding documented as a new rule of an existing ident, one of the two outcomes the request names (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "long_calls_leave_turn (09.13 and 12.65, one rule read twice) goes here, not to COORDINATOR_KEPT_AWAKE",
+     "class": "within",
+     "why": "Placement FR-003 leaves to the task; joining two readings of one rule is the duplicate check the GM's second message asks for, and both findings keep an outcome."
+    },
+    {
+     "id": "D3",
+     "summary": "ends_own_sessions (11.19) goes here, the card stating what stands of RN-263 and that no tool holds it",
+     "class": "within",
+     "why": "The request asks for the current state to be documented; the card says plainly that the rule is unenforced."
+    },
+    {
+     "id": "D4",
+     "summary": "paperwork_own_tree (03.14 and 12.49, one rule) goes to WHO_MAY_WRITE_WHERE, whose summary is widened and stale why.md sentence corrected",
+     "class": "within",
+     "why": "Both findings get one outcome on another existing ident; correcting the stale card is a kind of finding FR-002 names."
+    },
+    {
+     "id": "D5",
+     "summary": "The unenforced limit is written in why.md, not filed as a fault; the guard's misdirecting refusal text is left to the open 492 T03",
+     "class": "within",
+     "why": "FR-006 forbids changing the tool and asks that a fault become a task: the limit is an earlier choice (477 T656) and is stated, and the one fault already has an open task."
+    },
+    {
+     "id": "D6",
+     "summary": "The 5 s stays a GUESS and its comment cites long_calls_leave_turn; the GUESS on the tree name's form stays",
+     "class": "within",
+     "why": "A citation changed in a comment (FR-005); no value moves and the figure's unsourced status stays declared."
+    },
+    {
+     "id": "D7",
+     "summary": "Oldest history entries move whole to history/01.md; one GM quotation becomes a pointer to his words' file",
+     "class": "within",
+     "why": "Housekeeping by the process format FR-003 names; the entries are kept whole and the words stay reachable."
+    },
+    {
+     "id": "D8",
+     "summary": "Each rule cited in the source files, root CLAUDE.md, the two agents' files, the audit page, the tests and the guard's suite",
+     "class": "within",
+     "why": "This is the annotation in code and documentation the request asks for (FR-005)."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3106,6 +3168,18 @@
   },
   "### T41 Approach (checklist part A)": {
    "sha256": "e03bf9cfc040be2ed00ffb368045a0e6eab91bc108e9f2cbe2008dc57c48ddd9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T54 (the survey's findings of one subject, 2026-12-24: what the coordinating session files, holds up and ends)": {
+   "sha256": "8f17d8ed4f15c6b62f56ccf4b55b77fd035850edbab88ba5167a7cd0e2d8d7b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "f10bdc2814aceee863d6e9bd92275c3ae567b521150a4c7b36fefc14eb245acc",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -6039,6 +6113,70 @@
      "summary": "Comments and documents alone change, and T52 does not wait on T57",
      "class": "within",
      "why": "FR-006 as written; the order leaves nothing out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T54 (the survey's findings of one subject, 2026-12-24: what the coordinating session files, holds up and ends)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The six findings are documented on two existing idents; documents and comments alone change",
+     "class": "within",
+     "why": "The request asks for undocumented rules to be documented and annotated; FR-006 limits the change to documentation and comments. All six findings are placed by D1 to D4."
+    },
+    {
+     "id": "D1",
+     "summary": "task_filed_at_once (03.32) becomes a rule of COORDINATOR_ONLY_ORCHESTRATES",
+     "class": "within",
+     "why": "A finding documented as a new rule of an existing ident, one of the two outcomes the request names (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "long_calls_leave_turn (09.13 and 12.65, one rule read twice) goes here, not to COORDINATOR_KEPT_AWAKE",
+     "class": "within",
+     "why": "Placement FR-003 leaves to the task; joining two readings of one rule is the duplicate check the GM's second message asks for, and both findings keep an outcome."
+    },
+    {
+     "id": "D3",
+     "summary": "ends_own_sessions (11.19) goes here, the card stating what stands of RN-263 and that no tool holds it",
+     "class": "within",
+     "why": "The request asks for the current state to be documented; the card says plainly that the rule is unenforced."
+    },
+    {
+     "id": "D4",
+     "summary": "paperwork_own_tree (03.14 and 12.49, one rule) goes to WHO_MAY_WRITE_WHERE, whose summary is widened and stale why.md sentence corrected",
+     "class": "within",
+     "why": "Both findings get one outcome on another existing ident; correcting the stale card is a kind of finding FR-002 names."
+    },
+    {
+     "id": "D5",
+     "summary": "The unenforced limit is written in why.md, not filed as a fault; the guard's misdirecting refusal text is left to the open 492 T03",
+     "class": "within",
+     "why": "FR-006 forbids changing the tool and asks that a fault become a task: the limit is an earlier choice (477 T656) and is stated, and the one fault already has an open task."
+    },
+    {
+     "id": "D6",
+     "summary": "The 5 s stays a GUESS and its comment cites long_calls_leave_turn; the GUESS on the tree name's form stays",
+     "class": "within",
+     "why": "A citation changed in a comment (FR-005); no value moves and the figure's unsourced status stays declared."
+    },
+    {
+     "id": "D7",
+     "summary": "Oldest history entries move whole to history/01.md; one GM quotation becomes a pointer to his words' file",
+     "class": "within",
+     "why": "Housekeeping by the process format FR-003 names; the entries are kept whole and the words stay reachable."
+    },
+    {
+     "id": "D8",
+     "summary": "Each rule cited in the source files, root CLAUDE.md, the two agents' files, the audit page, the tests and the guard's suite",
+     "class": "within",
+     "why": "This is the annotation in code and documentation the request asks for (FR-005)."
     }
    ]
   }

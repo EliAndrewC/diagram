@@ -11,11 +11,19 @@
     },
     {
       "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree -->"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->"
     },
     {
       "file": ".claude/agents/spec-cycle.md",
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->"
+    },
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree -->"
     },
     {
       "file": "Makefile",
@@ -32,6 +40,14 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/paperwork_tree.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/paperwork_tree.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
@@ -97,6 +113,7 @@
   "named_by": [
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
+    ".claude/agents/verdict-apply.md",
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
@@ -109,6 +126,7 @@
     "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/refs.json",
     "docs/process/CONTAINER_KILL_REFUSED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/grades.md",
@@ -149,6 +167,8 @@
     "rust/gate/crates/land_run/src/parity.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
+    "rust/gate/crates/task_base/src/paperwork_tree.rs",
+    "rust/gate/crates/task_base/src/paperwork_tree/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks.rs",
@@ -179,6 +199,10 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "specs/477-lane-builder-followups/request.md"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "467 T32"
     },
     {
@@ -196,6 +220,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "477 T232"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "477 T656"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -246,8 +274,20 @@
       "name": "497 T81"
     },
     {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "528 T54"
+    },
+    {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task_base/src/paperwork_tree.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task_base/src/paperwork_tree/tests.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -369,7 +409,15 @@
     },
     {
       "file": ".claude/agents/spec-cycle.md",
+      "rule": "WHO_MAY_WRITE_WHERE.paperwork_own_tree"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    },
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "rule": "WHO_MAY_WRITE_WHERE.paperwork_own_tree"
     },
     {
       "file": "Makefile",
@@ -378,6 +426,10 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
       "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "rule": "WHO_MAY_WRITE_WHERE.paperwork_own_tree"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -430,6 +482,14 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
       "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/paperwork_tree.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.paperwork_own_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/paperwork_tree/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.paperwork_own_tree"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",

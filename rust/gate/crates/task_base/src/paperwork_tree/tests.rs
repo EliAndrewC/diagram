@@ -36,6 +36,7 @@ fn paper(dir: &Path, name: &str) -> PathBuf {
     dir.join(".worktrees").join(format!("paperwork-{name}"))
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.paperwork_own_tree.
 #[test]
 fn a_tree_is_made_at_staging_s_tip_marked_and_listed() {
     let dir = world("paperwork-made");
@@ -75,6 +76,7 @@ fn a_tree_is_made_at_staging_s_tip_marked_and_listed() {
     );
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.paperwork_own_tree.
 #[test]
 fn a_tree_with_no_mark_or_a_mark_that_does_not_read_is_no_paperwork_tree() {
     let dir = world("paperwork-unmarked");
@@ -108,6 +110,7 @@ fn a_tree_with_no_mark_or_a_mark_that_does_not_read_is_no_paperwork_tree() {
     assert_eq!(of(&paper(&dir, "by-hand")), None);
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.paperwork_own_tree.
 #[test]
 fn a_clean_tree_drops_and_one_holding_unfiled_work_is_refused_but_for_a_reason() {
     let dir = world("paperwork-drop");

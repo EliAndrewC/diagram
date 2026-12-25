@@ -17,6 +17,7 @@ covers: COORDINATOR_FOREGROUND_S
 covers: FOREGROUND_S
 ---
 
+<!-- PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn -->
 501 T30. The GM, 2026-12-21, `F501/request.md`, "2026-12-21: long-running calls keep the orchestrator
 from answering (501 T30)", asked for tooling and not a habit - a `make file-staged` had held the turn 7
 min 45 s under a 500 s timeout, the GM's questions behind it.
