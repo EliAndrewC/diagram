@@ -18,6 +18,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 **Shakedown run start (the measures' zero)**: 2026-12-06T16:17:52Z - the GM's go 463#1 (2026-12-06), started once 477 T02 and T05-T10 were on origin/main (lane-243 landed T08, T10); the measures are taken from this time (docs/process-decisions.md, "How a shakedown run is measured").
 
-- [ ] GM review (make gm-reviewed F=476) [lands-open]
+- [x] GM review (make gm-reviewed F=476) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

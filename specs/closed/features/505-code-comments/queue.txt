@@ -5,4 +5,3 @@
 # <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
 T02 fix crates=- files=- waits=session
 T01 fix crates=- files=-
-T12 fix crates=- files=- waits=session
