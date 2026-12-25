@@ -119,3 +119,12 @@
   (`records_not_asked`).
 - **Rejected**: rewording that note, which would change what a reviewer said.
 - **Reopens**: a true line refused for a full stop or for a name with no number.
+
+## The self-test runs first in the preflight too (2026-12-25, 526 T22, with 526 T10)
+
+- **Weighed**: the fault the conversion and drift run 2 both filed: the gate's preflight asked the check with no self-test before it.
+- **Taken**: the preflight runs the self-test just before the check and stops the gate where it fails, as the push does
+  (`asked_before_main`).
+- **Rejected**: keeping the self-test's outcome by the gate's build, as the push does: it reads a few lines over a small
+  record of its own, so there is nothing worth saving.
+- **Reopens**: the self-test grows slow enough to be felt in the preflight.

@@ -49,7 +49,6 @@ name of another form, or a number another question has (`make reserve KIND=quest
 `pointer_resolves`. Regrouping questions moves no file.
 
 **`asked_before_main`** - The push asks as well as the gate because a change to documents alone can reach main by a route that runs no gate.
-The self-test runs first so that a check which no longer refuses anything is not taken for a clean tree. The preflight runs none today: only
-the push does, so there such a check passes the gate. That is a fault of the code, filed. A filing of specs alone reaches develop with no
-gate either, so its feature's directory is asked then, and held back for a wrong pointer it brings; one that stood there before holds
-nothing.
+The self-test runs first so that a check which no longer refuses anything is not taken for a clean tree. A self-test that fails is a
+refusal of its own at both, whatever the check then says. A filing of specs alone reaches develop with no gate either, so its feature's
+directory is asked then, and held back for a wrong pointer it brings; one that stood there before holds nothing.

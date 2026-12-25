@@ -1054,6 +1054,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T22 (the gate's preflight believed the pointer check with no self-test before it: process-drift, 524 T46's close-out)": {
+   "sha256": "772738a38f71f62ff38fcb341b12c48eb5cbf643d97ef647abf161d315deba7e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "d8cadaeef2a3683c79fe69b2ad869edb40a7fdc9be1ce6d2c9d76cfa66beee93",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2817,6 +2829,58 @@
      "summary": "Done is the new test failing on the old code and passing on the new, with the tests of what still clears unchanged",
      "class": "within",
      "why": "It shows the fix catches what it is meant to catch and that 446 FR-003's clear still works."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T22 (the gate's preflight believed the pointer check with no self-test before it: process-drift, 524 T46's close-out)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-a",
+     "summary": "T22 and T10 are one fault filed twice; one fix closes both",
+     "class": "within",
+     "why": "FR-001 has each task worked as its own line says; T22's line is answered in full by the fix, and no part of it is dropped by building the two together."
+    },
+    {
+     "id": "T22-b",
+     "summary": "cheap_steps runs the pointer check's --selftest just before the check; a failure shows its output, is named, and stops the phase with the check not run",
+     "class": "within",
+     "why": "This is what the task's line asks (fix: code, self-test first at both), carried out in full with the decision's text left standing."
+    },
+    {
+     "id": "T22-c",
+     "summary": "The class is this one site: the push already has its self-test row, and the preflight's other steps are make targets whose decisions promise no self-test",
+     "class": "within",
+     "why": "The task and the decision it cites cover the research pointer check at the gate and the push. Both sites then have the self-test, so the rule is carried through at every site it names (RN-259) and no exception is made."
+    },
+    {
+     "id": "T22-d",
+     "summary": "The preflight runs the self-test every time and keeps no stamp of its outcome, unlike the push",
+     "class": "within",
+     "why": "It does more than the push, not less; the self-test is never skipped on a kept outcome."
+    },
+    {
+     "id": "T22-e",
+     "summary": "No escape of its own; PREFLIGHT_OK skips the whole phase as before",
+     "class": "within",
+     "why": "Adds no new way past the self-test; the existing escape is unchanged."
+    },
+    {
+     "id": "T22-f",
+     "summary": "A new test pins the order and the stop on a failing self-test, run on the old code first; the existing test's stand-in fails the check alone",
+     "class": "within",
+     "why": "It tests the asked behavior, and the existing test keeps testing its own step."
+    },
+    {
+     "id": "T22-g",
+     "summary": "why.md loses its 'runs none today ... filed' sentence and says the self-test runs at both; history.md gains an entry; the card stays as worded",
+     "class": "within",
+     "why": "The task says the decision's text stands; only the note of the open fault goes, once it is fixed."
     }
    ]
   }

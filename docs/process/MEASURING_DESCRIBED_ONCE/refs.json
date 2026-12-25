@@ -45,6 +45,7 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/measurement.md",
     "docs/process/measurement/part-3.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/measurement_doc.rs",
     "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",

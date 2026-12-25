@@ -425,13 +425,44 @@ fn an_unresolved_pointer_or_no_make_stops_the_phase() {
     let t = tools(&root, "");
     crate::write_executable(
         &root.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\nexit 1\n",
+        "#!/bin/sh\n[ \"$3\" = --selftest ] || exit 1\n",
     );
     let (code, out) = go(&Asked { ..asked(&root) }, &t);
     assert!(code == 1 && out.contains("a research pointer does not resolve"));
     let mut gone = tools(&root, "");
     gone.make = "/nonexistent/make".to_owned();
     assert_eq!(go(&Asked { ..asked(&root) }, &gone).0, 1);
+}
+
+// A pointer check that has stopped refusing anything passes every tree, so the phase asks its self-test first and stops there: a
+// broken check is never taken for a clean tree.
+// Asserts GATE_PREFLIGHT_FIRST.cheap_first.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main.
+#[test]
+fn the_pointer_check_proves_itself_before_it_is_believed() {
+    let root = repo("pf-pointers-selftest");
+    let t = tools(&root, "");
+    let gate = root.join("scripts/gates/l7r-gate.sh");
+    let log = root.join("gate-ran");
+    let logs = format!("#!/bin/sh\necho \"$@\" >> {}\n", log.display());
+    crate::write_executable(&gate, &logs);
+    assert_eq!(go(&asked(&root), &t).0, 0);
+    let both = format!(
+        "check research-pointers --selftest\ncheck research-pointers {}\n",
+        root.display()
+    );
+    assert_eq!(std::fs::read_to_string(&log).unwrap(), both);
+    std::fs::remove_file(&log).unwrap();
+    let broken =
+        format!("{logs}[ \"$3\" = --selftest ] && {{ echo why-broken >&2; exit 1; }}\nexit 0\n");
+    crate::write_executable(&gate, &broken);
+    let (code, out) = go(&asked(&root), &t);
+    assert!(code == 1 && out.contains("why-broken"));
+    assert!(out.contains("the research pointer check's self-test failed"));
+    assert_eq!(
+        std::fs::read_to_string(&log).unwrap(),
+        "check research-pointers --selftest\n"
+    );
 }
 
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.

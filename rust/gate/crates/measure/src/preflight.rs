@@ -379,16 +379,25 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
         );
     }
     // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main
-    let mut pointers = Command::new(root.join("scripts/gates/l7r-gate.sh"));
-    pointers
-        .args(["check", "research-pointers"])
-        .arg(root)
-        .current_dir(root);
+    let check = |on: &Path| {
+        let mut c = Command::new(root.join("scripts/gates/l7r-gate.sh"));
+        c.args(["check", "research-pointers"])
+            .arg(on)
+            .current_dir(root);
+        c
+    };
+    // the self-test first: a check that no longer refuses anything would pass every tree
+    let mut proof = check(Path::new("--selftest"));
+    let mut pointers = check(root);
     let mut record = make(tools, root, &["record", "CHECK=1"]);
     // the wait for one of the record's places ends (511 T93): a landing's preflight waits with the lane held
     record.env("L7R_RECORD_PLACES_MOST", RECORD_WAIT_S);
     for (cmd, what) in [
         (&mut record, "the record does not build"),
+        (
+            &mut proof,
+            "the research pointer check's self-test failed (rust/gate/crates/checks/src/checks/research_pointers.rs)",
+        ),
         (&mut pointers, "a research pointer does not resolve"),
     ] {
         if !step(cmd, say) {
