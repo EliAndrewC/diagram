@@ -202,3 +202,25 @@ fn main_reads_several_features_and_refuses_a_task_of_none_or_a_feature_it_cannot
     let raised = main(&["449 450", "449:T1 450:T1"]).unwrap_err();
     has(&raised, "450-y");
 }
+
+// Catches the standalone tasks' home passed over for its want of a `tasks.md`: a delta with one of their files, closed or open, is refused
+// while a started one holds.
+#[test]
+fn a_started_standalone_task_refuses_a_push_that_touches_their_home() {
+    let fx = fx("parity-standalone");
+    fx.in_delta(
+        "specs/closed/standalone-tasks/S2.md",
+        "---\nid: S2\ntitle: two\n---\n",
+    );
+    let d = fx.root.join("specs/449-x");
+    let ask = || fx.land.others_in_progress(&[&d]).unwrap();
+    assert_eq!(ask(), Vec::<String>::new());
+    fx.answers
+        .holding_by
+        .borrow_mut()
+        .insert("standalone-tasks".to_owned(), "S3 three\n".to_owned());
+    let stops = ask();
+    assert_eq!(stops.len(), 1, "{stops:?}");
+    let want = "specs/open/standalone-tasks has a task IN PROGRESS";
+    assert!(stops[0].contains(want) && stops[0].contains("S3 three"));
+}

@@ -649,9 +649,13 @@ fn rel_of(root: &Path, d: &Path) -> String {
 }
 
 // Feature directory `d`'s open tasks: its tasks.md, with its rolled-over `tasks/` parts read in their place (`l7r_records`'s
-// `archive::tasks_parts`).
+// `archive::tasks_parts`). The standalone tasks' home has no tasks.md: its tasks' files are its list.
 fn tasks_read(d: &Path) -> Result<String, String> {
-    let text = py_read(&d.join("tasks.md"))?;
+    let text = if l7r_records::features::lookup::is_home_dir(d) {
+        String::new()
+    } else {
+        py_read(&d.join("tasks.md"))?
+    };
     // and its tasks that are files of their own (498 T07)
     let files = l7r_records::features::task_view::of_dir(d);
     let lists = if l7r_records::features::archive::tasks_parts::listed(&text).is_empty() {

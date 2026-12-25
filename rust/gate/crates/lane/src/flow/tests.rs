@@ -326,7 +326,7 @@ impl World {
         git(&lane, &["merge", "-q", "--ff-only", DEVELOP]);
         let args = [feature.to_owned(), task.to_owned()];
         let home = self.home().display().to_string();
-        let slug = spec.trim_start_matches("specs/");
+        let slug = spec.rsplit('/').next().unwrap_or_default();
         let vars = [
             ("SPECIFY_FEATURE", slug),
             ("SPECIFY_FEATURE_DIRECTORY", spec),

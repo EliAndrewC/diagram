@@ -56,7 +56,8 @@ template_build() { # $1 = dir; builds $1/{github.git,seed,main,main/.worktrees/c
   # wrote without it went stale once a case added one, and the push refused 4 cases (the plan gate's, the landing cohort's two, the port's)
   # THE REVIEW LEDGER TOO (495 T85): the why.md of SPEC_LINTED_BEFORE_REVIEW names docs/records, and the cases that write a ledger there
   # made it a real path, so the push refused 3 (check-3375); a file in it, as the references are read from git's files, not directories
-  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x docs/settings docs/records/review-ledger && : > docs/records/review-ledger/.gitkeep && echo base > f && printf '.worktrees/\n.tooling/feature.json\n' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && echo '{}' > docs/settings/switches.json && cp -r "$HERE/../../scripts/." scripts/ && { grep -E '"file": ?"scripts/' "$HERE/../../docs/settings/process-citation-baseline.jsonl" > docs/settings/process-citation-baseline.jsonl || true; } && cited_idents . && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
+  # THE NEW LAYOUT'S FOLDER TOO (498 T35): the recorded commands of SPEC_VERDICT_READ_ONCE name specs/open/features, which case_11m makes
+  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x docs/settings docs/records/review-ledger specs/open/features && : > docs/records/review-ledger/.gitkeep && : > specs/open/features/.gitkeep && echo base > f && printf '.worktrees/\n.tooling/feature.json\n' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && echo '{}' > docs/settings/switches.json && cp -r "$HERE/../../scripts/." scripts/ && { grep -E '"file": ?"scripts/' "$HERE/../../docs/settings/process-citation-baseline.jsonl" > docs/settings/process-citation-baseline.jsonl || true; } && cited_idents . && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
   git clone -q "$d/github.git" "$d/main"
   git -C "$d/main" config receive.denyCurrentBranch updateInstead
   git -C "$d/main" worktree add -q --detach "$d/main/.worktrees/c" origin/main
@@ -103,17 +104,17 @@ lock_held() { local i; for i in $(seq 1 1000); do flock -n "$1" true 2>/dev/null
 # feature 451 T254: a started task holds a push only by its files the delta carries - so a start here also files the task's Edit of
 # each file of HEAD's commit on the feature's event log, half a second after it, as the writer would have
 start() {
-  local c="$1/main/.worktrees/c" task="${2:-T01}" t top g
+  local c="$1/main/.worktrees/c" task="${2:-T01}" feature="${3:-140-x}" t top g
   t=$(date -u -d "@$(git -C "$c" log -1 --format=%ct)" +%Y-%m-%dT%H:%M:%S).500Z; top=$(cd "$c" && pwd -P); g=$(common "$c")
   # the tree's own mark, as `make task-start` writes it (`features/marks.rs`: <common>/task-marks/<feature>/<task>/<tree key>.json); the
   # one-mark file of before (`active-task`) is the main worktree's alone, and c is a linked worktree
-  rm -rf "$g/task-marks"; mkdir -p "$g/task-marks/140-x/$task"
-  printf '{"feature": "140-x", "task": "%s", "tree": "%s", "utc": "%s"}\n' "$task" "$top" "$t" \
-    > "$g/task-marks/140-x/$task/$(printf '%s' "$top" | sed 's/[^A-Za-z0-9._-]/_/g').json"
+  rm -rf "$g/task-marks"; mkdir -p "$g/task-marks/$feature/$task"
+  printf '{"feature": "%s", "task": "%s", "tree": "%s", "utc": "%s"}\n' "$feature" "$task" "$top" "$t" \
+    > "$g/task-marks/$feature/$task/$(printf '%s' "$top" | sed 's/[^A-Za-z0-9._-]/_/g').json"
   mkdir -p "$g/l7r-events"
   git -C "$c" diff-tree --no-commit-id --name-only -r HEAD | while read -r f; do
     printf '{"ev":"PostToolUse","cat":"edit","task":"%s","t":"%s","path":"%s/%s"}\n' "$task" "$t" "$top" "$f"
-  done >> "$g/l7r-events/140-x.jsonl"
+  done >> "$g/l7r-events/$feature.jsonl"
 }
 in_progress() { # $1 = topology dir: a feature with an open task being worked plus an unrelated file, so a stop is refused
   ( cd "$1/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [ ] T01 open\n' > specs/140-x/tasks.md \
@@ -133,8 +134,8 @@ source "$HERE/sync-with-main-cases.sync.sh"  # the sync-in: the mirror, the merg
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_11m case_12 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42 case_43 case_44 case_45 case_46 case_47 case_48)
-declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_11m]=1 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=1 [case_40]=4)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_11m case_11s case_12 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42 case_43 case_44 case_45 case_46 case_47 case_48)
+declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_11m]=1 [case_11s]=1 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=1 [case_40]=4)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
 [ -n "${SYNC_CASES:-}" ] && PARTS_CASES=$SYNC_CASES

@@ -54,7 +54,7 @@ fn files(w: &World, rev: &str) -> Vec<String> {
 // S2 filed, then handed in by its id: the commit before the hand-in, and the hand-in's own.
 fn handed_in(w: &World) -> (String, String) {
     let was = filed(w);
-    put(&w.tree, WORK, "the flow's work\n");
+    put(&w.tree, WORK, "the standalone task's work\n");
     let var = |name: &str| match name {
         "MSG" => "S2: the flow's work\n\nDecisions: none".to_owned(),
         _ => String::new(),
@@ -149,4 +149,45 @@ fn a_standalone_task_s_hand_in_asks_its_own_plan_review() {
     let record = "specs/open/standalone-tasks/plan-review.json";
     assert!(changed.iter().any(|p| p == record), "{changed:?}");
     assert!(changed.iter().any(|p| p == CLOSED), "{changed:?}");
+}
+
+// Catches a landing that passes over a started standalone task, their home having no `tasks.md`: S3, started in the lane's tree, refuses T01's
+// landing, whose delta touches the home, as another feature's started task would, and no more once S3 is not started. S2's own landing goes, S3 beside it, its home's open
+// tasks read from their files.
+#[test]
+fn a_started_standalone_task_holds_another_s_landing_that_touches_their_home() {
+    const HOME: &str = "specs/open/standalone-tasks";
+    let w = World::new("flow-standalone-held");
+    handed(&w.hand_in());
+    let (_, tip) = handed_in(&w);
+    // S3 filed onto `staging`
+    let filing = w.root.parent().unwrap().join("filing");
+    git(&filing, &["checkout", "-q", "--detach", &tip]);
+    put(
+        &filing,
+        &format!("{HOME}/S3.md"),
+        &OWN.replace("id: S2", "id: S3"),
+    );
+    git(&filing, &["add", "-A"]);
+    git(&filing, &["commit", "-qm", "S3: filed"]);
+    let filed = git(&filing, &["rev-parse", "HEAD"]).trim().to_owned();
+    git(&w.root, &["update-ref", STAGING, &filed]);
+    assert!(w.promote());
+    let started = serde_json::json!({"feature": "standalone-tasks", "task": "S3"});
+    let utc = "2026-12-24T10:00:00Z";
+    let start = || {
+        l7r_records::features::marks::write(&w.common, &w.lane(), started.clone(), utc).unwrap();
+    };
+    start();
+    let main = w.tip("origin/main");
+    assert_ne!(w.land().code, 0);
+    assert_eq!(w.tip("origin/main"), main);
+    // S3 alone held it
+    l7r_records::features::marks::remove(&w.common, KEY, &["S3".to_owned()]);
+    let said = w.land();
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert_ne!(w.tip("origin/main"), main);
+    start();
+    let own = w.land_as(KEY, "S2", HOME);
+    assert_eq!(own.code, 0, "{}\n{}", own.stdout, own.stderr);
 }

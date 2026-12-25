@@ -176,6 +176,22 @@ pub fn is_home_dir(d: &Path) -> bool {
     d.ends_with(standalone_home().path)
 }
 
+// The directory whose started tasks a push of the changed `path` asks after: its feature's, or the standalone tasks' home for one of
+// their files, open or closed, and for a file beside them. None for any other path, and for a feature's directory named alone.
+#[must_use]
+pub fn holder_of(path: &str) -> Option<String> {
+    let home = standalone_home().path;
+    if let Some(r) = read(path) {
+        return match r.unit {
+            Unit::Feature(_) => (!r.file.is_empty()).then(|| r.home.to_owned()),
+            Unit::Standalone(_) => Some(home),
+        };
+    }
+    path.strip_prefix(&home)
+        .is_some_and(|rest| rest.starts_with('/'))
+        .then_some(home)
+}
+
 // The feature `reference` names ([`word`]'s forms; of a task's, its feature), or the standalone tasks' home ([`HOME`]).
 //
 // # Errors

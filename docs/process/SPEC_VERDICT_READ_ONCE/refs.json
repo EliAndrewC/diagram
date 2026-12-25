@@ -112,7 +112,8 @@
     "rust/gate/crates/land_filing/src/file_staged/held.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
     "scripts/gates/review-gate.sh",
-    "tests/hooks/test-review-gate.sh"
+    "tests/hooks/test-review-gate.sh",
+    "tests/hooks/test-sync-with-main.sh"
   ],
   "names": [
     {

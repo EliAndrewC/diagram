@@ -686,8 +686,7 @@ pub fn holding_with(d: &Path, ticks: &str) -> Result<Vec<String>, String> {
 // # Errors
 // A file that cannot be read, or an active-task mark that is not an object.
 pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, String> {
-    let tasks = d.join("tasks.md");
-    if !tasks.is_file() {
+    if !spec_dir::has_tasks(d) {
         return Ok(Vec::new());
     }
     // asked for its error alone: a mark of this tree that is not an object fails the hold closed
@@ -741,8 +740,10 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
         return Ok(Vec::new());
     }
     // read for its error alone: a tasks.md that cannot be read is an error, never an empty hold; `open_text` gives it with
-    // its rolled-over parts
-    read_text(&tasks)?;
+    // its rolled-over parts. The standalone tasks' home has none: its tasks' files are its list
+    if !lookup::is_home_dir(d) {
+        read_text(&d.join("tasks.md"))?;
+    }
     let text = tasks::open_text(d)?;
     let open: Vec<(String, String)> = started
         .iter()
@@ -752,8 +753,10 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
         return Ok(Vec::new());
     }
     let number = number_of(&name);
-    // the feature's number with its leading zeros dropped; a name that opens with no number is shown whole
-    let shown = if !number.is_empty() && number.chars().all(|c| c.is_ascii_digit()) {
+    // the feature's number with its leading zeros dropped, or the standalone tasks' word; any other name is shown whole
+    let shown = if lookup::is_home_dir(d) {
+        number.to_owned()
+    } else if !number.is_empty() && number.chars().all(|c| c.is_ascii_digit()) {
         number.trim_start_matches('0').to_owned()
     } else {
         name.clone()

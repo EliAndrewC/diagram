@@ -108,3 +108,11 @@
   onto `develop`: of the feature directories it touches, or, where its diff can trip a check of the whole tree, of the commit in
   the standing scratch tree.
 - **Reopens**: a batch refused at `develop` for a line that a spec-only filing put there.
+
+## 2026-12-24: a started standalone task holds too (498 T35)
+
+- **Weighed**: `active_task_holds` asked of the standalone tasks' home as of a feature's directory, against
+  leaving it unasked, as it was: the hold and the push each passed over a directory with no `tasks.md`, which that home never has.
+- **Rejected**: leaving it, since a push could carry a started standalone task's half-done edits; a rule of the home's own, since its
+  tasks are worked and handed in as a feature's are.
+- **Taken**: `active_task_holds` over the home too, for a delta that touches any standalone task's file, open or closed.

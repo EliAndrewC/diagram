@@ -116,7 +116,7 @@ impl Land {
                 .parent()
                 .map(Path::to_path_buf)
                 .unwrap_or_default();
-            if !d.join("tasks.md").is_file() {
+            if !l7r_records::features::spec_dir::has_tasks(&d) {
                 return Ok(Some(format!(
                     "staging holds no {}",
                     Path::new(rel).with_file_name("tasks.md").display()
