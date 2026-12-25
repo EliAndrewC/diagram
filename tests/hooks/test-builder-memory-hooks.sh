@@ -31,10 +31,15 @@ ok() { if "$@"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: $* (rc
 says() { grep -qF -- "$1" <<< "$OUT"; }
 silent() { [ "$RC" -eq 0 ] && [ -z "$OUT" ]; }
 
+# --- no warning stands, and then one that is not the asker's
+# Asserts BUILDER_MEMORY_WARNED.own_builder_alone.
 run a1 PostToolUse; ok silent
 left
 run "" PostToolUse; ok silent
 run a9 PostToolUse; ok silent
+# --- the tree's own builder, told once
+# Asserts BUILDER_MEMORY_WARNED.warned_at_next_call.
+# Asserts BUILDER_MEMORY_WARNED.once_a_crossing.
 run a1 PostToolUse
 ok says 'took 3.52 GiB of memory at 2026-12-22T21:01:06Z, past the 3 GiB one builder may take'
 ok says 'pid 2064924'

@@ -1,0 +1,123 @@
+{
+ "feature": "528-undocumented-process-decisions",
+ "tasks": {
+  "T03": {
+   "section_sha256": "51785e9c041b20df4cba3222e79fd7b5eeddfdf2e35d85279ac75e229212d9b7",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 new ident",
+     "summary": "BUILDER_MEMORY_WARNED is an ident of its own, not a rule of MEASURED_MAX_BUILDERS or MEMORY_BOUGHT_WITH_TIME",
+     "class": "within",
+     "why": "The GM asks for new idents or new rules, with a check that no existing decision holds it; the section names the two nearest cards and why each differs (FR-003)."
+    },
+    {
+     "id": "D2 five rules",
+     "summary": "The group's findings become warned_at_next_call, once_a_crossing, own_builder_alone, cap_is_a_setting and tree_sum_judged",
+     "class": "within",
+     "why": "Documents the current state as asked; the section leaves no finding of the group without an outcome (FR-002, FR-003)."
+    },
+    {
+     "id": "D3 citations",
+     "summary": "Rules cited in the four code files, the audit register and the tests; tree_memory.rs's GUESS replaced by the citation",
+     "class": "within",
+     "why": "The GM's 'annotation in the code and in the documentation'; comments alone (FR-005, FR-006)."
+    },
+    {
+     "id": "D4 GIB keeps NONE",
+     "summary": "over.rs's GIB constant gets no rule",
+     "class": "within",
+     "why": "The bytes in a unit are no choice about how the work is done, so nothing asked for is left out."
+    },
+    {
+     "id": "D5 unsourced reasons said",
+     "summary": "Reasons come from named sources; why Bash alone and why once a crossing are said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 exactly; the GM's words of 2026-12-21 (RN-226) are in 499's request as cited."
+    },
+    {
+     "id": "D6 first self-assessment",
+     "summary": "The card records a first measured run, dated and with its method",
+     "class": "within",
+     "why": "Part of documenting the current state; removes nothing asked for."
+    },
+    {
+     "id": "D7 double telling left to T92",
+     "summary": "A sampler re-run can tell one crossing twice; why.md says so and the fix is filed as T92, before T91",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes here and a fault found becomes a task. The request is a documentation task, and the card does not hide the fault."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "blocks": {
+  "### T03 (the survey's group BUILDER_MEMORY_WARNED: a builder's memory warning, built by 501 T12 and T24, that no card states)": {
+   "sha256": "f5ccf42bcf2b59a6938381b3360ada7fcf2c3e5f73ffede22f6db323eb32a635",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "dc21371af2c8fd0ce6b11b2dd4d7c21ed48f9f8605f241fbe375b8822e87b081",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T03 (the survey's group BUILDER_MEMORY_WARNED: a builder's memory warning, built by 501 T12 and T24, that no card states)",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 new ident",
+     "summary": "BUILDER_MEMORY_WARNED is an ident of its own, not a rule of MEASURED_MAX_BUILDERS or MEMORY_BOUGHT_WITH_TIME",
+     "class": "within",
+     "why": "The GM asks for new idents or new rules, with a check that no existing decision holds it; the section names the two nearest cards and why each differs (FR-003)."
+    },
+    {
+     "id": "D2 five rules",
+     "summary": "The group's findings become warned_at_next_call, once_a_crossing, own_builder_alone, cap_is_a_setting and tree_sum_judged",
+     "class": "within",
+     "why": "Documents the current state as asked; the section leaves no finding of the group without an outcome (FR-002, FR-003)."
+    },
+    {
+     "id": "D3 citations",
+     "summary": "Rules cited in the four code files, the audit register and the tests; tree_memory.rs's GUESS replaced by the citation",
+     "class": "within",
+     "why": "The GM's 'annotation in the code and in the documentation'; comments alone (FR-005, FR-006)."
+    },
+    {
+     "id": "D4 GIB keeps NONE",
+     "summary": "over.rs's GIB constant gets no rule",
+     "class": "within",
+     "why": "The bytes in a unit are no choice about how the work is done, so nothing asked for is left out."
+    },
+    {
+     "id": "D5 unsourced reasons said",
+     "summary": "Reasons come from named sources; why Bash alone and why once a crossing are said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 exactly; the GM's words of 2026-12-21 (RN-226) are in 499's request as cited."
+    },
+    {
+     "id": "D6 first self-assessment",
+     "summary": "The card records a first measured run, dated and with its method",
+     "class": "within",
+     "why": "Part of documenting the current state; removes nothing asked for."
+    },
+    {
+     "id": "D7 double telling left to T92",
+     "summary": "A sampler re-run can tell one crossing twice; why.md says so and the fix is filed as T92, before T91",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes here and a fault found becomes a task. The request is a documentation task, and the card does not hide the fault."
+    }
+   ]
+  }
+ ]
+}

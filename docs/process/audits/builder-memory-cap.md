@@ -20,12 +20,15 @@ covers: rust/guard/builders/src/guards/builder_memory_hooks.rs
 The GM asked for it on 2026-12-21, after a builder's capture of a program's output reached 4.7 GB and memguard killed it (RN-226): the
 figures first, then the cap from them. His guess was "certainly not more than three".
 
+<!-- PROCESS: BUILDER_MEMORY_WARNED.cap_is_a_setting -->
 **Why 3 GiB.** Of the 8 tasks past it in three days, 7 were wide compiles, back under it within 6 samples. The eighth was one script
 holding 3.37 GiB by itself, which is what the warning is for. Fewer compilers have run at once since, and over the last 38 hours nobody
 passed it. At 2 GiB, 38 tasks would have been warned, nearly all of them compiling.
 
+<!-- PROCESS: BUILDER_MEMORY_WARNED.warned_at_next_call -->
 **Why a warning and no kill.** Most of what passes the cap is the checks' own work. The builder is told what is largest and can tell a
 compile from a script of its own.
 
+<!-- PROCESS: BUILDER_MEMORY_WARNED.tree_sum_judged -->
 **What it misses.** A call that runs away in the foreground is told of as it ends. A process started outside the tree is in no tree's sum, and
 a peak between two samples is not seen.

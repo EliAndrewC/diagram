@@ -73,6 +73,8 @@
   "named_by": [
     "Makefile",
     "docs/gm-rulings/part-12.md",
+    "docs/process/BUILDER_MEMORY_WARNED/history.md",
+    "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/ident.json",

@@ -35,6 +35,8 @@ fn warn(w: &World, holder: &str, record: &Value) {
     put(&file, &record.to_string());
 }
 
+// Asserts BUILDER_MEMORY_WARNED.once_a_crossing.
+// Asserts BUILDER_MEMORY_WARNED.own_builder_alone.
 #[test]
 fn a_warning_is_said_once_to_the_tree_s_own_builder() {
     let w = world("memory", &["T06"], "");
@@ -56,6 +58,7 @@ fn a_warning_is_said_once_to_the_tree_s_own_builder() {
     assert!(ask(&w, "a1").is_empty());
 }
 
+// Asserts BUILDER_MEMORY_WARNED.warned_at_next_call.
 #[test]
 fn a_warning_with_no_process_read_names_none_and_a_failed_call_is_told_too() {
     let w = world("memory-none", &["T06"], "");

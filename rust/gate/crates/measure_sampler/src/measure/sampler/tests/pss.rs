@@ -16,6 +16,7 @@ fn process(proc: &std::path::Path, pid: &str, cwd: &std::path::Path, rollup: Opt
     }
 }
 
+// Asserts BUILDER_MEMORY_WARNED.tree_sum_judged.
 #[test]
 fn a_tree_s_memory_is_the_pss_of_the_processes_working_in_it_by_its_holder() {
     let (dir, env) = world("pss");
@@ -47,6 +48,7 @@ fn a_tree_s_memory_is_the_pss_of_the_processes_working_in_it_by_its_holder() {
     assert_eq!(row["held"], json!(["451 T274", "451 T1,T2"]));
 }
 
+// Asserts BUILDER_MEMORY_WARNED.tree_sum_judged.
 #[test]
 fn nothing_is_read_where_no_tree_is_held_and_a_tree_with_no_process_is_left_out() {
     let (dir, env) = world("pss-none");

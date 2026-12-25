@@ -1,0 +1,30 @@
+{
+  "label": "MEASURED",
+  "summary": "A builder whose tree passes the memory one builder may take is told so in time to change course; nothing is stopped",
+  "values": [
+    {"name": "CAP_GIB_UNREAD", "value": 3, "date": "2026-12-24", "measurement": 1, "at": "rust/guard/shared/lane_facts/src/tree_memory.rs:CAP_GIB_UNREAD"}
+  ],
+  "triggers": [
+    {"kind": "date", "due": "2027-01-01"},
+    {
+      "kind": "event",
+      "case": "more than 1 in 100 of the last 500 landed tasks warned with fewer than 1 in 5 of the warnings a runaway, or the memory guard ending a builder's own script whose tree had stood past 2 GiB unwarned (each figure a GUESS)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs finds the crossing, writes the warning and removes one whose holder is gone"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/builders/src/guards/builder_memory_hooks.rs prints the warning once, to the tree's own builder"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the crossings in sampler.log, make guard-log GUARD=builder-memory and each task's peak from the samples, read as measurements/CLAUDE.md says and recorded under measurements/results/"
+    }
+  ]
+}

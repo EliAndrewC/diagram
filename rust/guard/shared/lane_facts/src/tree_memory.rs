@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 // The setting: the GiB a builder's tree may take, 0 for no cap.
 pub const CAP_GIB: &str = "builder-mem-gib";
 
-// PROCESS: GUESS
+// PROCESS: BUILDER_MEMORY_WARNED.cap_is_a_setting
 // The setting's default, read where the record does not read. Its measurements: `docs/process/audits/builder-memory-cap.md`.
 pub const CAP_GIB_UNREAD: usize = 3;
 
@@ -18,6 +18,7 @@ pub fn dir(common: &Path) -> PathBuf {
     common.join("l7r-events/samples/over-memory")
 }
 
+// PROCESS: BUILDER_MEMORY_WARNED.own_builder_alone
 // The warning's file for the tree `holder` holds (`501 T24`, as `builder_pool::Tree::holder` names it).
 #[must_use]
 pub fn file(common: &Path, holder: &str) -> PathBuf {
@@ -34,6 +35,7 @@ mod tests {
 
     use super::{file, CAP_GIB, CAP_GIB_UNREAD};
 
+    // Asserts BUILDER_MEMORY_WARNED.own_builder_alone.
     #[test]
     fn a_warning_is_named_by_its_tree_s_holder() {
         assert_eq!(
@@ -42,6 +44,7 @@ mod tests {
         );
     }
 
+    // Asserts BUILDER_MEMORY_WARNED.cap_is_a_setting.
     // Would catch the default moved in one place alone.
     #[test]
     fn the_default_is_the_built_in_row_s() {

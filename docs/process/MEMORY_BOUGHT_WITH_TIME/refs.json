@@ -20,6 +20,8 @@
   ],
   "named_by": [
     "docs/guidance/engine/performance/part-1.md",
+    "docs/process/BUILDER_MEMORY_WARNED/history.md",
+    "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/history.md",

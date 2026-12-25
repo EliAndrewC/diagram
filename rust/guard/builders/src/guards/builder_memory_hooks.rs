@@ -25,6 +25,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: BUILDER_MEMORY_WARNED.warned_at_next_call
 pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let Some(text) = warning(&event.input) else {
         return Vec::new();
@@ -40,6 +41,8 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     vec![Answer::Notice(text)]
 }
 
+// PROCESS: BUILDER_MEMORY_WARNED.own_builder_alone
+// PROCESS: BUILDER_MEMORY_WARNED.once_a_crossing
 // The warning standing for the tree of the builder behind `input`, taken away as it is read.
 fn warning(input: &Value) -> Option<String> {
     let tree = tree_of(input)?;
