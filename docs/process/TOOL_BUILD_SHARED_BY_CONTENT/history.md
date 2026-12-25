@@ -97,3 +97,13 @@
   - `measurements/results/2026-12-25T06-12-14Z/` - of 6,946 asks since 2026-12-20, 3,969 were served, 197 waited for another tree's build and
     2,547 built. 32 built a key the store had held, all by 2026-12-22, the day before `kept_by_last_use`; none since. The store stood at 3.9 GB.
 - **Reopens**: a rule on when a tool is compiled found in the code that this card does not hold.
+
+## A build is cut only where it hangs (2026-12-25, 527 T73)
+
+- **Weighed**: a longer limit; a limit on cargo's run alone; or a limit on the time it writes nothing. From 03:00Z to 06:10Z that day 13 of
+  32 guard builds in builders' trees were cut at 10 minutes, 160 of 236 minutes.
+- **Rejected**: a longer limit: the GM's rule RN-257, a limit is not raised to fit a slow command.
+- **Rejected**: cargo's run alone: a build on one token of a busy machine is slow and not hung.
+- **Rejected**: CPU used as the sign of work: a compiler that loops would hold its token for ever.
+- **Taken**: `hung_build_cut`, the 10 minutes unchanged.
+- **Reopens**: a build cut while it worked, or a hung one that held a token past the limit.

@@ -16,6 +16,8 @@ Each tree compiled its own tools, so the machine spent its compiler on programs 
 - **`builder_build_cheap`**: the `tool` profile is slow to build and fast to run, and a builder's own tool is run a few times. The tree's
   test builds have mostly compiled those crates in `dev` already. A map's engine id is its binary's, and a drawing program's run is the
   work, so those keep the `tool` profile.
+- **`hung_build_cut`**: one clock over the waits and the compile together cut builds that had only stood in line, and the next call began the
+  cut crate again. A file written is the sign of work, since a compiler that loops uses CPU for ever.
 - **`hook_never_compiles`**: a build inside a hook holds the call for minutes. A few checks skipped at the start of a new container are the
   accepted price. A stale binary answers and starts no build, since the rule is for a tool that is not there.
 - **`promotion_waits_for_no_build`**: hand-ins stood waiting while promotion waited for a compile that changed little of what it tests. The

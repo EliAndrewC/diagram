@@ -22,6 +22,10 @@
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
     },
     {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut"
+    },
+    {
       "file": "scripts/hooks/lib/suite-build.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
     },
@@ -125,6 +129,10 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "527 T73"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "528 T06"
     },
     {
@@ -184,6 +192,10 @@
     {
       "file": "scripts/hooks/l7r-guard.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut"
     },
     {
       "file": "scripts/hooks/lib/suite-build.sh",

@@ -13,6 +13,8 @@ Which copy a call runs is `HOOK_AND_GUARD_BRANCH`'s to say; this is when one is 
 - `none_built_ahead`: no tool is built for `staging`'s tip before a call asks for one.
 - `builder_build_cheap`: where a builder's tree does compile a tool, it is the `dev` profile, in a place no store keeps and no other tree
   runs. The drawing programs keep the `tool` profile.
+- `hung_build_cut`: a build of the guard is ended only where it hangs: its cargo runs, on its compiler token, and has written no file for
+  10 minutes (a GUESS). Its waits for a kept build, a slot or a token are not counted. The next call builds again.
 - `hook_never_compiles`: a gate query made inside a hook runs the binary there is, stale or not. With none, the launcher exits 75 and the
   guard skips that check; a tree that builds its own tools starts one detached build, where no compile runs.
 - `promotion_waits_for_no_build`: promotion's runner tests with the kept build and takes `develop`'s new one between two batches; it waits

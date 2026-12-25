@@ -57,6 +57,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T73": {
+   "section_sha256": "7c88284bedd757a9658cdc371e902fe70df3a1d9d341358719840eb10cd09b00",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-clock",
+     "summary": "The limit starts with cargo on its first token and starts over at each file written; a build is ended only after the whole limit with nothing written.",
+     "class": "within",
+     "why": "The task line asks for exactly this: the ceiling is to run only while the build has tokens and makes no progress."
+    },
+    {
+     "id": "D2-progress-is-a-file",
+     "summary": "Progress is a file written under the profile's build directory, not CPU used.",
+     "class": "within",
+     "why": "The task line leaves the measure of progress open; this one still ends a looping compiler, so the ceiling keeps its purpose of ending a hung build."
+    },
+    {
+     "id": "D3-not-caught",
+     "summary": "A hung build is seen only later while another build of the same tree writes in the same directory.",
+     "class": "within",
+     "why": "A delay in detection, stated openly, not a case exempted: the hung build is still ended once the other stops writing. Neither the request, the spec nor the task line sets how soon a hang is seen."
+    },
+    {
+     "id": "D4-waits",
+     "summary": "Store and slot waits keep the limit each; the first token's wait has none and is logged each minute; the wait for cargo's lock before a link repair is the limit from its own start; the caller's wait is unchanged.",
+     "class": "within",
+     "why": "Taking the token wait out of the ceiling is what was asked; the other bounds stay."
+    },
+    {
+     "id": "D5-caller-raises",
+     "summary": "A caller that waits longer than the limit still raises the limit to its own, as before.",
+     "class": "within",
+     "why": "Existing behavior the task does not ask to change; it raises nothing new."
+    },
+    {
+     "id": "D6-figure-stays",
+     "summary": "The 600 s figure does not move.",
+     "class": "within",
+     "why": "The task line: no limit is raised to fit a slow command (RN-257)."
+    },
+    {
+     "id": "D7-class",
+     "summary": "Both sites with a timeout before cargo, the build and the link repair's rebuild, take the watch.",
+     "class": "within",
+     "why": "Covers the whole class of the fault and leaves no found site out."
+    },
+    {
+     "id": "D8-T01-apart",
+     "summary": "527 T01, a build left behind by its ended caller, stays open as its own task.",
+     "class": "within",
+     "why": "The task line itself names T01 as beside this task; it is filed, not dropped."
+    },
+    {
+     "id": "D9-hung-not-stamped",
+     "summary": "A hung build is ended with its cargo, said, and not stamped failed.",
+     "class": "within",
+     "why": "Detail of how the ceiling reports; it still ends the hung build and says so."
+    },
+    {
+     "id": "D10-rule-recorded",
+     "summary": "The rule is recorded as TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut in the card, why.md and history.md.",
+     "class": "within",
+     "why": "Documents the behavior the task asks for; narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -80,6 +148,18 @@
   },
   "### T33 Approach (checklist part A)": {
    "sha256": "e68a46a379e62e25ee8eb1433abb74424519925fb3c5984c59b0043849fe6e3f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T73 (a builder's guard build is cut for the time it waited)": {
+   "sha256": "fbd6d345bcb9489dc18a51875fe6aabaf6accd605472deb54e578a150cfa3c06",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Approach (checklist part A)": {
+   "sha256": "d8723491c8b9c7a6d6d3a7dfdd2b4aad1e4c0572d1c989a0112d56fcfdbf18ef",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -182,6 +262,76 @@
      "summary": "No rule text changes; one test covers the page beside a citation change, the page alone, and the page beside a recipe change",
      "class": "within",
      "why": "The plan reads reviewer_records as already putting make-written records in scope, so the code is brought to the rule; the test covers both the pass and the refusals."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T73 (a builder's guard build is cut for the time it waited)",
+    "### T73 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-clock",
+     "summary": "The limit starts with cargo on its first token and starts over at each file written; a build is ended only after the whole limit with nothing written.",
+     "class": "within",
+     "why": "The task line asks for exactly this: the ceiling is to run only while the build has tokens and makes no progress."
+    },
+    {
+     "id": "D2-progress-is-a-file",
+     "summary": "Progress is a file written under the profile's build directory, not CPU used.",
+     "class": "within",
+     "why": "The task line leaves the measure of progress open; this one still ends a looping compiler, so the ceiling keeps its purpose of ending a hung build."
+    },
+    {
+     "id": "D3-not-caught",
+     "summary": "A hung build is seen only later while another build of the same tree writes in the same directory.",
+     "class": "within",
+     "why": "A delay in detection, stated openly, not a case exempted: the hung build is still ended once the other stops writing. Neither the request, the spec nor the task line sets how soon a hang is seen."
+    },
+    {
+     "id": "D4-waits",
+     "summary": "Store and slot waits keep the limit each; the first token's wait has none and is logged each minute; the wait for cargo's lock before a link repair is the limit from its own start; the caller's wait is unchanged.",
+     "class": "within",
+     "why": "Taking the token wait out of the ceiling is what was asked; the other bounds stay."
+    },
+    {
+     "id": "D5-caller-raises",
+     "summary": "A caller that waits longer than the limit still raises the limit to its own, as before.",
+     "class": "within",
+     "why": "Existing behavior the task does not ask to change; it raises nothing new."
+    },
+    {
+     "id": "D6-figure-stays",
+     "summary": "The 600 s figure does not move.",
+     "class": "within",
+     "why": "The task line: no limit is raised to fit a slow command (RN-257)."
+    },
+    {
+     "id": "D7-class",
+     "summary": "Both sites with a timeout before cargo, the build and the link repair's rebuild, take the watch.",
+     "class": "within",
+     "why": "Covers the whole class of the fault and leaves no found site out."
+    },
+    {
+     "id": "D8-T01-apart",
+     "summary": "527 T01, a build left behind by its ended caller, stays open as its own task.",
+     "class": "within",
+     "why": "The task line itself names T01 as beside this task; it is filed, not dropped."
+    },
+    {
+     "id": "D9-hung-not-stamped",
+     "summary": "A hung build is ended with its cargo, said, and not stamped failed.",
+     "class": "within",
+     "why": "Detail of how the ceiling reports; it still ends the hung build and says so."
+    },
+    {
+     "id": "D10-rule-recorded",
+     "summary": "The rule is recorded as TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut in the card, why.md and history.md.",
+     "class": "within",
+     "why": "Documents the behavior the task asks for; narrows nothing."
     }
    ]
   }
