@@ -70,7 +70,9 @@
   finished rulings were refused over other features' rounds (`ask:510c-source-reader-cap-0449`, `ask:512-stone-third-rounds` and
   `ask:518-0547-source-reader-3`, the last over 48 of them).
 - **Taken**: `ruling_binds` by feature and page queue, a row naming its queue where a pages tree filed it; the prompt's owed line
-  leaves a running queue's rounds to it.
+  leaves a running queue's rounds to it, and so does a batch made outside the pages trees: a row that names no queue goes
+  with every queue's of its feature, so the coordinator's batch still took in rounds a running queue was ruling. One named in `TRIGGERS=` is no exception: its
+  hold ends with the queue's own ruling, or with the queue.
 - **Reopens**: one cause ruled differently in two queues' batches.
 
 ## A quote-check fix that keeps failing (2026-10-19, 399 FR-002 to FR-004, FR-006)
