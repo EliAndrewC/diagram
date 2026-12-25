@@ -1,0 +1,7 @@
+# 2026-12-25, staging at 17486f888f; the rule dates from 1c4fc83d40, 2026-12-21T16:06:47Z
+git log staging --since='2026-12-21T16:06:47Z' --diff-filter=A --name-only --format= -- 'specs/*/archive/plan-done/*.md' | sort -u > /tmp/528-t25-secs.txt    # 513 files
+# sections (### T<n>) of plan-done archive files first added on staging since the rule, read at staging
+R=${1:-staging}
+while read f; do git show $R:"$f" 2>/dev/null; echo; echo "### END"; done < /tmp/528-t25-secs.txt | awk '
+function out(){ if(s!=""){n++; c=(s ~ /[Cc]ause/); p=(s ~ /[Oo]ther sites|sites sharing|same cause|sharing (it|the cause)|every (other )?site|siblings/); if(c)a++; if(c&&p)b++; if(c&&!p)d++}} 
+/^### /{out(); s=""; if($0 ~ /^### T[0-9]/) s=$0; next} s!=""{s=s" "$0} END{print "sections",n; print "name a cause",a+0; print "and the other sites",b+0; print "a cause and no other sites",d+0}'

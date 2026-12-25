@@ -1,0 +1,106 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised -->"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/hand-edit-checklist.md",
+    "scripts/container/builder/fix.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
+      "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
+      "name": "scripts/container/builder/fix.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "scripts/container/builder/fix.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "specs/500-task-procedures-by-kind-4/request/02-2026-12-21-fix-causes-not-symptoms-the.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "specs/524-lane-builder-followups-15/request.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "502 T22"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "528 T25"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "scripts/container/builder/fix.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.class_mended"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.class_mended"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why"
+    }
+  ]
+}

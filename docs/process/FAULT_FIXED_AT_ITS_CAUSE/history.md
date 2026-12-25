@@ -1,0 +1,37 @@
+## The input that failed, or the class it belongs to (2026-12-21, RN-229)
+
+- **Weighed**: each fault mended as it was met, or its cause and every site sharing it.
+- **Rejected**: the case alone: over 14 conversion trials one refusal was mended eight times, an input at a time, and a comment-only change was
+  compiled as code four times.
+- **Taken**: `cause_and_sites_named`, `class_mended` and `one_case_says_why`, in the fix builder's rules and the plan template's Rules Check
+  (commit 1c4fc83d40). The GM's words are in `specs/500-task-procedures-by-kind-4/request/02-2026-12-21-fix-causes-not-symptoms-the.md`.
+- **Reopens**: a fault met again after a fix that named its cause.
+
+## Asked in one place, or in the plan template too (2026-12-22, 502 T22)
+
+- **Weighed**: the plan template's gate kept beside the fix builder's rule, or cut with the template's other second copies.
+- **Taken**: the gate cut and the rule unchanged, since the task named the three gates to keep and every fix builder reads the rule in
+  `scripts/container/builder/fix.md`. The list the GM had signed was written before the gate was, so it had not weighed it.
+- **Reopens**: a fix planned by somebody who does not read that file and mends the case alone.
+
+## A limit raised to fit a slow command (2026-12-24, RN-257)
+
+- **Weighed**: for a check that gave up 103 times in 13 hours at its 10 s and let the work go on: a limit of 60 s, or the reason it took 10.
+- **Rejected**: the 60 s: the git merge the check waits for took 0.012 s, so nearly all of the time was the project's own code around it.
+- **Rejected**: going on unanswered, which the GM refused too.
+- **Taken**: `limit_not_raised`, as a question of the hand-edit checklist (commit a22e84cfb5). His words are in
+  `specs/524-lane-builder-followups-15/request.md`, "2026-12-24: a limit is not raised to fit a command that is far too slow (RN-257)".
+- **Reopens**: a limit raised in planned work that hid a fault.
+
+## An ident of its own (2026-12-25, 528 T25)
+
+- **Weighed**: which decision owns the rule: `DEFECTS_FIXED_WHERE_FOUND`, `PLAN_LINTED_BEFORE_REVIEW`, the hand-edit checklist's
+  `HAND_EDIT_CHECKLIST_ANSWERED`, or an ident of its own.
+- **Rejected**: `DEFECTS_FIXED_WHERE_FOUND`: it says when a defect is mended and by whom, and would stand whatever a fix must reach.
+- **Rejected**: `PLAN_LINTED_BEFORE_REVIEW`: its `class_fix_shown` reads a plan's words for how a claimed class was found, and asks no fix
+  to take the class.
+- **Rejected**: `HAND_EDIT_CHECKLIST_ANSWERED`: planned fixes answer this rule too, and did three days before that list was written.
+- **Taken**: this ident, `limit_not_raised` in it: a raised limit is a symptom mended in place of its cause.
+- **Reopens**: a rule on how a fix is made that neither this card nor those hold.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-33-33Z/` - of 1,131 plan sections archived since the rule, 357 speak of a cause, 134 of those of its other sites too

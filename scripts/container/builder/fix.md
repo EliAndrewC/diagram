@@ -20,7 +20,10 @@ the work does change a decision, change the section and have that block reviewed
 brief's STOP POINT puts the section after the work, this order holds. WHY: of 67 reviews in 24 h, 61 were sent after the builder's
 checks had run, so a wrong plan was found once it was built, and the builder then sat waiting for the verdict.
 
-FIX THE CAUSE, NOT THE SYMPTOM (the GM, 2026-12-21, RN-229; PROCESS: GUESS): before the fix, name in your plan section (a) the
+<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->
+<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->
+<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why -->
+FIX THE CAUSE, NOT THE SYMPTOM (the GM, 2026-12-21, RN-229): before the fix, name in your plan section (a) the
 cause - why the case failed, not only which input - and (b) every other site sharing that cause (`git grep` the pattern, the sibling
 inputs, the other callers), and fix and test the class, not the one case. Where you fix only the case, say why in one line. WHY: the
 conversion trials met the same faults again after their fixes landed - procedure-close's scope refusal fixed one input at a time eight

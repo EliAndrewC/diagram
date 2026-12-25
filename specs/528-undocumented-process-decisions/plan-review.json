@@ -1592,6 +1592,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T25": {
+   "section_sha256": "1d46a3f147e88f0889b362bb63afaf6c79b5755673c894c6d736d6ce540e0afb",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T25-D1",
+     "summary": "Two idents instead of the one the group is named for",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding warrants; FR-003 leaves the ident to the placement checklist, and every finding is still documented."
+    },
+    {
+     "id": "T25-D2",
+     "summary": "limit_not_raised goes to the cause ident, not where finding 11.17 proposes",
+     "class": "within",
+     "why": "A placement choice under FR-003; the rule is still documented."
+    },
+    {
+     "id": "T25-D3",
+     "summary": "No standing ident takes either; each one considered is a Rejected bullet of a history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for at 11:58 PM, with its result recorded."
+    },
+    {
+     "id": "T25-D4a",
+     "summary": "Question 7 becomes a rule though no finding names it",
+     "class": "within",
+     "why": "It documents a rule in force that the survey missed; the request is to find and document all of them."
+    },
+    {
+     "id": "T25-D4b",
+     "summary": "Question 4 gets no rule, and its citation is left as it is",
+     "class": "within",
+     "why": "It lists rules other decisions own; a second rule would be the duplicate the GM warned of. It is not one of the findings, so none loses its outcome."
+    },
+    {
+     "id": "T25-D5",
+     "summary": "The cards say the refusal lives outside the repository and name fix.md alone for planned fixes, the cut gate recorded in history.md",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; this states what enforces the rules now and what no longer does."
+    },
+    {
+     "id": "T25-D6",
+     "summary": "Two reaches (raised limits, time/kept exceptions in planned work) written as limits in why.md, not filed",
+     "class": "within",
+     "why": "FR-006 files faults found; these are the present bounds of the rules, not a tool answering wrongly, and extending them would make new process, which the request does not ask for. They are written down, not hidden."
+    },
+    {
+     "id": "Sources",
+     "summary": "Reasons from the named notes, request files, commits and 502 T22; one none gives is written as not recorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "Citations",
+     "summary": "Cited in the two checklists and fix.md; no code or test cites a rule",
+     "class": "within",
+     "why": "FR-005 asks for citation where a finding is carried; the section says no code in the repository carries one."
+    },
+    {
+     "id": "Found and left",
+     "summary": "The hand-fix refusal living in one session's scripts is filed as 527 T78, not fixed here",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes and a fault found becomes a task."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3237,6 +3305,76 @@
      "summary": "Rules are written as the code carries them; where code falls short it is reported, not changed",
      "class": "within",
      "why": "The GM: 'Document the current state of it'; FR-003 and FR-006 say the same."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T25 (the survey's findings of the hand-edit checklist and of causes over symptoms, which no process decision holds)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-D1",
+     "summary": "Two idents instead of the one the group is named for",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding warrants; FR-003 leaves the ident to the placement checklist, and every finding is still documented."
+    },
+    {
+     "id": "T25-D2",
+     "summary": "limit_not_raised goes to the cause ident, not where finding 11.17 proposes",
+     "class": "within",
+     "why": "A placement choice under FR-003; the rule is still documented."
+    },
+    {
+     "id": "T25-D3",
+     "summary": "No standing ident takes either; each one considered is a Rejected bullet of a history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for at 11:58 PM, with its result recorded."
+    },
+    {
+     "id": "T25-D4a",
+     "summary": "Question 7 becomes a rule though no finding names it",
+     "class": "within",
+     "why": "It documents a rule in force that the survey missed; the request is to find and document all of them."
+    },
+    {
+     "id": "T25-D4b",
+     "summary": "Question 4 gets no rule, and its citation is left as it is",
+     "class": "within",
+     "why": "It lists rules other decisions own; a second rule would be the duplicate the GM warned of. It is not one of the findings, so none loses its outcome."
+    },
+    {
+     "id": "T25-D5",
+     "summary": "The cards say the refusal lives outside the repository and name fix.md alone for planned fixes, the cut gate recorded in history.md",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; this states what enforces the rules now and what no longer does."
+    },
+    {
+     "id": "T25-D6",
+     "summary": "Two reaches (raised limits, time/kept exceptions in planned work) written as limits in why.md, not filed",
+     "class": "within",
+     "why": "FR-006 files faults found; these are the present bounds of the rules, not a tool answering wrongly, and extending them would make new process, which the request does not ask for. They are written down, not hidden."
+    },
+    {
+     "id": "Sources",
+     "summary": "Reasons from the named notes, request files, commits and 502 T22; one none gives is written as not recorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "Citations",
+     "summary": "Cited in the two checklists and fix.md; no code or test cites a rule",
+     "class": "within",
+     "why": "FR-005 asks for citation where a finding is carried; the section says no code in the repository carries one."
+    },
+    {
+     "id": "Found and left",
+     "summary": "The hand-fix refusal living in one session's scripts is filed as 527 T78, not fixed here",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes and a fault found becomes a task."
     }
    ]
   }

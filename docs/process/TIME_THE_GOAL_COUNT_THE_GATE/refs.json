@@ -16,6 +16,8 @@
   ],
   "named_by": [
     "docs/guidance/engine/performance.md",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/PERF_BOOKENDS_REQUIRED/CLAUDE.md",
     "docs/process/PERF_BOOKENDS_REQUIRED/refs.json",
     "docs/process/PERF_CALL_COUNTS_GATED/CLAUDE.md",

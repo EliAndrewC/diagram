@@ -1,0 +1,5 @@
+# 2026-12-25, the coordinating session's folder; the checklist dates from 2026-12-24T18:00:58Z
+F=/home/agent/.claude/jobs/dee7e504/tmp/fix
+ls $F/*.check | wc -l
+for f in $F/*.check; do grep -cE '^[1-9]\. .{15,}' $f; done | sort | uniq -c    # the filing scripts' own pattern
+md5sum $F/*.check | cut -d' ' -f1 | sort | uniq -d | wc -l
