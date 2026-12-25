@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# test-foreground-hooks.sh - prove foreground-hooks still bites (feature 501 T30): the coordinating session's `make file-staged` starts
-# in the background with its timeout dropped, any other foreground call is capped at the knob coordinator-foreground-s and told so once;
+# test-foreground-hooks.sh - prove foreground-hooks still bites (feature 501 T30, S1532): the coordinating session's `make file-staged` runs
+# as a quiet job, its `make owe` starts in the background with its timeout dropped, any other foreground call is capped at the knob coordinator-foreground-s and told so once;
 # a call already in the background, a subagent and a clone with no pool pass. Red when the guard is deleted: no rewrite.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/foreground-hooks.sh"
@@ -29,9 +29,9 @@ expect_quiet() {  # <what>
 
 # --- the coordinating session's calls, and who passes
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
-run "" '{"command":"make file-staged MSG=x","timeout":500000}'
-expect "a slow target is backgrounded, its timeout dropped" '.updatedInput == {"command":"make file-staged MSG=x","run_in_background":true}'
-expect "a slow target's notice names it" '.additionalContext | contains("`make file-staged` was started in the background")'
+run "" '{"command":"make owe WHAT=x","timeout":500000}'
+expect "a slow target is backgrounded, its timeout dropped" '.updatedInput == {"command":"make owe WHAT=x","run_in_background":true}'
+expect "a slow target's notice names it" '.additionalContext | contains("`make owe` was started in the background")'
 run "" '{"command":"git log","timeout":500000}'
 expect "a foreground call is capped" '.updatedInput.timeout == 5000'
 expect "the cap's notice names the cap and the knob" '.additionalContext | contains("capped at 5 s (to change: make tiers SET=coordinator-foreground-s=")'
@@ -39,8 +39,14 @@ run "" '{"command":"git log"}'
 expect "a call with no timeout is capped, told once" '.updatedInput.timeout == 5000 and (has("additionalContext") | not)'
 run "" '{"command":"git log","timeout":4000}'
 expect_quiet "a shorter timeout"
-run "" '{"command":"make file-staged","run_in_background":true}'
+run "" '{"command":"make lane-wait","run_in_background":true}'
 expect_quiet "a background call"
+# Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
+run "" '{"command":"make file-staged MSG=x","description":"File S9","run_in_background":true}'
+expect "a filing is run as a quiet job" '.updatedInput | (has("run_in_background") | not) and (.command | test(" quiet-job SCRIPT=.* WHAT=.File S9.$"))'
+expect "a filing's notice says who hears of its end" '.additionalContext | contains("its failure wakes you, its good end does not")'
+run "" '{"command":"WAKE_OK=\"its id is needed\" make file-staged MSG=x","run_in_background":true}'
+expect_quiet "a filing whose result is needed"
 run a1 '{"command":"make file-staged"}'
 expect_quiet "a subagent"
 rm "$C/.git/builder-pool.json"

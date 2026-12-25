@@ -89,8 +89,9 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 - The coordinating session ends any agent or session it started, on its own judgment and without asking the GM: its work kept first, the
   process known by its tree and command line (RN-263).
 <!-- PROCESS: COORDINATOR_KEPT_AWAKE.quiet_job -->
-- It runs a command whose good end asks nothing of it (a landing, a filing, a sweep) by `make quiet-job SCRIPT=<file> WHAT="<what it
-  does>"`: every `run_in_background` end wakes it, a quiet job's only where it fails. One whose result it needs next stays in the background.
+- It runs a command whose good end asks nothing of it (a sweep) by `make quiet-job SCRIPT=<file> WHAT="<what it does>"`: every
+  `run_in_background` end wakes it, a quiet job's only where it fails. A hook runs its filings and landings so; one whose result it needs
+  next carries `WAKE_OK="<why>"`.
 - An ad-hoc agent states its model: `model: sonnet` to read, fetch, translate or extract; no `model` and a prompt line
   `SESSION_MODEL: <what it judges or builds>` for anything that judges or builds. Review checks run on their occasion
   (`docs/process/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call.

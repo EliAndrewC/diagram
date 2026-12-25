@@ -145,6 +145,20 @@ static NAME_OF: Lazy = Lazy::new(
     |t| said(t, &["is", "was", "were"]),
     || re(r"(?i)^[*_]*\s+(is|was|were)\b"),
 );
+// A kind of question described, not one put (`| **Normal** | Something needs your answer | Once a day |`, `- **Normal**: something needs
+// your answer, said once a day`): the subject is no particular thing, and it opens a table's cell or what a list item's label is said to
+// be (`KIND`), its clause ending there (`KIND_ENDS`). A colon or a `?` after it names the thing (`Something needs your answer: the
+// budget.`), and in a sentence of its own it is still an ask.
+// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
+static KIND: Lazy = Lazy::new(
+    |t| said(t, &["something", "anything", "a question", "a decision"]),
+    || {
+        re(
+            r"(?i)(\|[\s*_]*|^([-*]|\d+[.)])\s+[^:|]+:[\s*_]*)(something|anything|a question|a decision)\s+((that|which)\s+)?((is|are)\s+)?(still\s+)?$",
+        )
+    },
+);
+static KIND_ENDS: Lazy = Lazy::new(|_| true, || re(r"^[*_]*\s*([|,.;][^:?]*)?$"));
 static CELL: Lazy = Lazy::new(|t| t.contains('|'), || re(r"\|\s*$"));
 static LABEL: Lazy = Lazy::new(|t| t.contains(':'), || re(r"^[^.|]*:"));
 // `what's waiting on you` as one item of a list of contents (`a morning handoff file in the repo: what landed, what's open, what
@@ -305,8 +319,9 @@ fn stated_ask(s: &str) -> bool {
         let listed = you && matches_any(&LISTED, before) && matches_any(&LIST_GOES_ON, after);
         let figure = you && matches_any(&FIGURE, before) && matches_any(&FIGURE_ENDS, after);
         let apart = you && matches_any(&WITH, before) && matches_any(&SET_APART, after);
+        let kind = matches_any(&KIND, before) && matches_any(&KIND_ENDS, after);
         let negated = matches_any(&NEGATED, before) && !matches_any(&EXCEPTED, after);
-        !(named || listed || figure || apart || negated || matches_any(&MEASURED, before))
+        !(named || listed || figure || apart || kind || negated || matches_any(&MEASURED, before))
     })
 }
 

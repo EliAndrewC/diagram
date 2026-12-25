@@ -163,6 +163,13 @@ fn a_running_filing_passes() {
     std::os::unix::fs::symlink(&*d, proc.join("7/cwd")).unwrap();
     l7r_base::env::set(l7r_lane_facts::agent::PROC_ENV, proc.display().to_string());
     assert_eq!(idle(&d), "");
+    // so is a quiet job at work, whatever it runs just now; its failure wakes the session
+    let quiet = ["l7r-gate", "lane", l7r_lane::quiet_job::FLAG, "j"].join("\0");
+    std::fs::write(proc.join("7/cmdline"), quiet).unwrap();
+    assert!(!idle(&d).is_empty());
+    let common = l7r_base::layout::common_dir(&d).unwrap();
+    l7r_lane::quiet_job::write(&common, "j", "file S9", 7).unwrap();
+    assert_eq!(idle(&d), "");
     std::fs::remove_dir_all(&proc).unwrap();
     // another process's filing holds the tree's commit lock
     let own = git_stdout(&d, &["rev-parse", "--absolute-git-dir"]);

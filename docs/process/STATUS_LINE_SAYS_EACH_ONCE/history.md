@@ -147,3 +147,11 @@
 - **Rejected**: words alone: "Nothing for you yet." is four words and a whole message to the GM, so that a day of them reads as quiet.
 - **Taken**: `busy_day_said`, both counted; the days already counted are made again once.
 - **Reopens**: a day the GM calls chatty whose words and lines are both few.
+
+## The turns that ended with nothing to tell (2026-12-25, S1532)
+
+- **Weighed**: a lone mark passed over as no line, as S1509 had it, against each empty end counted by what woke it.
+- **Rejected**: passing over it: three messages of one period reached the GM on 2026-12-25 and no count showed them.
+- **Taken**: `busy_day_said`: an end with no text, a lone mark, or a stock line (`Nothing for you yet.`, `Noted.`). Other words that come to
+  nothing cannot be told from news by a count.
+- **Reopens**: a stock line of another form met often.

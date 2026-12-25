@@ -75,6 +75,10 @@
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered"
     },
     {
@@ -258,6 +262,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S1509"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S1532"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",

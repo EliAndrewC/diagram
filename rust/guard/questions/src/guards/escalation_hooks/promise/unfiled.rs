@@ -215,7 +215,13 @@ pub(crate) fn rule(
             command = moves;
         }
     }
-    if open.is_empty() || locked(&tree) || carried::makes(&carried::proc(), &tree, &FILERS) {
+    // a filing the session sends runs as a quiet job, which shows no make while it waits its turn or between two of them
+    let proc = carried::proc();
+    if open.is_empty()
+        || locked(&tree)
+        || carried::makes(&proc, &tree, &FILERS)
+        || l7r_lane::quiet_job::running(layout.common(), &proc)
+    {
         return None;
     }
     let shown = listed::capped_kept(&open, "  ", layout.common());

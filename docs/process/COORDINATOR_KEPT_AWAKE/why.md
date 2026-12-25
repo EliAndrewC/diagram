@@ -32,11 +32,12 @@ rule here is either one or a check that one runs. No one layer sees every case.
 - **`woken_only_to_act`: a wake costs a turn of the session's whole context.** News, such as a batch landed,
   asks for no such turn, nor does a repair that a builder takes, whose own silence `unheld_repair_said` and
   `unbuilt_fixup_said` watch. An unknown kind wakes, since most ask an act; so does a report's
-  item with no `NOTE:`, forgotten, it costs a wake, never an ask. With `run-dispatch` at `session` only `info` lines are held.
+  item with no `NOTE:`, costing a wake, never an ask. With `run-dispatch` at `session` only `info` lines are held.
 - **`runner_takes_step`: no judgment, no turn.** Only a step's own words are run.
-- **`quiet_job`: the harness wakes a session at every background end, whatever it was.** Its limit: the session must choose it.
-- **`decline_said`: a runner that declines looks the same as one forming a batch.**  The 15 minutes are about the longest honest wait, one
-  on a promotion check (15.4 minutes at the slowest of the day measured); a batch that can form does so in 1.5 to 2.4. The reason goes to
+- **`quiet_job`: the harness wakes a session at every background end, whatever it was.** Sessions seldom chose it, so a hook
+  does, and a failed filing that exits 0 is noted.
+- **`decline_said`: a runner that declines looks the same as one forming a batch.** 15 minutes is about the longest honest wait, on a
+  promotion check (15.4 at the day's slowest); a batch that can form does so in 1.5 to 2.4. The reason goes to
   the lane's log and `make lane`. Do instead: mend the state the line names.
 - **`unbuilt_fixup_said`: the runner waits on the fix-up's commit and would write nothing for hours.** Eleven fix-ups that came took 8 to 50
   minutes from their brief, so 45 is past all but the slowest. A builder at work has a quiet line, since a second brief would put two on one

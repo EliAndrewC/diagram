@@ -14,6 +14,28 @@ use l7r_base::state::field;
 // The argument that marks the process of a job, beside its id.
 pub const FLAG: &str = "--quiet-job";
 
+// The makes whose good end asks nothing of the session: the filings, the hand-in and the landings. A command of the session's that makes
+// one, and nothing whose result it may need, is run as a quiet job by `foreground_hooks`.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
+pub const FILINGS: [&str; 9] = [
+    "file-staged",
+    "task-add",
+    "task-withdraw",
+    "task-tag",
+    "tick",
+    "prioritize",
+    "builder-done",
+    "land",
+    "land-tooling",
+];
+
+// The makes that write a record and whose good end is as empty: beside a filing they leave its command a filing.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
+pub const RECORDS: [&str; 3] = ["owed-done", "gm-reviewed", "pool-hold"];
+
+// How the name of a script opens that holds a filing the session sent as a command of its own: one in which no filing went well has failed.
+pub const FILING: &str = "filing-";
+
 // The jobs' directory: each job's record, `<id>.json`, and its output, `<id>.log`.
 #[must_use]
 pub fn dir(common: &Path) -> PathBuf {
@@ -41,23 +63,30 @@ pub fn write(common: &Path, id: &str, what: &str, pid: u32) -> Result<(), String
         .map_err(|e| format!("the job's record could not be written: {e}"))
 }
 
-// Says the end of the job `id` at `now` in the lane's log and removes its record: `code` its exit code, none where it was killed. A
-// job that went well owes nothing, so it wakes no one and is summed up ahead of the next line that asks; any other wakes.
+// How a job ended: with its exit code, none where it was killed; or well, by a script that went on past these makes of its own that
+// failed ([`FILINGS`] and [`RECORDS`]), a line each; or well, by a filing ([`FILING`]) that made none.
+pub enum End<'a> {
+    Code(Option<i32>),
+    Unfiled(&'a str),
+    Idle,
+}
+
+// Says the end of the job `id` at `now` in the lane's log and removes its record. A job that went well owes nothing, so it wakes no one
+// and is summed up ahead of the next line that asks; any other wakes.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
 //
 // # Errors
 // The line cannot be written; the record then stays, so that the watchdog says the end.
-pub fn ended(
-    common: &Path,
-    id: &str,
-    what: &str,
-    code: Option<i32>,
-    now: &str,
-) -> Result<(), String> {
-    let end = match code {
-        Some(0) => "done, nothing owed".to_owned(),
-        Some(c) => format!("FAILED (exit {c})"),
-        None => "ENDED WITH NO RESULT, killed perhaps".to_owned(),
+pub fn ended(common: &Path, id: &str, what: &str, how: &End, now: &str) -> Result<(), String> {
+    let end = match how {
+        End::Code(Some(0)) => "done, nothing owed".to_owned(),
+        End::Code(Some(c)) => format!("FAILED (exit {c})"),
+        End::Code(None) => "ENDED WITH NO RESULT, killed perhaps".to_owned(),
+        End::Idle => "FAILED (it stopped before any filing, though it exited 0)".to_owned(),
+        End::Unfiled(makes) => {
+            let makes: Vec<String> = makes.lines().map(|m| format!("`make {m}`")).collect();
+            format!("FAILED ({}, though its script exited 0)", makes.join(", "))
+        }
     };
     let at = output(common, id);
     let line = format!(
@@ -65,7 +94,7 @@ pub fn ended(
         at.display()
     );
     let mut fields = json!({"line": line});
-    if code == Some(0) {
+    if matches!(how, End::Code(Some(0))) {
         fields[INFO] = json!(true);
     }
     crate::lane_log::write::append(common, now, "owed", &fields)?;
@@ -110,7 +139,13 @@ pub fn fallen(common: &Path, proc: &Path, now: &str) -> Result<(), String> {
         .iter()
         .filter(|(r, lives)| !lives && unsaid(r))
     {
-        ended(common, field(r, "id"), field(r, "what"), None, now)?;
+        ended(
+            common,
+            field(r, "id"),
+            field(r, "what"),
+            &End::Code(None),
+            now,
+        )?;
     }
     Ok(())
 }

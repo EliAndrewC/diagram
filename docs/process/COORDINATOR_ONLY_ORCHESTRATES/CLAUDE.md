@@ -37,10 +37,11 @@ alone:
 - `task_filed_at_once`: with `hand-in-base` at `staged`, `make task-add` in either of those trees files the task's box and plan
   stub alone onto `staging` in the same run.
 
-**Its turn kept free** by `rust/guard/session/src/guards/foreground_hooks.rs`, which refuses nothing and so has no escape:
+**Its turn kept free** by `rust/guard/session/src/guards/foreground_hooks.rs`, which refuses nothing:
 
 - `long_calls_leave_turn`: the session's foreground Bash call goes on in the background past the setting
-  `coordinator-foreground-s` (5 s, a GUESS; 0 lifts the cap); one running a make target of `SLOW` starts there.
+  `coordinator-foreground-s` (5 s, a GUESS; 0 lifts the cap); one running a make target of `SLOW` starts there. A filing runs
+  as a quiet job instead (`COORDINATOR_KEPT_AWAKE.quiet_job`).
 
 **Its own agents**, by its judgment, no tool holding it:
 

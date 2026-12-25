@@ -19,6 +19,7 @@ The status line says each fact once, counts only work under way or sure to start
 - `busy_day_said`: once the coordinating session's turns today pass 300 (GUESS), the template has their number and three largest causes to
   print. It prints none of them now, at the GM's word (2026-12-25).
   The watchdog counts them from the session's transcript each minute. `make session-turns` prints each day's turns by cause, with the
-  tokens read, and the words and lines written to the GM in turns they did not start.
+  tokens read, and the words and lines written to the GM in turns they did not start; and those of these turns that ended with nothing to
+  tell, by what woke them, those by a lone mark apart.
 
 Nothing is refused, so there is no escape. When the line is redrawn, and when a held tree reads as empty, is `STATUS_SEGMENT_KEPT`.

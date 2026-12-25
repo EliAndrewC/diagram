@@ -1,4 +1,4 @@
-use super::{dir, ended, fallen, output, running, write, FLAG};
+use super::{dir, ended, fallen, output, running, write, End, FLAG};
 use crate::lane_wake::{owes, take_unread_split};
 use std::path::Path;
 
@@ -37,7 +37,7 @@ fn a_job_that_went_well_wakes_no_one_and_any_other_wakes() {
         ),
     ] {
         write(&d, id, "file S9", 41).unwrap();
-        ended(&d, id, "file S9", code, NOW).unwrap();
+        ended(&d, id, "file S9", &End::Code(code), NOW).unwrap();
         assert_eq!(owes(&d), woke, "{id}");
         let said = take_unread_split(&d);
         assert!(said[0].0.contains(says), "{said:?}");
@@ -76,5 +76,25 @@ fn a_record_or_a_line_that_cannot_be_written_is_an_error() {
     assert!(write(&d, "a", "x", 1)
         .unwrap_err()
         .starts_with("the job's record could not"));
-    assert!(ended(&d, "a", "x", Some(0), NOW).is_err());
+    assert!(ended(&d, "a", "x", &End::Code(Some(0)), NOW).is_err());
+}
+
+// Would catch a job whose script exited 0 said to have gone well, though a filing in it failed or none was made.
+// Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
+#[test]
+fn a_filing_that_failed_under_a_good_exit_wakes_and_is_named() {
+    let d = l7r_base::tempdir::TempDir::new("quiet-job-unfiled");
+    for (how, says) in [
+        (
+            End::Unfiled("tick T=a\nfile-staged\n"),
+            "FAILED (`make tick T=a`, `make file-staged`, though its script exited 0)",
+        ),
+        (End::Idle, "FAILED (it stopped before any filing"),
+    ] {
+        write(&d, "a", "file S9", 41).unwrap();
+        ended(&d, "a", "file S9", &how, NOW).unwrap();
+        assert!(owes(&d));
+        let said = take_unread_split(&d);
+        assert!(said[0].0.contains(says), "{said:?}");
+    }
 }

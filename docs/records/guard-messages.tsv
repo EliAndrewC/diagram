@@ -76,6 +76,7 @@ key	verdict	chars	guard	kind	by	over	head
 21bfd051af88e144	BASELINE	911	main-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this command names a path inside the mirror and writes to
 21f2aada7df0f325	PASS	255	finished-run-hooks	notice	message-check a0becd45cb2e2b724		finished-run: `make test-full` finished Ns ago and it is failed (Ns) -
 2237b1f4e3e4a217	PASS	454	agent-stall-hooks	notice	a0fae6d6497e630f0		agent-stall: STALLED hungN: transcript unchanged for Ns, last record a tool_result with
+231695ac12530121	PASS	337	escalation-hooks	notice	a0c0f51b750058445		The GM did not start this turn: do its work without telling
 2320ba6831315fd8	PASS	342	builder-pool-hooks	refuse	aff0889436a2e0a28		BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill
 237d164e9315c4af	PASS	738	builder-confine-hooks	refuse	af455ad28a6b36b00		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 2693b204986c4f22	PASS	823	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: the command does not parse: bash: -c: line N: syntax error:
@@ -86,6 +87,7 @@ key	verdict	chars	guard	kind	by	over	head
 280e9cfb59ece02a	PASS	438	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git push` writes in <path>: the GM does all git
 281463ecff3e1cbf	PASS	734	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit uN - a guard of its type refused it:
 286afdd9c2cfb57a	PASS	372	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git commit` writes in <path>: the GM does all git
+28b085e7144d6ade	PASS	118	foreground-hooks	notice	a0c0f51b750058445		foreground: `make owe` was started in the background. Its completion notice wakes
 28ed2f967f9e8c01	PASS	322	builder-brief-hooks	refuse	a3900cbb5068a6ab1		BLOCKED (builder-brief): N TN's builder is sent as subagent_type "claude", so it
 2a0e76789d84a9f6	BASELINE	337	batching-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (batching): N of your last N turns were one quick call
 2a2cd98f2ecd1f7a	PASS	545	review-round-hooks	refuse	a00e29d0857cbd5d7		BLOCKED: feature N-fixture still carries the OLD value of something this change
@@ -101,6 +103,7 @@ key	verdict	chars	guard	kind	by	over	head
 2efaa0516998e7dc	BASELINE	562	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): the process pattern [m]izN.log matches this command's own text -
 30a65e6048e0f19e	PASS	462	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `entry-drift` dispatch points the agent at files IN the repository.
 316d437076e768cc	PASS	175	builder-confine-hooks	refuse	message-check ab3af79494e9e0804		BLOCKED: BUILDER_CONFINE_OK with no reason given. Give one where the token is,
+31b9d19748d2cb8f	PASS	215	foreground-hooks	notice	a0c0f51b750058445		foreground: this filing runs as a quiet job: its failure wakes you,
 324871588d6adbdb	BASELINE	415	house-style-hooks	notice	unreviewed - house-style's both-spellings notice, a family of 2 keys: 20 shown a session, 8,300 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style, in this command payload: `centre`. Not corrected for you: this
 336df48fd5e4c294	PASS	382	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): the marker's tree <path> is not held by N TN
 33fd06fa58d11535	PASS	667	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): N does not descend from `staging`'s tip N: the tip's

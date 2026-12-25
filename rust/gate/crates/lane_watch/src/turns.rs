@@ -3,14 +3,16 @@
 // The coordinating session's turns, counted by local day and by what started each, with the tokens read. Each turn reads the session's
 // whole context again, so a day of many wakes costs what the GM meant by "really chatty" (2026-12-24), and nothing counted them. Beside them, the words written to the GM in turns
 // they did not start (`words`) and the lines those stand in (`lines`): each text the session wrote, before a command or at the turn's end.
+// And of those turns, the ones that ended with nothing to tell, by what started each (`quiet`): a wake that asked nothing. Those that said
+// so by a lone mark (`marks`) showed the GM a message with nothing in it (2026-12-25, S1532).
 //
 // The transcript runs to hundreds of megabytes, so it is read once from its start and after that only where it has grown. The watchdog
 // asks for that reading each minute, of a child ([`crate::watchdog::apart`]), and the counts are kept in [`FILE`]:
 //
 //     {"files": {"<transcript>": {"at": <the offset read to>, "request": "<the last request counted>",
-//         "gm": <whether the turn there is the GM's>}},
-//      "lines": true,
-//      "days": {"2026-12-24": {"tokens": 1, "words": 1, "lines": 1, "turns": {"command": 1}}}}
+//         "gm": <whether the turn there is the GM's>, "by": "<what started it, where it is not>", "end": "<how it stands, [`End`]>"}},
+//      "ends": true,
+//      "days": {"2026-12-24": {"tokens": 1, "words": 1, "lines": 1, "turns": {"command": 1}, "quiet": {"command": 1}, "marks": 1}}}
 //
 // The status line and `make session-turns` read that file.
 
@@ -148,7 +150,7 @@ fn tokens(r: &Value) -> u64 {
 }
 
 // The words and the lines of what `r`, a record of the session's, wrote to the GM: its blocks of text, no thinking and no call of a tool.
-// A block is a line, whatever its length; one with no letter or digit, as the lone `.` that ends a silent turn, is none.
+// A block is a line, whatever its length; one with no letter or digit is none, and [`Place::quiet`] counts it.
 fn wrote(r: &Value) -> (u64, u64) {
     let blocks = r["message"]["content"].as_array();
     blocks
@@ -177,12 +179,71 @@ fn add(at: &mut Value, n: u64) {
     *at = json!(at.as_u64().unwrap_or(0) + n);
 }
 
-// How far a transcript is read: to which offset, the last request counted, and whether the turn there is the GM's. One kept before that was
-// read is taken as theirs, so that no word is laid to the session wrongly.
+// The words that a line saying only that there is nothing to tell is made of, after its `nothing`.
+const EMPTY: [&str; 18] = [
+    "new", "needed", "owed", "else", "is", "to", "tell", "report", "say", "for", "from", "you",
+    "yet", "now", "right", "here", "at", "all",
+];
+
+// Whether `said` is a line that says in words that there is nothing to tell (`Nothing for you yet.`, `Nothing new for you.`, `Noted.`), the
+// forms the session's transcript held to 2026-12-25.
+fn says_nothing(said: &str) -> bool {
+    let said = said.to_lowercase();
+    let mut words = said
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty());
+    match words.next() {
+        Some("nothing") => words.all(|w| EMPTY.contains(&w)),
+        Some("noted") => words.next().is_none(),
+        _ => false,
+    }
+}
+
+// How a turn's last request stands: nothing to judge by yet, or a command still to be answered; ended with no text, or with a line that
+// says there is nothing to tell; with a text that holds no letter or digit; or with news.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum End {
+    Open,
+    Silent,
+    Mark,
+    Told,
+}
+
+const ENDS: [(End, &str); 4] = [
+    (End::Open, ""),
+    (End::Silent, "silent"),
+    (End::Mark, "mark"),
+    (End::Told, "told"),
+];
+
+impl End {
+    // The end after the session's record `r`, one block of a request or several.
+    fn after(self, r: &Value) -> Self {
+        let blocks = r["message"]["content"].as_array();
+        let ended = r["message"]["stop_reason"] == "end_turn";
+        blocks.into_iter().flatten().fold(self, |end, b| {
+            match (b["type"].as_str(), b["text"].as_str()) {
+                (Some("tool_use"), _) => Self::Open,
+                (_, Some(t)) if t.contains(char::is_alphanumeric) && !says_nothing(t) => Self::Told,
+                (_, Some(t)) if end != Self::Told && t.contains(char::is_alphanumeric) => {
+                    Self::Silent
+                }
+                (_, Some(_)) if end != Self::Told => Self::Mark,
+                _ if ended && end == Self::Open => Self::Silent,
+                _ => end,
+            }
+        })
+    }
+}
+
+// How far a transcript is read: to which offset, the last request counted, whether the turn there is the GM's, and where it is not, what
+// started it and how it stands. One kept before that was read is taken as theirs, so that no word is laid to the session wrongly.
 struct Place {
     at: u64,
     request: String,
     gm: bool,
+    by: String,
+    end: End,
 }
 
 impl Place {
@@ -191,7 +252,35 @@ impl Place {
             at: kept["at"].as_u64().unwrap_or(0),
             request: kept["request"].as_str().unwrap_or_default().to_owned(),
             gm: kept["gm"].as_bool().unwrap_or(true),
+            by: kept["by"].as_str().unwrap_or_default().to_owned(),
+            end: ENDS
+                .into_iter()
+                .find(|(_, said)| kept["end"] == *said)
+                .map_or(End::Open, |(end, _)| end),
         }
+    }
+
+    // The place as the file keeps it.
+    fn kept(&self) -> Value {
+        let end = ENDS.iter().find(|(e, _)| *e == self.end).map(|(_, s)| *s);
+        json!({"at": self.at, "request": self.request, "gm": self.gm, "by": self.by, "end": end})
+    }
+
+    // What started the turn that `r` ends, where it ended with nothing to tell and the GM neither started it nor wrote into it, and
+    // whether it left a lone mark; none for any other record. A turn ends at the harness's own mark, or where another one opens: one that
+    // a held Stop sends on has the hook for its cause, as in the count of turns.
+    fn quiet(&mut self, r: &Value) -> Option<(String, bool)> {
+        let opens = (r["type"] == "user").then(|| cause(r)).flatten();
+        let ended = (opens.is_some() || r["subtype"] == "turn_duration")
+            .then(|| (self.by.clone(), self.end))
+            .filter(|(by, end)| !by.is_empty() && matches!(end, End::Silent | End::Mark));
+        if opens.is_some() || ended.is_some() || theirs(r, None) == Some(true) {
+            let by = opens.filter(|c| *c != "gm").unwrap_or_default();
+            (self.by, self.end) = (by.to_owned(), End::Open);
+        } else if r["type"] == "assistant" {
+            self.end = self.end.after(r);
+        }
+        ended.map(|(by, end)| (by, end == End::Mark))
     }
 
     // What `r` adds to its day, by the count's name; none where it adds nothing.
@@ -241,9 +330,12 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
         let Some(hour) = r["timestamp"].as_str().and_then(|t| t.get(..13)) else {
             continue;
         };
-        let Some((by, read, (words, lines))) = place.adds(&r) else {
+        let quiet = place.quiet(&r);
+        let added = place.adds(&r);
+        if quiet.is_none() && added.is_none() {
             continue;
-        };
+        }
+        let (by, read, (words, lines)) = added.unwrap_or_default();
         if !days.contains_key(hour) {
             let local = day(hour).ok_or_else(|| format!("turns: `date` did not read {hour}"))?;
             days.insert(hour.to_owned(), local);
@@ -255,15 +347,19 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
         add(&mut today["tokens"], read);
         add(&mut today["words"], words);
         add(&mut today["lines"], lines);
+        if let Some((by, mark)) = quiet {
+            add(&mut today["quiet"][by], 1);
+            add(&mut today["marks"], u64::from(mark));
+        }
     }
-    state["files"][&name] = json!({"at": place.at, "request": place.request, "gm": place.gm});
+    state["files"][&name] = place.kept();
     Ok(())
 }
 
-// `state` with the words and the lines counted too: counts kept before the lines were are made again, so that the days before the prompt's
-// line and its later words can be set against those after them. Where a transcript is gone its days could not be made again, and all stand as they are.
+// `state` with the words, the lines and the quiet ends counted too: counts kept before the ends were are made again, so that the days before
+// a change of the prompt's line can be set against those after it. Where a transcript is gone its days could not be made again, and all stand as they are.
 fn whole(mut state: Value, day: &Day) -> Result<Value, String> {
-    if state["lines"] == true {
+    if state["ends"] == true {
         return Ok(state);
     }
     let files = state["files"].as_object();
@@ -274,7 +370,7 @@ fn whole(mut state: Value, day: &Day) -> Result<Value, String> {
             gained(&mut state, f, day)?;
         }
     }
-    state["lines"] = json!(true);
+    state["ends"] = json!(true);
     Ok(state)
 }
 
@@ -296,12 +392,9 @@ pub fn count(common: &Path, transcript: &Path, day: &Day) -> Result<(), String> 
         .map_err(|e| format!("turns: {} not written: {e}", at.display()))
 }
 
-// The turns of a day `d` of the counts, together.
-fn total(d: &Value) -> u64 {
-    CAUSES
-        .iter()
-        .filter_map(|(c, _)| d["turns"][c].as_u64())
-        .sum()
+// The turns that the counts `by` of each cause hold, together.
+fn total(by: &Value) -> u64 {
+    CAUSES.iter().filter_map(|(c, _)| by[c].as_u64()).sum()
 }
 
 // A day past the bar: its turns, and its three largest causes, as `213 commands`.
@@ -315,7 +408,7 @@ pub struct Busy {
 #[must_use]
 pub fn busy(common: &Path, day: &str) -> Option<Busy> {
     let d = &kept(common)["days"][day];
-    let turns = total(d);
+    let turns = total(&d["turns"]);
     if turns <= BAR {
         return None;
     }
@@ -328,28 +421,43 @@ pub fn busy(common: &Path, day: &str) -> Option<Busy> {
     Some(Busy { turns, causes })
 }
 
+// The last `last` days of the counts `state`, in the days' order.
+fn lately(state: &Value, last: usize) -> Vec<(&String, &Value)> {
+    let mut days: Vec<_> = state["days"].as_object().into_iter().flatten().collect();
+    days.sort_by_key(|(day, _)| *day);
+    days.split_off(days.len().saturating_sub(last))
+}
+
+// The counts `by` of each cause, as cells of a row.
+fn cells(by: &Value) -> String {
+    CAUSES.iter().fold(String::new(), |mut row, (c, said)| {
+        let n = by[c].as_u64().unwrap_or(0);
+        let _ = write!(row, "  {n:>w$}", w = said.len().max(8));
+        row
+    })
+}
+
+// The names of the causes, over their cells.
+fn causes() -> String {
+    CAUSES.iter().fold(String::new(), |mut row, (_, said)| {
+        let _ = write!(row, "  {said:>8}");
+        row
+    })
+}
+
 // The last `last` days of the counts `state` as a table, a row a day.
 fn table(state: &Value, last: usize) -> String {
-    let mut out = format!("{:<10}  {:>5}", "day", "turns");
-    for (_, said) in CAUSES {
-        let _ = write!(out, "  {said:>8}");
-    }
-    let _ = writeln!(
-        out,
-        "  {:>13}  {:>13}  {:>13}",
-        "tokens read", "words unasked", "lines unasked"
+    let mut out = format!(
+        "{:<10}  {:>5}{}  {:>13}  {:>13}  {:>13}\n",
+        "day",
+        "turns",
+        causes(),
+        "tokens read",
+        "words unasked",
+        "lines unasked"
     );
-    let none = serde_json::Map::new();
-    let mut days: Vec<(&String, &Value)> =
-        state["days"].as_object().unwrap_or(&none).iter().collect();
-    days.sort_by_key(|(day, _)| *day);
-    for (day, d) in &days[days.len().saturating_sub(last)..] {
-        let turns = total(d);
-        let _ = write!(out, "{day:<10}  {turns:>5}");
-        for (c, said) in CAUSES {
-            let n = d["turns"][c].as_u64().unwrap_or(0);
-            let _ = write!(out, "  {n:>w$}", w = said.len().max(8));
-        }
+    for (day, d) in lately(state, last) {
+        let turns = total(&d["turns"]);
         let read = usize::try_from(d["tokens"].as_u64().unwrap_or(0)).unwrap_or(usize::MAX);
         let of = |k: &str| {
             d[k].as_u64().map_or("-".to_owned(), |n| {
@@ -364,8 +472,34 @@ fn table(state: &Value, last: usize) -> String {
         };
         let _ = writeln!(
             out,
-            "  {:>13}  {words:>13}  {lines:>13}{past}",
+            "{day:<10}  {turns:>5}{}  {:>13}  {words:>13}  {lines:>13}{past}",
+            cells(&d["turns"]),
             thousands(read)
+        );
+    }
+    out
+}
+
+// The same days' turns that ended with nothing to tell, by what woke them; nothing where no day is counted.
+fn quiet_table(state: &Value, last: usize) -> String {
+    let days = lately(state, last);
+    if days.is_empty() {
+        return String::new();
+    }
+    let mut out = format!(
+        "\nturns the GM did not start that ended with nothing to tell, by what woke them\n{:<10}  {:>5}{}  {:>14}\n",
+        "day",
+        "turns",
+        causes(),
+        "by a lone mark"
+    );
+    for (day, d) in days {
+        let _ = writeln!(
+            out,
+            "{day:<10}  {:>5}{}  {:>14}",
+            total(&d["quiet"]),
+            cells(&d["quiet"]),
+            d["marks"].as_u64().unwrap_or(0)
         );
     }
     out
@@ -389,7 +523,9 @@ pub fn cli(common: &Path, transcript: Option<&Path>, days: Option<&str>, day: &D
     if let Some(Err(e)) = own.map(|t| count(common, t, day)) {
         return reply(String::new(), format!("{e}\n"), 1);
     }
-    reply(table(&kept(common), last), String::new(), 0)
+    let state = kept(common);
+    let said = table(&state, last) + &quiet_table(&state, last);
+    reply(said, String::new(), 0)
 }
 
 #[cfg(test)]

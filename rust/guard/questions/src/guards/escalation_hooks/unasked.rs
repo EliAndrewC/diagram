@@ -12,8 +12,8 @@ use l7r_base::state::field;
 // The line itself.
 // PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet
 const LINE: &str = "The GM did not start this turn: do its work without telling them, except an answer you owe them, something that changed for \
-them, or a fault only they can settle. Write no line before a command, and with none of these to tell end with no text, or a lone \".\" where \
-the harness needs some.";
+them, or a fault only they can settle. Write no line before a command. With none of these to tell, end with no text at all, never a lone \
+mark; told that your response had no visible output, end with no text again.";
 
 // How a prompt that nobody typed opens: a notice of the harness's, or a message of another session, as sent and as the transcript has it.
 const SENT: [&str; 3] = [

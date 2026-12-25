@@ -11,8 +11,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `runner_takes_step`: an item of that field opening `RUNNER:` and naming a tick, a tree's release or a light tree's task that needs a Rust
   builder is done by the runner at the builder's end; one it could not do wakes the session, with why. A light task turned back at its
   hand-in wakes no one. No escape.
-- `quiet_job`: `make quiet-job SCRIPT= WHAT=` runs a script apart from the session: a good end is such a kept line, a failure or a death
-  wakes. Work whose result the session needs next runs in its background. No escape.
+- `quiet_job`: `make quiet-job SCRIPT= WHAT=` runs a script apart from the session: a good end is such a kept line; a failure, a death or
+  a failed filing its script passed over wakes. A hook runs the session's filings, hand-ins and landings so, sent in the background or not,
+  but one beside another make, a `sleep` or what it cannot read. `WAKE_OK="<why>"` in the command keeps one whose result is needed next.
 - `decline_said`: a runner's step that forms no batch while hand-ins wait writes why, once a state, and wakes the session once that
   state has stood 15 minutes (GUESS). No escape.
 - `unbuilt_fixup_said`: a batch's fix-up with no commit 45 minutes (GUESS) after it was asked or last briefed, and no builder at work

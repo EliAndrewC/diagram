@@ -78,9 +78,10 @@ pub fn guards() -> Vec<Guard> {
         guards::last_run_hooks::GUARD,
         guards::builder_memory_hooks::GUARD,
         guards::wake_calls_hooks::GUARD,
-        guards::foreground_hooks::GUARD,
-        // last, so that no guard reads its rewrite of a commit message: a new guard goes before it
+        // after every guard that reads a commit message, since it rewrites one: a new guard goes before it
         guards::shell_check_hooks::GUARD,
+        // last, so that every other guard reads a filing's own command and not the quiet job it is run as
+        guards::foreground_hooks::GUARD,
     ]
 }
 
@@ -483,8 +484,8 @@ mod tests {
         "last-run-hooks",
         "builder-memory-hooks",
         "wake-calls-hooks",
-        "foreground-hooks",
         "shell-check-hooks",
+        "foreground-hooks",
     ];
 
     #[test]

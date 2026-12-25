@@ -2196,6 +2196,7 @@ dependencies = [
  "l7r_base",
  "l7r_check_rounds",
  "l7r_hooks",
+ "l7r_lane",
  "l7r_lane_facts",
  "l7r_paths",
  "l7r_records",

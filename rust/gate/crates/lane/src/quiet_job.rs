@@ -2,6 +2,11 @@
 // (a landing, a filing, a sweep). A command run in the session's background always wakes it at its end, whatever that end is. This one
 // runs detached: a good end is a line that owes nothing, kept in the lane's log alone, and a failure or a death wakes the session
 // (`l7r_lane::quiet_job`). Work whose result the session needs is still run in its background.
+//
+// The session's scripts often go on past a filing that failed, say so in words and exit 0, which would hide it. So the script's `make` is
+// a stand-in ([`stand_in`]) that notes each make of a filing that failed, and strikes the note where the same is made again and goes well: a
+// note left at the end is a failure, whatever the exit code, and so is a filing sent by the hook in which none was made. A make reached by
+// its path is not seen, and the hook leaves such a command in the background.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
 
 use std::io::Read as _;
@@ -9,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
 use l7r_gate_core::Reply;
-use l7r_lane::quiet_job::{ended, output, write, FLAG};
+use l7r_lane::quiet_job::{dir, ended, output, write, End, FILING, FILINGS, FLAG, RECORDS};
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
@@ -83,6 +88,43 @@ fn recorded(common: &Path, (id, what): (&str, &str), mut child: Child) -> Result
     kept
 }
 
+// The variable that names the job's notes to the stand-in.
+const NOTES: &str = "L7R_QUIET_NOTES";
+
+// The stand-in `make`, written into `bin`: the make itself, itself and the notes gone from what that make runs, and then the note. A
+// `file-staged` is noted by its name alone, since any later one files all that waits.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
+fn stand_in(bin: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt as _;
+    let noted: Vec<&str> = FILINGS.into_iter().chain(RECORDS).collect();
+    let text = format!(
+        r#"#!/usr/bin/env bash
+# make, for the script of a quiet job (l7r-gate's quiet_job.rs): it notes a filing that failed
+here=$(cd "$(dirname "$0")" && pwd); path=":$PATH:"; path=${{path//":$here:"/:}}; path=${{path#:}}; export PATH=${{path%:}}
+notes=${{{NOTES}:-}}; unset {NOTES}
+make "$@"; code=$?
+[ -f "$notes" ] || exit "$code"
+for word in "$@"; do
+  case $word in {}) ;; *) continue ;; esac
+  key=${{*//$'\n'/ }}; [ "$word" != file-staged ] || key=$word
+  {{ grep -vxF -e "$key" "$notes"; [ "$code" = 0 ] || printf '%s\n' "$key"; }} > "$notes.$$"; mv "$notes.$$" "$notes"
+  [ "$code" != 0 ] || : > "$notes.made"
+  break
+done
+exit "$code"
+"#,
+        noted.join("|")
+    );
+    std::fs::create_dir_all(bin)?;
+    let (at, new) = (
+        bin.join("make"),
+        bin.join(format!("make.{}", std::process::id())),
+    );
+    std::fs::write(&new, text)?;
+    std::fs::set_permissions(&new, std::fs::Permissions::from_mode(0o755))?;
+    std::fs::rename(new, at)
+}
+
 // The job's own process: once `go` ends, `bash <script>` run with its output kept, and its end said.
 pub(crate) fn work(
     common: &Path,
@@ -91,18 +133,41 @@ pub(crate) fn work(
     now: &dyn Fn() -> String,
 ) -> Reply {
     let _ = go.read_to_end(&mut Vec::new());
-    let ran = std::fs::File::create(output(common, id))
+    let (bin, notes) = (
+        dir(common).join("bin"),
+        dir(common).join(format!("{id}.unfiled")),
+    );
+    let path = std::env::var("PATH").unwrap_or_default();
+    let ran = stand_in(&bin)
+        .and_then(|()| std::fs::write(&notes, ""))
+        .and_then(|()| std::fs::File::create(output(common, id)))
         .and_then(|out| Ok((out.try_clone()?, out)))
         .and_then(|(out, err)| {
             Command::new("bash")
                 .arg(script)
+                .env("PATH", format!("{}:{path}", bin.display()))
+                .env(NOTES, &notes)
                 .stdin(Stdio::null())
                 .stdout(out)
                 .stderr(err)
                 .status()
         });
     let code = ran.ok().and_then(|s| s.code());
-    match ended(common, id, what, code, &now()) {
+    let left = std::fs::read_to_string(&notes).unwrap_or_default();
+    let _ = std::fs::remove_file(&notes);
+    let made = std::fs::remove_file(dir(common).join(format!("{id}.unfiled.made"))).is_ok();
+    let name = Path::new(script).file_name().unwrap_or_default();
+    let filing = name.to_string_lossy().starts_with(FILING);
+    let end = if code != Some(0) {
+        End::Code(code)
+    } else if !left.is_empty() {
+        End::Unfiled(&left)
+    } else if filing && !made {
+        End::Idle
+    } else {
+        End::Code(code)
+    };
+    match ended(common, id, what, &end, &now()) {
         Ok(()) => reply(String::new(), String::new(), 0),
         Err(e) => reply(String::new(), format!("quiet-job: {e}\n"), 1),
     }

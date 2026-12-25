@@ -4756,6 +4756,109 @@
      "why": "The ask is a task's attached questions, and these have none attached."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1532 (a turn with nothing to tell the GM ended in a message of one period: \"I hope that the solution to our chattiness is not one-character messages, because that is just the worst of both worlds\", 2026-12-25)",
+    "### S1532 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Items 4-5: the period leaves the rule and the prompt's line, which says to end with no text, and again where told nothing was visible",
+     "class": "within",
+     "why": "Parts 1 and 5 ask for exactly this, settled by the trial they ask for."
+    },
+    {
+     "id": "D2",
+     "summary": "Item 7: the hook rewrites the filing into make quiet-job rather than refusing it, a foreground one too",
+     "class": "within",
+     "why": "Part 3 offers either form; foreground_hooks already sends foreground filings to the background, so they make the same wake."
+    },
+    {
+     "id": "D3",
+     "summary": "Item 7 WHICH: a command that also runs a make outside the listed ones and the record writers stays as it was sent",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part 3 names a filing, hand-in or landing script; a script that also does other work has a result the session may have to act on, and woken_only_to_act, which the task furthers, keeps such a wake. Taking it would lose that result, and the failure note does not cover those makes."
+    },
+    {
+     "id": "D4",
+     "summary": "Item 7: the makes are read in the command, a script it writes and runs, and script files two deep",
+     "class": "within",
+     "why": "How the hook recognizes a filing; one it cannot see stays as sent and loses nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "Item 7: the WAKE_OK=\"<why>\" escape",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It serves only a filing whose result is needed next: a turn opened to act, which woken_only_to_act allows, not the turn with nothing in it that the task is against. It needs a stated reason."
+    },
+    {
+     "id": "D6",
+     "summary": "Item 7: subagents, builders and a runner's session pass",
+     "class": "within",
+     "why": "Part 3 speaks of what the session sends; the others open no turn on the GM's terminal."
+    },
+    {
+     "id": "D7",
+     "summary": "Item 7: a listed make reached by its path or through a wrapper (timeout make) is run as a quiet job, its failure told by the exit code alone",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part 3 says its failure wakes, and item 2 says a failure is never lost. The plan itself says the session's filing scripts end in echo NOT FILED with exit 0, so an exit code alone would lose them: a `timeout 600 make file-staged || echo NOT FILED` would fail in silence, where today it wakes. Nothing makes this impossible: note such a make too, or leave a command holding one as it was sent."
+    },
+    {
+     "id": "D8",
+     "summary": "Item 7: a noted failure is struck where the same make later goes well, file-staged by name alone",
+     "class": "within",
+     "why": "A failure since made good is no failure."
+    },
+    {
+     "id": "D9a",
+     "summary": "Item 8: a turn that ended in free wording that amounts to nothing is not counted, only one with no letter or digit",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Whether free wording holds news cannot be told by a count over the transcript; the words and lines columns still hold it."
+    },
+    {
+     "id": "D9b",
+     "summary": "Item 8: a turn that ended in the stock line \"Nothing for you yet.\" is not counted as quiet",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part 2 says every unasked turn that ended with nothing to tell. This line says in its own words that there is nothing to tell, and a fixed line can be matched, so the reason that it cannot be told from news does not hold for it. Left out, the fault part 2 exists to end, a turn with nothing to tell that goes uncounted, returns in this wording."
+    },
+    {
+     "id": "D10",
+     "summary": "Item 8: a turn the GM started or wrote into is not counted; a held Stop's turn is counted under the hook",
+     "class": "within",
+     "why": "Part 2 says unasked turns, by what woke them; the third period is counted."
+    },
+    {
+     "id": "D11",
+     "summary": "Item 10: an ask passes only with an indefinite subject and as a table cell or a list label's definition; in a plain sentence it is held",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part 4 passes a line that only describes a kind of question. In a plain sentence the same words are a real ask (Something needs your answer before I go on), and passing them would defeat the filter. The case part 4 names passes."
+    },
+    {
+     "id": "D12",
+     "summary": "Item 11: unfiled.rs reads a quiet job at work as the filing",
+     "class": "within",
+     "why": "It follows from part 3; without it the Stop would be held and open the very turn the task removes."
+    },
+    {
+     "id": "D13",
+     "summary": "Item 9: done is measured by tests, a replay of the 364 commands read by hand, and the week after against the week before",
+     "class": "within",
+     "why": "Evidence only; it narrows nothing."
+    }
+   ],
+   "tasks": [
+    "S1532"
+   ]
   }
  ],
  "tasks": {
@@ -6873,6 +6976,104 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "S1532": {
+   "section_sha256": "ee43519db03dc573b542c5c4284ccc2e8f053fd08fc58e5a329a2d7c2a5e9709",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Items 4-5: the period leaves the rule and the prompt's line, which says to end with no text, and again where told nothing was visible",
+     "class": "within",
+     "why": "Parts 1 and 5 ask for exactly this, settled by the trial they ask for."
+    },
+    {
+     "id": "D2",
+     "summary": "Item 7: the hook rewrites the filing into make quiet-job rather than refusing it, a foreground one too",
+     "class": "within",
+     "why": "Part 3 offers either form; foreground_hooks already sends foreground filings to the background, so they make the same wake."
+    },
+    {
+     "id": "D3",
+     "summary": "Item 7 WHICH: a command that also runs a make outside the listed ones and the record writers stays as it was sent",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part 3 names a filing, hand-in or landing script; a script that also does other work has a result the session may have to act on, and woken_only_to_act, which the task furthers, keeps such a wake. Taking it would lose that result, and the failure note does not cover those makes."
+    },
+    {
+     "id": "D4",
+     "summary": "Item 7: the makes are read in the command, a script it writes and runs, and script files two deep",
+     "class": "within",
+     "why": "How the hook recognizes a filing; one it cannot see stays as sent and loses nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "Item 7: the WAKE_OK=\"<why>\" escape",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It serves only a filing whose result is needed next: a turn opened to act, which woken_only_to_act allows, not the turn with nothing in it that the task is against. It needs a stated reason."
+    },
+    {
+     "id": "D6",
+     "summary": "Item 7: subagents, builders and a runner's session pass",
+     "class": "within",
+     "why": "Part 3 speaks of what the session sends; the others open no turn on the GM's terminal."
+    },
+    {
+     "id": "D7",
+     "summary": "Item 7: a listed make reached by its path or through a wrapper (timeout make) is run as a quiet job, its failure told by the exit code alone",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part 3 says its failure wakes, and item 2 says a failure is never lost. The plan itself says the session's filing scripts end in echo NOT FILED with exit 0, so an exit code alone would lose them: a `timeout 600 make file-staged || echo NOT FILED` would fail in silence, where today it wakes. Nothing makes this impossible: note such a make too, or leave a command holding one as it was sent."
+    },
+    {
+     "id": "D8",
+     "summary": "Item 7: a noted failure is struck where the same make later goes well, file-staged by name alone",
+     "class": "within",
+     "why": "A failure since made good is no failure."
+    },
+    {
+     "id": "D9a",
+     "summary": "Item 8: a turn that ended in free wording that amounts to nothing is not counted, only one with no letter or digit",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Whether free wording holds news cannot be told by a count over the transcript; the words and lines columns still hold it."
+    },
+    {
+     "id": "D9b",
+     "summary": "Item 8: a turn that ended in the stock line \"Nothing for you yet.\" is not counted as quiet",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part 2 says every unasked turn that ended with nothing to tell. This line says in its own words that there is nothing to tell, and a fixed line can be matched, so the reason that it cannot be told from news does not hold for it. Left out, the fault part 2 exists to end, a turn with nothing to tell that goes uncounted, returns in this wording."
+    },
+    {
+     "id": "D10",
+     "summary": "Item 8: a turn the GM started or wrote into is not counted; a held Stop's turn is counted under the hook",
+     "class": "within",
+     "why": "Part 2 says unasked turns, by what woke them; the third period is counted."
+    },
+    {
+     "id": "D11",
+     "summary": "Item 10: an ask passes only with an indefinite subject and as a table cell or a list label's definition; in a plain sentence it is held",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part 4 passes a line that only describes a kind of question. In a plain sentence the same words are a real ask (Something needs your answer before I go on), and passing them would defeat the filter. The case part 4 names passes."
+    },
+    {
+     "id": "D12",
+     "summary": "Item 11: unfiled.rs reads a quiet job at work as the filing",
+     "class": "within",
+     "why": "It follows from part 3; without it the Stop would be held and open the very turn the task removes."
+    },
+    {
+     "id": "D13",
+     "summary": "Item 9: done is measured by tests, a replay of the 364 commands read by hand, and the week after against the week before",
+     "class": "within",
+     "why": "Evidence only; it narrows nothing."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  }
 }

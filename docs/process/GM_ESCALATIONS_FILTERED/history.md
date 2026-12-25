@@ -207,3 +207,12 @@
   12-24 (996 over 602) and 1.6 by 12:06 PM on 12-25 (456 over 289); measured 2026-12-25 over the session's transcript with `jq`, by the
   rule `make session-turns` now counts by.
 - **Reopens**: `make session-turns` showing no fewer lines a turn the GM did not start in the week after it lands than in the week before.
+
+## A turn ends with no text, never a lone mark (2026-12-25, S1532)
+
+- **Weighed**: the lone `.` S1509 allowed "where the harness needs some", against no text at all.
+- **Rejected**: the `.`: the GM, shown one: "that is just the worst of both worlds". That the harness needs text was never tried.
+- **Taken**: `unasked_turn_quiet` with no text.
+- **Measurements**: Claude Code 2.1.358, 2026-12-25: in a terminal an empty end stands (1 trial); headless it is answered once with "no
+  visible output", and a second stands (6 of 6 on Opus 5.6, on a slightly longer draft of the line).
+- **Reopens**: `make session-turns` showing a lone mark, or a later harness that refuses an empty end.

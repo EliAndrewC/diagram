@@ -84,6 +84,16 @@ fn each_branch_of_an_ask_or_an_offer_passes_its_word_check() {
     matched(&super::MEASURED, &["minutes of ", "spent "]);
     matched(&super::SENTENCE_START, &["", "Done. ", "| "]);
     matched(&super::NAME_OF, &["** is", " was", " were"]);
+    matched(
+        &super::KIND,
+        &[
+            "| **Normal** | Something ",
+            "- **Normal**: anything that ",
+            "2. Normal: a question that is still ",
+            "| a decision which is ",
+        ],
+    );
+    matched(&super::KIND_ENDS, &["", " | Once a day |", ", said once"]);
     matched(&super::CELL, &["a | "]);
     matched(&super::LABEL, &["** a:"]);
     matched(

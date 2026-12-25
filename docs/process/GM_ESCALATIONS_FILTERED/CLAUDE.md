@@ -7,7 +7,8 @@ Findings, questions and offers reach the GM only after an independent check has 
   2026-10-11 on says how each was disposed: fixed, verified, accepted with a reason, filed, or nothing found (the row
   names no finding, or its verdict is clean). One left for the GM still owes the filter.
 - `question_filtered`: a final message that puts a question or a decision to the GM, no filter dispatched since his last message,
-  is refused, once a message. Dispatch `escalation-check` on it and send what it keeps; no escape.
+  is refused, once a message. Dispatch `escalation-check` on it and send what it keeps; no escape. A table's cell or a list's label that
+  only describes a kind of question (`Something needs your answer`) passes.
 - `offer_significant`: an offer to change a decision already made is no question. A final message carrying only offers, no filter
   dispatched since his last message, is refused, once a message, with the significance test: the filter keeps an offer only where
   the decision might otherwise have been put to him as a question. No escape.
@@ -30,6 +31,6 @@ Findings, questions and offers reach the GM only after an independent check has 
   and say nothing of it. No escape.
 - `unasked_turn_quiet`: at the prompt that opens a turn the GM did not start (a job's end, a hook's wake, a timer, another session's
   message), the prompt hook says once to do the work without telling them, and to write only an answer owed, something that changed for
-  them, or a fault only they can settle; no line before a command; and with none of these, no text at the end, or a lone `.` where the
-  harness needs some. Nothing is refused, so there is no escape. `make session-turns` counts the words and lines of such turns
+  them, or a fault only they can settle; no line before a command; and with none of these, no text at the end, never a lone mark, and
+  none again where the harness says that nothing was visible. Nothing is refused, so there is no escape. `make session-turns` counts the words and lines of such turns
   (`STATUS_LINE_SAYS_EACH_ONCE.busy_day_said`).

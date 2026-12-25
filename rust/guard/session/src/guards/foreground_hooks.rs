@@ -8,13 +8,16 @@
 //   one (the harness's own 120 s) with it. Past its timeout Claude Code moves a call to the background, still running, and wakes the
 //   session at its end; it does not kill it. A `timeout` at or under the cap stands.
 //
+// Before either, a filing, a hand-in or a landing is run as a quiet job, sent in the background or not (`filing.rs`): its good end asks
+// nothing of the session and would wake it. `WAKE_OK="<why>"` in the command keeps it as it was sent, for one whose result is needed next.
+//
 // The counts behind it: `docs/process/audits/coordinator-foreground-cap.md`.
 //
 // WHO: the coordinating session alone (`coordinator_hooks::coordinating`). A builder, whose checks are held in its foreground
 // (`builder_confine_hooks/background.rs`), any subagent, a session the lane's runner started and a clone with no pool pass.
 //
-// It comes after `no-poll-hooks` in the guards' order, whose own backgrounding of `make wait-for` reaches this guard as
-// a background call and passes. No escape: nothing is refused, and `make tiers SET=coordinator-foreground-s=0` lifts the cap.
+// It comes last in the guards' order, so that every other guard reads the command and not the job it becomes; `no-poll-hooks`' own
+// backgrounding of `make wait-for` reaches it as a background call and passes. No other escape: nothing is refused, and `make tiers SET=coordinator-foreground-s=0` lifts the cap.
 
 use std::path::Path;
 
@@ -26,6 +29,8 @@ use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::{knobs::foreground_s, knobs::COORDINATOR_FOREGROUND_S};
+
+mod filing;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -49,9 +54,6 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
     let Some(input) = event.input.get("tool_input") else {
         return Vec::new();
     };
-    if l7r_base::wait::background(input) {
-        return Vec::new();
-    }
     let Some(clone) = clone.filter(|c| coordinating(&event.input, c)) else {
         return Vec::new();
     };
@@ -60,6 +62,12 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
         let shown: String = cmd.chars().take(200).collect();
         log::fire("foreground", "rewrote", &shown, rule, &event.input, session);
     };
+    if let Some(answers) = filing::answer(event, input, clone, &record) {
+        return answers;
+    }
+    if l7r_base::wait::background(input) {
+        return Vec::new();
+    }
     let slow = l7r_base::make::invoked(cmd)
         .into_iter()
         .find(|t| SLOW.contains(&t.as_str()));

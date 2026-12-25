@@ -16,7 +16,7 @@ fn put(path: &Path, text: &str) {
 }
 
 // A clone `c` with a pool of one tree.
-fn world(tag: &str) -> (TempDir, PathBuf) {
+pub(super) fn world(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("guard-foreground-{tag}"));
     let clone = dir.path().canonicalize().unwrap().join("c");
     let pool =
@@ -33,7 +33,7 @@ fn knob(clone: &Path, seconds: &str) {
     );
 }
 
-fn ask(clone: &Path, input: &Value) -> Vec<Answer> {
+pub(super) fn ask(clone: &Path, input: &Value) -> Vec<Answer> {
     l7r_base::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
@@ -43,18 +43,18 @@ fn ask(clone: &Path, input: &Value) -> Vec<Answer> {
 }
 
 // The main session's Bash call of tool input `ti`.
-fn call(ti: &Value) -> Value {
+pub(super) fn call(ti: &Value) -> Value {
     json!({"tool_name": "Bash", "tool_input": ti, "session_id": "s1"})
 }
 
-fn rewritten(answers: &[Answer]) -> Option<&Value> {
+pub(super) fn rewritten(answers: &[Answer]) -> Option<&Value> {
     answers.iter().find_map(|a| match a {
         Answer::Rewrite(ti) => Some(ti),
         _ => None,
     })
 }
 
-fn told(answers: &[Answer]) -> Option<&str> {
+pub(super) fn told(answers: &[Answer]) -> Option<&str> {
     answers.iter().find_map(|a| match a {
         Answer::Notice(t) => Some(t.as_str()),
         _ => None,
@@ -66,7 +66,7 @@ fn told(answers: &[Answer]) -> Option<&str> {
 fn a_known_slow_target_starts_in_the_background_with_no_timeout_to_stop_it() {
     let (_dir, clone) = world("slow");
     for target in SLOW {
-        let cmd = format!("cd /x && make -s -C /x/c {target} MSG=\"a b\" 2>&1 | tail -3");
+        let cmd = format!("cd /x && WAKE_OK=\"its id is needed\" make -s -C /x/c {target} MSG=\"a b\" 2>&1 | tail -3");
         let got = ask(
             &clone,
             &call(&json!({"command": cmd, "timeout": 500_000, "description": "d"})),
@@ -89,7 +89,7 @@ fn a_known_slow_target_starts_in_the_background_with_no_timeout_to_stop_it() {
 fn a_slow_target_is_backgrounded_with_the_cap_lifted_too() {
     let (_dir, clone) = world("slow-uncapped");
     knob(&clone, "0");
-    let got = ask(&clone, &call(&json!({"command": "make file-staged"})));
+    let got = ask(&clone, &call(&json!({"command": "make owe"})));
     assert_eq!(rewritten(&got).unwrap()["run_in_background"], true);
 }
 
@@ -131,9 +131,9 @@ fn a_background_call_and_everyone_but_the_coordinating_session_pass() {
     let (dir, clone) = world("others");
     let slow = json!({"command": "make file-staged", "timeout": 500_000});
     let quiet = |input: &Value| ask(&clone, input).is_empty();
-    // already in the background: its own timeout is its life there, the session's to set
+    // already in the background, and no filing: its own timeout is its life there, the session's to set
     assert!(quiet(&call(
-        &json!({"command": "make file-staged", "run_in_background": true, "timeout": 900_000})
+        &json!({"command": "make lane-wait", "run_in_background": true, "timeout": 900_000})
     )));
     // a payload with no tool input
     assert!(quiet(&json!({"tool_name": "Bash"})));

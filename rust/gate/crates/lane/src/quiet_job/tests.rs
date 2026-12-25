@@ -126,3 +126,87 @@ fn the_job_runs_its_script_keeps_its_output_and_wakes_the_session_only_where_it_
         r.stderr
     );
 }
+
+// A filing that failed wakes the session though its script says so in words and exits 0, as the session's own scripts do; one that a later
+// try mends does not. The makes run a Makefile of the fixture's: `tick` fails, `file-staged` fails until its second try, and each prints
+// whether the stand-in or the notes reached it.
+// Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
+#[test]
+fn a_filing_that_failed_in_a_script_that_went_on_wakes_the_session() {
+    let d = repo("quiet-job-unfiled");
+    let common = d.path().join(".git");
+    std::fs::create_dir_all(dir(&common)).unwrap();
+    let made = "file-staged:\n\t@[ -z \"$$L7R_QUIET_NOTES\" ] && ! command -v make | grep -q jobs/bin\n\t@test -e tried || { touch tried; exit 1; }\ntick:\n\t@exit 1\nother:\n\t@exit 1\ntask-add:\n\t@true\n";
+    put(d.path(), "Makefile", made);
+    let run = |id: &str, body: &str| {
+        let _ = std::fs::remove_file(d.path().join("tried"));
+        put(
+            d.path(),
+            "job.sh",
+            &format!("cd {}\n{body}", d.path().display()),
+        );
+        let script = d.path().join("job.sh").display().to_string();
+        let words = (id, script.as_str(), "file S9");
+        assert_eq!(work(&common, words, &mut std::io::empty(), &now).code, 0);
+        assert!(!dir(&common).join(format!("{id}.unfiled")).exists());
+        let said = take_unread_split(&common);
+        said.into_iter().map(|(line, _)| line).collect::<String>()
+    };
+    let fails = [
+        (
+            "a",
+            "make -s file-staged || echo NOT FILED\n",
+            "`make file-staged`",
+        ),
+        (
+            "b",
+            "timeout 9 make -s tick T='a\nb' > log 2>&1; echo no\n",
+            "`make -s tick T=a b`",
+        ),
+        (
+            "c",
+            "printf 'make tick' > x.sh; bash x.sh; make file-staged; make task-add\n",
+            "`make tick`, `make file-staged`",
+        ),
+    ];
+    for (id, body, named) in fails {
+        let said = run(id, body);
+        let want = format!("quiet job FAILED ({named}, though its script exited 0): file S9");
+        assert!(said.contains(&want), "{said}");
+    }
+    // mended by a later try in other words, and a make that is no filing: the exit code alone tells of it
+    for (id, body) in [
+        (
+            "d",
+            "make file-staged MSG=x || make -s file-staged COMMITTED=1\n",
+        ),
+        ("e", "make other; make task-add\n"),
+    ] {
+        let said = run(id, body);
+        assert!(said.contains("quiet job done, nothing owed"), "{said}");
+    }
+    // a filing the hook sent that stopped before its make, its exit code lost in a pipe, and one that got there
+    for (id, body, woke) in [
+        ("f", "{ echo dirty; exit 1; make tick; } | cat\n", true),
+        ("g", "make task-add | cat\n", false),
+    ] {
+        put(
+            d.path(),
+            "filing-1.sh",
+            &format!("cd {}\n{body}", d.path().display()),
+        );
+        let script = d.path().join("filing-1.sh").display().to_string();
+        work(
+            &common,
+            (id, &script, "file S9"),
+            &mut std::io::empty(),
+            &now,
+        );
+        assert!(!dir(&common).join(format!("{id}.unfiled.made")).exists());
+        let said = take_unread_split(&common);
+        let told = said
+            .iter()
+            .any(|(l, _)| l.contains("FAILED (it stopped before any filing"));
+        assert_eq!(told, woke, "{said:?}");
+    }
+}

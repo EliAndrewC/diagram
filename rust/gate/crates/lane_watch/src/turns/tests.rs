@@ -192,15 +192,18 @@ fn the_command_prints_a_row_a_day() {
     let said = cli(&d, Some(&t), None, &day);
     assert_eq!((said.code, said.stdout.lines().count()), (0, 1));
     let turns = |n: u64| json!({"turns": {"command": n}, "tokens": 255_000_000});
-    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "lines": true,
+    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "ends": true,
         "days": {"2026-12-23": turns(301), "2026-12-22": turns(300), "2026-12-21": turns(9)}});
+    let mut state = state;
+    state["days"]["2026-12-23"]["quiet"] = json!({"command": 41, "hook": 2});
+    state["days"]["2026-12-23"]["marks"] = json!(3);
     std::fs::write(file(&d), state.to_string()).unwrap();
     let said = cli(&d, Some(&t), Some("3"), &day).stdout;
     let rows: Vec<Vec<&str>> = said
         .lines()
         .map(|l| l.split_whitespace().collect())
         .collect();
-    assert_eq!(rows.len(), 4, "{said}");
+    assert_eq!(rows.len(), 10, "{said}");
     assert_eq!(rows[1][..4], ["2026-12-22", "300", "0", "300"]);
     // a day whose words and lines were never counted
     assert_eq!(rows[1][10..], ["255,000,000", "-", "-"]);
@@ -208,6 +211,25 @@ fn the_command_prints_a_row_a_day() {
     assert!(said.lines().nth(2).unwrap().ends_with("  over 300"));
     assert_eq!(rows[3][..3], ["2026-12-24", "1", "1"]);
     assert_eq!(rows[3].last(), Some(&"0"));
+    // the same days again, their turns that ended with nothing to tell
+    assert!(said.contains(
+        "\n\nturns the GM did not start that ended with nothing to tell, by what woke them\n"
+    ));
+    let quiet = [
+        "2026-12-23",
+        "43",
+        "0",
+        "41",
+        "0",
+        "2",
+        "0",
+        "0",
+        "0",
+        "0",
+        "3",
+    ];
+    assert_eq!(rows[8], quiet);
+    assert_eq!((rows[9][0], rows[9].last()), ("2026-12-24", Some(&"0")));
     for bad in ["0", "x"] {
         let said = cli(&d, None, Some(bad), &day);
         assert_eq!(said.code, 2);
@@ -329,5 +351,99 @@ fn counts_kept_without_the_lines_are_made_again() {
     old(json!({ &name: place }));
     let said = count(&d, &t, &|_| None).unwrap_err();
     assert!(said.contains("did not read"), "{said}");
-    assert_eq!(kept(&d)["lines"], Value::Null);
+    assert_eq!(kept(&d)["ends"], Value::Null);
+}
+
+// A turn that the GM did not start is quiet where its last request says nothing in words, laid to what woke it, however the reading is cut;
+// a lone mark is counted beside. Would catch the three messages of one period of 2026-12-25 left uncounted, a turn whose words came before
+// its last command taken as told, and one still at work or cut short taken as ended.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
+#[test]
+fn a_turn_that_ended_with_nothing_to_tell_is_counted_by_what_woke_it() {
+    let says = |stop: &str, block: Value| {
+        let mut r = reply("r1", 0);
+        r["message"]["content"] = json!([block]);
+        r["message"]["stop_reason"] = json!(stop);
+        r
+    };
+    let end = |said: &str| says("end_turn", json!({"type": "text", "text": said}));
+    let thought = || says("end_turn", json!({"type": "thinking", "thinking": "a"}));
+    let call = || says("tool_use", json!({"type": "tool_use", "input": {}}));
+    let over =
+        json!({"type": "system", "subtype": "turn_duration", "timestamp": "2026-12-24T12:00:03Z"});
+    let held = json!({"type": "user", "timestamp": "2026-12-24T12:00:02Z", "message": {"content": "Stop hook feedback:\nno"}});
+    let queued = json!({"type": "attachment", "timestamp": "2026-12-24T12:00:02Z", "attachment": {"type": "queued_command", "origin": {"kind": "human"}}});
+    let job = || notice("<task-id>b1</task-id>");
+    let quiet = |records: &[Value], cut: usize| {
+        let (d, t) = scratch("turns-quiet");
+        for part in [&records[..cut], &records[cut..]] {
+            put(&t, part);
+            count(&d, &t, &day).unwrap();
+        }
+        let got = &kept(&d)["days"]["2026-12-24"];
+        json!([got["quiet"], got["marks"]])
+    };
+    for (records, want) in [
+        (
+            vec![job(), thought(), end("."), over.clone()],
+            json!([{"command": 1}, 1]),
+        ),
+        (
+            vec![job(), end("News"), call(), thought(), over.clone()],
+            json!([{"command": 1}, 0]),
+        ),
+        // the end of one turn is the next one's start, where the harness left no mark; a held Stop sends the GM's own turn on
+        (
+            vec![
+                job(),
+                thought(),
+                typed(),
+                end("Yes"),
+                held,
+                end("."),
+                over.clone(),
+            ],
+            json!([{"command": 1, "hook": 1}, 1]),
+        ),
+        (
+            vec![job(), thought(), end("News"), end("."), over.clone()],
+            json!([null, null]),
+        ),
+        // a line that says there is nothing to tell, and lines that open so and tell something
+        (
+            vec![job(), end("Nothing for you yet."), over.clone()],
+            json!([{"command": 1}, 0]),
+        ),
+        (
+            vec![job(), end("Noted."), over.clone()],
+            json!([{"command": 1}, 0]),
+        ),
+        (
+            vec![job(), end("Nothing landed today."), over.clone()],
+            json!([null, null]),
+        ),
+        (
+            vec![job(), end("Noted, and S9 waits."), over.clone()],
+            json!([null, null]),
+        ),
+        (vec![typed(), end("."), over.clone()], json!([null, null])),
+        (
+            vec![job(), queued, end("."), over.clone()],
+            json!([null, null]),
+        ),
+        // at work still, and cut short in a thought
+        (vec![job(), end("."), call()], json!([null, null])),
+        (
+            vec![
+                job(),
+                says("tool_use", json!({"type": "thinking"})),
+                typed(),
+            ],
+            json!([null, null]),
+        ),
+    ] {
+        for cut in 0..records.len() {
+            assert_eq!(quiet(&records, cut), want, "{records:?} {cut}");
+        }
+    }
 }

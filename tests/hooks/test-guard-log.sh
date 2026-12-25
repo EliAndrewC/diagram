@@ -195,7 +195,8 @@ fires main-tree-hooks blocked clone-unresolved pretool "$(bash_in 'git commit -a
 entry_holds "a session whose tree does not resolve is logged by its id" '.session_name == "t"'
 AT=$C
 fires coordinator-hooks blocked spec pretool "$(edit_in "$C/specs/$F/spec.md" y)" COORDINATOR_ROOT="$C"
-fires foreground-hooks rewrote slow-target pretool "$(bash_in 'make file-staged MSG=x')" COORDINATOR_ROOT="$C"
+fires foreground-hooks rewrote quiet-job pretool "$(bash_in 'make file-staged MSG=x')" COORDINATOR_ROOT="$C"
+fires foreground-hooks rewrote slow-target pretool "$(bash_in 'make owe WHAT=x')" COORDINATOR_ROOT="$C"
 fires builder-brief-hooks blocked no-marker pretool "$(agent_in builder "Build feature 451 task T84 in the pool worktree $B (work ONLY there).")"
 fires builder-confine-hooks blocked outside-tree pretool "$(edit_in "$C/rust/x.rs" x Write "$A1")"
 # the warning the memory sampler leaves for the tree of a builder past its cap, printed at the end of that builder's call

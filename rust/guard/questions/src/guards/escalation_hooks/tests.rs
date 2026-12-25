@@ -743,3 +743,27 @@ fn a_gm_held_task_is_read_in_the_coordinator_s_tree() {
     assert!(stop_with(&input(&tree), &tree).is_empty());
     assert!(stop_with(&input(&d), &d).is_empty());
 }
+
+// A line that says what a kind of question is puts none; one that names the thing, asks in the same row or stands as a sentence does.
+// Would catch the hold of 2026-12-25 on a table of three kinds of reminder.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
+#[test]
+fn a_kind_of_question_described_is_no_question() {
+    for s in [
+        "| **Normal** | Something needs your answer | Once a day, as one short list |",
+        "| Normal | a question that is still waiting on you |",
+        "- **Normal**: something needs your answer, said once a day",
+        "2. Normal: a decision that needs your ruling.",
+    ] {
+        assert_eq!(classify(s), (Vec::new(), Vec::new()), "{s}");
+    }
+    for s in [
+        "Something needs your answer before I go on.",
+        "- **Budget**: something needs your answer: 5 or 10 trees.",
+        "| Budget | Something needs your answer: 5 or 10 |",
+        "| Budget | Something needs your answer | is it 5 or 10? |",
+        "| Budget | The width needs your answer | today |",
+    ] {
+        assert_eq!(classify(s).0.len(), 1, "{s}");
+    }
+}
