@@ -273,7 +273,7 @@ pub(super) const STAGING: &str = "refs/heads/staging";
 
 // What a light tree's block says of it.
 const LIGHT_LINE: &str =
-    "LIGHT TREE: nothing compiles here. Change documents and comments alone; code needed: make builder-done as it stands.\n";
+    "LIGHT TREE: nothing compiles here. Change documents and comments, or delete (common.md); code needed: make builder-done as it stands.\n";
 
 // Where a saved measurement's decision entry goes: the push refuses a record under docs/records/measurements/ that no entry of
 // docs/process/process-decisions.md or docs/process/audits/ names (`audit_register/measured.rs`). It is folded into a measurement's

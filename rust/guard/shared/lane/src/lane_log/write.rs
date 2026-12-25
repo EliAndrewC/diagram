@@ -19,7 +19,7 @@ use l7r_base::names::LANE_LOG;
 
 // The lane log's events, the only ones [`append`] writes, many with the main fields of their line. The files named are under
 // `rust/gate/crates/`. The correctness tier is the run over a frozen tip of `staging` that moves `develop`.
-pub const EVENTS: [&str; 63] = [
+pub const EVENTS: [&str; 64] = [
     "start",
     "stop",
     "batch",
@@ -31,6 +31,9 @@ pub const EVENTS: [&str; 63] = [
     "attribute",
     "push",
     "eject",
+    // that change said its deletion was safe (`land_carry/src/eject_revert.rs`): `batch`, `change`, `feature`, `tasks`, `why`, and `said`,
+    // the reason it gave; one beside its `eject` line
+    "deletion-red",
     "landed",
     "owed",
     "hold",

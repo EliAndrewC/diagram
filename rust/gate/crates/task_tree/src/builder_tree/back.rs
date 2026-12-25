@@ -1,5 +1,5 @@
-// A light task turned back to the Rust builders with its work. A light tree compiles nothing, so its hand-in takes documents and
-// comments alone (the land crate's `hand_in/light.rs`). One that holds more is turned back here ([`turned_back`]): the tree's work whole
+// A light task turned back to the Rust builders with its work. A light tree compiles nothing, so its hand-in takes documents,
+// comments and deletions said to be safe alone (the land crate's `hand_in/light.rs`). One that holds more is turned back here ([`turned_back`]): the tree's work whole
 // - edits, new files, commits since its start - is kept as one commit at `refs/l7r/keep/<feature>-<tasks>-light`, a [`BACK`] line of the
 // pool's log names the tasks, that commit and the done commits its handout had applied, and the tree is freed. The commit is no done
 // ref: the queue reads a done commit as built and would never offer the task again. From that line on the tasks are a Rust builder's
@@ -27,7 +27,7 @@ use crate::dones::{apply_one, builds_on, built_on, rest};
 // The event of the pool's log's line for a task that waits on another, its work kept.
 pub const WAIT_BACK: &str = "wait-back";
 
-// `held`'s tree turned back, its work measured from commit `since`, for the `code` paths that are more than comments: what was said, or
+// `held`'s tree turned back, its work measured from commit `since`, for `code`, what of it a light tree may not hand in: what was said, or
 // why its work could not be kept - the tree then as it stood and still held.
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 pub fn turned_back(
@@ -45,9 +45,8 @@ pub fn turned_back(
     let short = commit.get(..10).unwrap_or(&commit);
     Ok(Reply {
         stderr: format!(
-            "hand-in: TURNED BACK - {} is a LIGHT tree, whose hand-in takes documents and comments alone, and {} of its files change more ({}). The work is kept at {name} ({short}) and the tree is freed: {holder} goes to a Rust builder next, whose tree starts with that work. Nothing more to do here: write your report and end.\n{}{}",
+            "hand-in: TURNED BACK - {} is a LIGHT tree, whose hand-in takes documents, comments and deletions that MSG says are safe, and this is more ({}). The work is kept at {name} ({short}) and the tree is freed: {holder} goes to a Rust builder next, whose tree starts with that work. Nothing more to do here: write your report and end.\n{}{}",
             tree.display(),
-            code.len(),
             some(code),
             freed.stdout,
             freed.stderr

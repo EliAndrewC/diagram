@@ -23,6 +23,14 @@
     },
     {
       "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code, TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.says_what_it_catches, TESTS_WRITTEN_WITH_CODE.no_logic_covered_only -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
       "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.says_what_it_catches, TESTS_WRITTEN_WITH_CODE.no_logic_covered_only -->"
     },
     {

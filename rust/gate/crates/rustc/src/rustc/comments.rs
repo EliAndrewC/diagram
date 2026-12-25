@@ -15,6 +15,8 @@
 //
 //   No build, test or lint runs here. The develop-to-main promotion runs them all, so a comment that clippy refuses is red
 //   there; the correctness tier tests no crate for its own comments (`changed::pick`).
+// - `comments` too, in a light tree alone, where every change of code only deletes (`comment_form::deletes`): nothing compiles there,
+//   its hand-in asks for the reason the deletion is safe, and promotion tests it.
 // - `code`: anything else, so every check runs. A file that cannot be read, or a base that cannot be found, is `code` too: the answer
 //   that skips the checks is given only where it is sure.
 //
@@ -26,6 +28,7 @@
 
 use std::path::Path;
 
+use l7r_gate_comments::comment_form::deletes;
 use l7r_gate_comments::comment_form::only::{more_than, work_base};
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing
@@ -44,6 +47,9 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     if code.is_empty() {
         return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, data files under docs/ (not docs/settings/) or specs/, a saved measurement's scripts or the citation baseline's pruned rows - no build, test or lint runs here; the develop-to-main promotion runs them (485 T58)"));
     }
+    if let Some(why) = deleted(root, &from, &code) {
+        return ("comments".to_owned(), why);
+    }
     let shown: Vec<&str> = code.iter().take(3).map(String::as_str).collect();
     let more = if code.len() > 3 { " ..." } else { "" };
     (
@@ -54,6 +60,16 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
             shown.join(", ")
         ),
     )
+}
+
+// Why no crate's tests are asked of the `code` changed in the light tree at `root`: it only deletes. None in a Rust builder's tree, or where
+// its hand-in would be turned back.
+fn deleted(root: &Path, from: &str, code: &[String]) -> Option<String> {
+    if !l7r_base::builder_pool::is_light(root) || !deletes::stops(root, from, code).ok()?.is_empty()
+    {
+        return None;
+    }
+    Some(format!("rust-checks: comments: {} file(s) of code only lose code, and no build, test or lint runs in a light tree; the hand-in asks for a line of MSG's body, `{} <what goes> - <why it is safe>`, and promotion tests it", code.len(), deletes::SAFE))
 }
 
 // The commit a held pool tree's work is read from, none for a tree the pool's registry records no start for (the coordinator's, or one

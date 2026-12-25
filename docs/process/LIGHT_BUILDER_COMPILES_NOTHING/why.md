@@ -12,6 +12,17 @@ none. A builder kept to such work adds little load, but only while nothing can c
     `rustc`, taking the path for the compiler. The fault is filed.
 - `code_turned_back`: the light tree compiled nothing, so nobody has checked a change of code made there. The work is kept and the next
   tree starts with it, so that the Rust builder does not begin again.
+  - A deletion can only break what still uses the thing deleted. The builder's reason and a search make that unlikely, and promotion, which
+    compiles and tests everything, shows the rest: a red ejects the deletion and a builder mends it. Holding a Rust builder's tree for it
+    costs more. Without a reason nobody has said why it should be safe, so it goes to a builder that compiles.
+  - The hand-in searches for a deleted file by its path from the root and, for a Rust file, its `mod` line. It leaves out comments and
+    documents, which run nothing. It cannot see a file named by a relative path, a function's callers or a setting's readers: for those
+    the builder's own search, given in the reason, is all there is before promotion.
+  - Every word and mark left is an old one in its order, since a deletion cuts within a line what it leaves behind there: an import, a call's
+    argument, a word a test pins. An array's length may be made smaller. A line that keeps its words and loses a `!` or a sign says
+    something else, so it is rewritten.
+  - The `done` line of such a hand-in in the pool's log carries its reason, and one ejected adds a `deletion-red` line to the lane's
+    log, so that the rule can be judged by the two counts.
   - A document is any `.md`; a data file (`.json`, `.jsonl`, `.txt`, `.tsv`, `.csv`, `.log`) under `docs/` or `specs/`; or a script under
     `docs/records/measurements/` or a decision's own `measurements/`. No crate compiles one in, and a test that reads one runs at the
     promotion. `docs/settings/` is left out, since it configures the tools, but for rows taken out of the citation baseline:

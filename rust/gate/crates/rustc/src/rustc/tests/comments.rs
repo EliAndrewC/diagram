@@ -120,3 +120,25 @@ fn a_held_tree_s_delta_is_read_from_its_own_start() {
         reply.stderr
     );
 }
+
+// Catches a light tree's deletion sent to a crate's tests, which are refused there, and one a Rust builder's tree would leave untested.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
+#[test]
+fn a_deletion_compiles_nothing_in_a_light_tree_alone() {
+    let dir = l7r_base::tempdir::TempDir::new("s1513-deletion");
+    for (name, line) in [("light1", "comments"), ("b1", "code")] {
+        let root = dir.path().join(name);
+        std::fs::create_dir_all(&root).unwrap();
+        held(&root);
+        std::fs::write(root.join("a.rs"), "fn f() {}\n").unwrap();
+        std::fs::write(root.join("b.rs"), "fn g() {}\n").unwrap();
+        commit(&root, "base");
+        git(&root, &["branch", "base"]);
+        std::fs::remove_file(root.join("a.rs")).unwrap();
+        let (got, why) = verdict(&root, "base");
+        assert_eq!(got, line, "{why}");
+        assert_eq!(why.contains("`Deletion safe: "), name == "light1", "{why}");
+        std::fs::write(root.join("b.rs"), "fn h() {}\n").unwrap();
+        assert_eq!(verdict(&root, "base").0, "code");
+    }
+}

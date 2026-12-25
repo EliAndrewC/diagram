@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/comments/src/comment_form/deletes.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
       "file": "rust/gate/crates/comments/src/comment_form/only.rs",
       "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
@@ -55,9 +59,14 @@
     "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
+    "rust/gate/crates/comments/src/comment_form/deletes.rs",
+    "rust/gate/crates/comments/src/comment_form/deletes/tests.rs",
     "rust/gate/crates/comments/src/comment_form/only.rs",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/comments/src/comment_form/tests.rs",
@@ -79,6 +88,10 @@
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
       "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S1513"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
@@ -170,6 +183,18 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/deletes.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/deletes/tests.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
     {
       "file": "rust/gate/crates/comments/src/comment_form/only.rs",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"

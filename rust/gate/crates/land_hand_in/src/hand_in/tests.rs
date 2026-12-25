@@ -113,9 +113,14 @@ const CLONE: Result<l7r_base::builder_pool::Base, String> = Ok(l7r_base::builder
 
 // `make builder-done T=T01 F=9001` as a hand-in, run in the tree, the base by `knob`.
 pub(super) fn handed(tree: &Path, knob: &str, first: FirstPass) -> Reply {
+    handed_saying(tree, knob, first, "9001 T01: the work")
+}
+
+// [`handed`] with `msg` as its MSG.
+pub(super) fn handed_saying(tree: &Path, knob: &str, first: FirstPass, msg: &str) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
     let base = l7r_base::builder_pool::hand_in_base(Some(knob));
-    run(&args, tree, ("9001 T01: the work", "", ""), &base, first)
+    run(&args, tree, (msg, "", ""), &base, first)
 }
 
 // Whether the clone holds `name`.

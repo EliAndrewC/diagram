@@ -1,4 +1,4 @@
-// A light tree's hand-in takes documents and comments. Code is turned back with the work kept; a conversion's code is only refused.
+// A light tree's hand-in takes documents, comments and deletions said to be safe. Code is turned back with the work kept; a conversion's code is only refused.
 
 use std::path::{Path, PathBuf};
 
@@ -157,4 +157,66 @@ fn a_commit_made_in_a_light_tree_is_judged_from_the_base_its_handout_recorded() 
     has(&said.stderr, "(rust/a.rs)");
     assert_eq!(git(&root, &["rev-parse", &format!("{KEPT}^")]), base);
     assert!(free(&root));
+}
+
+// The hand-in of `tree` by the message `msg`.
+fn saying(tree: &Path, msg: &str) -> l7r_gate_core::Reply {
+    super::handed_saying(tree, "clone", &clear, msg)
+}
+
+const WHY: &str = "the work\n\nDeletion safe: rust/a.rs - git grep finds no mod line and no caller";
+
+// Catches a deletion refused for want of a crate's tests, which a light tree cannot run, and a commit that lost the reason.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_deletion_said_to_be_safe_is_handed_in_from_a_light_tree() {
+    let (_dir, root, tree) = light("light-deletion", "[kind: docs/tooling] an unused file");
+    std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
+    landed(&saying(&tree, WHY));
+    assert!(holds(&root, DONE));
+    let message = git(&root, &["log", "-1", "--format=%B", DONE]);
+    has(&message, "Deletion safe: rust/a.rs - ");
+    // counted by the hand-in's one line of the pool's log
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let count = log
+        .matches("\"deletion\":\"Deletion safe: rust/a.rs - ")
+        .count();
+    assert_eq!(count, 1, "{log}");
+}
+
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_deletion_without_a_reason_or_still_named_is_turned_back() {
+    let (_dir, root, tree) = light("light-deletion-bare", "[kind: docs/tooling] an unused file");
+    std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
+    let said = saying(&tree, "the work");
+    has(&said.stderr, "TURNED BACK");
+    has(
+        &said.stderr,
+        "no line `Deletion safe: <what goes> - <why it is safe>` in MSG",
+    );
+    assert!(free(&root) && !holds(&root, DONE));
+
+    let (_dir, root, tree) = light(
+        "light-deletion-named",
+        "[kind: docs/tooling] an unused file",
+    );
+    commit(&tree, "its caller", &[("run.cfg", "rust/a.rs\n")]);
+    std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
+    let said = saying(&tree, WHY);
+    has(&said.stderr, "TURNED BACK");
+    has(&said.stderr, "rust/a.rs, which run.cfg still names");
+    assert!(free(&root) && !holds(&root, DONE));
+}
+
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn code_added_beside_a_deletion_is_turned_back() {
+    let (_dir, root, tree) = light("light-deletion-more", "[kind: docs/tooling] an unused file");
+    std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
+    put(&tree, "rust/b.rs", "fn b() {}\n");
+    let said = saying(&tree, WHY);
+    has(&said.stderr, "TURNED BACK");
+    has(&said.stderr, "(rust/b.rs)");
+    assert!(free(&root) && !holds(&root, DONE));
 }

@@ -799,6 +799,29 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     // the layout resolver finds the common directory, since the `.git` of a worktree is a file
     let common = l7r_base::layout::common_dir(tree)
         .ok_or_else(|| format!("{} is no git tree", tree.display()))?;
+    let done = taken_off(tree, &common, now, e)?;
+    if !matches!(done, Ejected::Settled { .. }) {
+        deletion_red(tree, &common, now, e)?;
+    }
+    Ok(done)
+}
+
+// The event of the lane's log for an ejected change whose message said its deletion was safe.
+pub const DELETION_RED: &str = "deletion-red";
+
+// Counts `e`'s change among the deletions that went red, where a light builder handed it in as one: a [`DELETION_RED`] line, by which
+// the rule that takes them untested is judged.
+fn deletion_red(tree: &Path, common: &Path, now: &str, e: &Ejection) -> Result<(), String> {
+    let message = must(tree, &["log", "-1", "--format=%B", &e.change])?;
+    let Some(said) = l7r_gate_comments::comment_form::deletes::reason(&message) else {
+        return Ok(());
+    };
+    let fields = json!({"batch": e.batch, "change": e.change, "feature": e.feature, "tasks": e.tasks, "why": e.why, "said": said});
+    write::append(common, now, DELETION_RED, &fields)
+}
+
+// [`eject`]'s work, `common` the tree's common git directory.
+fn taken_off(tree: &Path, common: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     let stops = refusals(tree)?;
     let dirty = git(tree, &["status", "--porcelain", "--untracked-files=no"])?.1;
     if !stops.is_empty() || !dirty.trim().is_empty() {
@@ -810,7 +833,7 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     }
     // the change leaves its batch all the same, so its `eject` line keeps the red's `why`, by which the tripwire counts it
     if let Some((cause, stops)) = develop_holds(tree, e)? {
-        return on_top(&common, now, e, (cause, &e.why, stops));
+        return on_top(common, now, e, (cause, &e.why, stops));
     }
     let mut old = branch_tip(tree, e)?;
     let mut tries = 0;
@@ -827,13 +850,13 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
         tries += 1;
         let (to, withs, undone) = match made(tree, e, &old)? {
             Ok(made) => made,
-            Err(Unmade::Cannot(no)) => return cannot(&common, now, e, no),
+            Err(Unmade::Cannot(no)) => return cannot(common, now, e, no),
             Err(Unmade::OnTop(stops)) => {
                 let cause = format!(
                     "a revert of {} reaches past its own files",
                     short(&e.change)
                 );
-                return on_top(&common, now, e, (&cause, "revert", stops));
+                return on_top(common, now, e, (&cause, "revert", stops));
             }
             Err(Unmade::Settled(revert)) => return Ok(Ejected::Settled { revert }),
         };
@@ -843,7 +866,7 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
             Swap::Lost(now_at) => old = now_at,
         }
     };
-    recorded(tree, &common, now, e, revert, &withs, undone)
+    recorded(tree, common, now, e, revert, &withs, undone)
 }
 
 // The tasks of `e` whose boxes the record at `rev`, the tip that the revert was made on, holds ticked. Their ticks would stand over

@@ -67,3 +67,16 @@
   - `measurements/results/2026-12-25T06-18-00Z/` - 19 of 502 tasks handed a light tree turned back; 26 builds refused there, 12 of them a
     path through the folder `rustc` read as the compiler (filed as 527 T72).
 - **Reopens**: a rule of what a light tree may run or hand in found in the code that this card does not hold.
+
+## A deletion with a stated reason is taken (2026-12-25, S1513)
+
+- **Weighed**: every deletion of code left to the Rust builders; deletions of files, settings and scripts taken but none in Rust code, as
+  the task was first filed; or any deletion with a reason to think it safe.
+  490 T95, 497 T73 and 500 T35 had each let one more kind of file in, by where it stands or whether its lines are comments; none asked
+  whether a change is safe unbuilt, the question here.
+- **Taken**: the last, the GM's ruling (S1513's file), in `code_turned_back`: a `Deletion safe:` line in the message, a search by the hand-in
+  for each file gone, promotion the test, and each such change ejected counted.
+- **Rejected**: Rust deletions left out, for fear that a red batch holds promotion up: the GM wanted them where there is a reason.
+- **Rejected**: a deletion without a reason held for its builder to add one: the ruling sends it to a builder that compiles, and
+  `make builder-checks` names the line beforehand.
+- **Reopens**: over 5 of the last 50 such deletions ejected (a GUESS).

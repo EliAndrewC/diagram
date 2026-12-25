@@ -14,7 +14,8 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
 - `lint_at_validation`: only validation lints, and the batch's one fix-up mends the red. A builder sent to repair a lint red lints, with
   `BUILDER_LINT=1`.
 - `comments_compile_nothing`: where a builder's whole change is comments, documents or records, `make builder-checks` runs only the format
-  and the checks that compile nothing. A setting under `docs/settings/`, and anything that cannot be read, counts as code. A change
+  and the checks that compile nothing. So too in a light tree for a deletion its hand-in takes
+  (`LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back`). A setting under `docs/settings/`, and anything that cannot be read, counts as code. A change
   misread as comments: `make rust-test CRATE=<dir>` runs the tests.
 - `green_confirmed_at_hand_in`: a hand-in runs no test, compile or lint. It is refused, nothing done, unless `make builder-checks` stands
   green for exactly this tree and for the code of each crate the work changes. A batch's or a lane's repair is asked for its crates' green

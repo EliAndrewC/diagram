@@ -62,6 +62,10 @@
       "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->"
     },
     {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->"
+    },
+    {
       "file": "scripts/gates/builder-green.sh",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     }
@@ -78,6 +82,7 @@
     "docs/process/GATE_PREFLIGHT_FIRST/history.md",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
+    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -131,6 +136,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "docs/records/measurements/2026-12-23/516-t03-dependents-tests/results.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1513"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",

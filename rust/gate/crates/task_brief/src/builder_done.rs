@@ -585,6 +585,12 @@ impl Found {
         if !self.also.is_empty() {
             line["also"] = json!(self.also);
         }
+        // a light tree's deletion of code, taken with nothing built: the reason it is safe, by which such hand-ins are counted
+        let message = self.message();
+        let deletion = l7r_gate_comments::comment_form::deletes::reason(&message);
+        if let Some(said) = deletion.filter(|_| l7r_base::builder_pool::is_light(tree)) {
+            line["deletion"] = json!(said);
+        }
         if let Some(base) = handed_in {
             line["handed_in"] = json!(true);
             line["base"] = json!(base);

@@ -82,8 +82,12 @@ fn code(tree: &Path, from: &str, now: &str) -> Result<Vec<String>, String> {
     Ok(more_than(tree, from, files.iter().map(String::as_str)))
 }
 
-// The crates of the code `changed` that no green over the same code as `now` names.
+// The crates of the code `changed` that no green over the same code as `now` names. None in a light tree, which can test no crate: its
+// hand-in has taken the change as a deletion alone (`light.rs`), and promotion tests it.
 fn owed(tree: &Path, changed: &[String], now: &str, greens: &[Green]) -> Vec<String> {
+    if l7r_base::builder_pool::is_light(tree) {
+        return Vec::new();
+    }
     let mut crates = crates_of(tree, changed.iter().map(String::as_str));
     for green in greens {
         if crates.is_empty() {

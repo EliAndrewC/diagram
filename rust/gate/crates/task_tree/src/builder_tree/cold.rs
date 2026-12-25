@@ -89,7 +89,7 @@ pub(super) fn finished(
 
 // What a light tree's handout says in place of its build cache.
 pub(super) const NO_CACHE: &str =
-    "a LIGHT tree: no build cache, nothing compiles there (documents and comments alone)";
+    "a LIGHT tree: no build cache, nothing compiles there (documents, comments, deletions)";
 
 // The handout with no tree free and the cap not in its way: one more tree, made cold and said to be - a `light` one `light<N>`. No
 // guard is built in it: a builder's tree runs a kept one (`tools_kept_any`, `scripts/hooks/lib/tool-source.sh`).

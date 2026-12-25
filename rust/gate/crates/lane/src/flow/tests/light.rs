@@ -128,6 +128,59 @@ fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
     assert_eq!(picked(), Some((vec!["T09".to_owned()], false)));
 }
 
+// A light builder's deletion that goes red is ejected as any change is, and counted apart: one `deletion-red` line with the reason its
+// message gave, which outlives the revert. A red change that said no such thing adds none.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_deletion_ejected_is_counted_with_the_reason_it_gave() {
+    use super::STAGING;
+    use l7r_gate_core::ci::fixtures::{git, put};
+    use l7r_gate_land_carry::eject_revert::{eject, Ejection, DELETION_RED};
+
+    let w = super::World::new("flow-light-deletion");
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    let commit = |message: &str| {
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", message]);
+        let sha = git(&lane, &["rev-parse", "HEAD"]);
+        git(&w.root, &["update-ref", STAGING, &sha]);
+        sha
+    };
+    put(&lane, "notes/old.sh", "echo old\n");
+    put(&lane, "notes/kept.sh", "echo kept\n");
+    commit("900 T03: the scripts");
+    let said = "Deletion safe: notes/old.sh - git grep finds no caller";
+    std::fs::remove_file(lane.join("notes/old.sh")).unwrap();
+    let deletion = commit(&format!("900 T01: an old script\n\n{said}"));
+    put(&lane, "notes/kept.sh", "echo other\n");
+    let other = commit("900 T02: other");
+    for (change, task) in [(&deletion, "T01"), (&other, "T02")] {
+        let e = Ejection {
+            branch: STAGING.to_owned(),
+            change: change.clone(),
+            feature: "900-flow".to_owned(),
+            tasks: vec![task.to_owned()],
+            snapshot: w.tip(STAGING),
+            batch: "check-1".to_owned(),
+            why: "red".to_owned(),
+            units: vec!["hooks-changed".to_owned()],
+            ..Ejection::default()
+        };
+        eject(&lane, "2026-12-25T19:00:00Z", &e).unwrap();
+    }
+    let log = w.common.join("l7r-lane/lane.jsonl");
+    let reds = l7r_lane::lane_log::lines_with(&log, &[DELETION_RED]);
+    assert_eq!(reds.len(), 1, "{reds:?}");
+    assert_eq!(reds[0]["change"], deletion.as_str());
+    assert_eq!(reds[0]["said"], said);
+    assert_eq!(reds[0]["why"], "red");
+    assert_eq!(
+        git(&lane, &["show", &format!("{STAGING}:notes/old.sh")]),
+        "echo old"
+    );
+}
+
 // A light builder with nothing to hand in ends with the runner's own step in its report: the session is not woken, and the task is the
 // Rust builders' at once, neither held off as one that stopped early nor offered to a light tree again.
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.

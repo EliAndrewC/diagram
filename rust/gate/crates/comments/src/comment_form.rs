@@ -7,6 +7,7 @@
 
 use l7r_gate_core::codeid::{find, raw_open};
 
+pub mod deletes;
 pub mod only;
 mod opener;
 mod strip;

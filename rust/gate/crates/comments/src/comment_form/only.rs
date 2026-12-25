@@ -39,13 +39,13 @@ pub fn work_base(common: &Path, tree: &Path) -> Option<String> {
 
 // Is `path` a file whose comments open `#` - a shell file, a Makefile, a TOML or YAML file - by the table the close-out's scope
 // reads ([`opener`])?
-fn hashed(path: &str, text: &str) -> bool {
+pub(super) fn hashed(path: &str, text: &str) -> bool {
     opener(path, &|| Some(text.to_owned())) == Some("#")
 }
 
 // The lines of such a file that are neither blank nor a `#` comment, in order: a `#!` line, and a blank or `#` line after one ending
 // `\` (a command it continues), kept as code.
-fn uncommented(text: &str) -> Vec<&str> {
+pub(super) fn uncommented(text: &str) -> Vec<&str> {
     let (mut before, mut out) = ("", Vec::new());
     for line in text.lines() {
         let t = line.trim_start();
@@ -62,7 +62,7 @@ fn uncommented(text: &str) -> Vec<&str> {
 // compiles one in, and a test that reads one runs at the promotion, as for a `.md`. It is told by where it stands and what kind of
 // file it is, never by its name: a list of names calls each new record code until a light tree is turned back for writing it.
 // `docs/settings/` is left out, since the tools are configured by it; a Rust source or a manifest is read as it is anywhere.
-fn document(path: &str) -> bool {
+pub(super) fn document(path: &str) -> bool {
     let ext = Path::new(path).extension().and_then(|e| e.to_str());
     match ext {
         Some("json" | "jsonl" | "txt" | "tsv" | "csv" | "log") => {

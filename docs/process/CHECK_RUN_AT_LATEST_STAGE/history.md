@@ -90,3 +90,10 @@
     minutes; validation's 301 red attempts of 449 held lint in 111 and coverage in 103, a failing test or build in 16 and a guard suite
     in 9, its last attempt on 2026-12-22. A hand-in took a median of 45 s, and 65 s on 2026-12-24, its waits among it.
 - **Reopens**: a rule found in the code, about the stage a check runs at, that this card does not hold.
+
+## A light tree's deletion waits for promotion (2026-12-25, S1513)
+
+- **Weighed**: a deletion of code in a light tree sent to a crate's tests, which are refused there, or to the checks that compile nothing.
+- **Taken**: the second, in `comments_compile_nothing`, so that its hand-in has a green to confirm; promotion tests it. In a Rust
+  builder's tree a deletion stays code.
+- **Reopens**: what reopens `LIGHT_BUILDER_COMPILES_NOTHING`'s entry of the same day.
