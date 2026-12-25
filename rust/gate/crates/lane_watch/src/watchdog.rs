@@ -482,8 +482,7 @@ pub fn cli(
             stray::found(at, &mut seen.borrow_mut(), &lines, now(), &strayed)
         },
         idle: &|| idle::live::found(common, now(), &idled),
-        // a recorded lane hold is a deliberate stop
-        held: &|| l7r_lane::deliberate::held(common),
+        held: &|tier| l7r_lane::deliberate::held(common, tier),
         stalls: &|| lane_stalls(common, env, now(), &bounds, &progressed),
     };
     // the same wait that `make lane-wait` waits by, stepped by the watch

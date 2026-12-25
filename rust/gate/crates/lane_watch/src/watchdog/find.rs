@@ -8,8 +8,9 @@
 // - a tier review or fix-up check that the lane owes and no event log shows dispatched (`lane_wake::owed`);
 // - a builder tree held past a limit with no live builder ([`super::orphan`]);
 // - a session's command that stands still ([`super::still`]), asked whether or not a lane hold stands;
-// - the stalls that the lane's records show ([`super::stall`]) and its lack of progress ([`super::progress`]);
-// - promotion standing idle with changes waiting ([`super::idle`]), asked whether or not a lane hold stands;
+// - the stalls that the lane's records show ([`super::stall`]) and its lack of progress ([`super::progress`]), but those of a tier that a
+//   lane hold holds ([`tier_of`]);
+// - promotion standing idle with changes waiting ([`super::idle`]), which names a hold that holds promotion;
 // - old code still run and tools built for nobody ([`super::stray`]), asked whether or not a lane hold stands;
 // - open owed items with no builder, agent or background task running, so that nothing would wake the session for them.
 //
@@ -18,6 +19,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_lane::deliberate::Tier;
 use serde_json::{json, Value};
 
 // The kind of a wake on the lines of the wait's own step (`super::watch`).
@@ -57,15 +59,25 @@ pub struct Readers<'a> {
     pub stray: &'a dyn Fn() -> Vec<Finding>,
     // Promotion standing idle, or held on purpose, not said this period ([`super::idle`]).
     pub idle: &'a dyn Fn() -> Option<Finding>,
-    // Whether a deliberate stop stands: a recorded lane hold (`l7r_lane::deliberate::held`).
+    // Whether a recorded lane hold holds a tier (`l7r_lane::deliberate::held`), whose own stalls are then no finding. What the hold did
+    // not stop still is. A pause of the pool stops nothing of the lane, so it is not read here.
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
-    // Under a hold the lane rests by choice, so no stall is a finding. What the hold did not stop still is: an owed dispatch,
-    // open owed items, a pick, an orphan. A pause of the pool stops nothing of the lane, so it is not read here.
-    pub held: &'a dyn Fn() -> bool,
+    pub held: &'a dyn Fn(Tier) -> bool,
 }
 
-// Every condition that holds. Open owed items count only with nothing running, and the lane's stalls are not asked under a
-// recorded lane hold.
+// The tier whose alarm the finding `f` is; none for one of the machine's, as the split token pool and the disk are, which no hold silences.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
+fn tier_of(f: &Finding) -> Option<Tier> {
+    use super::{progress, stall};
+    match f.kind {
+        progress::SLOW if f.evidence["check"] == true => Some(Tier::Promotion),
+        progress::SLOW | progress::MAIN | stall::HAND_IN | stall::QUEUED => Some(Tier::Validation),
+        progress::DEVELOP | stall::TIER_RED => Some(Tier::Promotion),
+        _ => None,
+    }
+}
+
+// Every condition that holds. Open owed items count only with nothing running, and a tier's stalls only where no lane hold holds it.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn find(r: &Readers) -> Vec<Finding> {
@@ -147,9 +159,9 @@ pub fn find(r: &Readers) -> Vec<Finding> {
     out
 }
 
-// What stands past its bound. Promotion idle comes first and is said each 10 minutes; it is asked under a lane hold too, since a hold
-// can stop validation alone, and it names the hold where that is what stopped it. A command that stands still, old code still run and, where no lane hold stands, the lane's stalls and its lack of progress
-// are each said once and then hourly; the status line's faults are each said once, whether a hold stands or not. The stand-in for a
+// What stands past its bound. Promotion idle comes first and is said each 10 minutes, naming the hold where one holds promotion. A command
+// that stands still, old code still run, and the lane's stalls and its lack of progress, less those of a tier that a lane hold holds, are
+// each said once and then hourly; the status line's faults are each said once, whether a hold stands or not. The stand-in for a
 // watchdog that is down asks these alone, because the other findings repeat at each check until the session acts, and the
 // session's own prompts and Stops say them.
 #[must_use]
@@ -157,9 +169,8 @@ pub fn standing(r: &Readers) -> Vec<Finding> {
     let mut out: Vec<Finding> = (r.idle)().into_iter().collect();
     out.extend((r.still)());
     out.extend((r.stray)());
-    if !(r.held)() {
-        out.extend((r.stalls)());
-    }
+    let held = |f: &Finding| tier_of(f).is_some_and(|t| (r.held)(t));
+    out.extend((r.stalls)().into_iter().filter(|f| !held(f)));
     out.extend((r.line)());
     out
 }

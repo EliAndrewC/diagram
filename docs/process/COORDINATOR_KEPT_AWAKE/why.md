@@ -138,15 +138,15 @@ Stop rule only the end of a turn and what it was written for, and no code reads 
   any of our stop hooks need to be updated to not fire on every stop when the soft cap is active?"). The pause's own mechanics,
   the soft cap's lift among them, are `POOL_TREES_KEPT_BUSY`'s. The watchdog reads no pause: it
   checks and wakes under one, for the same reason.
-- **`deliberate_stop`: a hold someone placed is not a stall.** A `make lane-hold` is recorded with its reason and time, and it
-  stops every runner, so the lane's work standing still under it is the hold working. The GM, 2026-12-17: "the stop hook itself
-  does not have a way to detect the difference between something that has been deliberately stopped for a reason and is
+- **`deliberate_stop`: a hold someone placed is not a stall.** A `make lane-hold` is recorded, and the work it stopped standing still is the
+  hold working. The GM, 2026-12-17: "the stop hook itself does not have a way to detect the difference between something that has been deliberately stopped for a reason and is
   currently stopped correctly, versus something that is not functioning". So under a hold, `lane_wait_running` holds no Stop,
-  the watchdog finds no stall but `promotion_idle`'s, and the wait writes its heartbeat owing nothing. Do instead: the
+  and the held tier's alarms are silent, promotion's heartbeat owing nothing. A hold names no tier and
+  leaves promotion running, so a tier is held until it begins a run after it. Do instead: the
   coordinator's passing Stop prints the hold's one line, once a day where the GM
   placed it, since he knows of it, and `LANE_HOLD_RELEASED`'s reminder says a forgotten hold once. What
   the hold did not stop still holds: `owed_dispatch_stop`, since a hold stops landings, not a tier review, and `unwoken_stop`,
-  since the owed list's dates are the session's own. A pool pause is no such stop of the lane (`pause_holds_wake`).
+  since the owed list's dates are the session's own. A pool pause is no such stop (`pause_holds_wake`).
 - **`restart_on_update`: an update reaches a running session only by a restart, and a restart ends its wake sources.** The command
   ends whoever runs it from inside, so the lane's runner makes it, looking every 60 s (GUESS); with no runner alive none is made.
   It restarts only the session whose last Stop the handover note names. A restart keeps the conversation, the flags and background

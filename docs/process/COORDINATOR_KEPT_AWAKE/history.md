@@ -1,3 +1,18 @@
+## A lane hold: every tier's alarms silent, or the held tier's alone (2026-12-24, in no task; the commit that adds this entry)
+
+- **Weighed**: a hold silencing every stall but `promotion_idle`, against the alarms of the tier it holds alone.
+- **Rejected**: every stall: the hold of 2026-12-22T19:24Z was for validation, and in the 54 hours after it promotion's runs of 43 to
+  119 minutes and `develop` an hour unmoved were said by nothing.
+- **Taken**: `deliberate_stop`, one reader for every alarm.
+- **Weighed**: a tier field on the hold, against the tier read from what has run since.
+- **Rejected**: the field: a hold already standing has none, and what runs under a hold is not held whatever its record says.
+- **Weighed**: a slow run said past three times its median, against past 30 minutes too.
+- **Rejected**: the median alone: 40 of those hours' 48 slow runs ended within 30 minutes, most of them green.
+- **Weighed**: every priority of the GM's an hour unmoved said, against one a free tree could take (`watchdog_idle_wake`).
+- **Rejected**: every one: 498 T32 was said on 2026-12-24 while its line stood only in the tree of the builder that filed it.
+- **Reopens**: a stall of a tier that ran under a hold unsaid; or slow-run lines judged incorrect more often than not (`make
+  watchdog-report`).
+
 ## Old code still run: found by the GM, or said by the watchdog (2026-12-24)
 
 - **Weighed**: the findings as they stood, against one that asks what code the live processes were started from.
@@ -130,14 +145,6 @@
   supervisor's lock so that a restart and a death line never both wake the session.
 - **Taken**: the gave-up line read as owed once; no dead-runner line while the supervisor holds its lock (486 T12; why.md).
 - **Reopens**: a gave-up line the session never saw.
-
-## A wait that has just delivered: dead, or still running (2026-12-02, 470 T33; 2026-12-15, 477 T543)
-
-- **Weighed**: a running wait read from `/proc` alone, against also a background launch of the session's with no notice yet.
-- **Rejected**: `/proc` alone: the Stop read it after the wait exited and held a stop while its notice was on the way (470 T33).
-- **Taken**: the launch counts (470 T33), only while its output was written within a minute, a GUESS (477 T543: a dead wait's
-  record had held the Stop quiet).
-- **Reopens**: a wake source the Stop passed that was not running.
 
 ## The watchdog's start: by the session, or by a hook (2026-12-13, 477 T488; 2026-12-14, 477 T515)
 

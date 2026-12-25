@@ -119,7 +119,8 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   twelve polls, well inside a builder's minutes, so a refusal for the count is asked again soon) or until `staging` or the coordinator's `HEAD` moves, the walk
   going on to the next listed task; only its first refusal under that list wakes the session. A run builder that stopped short
   with its work uncommitted in the tree its task still holds is briefed again there from its report or handoff, its end then
-  waking no one, up to twice (`RESUMES`, 2, a GUESS: the stopped builders seen each needed one more). A task the session briefed, or
+  waking no one, up to twice (`RESUMES`, 2, a GUESS: the stopped builders seen each needed one more).
+  With a handoff left for the next builder that end stands in the log alone; with neither a handoff nor a report it wakes, saying so. A task the session briefed, or
   a repair, that stopped so is briefed again by the runner before the run list's next task, its earlier briefs counted. From the third stop on a
   fresh read-only agent, `restart-review`, decides each further restart from every attempt's report and handoff, the task line and
   the tree's change, with no fixed maximum: a count cannot tell a task nearly done from one going nowhere. It looks for evidence of

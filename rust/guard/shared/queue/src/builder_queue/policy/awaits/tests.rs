@@ -20,6 +20,22 @@ fn a_reason_names_the_tasks_it_waits_for() {
     );
     assert_eq!(of("it waits on T10, T23"), tasks(&["498 T10", "498 T23"]));
     assert_eq!(of("its queue line waits on 451:T3"), tasks(&["451 T3"]));
+    // a feature by its whole name, another feature's task in a repair's tree, and what says more of the task
+    for (why, want) in [
+        ("overlaps 497-x T05,T06's held tree at rust/gate", "497 T05"),
+        ("overlaps 498 461:T82's held tree at rust/gate", "461 T82"),
+        ("it overlaps T23 in flight at rust/gate", "498 T23"),
+        (
+            "its queue line waits on T23's earlier entry, line 4",
+            "498 T23",
+        ),
+        (
+            "its queue line waits on 497:T05 (ticked on staging, not yet promoted to develop)",
+            "497 T05",
+        ),
+    ] {
+        assert_eq!(of(why), tasks(&[want]), "{why}");
+    }
 }
 
 #[test]

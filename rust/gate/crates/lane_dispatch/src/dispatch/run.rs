@@ -46,7 +46,8 @@
 // Run after the step, they would wait out a gate's minutes, for which the step holds the runner's loop.
 //
 // A run builder that ends owing the session, its task still holding its tree with the work uncommitted (a BLOCKED review, its
-// context cap), is briefed again there on a RESUME line ([`resume`]), its end then waking no one, up to [`RESUMES`] times. Past
+// context cap), is briefed again there on a RESUME line ([`resume`]), its end then waking no one unless it left neither a report nor a
+// handoff ([`handed_off`]), up to [`RESUMES`] times. Past
 // them a fresh reviewer decides each restart ([`restart`]). The walk never offers a held tree's task, so without this it would
 // wait for a brief by hand.
 //
@@ -55,6 +56,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_lane::lane_wake::heartbeat::SHOWN;
 use l7r_lane::lane_wake::silent::repair_of;
 use l7r_lane::lane_wake::INFO;
 use l7r_lane::pool_hold::run::Run;
@@ -552,29 +554,20 @@ pub fn ended(
         if let resume::Again::Started(_, kept) = &again {
             report.clone_from(kept);
         }
-        owed = owed.map(|o| format!("{o}{note}"));
+        // the handoff of one a builder or a reviewer took on; one that left neither that nor a report is still said
+        let at = restart::At { common, env, now };
+        let left = rebriefed.then(|| handed_off::left(at, d)).flatten();
+        let lost = rebriefed && left.is_none() && text.is_none();
+        owed = owed.map(|o| {
+            let o = if rebriefed {
+                handed_off::words(o, left.as_deref(), lost)
+            } else {
+                o
+            };
+            format!("{o}{note}")
+        });
         let report = report.as_str();
-        // where the runner ended the builder its line says why: for its silence, on its final message, past its bound with a
-        // check still running, or past its report ([`outlived`])
-        let by_runner = |why: Option<&str>| {
-            lines.iter().any(|l| {
-                l["event"] == moves::MOVE
-                    && l["move"] == super::reap::REAP
-                    && l["agent_log"] == out
-                    && why.is_none_or(|w| l["why"] == w)
-            })
-        };
-        let reaped = if super::silent::reaped_silent(&lines, out) {
-            format!("; {}", super::silent::ENDED_SILENT)
-        } else if by_runner(Some(super::finished::FINAL)) {
-            format!("; {}", super::finished::ENDED_FINAL)
-        } else if by_runner(Some(report::OVERDUE)) {
-            format!("; {}", report::ENDED_OVERDUE)
-        } else if by_runner(None) {
-            format!("; {ENDED_BY_RUNNER}")
-        } else {
-            String::new()
-        };
+        let reaped = report::reaped(&lines, out);
         let tree = d[FIELD].as_str().unwrap_or_default();
         let stalled = empty.filter(|_| before > 0);
         let line = match (&owed, empty) {
@@ -595,8 +588,12 @@ pub fn ended(
             ),
         };
         let mut fields = json!({"why": WHY, "task": name, "line": line});
-        if stalled.is_none() && (owed.is_none() || rebriefed) {
+        if stalled.is_none() && (owed.is_none() || rebriefed && !lost) {
             fields[INFO] = json!(true);
+            // its successor reads the handoff, so the end stands in the log alone, not even summed up at the next wake
+            if left.is_some() {
+                fields[SHOWN] = json!(true);
+            }
         }
         let mut mv = json!({"move": ENDED, "task": name, "agent_log": out, "owes": owed.is_some()});
         if let Some(r) = empty {
@@ -913,6 +910,8 @@ pub mod built;
 pub mod dry;
 // a builder that stopped before building, its task held off
 pub mod early;
+// an end whose builder left its handoff to the next
+pub mod handed_off;
 // a launch that started no builder: its step, its one retry, its tree released
 pub mod launch;
 // the builders' places as the runner counts them

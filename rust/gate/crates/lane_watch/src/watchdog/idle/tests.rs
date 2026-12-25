@@ -71,13 +71,12 @@ fn locked() -> Vec<Value> {
 }
 
 // The freeze of 2026-12-24 is said 3 minutes after check-3880's end, with the lock and its holder, then once each 10 minutes; the 19
-// minutes that check was in test are not counted. A lane hold under which the runner lives silences nothing.
+// minutes that check was in test are not counted.
 // Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
 #[test]
 fn a_tier_with_work_and_nothing_in_test_is_said_past_the_bound_and_each_period() {
     let (lines, c) = (locked(), change(t("17:59:42")));
-    let mut s = seen(&lines, &c);
-    s.hold = Some((None, "validation is off".to_owned()));
+    let s = seen(&lines, &c);
     assert_eq!(idle(&s, &[], t("18:21:27"), &B), None);
     let f = idle(&s, &[], t("18:21:28"), &B).unwrap();
     assert_eq!(f.kind, IDLE);
@@ -225,17 +224,10 @@ fn what_is_held_on_purpose_is_named_as_that_once_and_is_no_freeze() {
         f.line
     };
     let mut s = seen(&lines, &c);
-    s.hold = Some((Some(t("18:30:00")), "9 min, by the GM: a talk".to_owned()));
-    s.runner = false;
-    s.supervisor = false;
+    s.hold = Some("9 min, by the GM: a talk".to_owned());
     let l = purpose(&s);
     let want = "watchdog: promotion is held on purpose, no freeze: a lane hold stands (9 min, by the GM: a talk); make lane-release";
     assert!(l.starts_with(want), "{l}");
-    // the tier ran under the hold, so the hold did not stop it: its dead runner is a freeze
-    s.hold = Some((Some(t("17:00:00")), "a hold of validation".to_owned()));
-    let l = idle(&s, &[], now, &B).unwrap().line;
-    let freeze = l.contains("STANDS IDLE") && l.contains("no runner is alive");
-    assert!(freeze, "{l}");
     let short = || Some("r7".to_owned());
     let mut s = seen(&lines, &c);
     s.short = &short;
@@ -333,6 +325,12 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     l7r_lane::lane_hold::write(&common, &hold).unwrap();
     let f = found(&common, 2000.0 + IDLE_S, &B).unwrap();
     assert!(f.line.contains("by the GM: a talk"), "{}", f.line);
+    // the tier ran under the hold, which therefore held validation alone: its dead runner is a freeze
+    let ran = json!({"tier": "check", "id": "c1"});
+    crate::log::append(&common, "1970-01-01T00:10:00Z", "snapshot", &ran).unwrap();
+    let f = found(&common, 2000.0 + IDLE_S, &B).unwrap();
+    let freeze = f.line.contains("STANDS IDLE") && f.line.contains("no runner is alive");
+    assert!(freeze, "{}", f.line);
     assert_eq!(repair(&common, "r9"), Repair::Closed);
     let entry = json!({"utc": "2026-12-07T14:05:26Z", "repair": "r9", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-abc", "why": "main", "units": []});
     let file = common.join(crate::log::DIR).join(crate::repairs::FILE);

@@ -173,7 +173,8 @@ fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_repor
     // its end read once, and woke no one: the runner took it on
     let ends = moves_named(&h.common, ENDED);
     assert_eq!(ends.len(), 1);
-    assert!(woke(&h.common).is_empty());
+    // nor is it summed up at the next wake: its handoff is the next builder's to read
+    assert_eq!(take_unread_split(&h.common), []);
     let said = log::read(&h.common)
         .to_vec()
         .into_iter()
@@ -186,6 +187,32 @@ fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_repor
             .contains("the runner briefed it again in its tree (resume 1 of 2)"),
         "{said}"
     );
+    let named = format!("; its handoff {}", handoff.display());
+    assert!(said["line"].as_str().unwrap().contains(&named), "{said}");
+}
+
+// A builder stopped at its context cap writes its handoff and no report: its end stands in the log alone, said by the handoff, and
+// never as a report unwritten.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn an_end_that_left_its_handoff_and_no_report_stands_in_the_log_alone() {
+    let h = held("ha-handoff", "unread");
+    std::fs::remove_file(&h.report).unwrap();
+    let handoffs = h.common.join("l7r-handoffs");
+    std::fs::create_dir_all(&handoffs).unwrap();
+    let handoff = handoffs.join("T16-a1b2c3.md");
+    std::fs::write(&handoff, "what is built\n").unwrap();
+    let _ = swept(&h);
+    assert_eq!(moves_named(&h.common, DISPATCHED).len(), 2);
+    assert_eq!(take_unread_split(&h.common), []);
+    let lines = log::read(&h.common).to_vec();
+    let said = lines.iter().find(|l| l["event"] == "owed").unwrap();
+    let line = said["line"].as_str().unwrap();
+    let want = format!(
+        "ended - it wrote its handoff {}; the runner briefed",
+        handoff.display()
+    );
+    assert!(line.contains(&want), "{line}");
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -246,7 +273,11 @@ fn a_builder_that_left_no_report_or_handoff_is_briefed_again_on_its_tree_s_chang
     assert!(std::fs::read_to_string(&out).unwrap().contains(
         "it left no report or handoff: read the tree's changes (git status, git diff) first"
     ));
-    assert!(woke(&h.common).is_empty());
+    // the one end taken on that wakes, and it says which
+    let w = woke(&h.common);
+    assert_eq!(w.len(), 1, "{w:?}");
+    let lost = "ended - it wrote no report and no handoff; the runner briefed it again";
+    assert!(w[0].contains(lost), "{}", w[0]);
 }
 
 // A repair's builder is briefed again under the repair's turn, so that the path that filed it does not dispatch it meanwhile. The

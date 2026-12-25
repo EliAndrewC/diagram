@@ -49,10 +49,20 @@ pub fn awaits(key: &str, why: &str) -> Awaits {
     }
 }
 
-// `n` as a task's whole name, one with no feature of its own being `key`'s; none where it names no task.
+// `n` as a task's whole name, one with no feature of its own being `key`'s; none where it names no task. What follows it in brackets or
+// as a possessive says more of it (`497:T05 (ticked on staging`, `T23's earlier entry`), a feature may carry its name (`497-x T05`),
+// and a repair's tree names another feature's task after its own (`498 461:T82`).
 fn task(key: &str, n: &str) -> Option<String> {
     let digits = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit());
+    let n = n.split(" (").next().unwrap_or_default();
+    let n = n.split("'s ").next().unwrap_or_default();
+    let n = n
+        .rsplit(' ')
+        .next()
+        .filter(|t| t.contains(':'))
+        .unwrap_or(n);
     let (feature, id) = n.split_once([' ', ':']).unwrap_or((key, n));
+    let feature = feature.split('-').next().unwrap_or_default();
     let is_id = id.strip_prefix('T').is_some_and(digits);
     (digits(feature) && is_id).then(|| format!("{feature} {id}"))
 }

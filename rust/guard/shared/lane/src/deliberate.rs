@@ -1,9 +1,12 @@
 // A deliberate stop. A recorded `make lane-hold` (`crate::lane_hold`, `l7r-lane/hold.json`) is a stop someone chose, its reason and time on
-// record, and it stops every runner. While it stands, a lane at rest is the hold working and no stall, and the guards must tell the two
-// apart: the Stop guard for an idle pool does not ask its stall holds (`Lane::Stalled`, `Lane::Held`), the watchdog finds no stall but promotion
-// idle that the hold did not cause, and the wait's heartbeat is written as a line that owes nothing ([`held`]). What the hold did not stop still counts: an
-// owed review dispatch, and an owed list with nothing to wake the session. A pool pause is no deliberate stop of the lane, since it stops
-// handouts while the work in flight goes on to land, so it silences none of this.
+// record, and it stops the lane's runner. While it stands, a lane at rest is the hold working and no stall, and the guards must tell the two
+// apart: the Stop guard for an idle pool does not ask its stall holds (`Lane::Stalled`, `Lane::Held`). A pool pause is no deliberate stop of
+// the lane, since it stops handouts while the work in flight goes on to land, so it silences none of this.
+//
+// A HOLD SILENCES THE ALARMS OF WHAT IT HOLDS, AND NOTHING ELSE. Each alarm of a tier asks [`held`] for its own [`Tier`]: the watchdog's
+// stalls, slow runs and unmoved branches, promotion idle, and the wait's heartbeat and unheld repairs, which are then written as lines that
+// owe nothing. An alarm of neither tier, an owed review dispatch and the owed list are silenced by no hold. No alarm has a rule of its own:
+// one hold of validation, read as a hold of everything, once silenced promotion's alarms for two days.
 //
 // A hold that may be forgotten is named by a reminder said once ([`remind_once`]): one past [`REMIND_S`], or with hand-ins waiting under it
 // past `LANE_HOLD_STALE_S`, holds the coordinator's Stop once with the hold's line and its release command. To hold every Stop until an
@@ -13,10 +16,13 @@
 
 use std::path::{Path, PathBuf};
 
-use serde_json::json;
+use serde_json::{json, Value};
 
 use crate::lane_hold::Standing;
-use l7r_base::names::lane_dir;
+use crate::lane_log::lines_with;
+use crate::lane_wake::{CHECK_LOCK, SUPERVISE_CHECK_LOCK};
+use l7r_base::names::{lane_dir, LANE_LOG};
+use l7r_lane_facts::runner::lock_held;
 
 // GUESS knob (`DELIBERATE_STOP_REMIND_S`): how old a hold grows before the Stop is held once with a reminder. Two hours: a hold for a hand
 // landing ends with its one gate run, and the slowest gate attempt measured took under half an hour, so a hold past two hours is more
@@ -29,11 +35,49 @@ pub const REMIND_KNOB: &str = "DELIBERATE_STOP_REMIND_S";
 // The file that records the reminder said, in the lane's directory: the hold's key, so each hold is reminded once.
 pub const REMINDED: &str = "deliberate-reminded.json";
 
-// Whether a deliberate stop stands under the git common directory `common`: a recorded lane hold, as every reader reads one (a
-// file that does not parse is a hold all the same, `lane_hold::read`).
+// A tier of the lane, as an alarm belongs to one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tier {
+    // `develop` to `origin/main`, by the lane's runner.
+    Validation,
+    // `staging` to `develop`, by the correctness tier's runner.
+    Promotion,
+}
+
+impl Tier {
+    // Whether the lane's line `l` shows this tier begin work: its runner started, or a snapshot or a batch taken.
+    fn begins(self, l: &Value) -> bool {
+        let (check, takes) = match self {
+            Self::Validation => (false, "batch"),
+            Self::Promotion => (true, "snapshot"),
+        };
+        (l["tier"] == "check") == check && (l["event"] == "start" || l["event"] == takes)
+    }
+}
+
+// Whether a recorded lane hold under the git common directory `common` holds `tier`. A hold's record names no tier, so what the tier has
+// done since tells: one that has begun work since the hold was placed is not held by it. A live runner of promotion's, or its supervisor,
+// tells the same. The lane's own runner does not, since a hold lets it finish its batch in flight, and nor do the lines of that batch's end.
+// A hold with no time that can be read, as of a file that does not parse, holds whatever has no live runner.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 #[must_use]
-pub fn held(common: &Path) -> bool {
-    crate::lane_hold::read(common).is_some()
+pub fn held(common: &Path, tier: Tier) -> bool {
+    let Some(hold) = crate::lane_hold::read(common) else {
+        return false;
+    };
+    let lives = || lock_held(common, CHECK_LOCK) || lock_held(common, SUPERVISE_CHECK_LOCK);
+    if tier == Tier::Promotion && lives() {
+        return false;
+    }
+    let Some(placed) = l7r_base::iso::parse(&hold.utc) else {
+        return true;
+    };
+    let log = lane_dir(common).join(LANE_LOG);
+    !lines_with(&log, &["\"start\"", "\"snapshot\"", "\"batch\""])
+        .iter()
+        .filter(|l| tier.begins(l))
+        .filter_map(|l| l7r_base::iso::parse(l["utc"].as_str()?))
+        .any(|t| t > placed)
 }
 
 // The ONE line a passing Stop prints while the hold `s` stands, its release command under `clone`.

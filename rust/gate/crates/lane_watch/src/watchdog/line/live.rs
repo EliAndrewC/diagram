@@ -6,6 +6,9 @@
 // since those past the places cannot start and the list can hold a hundred names, with each one handed in and not yet on `develop`.
 // One without a mark that `make pool-hold` holds is stopped on record: it is left out and takes no place.
 //
+// One whose line `staging` does not hold is no priority yet, takes no place and starts no clock: a task filed in a builder's tree stands
+// there alone until that builder hands in, so no free tree could take it.
+//
 // A MOVE of a task is a line of the pool's log that takes, briefs or hands it in, or a line of the lane's log naming its commit. A
 // builder at work in its tree is moving it now, so its clock starts when that builder stops. It has LANDED once its box is ticked and
 // its commit, where the pool's log holds one, is on `develop`.
@@ -141,7 +144,7 @@ fn details(detail: &str, name: &str) -> bool {
 }
 
 // Whether a builder works in a tree of `held` that holds the task `task`: held, and not one `shown` names as standing with
-// no builder.
+// no builder. A repair's tree names another feature's task with its feature (`names::own`).
 fn worked(held: &[Held], shown: &Shown, task: &str) -> bool {
     held.iter().any(|t| {
         let key = t.feature.split('-').next().unwrap_or_default();
@@ -150,7 +153,11 @@ fn worked(held: &[Held], shown: &Shown, task: &str) -> bool {
             .iter()
             .chain(&shown.waiting)
             .chain(&shown.asking);
-        details(&format!("{key} {}", t.tasks.join(",")), task) && !idle.any(|n| *n == name(t))
+        let holds = |x: &String| {
+            let (k, id) = l7r_base::names::own(key, x);
+            task == format!("{k} {id}")
+        };
+        t.tasks.iter().any(holds) && !idle.any(|n| *n == name(t))
     })
 }
 
@@ -200,7 +207,10 @@ fn priorities(
         if placed && places == 0 && commit.is_none() {
             continue;
         }
-        let ticked = mark(clone, &n) == Mark::Ticked;
+        let ticked = match mark(clone, &n) {
+            Mark::Absent => continue,
+            m => m == Mark::Ticked,
+        };
         if ticked && commit.is_none_or(|c| landed.contains(c)) {
             continue;
         }
@@ -226,9 +236,11 @@ fn priorities(
 // Whether something in motion explains why the priority `name` has not moved, so that nobody owes it an act:
 // - it is handed in and its hand-in was not ejected: promotion carries it, whose own stalls the watchdog says (`super::super::stall`);
 // - the ranking leaves it out because it is in work, waits for a time its line gives, or waits for a task a builder is at work on
-//   now ([`worked`]) - the one that holds its files, or any its line waits on. A tree that stands empty explains nothing.
+//   now ([`worked`]) - the one that holds its files, or any its line waits on, or one that such a task waits on in its turn. A tree
+//   that stands empty explains nothing.
 //
-// It ranks the whole pool, so it is asked only of a priority about to be said.
+// It reads the kept ranking, which made afresh takes seconds, so it is asked only of a priority about to be said.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 #[must_use]
 pub fn moving(common: &Path, shown: &Shown, name: &str) -> bool {
     let pool = crate::log::pool_lean(common);
@@ -247,19 +259,29 @@ pub fn moving(common: &Path, shown: &Shown, name: &str) -> bool {
             return !ejected();
         }
     }
-    let ranking = policy::ranked(&crate::git::pool_tree(common), "");
-    let key = name.split(' ').next().unwrap_or_default();
-    match left_out(&ranking, name).map(|why| awaits(key, &why)) {
-        Some(Awaits::Itself) => true,
-        Some(Awaits::Tasks(on)) => {
-            let held: Vec<Held> = l7r_base::builder_pool::read(common)
-                .into_iter()
-                .filter(|t| !t.free())
-                .collect();
-            on.iter().any(|t| worked(&held, shown, t))
+    let ranking = policy::kept::ranked(
+        &crate::git::pool_tree(common),
+        &l7r_lane::lane_wake::Reading::new(common.to_path_buf()),
+    );
+    let waits = |task: &str| {
+        let key = task.split(' ').next().unwrap_or_default();
+        left_out(&ranking, task).map(|why| awaits(key, &why))
+    };
+    let mut todo = match waits(name) {
+        Some(Awaits::Itself) => return true,
+        Some(Awaits::Tasks(on)) => on,
+        Some(Awaits::Other) | None => return false,
+    };
+    let mut seen = HashSet::from([name.to_owned()]);
+    while let Some(task) = todo.pop() {
+        if worked(&ranking.held, shown, &task) {
+            return true;
         }
-        Some(Awaits::Other) | None => false,
+        if let Some(Awaits::Tasks(on)) = waits(&task).filter(|_| seen.insert(task)) {
+            todo.extend(on);
+        }
     }
+    false
 }
 
 // The tasks among the priority findings `found` whose wait is explained ([`moving`]).

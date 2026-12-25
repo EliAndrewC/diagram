@@ -1,7 +1,7 @@
 // A deliberate stop: a recorded lane hold is read, said in one line, and reminded of once past its bound.
 
 use super::{
-    bound, due, gms, held, line, line_due, remind_once, reminded_path, REMIND_KNOB, REMIND_S,
+    bound, due, gms, held, line, line_due, remind_once, reminded_path, Tier, REMIND_KNOB, REMIND_S,
     SAID_AGAIN_S,
 };
 use crate::lane_hold::{self, Hold, Standing};
@@ -27,14 +27,53 @@ fn standing(utc: &str, age_s: Option<f64>, waiting: usize) -> Standing {
 #[test]
 fn a_recorded_hold_is_a_deliberate_stop_and_a_pause_is_not() {
     let t = TempDir::new("deliberate-held");
-    assert!(!held(t.path()));
+    let both = || [Tier::Validation, Tier::Promotion].map(|x| held(t.path(), x));
+    assert_eq!(both(), [false, false]);
     // a pause stops handouts, not the lane: no deliberate stop of the lane
     crate::pool_hold::pause(t.path(), "the filesystem cutover", "2026-11-28T19:00:00Z").unwrap();
-    assert!(!held(t.path()));
+    assert_eq!(both(), [false, false]);
     lane_hold::write(t.path(), &standing("2026-11-28T19:00:00Z", None, 0).hold).unwrap();
-    assert!(held(t.path()));
+    assert_eq!(both(), [true, true]);
     let said = line(&standing("x", Some(60.0), 1), Path::new("/c"));
     assert!(said.starts_with("a deliberate stop: the lane is HELD (by the coordinator: the GM's wind-down), 1 hand-in(s) waiting under it - no runner starts until: make -C /c lane-release"), "{said}");
+}
+
+// The hold of 2026-12-22T19:24:04Z, placed for validation while its batch was in flight: promotion went on, so it is not held, and the
+// batch's own end does not free validation. A tier is freed by its own work alone, begun after the hold was placed.
+// Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
+#[test]
+fn a_hold_holds_the_tier_that_has_not_begun_work_since() {
+    let t = TempDir::new("deliberate-tiers");
+    let common = t.path();
+    let both = || [Tier::Validation, Tier::Promotion].map(|x| held(common, x));
+    let log = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
+    let hold = |utc: &str| lane_hold::write(common, &standing(utc, None, 0).hold).unwrap();
+    hold("2026-12-22T19:24:04Z");
+    let line = |at: &str, event: &str, tier: &str| {
+        format!("{{\"utc\":\"2026-12-22T{at}Z\",\"event\":\"{event}\",\"tier\":\"{tier}\"}}\n")
+    };
+    let mut text = line("19:00:00", "batch", "") + &line("19:24:04", "snapshot", "check");
+    let mut now = |more: &str| {
+        text.push_str(more);
+        std::fs::write(&log, &text).unwrap();
+        both()
+    };
+    let ends = line("19:30:00", "landed", "") + &line("19:30:00", "run", "check");
+    assert_eq!(now(&ends), [true, true]);
+    assert_eq!(now(&line("19:31:00", "snapshot", "check")), [true, false]);
+    assert_eq!(now(&line("19:32:00", "batch", "")), [false, false]);
+    // a later hold, under which neither has begun
+    hold("2026-12-22T20:00:00Z");
+    assert_eq!(both(), [true, true]);
+    // a file that does not parse gives no time, and holds both; a live runner of promotion's is not held
+    std::fs::write(lane_hold::path(common), "x").unwrap();
+    assert_eq!(both(), [true, true]);
+    for lock in [super::CHECK_LOCK, super::SUPERVISE_CHECK_LOCK] {
+        let file = l7r_base::names::lane_dir(common).join(lock);
+        let live = l7r_base::tool::flock_within(&file, 0.0).unwrap();
+        assert_eq!(both(), [true, false], "{lock}");
+        drop(live);
+    }
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.

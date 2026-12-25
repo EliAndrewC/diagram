@@ -32,6 +32,7 @@ fn tier_before(next: &str) -> Vec<Value> {
 fn bounds() -> Bounds {
     Bounds {
         slow_x: 3.0,
+        slow_s: 0.0,
         unmoved_s: 3600.0,
         again_s: 3600.0,
     }
@@ -134,6 +135,20 @@ fn check_3485_is_said_slow_with_its_token_waits_once_a_period() {
     .is_none());
     let all = tier_before("none");
     assert_eq!(running(&all, &CHECK).unwrap().0, "check-3486");
+}
+
+// A run past three times a short median is said only once it has also run the least time that is worth a line.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_run_past_a_short_median_is_not_said_before_the_floor() {
+    let lines = tier_before("check-3486");
+    let b = Bounds {
+        slow_s: 70.0 * 60.0,
+        ..bounds()
+    };
+    let said = |now: &str| slow((&lines, &[]), &CHECK, at(now), &b, &reads(&|_| None)).is_some();
+    assert!(!said("2026-12-21T18:07:05Z"));
+    assert!(said("2026-12-21T18:07:06Z"));
 }
 
 // check-3483, which ran 88.4 minutes and ended red, is said 40 minutes in. Its line says that its log is missing and gives the
@@ -313,6 +328,7 @@ fn found_says_each_in_order_and_the_knobs_read() {
         Bounds::of(&env, 60.0),
         Ok(Bounds {
             slow_x: 4.0,
+            slow_s: super::SLOW_S,
             unmoved_s: super::UNMOVED_S,
             again_s: 60.0
         })

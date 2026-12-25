@@ -243,7 +243,8 @@ fn promotion_idle_said_quiets_the_heartbeat_until_a_snapshot() {
 }
 
 // Under a recorded lane hold, `staging` untaken past the ceiling is still written as the heartbeat's line, once a period, but as
-// `info`: the lane rests by choice, so it wakes no one.
+// `info`: the lane rests by choice, so it wakes no one. A hold that promotion ran under holds it no more.
+// Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
 #[test]
 fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
     let t = told::dir("lane-wake-heartbeat-stopped");
@@ -269,7 +270,8 @@ fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
         wind_down: false,
     };
     l7r_lane::lane_hold::write(&common, &hold).unwrap();
-    let now = || at + 2.0 * HEARTBEAT_S + 10.0;
+    let clock = std::cell::Cell::new(at + 2.0 * HEARTBEAT_S + 10.0);
+    let now = || clock.get();
     let alive = || false;
     let w = Wait {
         common: &common,
@@ -298,4 +300,13 @@ fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
         .collect();
     assert_eq!(beats.len(), 1, "{beats:?}");
     assert_eq!(beats[0][l7r_lane::lane_wake::INFO], true);
+    // promotion ran after the hold was placed, so the hold is none of its own and the next period's line owes
+    let ran = serde_json::json!({"tier": "check"});
+    log::append(&common, "2026-01-01T00:00:01Z", "start", &ran).unwrap();
+    clock.set(clock.get() + HEARTBEAT_S);
+    let all = log::read(&common);
+    assert!(super::super::beat(&w, &all, &all).unwrap());
+    let last = log::read(&common).last().cloned().unwrap();
+    assert_eq!(last["why"], "heartbeat");
+    assert!(last.get(l7r_lane::lane_wake::INFO).is_none(), "{last}");
 }

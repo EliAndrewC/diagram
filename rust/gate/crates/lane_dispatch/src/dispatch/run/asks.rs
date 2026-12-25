@@ -6,7 +6,7 @@
 #[must_use]
 pub fn owes(text: Option<&str>) -> Option<String> {
     let Some(text) = text else {
-        return Some("it wrote no report".to_owned());
+        return Some(super::handed_off::NO_REPORT.to_owned());
     };
     let state = text
         .lines()

@@ -4,7 +4,8 @@
 use l7r_gate_task_tree::told;
 use serde_json::json;
 
-use super::{find, last_write, transcript, Live, Readers};
+use super::super::{disk, progress, stall};
+use super::{find, last_write, transcript, Finding, Live, Readers, Tier};
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
@@ -50,7 +51,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
             }]
         },
         line: &Vec::new,
-        held: &|| held.get(),
+        held: &|_| held.get(),
     };
     let all = find(&r);
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
@@ -115,10 +116,56 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         idle: &|| None,
         stray: &Vec::new,
         line: &Vec::new,
-        held: &bool::default,
+        held: &|_| false,
     };
     assert!((none.state)(&held_b4()).is_none());
     assert!(find(&none).is_empty());
+}
+
+// Each alarm of a tier is said under a hold of the other tier and is silent under a hold of its own; the machine's own, of no tier, is
+// said under both.
+// Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
+#[test]
+fn each_alarm_is_silent_under_a_hold_of_its_own_tier_and_said_under_the_other_s() {
+    let (promotion, validation) = (Some(Tier::Promotion), Some(Tier::Validation));
+    let alarms = [
+        (progress::SLOW, json!({"check": true}), promotion),
+        (progress::SLOW, json!({"check": false}), validation),
+        (progress::DEVELOP, json!({}), promotion),
+        (progress::MAIN, json!({}), validation),
+        (stall::TIER_RED, json!({}), promotion),
+        (stall::HAND_IN, json!({}), validation),
+        (stall::QUEUED, json!({}), validation),
+        (progress::SPLIT, json!({}), None),
+        (disk::KIND, json!({}), None),
+    ];
+    for (kind, evidence, own) in alarms {
+        for held in [Tier::Promotion, Tier::Validation] {
+            let r = Readers {
+                due: &Vec::new,
+                free_pick: &|| None,
+                dispatch: &|| None,
+                open: &Vec::new,
+                busy: &bool::default,
+                orphans: &Vec::new,
+                state: &|_| None,
+                still: &Vec::new,
+                stalls: &|| {
+                    vec![Finding {
+                        kind,
+                        line: "watchdog: an alarm".to_owned(),
+                        evidence: evidence.clone(),
+                    }]
+                },
+                idle: &|| None,
+                stray: &Vec::new,
+                line: &Vec::new,
+                held: &|tier| tier == held,
+            };
+            let said = find(&r).len() == 1;
+            assert_eq!(said, own != Some(held), "{kind} {evidence} under {held:?}");
+        }
+    }
 }
 
 // An orphan's hold is named with its report's STATE line, in the line and in its evidence.
@@ -138,7 +185,7 @@ fn an_orphan_is_named_with_its_report_s_state() {
         idle: &|| None,
         stray: &Vec::new,
         line: &Vec::new,
-        held: &bool::default,
+        held: &|_| false,
     };
     let all = find(&r);
     let want =
@@ -525,7 +572,7 @@ fn the_line_s_faults_are_said_under_a_hold_and_an_orphan_s_tree_once() {
                 fault("over-count", ""),
             ]
         },
-        held: &|| true,
+        held: &|_| true,
     };
     let kinds = |f: &[super::Finding]| f.iter().map(|f| f.line.clone()).collect::<Vec<_>>();
     let all = kinds(&find(&r));

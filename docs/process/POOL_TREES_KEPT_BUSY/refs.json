@@ -58,6 +58,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/handed_off.rs",
+      "citation": "// PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/research/start.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
@@ -222,6 +226,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/early.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/early/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/handed_off.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/one_path/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/refused/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs",
@@ -433,6 +438,14 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "491 T68"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "491 T70"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "494 T35"
     },
     {
@@ -454,6 +467,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "498 T06"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "498 T23"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -1811,6 +1828,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/early/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/handed_off.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {

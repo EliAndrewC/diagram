@@ -3,6 +3,7 @@
 // parallel, unseen by the overlap rule.
 
 use super::*;
+use crate::builder_queue::policy::awaits::{awaits, Awaits};
 use crate::builder_queue::policy::held::{named, named_in, Crates};
 
 const FAITHFUL: &str = "## Review history\n\n- 2026-12-01, round 1: FAITHFUL.\n";
@@ -66,6 +67,11 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
         why("462 T301").as_deref(),
         Some("overlaps 9101 T12's held tree at rust/guard/shared")
     );
+    // and read back to the task that holds it
+    for n in ["9101 T13", "462 T301"] {
+        let on = awaits("9101", &why(n).unwrap());
+        assert_eq!(on, Awaits::Tasks(vec!["9101 T12".to_owned()]), "{n}");
+    }
     assert!(
         why("9101 T14").is_none() && why("9101 T12").is_none(),
         "{:?}",

@@ -108,6 +108,7 @@ impl World {
 }
 
 // The recorded count, never the environment's; and the holds of the empty trees, one the orphan finding has said left to it.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_counts_are_the_recorded_ones_and_an_empty_tree_carries_its_hold() {
     let w = World::new("line-live-counts");
@@ -142,6 +143,7 @@ fn the_counts_are_the_recorded_ones_and_an_empty_tree_carries_its_hold() {
 
 // Each stage shown at work with nothing alive, then with each thing that can be: a command in its tree, the runner's agent, a builder
 // in the repair's tree, the session's agent.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_stage_is_idle_with_no_process_and_not_with_any_one_of_its_own() {
     let w = World::new("line-live-stages");
@@ -179,6 +181,7 @@ fn a_stage_is_idle_with_no_process_and_not_with_any_one_of_its_own() {
 }
 
 // Validation off, by the lane's hold or by its switch, is said as such and never as a stage with no process.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn validation_switched_off_is_named_by_what_switched_it() {
     let w = World::new("line-live-off");
@@ -212,6 +215,7 @@ fn validation_switched_off_is_named_by_what_switched_it() {
 }
 
 // The priorities judged and their moves, over one feature: a place for each builder, the marked ones past the places and the holds.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_the_builders() {
     let w = World::new("line-live-priorities");
@@ -265,7 +269,8 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
         ("b2", "9001-x", "T09"),
         ("b3", "9001-x", "T07"),
     ]);
-    let names: Vec<String> = ["T01", "T05", "T02", "T04", "T06", "T03", "T08"]
+    // T77's line is in a builder's tree alone: named, marked, and neither told nor given a place
+    let names: Vec<String> = ["T01", "T77", "T05", "T02", "T04", "T06", "T03", "T08"]
         .iter()
         .map(|t| format!("9001 {t}"))
         .collect();
@@ -279,6 +284,7 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
     .unwrap();
     pool_hold::named::set(&w.common, "9001 T07", "do this first", SINCE).unwrap();
     pool_hold::named::set(&w.common, "9001 T09", "and this", SINCE).unwrap();
+    pool_hold::named::set(&w.common, "9001 T78", "filed in a tree", SINCE).unwrap();
     let shown = Shown {
         empty: vec!["b2".to_owned()],
         waiting: vec!["b3".to_owned()],
@@ -304,6 +310,7 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
 }
 
 // Under a run list its prioritized head is the priority; a name that is no `<feature> T<n>`, a repair's, is matched whole.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_run_list_s_head_is_the_priority_and_an_open_task_handed_in_past_the_places_is_left() {
     let w = World::new("line-live-run");
@@ -333,7 +340,8 @@ fn a_run_list_s_head_is_the_priority_and_an_open_task_handed_in_past_the_places_
 }
 
 // A priority's wait is explained by its own hand-in on the way, until that is ejected, and by a task its line waits on while a builder
-// works at that one; a tree that stands empty, or a task the ranking offers, explains nothing.
+// works at that one, or at one that it waits on in its turn; a tree that stands empty, or a task the ranking offers, explains nothing.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
     let w = World::new("line-live-moving");
@@ -341,7 +349,7 @@ fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
     put(
         root,
         "specs/9001-x/tasks.md",
-        "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] T03 (waits: T02 lands) c\n- [ ] T04 d\n",
+        "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] T03 (waits: T02 lands) c\n- [ ] T04 d\n- [ ] T05 (waits: T03 lands) e\n",
     );
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
@@ -356,7 +364,7 @@ fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
     ]);
     w.held(&[("b1", "9001", "T02")]);
     // a run list puts its tasks forward, whatever their feature's place in the ranking
-    let list = json!({"run": {"tasks": ["9001 T02", "9001 T03", "9001 T04"], "reason": "w", "utc": SINCE, "priority": ["9001 T03"]}});
+    let list = json!({"run": {"tasks": ["9001 T02", "9001 T03", "9001 T04", "9001 T05"], "reason": "w", "utc": SINCE, "priority": ["9001 T03", "9001 T05"]}});
     std::fs::write(w.common.join(pool_hold::FILE), list.to_string()).unwrap();
     let ask = |shown: &Shown, task: &str| moving(&w.common, shown, &format!("9001 {task}"));
     let working = Shown::default();
@@ -365,6 +373,9 @@ fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
     let ranking = policy::ranked(&crate::git::pool_tree(&w.common), "");
     let why = left_out(&ranking, "9001 T03");
     assert!(ask(&working, "T03"), "{why:?}");
+    // through T03, which nobody works at
+    let why = left_out(&ranking, "9001 T05");
+    assert!(ask(&working, "T05"), "{why:?}");
     let finding = |kind: &'static str, task: &str| Finding {
         kind,
         line: String::new(),
@@ -383,6 +394,13 @@ fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
         ..Shown::default()
     };
     assert!(!ask(&empty, "T03"));
+    assert!(!ask(&empty, "T05"));
+    // a builder that ended with a question for the session is at work no more
+    let asking = Shown {
+        asking: vec!["b1".to_owned()],
+        ..Shown::default()
+    };
+    assert!(!ask(&asking, "T03"));
     w.lane(&[json!({"utc": SINCE, "event": "eject", "change": past, "repair": "r1"})]);
     assert!(!ask(&working, "T01"));
     // landed, its hand-in explains nothing more

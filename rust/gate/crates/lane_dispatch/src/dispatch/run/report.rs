@@ -17,8 +17,10 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::stop::ours;
-use super::{lives, started_at};
+use super::{lives, started_at, ENDED_BY_RUNNER};
 use crate::dispatch::builder::{descendants, signal, Target, FIELD, SIGTERM};
+use crate::dispatch::{finished, reap, silent};
+use crate::moves;
 
 // GUESS knob: the seconds a live `make` of the builder's holds its end. Of 1,638 `make builder-checks` runs, waits for build
 // slots included, the median took 58 s and 99% at most 1,637 s; six took over an hour and one (5,692 s) longer than this bound.
@@ -80,6 +82,31 @@ fn field<'a>(text: &'a str, name: &str) -> &'a str {
     } else {
         own
     }
+}
+
+// The words the end line of the builder whose output is `out` adds where the runner ended it, by its `reap` moves among `lines`: for its
+// silence, on its final message, past its bound with a check still running, or past its report ([`super::outlived`]); else none.
+pub(super) fn reaped(lines: &[Value], out: &str) -> String {
+    let by_runner = |why: Option<&str>| {
+        lines.iter().any(|l| {
+            l["event"] == moves::MOVE
+                && l["move"] == reap::REAP
+                && l["agent_log"] == out
+                && why.is_none_or(|w| l["why"] == w)
+        })
+    };
+    let said = if silent::reaped_silent(lines, out) {
+        silent::ENDED_SILENT
+    } else if by_runner(Some(finished::FINAL)) {
+        finished::ENDED_FINAL
+    } else if by_runner(Some(OVERDUE)) {
+        ENDED_OVERDUE
+    } else if by_runner(None) {
+        ENDED_BY_RUNNER
+    } else {
+        return String::new();
+    };
+    format!("; {said}")
 }
 
 // Whether a field's words say it is still to be filled: its first word is `open` or ends in `pending`, or it holds a template's

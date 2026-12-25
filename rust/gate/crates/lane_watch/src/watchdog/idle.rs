@@ -8,9 +8,8 @@
 // - The line says since when, and what the runner has done in that time ([`doing`]), so that its reader can act: the lock it waits
 //   for and whose it is, its tools asked for, no runner alive, how often it was started again, a repair nobody works.
 // - It is said once past [`IDLE_S`] and again each [`AGAIN_S`] that the freeze lasts.
-// - What is held on purpose ([`purpose`]) is named as that, once, and called no freeze: a lane hold with no runner alive, or a
-//   change that waits on a repair in work. A hold under which the tier has run stopped validation alone, and promotion goes on, so
-//   it silences nothing here, a runner that died under it least of all.
+// - What is held on purpose ([`purpose`]) is named as that, once, and called no freeze: promotion held by a lane hold
+//   (`l7r_lane::deliberate::held`, the one rule of what a hold holds), or a change that waits on a repair in work.
 //
 // This is the one alarm for it. `make lane-wait` has none of its own, and its heartbeat stands back once this has been said
 // ([`said_since`]).
@@ -84,8 +83,8 @@ pub struct Seen<'a> {
     // Whether the tier's runner lives, and whether its supervisor does, which starts a dead runner again.
     pub runner: bool,
     pub supervisor: bool,
-    // The standing lane hold: when it was placed (none where its time does not parse), and the hold said in a few words.
-    pub hold: Option<(Option<f64>, String)>,
+    // The lane hold that holds promotion, said in a few words; none where none does.
+    pub hold: Option<String>,
     // The repair for which `develop` is held short of a change (`lane_log::promotion::held_short`); empty for a ruling awaited.
     pub short: &'a dyn Fn() -> Option<String>,
     pub repair: &'a dyn Fn(&str) -> Repair,
@@ -162,21 +161,9 @@ fn waited(s: &Seen) -> Option<String> {
     (s.short)().or_else(red)
 }
 
-// What holds promotion on purpose, in a few words: a lane hold with no runner alive, under which the tier has neither started nor
-// taken a snapshot, or the repair `waits` being worked.
+// What holds promotion on purpose, in a few words: a lane hold, or the repair `waits` being worked.
 fn purpose(s: &Seen, waits: Option<&(String, Repair)>) -> Option<String> {
-    let ran = |placed: f64| {
-        let batch = batch(s.lines);
-        let mut began = batch
-            .iter()
-            .filter(|l| l["event"] == "start" || l["event"] == "snapshot");
-        began.any(|l| at(l).is_some_and(|t| t > placed))
-    };
-    let held = s
-        .hold
-        .as_ref()
-        .filter(|(placed, _)| !s.runner && !s.supervisor && !placed.is_some_and(ran));
-    if let Some((_, h)) = held {
+    if let Some(h) = &s.hold {
         return Some(format!(
             "a lane hold stands ({h}); make lane-release lifts it"
         ));

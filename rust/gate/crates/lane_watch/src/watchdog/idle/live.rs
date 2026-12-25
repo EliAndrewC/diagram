@@ -3,6 +3,7 @@
 
 use std::path::Path;
 
+use l7r_lane::deliberate;
 use l7r_lane::lane_log::promotion::held_short;
 use l7r_queue::builder_queue::repairs;
 
@@ -68,7 +69,8 @@ pub fn found(common: &Path, now: f64, b: &Bounds) -> Option<Finding> {
         runner: tier_alive_of(common)(),
         supervisor: supervised::held(common, Which::Check),
         hold: l7r_lane::lane_hold::read(common)
-            .map(|h| (l7r_base::iso::parse(&h.utc), h.said(now))),
+            .filter(|_| deliberate::held(common, deliberate::Tier::Promotion))
+            .map(|h| h.said(now)),
         short: &short,
         repair: &|id| repair(common, id),
     };

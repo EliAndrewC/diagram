@@ -13,6 +13,15 @@
 - **Taken**: these in `run_list`, the run going on (477 T344's plan review, the head of `pool_hold/run.rs`).
 - **Reopens**: a held filing briefed by hand, or a run list overrun by follow-ups.
 
+## A resumed builder's end: summed up at the next wake, or in the log alone (2026-12-24, in no task; the commit that adds this entry)
+
+- **Weighed**: every resumed end written `info`, against one that left a handoff kept out of the wake's summary too.
+- **Rejected**: every one `info`: 491 T68, 491 T70 and 498 T23 were told the session as "it wrote no report" on 2026-12-24, each with
+  its handoff written and its next builder at work.
+- **Taken**: in the log alone where a handoff was left, a wake where neither that nor a report was, in `runner_dispatches`: 1 of the 57
+  resumed ends since 2026-12-22T19:24Z.
+- **Reopens**: work lost at a resume whose end said nothing.
+
 ## The runner's builders: tried once, or retried, resumed and ended (2026-12-13 to 12-15, 477 T453, T509, T522, T546, T556)
 
 - **Weighed**: a refused brief retried only when a tree frees, against on each sweep and once its cause clears (477 T453).

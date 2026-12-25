@@ -4,14 +4,14 @@
 //
 // - A slow run ([`SLOW`]): promotion's check (a `snapshot` of the tier whose id has no `run` since) or validation's batch (a
 //   `batch` line with no `landed` since, and not awaiting its fix-up) that has run past [`Bounds::slow_x`] times the median of
-//   the tier's last [`MEDIAN_N`] green first runs ([`median`]). The line names what its attempt log spent the time on ([`spent`])
+//   the tier's last [`MEDIAN_N`] green first runs ([`median`]), and no less than [`Bounds::slow_s`]. The line names what its attempt log spent the time on ([`spent`])
 //   and the command that clears it.
 // - A branch unmoved ([`DEVELOP`], [`MAIN`]) by its reflog: `develop` for [`Bounds::unmoved_s`] while `staging` stands ahead of
 //   it, or `origin/main` while `develop` stands ahead of it. The second is not asked while the switch `validation` is off.
 // - The token pool split ([`SPLIT`]): the processes that take compiler tokens (`make`, `cargo`, `rustc`, `l7r-gate*`) read
 //   `L7R_BUILD_TOKENS` at different counts ([`split`]), so that those counting more starve the others.
 //
-// Each is said once and then hourly, and none under a recorded lane hold (`super::find`).
+// Each is said once and then hourly, and none of a tier that a lane hold holds (`super::find`).
 
 use serde_json::{json, Value};
 
@@ -23,6 +23,12 @@ use super::Finding;
 // PROCESS: GUESS
 pub const SLOW_X: f64 = 3.0;
 pub const SLOW_KNOB: &str = "LANE_WATCHDOG_SLOW_X";
+// GUESS knob (`LANE_WATCHDOG_SLOW_S`): the least time a run must take before it is said, whatever the median. Over 2026-12-22T19:24Z to
+// 2026-12-25T01:55Z promotion's median fell to 1.4 to 6.5 minutes, since most of its checks compile little, and 48 of its runs passed three
+// times it: 40 ended within 30 minutes, most of them green in 8 to 20, and nothing was to be done about them.
+// PROCESS: GUESS
+pub const SLOW_S: f64 = 30.0 * 60.0;
+pub const SLOW_S_KNOB: &str = "LANE_WATCHDOG_SLOW_S";
 // GUESS knob (`LANE_WATCHDOG_UNMOVED_S`): how long `develop` or `origin/main` may stand unmoved with work queued for it. An hour
 // is at least four of promotion's usual checks of 9 to 14 minutes.
 // PROCESS: GUESS
@@ -47,6 +53,7 @@ pub const SPLIT: &str = "token-split";
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Bounds {
     pub slow_x: f64,
+    pub slow_s: f64,
     pub unmoved_s: f64,
     pub again_s: f64,
 }
@@ -59,6 +66,7 @@ impl Bounds {
     pub fn of(env: &dyn Fn(&str) -> Option<String>, again_s: f64) -> Result<Self, String> {
         Ok(Self {
             slow_x: crate::locks::knob(env, SLOW_KNOB, SLOW_X)?,
+            slow_s: crate::locks::knob(env, SLOW_S_KNOB, SLOW_S)?,
             unmoved_s: crate::locks::knob(env, UNMOVED_KNOB, UNMOVED_S)?,
             again_s,
         })
@@ -281,8 +289,8 @@ pub struct Reads<'a> {
     pub built: &'a dyn Fn(&Tier, f64) -> Option<usize>,
 }
 
-// The finding of `tier`'s run standing in `lines` at `now`, where it is past `b.slow_x` times the median and not said this period
-// by `log`.
+// The finding of `tier`'s run standing in `lines` at `now`, where it is past `b.slow_x` times the median and `b.slow_s`, and not said
+// this period by `log`.
 #[must_use]
 pub fn slow(
     (lines, log): (&[Value], &[Value]),
@@ -295,7 +303,7 @@ pub fn slow(
     let (med, n) = median(lines, tier)?;
     let k = format!(
         "{id}#{}",
-        period(since, now, b.slow_x * med * 60.0, b.again_s)?
+        period(since, now, (b.slow_x * med * 60.0).max(b.slow_s), b.again_s)?
     );
     if said(log, SLOW, &k) {
         return None;
@@ -320,7 +328,7 @@ pub fn slow(
     Some(Finding {
         kind: SLOW,
         line,
-        evidence: json!({"key": k, "since": super::stamp(since), "run": id, "median": med, "waited_s": s.waited_s,
+        evidence: json!({"key": k, "since": super::stamp(since), "run": id, "check": tier.check, "median": med, "waited_s": s.waited_s,
             "tests": s.tests, "picked": s.picked}),
     })
 }

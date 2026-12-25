@@ -18,7 +18,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   `make watchdog-stop REASON=` stops it, nothing started over the stop, which is said too; no escape.
   It also says, once each, where the status line shows for 10 minutes more builders than their count, an empty held tree, or a stage
   with no process or switched off (GUESS); its queue a third up in 6 hours, by 5 or more (GUESS); or a priority of the GM's an hour
-  unmoved with nothing in motion that explains it. Neither the pool's pause nor a `make lane-hold` silences these.
+  unmoved, its line on `staging`, with nothing in motion that explains it. Neither the pool's pause nor a `make lane-hold` silences these.
 - `stray_code_said`: the watchdog also says, then hourly, a live process started by a script of a worktree 12 hours (GUESS)
   behind `develop`, or of the lane's tree while validation is off and its scripts are not `develop`'s; and 3 tools (GUESS)
   built in an hour into a folder nobody owns. A tree a builder holds or a live session stands in is never said; no hold
@@ -37,9 +37,10 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `pause_holds_wake`: the pool's pause silences none of this decision's Stop rules (the pool and hold rules it does silence
   are others'), nor the watchdog; a soft cap's pause (`make pool-pause SOFT_CAP=1`) silences its Stop rules until it lifts,
   and the owed list names a due item once under it.
-- `deliberate_stop`: a recorded `make lane-hold` silences what it stopped: no Stop held over the lane's work or its
-  stall, no watchdog stall found but `promotion_idle`, the heartbeat written owing nothing; the owed dispatch and owed list
-  still hold. A passing Stop says the hold in a line, once a day where it is the GM's own.
+- `deliberate_stop`: a recorded `make lane-hold` silences the alarms of the tier it holds and nothing else. A tier that has begun a run
+  since the hold is not held by it. Held: no Stop over the lane's work or its stall, none of its slow runs, reds or unmoved branch
+  said, `promotion_idle` named as held on purpose, promotion's heartbeat owing nothing. The owed dispatch and the owed list still hold. A passing Stop
+  says the hold in a line, once a day where it is the GM's own.
 - `restart_on_update`: with the knob `session-restart` on (default off), the lane's runner restarts the session onto an installed
   Claude Code update, one try an update, only while its turn is over, nothing but background shells is in flight, no terminal
   is attached, no `make` of its own runs and the GM has written nothing for 10 minutes (GUESS); its start then says what

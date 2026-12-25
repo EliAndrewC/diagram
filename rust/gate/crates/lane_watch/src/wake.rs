@@ -525,7 +525,7 @@ fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Resu
     };
     let now = l7r_gate_core::record::repo::utc_now();
     let mut fields = s.fields();
-    // a lane whose log still moves is working, and one under a hold rests by choice: the line is kept but wakes no one
+    // a lane whose log still moves is working, and promotion under a hold of its own rests by choice: the line is kept but wakes no one
     if moving(all, (w.now)(), w.stall_s) || stopped(w.common) {
         fields[INFO] = json!(true);
     }
@@ -533,11 +533,12 @@ fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Resu
     Ok(true)
 }
 
-// Whether a deliberate stop stands under `common`: a recorded lane hold, under which the lane rests by choice. The
-// heartbeat's and the unheld repairs' lines are then written [`INFO`] and wake no one. A pause of the pool is not one, since it stops handouts and not the lane.
+// Whether a recorded lane hold under `common` holds promotion (`deliberate::held`), whose alarms the heartbeat and the unheld repairs are:
+// the one says work waits to reach `develop`, and promotion's runner hands the other out. Their lines are then written [`INFO`] and wake no
+// one. A pause of the pool is no such hold, since it stops handouts and not the lane.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 pub(crate) fn stopped(common: &Path) -> bool {
-    l7r_lane::deliberate::held(common)
+    l7r_lane::deliberate::held(common, l7r_lane::deliberate::Tier::Promotion)
 }
 
 // `l7r-gate lane wait`: [`wait`] over the live clone, its lines printed and exit 0. A knob that is no number is refused with exit 2,
