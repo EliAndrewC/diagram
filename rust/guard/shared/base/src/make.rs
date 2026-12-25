@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
-use fancy_regex::Regex;
+use fancy_regex::{Captures, Regex};
 
 use super::shape::{strip_heredocs, strip_quotes};
 
@@ -86,14 +86,19 @@ const TAKES_ARG: [&str; 10] = [
 // The flags whose argument is optional, taken only when it is a number (`-j 4 done`).
 const TAKES_NUMBER: [&str; 4] = ["-j", "--jobs", "-l", "--load-average"];
 
+// `rest` up to the end of its simple command.
+fn simple(rest: &str) -> &str {
+    let end = rest
+        .find([';', '|', '&', '\n', ')', '`'])
+        .unwrap_or(rest.len());
+    &rest[..end]
+}
+
 // The goals of one make call, read from the words after `make` up to the end of its simple command. A flag, its argument, a
 // `VAR=value` and a path are passed over; any other word (a redirect, a stray number) ends the call. True where the word that
 // ended it may name a goal this reading cannot see (`make $T`), so that the call is not taken for one with no goal.
 fn goals_of(rest: &str, out: &mut Vec<String>) -> bool {
-    let end = rest
-        .find([';', '|', '&', '\n', ')', '`'])
-        .unwrap_or(rest.len());
-    let mut words = rest[..end].split_whitespace().peekable();
+    let mut words = simple(rest).split_whitespace().peekable();
     while let Some(word) = words.next() {
         if TAKES_ARG.contains(&word) {
             words.next();
@@ -151,6 +156,64 @@ pub fn invoked(cmd: &str) -> Vec<String> {
         }
     }
     out
+}
+
+// What stands for a quoted value while the quotes around it are blanked: this, its place in the list, this again.
+const KEPT: char = '\u{1}';
+
+// The value of `name=` in every call of `cmd` that runs `goal`, in command order: `make apply-edits FROM=a && make apply-edits FROM=b`
+// gives a and b. The calls are [`invoked`]'s, a mention never one. `name=` is read wherever make takes it - before or after the goal,
+// or in front of `make` - the last one winning, but one after `make` over one in front of it. A call that gives none is left out; a
+// value the shell would expand is given as it is written.
+#[must_use]
+pub fn values(cmd: &str, goal: &str, name: &str) -> Vec<String> {
+    if !cmd.contains(goal) {
+        return Vec::new();
+    }
+    let mut kept = Vec::new();
+    let quoted = re(&format!(r#"(^|[\s"'])({name}=)("[^"]*"|'[^']*')"#));
+    let joined = strip_heredocs(cmd).replace("\\\n", " ");
+    let marked = quoted.replace_all(&joined, |c: &Captures<'_>| {
+        kept.push(c[3].trim_matches(['"', '\'']).to_owned());
+        format!("{}{}{KEPT}{}{KEPT}", &c[1], &c[2], kept.len() - 1)
+    });
+    let clean = strip_quotes(&marked);
+    let mut out = Vec::new();
+    let mut at = 0;
+    while let Ok(Some(c)) = CALL.captures_from_pos(&clean, at) {
+        // the gate's own form (group 2) runs no target that takes a value
+        let end = |n: usize| c.get(n).map(|m| m.end());
+        at = end(1).or(end(2)).unwrap_or(clean.len());
+        let rest = simple(&clean[at..]);
+        let mut goals = Vec::new();
+        goals_of(rest, &mut goals);
+        if c.get(1).is_some() && goals.iter().any(|g| g == goal) {
+            let given = last_value(rest, name).or_else(|| last_value(&c[0], name));
+            out.extend(given.map(|value| unmarked(value, &kept)));
+        }
+    }
+    out
+}
+
+// The value of the last `name=` among `words`.
+fn last_value<'a>(words: &'a str, name: &str) -> Option<&'a str> {
+    let opens = [';', '|', '&', '(', '{', '"', '\''];
+    words
+        .split_whitespace()
+        .filter_map(|w| {
+            w.trim_start_matches(opens)
+                .strip_prefix(name)?
+                .strip_prefix('=')
+        })
+        .next_back()
+}
+
+// `value` with each marked place given back its text of `kept`.
+fn unmarked(value: &str, kept: &[String]) -> String {
+    let bare = value.trim_matches(['"', '\'']).to_owned();
+    kept.iter().enumerate().fold(bare, |v, (i, text)| {
+        v.replace(&format!("{KEPT}{i}{KEPT}"), text)
+    })
 }
 
 // The set of make targets `cmd` runs: [`invoked`]'s, with order and repeats dropped.

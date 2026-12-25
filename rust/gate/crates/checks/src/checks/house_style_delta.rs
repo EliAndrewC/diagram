@@ -10,6 +10,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::layout::WORKTREES;
+use l7r_records::features::lookup::PATTERN;
 
 use super::moves::moved_only;
 use super::{git_text, Outcome};
@@ -46,9 +47,14 @@ static EXEMPT_NAMES: LazyLock<[Regex; 3]> = LazyLock::new(|| {
             r"(^|/)(CLAUDE\.md|l7r-style\.md|house-style-hooks\.sh|test-house-style-hooks\.sh|house_style_cases\.rs|house_style_delta\.rs|house_style_delta/tests\.rs|test_guard_firing_log\.py|hm_house\.py|house_style_hooks\.rs|house_style_words\.tsv|l7r\.md|gm-request\.md|mimetypes\.tsv)$",
         ),
         // a request split into parts is still the GM's own words
-        pattern(r"specs/(?:(?:open|closed)/features/)?[^/]+/request(?:/[^/]+)?\.md$"),
+        pattern(&[PATTERN, r"[^/]+/request(?:/[^/]+)?\.md$"].concat()),
         pattern(
-            r"(^|/)specs/(?:(?:open|closed)/features/)?[^/]+/measure/[^/]+_(?:cells_by_address|rows_raw)\.txt$",
+            &[
+                "(^|/)",
+                PATTERN,
+                r"[^/]+/measure/[^/]+_(?:cells_by_address|rows_raw)\.txt$",
+            ]
+            .concat(),
         ),
     ]
 });

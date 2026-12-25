@@ -1,9 +1,9 @@
 A change runs again only the guard suites it can affect, side by side
 
 - `affected_alone`: `make hooks-test` skips a suite that went green on the content it depends on now. A change that reaches no suite
-  runs none. `HOOKS_ALL=1` runs every suite; `SUITE=<guard>` runs that guard's. A lane's fix-up attempt also skips a suite green at the
-  red attempt: after a lint or format fix-up any such suite, at scope reach those the fix-up's files do not reach
-  (`CHECKS_RERUN_ONLY_WHAT_CHANGED`).
+  runs none, and a full gate then skips the whole target (`PUSH_NEEDS_GREEN_GATE.hooks_test_skipped`). `HOOKS_ALL=1` runs every suite;
+  `SUITE=<guard>` runs that guard's. A lane's fix-up attempt also skips a suite green at the red attempt: after a lint or format fix-up
+  any such suite, at scope reach those the fix-up's files do not reach (`CHECKS_RERUN_ONLY_WHAT_CHANGED`).
 - `derived_from_code`: what a suite depends on is worked out from code, through every helper it reaches, never listed by hand. A name
   in a comment or a docstring does not count.
 - `doubt_runs_it`: a dependency that may be there counts as one. `sync-with-main.sh`'s suite is held to all of `scripts/` and the

@@ -12,6 +12,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::py_text::py_lines;
 use l7r_base::py_text::strip;
+use l7r_records::features::lookup::PATTERN;
 use serde_json::Value;
 
 use super::settle::Transcripts;
@@ -22,8 +23,7 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-static FEATURE_DIR: LazyLock<Regex> =
-    LazyLock::new(|| re(r"specs/(?:(?:open|closed)/features/)?(\d{3})-"));
+static FEATURE_DIR: LazyLock<Regex> = LazyLock::new(|| re(&[PATTERN, r"(\d{3})-"].concat()));
 static QUESTION: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\d.])(\d{4})(?!\d)"));
 static CHECKED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- (\d{4}):"));
 static SECTION: LazyLock<Regex> = LazyLock::new(|| re(r"SECTION=(\d{4})"));

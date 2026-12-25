@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_check_rounds::checks::reply;
+use l7r_records::features::lookup::PATTERN;
 use serde_json::{json, Map, Value};
 
 use super::marks::mark_rounds;
@@ -22,7 +23,12 @@ static VERDICT: LazyLock<Regex> = LazyLock::new(|| {
 });
 static REVIEWS: LazyLock<Regex> = LazyLock::new(|| {
     pyre(
-        r"(?:^MODE 3 \(VERIFY\) - round \d+ of (?:feature |specs/)|specs/(?:(?:open|closed)/features/)?)(\d+-[a-z0-9][a-z0-9-]*?)(?=[/,\s.']|$)",
+        &[
+            r"(?:^MODE 3 \(VERIFY\) - round \d+ of (?:feature |specs/)|",
+            PATTERN,
+            r")(\d+-[a-z0-9][a-z0-9-]*?)(?=[/,\s.']|$)",
+        ]
+        .concat(),
     )
 });
 static FEATURE_NUMBER: LazyLock<Regex> =

@@ -33,3 +33,6 @@
 - [x] T09 [kind: docs/map] The reply on diagram#61, after T03 and T08: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a book of thirty leaves, a registered seal and a copyist's speed, and what is still open, the canon beside (D1, D4, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-014)
       research: rendering
       verify: DONE. the reply is on diagram#61: issuecomment-8045296822, 2026-12-24
+- [x] T10 [kind: docs/map] The close, once the three queues, T04, T06 and T08 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=520 reports nothing missing (D1, D7; FR-005)
+      research: rendering
+      verify: DONE. make impl-check F=520 reports nothing missing, 2026-12-24; all twelve archive searches are done (briefs/launch.md), none owed

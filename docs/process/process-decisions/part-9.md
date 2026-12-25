@@ -21,8 +21,8 @@ stops for a talk. Measured against a recorded start time:
 
 ## Validation skips the hook tests when no hook changed (the GM, 2026-12-05)
 
-**DECIDED** (the GM, ~18:55Z, dictated, then "So please make that change now"), `docs/gm-rulings.md`, "Validation skips the hook tests when no hook changed (2026-12-05)". Why the rest of
-the gate does not get the same rule, in his words, `docs/gm-rulings.md`, "Validation skips the hook tests when no hook changed (2026-12-05)". This amends 461 FR-008 for hooks-test alone, by his
+**DECIDED** (the GM, ~18:55Z, dictated, then "So please make that change now"), `specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`, "Validation skips the hook tests when no hook changed (2026-12-05)". Why the rest of
+the gate does not get the same rule, in his words, `specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`, "Validation skips the hook tests when no hook changed (2026-12-05)". This amends 461 FR-008 for hooks-test alone, by his
 words. Built as 468 T208. Figures: hooks-test ran a median 119 s per full gate on 2026-12-05 (12 full gates; lane-213's 4.3
 min under load), beside the static group. What would reopen it: a hooks-test red that a change outside the hook paths caused.
 468 T210 widened the hook paths to the gate (`rust/gate`) and all of `scripts/`, the tools the suites call: 135 of the 146
