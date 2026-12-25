@@ -50,15 +50,15 @@ own passes alone and an old pass's session may be gone. A filing that commits no
 paperwork dispatch's tree are not asked: whoever runs them does not know what was done about the session's passes. The escape is for
 passes whose rows another tree is to write, and for one whose row nobody can write, its transcript gone. `make land-tooling` asks before
 its other checks, on the ledger as committed, and takes the same escape. Why a landing's first pass and a hand-in take none is
-unexplained. The code falls short at the lane's push, which asks for its own tasks' passes alone, where the decision refuses any push: no
-ruling lets it by.
+unexplained.
 
 `own_tasks_only` is drawn at the task because a task's landing cannot write a row for work it has not seen: another open task's verdict
 is in that task's tree, and refusing on it left no route but the escape. A pass is tied to a task by its own words, its builder,
 its page session's brief, or the pool tree it was dispatched from.
 A pass no open task owns is the session's, and only the session can write its row, so a lane batch and a hand-in, which other hands
-run, leave it. Any other landing is refused on it, since no landing is left to write it. A push that is not the lane's asks for every
-pass, another open task's too. Refused on another open task's pass, wait for that task's hand-in to write its row, or use
+run, leave it. The lane's push leaves it too, though every push is now the lane's: a missing record row is no reason to keep tested work
+off main, and `make ledger-owed` goes on naming the pass. Any other landing is refused on it, since no landing is left to write it.
+A push that is not the lane's asks for every pass, another open task's too. Refused on another open task's pass, wait for that task's hand-in to write its row, or use
 `push_refuses`'s escape.
 The lane and a hand-in are known by the pool's registry.
 The split says which stop asks for a pass and lets none off: an open task's is asked at its hand-in, any other at the session's filing.

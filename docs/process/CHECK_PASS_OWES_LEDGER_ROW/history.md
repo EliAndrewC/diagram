@@ -60,8 +60,8 @@
 - **Weighed**: a page session's pass, whose brief named its task by a session step and not by its id, so 19 passes of one open task
   refused another's landing (477 T95).
 - **Taken**: `own_tasks_only`, a pass owed by the landing of the task it ran for, read the same way by the refusals, the writes and the
-  listing (451 T231). No ruling allows a push to let such a pass by, so `push_refuses` stands as decided (371 FR-004), the code's
-  difference filed in 502 T71.
+  listing (451 T231). No ruling then allowed a push to let such a pass by, so `push_refuses` stood as decided (371 FR-004), the code's
+  difference filed in 502 T71; the lane's push has one since 2026-12-25.
 - **Rejected**: `LEDGER_ROWS_OK` as the route, which the landing's first pass does not take (451 T157).
 - **Reopens**: a landing is refused on a pass of a task it does not land.
 
@@ -166,7 +166,7 @@
   a push that is not the lane's on every pass, as 371 FR-004 has it; `row_from_reply`, `BEFORE=`, a write of every session's old passes;
   `staging_row_counts`, a filing taking `staging`'s rows too. `own_tasks_only` stands: the lane's push asks for its own tasks' alone,
   since asking it for every task in flight would stop every batch (502 T71's plan section, decision A). The task's line offered that
-  exemption to the GM; it was not put to him, and no ruling records it.
+  exemption to the GM; it was not put to him, and no ruling recorded it before that of 2026-12-25.
 - **Rejected**: every pass at the filing, the day's own too, since most are of sessions still running, which write their rows at their end.
 - **Rejected**: `COMMITTED=1` asked as well, a tool's own filing that the refusal would stop with nobody there to write the row.
 - **Reopens**: `LEDGER_ROWS_OK` used at a filing more than 2 times over the span of the last 100 landed tasks (2%, a GUESS; a bound from
@@ -195,3 +195,14 @@
 - **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: it says whose red takes a change back, not what is kept of it. This reason was set with the
   entry, and D6 does not hold it.
 - **Reopens**: the rows of a change taken back no longer kept.
+
+## 2026-12-25: the lane's push stays exempt from other tasks' passes (S85)
+
+- **Weighed**: the lane's push asking for its own tasks' passes alone, as it has since 461 T122, against every pass, as 371 FR-004 has a
+  push do, now that every push is the lane's.
+- **Taken**: `own_tasks_only`, the exemption kept, and `push_refuses` worded for a push that is not the lane's. The coordinating session
+  ruled it on 2026-12-25 (commit f132d9d11c, in S85's title); it is that session's ruling, and no words of the GM's record it. `why.md`
+  has the reason.
+- **Rejected**: every pass asked at the lane's push: one row missing for any task in flight would stop every batch (502 T71's plan
+  section, decision A).
+- **Reopens**: a pass older than a day found with no row that `make ledger-owed` does not name. Set here, the ruling giving no trigger.
