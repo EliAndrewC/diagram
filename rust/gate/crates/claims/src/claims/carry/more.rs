@@ -12,7 +12,7 @@ use crate::claims::grammar::parse_claim;
 use crate::claims::index::{body_of, Cur, Row};
 use crate::claims::tests::{claims, commit_as_origin, fixture, record_all};
 use crate::claims::units::rust_units;
-use crate::record::testkit::{commit, git, put};
+use crate::record::testkit::{commit, git, git_held, put};
 
 fn row_of(key: &str, line: &str) -> Row {
     let unit = Rc::new(
@@ -97,7 +97,7 @@ fn a_tree_with_nothing_to_read_reads_nothing() {
     let (owed, intro, pre, carried) = classified(&root, &at).unwrap();
     assert!(owed.is_empty() && intro.is_empty() && pre.is_empty() && carried.is_empty());
     let empty = crate::checks::scratch("claims-carry-empty");
-    git(&empty, &["init", "-q"]);
+    git_held(&empty);
     assert!(classified(&empty, &at).unwrap().0.is_empty());
 }
 

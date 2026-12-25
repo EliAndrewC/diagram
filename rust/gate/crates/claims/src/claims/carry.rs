@@ -563,7 +563,7 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
         let pairs = if mb.is_empty() {
             Vec::new()
         } else {
-            base_tree("git", root, &mb, &tmp)?;
+            base_tree(root, &mb, &tmp)?;
             super::scope::all_units(&tmp, true)?
         };
         let cores: HashMap<String, String> = pairs

@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::{backfill_sections, path_text};
 use crate::claims::tests::{claims, commit_as_origin, fixture, fixture_with, record_all};
-use crate::record::testkit::put;
+use crate::record::testkit::{git, put};
 
 fn index(root: &Path) -> Value {
     serde_json::from_str(
@@ -116,7 +116,7 @@ fn a_silent_finding_is_held_in_a_linked_worktree_and_its_search_kept_in_that_tre
         );
     });
     let root = main.join("linked");
-    crate::record::testkit::git(
+    git(
         &main,
         &["worktree", "add", "-q", "--detach", &root.to_string_lossy()],
     );
@@ -645,13 +645,7 @@ fn a_triage_clear_by_a_mixed_build_is_owed_again_in_a_landing_alone() {
     let to = triaged(&root);
     let key = "docs/guidance/maps/buildings.md::Walls#wall height";
     let r = reply(&root, "NONE\n");
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["rev-parse", "HEAD:rust/gate/src/lib.rs"])
-        .output()
-        .unwrap();
-    let blob = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+    let blob = git(&root, &["rev-parse", "HEAD:rust/gate/src/lib.rs"]);
     // a file as landed, one deleted then and absent now, and one other builder's
     let mixed = format!("{{\"commit\": \"c1\", \"dirty\": {{\"rust/gate/src/lib.rs\": \"{blob}\", \"rust/gone.rs\": \"deleted\", \"rust/gate/x.rs\": \"b7\"}}}}");
     let mixed = mixed.as_str();
@@ -669,7 +663,15 @@ fn a_triage_clear_by_a_mixed_build_is_owed_again_in_a_landing_alone() {
         .contains(key));
     let got = with(None, true, || claims(&root, &["owed"]));
     assert!(got.stdout.contains(key) && got.stdout.contains("rust/gate/x.rs"));
+}
+
+// A clear by a build of landed code alone names no build.
+#[test]
+fn a_triage_clear_by_a_build_of_landed_code_names_no_build() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
+    use l7r_gate_core::build::with;
     let root = changed("claims-cmd-triaged-clean");
+    let key = "docs/guidance/maps/buildings.md::Walls#wall height";
     let to = triaged(&root);
     let r = reply(&root, "NONE\n");
     let clean = "{\"commit\": \"c1\", \"dirty\": {}}";
@@ -694,17 +696,9 @@ fn a_triage_clear_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
     let key = "docs/guidance/maps/buildings.md::Walls#wall height";
     let r = reply(&root, "NONE\n");
     let file = "rust/gate/src/lib.rs";
-    let run = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(args)
-            .output()
-            .unwrap();
-        String::from_utf8_lossy(&out.stdout).trim().to_owned()
-    };
+    let run = |args: &[&str]| git(&root, args);
     std::fs::write(root.join(file), "// as the clear's build held it\n").unwrap();
-    let then = run(&["hash-object", file]);
+    let then = run(&["hash-object", "--", file]);
     let build = format!("{{\"commit\": \"c1\", \"dirty\": {{\"{file}\": \"{then}\"}}}}");
     assert_eq!(
         with(Some(&build), false, || claims(

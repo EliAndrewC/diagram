@@ -247,6 +247,7 @@
     "rust/gate/crates/claims/src/claims/reads/tests.rs",
     "rust/gate/crates/claims/src/claims/report.rs",
     "rust/gate/crates/claims/src/claims/report/tests.rs",
+    "rust/gate/crates/claims/src/claims/report/tests/e2e.rs",
     "rust/gate/crates/claims/src/claims/triage.rs",
     "rust/gate/crates/claims/src/claims/triage/tests.rs",
     "rust/gate/crates/claims/src/claims/units.rs",
@@ -650,6 +651,10 @@
     },
     {
       "file": "rust/gate/crates/claims/src/claims/report/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.introduced_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report/tests/e2e.rs",
       "rule": "RESEARCH_CLAIMS_CHECKED.introduced_refused"
     },
     {

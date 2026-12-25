@@ -46,7 +46,7 @@ fn a_conversion_s_bundle_holds_the_decision_it_rewrote() {
     put(&root, "docs/process/waits.md", &page);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "ruled"]);
-    let before = std::fs::read_to_string(root.join(".git/refs/heads/main")).unwrap();
+    let before = git(&root, &["rev-parse", "HEAD"]);
     convert(&root);
     let holds = |base: &str| {
         let (code, said) = bundled(&root, &["--old", "SLOW_RULE"]);

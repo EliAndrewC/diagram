@@ -794,6 +794,8 @@ fn a_section_snapshot_s_words_live_in_the_repository_so_another_clone_forces_not
 #[test]
 fn the_section_words_are_pruned_to_the_named_snapshots_one_line_a_block() {
     use crate::record::units::digest;
+    // no repository: git's answer to that is given in memory
+    let _elsewhere = l7r_base::testkit::git::elsewhere();
     let dir = l7r_base::tempdir::TempDir::new("claims-section-words");
     let root = dir.path();
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();

@@ -86,11 +86,8 @@ fn read_replace(path: &Path) -> Option<String> {
 
 // The stdout of `git -C root args...`, whatever its exit code.
 fn git(root: &Path, args: &[&str]) -> String {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    let mut ask = std::process::Command::new("git");
+    l7r_base::spawn::output(ask.arg("-C").arg(root).args(args))
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default()
 }
