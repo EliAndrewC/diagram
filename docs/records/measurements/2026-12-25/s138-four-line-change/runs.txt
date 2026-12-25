@@ -1,0 +1,12 @@
+A1-builder-checks-freed-loaded rc=124 wall=165.106234 from=2026-12-25T15:12:50 load=28.22->27.11
+A2-builder-checks-freed-loaded rc=124 wall=165.640781 from=2026-12-25T15:15:41 load=29.35->44.12
+A3-builder-checks-freed-loaded rc=0 wall=113.901040 from=2026-12-25T15:18:44 load=44.93->31.50
+B1-builder-checks-current-loaded rc=0 wall=39.153392 from=2026-12-25T15:21:06 load=28.21->26.23
+C1-rust-test-only-current rc=0 wall=18.715432 from=2026-12-25T15:21:55 load=27.61->26.13
+C2-nothing-changed-builder-checks rc=0 wall=34.547340 from=2026-12-25T15:22:14 load=26.13->31.32
+D1-same-content-new-time rc=0 wall=69.767299 from=2026-12-25T15:25:11 load=25.77->27.29
+E1-decide rc=2 wall=1.821593 from=2026-12-25T15:34:47 load=34.35->34.35
+E2-checks rc=0 wall=23.511834 from=2026-12-25T15:34:49 load=34.35->40.06
+E4-decide rc=0 wall=.571465 from=2026-12-25T15:35:37 load=33.65->33.65
+E5-plan-delta rc=0 wall=.790823 from=2026-12-25T15:35:37 load=33.65->33.65
+E6-checks rc=0 wall=15.198908 from=2026-12-25T15:35:38 load=33.65->33.55

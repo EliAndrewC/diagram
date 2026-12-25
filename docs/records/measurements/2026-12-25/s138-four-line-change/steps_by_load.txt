@@ -1,0 +1,66 @@
+builder-checks, start to compile asked
+   10-25: n=31 med=21.8 p90=36.7 min=10.9
+   25-50: n=312 med=37.7 p90=74.6 min=7.0
+   50+: n=385 med=82.5 p90=167.9 min=13.2
+decide+plan-delta call
+   <10: n=7 med=1.6 p90=37.2 min=1.2
+   10-25: n=143 med=4.5 p90=100.5 min=0.0
+   25-50: n=322 med=11.6 p90=33.6 min=0.0
+   50+: n=316 med=23.3 p90=54.6 min=1.0
+gate checks crate, compile 1
+   <10: n=6 med=5.5 p90=10.3 min=3.0
+   10-25: n=95 med=26.0 p90=106.8 min=3.3
+   25-50: n=78 med=35.4 p90=119.1 min=3.1
+   50+: n=38 med=52.3 p90=87.7 min=8.7
+hand-in end
+   <10: n=19 med=10.1 p90=280.5 min=1.6
+   10-25: n=285 med=42.0 p90=401.7 min=1.2
+   25-50: n=681 med=75.5 p90=398.8 min=1.1
+   50+: n=875 med=181.5 p90=767.4 min=1.1
+one crate asked, compile 0
+   <10: n=41 med=0.1 p90=4.8 min=0.1
+   10-25: n=2310 med=0.2 p90=9.3 min=0.1
+   25-50: n=4972 med=0.3 p90=1.2 min=0.1
+   50+: n=4634 med=0.7 p90=3.5 min=0.1
+one crate asked, compile 1
+   <10: n=196 med=3.7 p90=53.3 min=0.7
+   10-25: n=2977 med=22.8 p90=113.3 min=0.7
+   25-50: n=3061 med=26.9 p90=102.2 min=0.6
+   50+: n=1481 med=40.3 p90=157.7 min=0.8
+one crate asked, compile 2-5
+   <10: n=45 med=13.3 p90=124.4 min=1.8
+   10-25: n=531 med=47.2 p90=203.8 min=2.1
+   25-50: n=639 med=62.7 p90=312.6 min=1.8
+   50+: n=383 med=97.5 p90=395.2 min=2.9
+one crate asked, compile 20-26
+   <10: n=3 med=104.7 p90=104.7 min=36.1
+   10-25: n=93 med=131.5 p90=317.3 min=21.0
+   25-50: n=104 med=190.7 p90=408.2 min=29.4
+   50+: n=64 med=277.6 p90=758.7 min=59.7
+one crate asked, compile 27+
+   <10: n=6 med=25.2 p90=26.7 min=16.7
+   10-25: n=171 med=140.7 p90=348.5 min=22.4
+   25-50: n=256 med=227.4 p90=743.7 min=42.2
+   50+: n=175 med=382.2 p90=975.8 min=78.5
+one crate asked, compile 6-19
+   <10: n=22 med=21.8 p90=156.1 min=5.8
+   10-25: n=360 med=105.4 p90=304.8 min=2.7
+   25-50: n=569 med=122.4 p90=436.3 min=2.4
+   50+: n=361 med=191.1 p90=580.9 min=8.2
+process-idents in builder-checks
+   10-25: n=106 med=4.9 p90=10.7 min=0.9
+   25-50: n=1380 med=8.1 p90=21.2 min=0.7
+   50+: n=2330 med=18.7 p90=43.2 min=1.1
+reach-pick
+   25-50: n=18 med=3.5 p90=10.5 min=1.2
+   50+: n=1 med=6.2 p90=6.2 min=6.2
+slot-wait
+   <10: n=222 med=32.4 p90=336.2 min=0.0
+   10-25: n=9552 med=13.9 p90=142.6 min=0.0
+   25-50: n=9342 med=14.3 p90=152.2 min=0.0
+   50+: n=5051 med=22.6 p90=277.3 min=0.0
+tool-build
+   <10: n=247 med=3.6 p90=152.9 min=0.1
+   10-25: n=3119 med=28.3 p90=257.5 min=0.1
+   25-50: n=2889 med=56.1 p90=294.0 min=0.1
+   50+: n=1520 med=91.6 p90=537.6 min=0.1
