@@ -6,6 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::ops::Range;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -37,7 +38,7 @@ const VERBATIM: [&str; 3] = [
     "docs/process/claims-index.json",
 ];
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart
-const REFUSAL_DATA: [&str; 8] = [
+const REFUSAL_DATA: [&str; 9] = [
     "tests/tooling/test_attempts.py",
     "rust/gate/crates/owed/src/record/leaves/tests.rs",
     "tests/hooks/test-record-edit-hooks.sh",
@@ -45,9 +46,12 @@ const REFUSAL_DATA: [&str; 8] = [
     "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
     "tests/interactive/test_record.py",
     "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
+    "rust/gate/crates/checks/src/checks/research_pointers/selftest.rs",
     "rust/gate/crates/checks/src/checks/research_pointers.rs",
 ];
-const FIXTURES: [&str; 29] = [
+// Where the tests that name a record of their own stand. A directory here allows the tests under it alone (`test_lines`), a file all of
+// itself.
+const FIXTURES: [&str; 31] = [
     "rust/gate/crates/plan/src/plan/",
     // the claims tools' tests name records of a scratch repository
     "rust/gate/crates/claims_base/src/claims/",
@@ -85,6 +89,9 @@ const FIXTURES: [&str; 29] = [
     "rust/gate/crates/registry/src/conditions/tests.rs",
     "rust/gate/crates/trials/src/measure/work_budget_bundle/tests.rs",
     "rust/mode_a/src/types/tests.rs",
+    // test modules whose names do not say so
+    "rust/gate/crates/claims/src/claims/ports/flow.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle/hold_writes.rs",
 ];
 const EXEMPT_EXT: [&str; 5] = [".png", ".webp", ".jpg", ".pdf", ".gz"];
 
@@ -516,6 +523,37 @@ fn blanked(re: &Regex, text: &str) -> String {
     .into_owned()
 }
 
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart
+// Whether a file under a listed directory is a test's by its path; the tools' own code stands beside it there.
+fn test_file(path: &str) -> bool {
+    path.split('/').any(|part| {
+        matches!(part, "tests" | "tests.rs" | "testkit.rs" | "selftest.rs")
+            || part.ends_with("_tests.rs")
+    })
+}
+
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart
+// The lines of a file, counted from 0, that may name a record of their own: every line of a listed file or of a test's file under a
+// listed directory, and of any other Rust file there its inline test modules, each from its attribute to the brace that closes it at
+// the margin, as rustfmt writes them.
+fn test_lines(path: &str, text: &str) -> Vec<Range<usize>> {
+    let listed = FIXTURES.iter().any(|f| path.starts_with(f));
+    if FIXTURES.contains(&path) || (listed && test_file(path)) {
+        return std::iter::once(0..usize::MAX).collect();
+    }
+    if !listed || !path.ends_with(".rs") {
+        return Vec::new();
+    }
+    let lines: Vec<&str> = py_lines(text).collect();
+    let opens =
+        |w: &[&str]| w[0] == "#[cfg(test)]" && w[1].starts_with("mod ") && w[1].ends_with('{');
+    let close = |at: usize| lines[at..].iter().position(|l| *l == "}");
+    (0..lines.len().saturating_sub(1))
+        .filter(|at| opens(&lines[*at..*at + 2]))
+        .map(|at| at..close(at).map_or(lines.len(), |n| at + n))
+        .collect()
+}
+
 // What one tracked file says wrongly.
 fn file_problems(root: &Path, path: &str, forms: &Forms, mapping: &Mapping) -> Vec<String> {
     let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
@@ -525,17 +563,15 @@ fn file_problems(root: &Path, path: &str, forms: &Forms, mapping: &Mapping) -> V
     } else {
         text
     };
-    let (fixture, refusal_data, landed_spec) = (
-        FIXTURES.iter().any(|f| path.starts_with(f)),
-        REFUSAL_DATA.contains(&path),
-        path.starts_with("specs/"),
-    );
+    let (tests, refusal_data) = (test_lines(path, &text), REFUSAL_DATA.contains(&path));
+    let landed_spec = path.starts_with("specs/");
     let mut bad = Vec::new();
     for (at, line) in py_lines(&text).enumerate() {
         if line.contains("research/")
             || line.contains("PAGE=")
             || !old_numbers(line, mapping).is_empty()
         {
+            let fixture = tests.iter().any(|t| t.contains(&at));
             let found = line_problems(forms, line, mapping, fixture, refusal_data, landed_spec);
             bad.extend(found.into_iter().map(|p| format!("{path}:{}: {p}", at + 1)));
         }
@@ -603,112 +639,10 @@ fn line_problems(
         .collect()
 }
 
-// A self-test row: (the line, fixture, refusal data, landed spec, what the first finding must contain, or "" for none).
-type Row = (&'static str, bool, bool, bool, &'static str);
-
-const SELFTEST: [Row; 40] = [
-    ("see research/questions/0412-reservoir-ponds-tameike.html, research/contents.json#water and research/sources/ and research/site/q/x.html", false, false, false, ""),
-    ("research/questions/0499-gone.html", false, false, false, "no such question file"),
-    ("it was research/questions/0499-gone.html.", false, false, false, "`research/questions/0499-gone.html` - no such question file"),
-    ("see research/questions/0412-reservoir-ponds-tameike.html. Then research/questions/0499-gone.html.bak", false, false, false, ""),
-    ("research/questions/gone.html", false, false, false, "`research/questions/gone.html` - no such question file"),
-    ("research/questions/{page}.html, research/questions/NNNN-<slug>.html and research/questions/*.html", false, false, false, ""),
-    ("it was research/water/120-reservoir-ponds-tameike.html.", false, false, false, "it is now `research/questions/0412-reservoir-ponds-tameike.html`"),
-    ("kept in research/water/.", false, false, false, "name research/contents.json#water"),
-    ("kept in research/sources/.", false, false, false, ""),
-    ("research/contents.json#nowhere", false, false, false, "no such section"),
-    ("research/water/120-reservoir-ponds-tameike.html", false, false, false, "it is now `research/questions/0412-reservoir-ponds-tameike.html`"),
-    ("research/towns/030-gone.html", false, false, false, "name its question"),
-    ("research/water/ and", false, false, false, "name research/contents.json#water"),
-    ("research/rendering/water/", false, false, false, "name research/contents.json#water"),
-    ("research/water.html#x", false, false, false, "a built page; name research/contents.json#water"),
-    ("research/SOURCES.html", false, false, false, "research/sources/"),
-    ("water 120 and water/120", false, false, false, "it is now 0412"),
-    ("water 015", false, false, false, "now 0413"),
-    ("water 121, water 120-130, 120 water", false, false, false, ""),
-    ("water 120.5 monme", false, false, false, ""),
-    ("make check-bundle PAGE=water SECTION=120", false, false, false, "name `Q=0412`"),
-    ("make record-prepass PAGE=water", false, false, false, "name `IN=water`"),
-    ("PAGE=water SECTION=121", false, false, true, ""),
-    ("PAGE=water SECTION=121", false, false, false, "name `Q=<NNNN>`"),
-    (concat!("see research/water", ".md for it"), false, false, false, "name research/contents.json#water"),
-    ("research/contents.json#water*.html", false, false, false, "glued after a section id"),
-    ("<code>research/contents.json#water</code>", false, false, false, ""),
-    ("research/contents.json#water<NNN>-<id>.html", false, false, false, "glued after a section id"),
-    ("research/contents.json#water.", false, false, false, ""),
-    ("glob(REPO / \"research/water\")", false, false, false, "name research/contents.json#water"),
-    ("research/questions/0499-made-up.html", true, false, false, ""),
-    ("research/water/120-reservoir-ponds-tameike.html", true, false, false, "it is now"),
-    ("research/water/120-reservoir-ponds-tameike.html", false, true, false, ""),
-    ("specs/229-rule-files-into-research/audit/x.md", false, false, false, ""),
-    // a directory named research below another is no pointer into the record: only a path from the repository's root is
-    ("the crate rust/gate/crates/research/src/ and https://example.org/papers/research/water/", false, false, false, ""),
-    // a worktree is a root too: a pointer written from one is still read
-    ("/diagram/.worktrees/x/research/water/", false, false, false, "name research/contents.json#water"),
-    ("/diagram/research/questions/0499-gone.html", false, false, false, "no such question file"),
-    ("../../research/water/", false, false, false, "name research/contents.json#water"),
-    ("$R/research/water/", false, false, false, "name research/contents.json#water"),
-    ("https://github.com/EliAndrewC/diagram/blob/main/research/water/", false, false, false, "name research/contents.json#water"),
-];
-
-fn own_record() -> (Forms, Mapping) {
-    let record = super::scratch("research-pointers");
-    let _ = std::fs::create_dir_all(record.join("questions"));
-    let _ = std::fs::write(
-        record.join("questions/0412-reservoir-ponds-tameike.html"),
-        "x",
-    );
-    let _ = std::fs::write(
-        record.join("contents.json"),
-        r#"{"sections": [{"id": "countryside", "sections": [{"id": "water"}]}]}"#,
-    );
-    let _ = std::fs::write(
-        record.join(MAPPING),
-        r#"{"files": {"water/120-reservoir-ponds-tameike.html": "questions/0412-reservoir-ponds-tameike.html"}, "pages": {"water": "water"}, "numbers": {"water 120": "0412", "rendering/water 015": "0413"}}"#,
-    );
-    let built = (Forms::new(), Mapping::new(&record));
-    let _ = std::fs::remove_dir_all(&record);
-    built
-}
-
-// The rows whose verdict is not what they say.
-fn wrong_rows<'a>(rows: &'a [Row], forms: &Forms, mapping: &Mapping) -> Vec<&'a str> {
-    rows.iter()
-        .filter(|(line, fixture, data, landed, want)| {
-            let found = line_problems(forms, line, mapping, *fixture, *data, *landed);
-            if want.is_empty() {
-                !found.is_empty()
-            } else {
-                !found.first().is_some_and(|f| f.contains(want))
-            }
-        })
-        .map(|(line, ..)| *line)
-        .collect()
-}
-
-// Prove the check still bites, over a record of its own.
-fn selftest() -> Outcome {
-    let (forms, mapping) = own_record();
-    let wrong = wrong_rows(&SELFTEST, &forms, &mapping);
-    let exempt_right = exempt("specs/180-x/request.md")
-        && exempt("specs/483-x/request/01-x.md")
-        && exempt("research/moved-303.json")
-        && !exempt("CLAUDE.md")
-        && !exempt("research/CLAUDE.md")
-        && exempt("tests/hooks/fixtures/x.json")
-        && !exempt("tests/x.py")
-        && !exempt("scripts/x.py");
-    Outcome::selftest(
-        wrong.is_empty() && exempt_right,
-        "check-research-pointers selftest ok\n",
-        format!("check-research-pointers SELFTEST FAILED: {wrong:?}\n"),
-    )
-}
-
 // `l7r-gate check research-pointers [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     if args.first().is_some_and(|a| a == "--selftest") {
-        return selftest();
+        return selftest::selftest();
     }
     let root = std::fs::canonicalize(args.first().map_or(".", String::as_str)).unwrap_or_default();
     let bad = check(&root);
@@ -723,5 +657,6 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     Outcome::refuse(err)
 }
 
+mod selftest;
 #[cfg(test)]
 mod tests;

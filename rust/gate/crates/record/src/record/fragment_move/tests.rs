@@ -2,7 +2,8 @@
 
 use std::path::Path;
 
-use super::{cli, ensure, read_text, relocate, selftest_reply};
+use super::selftest::{ensure, seed, selftest_reply};
+use super::{cli, read_text, relocate};
 
 fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -301,7 +302,7 @@ fn a_git_failure_or_an_unreadable_file_stops_the_move() {
 fn the_selftests_seed_fails_when_its_root_cannot_be_made() {
     let root = crate::checks::scratch("fm-seed");
     put(&root, "a-file", "");
-    assert!(super::seed(&root.join("a-file")).is_err());
+    assert!(seed(&root.join("a-file")).is_err());
 }
 
 #[test]

@@ -128,3 +128,12 @@
 - **Rejected**: keeping the self-test's outcome by the gate's build, as the push does: it reads a few lines over a small
   record of its own, so there is nothing worth saving.
 - **Reopens**: the self-test grows slow enough to be felt in the preflight.
+
+## The tests under a listed directory, not the directory (2026-12-25, 526 T21)
+
+- **Weighed**: the list of test places read by directory, so that a dead pointer in the record tools' own code there passed (526 T19 and
+  526 T21, one fault filed twice). Of 508 pointers there (measured 2026-12-25, `git grep`) all were test text, most of it in files whose path says so.
+- **Taken**: a listed directory allows a test's file, known by its path, and an inline test module; a listed file is allowed whole
+  (`test_record_apart`). The two self-tests built into the tools moved to a `selftest.rs` each.
+- **Rejected**: asking the tools' comments alone: a refusal's text or a usage line names a question to a reader as a comment does.
+- **Reopens**: a test's true line refused because neither its path nor a module's margin says it is a test.

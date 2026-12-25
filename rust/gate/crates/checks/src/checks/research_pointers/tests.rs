@@ -1,6 +1,7 @@
 // Each form over a record of its own, and the walk of a tree.
 
 use super::super::tests::{commit, put, repo};
+use super::selftest::{own_record, wrong_rows, SELFTEST};
 use super::{cli, exempt};
 
 fn record(dir: &std::path::Path) {
@@ -241,13 +242,13 @@ fn a_full_rendering_page_is_found_and_an_unknown_one_names_the_contents() {
 
 #[test]
 fn a_self_test_row_with_the_wrong_verdict_is_named() {
-    let (forms, mapping) = super::own_record();
+    let (forms, mapping) = own_record();
     let rows = [
         ("research/water/", false, false, false, ""),
         ("clean", false, false, false, "something"),
     ];
     assert_eq!(
-        super::wrong_rows(&rows, &forms, &mapping),
+        wrong_rows(&rows, &forms, &mapping),
         ["research/water/", "clean"]
     );
 }
@@ -264,13 +265,10 @@ fn the_alternation_puts_a_longer_name_first() {
 // Asserts RESEARCH_POINTER_NAMES_FRAGMENT.root_read.
 #[test]
 fn only_a_path_from_the_repository_root_is_a_pointer() {
-    let (forms, mapping) = super::own_record();
-    let rows = &super::SELFTEST[super::SELFTEST.len() - 6..];
+    let (forms, mapping) = own_record();
+    let rows = &SELFTEST[SELFTEST.len() - 6..];
     assert!(rows[0].0.contains("rust/gate/crates/research/src/"));
-    assert_eq!(
-        super::wrong_rows(rows, &forms, &mapping),
-        Vec::<&str>::new()
-    );
+    assert_eq!(wrong_rows(rows, &forms, &mapping), Vec::<&str>::new());
 }
 
 // The download list's parts folder is a current directory of the record, never a retired page directory.
@@ -289,4 +287,57 @@ fn the_download_lists_parts_folder_is_a_current_directory() {
     put(&dir, "docs/b.md", "see `research/water/`\n");
     commit(&dir);
     assert!(run(&dir).stderr.contains("docs/b.md:1:"));
+}
+
+// Only the tests under a listed directory may name a record of their own: a dead pointer in the tools' own code there is refused.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves.
+#[test]
+fn a_tool_s_own_code_beside_the_tests_is_asked() {
+    let dir = repo("own-code");
+    record(&dir);
+    let (question, section) = (
+        "// research/questions/0499-gone.html\n",
+        "// research/contents.json#nowhere\n",
+    );
+    let tools = "rust/gate/crates/record/src/record";
+    for test in [
+        "a/tests.rs",
+        "a/tests/b.rs",
+        "a/b_tests.rs",
+        "testkit.rs",
+        "a/selftest.rs",
+    ] {
+        put(&dir, &format!("{tools}/{test}"), question);
+    }
+    put(
+        &dir,
+        "rust/gate/crates/claims/src/claims/ports/flow.rs",
+        section,
+    );
+    let inline = format!("#[cfg(test)]\nmod tests {{\n    {question}    fn a() {{\n    }}\n}}\n");
+    put(&dir, &format!("{tools}/inline.rs"), &inline);
+    commit(&dir);
+    assert_eq!(run(&dir).stderr, "");
+    put(&dir, &format!("{tools}/after.rs"), &(inline + section));
+    put(&dir, &format!("{tools}/code.rs"), question);
+    // a test module of its own file opens no region, nor does an item only tests are built with
+    let declared = format!("#[cfg(test)]\nmod flow;\n#[cfg(test)]\nuse a::b;\n{section}");
+    put(&dir, &format!("{tools}/declared.rs"), &declared);
+    put(&dir, &format!("{tools}/CLAUDE.md"), question);
+    commit(&dir);
+    let said = run(&dir).stderr;
+    let named: Vec<&str> = said
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix(tools)?.split(": ").next())
+        .collect();
+    assert_eq!(
+        named,
+        [
+            "/CLAUDE.md:1",
+            "/after.rs:7",
+            "/code.rs:1",
+            "/declared.rs:5"
+        ]
+    );
 }

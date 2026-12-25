@@ -29,10 +29,13 @@ true lines. A root is nothing before `research/`, dots alone, a shell variable, 
 GitHub page. A line refused that is no pointer is a fault of this rule: file it.
 
 **`test_record_apart`** - A test of the record's tools writes a small record in a scratch directory, whose question numbers exist nowhere
-else. The files allowed this are listed in the check, by directory; a new test elsewhere is refused until its place is on the list
-(`FIXTURES` in `research_pointers.rs`). The check lists these by directory (`FIXTURES`), so it also passes a dead question pointer in
-the tools' own code there. That is a fault of the code, filed. A retired form is still refused there, since a test using one for any other reason is out of date;
-the files whose test data is the retired form itself, to prove it refused, are a second list (`REFUSAL_DATA`).
+else. Where such tests stand is listed in the check (`FIXTURES` in `research_pointers.rs`), and a new test elsewhere is refused until its
+place is on the list. A directory there allows only the tests under it: a file in a `tests/` directory or named `tests`, `<x>_tests`,
+`testkit` or `selftest`, and the lines of an inline test module. The tools' own code beside them is asked like any other, its comments
+and its strings, because a reader follows a pointer there too. A listed file is allowed whole: a test module whose name does not
+say it is one is listed so. A self-test built into a tool goes in a `selftest.rs` of its own. A retired form is still refused in a test, since one
+using it for any other reason is out of date; the files whose test data is the retired form itself, to prove it refused, are a second
+list (`REFUSAL_DATA`).
 
 **`records_not_asked`** - A reader follows a link in a document; these are no such documents. The words kept are the GM's (a `request.md` or
 its parts, a source block, a quotation of him), a reviewer's recorded verdict (the claims index's notes among them), commands kept as they ran, and the log of source reads,

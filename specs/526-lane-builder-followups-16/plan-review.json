@@ -870,6 +870,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T21": {
+   "section_sha256": "2cfed39b16045f8c9a157e0b38e9782d1831152d865fd4fbe94d2e1fc6cce2df",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A directory on FIXTURES allows only test text: files that are a test's by path (tests/, tests, <x>_tests, testkit, selftest); every other line, comments and strings alike, is asked",
+     "class": "within",
+     "why": "This is what the task asks: the tools' own non-test code is asked, while the tests and self-tests the list's reason covers stay allowed."
+    },
+    {
+     "id": "D2",
+     "summary": "An inline #[cfg(test)] mod is found by its first and last lines at the margin, as rustfmt writes them",
+     "class": "within",
+     "why": "How test text is recognized in a tool's file; the lines outside it are asked, and a test refuses a dead pointer after the module's end."
+    },
+    {
+     "id": "D3",
+     "summary": "An entry naming a file allows the whole file; claims/ports/flow.rs and checks/handle/hold_writes.rs are added so",
+     "class": "within",
+     "why": "Both are test modules by their parent's #[cfg(test)], so no non-test code is let off; the form exists already for file_staged/tests/pages.rs."
+    },
+    {
+     "id": "D4",
+     "summary": "The two self-tests in the built tool move word for word into selftest.rs files, the rows' file going on REFUSAL_DATA and research_pointers.rs staying there",
+     "class": "within",
+     "why": "It separates self-test text from tool code so the code can be asked. REFUSAL_DATA is stated for the retired forms these files must name; the plan still asks whether research_pointers.rs's own pointers resolve."
+    },
+    {
+     "id": "D5",
+     "summary": "No other site of the cause is changed: FIXTURES alone is read by directory",
+     "class": "within",
+     "why": "Carries the rule through by a recorded search and leaves no known site unfixed."
+    },
+    {
+     "id": "D6",
+     "summary": "The decision's text stands; why.md loses its sentence on the shortfall, history.md takes an entry",
+     "class": "within",
+     "why": "The task says the text stands and the code is fixed."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests on both pointer kinds, tool text refused and each kind of test text passed, the first shown failing on the old code; the whole tree checked",
+     "class": "within",
+     "why": "Shows the check catches what it is meant to catch and refuses no true test line."
+    },
+    {
+     "id": "D8",
+     "summary": "T19 is built here as the same fault at the same function; T09 and 524 T72 do not wait on this",
+     "class": "within",
+     "why": "Joins a duplicate filing and orders work; nothing asked is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1145,6 +1201,18 @@
   },
   "### T04 Approach (checklist part A)": {
    "sha256": "01fd072472be164402425a0764f9ca8e3d495e3b866b287a820853006696052b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T21 (process-drift in 524 T46's close-out: the pointer check passes a dead pointer in the record tools' own code)": {
+   "sha256": "6278018186cc4b37ce8da0c88f97a01a7ab5de7d4e6ee3156629f194c9d87348",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "a96baf8e773a29211f71d4dbbca18d8946966d1737fa41f05965f105110cf0ba",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3069,6 +3137,64 @@
      "summary": "Unit tests of the tools, standings, spellings, git's own file and the passing cases, and the hook suite drives an Edit through the built hook",
      "class": "within",
      "why": "They show the guard refuses what the task names and passes correct work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T21 (process-drift in 524 T46's close-out: the pointer check passes a dead pointer in the record tools' own code)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A directory on FIXTURES allows only test text: files that are a test's by path (tests/, tests, <x>_tests, testkit, selftest); every other line, comments and strings alike, is asked",
+     "class": "within",
+     "why": "This is what the task asks: the tools' own non-test code is asked, while the tests and self-tests the list's reason covers stay allowed."
+    },
+    {
+     "id": "D2",
+     "summary": "An inline #[cfg(test)] mod is found by its first and last lines at the margin, as rustfmt writes them",
+     "class": "within",
+     "why": "How test text is recognized in a tool's file; the lines outside it are asked, and a test refuses a dead pointer after the module's end."
+    },
+    {
+     "id": "D3",
+     "summary": "An entry naming a file allows the whole file; claims/ports/flow.rs and checks/handle/hold_writes.rs are added so",
+     "class": "within",
+     "why": "Both are test modules by their parent's #[cfg(test)], so no non-test code is let off; the form exists already for file_staged/tests/pages.rs."
+    },
+    {
+     "id": "D4",
+     "summary": "The two self-tests in the built tool move word for word into selftest.rs files, the rows' file going on REFUSAL_DATA and research_pointers.rs staying there",
+     "class": "within",
+     "why": "It separates self-test text from tool code so the code can be asked. REFUSAL_DATA is stated for the retired forms these files must name; the plan still asks whether research_pointers.rs's own pointers resolve."
+    },
+    {
+     "id": "D5",
+     "summary": "No other site of the cause is changed: FIXTURES alone is read by directory",
+     "class": "within",
+     "why": "Carries the rule through by a recorded search and leaves no known site unfixed."
+    },
+    {
+     "id": "D6",
+     "summary": "The decision's text stands; why.md loses its sentence on the shortfall, history.md takes an entry",
+     "class": "within",
+     "why": "The task says the text stands and the code is fixed."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests on both pointer kinds, tool text refused and each kind of test text passed, the first shown failing on the old code; the whole tree checked",
+     "class": "within",
+     "why": "Shows the check catches what it is meant to catch and refuses no true test line."
+    },
+    {
+     "id": "D8",
+     "summary": "T19 is built here as the same fault at the same function; T09 and 524 T72 do not wait on this",
+     "class": "within",
+     "why": "Joins a duplicate filing and orders work; nothing asked is dropped."
     }
    ]
   }

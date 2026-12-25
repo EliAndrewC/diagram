@@ -66,6 +66,14 @@
       "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/spec_rows.rs",
       "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
     },
