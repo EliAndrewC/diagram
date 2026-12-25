@@ -44,6 +44,7 @@ fn a_plan_within_the_bar_or_without_task_sections_stands() {
     assert!(!tidy(&d).unwrap());
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_plan_past_the_bar_moves_its_oldest_sections_whole_and_reads_back_byte_for_byte() {
     let text = plan(16, 2_400);
@@ -77,6 +78,7 @@ fn a_plan_past_the_bar_moves_its_oldest_sections_whole_and_reads_back_byte_for_b
     assert_eq!(files(&d).len(), written.len() + 1);
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_plan_appended_past_the_bar_again_moves_only_what_is_new_and_keeps_the_order() {
     let (_t, d) = scratch("again", &plan(16, 2_400));
@@ -252,6 +254,7 @@ fn heavy_scratch(tag: &str) -> (TempDir, PathBuf, String) {
     (t, d, whole)
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_plan_whose_head_alone_is_past_the_bar_moves_its_oldest_decisions_into_parts() {
     let (_t, d, whole) = heavy_scratch("head");
@@ -294,6 +297,7 @@ fn a_plan_whose_head_alone_is_past_the_bar_moves_its_oldest_decisions_into_parts
     assert_eq!(at("### T18 (a finding)").0, PLAN.to_owned());
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_head_rolled_again_moves_only_the_decisions_after_its_list_and_numbers_on() {
     let (_t, d, _) = heavy_scratch("head-again");
@@ -359,6 +363,7 @@ fn a_decisions_part_counts_no_line_as_a_taken_unit_s_remnant() {
 
 // A section appended by hand to a part carries the part past the bar; the roll-over moves its newest sections whole into a new
 // part listed right after it, so every part stands within the bar and the plan reads back byte for byte.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_part_appended_past_the_bar_rolls_its_newest_sections_into_a_part_listed_after_it() {
     let (_t, d) = scratch("part-past", &plan(16, 2_400));
@@ -394,6 +399,7 @@ fn a_part_appended_past_the_bar_rolls_its_newest_sections_into_a_part_listed_aft
 }
 
 // A part past the bar holding one section alone has nothing to move: it stands, for md-size to name.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_part_of_one_section_past_the_bar_stands() {
     let (_t, d) = scratch("part-one", &plan(16, 2_400));

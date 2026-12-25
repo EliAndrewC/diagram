@@ -18,6 +18,6 @@ pub fn at_staged(root: &Path) -> bool {
         let coordinator = canon(&Layout::from_common(&common).coordinator());
         (canon(root).is_some_and(|r| coordinator == Some(r))
             || crate::paperwork_tree::of(root).is_some())
-            && l7r_lane::tiers::hand_in_base(&common) == Ok(Base::Staged)
+            && l7r_lane_facts::knobs::hand_in_base(&common) == Ok(Base::Staged)
     })
 }

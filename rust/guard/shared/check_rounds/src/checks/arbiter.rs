@@ -38,14 +38,24 @@ static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\|(?:plan|spec):(\d
 static SPEC_ROUND: LazyLock<Regex> = LazyLock::new(|| re(r"^round:spec-fidelity\|(\d{3})-"));
 // A plan review's round as the review-round guard writes it: its feature's directory name, then its task.
 static PLAN_ROUND: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^round:spec-fidelity\|plan:([^#@]+)#(T\d+[a-z]?)@"));
-static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bT(\d+[a-z]?)\b"));
+    LazyLock::new(|| re(r"^round:spec-fidelity\|plan:([^#@]+)#([ST]\d+[a-z]?)@"));
+static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b([ST]\d+[a-z]?)\b"));
 static DISPATCHES: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+) check dispatches"));
 static ISO: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?)?(Z|[+-]\d{2}(?::?\d{2})?)?$",
     )
 });
+
+// A task id a trigger names in either case (`t92`), as tasks.md writes it: `T92`, a lettered one `T12a`.
+fn task_id(named: &str) -> String {
+    let (letter, rest) = named.split_at(1);
+    format!(
+        "{}{}",
+        letter.to_ascii_uppercase(),
+        rest.to_ascii_lowercase()
+    )
+}
 
 fn group(text_at: &str, pattern: &Regex) -> Option<String> {
     pattern
@@ -216,7 +226,7 @@ pub fn plan_tree(root: &Path, trigger: &str, row: &Value) -> Option<PathBuf> {
         (c[1].to_owned(), vec![c[2].to_owned()])
     } else if trigger.starts_with("ask:") && text(row, "review") == "plan" {
         let ids = TASK.captures_iter(trigger).map_while(Result::ok);
-        let ids = ids.map(|c| format!("T{}", c[1].to_ascii_lowercase()));
+        let ids = ids.map(|c| task_id(&c[1]));
         (text(row, "feature").to_owned(), ids.collect())
     } else {
         return None;

@@ -7,6 +7,7 @@ use super::{fx, has, NOTE};
 
 #[test]
 fn t270s_unfinished_cherry_pick_is_refused_before_the_landing_runs() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.asked_first.
     // the carry-over is refused by name, with the command that finishes it, before the first pass meets it as mere uncommitted
     // changes
     let fx = fx("unfinished-t270");

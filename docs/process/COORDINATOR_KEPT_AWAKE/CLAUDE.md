@@ -23,6 +23,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   behind `develop`, or of the lane's tree while validation is off and its scripts are not `develop`'s; and 3 tools (GUESS)
   built in an hour into a folder nobody owns. A tree a builder holds or a live session stands in is never said; no hold
   silences it.
+- `promotion_idle`: the watchdog also says, then each 10 minutes (GUESS), that changes wait on `staging` with no batch in test for
+  3 minutes (GUESS) from the later of the last batch's end and the oldest change's arrival, and what the runner does. A
+  lane hold that stopped the tier, or a repair in work, is named as held on purpose, once. No other alarm says it; no escape.
 - `watchdog_guarded`: a second waiter of the coordinator's hooks, one by its lock, wakes the session once no watchdog has run
   for 3 minutes, whatever the reason, then every 10, till one runs; after a wake, counted from the session's last write.
   A stop is quiet for its `FOR=<minutes>` alone: 10 by default (GUESS), 120 at most (GUESS). The watchdog says where that
@@ -32,7 +35,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   are others'), nor the watchdog; a soft cap's pause (`make pool-pause SOFT_CAP=1`) silences its Stop rules until it lifts,
   and the owed list names a due item once under it.
 - `deliberate_stop`: a recorded `make lane-hold` silences what it stopped: no Stop held over the lane's work or its
-  stall, no watchdog stall found, the heartbeat and frozen tier written owing nothing; the owed dispatch and owed list
+  stall, no watchdog stall found but `promotion_idle`, the heartbeat written owing nothing; the owed dispatch and owed list
   still hold.
 - `restart_on_update`: with the knob `session-restart` on (default off), the lane's runner restarts the session onto an installed
   Claude Code update, one try an update, only while its turn is over, nothing but background shells is in flight, no terminal

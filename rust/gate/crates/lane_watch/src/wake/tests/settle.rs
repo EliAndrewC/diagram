@@ -1,7 +1,7 @@
 // The window in which wakes for reds appended to a fix-up are held (`wake::settling`): those written together wake the session
 // once.
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use serde_json::json;
 
 use super::{nothing, owed, run};
@@ -12,7 +12,7 @@ use crate::log;
 // other kind takes them all at once.
 #[test]
 fn appended_wakes_written_together_wake_the_session_once() {
-    let t = TempDir::new("lane-wake-settle");
+    let t = told::dir("lane-wake-settle");
     let c = t.path();
     // the test clock starts at 1000 s since the epoch: the first appended wake written at 1000 s
     let at = |s: u64| format!("1970-01-01T00:{:02}:{:02}Z", s / 60, s % 60);
@@ -57,7 +57,7 @@ fn appended_wakes_written_together_wake_the_session_once() {
 // window, and printed after the summary of that line.
 #[test]
 fn an_informational_line_does_not_shut_the_window() {
-    let t = TempDir::new("lane-wake-settle-info");
+    let t = told::dir("lane-wake-settle-info");
     let c = t.path();
     let at = |s: u64| format!("1970-01-01T00:{:02}:{:02}Z", s / 60, s % 60);
     log::append(

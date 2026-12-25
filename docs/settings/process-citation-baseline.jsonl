@@ -41,9 +41,6 @@
 {"file":"rust/gate/crates/diffrun/src/run.rs","name":"SECOND","kind":"rust","init":"Duration::from_millis(50)"}
 {"file":"rust/gate/crates/land/src/land.rs","name":"CLAIMS_POLL_S","kind":"rust","init":"15.0"}
 {"file":"rust/gate/crates/land/src/land.rs","name":"MERGED","kind":"rust","init":"3"}
-{"file":"rust/gate/crates/land/src/land/backup.rs","name":"STAGE_BACKUP_S","kind":"rust","init":"3600"}
-{"file":"rust/gate/crates/land/src/land/backup.rs","name":"STAGE_BACKUP_COMMITS","kind":"rust","init":"20"}
-{"file":"rust/gate/crates/land/src/land/backup.rs","name":"LOCK_WAIT_S","kind":"rust","init":"1.0"}
 {"file":"rust/gate/crates/land/src/land/memory.rs","name":"GATE_RESERVE_MB","kind":"rust","init":"3500"}
 {"file":"rust/gate/crates/land/src/land/memory.rs","name":"ROLL_MB","kind":"rust","init":"500"}
 {"file":"rust/gate/crates/land/src/land/memory.rs","name":"GATE_WORKERS","kind":"rust","init":"6"}
@@ -119,7 +116,6 @@
 {"file":"rust/gate/crates/measure/src/measure/fixup_builders.rs","name":"DAY_S","kind":"rust","init":"86_400.0"}
 {"file":"rust/gate/crates/measure/src/measure/fixup_builders/transcript.rs","name":"LAUNCH_S","kind":"rust","init":"300.0"}
 {"file":"rust/gate/crates/measure/src/measure/fresh_tally.rs","name":"FRESH_BASE","kind":"rust","init":"10_000"}
-{"file":"rust/gate/crates/measure/src/measure/gatecost.rs","name":"RECENT","kind":"rust","init":"25"}
 {"file":"rust/gate/crates/measure/src/measure/handover.rs","name":"SECTION_LINES","kind":"rust","init":"150"}
 {"file":"rust/gate/crates/measure/src/measure/handover.rs","name":"GM_MESSAGES","kind":"rust","init":"30"}
 {"file":"rust/gate/crates/measure/src/measure/handover.rs","name":"MESSAGE_CHARS","kind":"rust","init":"2000"}
@@ -398,8 +394,6 @@
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/disk/audit.rs","name":"LARGEST","kind":"rust","init":"4"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/prune.rs","name":"DEPTH","kind":"rust","init":"4"}
 {"file":"rust/guard/src/guards/spec_commit_hooks/swept.rs","name":"GRACE","kind":"rust","init":"Duration::from_secs(600)"}
-{"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"RETRY_SLACK","kind":"rust","init":"300.0"}
-{"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"LONG_RUN","kind":"rust","init":"1800.0"}
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"asking_gm.TAIL","kind":"rust","init":"262_144"}
 {"file":"scripts/container/setup-dev-env.sh","name":"CHECK_ONLY","kind":"knob","init":"0"}
 {"file":"scripts/container/setup-dev-env.sh","name":"ENSURE","kind":"knob","init":"0"}

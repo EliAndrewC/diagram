@@ -17,7 +17,8 @@ fn re(pattern: &str) -> Regex {
 // ([`builder_brief`]).
 static BRIEF: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(\d{3})\b"));
 // A task id in a brief, or a range of them (`T289-T300`): the first id's number and letter, then the last's.
-static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\bT(\d+)([a-z]?)(?:-T(\d+)([a-z]?))?\b"));
+static TASK_ID: LazyLock<Regex> =
+    LazyLock::new(|| re(r"\b([ST])(\d+)([a-z]?)(?:-[ST](\d+)([a-z]?))?\b"));
 
 // The feature number and the tasks that agent `id` builds, read from its meta file in the session's `subagents` directory `dir`;
 // None for any agent but a builder, which is one that the session itself dispatched.
@@ -33,7 +34,7 @@ static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\bT(\d+)([a-z]?)(?:-T(\d
 pub fn builder_brief(dir: &Path, id: &str) -> Option<(String, Vec<String>)> {
     let description = dispatched(dir, id)?;
     let prompt = prompt_text(&dir.join(format!("agent-{id}.jsonl")));
-    if let Some(marker) = l7r_lane::builder_brief::parse(&prompt) {
+    if let Some(marker) = l7r_lane_facts::builder_brief::parse(&prompt) {
         let tasks = task_ids(&marker.task);
         if !tasks.is_empty() {
             return Some((marker.feature, tasks));
@@ -142,17 +143,17 @@ const SPAN: u64 = 200;
 pub fn task_ids(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for c in TASK_ID.captures_iter(text).map_while(Result::ok) {
-        let (from, a) = (&c[1], &c[2]);
-        let mut each = vec![format!("T{from}{a}")];
-        if let Some(to) = c.get(3).map(|m| m.as_str()) {
-            let b = c.get(4).map_or("", |m| m.as_str());
+        let (kind, from, a) = (&c[1], &c[2], &c[3]);
+        let mut each = vec![format!("{kind}{from}{a}")];
+        if let Some(to) = c.get(4).map(|m| m.as_str()) {
+            let b = c.get(5).map_or("", |m| m.as_str());
             let (lo, hi) = (from.parse().unwrap_or(0_u64), to.parse().unwrap_or(0_u64));
             if a.is_empty() && b.is_empty() && hi > lo && hi - lo <= SPAN {
                 each = (lo..=hi)
-                    .map(|n| format!("T{n:0w$}", w = from.len()))
+                    .map(|n| format!("{kind}{n:0w$}", w = from.len()))
                     .collect();
             } else {
-                each.push(format!("T{to}{b}"));
+                each.push(format!("{kind}{to}{b}"));
             }
         }
         for t in each {
@@ -167,7 +168,7 @@ pub fn task_ids(text: &str) -> Vec<String> {
 // An agent's prompt, the text of the first record of its own transcript; "" where it has none.
 #[must_use]
 pub fn prompt_text(transcript: &Path) -> String {
-    l7r_lane::builder_brief::live::prompt(transcript)
+    l7r_lane_facts::builder_brief::live::prompt(transcript)
 }
 
 #[cfg(test)]

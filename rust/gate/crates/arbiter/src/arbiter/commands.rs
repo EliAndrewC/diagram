@@ -28,6 +28,7 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
         format!(" of {}", at.display())
     };
     let mut out = format!("arbiter-ruled: {t} - {} (binding; recorded in {}'s arbiter.jsonl{tree}; a for_gm question goes to escalation-check: make gm-review)\n", text(&row, "ruling"), home::name_of(&d));
+    // PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
     let owed = crate::plan::approach_ruled_for(root, t, &d, &landing_tasks(&row));
     out.push_str(&plan_accept(&d, &row));
     let claims_review = text(&row, "review");
@@ -128,6 +129,7 @@ pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {
         let _ = writeln!(out, "arbiter-ruled: {t} - {}", text(row, "ruling"));
         // a batch's plan-review accept is that review's verdict, as a single ruling's is
         out.push_str(&plan_accept(d, row));
+        // PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
         out.push_str(&owed_line(crate::plan::approach_ruled_for(
             root,
             t,
@@ -238,7 +240,8 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
         return fail(format!("arbiter-ask: {trigger} was not filed - {why}\n"), 1);
     }
     let name = home::name_of(&d);
-    let mut out = format!("arbiter-ask: {trigger} recorded under {name} (its ruling goes to specs/{name}/arbiter.jsonl) - the round arbiter rules on it, not the GM (its ruling reaches him only as a kept for_gm question, feature 432); dispatch `round-arbiter` with the MANIFEST below\n");
+    let number = name.split('-').next().unwrap_or_default();
+    let mut out = format!("arbiter-ask: {trigger} recorded under {name} (its ruling goes to feature {number}'s arbiter.jsonl) - the round arbiter rules on it, not the GM (its ruling reaches him only as a kept for_gm question, feature 432); dispatch `round-arbiter` with the MANIFEST below\n");
     if !stands.is_empty() {
         let _ = writeln!(out, "arbiter-ask: {stands}");
     } else if ASK_HINT.is_match(subject).unwrap_or(false)

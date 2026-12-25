@@ -104,5 +104,46 @@ build critical 1 8>&-; build gate "" 1 8>&-
 is "another kind's waiter holds nobody back" "critical gate " "$(order)"
 exec 8>&-
 
+# 8. a build waits for its target directory before a token (519 T13): held by cargo's lock, it takes no token, stands in no line, and leaves
+# both to another directory's build; it says what it waits on, and starts once the lock is let go
+export L7R_BUILD_TOKENS=1 L7R_BUILD_TOKENS_RESERVED=0 L7R_BUILD_TOKENS_EXPRESS=0 L7R_BUILD_SLOT_POLL=0.02
+T="$TMP/target"; mkdir -p "$T/a" "$T/b"; rm -f "$TMP/order" "$S"/wait-*
+exec 8<> "$T/a/.cargo-lock"; flock 8
+( who="the waiter"; L7R_BUILD_SLOT_NOTICE=50000 BUILD_SLOT_TARGET="$T/a"; _build_slot_join "$S" "" "" "$TMP" 2> "$TMP/said"
+  echo waiter >> "$TMP/order"; build_slot_drop ) 8>&- & pid=$!
+until_ grep -q 'waiting on another build in' "$TMP/said"
+is "it says what it waits on, with no token held" "l7r-tools: waiting on another build in $T/a, 0 s so far; no compiler token is held meanwhile (519 T13): the waiter" "$(head -1 "$TMP/said")"
+_build_slot_wanted "$S" && marked=1 || marked=
+is "its target held, it has no ticket and no mark" "0 " "$(tickets) $marked"
+BUILD_SLOT_TARGET="$T/b" build other 8>&-
+is "another directory's build takes the token" "other " "$(order)"
+exec 8>&-; wait "$pid"
+is "it starts once the lock is let go" "other waiter 0" "$(order)$(tickets)"
+
+# 9. it leaves the line for a target taken while it stood in it, and comes back in its old place, ahead of a later waiter
+rm -f "$TMP/order"; exec 7<> "$S/token-0"; flock 7
+BUILD_SLOT_TARGET="$T/a" build first 7>&- & pids=($!); until_ stand 1; ticket=$(ls "$S"/wait-*)
+build second 7>&- & pids+=($!); until_ stand 2
+exec 8<> "$T/a/.cargo-lock"; flock 8; until_ stand 1
+is "the target taken, its ticket is gone" "" "$(ls "$ticket" 2>/dev/null)"
+exec 8>&-; until_ stand 2
+is "the target free, its ticket is the one it had" "$ticket" "$(ls "$S"/wait-* | head -1)"
+exec 7>&-; wait "${pids[@]}"
+is "and it goes first" "first second " "$(order)"
+
+# 10. the turn: two builds of one directory with a token free for each, and cargo's lock taken by neither yet - one holds a token, the other
+# gives its own back and waits; the turn goes with the slot's drop
+export L7R_BUILD_TOKENS=2
+rm -f "$TMP/order" "$TMP/go"
+held() { local i n=0; for i in 0 1; do flock -n "$S/token-$i" true 2>/dev/null || n=$((n + 1)); done; echo "$n"; }
+turner() { BUILD_SLOT_TARGET="$T/new"; _build_slot_join "$S" "" "" "$TMP" 2> /dev/null; echo up >> "$TMP/order"; until_ [ -e "$TMP/go" ]; build_slot_drop; }
+# (no growth: the broker's own tokens would be counted)
+_build_slot_grown() { return 1; }
+turner & pids=($!); turner & pids+=($!)
+until_ [ -e "$TMP/order" ]; sleep 0.5
+is "one of the two has started, on the one token held" "up 1" "$(order)$(held)"
+: > "$TMP/go"; wait "${pids[@]}"
+is "the other starts once it has ended" "up up 0" "$(order)$(held)"
+
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.18.sh: all passed"
 exit "$FAILED"

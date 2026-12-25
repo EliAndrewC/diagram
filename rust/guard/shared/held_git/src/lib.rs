@@ -66,11 +66,14 @@ fn now() -> u64 {
     GIVEN.get().unwrap_or_else(|| clock().as_secs())
 }
 
-// The seconds of `cmd`'s `GIT_COMMITTER_DATE`, set as `@<seconds> <zone>`; None where it sets none.
+// The seconds of `cmd`'s `GIT_COMMITTER_DATE`, set as `@<seconds> <zone>` or as [`dates::zoned`] reads it; None where it sets none.
 fn date_of(cmd: &Command) -> Option<u64> {
     let mut set = cmd.get_envs().filter(|(k, _)| *k == "GIT_COMMITTER_DATE");
     let date = set.next()?.1?.to_str()?;
-    date.strip_prefix('@')?.split(' ').next()?.parse().ok()
+    match date.strip_prefix('@') {
+        Some(at) => at.split(' ').next()?.parse().ok(),
+        None => Some(dates::zoned(date)),
+    }
 }
 
 // `repos` themselves, also after a command they do not know stopped a test while they were held.
@@ -166,7 +169,9 @@ fn placed<'a>(dir: &Path, args: &'a [&'a str]) -> (PathBuf, &'a [&'a str]) {
                 more
             }
             // no path a test names holds a pattern's letters
-            ["-c", _, more @ ..] | ["--literal-pathspecs", more @ ..] => more,
+            ["-c", _, more @ ..] | ["--literal-pathspecs" | "--no-optional-locks", more @ ..] => {
+                more
+            }
             _ => return (at, rest),
         };
     }
@@ -235,9 +240,11 @@ fn asked(dir: &Path, args: &[&str]) -> Option<Said> {
 fn between(words: &[&str]) -> bool {
     match words {
         ["remote", "add" | "set-url", _, _]
+        | ["remote", "remove", _]
         | ["remote", "get-url", "--push", _]
         | ["clone", "-q", _, _]
-        | ["clone", "-q", "--bare", _, _] => true,
+        | ["clone", "-q", "--bare", _, _]
+        | ["clone", "-q", "--shared", "--no-checkout", _, _] => true,
         ["push" | "fetch", "-q", asked @ ..] => remote::knows(words[0], asked),
         _ => false,
     }
@@ -277,7 +284,11 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
         .map(|r| r.top.clone())
         .collect();
     let Some(repo) = innermost(repos, at) else {
-        return outside();
+        return match sub {
+            // it joins three files, in a repository or out of one
+            "merge-file" => pick::merge_file(at, &words[1..]),
+            _ => outside(),
+        };
     };
     let below = empty.iter().filter_map(|t| t.strip_prefix(&repo.top).ok());
     let below = below.map(|p| p.to_string_lossy().into_owned());
@@ -299,10 +310,12 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
         return repo.git(&from, words);
     }
     let (refs, head) = (repo.refs.clone(), repo.head.clone());
+    let stood = repo.standing();
     let count = |r: &Repo| (r.commits.len(), r.written.len(), r.files.len());
     let held = count(repo);
     let said = repo.git(&from, words);
     repo.moves(&refs);
+    repo.stands(&stood);
     if repo.mirrored {
         repo.mirror(&refs, &head);
     }
@@ -392,9 +405,11 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
             run(&dir.to_string_lossy(), words)
         }
         _ if between(rest) => asked(dir, words)?,
-        ["cat-file", "--batch" | "--batch-check=%(objectname) %(objecttype)"]
+        ["patch-id", "--stable"]
+        | ["cat-file", "--batch" | "--batch-check" | OBJECT | OBJECT_KIND]
         | ["diff-tree", "--stdin", ..]
         | ["hash-object", "--stdin-paths"]
+        | ["hash-object", "-w", "--stdin-paths"]
         | ["update-index", "--index-info"]
         | ["update-index", "--add", "--index-info"] => fed(dir, words, input)?,
         ["cat-file", "commit", _]
@@ -413,6 +428,14 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
             said
         })?,
         // the revisions on its stdin are read as those it names
+        ["log", asks @ ..] if asks.contains(&"--stdin") => asked(
+            dir,
+            &words
+                .iter()
+                .copied()
+                .chain(input.lines())
+                .collect::<Vec<_>>(),
+        )?,
         ["rev-list", "--stdin", ..] => {
             let named = words.iter().copied().filter(|w| *w != "--stdin");
             asked(dir, &named.chain(input.lines()).collect::<Vec<_>>())?
@@ -441,6 +464,10 @@ fn printed(said: Said, text: bool) -> Output {
     }
 }
 
+// The forms of `cat-file --batch-check` known here: what an object is named, and its kind too.
+const OBJECT: &str = "--batch-check=%(objectname)";
+const OBJECT_KIND: &str = "--batch-check=%(objectname) %(objecttype)";
+
 // The answer of a command that reads `input` on its stdin, as [`asked`] gives another command's.
 fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
     placed_in(dir, words, |repos, at, words| {
@@ -450,9 +477,17 @@ fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
         let from = from_top(repo, at);
         match words[0] {
             "cat-file" if words[1] == "--batch" => said(repo.batch(input)),
-            "cat-file" => said(repo.batch_check(input)),
+            "cat-file" if words[1] == "--batch-check" => said(repo.batch_sizes(input)),
+            "cat-file" => said(repo.batch_check(input, words[1] == OBJECT_KIND)),
             "diff-tree" => said(repo.changed_by_each(words, input)),
-            "hash-object" => repo.hash_each(&from, input),
+            "hash-object" => {
+                let said = repo.hash_each(&from, input);
+                if said.ok() && words.contains(&"-w") {
+                    input.lines().for_each(|p| drop(repo.keep_file(&from, p)));
+                }
+                said
+            }
+            "patch-id" => said(read::patch_ids(input)),
             _ => repo.index_info(input),
         }
     })
@@ -476,7 +511,8 @@ pub fn stage(repo: &Path, path: &str, stages: [Option<&str>; 3]) {
 
 // `init [--bare] [-b <branch>] [<directory>]` in `at`: the repository made, or left as it is where this thread holds it already.
 fn init(mut at: PathBuf, words: &[&str]) {
-    let (_, plain) = write::valued(&words[1..], "-b");
+    let (named, plain) = write::valued(&words[1..], "-b");
+    let head = named.first().map(|b| format!("refs/heads/{b}"));
     if let Some(named) = plain.iter().find(|w| !w.starts_with('-')) {
         at.push(named);
     }
@@ -500,13 +536,20 @@ fn init(mut at: PathBuf, words: &[&str]) {
     if repos.iter().any(|r| r.top == top) {
         return;
     }
-    repos.push(if bare {
+    let mut made = if bare {
         Repo::bare(top)
     } else {
         let made = Repo::new(top);
         made.index_stands();
         made
-    });
+    };
+    if let Some(head) = head {
+        let was = std::mem::replace(&mut made.head, head);
+        if bare {
+            made.mirror(&BTreeMap::new(), &was);
+        }
+    }
+    repos.push(made);
 }
 
 // A fixture's own `git -C <repo> <args>`: `init` makes the repository, and the rest is asked of it.

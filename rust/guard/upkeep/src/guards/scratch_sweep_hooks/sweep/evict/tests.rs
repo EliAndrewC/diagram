@@ -62,7 +62,7 @@ fn record(c: &Config, text: &str) {
     let at = c
         .mirror
         .join(".worktrees/coordinator")
-        .join(l7r_lane::switches::FILE);
+        .join(l7r_lane_facts::switches::FILE);
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     std::fs::write(at, text).unwrap();
 }

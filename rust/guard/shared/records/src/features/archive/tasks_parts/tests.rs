@@ -44,6 +44,7 @@ fn a_tasks_md_within_the_bar_or_without_tasks_stands() {
     assert!(!tidy(&d).unwrap());
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_tasks_md_past_the_bar_moves_its_oldest_tasks_whole_keeps_the_gm_box_and_reads_back_byte_for_byte(
 ) {

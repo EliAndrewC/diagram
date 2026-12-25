@@ -40,7 +40,7 @@ fn the_marker_is_read_by_its_greatest_end() {
     asked::mark(&marker, "2026-11-25T12:00:00Z", "x").unwrap();
     asked::mark(&marker, "2026-11-25T11:00:00Z", "y").unwrap();
     assert_eq!(asked::last(&marker).unwrap(), "2026-11-25T12:00:00Z");
-    git_at(&d, "2026-11-25T10:00:00Z", &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&d, &[]);
     assert!(asked::marker(&d).ends_with(".git/l7r-events/task-time-asked.log"));
 }
 
@@ -68,7 +68,7 @@ fn a_tick_is_a_box_that_left_the_open_list_with_its_done_line() {
         git_at(&d, at, &["add", "-A"]);
         git_at(&d, at, &["commit", "-q", "-m", "x"]);
     };
-    git_at(&d, "2026-11-25T10:00:00Z", &["init", "-q", "-b", "main"]);
+    l7r_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
     let first = "- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 three\n";
     commit("2026-11-25T10:00:00Z", first, "- [x] T0 zero\n");
     git_at(&d, "2026-11-25T10:00:00Z", &["branch", "develop"]);

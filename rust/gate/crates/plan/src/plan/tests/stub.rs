@@ -61,41 +61,50 @@ fn review(dir: &Path) -> Value {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_blank_stub_rides_in_no_bundle_until_its_text_differs() {
-    for perf in [false, true] {
-        let root = repo();
-        let dir = feature_at(&root, Some(&with_stub(perf)), None, "375-x");
-        let got = run(&root, &["delta", "375"]);
-        assert_eq!(got.code, 0, "{}", got.stderr);
-        // the bundle's name lists the tasks it holds, which the review-round guard counts a round of each
-        let label = got.stdout.contains("-blocks-T05-") && !got.stdout.contains("-blocks-T05-T07-");
-        assert!(label, "{}", got.stdout);
-        let blocks_md = bundled(&root);
-        assert!(blocks_md.contains("### T05 (the bath)"), "{blocks_md}");
-        assert!(!blocks_md.contains("T07"), "{blocks_md}");
-        // a BLOCKED bundle verdict that named the stub does not put it back
-        let stub_keys: serde_json::Map<String, Value> = blocks(&with_stub(perf))
-            .into_iter()
-            .filter(|(k, ..)| k.contains("T07"))
-            .map(|(k, b, _)| (k, json!(block_digest(&b))))
-            .collect();
-        let blocked = json!({"blocks": stub_keys, "decisions": [super::narrow_bad()]});
-        let src = write_json(&root, "b.json", &blocked);
-        let recorded = run(
-            &root,
-            &["record-blocks", "375", &src, "--as", "spec-fidelity"],
-        );
-        assert_eq!(recorded.code, 0, "{}", recorded.stderr);
-        fresh_bundles(&root);
-        assert_eq!(run(&root, &["delta", "375"]).code, 0);
-        assert!(!bundled(&root).contains("T07"));
-        // its text first differs from the template: it is written, and owed
-        let written = with_stub(perf).replace(FILLED, "the tub by the door");
-        std::fs::write(dir.join("plan.md"), &written).unwrap();
-        fresh_bundles(&root);
-        let got = run(&root, &["delta", "375"]);
-        assert!(got.stdout.contains("-blocks-T05-T07-"), "{}", got.stdout);
-        assert!(bundled(&root).contains("### T07 Approach (checklist part A)"));
-    }
+    blank_until_written(false);
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
+#[test]
+fn a_blank_performance_stub_rides_in_no_bundle_until_its_text_differs() {
+    blank_until_written(true);
+}
+
+// T07's blank stub, a performance task's with `perf`, is in no bundle, a BLOCKED one that named it included, until its text differs.
+fn blank_until_written(perf: bool) {
+    let root = repo();
+    let dir = feature_at(&root, Some(&with_stub(perf)), None, "375-x");
+    let got = run(&root, &["delta", "375"]);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    // the bundle's name lists the tasks it holds, which the review-round guard counts a round of each
+    let label = got.stdout.contains("-blocks-T05-") && !got.stdout.contains("-blocks-T05-T07-");
+    assert!(label, "{}", got.stdout);
+    let blocks_md = bundled(&root);
+    assert!(blocks_md.contains("### T05 (the bath)"), "{blocks_md}");
+    assert!(!blocks_md.contains("T07"), "{blocks_md}");
+    // a BLOCKED bundle verdict that named the stub does not put it back
+    let stub_keys: serde_json::Map<String, Value> = blocks(&with_stub(perf))
+        .into_iter()
+        .filter(|(k, ..)| k.contains("T07"))
+        .map(|(k, b, _)| (k, json!(block_digest(&b))))
+        .collect();
+    let blocked = json!({"blocks": stub_keys, "decisions": [super::narrow_bad()]});
+    let src = write_json(&root, "b.json", &blocked);
+    let recorded = run(
+        &root,
+        &["record-blocks", "375", &src, "--as", "spec-fidelity"],
+    );
+    assert_eq!(recorded.code, 0, "{}", recorded.stderr);
+    fresh_bundles(&root);
+    assert_eq!(run(&root, &["delta", "375"]).code, 0);
+    assert!(!bundled(&root).contains("T07"));
+    // its text first differs from the template: it is written, and owed
+    let written = with_stub(perf).replace(FILLED, "the tub by the door");
+    std::fs::write(dir.join("plan.md"), &written).unwrap();
+    fresh_bundles(&root);
+    let got = run(&root, &["delta", "375"]);
+    assert!(got.stdout.contains("-blocks-T05-T07-"), "{}", got.stdout);
+    assert!(bundled(&root).contains("### T07 Approach (checklist part A)"));
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.

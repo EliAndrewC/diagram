@@ -114,6 +114,11 @@ fn read_features(clone: &Path) -> Vec<String> {
         .filter(|(_, f)| f.ready)
         .filter_map(|(d, _)| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .collect();
+    // the standalone tasks have no spec to be ruled on: each is put forward as it is filed (498 T24)
+    let home = l7r_records::features::spec_dir::dir(clone, l7r_base::names::STANDALONE);
+    if home.is_dir() {
+        out.push(l7r_records::features::spec_dir::name(&home));
+    }
     out.sort();
     out
 }

@@ -1,0 +1,9 @@
+# at 8127aa676f, 2026-12-24T18-13-43Z, from the tree's root
+scripts/gates/l7r-gate.sh check md-size --report    # its last line: the files over the bar, and all tracked
+wc -l < docs/settings/md-size-baseline.jsonl    # the baseline's rows now; at its first commit:
+git show 90217d9c5e:docs/settings/md-size-baseline.jsonl | wc -l
+scripts/gates/l7r-gate.sh check md-size --report | awk '$2 ~ /\.md$/ {print $2}' | sort > /tmp/524-t26-over
+jq -r .file docs/settings/md-size-baseline.jsonl | sort > /tmp/524-t26-rows
+comm -23 /tmp/524-t26-over /tmp/524-t26-rows | xargs wc -c    # over the bar with no row
+comm -13 /tmp/524-t26-over /tmp/524-t26-rows    # a row whose file is now within the bar
+git ls-files 'specs/*/plan/*.md' 'specs/*/tasks/*.md' 'specs/*/request/*.md' 'specs/*/backfill/*.md' | xargs wc -c | grep -v total    # the parts, for their count and those over the bar

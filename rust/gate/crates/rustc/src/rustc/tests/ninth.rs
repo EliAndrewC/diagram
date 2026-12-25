@@ -20,7 +20,7 @@ use crate::rustc::slot::Slots;
 const GIB: u64 = 1 << 30;
 
 // A directory of tokens and a cgroup of 10 GiB, `used` GiB of it in use as the sampler says it.
-fn machine(name: &str, used: u64) -> (TempDir, TempDir) {
+pub(super) fn machine(name: &str, used: u64) -> (TempDir, TempDir) {
     let (dir, cg) = (scratch(name), scratch(&format!("{name}-cgroup")));
     std::fs::write(cg.join("memory.max"), format!("{}\n", 10 * GIB)).unwrap();
     write(&dir, USED, used * GIB);
@@ -28,7 +28,12 @@ fn machine(name: &str, used: u64) -> (TempDir, TempDir) {
 }
 
 // The pool as a run in `env` reads it, its memory limit the cgroup's.
-fn pool_in(env: &dyn Fn(&str) -> Option<String>, dir: &Path, cg: &Path, critical: bool) -> Pool {
+pub(super) fn pool_in(
+    env: &dyn Fn(&str) -> Option<String>,
+    dir: &Path,
+    cg: &Path,
+    critical: bool,
+) -> Pool {
     let slots = Slots {
         pool: Pool::of(env, dir, critical),
         ..quick(dir, 1)

@@ -22,6 +22,7 @@ All six read `shared.md` first. Every queue is expected to run one continuation 
 - **488's stall keeper question**, for queue C: `0378-what-did-a-food-stall-keeper-earn`, written in `pages3` and not yet through its checks (observed 2026-12-22, method: the file read there). It holds the Edo vegetable peddler's day (1,200 to 1,300 mon taken; 580 or 400 kept; a modern estimate of 200 to 300), the tags of 1659 with no fee found, the Yokkaichi stall's rent, and for China rents and a carrier's pay; it is silent on what a food stall took and kept. Read it as it lands, and correct this line.
 - **Keys 488 wrote that 504 also needs** (cite them once landed; until then `make reserve` refuses them): `morisada-manko-5-ndl` (NDL 2592394; queues A and B), `morisada-manko-6-ndl` (NDL 2592395); `ehara-foodculture-edo-vegetables` (queue C).
 - **The archive searches owed**: all eight, none with a result (observed 2026-12-22, method: the run's log and its one output file read; it was stopped at 12:40 PM Eastern that day because the container was out of memory).
+  - **The word half ran 2026-12-24**: one pass of every key's TERMS over all 7,175 archived texts (a set's words within 120 characters of each other). The hits beside a sum of money in sources the pages do not cite were skimmed, two to a source; one lead, not written in: Jiading in the 1690s, a load of water at 5 cash and rice porterage at 9 and 15 (`zhang-wenqin-2010-jiading`), for 0419. **The meaning half has not run**: the brief of this close forbade it, for memory (observed 2026-12-24, method: the pass's log and hit file).
   - **HOLD: OFF since 2026-12-23, 4:50 PM Eastern** (ON from 2026-12-22): every tree's searches share one model.
   - **When it says OFF**: the queue's write session runs its own queue's searches first, one at a time, in the background, each as `export L7R_GATE_STALE_OK=1; <the command below>`. It reads the result and settles each "nothing found" verdict of that question. If the hold is lifted only after S has run, the queue's next continuation does it, and the check session never.
   - **One that ends**: its new finds go in the handoff, and its state here becomes `done <date>`. **One killed for memory** stays owed and is not started again at that size.
@@ -30,13 +31,13 @@ All six read `shared.md` first. Every queue is expected to run one continuation 
 | Queue | KEY | Question | State |
 |---|---|---|---|
 | A | 504a-broker | #32 Q3 | done 2026-12-22 |
-| B | 504b-3 | #33 Q3, letters | owed (killed for memory again 2026-12-22, not to be restarted at that size) |
-| B | 504b-4 | #33 Q4, ferries | owed |
-| B | 504b-1 | #33 Q1, porters | owed |
-| C | 504c-1 | #39 Q1 | owed |
-| C | 504c-2 | #39 Q2 | owed |
-| C | 504c-3 | #39 Q3 | owed |
-| C | 504c-4 | #39 Q4 | owed |
+| B | 504b-3 | #33 Q3, letters | word half read 2026-12-24; meaning half owed |
+| B | 504b-4 | #33 Q4, ferries | word half read 2026-12-24; meaning half owed |
+| B | 504b-1 | #33 Q1, porters | word half read 2026-12-24; meaning half owed |
+| C | 504c-1 | #39 Q1 | word half read 2026-12-24; meaning half owed |
+| C | 504c-2 | #39 Q2 | word half read 2026-12-24; meaning half owed |
+| C | 504c-3 | #39 Q3 | word half read 2026-12-24; meaning half owed |
+| C | 504c-4 | #39 Q4 | word half read 2026-12-24; meaning half owed |
 
 Queue A:
 

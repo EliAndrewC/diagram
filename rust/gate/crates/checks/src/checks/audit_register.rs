@@ -213,13 +213,18 @@ fn uncovered(items: Vec<Item>, entries: &[Entry]) -> Vec<Item> {
 }
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last
-// The refusal: each malformed entry, then the entry to write (for a measurement too, whose lines point at this skeleton), then each item
-// with no entry, with the file adding it, and each measurement. The items come after the skeleton because the landing's first pass shows
-// only a long refusal's first three lines and its last, and the lane finds the change to blame by a path named there.
+// The refusal: its findings - each malformed entry, each item with no entry with the file adding it, each measurement - all but the last,
+// then the entry to write (for a measurement too), then the last finding. The findings stand at both ends because the landing's first pass
+// shows only a long refusal's first three lines and its last (`cohort/src/push.rs`, `bounded`), and the lane finds the change to blame by a
+// path named there: so up to four findings are shown whole, and past four the rest are counted.
 fn refusal(bad: &[String], missing: &[Item], unnamed: &[String]) -> String {
+    let mut found: Vec<String> = bad.iter().map(|l| format!("audit-register: {l}")).collect();
+    found.extend(missing.iter().map(finding));
+    found.extend(unnamed.iter().map(|u| measured::finding(u)));
+    let last = found.pop();
     let mut err = String::new();
-    for line in bad {
-        let _ = writeln!(err, "audit-register: {line}");
+    for line in &found {
+        let _ = writeln!(err, "{line}");
     }
     if !missing.is_empty() || !unnamed.is_empty() {
         let _ = writeln!(err, "audit-register: write {DIR}/<slug>.md (or add a `covers:` line to the entry it belongs to), as the others are written:");
@@ -232,17 +237,22 @@ fn refusal(bad: &[String], missing: &[Item], unnamed: &[String]) -> String {
         }
         let _ = writeln!(err, "---\n<the reasoning: why it exists, what was weighed>");
     }
-    let _ = writeln!(err, "audit-register: an optimization or procedure that costs time or tokens arrives with its measurement and its falsifier (451 T259, the GM 2026-11-25); `make audits` lists the register. A thing this misreads as one: {ESCAPE}=\"<reason>\" (recorded)");
-    for item in missing {
-        let at = if item.file.is_empty() || item.file == item.name {
-            String::new()
-        } else {
-            format!(" ({})", item.file)
-        };
-        let _ = writeln!(err, "audit-register: REFUSED - this delta adds a {} `{}`{at} that no entry under {DIR}/ names in a `covers:` line", item.kind, item.name);
+    if !unnamed.is_empty() {
+        let _ = writeln!(err, "{}", measured::advice());
     }
-    err.push_str(&measured::refusal(unnamed));
+    let _ = writeln!(err, "audit-register: an optimization or procedure that costs time or tokens arrives with its measurement and its falsifier (451 T259, the GM 2026-11-25); `make audits` lists the register. A thing this misreads as one: {ESCAPE}=\"<reason>\" (recorded)");
+    err.push_str(&last.map(|l| l + "\n").unwrap_or_default());
     err
+}
+
+// The refusal's line for a mechanism no entry covers: its name and the file adding it.
+fn finding(item: &Item) -> String {
+    let at = if item.file.is_empty() || item.file == item.name {
+        String::new()
+    } else {
+        format!(" ({})", item.file)
+    };
+    format!("audit-register: REFUSED - this delta adds a {} `{}`{at} that no entry under {DIR}/ names in a `covers:` line", item.kind, item.name)
 }
 
 // What a field holds, for the refusal's skeleton.
@@ -362,9 +372,11 @@ fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
                 record(log, "escaped", reason);
                 Outcome::out(format!("audit-register: ESCAPED ({ESCAPE}: {reason}) - it would have refused:\n{why}"))
             }
+            // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last
+            // said first, so that the refusal still ends with a finding
             Some(reason) => {
                 record(log, "blocked", reason);
-                Outcome::refuse(format!("{why}audit-register: {ESCAPE} needs a reason of two words and eight characters, not `{reason}`\n"))
+                Outcome::refuse(format!("audit-register: {ESCAPE} needs a reason of two words and eight characters, not `{reason}`\n{why}"))
             }
             None => {
                 record(log, "blocked", "");

@@ -127,6 +127,7 @@ fn parked_stop(root: &Path, feature: &str) -> bool {
 }
 
 // Why the feature may not be set down yet - an open task owes a part B the round arbiter has not ruled on since - or none.
+// PROCESS: TASK_APPROACH_ANSWERED.set_down_waits_ruling
 fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
     // `except (OSError, ValueError)`: unreadable, not UTF-8 or not JSON reads as nothing owed; no git directory, nothing owed
     let owed = git_dir(root)
@@ -149,7 +150,7 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
     };
     let d = dir_of(root, feature);
     // the whole open tasks, a rolled-over part's too
-    let tasks = if d.join("tasks.md").is_file() {
+    let tasks = if l7r_records::features::spec_dir::has_tasks(&d) {
         crate::open_tasks::whole(&d)?
     } else {
         String::new()

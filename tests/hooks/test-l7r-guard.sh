@@ -277,7 +277,7 @@ grep -Eq '^DISK_FLOOR = .*L7R_GUARD_COLD_SECS=' "$ROOT/Makefile" && ok || bad "t
 TD="$W/target/tool"
 seed_bad() {
   mkdir -p "$TD/deps" "$TD/.fingerprint/serde-0ok" "$TD/incremental/serde-0ok"
-  for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_paths l7r_event_log l7r_queue l7r_set_down; do mkdir -p "$TD/.fingerprint/$c-0bad" "$TD/incremental/$c-0bad"; : > "$TD/deps/lib$c-0bad.rlib"; : > "$TD/deps/$c-0bad.d"; done
+  for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_lane_facts l7r_paths l7r_event_log l7r_queue l7r_set_down; do mkdir -p "$TD/.fingerprint/$c-0bad" "$TD/incremental/$c-0bad"; : > "$TD/deps/lib$c-0bad.rlib"; : > "$TD/deps/$c-0bad.d"; done
   : > "$TD/deps/libserde-0ok.rlib"
 }
 left() { ( cd "$TD" && ls -d deps/* .fingerprint/* incremental/* 2>/dev/null | grep -v '^deps/l7r-guard' | tr '\n' ' ' ); }
@@ -481,14 +481,14 @@ printf '#!/usr/bin/env bash\necho "thread main panicked" >&2; exit 101\n' > "$TD
 check "develop's guard crashes on an escalation call: this tree's answers" "$(L7R_TOOLS_DIR="$TD" esc ok e5 2>/dev/null)" "e3 --escalation owed $T"
 mv "$W/develop-guard" "$TD/good/l7r-guard"
 # 6i3. THE OTHER COMMANDS ON THE HOOKS' STATE RUN THE HOOKS' GUARD TOO (477 T361): `make guard-edit` and `context-ok` (permit grant),
-# `dispatch-dropped` (dropped drop), `builder-status`, the by-hand sweeps (`scratch-sweep`, `cache-clean`, `disk-audit`) and the
+# `dispatch-dropped` (dropped drop), `builder-status`, the by-hand sweeps (`scratch-sweep`, `cache-clean`, `disk-audit`, `disk-sweep`) and the
 # agent-stall and finished-run paths write or read what hooks read and write, so each runs develop's guard as `--escalation` does,
 # building nothing here; a command that asks for this tree's own guard - the disk floor's first build (451 T286) and the land's
 # sweeps after it, the message store, deps, trace, bench, --version - stays this tree's
 unm() { local v=$1; shift; BUILD=ok VERSION=$v "$T/scripts/hooks/l7r-guard.sh" "$@" < /dev/null; }
 touch_sources; : > "$CALLS"
 for c in "permit grant $T/Makefile why" "dropped drop --root $T" "--builder-status $T/t.jsonl" "--scratch-sweep now" \
-  "--scratch-sweep dry" "--scratch-sweep cache" "--scratch-sweep cache-dry" "--scratch-sweep audit" "--agent-stall pending $T" \
+  "--scratch-sweep dry" "--scratch-sweep cache" "--scratch-sweep cache-dry" "--scratch-sweep audit" "--scratch-sweep hourly" "--agent-stall pending $T" \
   "--finished-run live $T"; do
   # shellcheck disable=SC2086 # (each command's words, split on purpose)
   check "tools on: $c runs develop's guard" "$(L7R_TOOLS_DIR="$TD" unm u1 $c)" "develop $c"
@@ -506,8 +506,8 @@ check "tools on, no good build yet: a hook's call runs its own" "$(L7R_TOOLS_DIR
 settle
 # 6j. ONE BAD PROMOTION CANNOT LOCK EVERY SESSION OUT (477 T45; the GM 2026-12-07 asked the hooks onto develop "until it gets reviewed
 # later"): develop's guard runs, and where it CRASHES (an exit but 0, a pass, or 2, a block: a panic's 101, a signal's 128+n, an exec
-# failure's 126) or develop's last tools build FAILED (`failed` stamped by lib/tool-source.sh's refresh, cleared by its next good
-# build), main's copy - this tree's own guard - answers instead, given the same input, and the crash is written to the guard log
+# failure's 126) another kept guard answers, else main's copy - this tree's own guard, as it stands -, given the same input, and the
+# crash is written to the guard log. A develop whose last tools build FAILED (`failed`, stamped by lib/tool-refresh.sh) leaves the last good one
 mv "$TD/none" "$TD/good"; run ok j0 > /dev/null
 printf '#!/usr/bin/env bash\nprintf "main %%s|%%s" "$*" "$(cat)"\n' > "$W/target/l7r-guard.good"  # main's copy, showing the input it got
 printf '#!/usr/bin/env bash\ncat > /dev/null; echo "thread main panicked at guards.rs" >&2; exit 101\n' > "$TD/good/l7r-guard"
@@ -524,10 +524,17 @@ check "develop's guard blocks: exit 2 passed through" "$(L7R_TOOLS_DIR="$TD" hoo
 check "develop's guard blocks: its stderr passed through" "$(L7R_TOOLS_DIR="$TD" hook ok j3 2>&1 >/dev/null)" "refused"
 printf '#!/usr/bin/env bash\nprintf "develop %%s|%%s" "$*" "$(cat)"\n' > "$TD/good/l7r-guard"
 check "develop's guard passes: its answer stands, given the whole input" "$(L7R_TOOLS_DIR="$TD" hook ok j4 2>/dev/null)" "develop PreToolUse|$IN"
-# ...A BROKEN DEVELOP BUILD: its sha stamped `failed` (the good build an older develop's), main's copy answers until a build passes
-echo 0123abcd > "$TD/failed"
-check "develop's last build failed: main's copy answers" "$(L7R_TOOLS_DIR="$TD" hook ok j5 2>/dev/null)" "main PreToolUse|$IN"
+# ...A BROKEN DEVELOP BUILD: its sha stamped `failed` (the good build an older develop's), the good build answers on, and none is built
+echo 0123abcd > "$TD/failed"; before=$(calls); touch_sources
+check "develop's last build failed: the last good guard answers" "$(L7R_TOOLS_DIR="$TD" hook ok j5 2>/dev/null)" "develop PreToolUse|$IN"
+settle; check "develop's last build failed: this tree compiles none for it" "$(calls)" "$before"
 rm "$TD/failed"
+# ...a crash with an older kept guard beside it and none of this tree's own: that one answers
+mkdir -p "$TD/good.0ld"; printf '#!/usr/bin/env bash\nprintf "older %%s|%%s" "$*" "$(cat)"\n' > "$TD/good.0ld/l7r-guard"; chmod +x "$TD/good.0ld/l7r-guard"
+mv "$W/target/l7r-guard.good" "$W/target/aside"; cp "$TD/good/l7r-guard" "$TD/whole"; printf '#!/usr/bin/env bash\ncat > /dev/null; exit 101\n' > "$TD/good/l7r-guard"
+check "develop's guard crashes, an older one kept: that one answers" "$(L7R_TOOLS_DIR="$TD" hook ok j5b 2>/dev/null)" "older PreToolUse|$IN"
+settle; check "...and no guard is compiled for it" "$(calls)" "$before"
+cat "$TD/whole" > "$TD/good/l7r-guard"; rm -r "$TD/good.0ld" "$TD/whole"; mv "$W/target/aside" "$W/target/l7r-guard.good"
 check "develop's next build passed: develop's guard again" "$(L7R_TOOLS_DIR="$TD" hook ok j6 2>/dev/null)" "develop PreToolUse|$IN"
 # ...ITS STDIN A SOCKET, AS THE HARNESS GIVES IT (477 T76): `$(< /dev/stdin)` opens /dev/stdin, which a socket refuses (ENXIO, "No
 # such device or address"), so from main's 396b745741 (2026-12-07 04:10Z) every hook handed develop's guard an empty input and it

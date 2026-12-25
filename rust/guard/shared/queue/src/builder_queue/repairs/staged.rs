@@ -179,7 +179,7 @@ pub(super) fn hold_open(
     let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
     Some(Repair {
         id: id.to_owned(),
-        key: feature.chars().take_while(char::is_ascii_digit).collect(),
+        key: l7r_base::names::key_of(feature),
         tasks: super::strings(&e["tasks"]),
         kind: super::INTEGRATE.to_owned(),
         batch: text("batch"),
@@ -377,7 +377,7 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
     if r.why == "arbiter" && !asks_no_process(&r.units) {
         return None;
     }
-    if !super::super::memo::shared_knob_is(common, l7r_lane::tiers::HAND_IN_BASE, "staged") {
+    if !super::super::memo::shared_knob_is(common, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
         return None;
     }
     let read = |args: &[&str]| {

@@ -41,7 +41,6 @@ history, and nothing here is Python.
 | [`rust/gate/crates/pool/cache.md`](../../rust/gate/crates/pool/cache.md) | a map is drawn again, or not, and you do not see why, or you change how maps are drawn |
 | [`docs/process/LEGACY_MAPS_FROZEN/`](../../docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md) | you are about to touch a hand-drawn settlement map or convert one |
 | [`docs/process/when-a-fix-fails.md`](../../docs/process/when-a-fix-fails.md) | a fix is not working and you are about to try another |
-| [`docs/guidance/engine/decisions.md`](../../docs/guidance/engine/decisions.md) | you are about to build on a property of the engine nobody decided |
 | [`docs/process/reviews.md`](../../docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
 | [`docs/guidance/maps/migration-plan.md`](../../docs/guidance/maps/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
 | [`docs/guidance/engine/test-cost.md`](../../docs/guidance/engine/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
@@ -151,5 +150,5 @@ change and fails after it is a REGRESSION.
 
 **A fix that FAILED is recorded at the point of change** (a comment beside the code it concerns), so
 a later session does not re-try it. **Before you build on a property of the engine, check whether anyone DECIDED it**
-([`docs/guidance/engine/decisions.md`](../../docs/guidance/engine/decisions.md)); a decision left open
+(`TASK_APPROACH_ANSWERED.property_traced`); a decision left open
 carries its sketch (`PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched`).

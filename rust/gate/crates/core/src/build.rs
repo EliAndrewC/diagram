@@ -158,7 +158,7 @@ pub const RECORD: &[&str] = &[
     "rust/guard/shared/event_log",
     "rust/guard/shared/held_git",
     "rust/guard/shared/hooks",
-    "rust/guard/shared/lane",
+    "rust/guard/shared/lane_facts",
     "rust/guard/shared/records",
     "rust/guard/shared/tree_walk",
 ];
@@ -188,6 +188,7 @@ pub const CLAIMS: &[&str] = &[
     "rust/guard/shared/held_git",
     "rust/guard/shared/hooks",
     "rust/guard/shared/lane",
+    "rust/guard/shared/lane_facts",
     "rust/guard/shared/records",
     "rust/guard/shared/tree_walk",
 ];
@@ -242,9 +243,9 @@ fn is_a(path: &str, ext: &str) -> bool {
 // uncommitted code, and be asked again. A blob none of them holds is still another builder's uncommitted work: it was changed
 // before it was committed, or never was.
 //
-// THE DELTA is `base..HEAD`, the base `git merge-base HEAD origin/main`, which `make land` diffs from too; a merge of main
-// moves the base and leaves the landing's own commits in the delta. With no base to be found (no `origin/main`, no shared
-// history) the delta is empty.
+// THE DELTA is `base..HEAD`, the base HEAD's merge base with the branch its delta is read against ([`crate::delta_base::against`]), which
+// `make land` diffs from too; a merge of that branch moves the base and leaves the work's own commits in the delta. With no base
+// to be found (no such branch, no shared history) the delta is empty.
 //
 // SINCE THE BUILD: the stamp names the commit its binary was built at, and a file committed unchanged after the build is in a
 // commit of `<that commit>..HEAD` wherever the landing's base stands. Without this an answer would hold for one landing only:
@@ -329,9 +330,12 @@ impl<'a> Own<'a> {
 
     // The base and the delta's blobs; an empty base, and nothing, where there is none.
     fn delta(root: &Path) -> (String, Blobs) {
-        let base = git(root, &["merge-base", "HEAD", "origin/main"])
-            .trim()
-            .to_owned();
+        let base = git(
+            root,
+            &["merge-base", "HEAD", crate::delta_base::against(root)],
+        )
+        .trim()
+        .to_owned();
         let blobs = if base.is_empty() {
             Blobs::new()
         } else {

@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Component, Path, PathBuf};
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use fancy_regex::Regex;
 use serde_json::Value;
@@ -27,6 +27,15 @@ static IDENT: LazyLock<Regex> =
     LazyLock::new(|| py_re(r"`([A-Za-z_][\w./:]*)`|\b([A-Za-z]\w*_\w*|[A-Z][a-z0-9]+[A-Z]\w*)\b"));
 static DOCUMENT: LazyLock<Regex> = LazyLock::new(|| py_re(r"\.(txt|md|json|html)$"));
 static CRATE_PATH: LazyLock<Regex> = LazyLock::new(|| py_re(r"\bcrate::([a-z_][a-z0-9_]*)::"));
+
+// [`py_re`] of a pattern made from a stage's or a counter's name, built once a process: a bundle asks some more than once, and building
+// one takes longer than searching with it.
+fn kept_re(pattern: &str) -> Arc<Regex> {
+    static KEPT: LazyLock<Mutex<HashMap<String, Arc<Regex>>>> = LazyLock::new(Mutex::default);
+    let mut kept = KEPT.lock().unwrap_or_else(PoisonError::into_inner);
+    let made = || Arc::new(py_re(pattern));
+    Arc::clone(kept.entry(pattern.to_owned()).or_insert_with(made))
+}
 
 fn matches(re: &Regex, text: &str) -> bool {
     re.is_match(text).unwrap_or(false)
@@ -51,7 +60,7 @@ fn in_build_tree(p: &Path) -> bool {
 pub fn stage_files(root: &Path, phase: &str) -> R<Vec<PathBuf>> {
     let phase = phase.split_once('.').map_or(phase, |(stage, _)| stage);
     let escaped = fancy_regex::escape(phase);
-    let pat = py_re(&format!(r"(?m)^def stage_{escaped}\("));
+    let pat = kept_re(&format!(r"(?m)^def stage_{escaped}\("));
     let hamlet = root.join(HAMLET);
     let mut found = Vec::new();
     if hamlet.is_dir() {
@@ -69,7 +78,7 @@ pub fn stage_files(root: &Path, phase: &str) -> R<Vec<PathBuf>> {
         Some(_) => found,
         None => vec![],
     };
-    let rs = py_re(&format!(
+    let rs = kept_re(&format!(
         r"(?m)^\s*(?:pub(?:\(crate\))?\s+)?fn\s+stage_{escaped}\b"
     ));
     let mut rust = Vec::new();
@@ -202,8 +211,8 @@ pub fn counted_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
         .map(|n| fancy_regex::escape(n).into_owned())
         .collect::<Vec<_>>()
         .join("|");
-    let python = py_re(&format!(r"(?m)^\s*def (?:{alternation})\("));
-    let rust = py_re(&format!(
+    let python = kept_re(&format!(r"(?m)^\s*def (?:{alternation})\("));
+    let rust = kept_re(&format!(
         r"(?m)^\s*(?:pub(?:\(crate\))?\s+)?fn (?:{alternation})\b"
     ));
     let defines = |text: &str, rust_file: bool| {
@@ -275,7 +284,7 @@ pub(super) fn fanout_section(root: &Path, phase: &str) -> R<String> {
         .into_owned();
     let text = read(&newest)?;
     // a stage's section opens `<stage>: ` at column 0
-    let section = py_re(&format!(
+    let section = kept_re(&format!(
         r"(?ms)^{}: .*?(?=^[a-z_]+: |\Z)",
         fancy_regex::escape(phase)
     ));

@@ -287,6 +287,7 @@
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/why.md",
+    "docs/process/REVIEWED_TREE_FROZEN/refs.json",
     "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
     "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",
     "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/why.md",
@@ -316,6 +317,7 @@
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
     "docs/records/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
     "docs/records/review-ledger/2026-12-105.md",
     "docs/records/review-ledger/2026-12-45.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
@@ -609,12 +611,24 @@
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/CLAUDE.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
       "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
       "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {
       "file": "docs/process/claims-blocks.json",

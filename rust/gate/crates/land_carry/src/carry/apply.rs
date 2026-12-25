@@ -43,6 +43,7 @@ pub enum Applied {
     },
 }
 
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified
 // The no-commit form's verified end, asked on its own too when a hand-in goes on after a hand resolution: the count of the commit's
 // non-spec files, or what fails - something in progress, a path unmerged, a non-spec file of `sha` the working tree does not hold.
 pub fn verified(

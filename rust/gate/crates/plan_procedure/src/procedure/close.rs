@@ -67,7 +67,7 @@ pub fn ident_of(line: &str) -> Option<String> {
 // - the process-format agent's reply on the ident's newest run, counting `0 finding(s)` with no rule ruled BROKEN;
 // - the agent's reply on a newest run that no other follows ([`last_run`]), where every finding is on new ground ([`new_ground`]):
 //   such findings are fixed with no further run (`new_ground_fixed` in `docs/process/process-format.md`).
-fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
+fn format_refusal(root: &Path, projects: &Path, ident: &str, text: &str) -> Option<String> {
     let common = &l7r_check_rounds::checks::common_dir(root);
     if let Some(reply) = serde_json::from_str::<Value>(text)
         .ok()
@@ -76,7 +76,7 @@ fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
         return (!format_ruled(root, ident, &reply)).then(|| format!("is a ruling recorded on no format trigger of {ident} - give the round arbiter's reply to the one make arbiter-ask SUBJECT={ident}-format, as recorded in arbiter.jsonl (old_text_to_arbiter)"));
     }
     let lines: Vec<&str> = text.lines().map(str::trim).collect();
-    let Runs { named, all } = Runs::of(common, ident, text);
+    let Runs { named, all } = Runs::read(common, projects, ident, text);
     let clean = !lines.iter().any(|l| l.ends_with(": BROKEN"))
         && lines.contains(&format!("process-format: {ident} - 0 finding(s)").as_str());
     let earlier = earlier(&all, named.as_deref());
@@ -116,17 +116,7 @@ struct Runs {
 }
 
 impl Runs {
-    fn of(common: &Path, ident: &str, text: &str) -> Self {
-        let home = std::env::var("HOME").unwrap_or_default();
-        Self::read(
-            common,
-            &Path::new(&home).join(".claude/projects"),
-            ident,
-            text,
-        )
-    }
-
-    // [`Runs::of`] with the sessions' transcripts under `projects`.
+    // The runs under `common`, the sessions' transcripts under `projects`.
     fn read(common: &Path, projects: &Path, ident: &str, text: &str) -> Self {
         let run = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
         let named = bundle_named(text).and_then(|b| b.parent().and_then(run));
@@ -143,9 +133,14 @@ impl Runs {
             .filter_map(|b| b.parent().and_then(run))
             .collect();
         judged.extend(named.clone());
-        // the transcripts are read only where some bundle has no verdict
-        if all.iter().any(|r| !judged.contains(r)) {
-            let prompts = prompts(projects);
+        // the transcripts are read only where some bundle has no verdict, and none from before the oldest such bundle: an agent sent
+        // on a bundle has its files written after it. A run whose name is no time bounds nothing.
+        let unjudged = all.iter().filter(|r| !judged.contains(r));
+        let oldest = unjudged
+            .map(|r| l7r_base::iso::parse(r).unwrap_or(f64::MIN))
+            .reduce(f64::min);
+        if let Some(oldest) = oldest {
+            let prompts = prompts(projects, oldest);
             let sent = |r: &&String| {
                 let path = format!("{RUNS}/{r}/{ident}.md");
                 prompts.iter().any(|p| p.contains(&path))
@@ -188,8 +183,9 @@ fn verdicts(common: &Path) -> Vec<String> {
 }
 
 // The prompt of each process-format agent under `projects` (`<project>/<session>/subagents/`, a workflow's under its
-// `workflows/<run>/`): its `.meta.json` names its type, its transcript's first record its prompt.
-fn prompts(projects: &Path) -> Vec<String> {
+// `workflows/<run>/`): its `.meta.json` names its type, its transcript's first record its prompt. A `.meta.json` last written before
+// `since` is passed over by its file time, unopened: the sessions keep thousands of them (17,769 on 2026-12-24, 526 T45).
+fn prompts(projects: &Path, since: f64) -> Vec<String> {
     let sessions = entries(projects).into_iter().flat_map(|p| entries(&p));
     sessions
         .map(|s| s.join("subagents"))
@@ -200,15 +196,26 @@ fn prompts(projects: &Path) -> Vec<String> {
         })
         .flat_map(|dir| entries(&dir))
         .filter(|p| p.to_string_lossy().ends_with(".meta.json"))
+        .filter(|p| !written_before(p, since))
         .filter(|p| {
             let meta = std::fs::read_to_string(p).unwrap_or_default();
             let meta: Value = serde_json::from_str(&meta).unwrap_or_default();
             meta["agentType"] == "process-format"
         })
         .map(|p| {
-            l7r_lane::builder_brief::live::prompt(&p.with_extension("").with_extension("jsonl"))
+            l7r_lane_facts::builder_brief::live::prompt(
+                &p.with_extension("").with_extension("jsonl"),
+            )
         })
         .collect()
+}
+
+// Whether `path` was last written before `since`, in epoch seconds; not where the file system gives no time.
+fn written_before(path: &Path, since: f64) -> bool {
+    let modified = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+    modified
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .is_some_and(|d| d.as_secs_f64() < since)
 }
 
 // The runs of `all` before the one `named`; none where none is named.
@@ -450,15 +457,21 @@ fn triage_refusal(root: &Path, path: &Path, text: &str, ident: &str) -> Option<S
     (!shown).then(|| format!("is NONE, but no triage.json beside it shows a claim of {ident} ({}) - save the reply in the triage's bundle directory, the one make claims-triage KIND=process printed", bundle.display()))
 }
 
-// Each refusal of `evidence` for a task naming `ident`; a relative path is read from `root`.
+// Each refusal of `evidence` for a task naming `ident`; a relative path is read from `root`. The sessions' transcripts are under `projects`,
+// a value so that a test never reads the thousands the machine holds.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
-pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<String> {
+pub(super) fn refusals(
+    root: &Path,
+    projects: &Path,
+    ident: &str,
+    evidence: &Evidence,
+) -> Vec<String> {
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
     let mut why = Vec::new();
     match read(evidence.format) {
         None => why.push(format!("FORMAT={} reads no file - give the last process-format verdict of the stopping rule's runs", evidence.format)),
         Some(t) => {
-            if let Some(w) = format_refusal(root, ident, &t) {
+            if let Some(w) = format_refusal(root, projects, ident, &t) {
                 why.push(format!("FORMAT={} {w}", evidence.format));
             }
         }
@@ -662,6 +675,7 @@ fn own_row(root: &Path, own: Option<&(String, String)>, row: Value) -> Result<()
 }
 
 // `l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]`: (code, what to print).
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
     let (feature, task, format, triage, ruled) = match words {
         [f, t, fo, tr] => (f, t, fo, tr, None),
@@ -678,7 +692,9 @@ pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
         return (2, format!("procedure-close: refused - {task}'s line names no one ident in backticks (plan D4)\n"));
     };
     let evidence = Evidence { format, triage };
-    let mut why = refusals(root, &ident, &evidence);
+    let home = std::env::var("HOME").unwrap_or_default();
+    let projects = Path::new(&home).join(".claude/projects");
+    let mut why = refusals(root, &projects, &ident, &evidence);
     let name_of = dir
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())

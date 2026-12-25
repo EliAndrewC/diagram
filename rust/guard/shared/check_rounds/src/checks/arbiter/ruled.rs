@@ -6,11 +6,11 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::{re, text, TASK};
+use super::{re, task_id, text, TASK};
 use l7r_records::features::{moved::moved_to, tasks::id_key};
 
 // A task an ask's question names, with its feature's number where it gives one: `490 T92`, `T92`.
-static ASKED: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:(\d{3})[ :-])?(T\d+[a-z]?)\b"));
+static ASKED: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:(\d{3})[ :-])?([ST]\d+[a-z]?)\b"));
 
 // The tasks of feature `home` (its number) that the ruling `trigger`, its fix open in `rows`, is about, each as [`id_key`] reads it: every
 // task its trigger names (`ask:t92-...`, `round:...#T24@3`), else the first its question names. None where neither names a task of `home`:
@@ -34,7 +34,7 @@ pub fn ruled_tasks(root: &Path, home: &str, rows: &str, trigger: &str) -> Vec<St
     let named: Vec<String> = TASK
         .captures_iter(trigger)
         .map_while(Result::ok)
-        .map(|c| format!("T{}", c[1].to_ascii_lowercase()))
+        .map(|c| task_id(&c[1]))
         .collect();
     if named.is_empty() {
         let asked = ASKED.captures(text(&row, "asked")).ok().flatten();

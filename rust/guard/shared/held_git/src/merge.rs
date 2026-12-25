@@ -59,6 +59,10 @@ impl Repo {
             self.index.keys().chain(was.keys()).collect();
         let mut staged: Vec<String> = every.into_iter().cloned().collect();
         staged.retain(|p| self.index.get(p) != was.get(p));
+        // a clone made with no files checked out has no index yet, so nothing in it is staged: git fills it from `next`
+        if self.index.is_empty() && !self.own.join("index").exists() {
+            staged.clear();
+        }
         let apart = |p: &String| next.get(p) != was.get(p) && next.get(p) != self.index.get(p);
         if !self.stages.is_empty() || staged.iter().any(apart) {
             return fails(1);
@@ -74,6 +78,7 @@ impl Repo {
             return refused(1, why);
         }
         self.stand_at(next);
+        self.index_stands();
         self.last = std::mem::replace(&mut self.head, head);
         self.logged.push(words);
         fails(0)

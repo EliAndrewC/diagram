@@ -74,7 +74,7 @@ impl Land {
         let common = super::common_dir(&self.root)?;
         let pool = lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
         let all = lane_log::hand_ins(&pool);
-        let key: String = feature.chars().take_while(char::is_ascii_digit).collect();
+        let key = l7r_base::names::key_of(feature);
         let mut out = Vec::new();
         for task in tasks {
             let (f, t) = l7r_base::names::own(&key, task);

@@ -36,7 +36,8 @@ fn reference(text: &str) -> Option<Reference> {
     }
     let (feature, task) = text.split_once(' ')?;
     let digits = !feature.is_empty() && feature.bytes().all(|b| b.is_ascii_digit());
-    (digits && l7r_base::py_text::is_task(task)).then(|| (feature.to_owned(), task.to_owned()))
+    (digits && l7r_base::py_text::is_feature_task(task))
+        .then(|| (feature.to_owned(), task.to_owned()))
 }
 
 // The map's lines in order, a blank line passed over.
@@ -164,17 +165,17 @@ pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
         .map_or("", |at| &text[at + number.len()..]);
     after
         .split(|c: char| !c.is_ascii_alphanumeric())
-        .find(|w| l7r_base::py_text::is_task(w))
+        .find(|w| l7r_base::py_text::is_feature_task(w))
         .and_then(|t| moved_to(root, number, t))
         .map_or_else(|| number.to_owned(), |(f, _)| f)
 }
 
-// A hand-in ref's name `<feature>-<task>` (`task_refs::names`) read where its task stands now: `477-T5` as `489-T7` where the map
+// A hand-in ref's name `<feature>-<task>` (`l7r_lane_facts::ref_names::names`) read where its task stands now: `477-T5` as `489-T7` where the map
 // under `root` moved it, or as the id alone, `S123`, where it is now a standalone task; any other name as written.
 #[must_use]
 pub fn resolve_name(root: &Path, name: &str) -> String {
     match name.rsplit_once('-') {
-        Some((f, t)) if number(f) == Some(f) && l7r_base::py_text::is_task(t) => {
+        Some((f, t)) if number(f) == Some(f) && l7r_base::py_text::is_feature_task(t) => {
             let (f, t) = resolve(root, f, t);
             if f.is_empty() {
                 t
@@ -203,7 +204,7 @@ pub fn resolve_args(root: &Path, feature: &str, tasks: &str) -> Option<(String, 
     let mut now = Vec::new();
     for w in &words {
         let (f, t) = w.split_once(':').unwrap_or((given, w));
-        if number(f) != Some(f) || !l7r_base::py_text::is_task(t) {
+        if number(f) != Some(f) || !l7r_base::py_text::is_feature_task(t) {
             return None;
         }
         let r = resolve(root, f, t);

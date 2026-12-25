@@ -1,19 +1,13 @@
 // The delta's rules on fixture repositories.
 
 use std::path::Path;
-use std::process::Command;
 
 use super::{cat_blobs, cli, compute, engine_key, engine_key_worktree, is_engine, worktree_key};
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "{args:?}");
-    String::from_utf8_lossy(&done.stdout).trim().to_owned()
+    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    assert!(said.ok(), "{args:?}: {}", said.err);
+    said.out.trim().to_owned()
 }
 
 fn put(dir: &Path, rel: &str, text: &str) {
@@ -30,19 +24,11 @@ fn commit(dir: &Path) {
 // A repository with one engine module and a branch `base` at its first commit.
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = l7r_base::tempdir::TempDir::new(&format!("gate-delta-{tag}"));
-    // the repository that `git init -b main` and the two settings make, and `base` below as `git branch` makes it, written as files:
-    // that saves four processes a test, and a test may take no more than a tenth of a second
-    put(&dir, ".git/HEAD", "ref: refs/heads/main\n");
-    // `maintenance.auto` off: each commit would start `git maintenance run --auto`, one more process
-    put(&dir, ".git/config", "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n[user]\n\temail = t@t\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n");
-    for sub in ["objects", "refs/heads", "refs/tags"] {
-        std::fs::create_dir_all(dir.join(".git").join(sub)).unwrap();
-    }
+    git(&dir, &["init", "-q", "-b", "main"]);
     put(&dir, "rust/phases/m.rs", "fn f() -> u8 {\n    1\n}\n");
     put(&dir, "docs/a.md", "a\n");
     commit(&dir);
-    let head = std::fs::read_to_string(dir.join(".git/refs/heads/main")).unwrap();
-    put(&dir, ".git/refs/heads/base", &head);
+    git(&dir, &["branch", "base"]);
     dir
 }
 

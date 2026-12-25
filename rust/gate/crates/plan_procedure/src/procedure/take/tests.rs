@@ -3,16 +3,25 @@
 
 use std::path::Path;
 
-use super::super::tests::{feature_at, git, repo, run};
+use super::super::tests::{ended, feature_at, git, repo, run, told};
 
-// The real `scripts/take-tip.sh` copied into the scratch tree, as the coordinator's tree holds it.
+// `scripts/take-tip.sh <tip>` as the coordinator's tree runs it, its take made in the git in memory: HEAD moved to the tip, the tip's new
+// file written, the tree's uncommitted edit left as it is. The script's own tests are the land_run crate's (`take_tip`); that the tree
+// holds it where the take asks for it is asserted here.
 fn with_take_tip(root: &Path) {
     let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/take-tip.sh");
-    std::fs::create_dir_all(root.join("scripts")).unwrap();
-    // written by a child: copied here, a fork of another test could hold it open and its run be refused, `Text file busy`
-    let text = std::fs::read_to_string(real).unwrap();
-    l7r_gate_core::write_executable(&root.join("scripts/take-tip.sh"), &text);
-    git(root, &["add", "scripts"]);
+    assert!(real.is_file());
+    let root = root.to_path_buf();
+    told(move |cmd| {
+        let at = cmd.get_program() == root.join("scripts/take-tip.sh");
+        let here = cmd.get_current_dir() == Some(&*root);
+        let tip = cmd.get_args().next()?.to_str()?.to_owned();
+        (at && here).then(|| {
+            git(&root, &["reset", "-q", "--soft", &tip]);
+            git(&root, &["checkout", "-q", "HEAD", "--", "work.md"]);
+            ended(0, "take-tip: taken\n", "")
+        })
+    });
 }
 
 // A commit `subject` changing `file` on branch `on`, HEAD left where it stood.
@@ -94,14 +103,10 @@ fn procedure_take_says_a_refused_take_and_moves_nothing() {
         "{}",
         said.stdout
     );
-    let script = root.join("scripts/take-tip.sh");
-    std::fs::create_dir_all(root.join("scripts")).unwrap();
-    std::fs::write(
-        &script,
-        "#!/bin/sh\necho 'take-tip: nothing moved: x.md' >&2\nexit 1\n",
-    )
-    .unwrap();
-    std::fs::set_permissions(&script, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    told(|cmd| {
+        let take = cmd.get_program() != "git";
+        take.then(|| ended(1, "", "take-tip: nothing moved: x.md\n"))
+    });
     let said = run(&root, &["procedure-take", "375", "T06"]);
     assert!(
         said.code == 1 && said.stdout.contains("nothing moved: x.md"),
@@ -115,9 +120,7 @@ fn procedure_take_says_a_refused_take_and_moves_nothing() {
 #[test]
 fn procedure_take_says_a_tree_it_cannot_read() {
     let root = repo();
-    std::fs::remove_dir_all(root.join(".git")).unwrap();
-    // a gitfile to nowhere: git refuses here rather than finding an enclosing repository
-    std::fs::write(root.join(".git"), "gitdir: /nonexistent-485-r557\n").unwrap();
+    told(|cmd| (cmd.get_program() == "git").then(|| ended(128, "", "fatal: not a git repository")));
     let said = run(&root, &["procedure-take", "999", "T01"]);
     assert!(
         said.code == 2

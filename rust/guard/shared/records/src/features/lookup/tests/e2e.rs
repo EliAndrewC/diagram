@@ -2,7 +2,7 @@
 
 use l7r_base::tool::ask;
 
-use super::{old_path, pathspecs, put, TempDir};
+use super::{pathspecs, put, TempDir};
 
 #[test]
 fn the_pathspecs_take_a_file_of_every_feature_and_none_deeper() {
@@ -26,5 +26,4 @@ fn the_pathspecs_take_a_file_of_every_feature_and_none_deeper() {
     let want =
         "specs/1-a/tasks.md\nspecs/closed/features/3-c/tasks.md\nspecs/open/features/2-b/tasks.md";
     assert_eq!(found, want);
-    assert_eq!(old_path("1-a", "tasks.md"), "specs/1-a/tasks.md");
 }

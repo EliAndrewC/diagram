@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_records::features::py_parent;
 
-// PROCESS: GUESS
+// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 // The md-size bar (`l7r_gate_tree::checks::MD_SIZE_CAP`), which the handoff is held within.
 pub const BAR: usize = 20_000;
 

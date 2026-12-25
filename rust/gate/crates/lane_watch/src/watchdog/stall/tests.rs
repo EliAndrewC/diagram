@@ -2,7 +2,7 @@
 // hand-in waiting past the hour, validation queued with no batch open and its work kept from `develop` - are each a finding past
 // its bound, once and then hourly, naming the next command.
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use l7r_lane::lane_log::HandIn;
 use serde_json::{json, Value};
 
@@ -256,7 +256,7 @@ fn a_recent_memory_refusal_is_said_and_a_knob_no_number_is_refused() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_reading_reads_the_tier_s_lines() {
-    let t = TempDir::new("lane-watchdog-stall");
+    let t = told::dir("lane-watchdog-stall");
     let common = t.path();
     let dir = l7r_base::names::lane_dir(common);
     std::fs::create_dir_all(&dir).unwrap();
@@ -278,15 +278,14 @@ fn the_live_reading_reads_the_tier_s_lines() {
 #[test]
 fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
     use l7r_lane::lane_log::write::{file, Entry};
-    let t = TempDir::new("lane-watchdog-stall-live");
+    let t = told::dir("lane-watchdog-stall-live");
     let git = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
+        let mut git = std::process::Command::new("git");
+        git.arg("-C")
             .arg(t.path())
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap();
+            .args(args);
+        let out = l7r_gate_core::spawn::output(&mut git).unwrap();
         assert!(out.status.success(), "{out:?}");
         String::from_utf8_lossy(&out.stdout).trim().to_owned()
     };
@@ -339,15 +338,14 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
-    let t = TempDir::new("lane-watchdog-validation");
+    let t = told::dir("lane-watchdog-validation");
     let git = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
+        let mut git = std::process::Command::new("git");
+        git.arg("-C")
             .arg(t.path())
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap();
+            .args(args);
+        let out = l7r_gate_core::spawn::output(&mut git).unwrap();
         assert!(out.status.success(), "{out:?}");
         String::from_utf8_lossy(&out.stdout).trim().to_owned()
     };
@@ -368,7 +366,11 @@ fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
     assert!(read(&common, moved + 7200.0, 1800.0).batch_open);
     std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
-    std::fs::write(t.path().join(l7r_lane::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(
+        t.path().join(l7r_lane_facts::switches::FILE),
+        record.to_string(),
+    )
+    .unwrap();
     let lane = read(&common, moved + 7200.0, 1800.0);
     assert!(!lane.batch_open);
     let (stall, _) = lane.unmoved.unwrap();
@@ -446,7 +448,7 @@ fn a_red_an_open_task_or_a_ruling_names_is_placed_and_not_said() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_reading_reads_the_placings_only_while_a_red_stands() {
-    let t = TempDir::new("lane-watchdog-stall-placed");
+    let t = told::dir("lane-watchdog-stall-placed");
     let common = t.path().join(".git");
     let dir = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&dir).unwrap();

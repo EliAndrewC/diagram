@@ -11,9 +11,8 @@
 // judged on its path and bytes alone.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::time::Instant;
 
 use serde_json::Value;
@@ -65,22 +64,11 @@ fn git(root: &Path, args: &[&str]) -> String {
 }
 
 fn hash_paths(root: &Path, paths: &[String]) -> Option<Vec<String>> {
-    let mut child = Command::new("git")
-        .arg("-C")
+    let mut ask = Command::new("git");
+    ask.arg("-C")
         .arg(root)
-        .args(["hash-object", "-w", "--stdin-paths"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
-    // Fed from its own thread while the output is read. Written whole first, about 1,600 paths are enough to fill git's output pipe,
-    // and then both sides wait forever.
-    let mut pipe = child.stdin.take()?;
-    let input = paths.join("\n");
-    let feeder = std::thread::spawn(move || pipe.write_all(input.as_bytes()));
-    let done = child.wait_with_output().ok()?;
-    feeder.join().ok()?.ok()?;
+        .args(["hash-object", "-w", "--stdin-paths"]);
+    let done = l7r_base::spawn::fed(&mut ask, paths.join("\n")).ok()?;
     done.status.success().then(|| {
         String::from_utf8_lossy(&done.stdout)
             .split_whitespace()
@@ -127,12 +115,13 @@ pub fn tree_moved(
 }
 
 fn blob(root: &Path, spec: &str) -> Option<Vec<u8>> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["cat-file", "-p", spec])
-        .output()
-        .ok()?;
+    let done = l7r_base::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["cat-file", "-p", spec]),
+    )
+    .ok()?;
     done.status.success().then_some(done.stdout)
 }
 

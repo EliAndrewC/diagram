@@ -2,11 +2,16 @@ A session that ends its turn on "the gate is running" acts again only when somet
 a run detached from the session does not, and its result, a failure too, then sits unread until the GM asks. So the question is
 put at the one moment it can still be answered, the end of the turn: is a run going, and will anything wake the session for it?
 
-- **`unwatched_refused`: only the shape that can go unread is held.** Three other shapes wake the session by themselves, so a
-  refusal over them asks for something already done. With several runs going, one unwatched is enough to refuse, and the refusal
-  lists the unwatched alone. It holds the Stop of a session, a headless builder's too, in that session's own tree; the stop of an
-  agent a session dispatched is `BUILDER_STOPS_READY_TO_LAND`'s (`docs/process/BUILDER_STOPS_READY_TO_LAND/`). Why the line falls
-  there is unexplained.
+- **`unwatched_refused`: only the shape that can go unread is held, and only where there is a verdict to read.** The gate and the
+  tests and checks end green or red, and a red unread is the harm. A routine job, a filing or a launcher's brief, ends in nothing
+  the session owes a report of: holding the turn for it buys a needless turn and a message to the GM, and running it in the
+  background instead buys a turn at its end, so no quiet way to run it was left. The targets held stand once, by name, in
+  `VERDICT_RUNS`; a make counts where any of its targets is listed. The limit: a target not listed passes, a new check until it is
+  added and a wait such as `lane-wait` too, and a routine job's failure is not said by this rule. Three other shapes wake the
+  session by themselves, so a refusal over them asks for something already done. With several runs going, one unwatched is enough
+  to refuse, and the refusal lists the unwatched alone. It holds the Stop of a session, a headless builder's too, in that
+  session's own tree; the stop of an agent a session dispatched is `BUILDER_STOPS_READY_TO_LAND`'s
+  (`docs/process/BUILDER_STOPS_READY_TO_LAND/`). Why the line falls there is unexplained.
 - **`runs_by_tree`: the kernel is asked, never a pattern.** A process's name and working directory, read from `/proc`, identify a
   run whatever other command lines say. Only make is read, since the ruling spoke of a makefile command: a long script run without
   make goes unseen. The nearest `.git` draws the tree because trees stand inside one another. A run is named in the refusal by its
@@ -18,14 +23,17 @@ put at the one moment it can still be answered, the end of the turn: is a run go
   gate is one run. The marks are a set: one run ending does not bring back the refusal of another, while a new unwatched root
   refuses again and names every unwatched run, those told included. The set is kept in the tree's own git directory, since the
   runs it lists are that tree's, and is cleared at a Stop with no run going.
-- **`wait_named`: the remedy fits the run, so it can be copied as it stands.** The loop greps the run's own output for the gate's
-  closing lines every 20 s, a figure no source explains. A verify gate has `make verify-wait`, which ends with the gate. A run
-  with no output file is waited on by its pid (`while kill -0 <pid>`), the one thing of it that can be watched. It says a
-  background call needs no loop, so that none is built for an event the harness reports. The limit: neither `make verify-wait` nor
-  a loop on a pid is a waiter `watched_passes` reads; the run was refused when it was named, so the turn closes by
-  `once_per_root`. Why they are not read is unexplained.
-- **`pass_silent`: a run that will wake the session asks nothing of it.** Its pass is still written to the guard log, under
-  `tracked-run`, `builder-running`, `another-session` or `waiter-armed`, so what the guard let through can be counted.
+- **`wait_named`: the remedy fits the run, so it can be copied as it stands.** For the gate the loop greps the run's own output
+  for its closing lines every 20 s, a figure no source explains. Another run need not print those lines, and a loop on them would
+  then never end: it is waited on by its pid, and its output's end is then shown. A verify gate has `make verify-wait`, which ends
+  with the gate. A run with no output file is waited on by its pid (`tail --pid=<pid>`, since `no-poll` refuses a loop
+  that sleeps on a pid), the one thing of it that can be
+  watched. It says a background call needs no loop, so that none is built for an event the harness reports. The limit: neither
+  `make verify-wait` nor a wait on a pid is a waiter `watched_passes` reads; the run was refused when it was named, so the turn
+  closes by `once_per_root`. Why they are not read is unexplained.
+- **`pass_silent`: a run that will wake the session, or that ends in no verdict, asks nothing of it.** Its pass is still written
+  to the guard log, under `tracked-run`, `builder-running`, `another-session`, `waiter-armed` or `no-verdict`, so what the guard
+  let through can be counted.
 - **`tracked_passes`: the harness tells the session when its own call ends.** The run has the `claude` process among its
   ancestors; a detached one has been handed to init. The harness is known by its process name or by the first word of its command
   line. A background call's shell the harness's daemon starts stands under init itself, and is known by its output, a harness

@@ -20,6 +20,7 @@ covers: rust/gate/crates/memory/src/mem_limit.rs
 covers: rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs
 covers: HEADROOM_MIB
 covers: START_STALL_PCT
+covers: START_STALL_PCT_UNREAD
 covers: START_ROOM_MIB
 covers: start-stall-pct
 covers: start-room-mib
@@ -54,6 +55,9 @@ avg300 has stayed over 5% for ten minutes; UP one once no other container has be
 avg300 has stayed under 3% for twenty; never past the tiers' builders setting (`make builders-set`, the ceiling) nor under two;
 no two steps within ten minutes (since 501 T67 the UP goes the whole way: part 2, "A step up goes the whole way"). A step writes `<git common dir>/l7r-builders-auto.json` and a `knob` line of the lane's log
 (`builders-auto`, from, to, why, who, the figures), as `make builders-set` writes its knob line, and a line of `sampler.log`.
+
+`START_STALL_PCT_UNREAD` is the setting `START_STALL_PCT`'s default, 10%, used where the setting is not written; it moved with the tiers'
+settings in 519 T34 (2026-12-24) and is judged with the setting.
 
 ## Parts
 

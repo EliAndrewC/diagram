@@ -6,16 +6,20 @@
 // with the work kept.
 
 use std::path::Path;
-use std::sync::LazyLock;
-
-use fancy_regex::Regex;
 
 use l7r_base::light_builds::BUILDS;
 use l7r_base::make::{invoked, POS};
+use l7r_base::regex::Lazy;
 use l7r_base::shape::{strip_heredocs, strip_quotes};
 
-static CARGO: LazyLock<Option<Regex>> =
-    LazyLock::new(|| l7r_base::regex::build(&format!(r"{POS}\\?(?:\S*/)?(cargo|rustc)\b")).ok());
+// Asked of every builder's command, so built only for one that names either.
+static CARGO: Lazy = Lazy::new(
+    |t| t.contains("cargo") || t.contains("rustc"),
+    || {
+        let pattern = format!(r"{POS}\\?(?:\S*/)?(cargo|rustc)(?:\W|$)");
+        l7r_base::regex::build(&pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    },
+);
 
 // What `cmd` runs that builds: `make <target>`, `cargo` or `rustc`; none for a mention.
 pub(crate) fn builds(cmd: &str) -> Option<String> {
@@ -24,7 +28,7 @@ pub(crate) fn builds(cmd: &str) -> Option<String> {
         .find(|t| BUILDS.contains(&t.as_str()));
     target.map(|t| format!("make {t}")).or_else(|| {
         let clean = strip_quotes(&strip_heredocs(cmd));
-        let found = CARGO.as_ref()?.captures(&clean).ok()??;
+        let found = CARGO.captures(&clean)?;
         Some(found.get(1)?.as_str().to_owned())
     })
 }
@@ -35,4 +39,20 @@ pub(crate) fn refusal(what: &str, tree: &Path) -> String {
         "BLOCKED (builder-confine): `{what}` compiles, and {} is a light tree, where nothing does. Check documents and comments with `make builder-checks CRATE=\"<crate>\"`. Where the task needs code, or a measurement needs a build, run `make builder-done` as it stands: it keeps the work and gives the task to a Rust builder. A process-decision conversion instead files the code change with `make task-add` and leaves it out.",
         tree.display()
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{builds, CARGO};
+
+    // A hook call is a process of its own, so a command that names neither cargo nor rustc builds no pattern here.
+    #[test]
+    fn the_cargo_pattern_is_built_only_for_a_command_that_names_it() {
+        for cmd in ["ls -la docs", "make format", "git status"] {
+            assert!(CARGO.on(cmd).is_none() && builds(cmd).is_none(), "{cmd}");
+        }
+        assert_eq!(builds("cd a && \\cargo test").as_deref(), Some("cargo"));
+        assert_eq!(builds("nice /x/rustc b.rs").as_deref(), Some("rustc"));
+        assert_eq!(builds("ls cargo"), None);
+    }
 }

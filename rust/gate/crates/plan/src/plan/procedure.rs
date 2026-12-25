@@ -20,7 +20,7 @@ pub const HAND_IN_MARK: &str = "Ledger-rows: written by the hand-in (486 T09)";
 
 // A task line's box and id, ticked or open, at any indent.
 static BOX: std::sync::LazyLock<fancy_regex::Regex> =
-    std::sync::LazyLock::new(|| super::sections::re(r"^\s*- \[[ xX]\] (T\d+[a-z]?)\b"));
+    std::sync::LazyLock::new(|| super::sections::re(r"^\s*- \[[ xX]\] ([ST]\d+[a-z]?)\b"));
 
 // The value of a close-out row's `as`, beside the reviewers' names a verdict row carries.
 pub const AS: &str = "procedure";
@@ -155,7 +155,7 @@ pub fn procedure_of(spec_dir: &Path, task: &str) -> Option<String> {
 // procedure task's close-out is no builder's review and is held at every tier: the push's `procedure-close-owed` rows are asked beside it.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 pub(super) fn push_rows(root: &Path, range: &str) -> Vec<(String, &'static str, String)> {
-    let tier = l7r_lane::tiers::review_tier_at(root);
+    let tier = l7r_lane_facts::knobs::review_tier_at(root);
     let owed = super::task::push_owed(root, range, "HEAD");
     if tier.at_builder() {
         return owed;

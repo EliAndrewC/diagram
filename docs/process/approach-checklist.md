@@ -1,10 +1,10 @@
 # The approach checklist - v1 (draft, 2026-10-17)
-<!-- PROCESS: TASK_APPROACH_ANSWERED -->
+<!-- PROCESS: TASK_APPROACH_ANSWERED.one_checklist -->
 
-Load this file when: starting a task of feature 385 (its plan section's **Approach** block answers part A), or when the work
-resists (part B); part C holds the execution habits. v1 is drafted from the project's doctrine and the GM's request; the audit (`audit.md`) and each task's retro
-(`retro.md`) amend it. Each item names where it comes from; `audit #n` is pitfall n of `audit.md` (the GM's messages,
-the round arbiter's rulings and the feature reports of the two weeks to 2026-10-17).
+Load this file when: starting a task of any feature that writes a plan section (its **Approach** block answers part A), or when the
+work resists (part B); part C holds the execution habits. Each item names where it comes from: `audit #n` is pitfall n of
+`specs/385-approach-checklist/audit.md` (the GM's messages, the round arbiter's rulings and the feature reports of the two weeks to
+2026-10-17), and a bare `T<nn>` is a task of that feature (`retro.md` beside it).
 
 The checklist is a way to ask the questions in time. It is not a license to drop rules when they are inconvenient: a rule
 loosened, excepted or retired carries its reason at the point of change and on the research record's drawing page, and a rule
@@ -13,6 +13,7 @@ the research or the GM set is changed only by new research or the GM.
 A fix made by hand, with no plan section, answers `hand-edit-checklist.md` instead (RN-260).
 
 ## A. At task start (the Approach block)
+<!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->
 
 Answer each in writing in the task's plan section. One line each is enough where one line is true.
 
@@ -31,6 +32,11 @@ Answer each in writing in the task's plan section. One line each is enough where
    `make tunables INLINE=1 UNDER=...` the last; read them before tuning anything to meet one (feature 417 T28; the GM,
    2026-10-25, `specs/417-all-seeds-pass/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). For a **G**, quote the words and ask how hard they are: a preference ("all else being equal, try
    this first") is a tie-break, not a limit (audit #10, `specs/318-grow-outward-no-restart/request.md`, "Amendment 2 (GM, 2026-10-03, verbatim)").
+   **Ask it too of whatever the engine does that the task builds on**: who decided it? What only came of how the code was written is
+   **O**, and no reason is thought up for it. An extent taken from the canvas is the sign to look for: derive it from something on
+   the map. (*The reed marsh ran from edge to edge of the sheet because its polygon was drawn from the canvas corners; a
+   routing rule and four roads were then built round a width nobody had decided* - `research/questions/0057-marshes-and-wetlands-shitchi.drawing.html`.)
+   <!-- PROCESS: TASK_APPROACH_ANSWERED.property_traced -->
 4. **What each R or G rule describes, and whether it holds here.** Research usually describes the typical case. Does the
    rule still describe the world in the situation the task meets - an obstruction, a slope, a map edge, a crowded site?
    (*Lanes meet at broad angles where nothing is in the way; a rock in the way makes a sharp meeting natural.*)
@@ -73,8 +79,11 @@ Answer each in writing in the task's plan section. One line each is enough where
    added passes without it (the gate reads the marker; feature 449 T196). (*T188-T194 fixed a chain of sub-pixel "defects" in code that no reader of the map would see*; the GM,
    2026-11-19, `specs/449-rust-codebase/request.md`, "2026-11-19, the tolerance rule, and not fixing what is not wrong".)
    <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->
+   <!-- PROCESS: TASK_APPROACH_ANSWERED.asked_where_written -->
 
 ## B. When the work resists
+<!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_owes -->
+<!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_answered -->
 
 Triggers: a seed or cohort the change refuses; the same validator failing on a second attempt; a second red gate; the hourly
 step-back; the task past twice its budget; an approach about to change. Answer before the next attempt, dated, beside the task.

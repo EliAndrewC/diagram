@@ -28,8 +28,9 @@ tree's `conftest.py` (a parameter name is a use pytest sees and ruff does not). 
 tooling MARKERS stay on the moved tests as the exact filter; the trees are the collection scope.
 Measured: the zero-test floor on the quick tree 3.5 -> 3.1 s; `make quick ALL=1` (everything quick
 runs) 8.7 -> ~7.0 s wall for 1,971 tests; with testmon, an unchanged tree answers in ~3.5 s and a
-one-file edit in ~4-7 s. The type check in quick is one-shot **pyrefly** (feature 142, GM 2026-08-28): the whole engine
-cold in ~0.6 s with nothing resident. HISTORY, kept so the daemon is not re-added: mypy needed
+one-file edit in ~4-7 s. The type check in quick was one-shot **pyrefly** (feature 142, GM 2026-08-28; deleted with
+the Python checks, 449 T78, `ad8097a50b` - the Rust compiler checks the types now): the whole engine
+cold in ~0.6 s with nothing resident. Before it, mypy needed
 12.7 s cold, so from feature 135 it ran through `dmypy` (0.13 s warm) - which held 400-600 MB of
 RSS per clone for as long as it lived, could not be shared across clones, and nothing in mypy ever
 stopped (five daemons, ~2.3 GB, one for a session that had ended). A `SessionEnd` hook and a

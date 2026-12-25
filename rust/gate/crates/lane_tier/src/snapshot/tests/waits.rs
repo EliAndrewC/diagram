@@ -8,7 +8,7 @@ use super::direct::handed_in;
 use super::*;
 
 // `files` handed in as feature 77's `task`: a commit on `staging`, its `done` line naming `built_on` where any is given.
-fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> String {
+pub(super) fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> String {
     keyed(w, &format!("77 {task}"), None, files, built_on)
 }
 
@@ -66,11 +66,11 @@ fn checks(tree: &Path, _: &str) -> i32 {
     ) * 2
 }
 
-fn step_once(w: &World) -> bool {
+pub(super) fn step_once(w: &World) -> bool {
     super::direct::stepped(w, &checks, &|_, _| Ok(()), &|_| Ok(()))
 }
 
-fn ejected(w: &World) -> Vec<String> {
+pub(super) fn ejected(w: &World) -> Vec<String> {
     of(w, "eject")
         .iter()
         .filter_map(|l| l["change"].as_str().map(str::to_owned))
@@ -78,7 +78,7 @@ fn ejected(w: &World) -> Vec<String> {
 }
 
 // The world with feature 77's tasks file on `staging` and `develop`, so a hand-in's box reads; `main` lacks it, as nothing has landed.
-fn world(tag: &str) -> World {
+pub(super) fn world(tag: &str) -> World {
     based(World::new(tag))
 }
 
@@ -219,6 +219,53 @@ fn a_repair_handed_in_red_and_ejected_answers_nothing_and_the_dependent_waits_on
     assert_eq!(ejected(&w), [x, repair]);
 }
 
+// `lines` appended to the lane's log.
+fn logged(w: &World, lines: &[Value]) {
+    let log = w.common.join("l7r-lane/lane.jsonl");
+    let mut text = std::fs::read_to_string(&log).unwrap();
+    for l in lines {
+        text.push_str(&format!("{l}\n"));
+    }
+    std::fs::write(&log, text).unwrap();
+}
+
+// A repair ejected after `develop` took it is never reverted, so its work stands and the dependent runs; before the fix it waited for
+// ever (r711's 8ee807abfa, 2026-12-24). Until `develop` holds the repair the dependent waits, and it waits where a revert took it out.
+#[test]
+fn a_repair_ejected_but_never_reverted_answers_once_develop_holds_it() {
+    for reverted in [false, true] {
+        let w = world(&format!("waits-standing-repair-{reverted}"));
+        let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+        assert!(step_once(&w));
+        let repair = keyed(&w, "main r1", Some("r1"), &[("mod.txt", "m\n")], &[]);
+        logged(
+            &w,
+            &[
+                serde_json::json!({"event": "eject", "change": repair, "repair": "r2", "why": "red"}),
+            ],
+        );
+        let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+        // develop lacks the repair: the dependent waits, and the snapshot before it takes the repair to develop
+        step_once(&w);
+        assert_eq!(develop_at(&w), repair);
+        let waits = of(&w, "waits");
+        assert_eq!(waits.len(), 1, "{waits:?}");
+        assert_eq!(waits[0]["change"], d.as_str());
+        if reverted {
+            logged(
+                &w,
+                &[
+                    serde_json::json!({"event": "revert", "branch": STAGING, "reverted": repair, "to": "rev2"}),
+                ],
+            );
+        }
+        step_once(&w);
+        let held = if reverted { &repair } else { &d };
+        assert_eq!(&develop_at(&w), held, "reverted: {reverted}");
+        assert_eq!(ejected(&w), [x, repair]);
+    }
+}
+
 // A tier repair is handed in keyed `main r<n>` (`repair_of` r<n>, no `handed_in`, no task of its own), so it shares no task with
 // the change it repairs, and where that change was itself such a repair no hand-in of it is read at all. A `done` line answering
 // the eject's repair answers the wait; without that the dependent would wait on with the repair already on `staging`.
@@ -252,6 +299,62 @@ fn a_tier_repair_handed_in_keyed_main_r_n_answers_the_wait_on_the_change_it_repa
     let at_d = runs.iter().find(|l| l["prefix"] == d.as_str()).unwrap();
     assert_eq!(at_d["code"], 0, "{at_d}");
     assert_eq!(at_d["repaired"], serde_json::json!([r]), "{at_d}");
+}
+
+// The repair of the change's ejected repair: `main r1` handed in red and ejected, then `main r2`, which mends it. The two share no task,
+// and `main r2` answers no repair of the first change's own, yet it puts that change's work back: the wait lifts, and a bisection's
+// prefix at the dependent runs with it. The shape is the live log's (r602 mended by r603, 2026-12-17).
+#[test]
+fn the_repair_of_an_ejected_repair_answers_the_wait_on_the_change_the_first_repaired() {
+    let w = world("waits-repair-of-repair");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let red = [("mod.txt", "m\n"), ("bad.txt", "b2\n")];
+    let first = keyed(&w, "main r1", Some("r1"), &red, &[]);
+    assert!(step_once(&w));
+    assert_eq!(ejected(&w), [x.clone(), first.clone()]);
+    assert_eq!(of(&w, "eject")[1]["repair"], "r2");
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(!step_once(&w));
+    assert_eq!(of(&w, "waits")[0]["change"], d.as_str());
+    let second = keyed(&w, "main r2", Some("r2"), &[("mod.txt", "m\n")], &[]);
+    let other = hand(&w, "T65", &[("worse.txt", "w\n")], &[]);
+    assert!(step_once(&w));
+    assert_eq!(
+        ejected(&w),
+        [x, first, other],
+        "the dependent {d} is never charged"
+    );
+    let runs = of(&w, "run");
+    let at_d = runs.iter().find(|l| l["prefix"] == d.as_str()).unwrap();
+    assert_eq!(at_d["code"], 0, "{at_d}");
+    assert_eq!(at_d["repaired"], serde_json::json!([second]), "{at_d}");
+}
+
+// An ejected repair whose own ejection was answered moot - by its repair, or by its change - answers the wait as a moot of the first
+// repair does: no further repair is coming. Until then the dependent waits.
+#[test]
+fn an_ejected_repair_answered_moot_answers_the_wait() {
+    for by_change in [false, true] {
+        let w = world(&format!("waits-moot-repair-{by_change}"));
+        let x = hand(&w, "T58", &[("bad.txt", "b\n")], &[]);
+        assert!(step_once(&w));
+        let first = keyed(&w, "main r1", Some("r1"), &[("bad.txt", "b2\n")], &[]);
+        assert!(step_once(&w));
+        let d = hand(&w, "T62", &[("free.txt", "f\n")], &[x]);
+        assert!(!step_once(&w));
+        let mut moot = serde_json::json!({"event": "moot", "moot": "mended on staging"});
+        if by_change {
+            moot["change_of"] = serde_json::json!(first);
+        } else {
+            moot["repair_of"] = serde_json::json!("r2");
+        }
+        let log = w.common.join(l7r_base::names::POOL_LOG);
+        let text = std::fs::read_to_string(&log).unwrap();
+        std::fs::write(&log, format!("{text}{moot}\n")).unwrap();
+        assert!(step_once(&w), "by change: {by_change}");
+        assert_eq!(develop_at(&w), d, "by change: {by_change}");
+    }
 }
 
 #[test]
@@ -455,6 +558,31 @@ fn a_dependency_with_no_revert_names_nothing_and_one_repair_of_two_is_named_once
     assert_eq!(said, [(0, 1, "ddddddd", false)]);
 }
 
+// A dependent whose dependency's repair was ejected in its turn and never reverted: the mend that stands is named with that repair, which
+// a prefix at the dependent lacks.
+#[test]
+fn a_mend_on_top_of_an_ejected_repair_is_named_with_it() {
+    use crate::snapshot::waits::repaired;
+    let done = |c: &str, detail: &str, of: &str, built_on: &[&str]| serde_json::json!({"event": "done", "handed_in": of.is_empty(), "commit": c, "detail": detail, "repair_of": of, "built_on": built_on});
+    let pool = vec![
+        done("aaaaaaa", "77 T58", "", &[]),
+        done("bbbbbbb", "77 T62", "", &["aaaaaaa"]),
+        done("ccccccc", "main r1", "r1", &[]),
+        done("ddddddd", "main r2", "r2", &[]),
+    ];
+    let chain = ["bbbbbbb", "ccccccc", "ddddddd"].map(str::to_owned);
+    let lane = [
+        serde_json::json!({"event": "eject", "change": "aaaaaaa", "repair": "r1"}),
+        serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "aaaaaaa", "to": "rev1"}),
+        serde_json::json!({"event": "eject", "change": "ccccccc", "repair": "r2"}),
+    ];
+    let none = Path::new("/nonexistent");
+    let named = repaired(none, none, &chain, &pool.into(), &lane);
+    assert_eq!(named.len(), 1, "{named:?}");
+    assert_eq!((named[0].from, named[0].to), (0, 2));
+    assert_eq!(named[0].under, [(1, chain[1].clone())]);
+}
+
 // A blocking hand-in between a waiting dependent and its dependency's repair. The whole tip holds the repair, so nothing waits
 // there, but the prefix through the blocking hand-in lacks it. Taken first, that prefix would be cut by its wait to `develop`
 // itself and the step would end there at every poll, the whole tip never run. So a blocking hand-in whose prefix a wait holds is
@@ -529,5 +657,52 @@ fn a_dependent_with_one_file_a_check_reads_beside_its_documents_waits() {
         assert!(!step_once(&w), "{tag}");
         assert_eq!(w.tip(DEVELOP), held, "{tag}");
         assert_eq!(of(&w, "waits")[0]["change"], d.as_str(), "{tag}");
+    }
+}
+
+// The pool's log with the `built_on` lists of the hand-ins `apart` in the lists' own file and out of their lines, as a writer of the
+// second form (`lane_log::built`) leaves it.
+pub(super) fn lists_apart(w: &World, apart: &[&String]) {
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let (mut lines, mut lists) = (String::new(), String::new());
+    for l in std::fs::read_to_string(&log).unwrap().lines() {
+        let mut line: serde_json::Value = serde_json::from_str(l).unwrap();
+        if apart.iter().any(|c| line["commit"] == c.as_str()) {
+            lists += &format!("{line}\n");
+            line.as_object_mut().unwrap().shift_remove("built_on");
+        }
+        lines += &format!("{line}\n");
+    }
+    std::fs::write(&log, lines).unwrap();
+    std::fs::write(w.common.join(l7r_base::names::POOL_BUILT), lists).unwrap();
+}
+
+// The same dependents of an ejected change wait whether each one's list stands in its `done` line, in the lists' own file, or one in each:
+// the logs hold both forms while builds that write either run side by side, and a list missed would promote its dependent.
+#[test]
+fn the_dependents_that_wait_are_the_same_in_either_form_of_the_log_and_in_both_mixed() {
+    for (form, apart) in [
+        ("in-line", 0..0),
+        ("apart", 0..2),
+        ("mixed-second", 1..2),
+        ("mixed-first", 0..1),
+    ] {
+        let w = world(&format!("waits-form-{form}"));
+        let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+        assert!(step_once(&w));
+        let revert = w.tip(DEVELOP);
+        let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+        let e = hand(&w, "T63", &[("e.txt", "e\n")], &[x.clone(), d.clone()]);
+        let both = [&d, &e];
+        lists_apart(&w, &both[apart]);
+        let chain = [d.clone(), e.clone()];
+        let (pool, lane) = (crate::log::pool(&w.common), crate::log::read(&w.common));
+        let waits = crate::snapshot::waits::all(&w.common, &w.root, &e, &chain, &pool, &lane);
+        let on: Vec<_> = waits.into_iter().map(|l| (l.change, l.repair)).collect();
+        assert_eq!(on, [(d, "r1".to_owned()), (e, "r1".to_owned())], "{form}");
+        // and the tier's own step promotes neither
+        assert!(!step_once(&w), "{form}");
+        assert_eq!(w.tip(DEVELOP), revert, "{form}: nothing promoted");
+        assert_eq!(ejected(&w), [x], "{form}");
     }
 }

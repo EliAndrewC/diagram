@@ -27,6 +27,10 @@
     },
     {
       "file": "docs/process/switches.md",
+      "citation": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused -->"
+    },
+    {
+      "file": "docs/process/switches.md",
       "citation": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent -->"
     },
     {
@@ -38,11 +42,11 @@
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {
@@ -75,15 +79,19 @@
     "docs/guidance/research/research-doctrine.md",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
+    "docs/process/audits/citation-trials/524-T48.md",
+    "docs/process/claims-index.json",
     "docs/process/switches.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/RESEARCH_WAITS_ON_SWITCH.md",
+    "docs/records/review-ledger/2026-12-121.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
-    "rust/guard/shared/lane/src/switches.rs",
-    "rust/guard/shared/lane/src/switches/tests.rs",
+    "rust/guard/shared/lane_facts/src/switches.rs",
+    "rust/guard/shared/lane_facts/src/switches/tests.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks/tests.rs",
     "tests/hooks/test-research-switch-hooks.sh"
@@ -107,6 +115,10 @@
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "463 T003"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
       "name": "463 T022"
     },
     {
@@ -118,6 +130,10 @@
       "name": "524 T73"
     },
     {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "524 T77"
+    },
+    {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
       "name": "rust/gate/crates/ci/src/ci/switches.rs"
     },
@@ -127,15 +143,19 @@
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/guard/shared/lane/src/switches.rs"
+      "name": "rust/guard/shared/lane_facts/src/switches.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/guard/shared/lane/src/switches/tests.rs"
+      "name": "rust/guard/shared/lane_facts/src/switches/tests.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
       "name": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/measurements/CLAUDE.md",
+      "name": "scripts/pages/page-session.sh"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/measurements/results/2026-12-24T16-31-44Z/commands.txt",
@@ -180,6 +200,34 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.starts_refused"
     },
     {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.coordinator_record"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.escape_with_reason"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.starts_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
+    },
+    {
+      "file": "docs/process/switches.md",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
+    },
+    {
       "file": "docs/process/switches.md",
       "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
@@ -196,19 +244,19 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches/tests.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches/tests.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {

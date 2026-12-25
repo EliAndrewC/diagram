@@ -34,7 +34,7 @@ fn task(line: &str) -> Option<(&str, &str)> {
         .iter()
         .find_map(|b| line.strip_prefix(b))?;
     let (id, words) = rest.split_once(' ').unwrap_or((rest, ""));
-    let digits = id.strip_prefix('T')?;
+    let digits = id.strip_prefix(['T', 'S'])?;
     (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
         .then_some((id, words.trim_end()))
 }
@@ -296,7 +296,7 @@ pub fn stale_stubs(merged: &str, sides: &[(&str, &str)]) -> (String, Vec<String>
         .filter(|l| l.starts_with("##"))
         .flat_map(|l| l.split(|c: char| !c.is_ascii_alphanumeric()))
         .filter(|w| {
-            w.strip_prefix('T')
+            w.strip_prefix(['T', 'S'])
                 .is_some_and(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()))
         })
         .collect();

@@ -54,7 +54,7 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
     assert_eq!(owed.len(), 1);
     assert_eq!(owed[0]["why"], TAKEN);
     let said = owed[0]["line"].as_str().unwrap();
-    let named = said.contains("specs/464-x: task id T126 is on two task lines");
+    let named = said.contains("feature 464: task id T126 is on two task lines");
     assert!(named, "{said}");
     assert!(said.contains("make file-staged"), "{said}");
     assert!(
@@ -62,7 +62,7 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
         "{said}"
     );
     let attempt = std::fs::read_to_string(run["attempt"].as_str().unwrap()).unwrap();
-    let kept = attempt.contains("== taken-ids ==\nspecs/464-x: task id T126");
+    let kept = attempt.contains("== taken-ids ==\nfeature 464: task id T126");
     assert!(kept, "{attempt}");
     assert!(!own.iter().any(|l| l["event"] == "eject"));
     // not run again until staging moves

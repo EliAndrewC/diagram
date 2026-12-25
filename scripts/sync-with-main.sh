@@ -229,6 +229,8 @@ fetch_main() {
 # PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
 # PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
 # PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
+# PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused
+# PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged
 refuse_unrelated_history() {
   git rev-parse -q --verify HEAD >/dev/null && git rev-parse -q --verify origin/main >/dev/null || return 0
   git merge-base HEAD origin/main >/dev/null 2>&1 && return 0
@@ -279,6 +281,7 @@ sync_in() { # [--hook]
   STEP=setup; step_line "step=setup start"   # from the script's start: the layout queries
   if staged_coordinator; then staged=1; fi
   if [ -z "$HOOK_RUN" ] || [ -z "$staged" ]; then step fetch; fetch_main; fi
+  # PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused
   refuse_unrelated_history
   step mirror
   # PROCESS: SYNC_IN_LOCK_BOUNDED.no_lock_at_tip
@@ -355,12 +358,14 @@ clone_index_refresh() {
 
 push_cmd() {
   push_token
+  # PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first
   # AN UNFINISHED CARRY-OVER PUSHES NOTHING (451 T292; the land crate's unfinished.rs holds T270's landing and the one copy of the
   # check): a cherry-pick, merge, revert or rebase in progress, an unmerged path or a staged change is refused here, each line
   # ending in the command that finishes it - before the dirty-tree line below, which names no command, and which a merge standing
   # with nothing left to stage passes.
   "$ROOT/scripts/gates/l7r-gate.sh" land --unfinished "$ROOT" >&2 || die "unfinished work in the clone (above) - finish it with the command its line gives, then push"
   [ -z "$(git status --porcelain)" ] || die "uncommitted changes - commit first (the procedure never writes your commit for you)"
+  # PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused
   git fetch -q origin 2>/dev/null && refuse_unrelated_history
   # GUARD_EDIT_OK: 486 T09 (plan D7) - THE PUSH WRITES NO LEDGER ROW (it wrote the plan reviews' rows here since 385 T72): a
   # builder's plan reviews ride in its hand-in's commit (the land crate's hand_in/rows.rs), the session's are written by
@@ -372,6 +377,8 @@ push_cmd() {
   # INCOMING files = what the pull moves HEAD across - NOT a diff against post-push origin/main,
   # which contains our own commits and false-flags every push (the script's own first dogfood run
   # caught exactly that bug: a no-op pull reported our just-pushed files as overlap).
+  # a push lands on main, so every check below reads its delta from main: an empty base says so (rust/gate/crates/core/src/delta_base.rs)
+  export L7R_DELTA_BASE=
   local base before ours theirs overlap
   git fetch -q origin || die "cannot fetch GitHub main from $GITHUB_URL"   # the delta and the route are judged against the LATEST main
   base=$(git rev-parse origin/main)
@@ -682,6 +689,7 @@ backup_last() { # git's reason in one line: what the remote said and the rejecti
 # On no answer the reason is the bound ALONE: git's words up to the cut (a remote's message, or the killed push's own 'send-pack:
 # unexpected disconnect', which raced into the line in check-601 and 2 of 6 runs of the suite's case 40 alone) are not why it failed,
 # so its output is held until git ends (stdout and stderr together, as every caller reads them) and dropped on the bound's exit.
+# PROCESS: UNLANDED_WORK_BACKED_UP.failure_is_one_line
 backup_git() { # <git args...>: git under the bound, its output on stdout; exit 124 and the bound's line alone on no answer
   local rc out
   out=$(timeout -k 5 "${SYNC_BACKUP_SECS:-120}" git "$@" 2>&1); rc=$?
@@ -690,6 +698,7 @@ backup_git() { # <git args...>: git under the bound, its output on stdout; exit 
   return "$rc"
 }
 
+# PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main
 backup_delete() { # <branch> <tip judged contained in origin/main>
   local out
   # The lease here is a compare-and-DELETE, not a force: it only adds the condition "the remote still holds the tip
@@ -701,8 +710,10 @@ backup_delete() { # <branch> <tip judged contained in origin/main>
   fi
 }
 
+# PROCESS: UNLANDED_WORK_BACKED_UP.remote_branch_only
 backup_step() {
   local name br tip head out b t
+  # PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees
   # land-tooling's worktree (SYNC_BACKUP=off): its work is the clone's own commits, backed up at the clone's stop
   [ "${SYNC_BACKUP:-}" = off ] && return 0
   push_token
@@ -713,12 +724,14 @@ backup_step() {
   git rev-parse -q --verify refs/remotes/origin/main >/dev/null || { echo "sync-with-main: backup NOT checked - origin has no main" >&2; return 0; }
   head=$(git rev-parse HEAD) || return 0
   tip=$(git rev-parse -q --verify "refs/remotes/origin/$br" || true)
+  # PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main
   if git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
     if [ -n "$tip" ] && git merge-base --is-ancestor "$tip" refs/remotes/origin/main; then backup_delete "$br" "$tip"
     elif [ -n "$tip" ]; then echo "sync-with-main: $br on GitHub holds commits main lacks - kept (only a branch main contains is deleted)" >&2
     fi
   elif [ "$tip" = "$head" ]; then :
   elif [ -n "$tip" ] && ! git merge-base --is-ancestor "$tip" HEAD; then
+    # PROCESS: UNLANDED_WORK_BACKED_UP.fast_forward_only
     echo "sync-with-main: this clone's HEAD is NOT backed up - $br on GitHub holds commits HEAD lacks (a clone rebuilt under this name?); nothing was forced. The command below merges that backup's commits into this clone's HEAD, so they land on main with this clone's work - it is the GM's decision, never run by a session unasked:" >&2
     echo "  git -C $ROOT fetch origin refs/heads/$br && git -C $ROOT merge --no-edit FETCH_HEAD && git -C $ROOT push origin HEAD:refs/heads/$br" >&2
   elif out=$(backup_git push -q --no-follow-tags origin "HEAD:refs/heads/$br" 2>&1); then
@@ -726,6 +739,7 @@ backup_step() {
   else
     echo "sync-with-main: backup NOT pushed to $br: $(backup_last "$out")" >&2
   fi
+  # PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main
   # THE SWEEP (FR-009): every other backup/* whose tip main holds - a clone abandoned after its work landed.
   while read -r b t; do
     b=${b#refs/remotes/origin/}
@@ -735,6 +749,8 @@ backup_step() {
   return 0
 }
 
+# PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop
+# PROCESS: UNLANDED_WORK_BACKED_UP.failure_is_one_line
 backup_on_exit() { # <the exit code the stop was leaving with>
   trap - EXIT; set +e
   [ "$1" = 0 ] || settings_missing
@@ -745,7 +761,9 @@ backup_on_exit() { # <the exit code the stop was leaving with>
 
 case "${1:-}" in
   sync-in)     shift; sync_in "$@" ;;
+  # PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop
   push)        trap 'backup_on_exit $?' EXIT; push_cmd ;;
+  # PROCESS: UNLANDED_WORK_BACKED_UP.saved_without_landing
   # THE WORK SAVED WITHOUT A LANDING (the GM 2026-11-07: "we should stop landing things until we've gotten this time down. We
   # already push to the remote branch to save our work"): HEAD to backup/<clone> on GitHub, fast-forward only, no gate run
   backup)      backup_step ;;
@@ -756,6 +774,7 @@ case "${1:-}" in
   mirror)      mirror_refresh; render_sync_background ;;
   render-sync) render_sync ;;
   render-sync-runner) render_sync_runner ;;
+  # PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop
   # GUARD_EDIT_OK: feature 405 T35 (D7) - the landing returns once its work is on main; main's renders refresh behind it
   # (render_sync_background). A hand `render-sync` stays in the foreground.
   # PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout

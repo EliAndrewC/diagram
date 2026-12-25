@@ -70,11 +70,11 @@ pub fn landed(common: &Path, done: &[(String, String)], utc: &str) -> Result<(),
 
 // A task's name as the lists write it, `468 T108`; one held as `<feature>:<task>` by that feature, a lane repair by its id alone.
 fn named(feature: &str, id: &str) -> String {
-    let (feature, id) = id.split_once(':').unwrap_or((feature, id));
+    let (feature, id) = l7r_base::names::own(feature, id);
     if super::is_repair(id) {
         return id.to_owned();
     }
-    let number: String = feature.chars().take_while(char::is_ascii_digit).collect();
+    let number = l7r_base::names::key_of(feature);
     format!("{number} {id}")
 }
 

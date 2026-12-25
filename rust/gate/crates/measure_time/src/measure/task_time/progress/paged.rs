@@ -6,7 +6,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_lane::context::context;
+use l7r_lane_facts::context::context;
 
 use super::super::super::events::{is, names, or_s, Event, Raised};
 use super::scene::{self, Scene};

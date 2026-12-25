@@ -328,7 +328,7 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
         .filter(|f| !scope.iter().any(|s| s == f))
     {
         if !once_held(o.clone, base, id, f)? {
-            return Err(format!("its queue entry's files= path {f} is outside {dir}/, cites no `PROCESS: {id}` and is no test file of one that does, now or when it was listed, and is none of the conversion's own records ({})", procedure::conversion_records(o.name).join(", ")));
+            return Err(format!("its queue entry's files= path {f} is outside {dir}/, cites no `PROCESS: {id}` and is no test file of one that does, now or when it was listed, and is none of the conversion's own records ({})", procedure::conversion_records(&super::home_in(o.clone, o.name)).join(", ")));
         }
         let _ = writeln!(notes, "builder-brief: {} {task}'s queue entry lists {f}, in `{id}`'s scope when it was listed and no longer: a change there is not this conversion's", o.key);
     }
@@ -479,7 +479,7 @@ fn counted(count: usize, word: &str) -> String {
 pub(super) fn fixup_line(clone: &Path, staged: bool, key: &str, tasks: &[String]) -> String {
     let mut runs: Vec<(String, Vec<String>)> = Vec::new();
     for t in tasks {
-        let (f, id) = t.split_once(':').unwrap_or((key, t.as_str()));
+        let (f, id) = l7r_base::names::own(key, t.as_str());
         let Ok((_, text)) = super::spec_of(clone, f, false, staged) else {
             continue;
         };

@@ -251,6 +251,7 @@ land scripts/a.sh docs/guidance/research/research-doctrine/part-2.md; rc=$?
 ok "a part of the doctrine lands beside the guard fix" '[ "$rc" -eq 0 ] && [ "$(on_main docs/guidance/research/research-doctrine/part-2.md)" = "| 1 | row |" ]'
 
 echo "6. the push runs with the backup off: the tooling worktree is no session's tree (a stale backup/<clone>-tooling, 2026-10-11)"
+# Asserts UNLANDED_WORK_BACKED_UP.off_in_tool_trees.
 setup
 LAND_TOOLING_PUSH='echo "backup=${SYNC_BACKUP:-on}" >&2; exit 1' land scripts/a.sh; rc=$?
 ok "the push saw SYNC_BACKUP=off, and a refusal's reason is shown" '[ "$rc" -ne 0 ] && grep -q "backup=off" "$T/out"'
@@ -261,6 +262,7 @@ LEDGER_ROWS_OK="for the push" LAND_TOOLING_CHECKS='[ -z "${LEDGER_ROWS_OK:-}" ]'
 ok "the checks saw no escape, the push saw it" '[ "$rc" -ne 0 ] && grep -q "push=for the push" "$T/out"'
 
 echo "8. an unfinished carry-over in the tree lands nothing, and its refusal gives the command (451 T292)"
+# Asserts UNFINISHED_CARRY_LANDS_NOTHING.asked_first.
 # red first (2026-11-26): without the check, T270's state - a cherry-pick stopped, its code staged - landed scripts/a.sh from HEAD
 setup
 tip=$(git -C "$C" rev-parse HEAD); git -C "$C" checkout -qb builder HEAD~1; printf 'x\nbuilder\n' > "$C/scripts/b.sh"; printf 'c\n' > "$C/scripts/c.sh"; git -C "$C" add -A; git -C "$C" commit -qm "a builder's"; git -C "$C" checkout -q --detach "$tip"

@@ -64,15 +64,16 @@ fn hand(w: &World, task: &str, files: &[&str], on: &[&str], of: &str) -> String 
     sha
 }
 
-// The checks: `x.sh`'s suite red in T22's case while `t22.txt` stands without `fix.txt`, or `broke.txt` stands; the crate test of
-// `rust/z/src/lib.rs` red while `z.txt` stands; red with nothing said while `quiet.txt` stands, or `uses.txt` without the `mod.txt`
-// it was built on.
+// The checks: `x.sh`'s suite red in T22's case while `t22.txt` stands without its mend (`fix.txt`, or `half.txt` with `rest.txt`), or
+// `broke.txt` stands; the crate test of `rust/z/src/lib.rs` red while `z.txt` stands; red with nothing said while `quiet.txt` stands,
+// or `uses.txt` without the `mod.txt` it was built on.
 fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let has = |f: &str| tree.join(f).exists();
     let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
     let _ = writeln!(text, "ran {target}");
     let mut code = 0;
-    if named(target) == "hooks-test" && (has("t22.txt") && !has("fix.txt") || has("broke.txt")) {
+    let fixed = has("fix.txt") || has("half.txt") && has("rest.txt");
+    if named(target) == "hooks-test" && (has("t22.txt") && !fixed || has("broke.txt")) {
         text.push_str("\u{1b}[1mHOOK TESTS FAILED: x.sh.4 (whole log kept: /x)\u{1b}[0m\n  ok    one\n  FAIL  it waits\n        wanted [1]\n");
         code = 2;
     }
@@ -266,6 +267,39 @@ fn a_bisection_runs_the_prefixes_before_the_repair_with_it_and_finds_the_red_cha
     assert!(holds(&w, DEVELOP, "fix.txt") && !holds(&w, DEVELOP, "quiet.txt"));
 }
 
+// T22 with its repair ejected on top of it in its turn, no revert made of either, and a mend that needs that repair's half.
+// Hand-ins stand between T22 and the half, so that the search's first prefix ends there. Returns the world, T22, the half and the mend.
+fn halved(tag: &str) -> (World, [String; 3]) {
+    let (w, x) = filed(tag, &[]);
+    for f in ["b1.txt", "b2.txt", "b3.txt", "b4.txt"] {
+        hand(&w, "T01", &[f], &[], "");
+    }
+    let first = hand(&w, "T22", &["half.txt"], &[], "r1");
+    put(&w, "a sweep", &["half.txt", "swept.txt"]);
+    step_once(&w);
+    assert_eq!(ejected(&w), [x.clone(), first.clone()]);
+    let entry = crate::repairs::read(&w.common).pop().unwrap();
+    assert_eq!(entry["why"], "on-top", "{entry}");
+    let second = entry["repair"].as_str().unwrap().to_owned();
+    let mend = hand(&w, "T22", &["rest.txt"], &[], &second);
+    (w, [x, first, mend])
+}
+
+// A mend fixed on top of an ejected repair that was never reverted: a prefix that lacks both runs with both, the repair first. With the
+// mend alone it is red, and the mend is charged for it in place of the red change behind it.
+#[test]
+fn a_prefix_before_an_ejected_repair_runs_with_it_and_the_mend_on_top_of_it() {
+    let (w, [x, half, mend]) = halved("on-top-both");
+    let y = hand(&w, "T10", &["quiet.txt"], &[], "");
+    while step_once(&w) {}
+    assert_eq!(ejected(&w), [x.clone(), half.clone(), y]);
+    let runs = prefix_runs(&w, "check-3");
+    let first = &runs[0];
+    assert_eq!(first["repaired"], json!([half, mend]), "{first}");
+    assert_eq!(first["code"], 0, "{first}");
+    assert!(holds(&w, DEVELOP, "rest.txt") && !holds(&w, DEVELOP, "quiet.txt"));
+}
+
 #[test]
 fn a_repair_that_leaves_the_case_red_is_the_one_ejected_and_the_hold_stands_until_the_next() {
     let (w, x) = filed("on-top-no-cure", &[]);
@@ -283,6 +317,31 @@ fn a_repair_that_leaves_the_case_red_is_the_one_ejected_and_the_hold_stands_unti
     assert!(step_once(&w));
     assert_eq!(w.tip(DEVELOP), fix);
     assert_eq!(ejected(&w), [x, vain]);
+}
+
+// The repair of an ejected repair answered moot, by its id or by the ejected repair's own change, with the mend put on `staging` by
+// hand: nothing more comes to answer T22, so it holds no snapshot. Without this `develop` stands still behind it.
+#[test]
+fn an_ejected_repair_answered_moot_holds_nothing() {
+    for by_change in [false, true] {
+        let (w, x) = filed(&format!("on-top-moot-next-{by_change}"), &[]);
+        let vain = hand(&w, "T22", &["vain.txt"], &[], "r1");
+        step_once(&w);
+        assert_eq!(ejected(&w), [x.clone(), vain.clone()]);
+        let tip = put(&w, "the mend by hand", &["fix.txt"]);
+        assert!(!step_once(&w), "held until the moot");
+        let second = crate::repairs::read(&w.common).pop().unwrap()["repair"].clone();
+        let mut moot = json!({"event": "moot", "moot": "mended on staging"});
+        if by_change {
+            moot["change_of"] = json!(vain);
+        } else {
+            moot["repair_of"] = second;
+        }
+        pool_line(&w, &moot);
+        assert!(step_once(&w));
+        assert_eq!(w.tip(DEVELOP), tip);
+        assert_eq!(ejected(&w), [x, vain]);
+    }
 }
 
 // The repair mended the case and a later change broke it again: that change is ejected, the good repair stands.

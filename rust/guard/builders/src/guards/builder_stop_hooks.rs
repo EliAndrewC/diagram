@@ -6,7 +6,7 @@
 // refusal names the foreground wait. `BACKGROUND_STOP_OK="<reason>"` and the context cap are its exits.
 //
 // WHO IS HELD BY THE REST: a `SubagentStop` of a builder that the session itself dispatched (its meta file's `spawnDepth` is 1: a builder's
-// own helper is not held). Its `agent_type` is no defined check (`l7r_lane::builder_brief::defined_check`), its brief names a feature and a
+// own helper is not held). Its `agent_type` is no defined check (`l7r_lane_facts::builder_brief::defined_check`), its brief names a feature and a
 // task (the prompt's `BUILDER-BRIEF` marker, else the meta file's `description`; of a bundle the first member counts), and that task is
 // started (`<git common dir>/task-starts.jsonl`) and open in the feature's tasks.md. Every other stop passes.
 //
@@ -48,8 +48,8 @@ use l7r_base::tool::ask_gate_within;
 use l7r_event_log::agents::builder_brief;
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane::context::CAP_TOKENS as CONTEXT_CAP_TOKENS;
-use l7r_lane::context::{context, headless, own_transcript};
+use l7r_lane_facts::context::CAP_TOKENS as CONTEXT_CAP_TOKENS;
+use l7r_lane_facts::{context::context, context::headless, context::own_transcript};
 use l7r_queue::handout::idle::hand;
 
 // The guard.
@@ -90,7 +90,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let clone = session.clone_dir().map(Path::to_path_buf);
     // a headless builder's end is its own session's Stop, recorded and never held
     if event.name == "Stop" {
-        let lane = l7r_lane::lane_wake::agent::headless_here();
+        let lane = l7r_lane_facts::agent::headless_here();
         session_end(&event.input, lane, session_tree(&event.input, &here, clone));
         return Vec::new();
     }
@@ -168,12 +168,12 @@ fn own_of(input: &Value) -> Option<PathBuf> {
 // session's `tree`, whose prompt may quote the brief of the builder it reviews.
 fn agents_own(input: &Value, tree: Option<&Path>) -> Option<PathBuf> {
     let kind = field(input, "agent_type");
-    let check = |t: &Path| plain(kind) && l7r_lane::builder_brief::defined_check(t, kind);
+    let check = |t: &Path| plain(kind) && l7r_lane_facts::builder_brief::defined_check(t, kind);
     own_of(input).filter(|_| !tree.is_some_and(check))
 }
 
 // A session's own Stop with payload `input`: its end is recorded where it is a headless builder's. `lane` says whether this process is
-// one's (`lane_wake::agent::headless_here`).
+// one's (`l7r_lane_facts::agent::headless_here`).
 fn session_end(input: &Value, lane: bool, tree: Option<PathBuf>) {
     record_end(headless(input, lane).map(|(_, own)| own), tree);
 }
@@ -244,7 +244,7 @@ pub(crate) fn judge_at(
     // the background rule is asked of every agent, before any test of a builder
     let kind = field(input, "agent_type");
     let brief = brief_of(&own)
-        .filter(|_| !(plain(kind) && l7r_lane::builder_brief::defined_check(&tree, kind)));
+        .filter(|_| !(plain(kind) && l7r_lane_facts::builder_brief::defined_check(&tree, kind)));
     let who = brief
         .as_ref()
         .map_or_else(|| format!("{kind} {agent}"), |(f, t)| format!("{f} {t}"));
@@ -297,7 +297,7 @@ pub(crate) fn judge_at(
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.builder_tier_only
     // past review-tier `builder` the task owes no plan section, no `make decide` and no plan review, as `make decide` says: its review is the
     // tier's batched one, and a builder held here for either could only escape
-    if !l7r_lane::tiers::review_tier_at(&tree).at_builder() {
+    if !l7r_lane_facts::knobs::review_tier_at(&tree).at_builder() {
         return Said::Quiet;
     }
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
@@ -351,7 +351,7 @@ fn brief_of(own: &Path) -> Option<(String, String)> {
 fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
     let mut found = l7r_records::features::spec_dir::matching(tree, feature)
         .into_iter()
-        .filter(|p| p.join("tasks.md").is_file());
+        .filter(|p| l7r_records::features::spec_dir::has_tasks(p));
     let one = found.next()?;
     found.next().is_none().then_some(one)
 }

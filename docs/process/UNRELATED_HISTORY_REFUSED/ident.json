@@ -1,7 +1,37 @@
 {
   "label": "CONVENTION",
+  "summary": "A tree that shares no commit with main's history is refused at its sync and its push, and remade, never merged",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "scripts/sync-with-main.sh cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "main's history is rewritten again, or a file a rewrite dropped is found back on main"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "scripts/sync-with-main.sh refuses the sync and the push; the landing's first pass (rust/gate/crates/land_run/src/parity.rs) asks the same"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the trees that share no commit with main and the commits the last rewrite left as they were, by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "why": "the first pass's other questions, other decisions' own; the test of this one is in cheap/tests/push_parity.rs"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
+      "why": "the first pass's other questions, other decisions' own; the test of this one is in cheap/tests/push_parity.rs"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
+      "why": "the push's other holds as the first pass asks them, other decisions' own"
+    }
+  ]
 }

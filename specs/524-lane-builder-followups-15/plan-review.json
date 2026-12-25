@@ -165,6 +165,496 @@
     "ruled": "ask:PUSH_NEEDS_GREEN_GATE-format-close",
     "waived": []
    }
+  },
+  "T19": {
+   "section_sha256": "82cf461af138c53e3d144f175237c6d5611b4c887d8a0fd78b55520c682d85a2",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "Rewrite 'What this check is for' in modal-triage.md to state the filter the tool applies, including the addition rule",
+     "class": "within",
+     "why": "This is what the task line asks for: the stale account replaced by the rule 451 T209 and T212 brought in."
+    },
+    {
+     "id": "T19-2",
+     "summary": "State all four reasons a pop-up is sent on (changed words, addition, a departed note key, an owed modal-form), not the addition rule alone",
+     "class": "within",
+     "why": "The finding is that the agent's account does not match the tool; naming every current reason completes that correction and leaves nothing asked for out."
+    },
+    {
+     "id": "T19-3",
+     "summary": "Text alone: the agent's rules (A)-(D), its reply form and the tool's code do not move",
+     "class": "within",
+     "why": "The task line reports only a stale description of the filter; it asks for no change to the rules, the reply or the code."
+    },
+    {
+     "id": "T19-4",
+     "summary": "No other site is changed, on one dated search that found no second place stating the old rule as current; history.md keeps it as replaced",
+     "class": "within",
+     "why": "The task line names one file; the search widens the check beyond it, and a history naming a replaced rule as replaced is correct."
+    },
+    {
+     "id": "T19-5",
+     "summary": "Done when builder-checks is clean, the text names the four reasons and the old rule is nowhere stated as current; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The exit measures the finding itself and gives no way to finish with the stale account left in place."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T49": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:18:32Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T49-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
+  },
+  "T84": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:18:32Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T49-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
+  },
+  "T26": {
+   "section_sha256": "07db676f87207b52ca4daf6df31622bc68da70a4cbf2602df4e4d950720bfbe7",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new process decision, MARKDOWN_SIZE_CAPPED, owns both the 20,000-byte bar and the roll-over, instead of one ident each",
+     "class": "within",
+     "why": "The task asks that each rule be placed by the checklist, not that each get its own ident; both are placed and both get rules on the card."
+    },
+    {
+     "id": "D2",
+     "summary": "No existing ident (FILE_LINE_CAP, RESEARCH_QUESTION_SIZE_CAPPED, PLAN_READ_BY_SECTION, LARGE_FILE_EDITED_BY_TOOL, LOG_ENTRY_IN_ITS_OWN_FILE) fits either rule",
+     "class": "within",
+     "why": "This is the placement the task orders, with a reason given per candidate and recorded in history.md."
+    },
+    {
+     "id": "D3",
+     "summary": "The card states six rules: bar_refused, baseline_shrinks, appender_rolls, units_moved_whole, one_writer_rolls, merge_passes_once",
+     "class": "within",
+     "why": "They cover the bar and the roll-over the task names; none exempts a file or relaxes the bar."
+    },
+    {
+     "id": "D4",
+     "summary": "Documents and comments alone, no behavior change",
+     "class": "within",
+     "why": "The task is kind docs/tooling and asks for placement and citations only; no code change was asked for."
+    },
+    {
+     "id": "D5",
+     "summary": "Sites cited: md_size.rs, archive.rs and its five named parts, the staging writers, _doc-checks, and four other constants holding the same bar; docs/settings/md-rolling.jsonl is not listed",
+     "class": "within",
+     "why": "Every code site the task names is covered and more are added. The settings file is data read by the size check, whose code is cited; the plan does not declare it excluded."
+    },
+    {
+     "id": "D6",
+     "summary": "The four other constants stop reading PROCESS: GUESS and cite the new ident, the figure being the GM's",
+     "class": "within",
+     "why": "484 request.md, 'The size bar': the GM proposed 'Something like 20 KB?' and the 20,000 bytes was the session's agreed form of it."
+    },
+    {
+     "id": "D7",
+     "summary": "Mended in passing: the stale plan_parts.rs comment, a moved file's citation-baseline row, and why.md's statement that the bar had no owner",
+     "class": "within",
+     "why": "Corrections of statements that are false or become false with this task, in the files it touches; nothing asked for is dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Worked before 524 T27, in one landing",
+     "class": "within",
+     "why": "Order only; T27 remains its own filed task and nothing is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T85": {
+   "section_sha256": "ea3c7a08927d762e435ffc927aab1c034307b37ba0500ae8f0a90abdaaef7a1a",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Documents and comments alone; no behavior of the check or the guard moves",
+     "class": "within",
+     "why": "The task is that no card names the prerequisites; it asks for a rule to be named, not for the check to change."
+    },
+    {
+     "id": "D2",
+     "summary": "The prerequisites and REVIEW_PREREQ_OK are placed on REVIEW_ON_GREEN_GATE as four rules: findings_answered, map_current, figures_recorded, prereq_escape",
+     "class": "within",
+     "why": "The task line names this ident as the first of its two permitted outcomes, by the placement checklist; the rules cover 240's FR-003, FR-005, FR-006 and the escape, all the task lists."
+    },
+    {
+     "id": "D3",
+     "summary": "240's FR-004 (the green gate) gets no rule of its own, green_first stating it already",
+     "class": "within",
+     "why": "The task lists three prerequisites and FR-004 is not among them; the plan says where it is already stated, so nothing asked for is left off the card."
+    },
+    {
+     "id": "D4",
+     "summary": "one_sided_escape now says a unit whose last verdict raised findings needs REVIEW_PREREQ_OK beside PAIR_OK",
+     "class": "within",
+     "why": "Names the same prerequisite and escape where a session meets the other escape; adds no new demand, the plan moving no behavior."
+    },
+    {
+     "id": "D5",
+     "summary": "Every site is cited: the check's functions, the guard's prerequisites and their tests, and the untested_by_design lines are corrected",
+     "class": "within",
+     "why": "Both files the task names are covered, with the tests that assert the rules."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is measured by make process-refs listing a code site and a test for each of the four rules; ordered after T51 and before the close-out T90",
+     "class": "within",
+     "why": "Order and evidence only; the measure covers every rule the task asks for and leaves none out."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T50": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:34:17Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T50-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/524-T50-triage3/reply.md"
+   }
+  },
+  "T86": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:34:17Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T50-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/524-T50-triage3/reply.md"
+   }
+  },
+  "T48": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:37:51Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T48-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light6/reply.md",
+    "ruled": "ask:RESEARCH_WAITS_ON_SWITCH-drift",
+    "waived": []
+   }
+  },
+  "T77": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:37:51Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T48-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light6/reply.md",
+    "ruled": "ask:RESEARCH_WAITS_ON_SWITCH-drift",
+    "waived": []
+   }
+  },
+  "T46": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:35:12Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T46-RESEARCH_POINTER_NAMES_FRAGMENT-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T76": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:35:12Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T46-RESEARCH_POINTER_NAMES_FRAGMENT-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T45": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:45:43Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T45-RESEARCH_CLAIMS_CHECKED-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md",
+    "ruled": "ask:RESEARCH_CLAIMS_CHECKED-format-close",
+    "waived": []
+   }
+  },
+  "T75": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:45:43Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T45-RESEARCH_CLAIMS_CHECKED-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md",
+    "ruled": "ask:RESEARCH_CLAIMS_CHECKED-format-close",
+    "waived": []
+   }
+  },
+  "T51": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T19:01:41Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T51-REVIEW_ON_GREEN_GATE-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
+   }
+  },
+  "T90": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T19:01:41Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T51-REVIEW_ON_GREEN_GATE-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
+   }
   }
- }
+ },
+ "blocks": {
+  "### T19 (523 T10 found modal-triage.md stating a filter 451 T209 and T212 replaced)": {
+   "sha256": "03ab18159840db6f6dea1820683107ecd96cf0e319b0a764c9b154172009bdf6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "d720b3a15dc58256b5283bb1582b444fd3c5da44e9c9fde39a60d2803334776a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "d2298ae30db28b440efeee337afda93e34d20a82b6d8d7178134a21e080576b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "97f2d76e376331ed4810a17e2079833f83a8007fa9165b6a82d5fb421584bbaf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T85 (no card names the review prerequisites a dispatch is refused for)": {
+   "sha256": "498bb0051f60e1092a87922abaef394809efd9935099a1c2946f52613165b3e1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "60adae10d21173c83414a6edddf97a2887b7e8f95f6b77132462dbeffab4dc7b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T19 (523 T10 found modal-triage.md stating a filter 451 T209 and T212 replaced)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "Rewrite 'What this check is for' in modal-triage.md to state the filter the tool applies, including the addition rule",
+     "class": "within",
+     "why": "This is what the task line asks for: the stale account replaced by the rule 451 T209 and T212 brought in."
+    },
+    {
+     "id": "T19-2",
+     "summary": "State all four reasons a pop-up is sent on (changed words, addition, a departed note key, an owed modal-form), not the addition rule alone",
+     "class": "within",
+     "why": "The finding is that the agent's account does not match the tool; naming every current reason completes that correction and leaves nothing asked for out."
+    },
+    {
+     "id": "T19-3",
+     "summary": "Text alone: the agent's rules (A)-(D), its reply form and the tool's code do not move",
+     "class": "within",
+     "why": "The task line reports only a stale description of the filter; it asks for no change to the rules, the reply or the code."
+    },
+    {
+     "id": "T19-4",
+     "summary": "No other site is changed, on one dated search that found no second place stating the old rule as current; history.md keeps it as replaced",
+     "class": "within",
+     "why": "The task line names one file; the search widens the check beyond it, and a history naming a replaced rule as replaced is correct."
+    },
+    {
+     "id": "T19-5",
+     "summary": "Done when builder-checks is clean, the text names the four reasons and the old rule is nowhere stated as current; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The exit measures the finding itself and gives no way to finish with the stale account left in place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T63 (three behaviors of the record checks' answer store have no rule and no owner: the conversion of RECORD_CHECKS_OWED_BY_WORDS left two of them listed as \"a behavior no rule of this card states\")",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T63-1",
+     "summary": "No behavior changes: documents, comments and test assertion labels alone",
+     "class": "within",
+     "why": "The task line asks that three existing behaviors be placed under an owner by the placement checklist; it asks for no change to them."
+    },
+    {
+     "id": "T63-2",
+     "summary": "Notes outside the change (OUTSIDE THE CHANGE and NOTED lines filed or kept) go to DEFECT_IS_WRONG_OUTCOME.outside_note_filed, not DEFECTS_FIXED_WHERE_FOUND",
+     "class": "within",
+     "why": "The task leaves the owner to the checklist; the first of its three behaviors gets one named rule and one owner."
+    },
+    {
+     "id": "T63-3",
+     "summary": "A re-run's held wording EDITs go to RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held",
+     "class": "within",
+     "why": "The second behavior the task names gets one named rule and one owner."
+    },
+    {
+     "id": "T63-4",
+     "summary": "The heavy commands' turns, a landing's bounded wait included, go to MEMORY_BOUGHT_WITH_TIME.record_takes_turns, not WAIT_BOUNDED_BY_PRODUCER; that decision's summary is widened to cover them",
+     "class": "within",
+     "why": "The third behavior the task names, with its 900 s end, gets one named rule and one owner; the widening is what holding it there requires."
+    },
+    {
+     "id": "T63-5",
+     "summary": "The counts and times, 900 s among them, stay as they are, stated as GUESSes; the audit record-places.md stays the mechanism's own",
+     "class": "within",
+     "why": "The task asks for ownership, not for new values; no limit is raised or lowered, and the rule says openly that they are guesses."
+    },
+    {
+     "id": "T63-6",
+     "summary": "Each rule is cited at the named code sites and asserted by its behavior's tests; untested_by_design entries saying no rule states it are removed or pointed at the owner",
+     "class": "within",
+     "why": "Covers every site the task line names and ends the listing the task was filed about."
+    },
+    {
+     "id": "T63-7",
+     "summary": "The preflight's wait is named in why.md and not cited in its file",
+     "class": "within",
+     "why": "The task line does not name the preflight; the plan mentions it beyond what was asked and leaves out nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T26 (two rules with no owning process decision, found by 523 T78 converting PLAN_READ_BY_SECTION)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new process decision, MARKDOWN_SIZE_CAPPED, owns both the 20,000-byte bar and the roll-over, instead of one ident each",
+     "class": "within",
+     "why": "The task asks that each rule be placed by the checklist, not that each get its own ident; both are placed and both get rules on the card."
+    },
+    {
+     "id": "D2",
+     "summary": "No existing ident (FILE_LINE_CAP, RESEARCH_QUESTION_SIZE_CAPPED, PLAN_READ_BY_SECTION, LARGE_FILE_EDITED_BY_TOOL, LOG_ENTRY_IN_ITS_OWN_FILE) fits either rule",
+     "class": "within",
+     "why": "This is the placement the task orders, with a reason given per candidate and recorded in history.md."
+    },
+    {
+     "id": "D3",
+     "summary": "The card states six rules: bar_refused, baseline_shrinks, appender_rolls, units_moved_whole, one_writer_rolls, merge_passes_once",
+     "class": "within",
+     "why": "They cover the bar and the roll-over the task names; none exempts a file or relaxes the bar."
+    },
+    {
+     "id": "D4",
+     "summary": "Documents and comments alone, no behavior change",
+     "class": "within",
+     "why": "The task is kind docs/tooling and asks for placement and citations only; no code change was asked for."
+    },
+    {
+     "id": "D5",
+     "summary": "Sites cited: md_size.rs, archive.rs and its five named parts, the staging writers, _doc-checks, and four other constants holding the same bar; docs/settings/md-rolling.jsonl is not listed",
+     "class": "within",
+     "why": "Every code site the task names is covered and more are added. The settings file is data read by the size check, whose code is cited; the plan does not declare it excluded."
+    },
+    {
+     "id": "D6",
+     "summary": "The four other constants stop reading PROCESS: GUESS and cite the new ident, the figure being the GM's",
+     "class": "within",
+     "why": "484 request.md, 'The size bar': the GM proposed 'Something like 20 KB?' and the 20,000 bytes was the session's agreed form of it."
+    },
+    {
+     "id": "D7",
+     "summary": "Mended in passing: the stale plan_parts.rs comment, a moved file's citation-baseline row, and why.md's statement that the bar had no owner",
+     "class": "within",
+     "why": "Corrections of statements that are false or become false with this task, in the files it touches; nothing asked for is dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Worked before 524 T27, in one landing",
+     "class": "within",
+     "why": "Order only; T27 remains its own filed task and nothing is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T85 (no card names the review prerequisites a dispatch is refused for)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Documents and comments alone; no behavior of the check or the guard moves",
+     "class": "within",
+     "why": "The task is that no card names the prerequisites; it asks for a rule to be named, not for the check to change."
+    },
+    {
+     "id": "D2",
+     "summary": "The prerequisites and REVIEW_PREREQ_OK are placed on REVIEW_ON_GREEN_GATE as four rules: findings_answered, map_current, figures_recorded, prereq_escape",
+     "class": "within",
+     "why": "The task line names this ident as the first of its two permitted outcomes, by the placement checklist; the rules cover 240's FR-003, FR-005, FR-006 and the escape, all the task lists."
+    },
+    {
+     "id": "D3",
+     "summary": "240's FR-004 (the green gate) gets no rule of its own, green_first stating it already",
+     "class": "within",
+     "why": "The task lists three prerequisites and FR-004 is not among them; the plan says where it is already stated, so nothing asked for is left off the card."
+    },
+    {
+     "id": "D4",
+     "summary": "one_sided_escape now says a unit whose last verdict raised findings needs REVIEW_PREREQ_OK beside PAIR_OK",
+     "class": "within",
+     "why": "Names the same prerequisite and escape where a session meets the other escape; adds no new demand, the plan moving no behavior."
+    },
+    {
+     "id": "D5",
+     "summary": "Every site is cited: the check's functions, the guard's prerequisites and their tests, and the untested_by_design lines are corrected",
+     "class": "within",
+     "why": "Both files the task names are covered, with the tests that assert the rules."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is measured by make process-refs listing a code site and a test for each of the four rules; ordered after T51 and before the close-out T90",
+     "class": "within",
+     "why": "Order and evidence only; the measure covers every rule the task asks for and leaves none out."
+    }
+   ]
+  }
+ ]
 }

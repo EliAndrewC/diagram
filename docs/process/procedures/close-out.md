@@ -33,6 +33,8 @@ Run by `make builder-brief` before the tree is taken; a refusal names what stand
 - Read the result. `STOPPED at step <n>`: mend what it names in this tree, then run it again with the args it prints.
   - Pitfall: a stop on `the held tree lacks <n> commit(s)` is mended by the `make builder-done ... ONTO_STAGING=1` it names,
     never by a merge.
+  - Pitfall: after `ONTO_STAGING=1`, launch `Workflow({scriptPath: "<TREE>/.claude/workflows/close-out.js", args})`, never by
+    `name`: the name runs the copy your session read at its start, not the one the tree now holds.
   - Pitfall: a stop you cannot mend is reported, the tree held; never hand in a close-out that is not `recorded`.
 - Change only the decision's directory, the comments citing it and the records the workflow writes.
   - Pitfall: a code fault the drift check finds is a filed task (`make task-add`), never an edit here.

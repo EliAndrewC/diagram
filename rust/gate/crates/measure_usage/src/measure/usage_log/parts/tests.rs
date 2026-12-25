@@ -2,7 +2,7 @@
 
 use super::super::read::Turn;
 use super::*;
-use l7r_lane::builder_brief::Marker;
+use l7r_lane_facts::builder_brief::Marker;
 
 fn builder_of(feature: &str, task: &str, kind: &str) -> Agent {
     let marker = Marker {

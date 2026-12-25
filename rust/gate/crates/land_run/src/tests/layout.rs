@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::git;
 // resolver's common directory, not `<tree>/.git`, and a failed ask's words are never taken for a path.
 #[test]
 fn a_worktree_s_git_dir_where_git_said_none_is_the_resolver_s_common_dir() {
-    let (dir, root) = l7r_gate_land_base::testkit::repo("land-git-dir-file");
+    let (dir, root) = l7r_gate_land_base::testkit::held::repo("land-git-dir-file");
     let (wt, none) = (dir.join(".worktrees/land"), dir.join("none"));
     std::fs::create_dir_all(&none).unwrap();
     git(&root, &["worktree", "add", "-q", wt.to_str().unwrap()]);

@@ -604,7 +604,9 @@ fn read_base(spec_dir: &Path, history: &History, delta: bool) -> Base {
     let parsed = review
         .as_deref()
         .is_some_and(|r| serde_json::from_str::<Value>(r).is_ok());
-    if delta && !parsed {
+    // the standalone tasks have no plan stage, so a record not begun owes each task its own review and never a whole plan's
+    let unbegun = review.is_none() && l7r_records::features::lookup::is_home_dir(spec_dir);
+    if (delta || unbegun) && !parsed {
         review = Some("{}".to_owned());
     }
     if let (true, Some(text), Some(bytes)) = (delta, review.as_deref(), plan.as_deref()) {

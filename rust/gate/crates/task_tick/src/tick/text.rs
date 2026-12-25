@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::py_text::{is_space, repr, strip, SPACE_CLASS};
 use l7r_gate_task_base::re;
-use l7r_lane::switches::DEFERRED_ANSWER;
+use l7r_lane_facts::switches::DEFERRED_ANSWER;
 use l7r_records::features::splitlines;
 
 // Why a tick cannot be made: `Value` is a refusal, exit 2 where `make tick` reports it; `Exit` is `--boxes` with no box to tick, exit 1.
@@ -159,7 +159,7 @@ pub fn tick(text: &str, task: &str, note: &str, boxes: bool) -> Result<(String, 
 // this only the gate's research-box test sees it, after the push, on the next landing.
 //
 // A box answered `deferred: UNRESEARCHED` on its line is no refusal while the research switch is `deferred` (`research_deferred`,
-// `l7r_lane::switches`). While it is `open` the answer is refused, `--boxes` or not, since `--boxes` does not tick an answered box and the
+// `l7r_lane_facts::switches`). While it is `open` the answer is refused, `--boxes` or not, since `--boxes` does not tick an answered box and the
 // standing rule (`checks`' `documents/research_boxes.rs`) accepts it whatever the switch says.
 #[must_use]
 pub fn boxes_refusal(text: &str, task: &str, boxes: bool, research_deferred: bool) -> String {

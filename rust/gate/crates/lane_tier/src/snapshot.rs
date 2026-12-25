@@ -73,6 +73,7 @@ mod carry;
 pub mod direct;
 mod first;
 mod kept;
+mod later;
 mod mended;
 pub mod promoted;
 mod red;
@@ -80,7 +81,7 @@ mod rest;
 mod reverts;
 mod review;
 mod unreverted;
-pub mod waits;
+mod waits;
 
 pub use rest::{polled, Rest};
 pub use reverts::REVERTS;

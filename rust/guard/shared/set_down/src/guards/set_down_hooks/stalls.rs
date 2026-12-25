@@ -289,8 +289,8 @@ pub(super) fn stalled(
             since: since
                 .duration_since(SystemTime::UNIX_EPOCH)
                 .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX)),
-            capped: l7r_lane::context::context(&file)
-                .is_some_and(|c| c >= l7r_lane::context::CAP_TOKENS),
+            capped: l7r_lane_facts::context::context(&file)
+                .is_some_and(|c| c >= l7r_lane_facts::context::CAP_TOKENS),
         });
     }
     found

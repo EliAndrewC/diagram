@@ -193,6 +193,13 @@ fn a_units_prompt_is_its_first_user_message() {
         ask(&framed.join("\n")).unwrap(),
         "CLOSE-OUT 495 T46 X f1\nmore"
     );
+    // the prompt stands in the opening lines, and what follows them is never read
+    let mut long = framed.join("\n").into_bytes();
+    long.extend(b"\n{}\n{}\n\xff");
+    std::fs::write(root.join("p/s/subagents/workflows/run/agent-u.jsonl"), long).unwrap();
+    let mut index = Transcripts::new(&root);
+    let read = unit_prompt(&one(&pass("c", "u", "", &json!({}))), &mut index);
+    assert_eq!(read.unwrap(), "CLOSE-OUT 495 T46 X f1\nmore");
     std::fs::write(
         root.join("p/s/subagents/workflows/run/agent-u.jsonl"),
         [0xff_u8],

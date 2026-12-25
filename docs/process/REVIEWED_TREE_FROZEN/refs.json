@@ -32,12 +32,19 @@
   ],
   "named_by": [
     "docs/process/AGENT_STALL_REPORTED/refs.json",
+    "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
+    "docs/process/audits/citation-trials/524-T49.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
+    "docs/records/review-ledger/2026-12-121.md",
     "l7r/diagram/CLAUDE.md",
     "rust/gate/crates/plan/src/plan/engine_edit.rs",
     "rust/gate/crates/plan/src/plan/engine_edit/tests.rs",
@@ -46,6 +53,10 @@
     "tests/hooks/test-engine-freeze-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/REVIEWED_TREE_FROZEN/CLAUDE.md",
+      "name": "scripts/hooks/agent-stall-hooks.sh"
+    },
     {
       "file": "docs/process/REVIEWED_TREE_FROZEN/history.md",
       "name": "429 T01"
@@ -75,6 +86,10 @@
       "name": "524 T49"
     },
     {
+      "file": "docs/process/REVIEWED_TREE_FROZEN/history.md",
+      "name": "526 T18"
+    },
+    {
       "file": "docs/process/REVIEWED_TREE_FROZEN/ident.json",
       "name": "rust/gate/crates/plan/src/plan/engine_edit.rs"
     },
@@ -88,6 +103,26 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEWED_TREE_FROZEN.engine_edit_waits"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEWED_TREE_FROZEN.own_tree_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEWED_TREE_FROZEN.review_unfinished"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEWED_TREE_FROZEN.roll_freezes_tree"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEWED_TREE_FROZEN.stalled_stopped_first"
+    },
     {
       "file": "l7r/diagram/CLAUDE.md",
       "rule": "REVIEWED_TREE_FROZEN.engine_edit_waits"

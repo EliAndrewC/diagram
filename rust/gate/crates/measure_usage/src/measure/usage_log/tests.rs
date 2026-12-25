@@ -7,7 +7,7 @@ use l7r_base::iso;
 use l7r_base::tempdir::TempDir;
 use serde_json::{json, Map, Value};
 
-use super::{finished, moved, Homes, FILE, TAIL};
+use super::{briefed, finished, moved, Homes, FILE, TAIL};
 
 // 2026-12-19T14:00:00Z, and the week's reset after it.
 pub const NOW: u64 = 1_797_688_800;
@@ -186,6 +186,38 @@ fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents
             "tokens": {"fresh": 15, "cache_write": 10, "cache_read": 100, "output": 11, "total": 136}
         })]
     );
+}
+
+// The transcripts are read from the first brief of the task on: a row naming another task, or the words outside its detail, dates none,
+// and where one of the tasks is not named every transcript is read.
+#[test]
+fn a_task_s_transcripts_are_read_from_its_first_brief_on() {
+    let dir = TempDir::new("usage-log-briefed");
+    let row = |utc: &str, detail: &str| {
+        json!({"utc": utc, "event": "brief", "tree": "/t/494-T86", "detail": detail}).to_string()
+    };
+    let log = [
+        "{\"494 T86\"".to_owned(),
+        row("2026-12-19T01:00:00Z", "494 T8"),
+        row("2026-12-19T02:00:00Z", "480 480:T07,494:T86"),
+        row("2026-12-19T03:00:00Z", "494 T86,T87"),
+        json!({"utc": "2026-12-19T04:00:00Z", "event": "done", "detail": "494 T89"}).to_string(),
+    ];
+    put(&dir.join(l7r_base::names::POOL_LOG), &log.join("\n"));
+    let at = |t: &[&str]| briefed(&dir, "494", &tasks(t));
+    let hour = |h: &str| iso::parse(&format!("2026-12-19T{h}:00:00Z")).unwrap();
+    for (asked, want) in [
+        (&["T86"][..], hour("02")),
+        (&["T87"], hour("03")),
+        (&["T87", "494:T86"], hour("02")),
+        (&["T86", "T88"], 0.0),
+        // named by its hand-in alone
+        (&["T89"], 0.0),
+        (&[], 0.0),
+    ] {
+        assert!((at(asked) - want).abs() < 0.5, "{asked:?}");
+    }
+    assert!(briefed(&dir.join("none"), "494", &tasks(&["T86"])).abs() < 0.5);
 }
 
 #[test]

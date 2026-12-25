@@ -466,7 +466,7 @@ fn a_bundle_says_a_line_it_cannot_find_and_why_the_runner_ended_an_attempt() {
     let asked = verdict(&h, "VERDICT: STOP\nWHY: no line.\n");
     let bundle = std::fs::read_to_string(asked["bundle"].as_str().unwrap()).unwrap();
     for said in [
-        "477 T16: its line was not found in the tree's specs/477-* tasks files",
+        "477 T16: its line was not found in feature 477's tasks files in the tree",
         ", ended by the runner: its run ended",
     ] {
         assert!(bundle.contains(said), "{said} is not in:\n{bundle}");

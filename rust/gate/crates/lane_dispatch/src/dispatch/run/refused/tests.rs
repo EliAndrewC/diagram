@@ -101,7 +101,7 @@ fn the_runner_hands_out_only_with_its_knob_and_its_process() {
     run_list(&common, &["497 T16"], "2026-12-19T19:00:00Z");
     let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
-    let path = lane.join(l7r_lane::lane_wake::RUNNER_LOCK);
+    let path = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
     let held = l7r_base::tool::flock_within(&path, 1.0).unwrap().unwrap();
     // the knob at the session's, its default
     assert_eq!(hands_out(&common), None);

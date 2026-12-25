@@ -33,7 +33,7 @@ pub(super) fn claimed(message: &str) -> Vec<String> {
 
 // The task id `word` opens with (`T36` of `T36's`), where it is one: `T`, digits, then no letter or digit.
 fn task(word: &str) -> Option<&str> {
-    let digits = word.strip_prefix('T')?;
+    let digits = word.strip_prefix(['T', 'S'])?;
     let n = digits
         .find(|c: char| !c.is_ascii_digit())
         .unwrap_or(digits.len());

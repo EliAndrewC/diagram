@@ -45,7 +45,14 @@ fn a_carried_finding_is_a_local_fix_in_the_domain_of_the_change_it_names() {
         "specs/477-x/tasks.md",
         "- [ ] T4 untagged\n- [ ] T5 [kind: speed/map] x\n- [ ] T6 [kind: soon/x] bad\n",
     );
+    put(
+        root,
+        "specs/open/standalone-tasks/S2.md",
+        "---\nid: S2\ntitle: alone\nkind: speed/map\n---\n",
+    );
     let carried = |title: &str| super::carried(root, title).written();
+    assert_eq!(carried("a slip (edge, on abc, S2; lane-9)"), "local/map");
+    assert_eq!(carried("a slip (S3)"), "local/tooling");
     assert_eq!(
         carried("a slip (edge, on abc, 477 T5; lane-9)"),
         "local/map"

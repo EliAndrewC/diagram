@@ -90,7 +90,7 @@ fn kept(
     // a repair spanning features names another's task `<feature>:<task>`: a line for each feature, as the reader asks
     let mut features: Vec<(String, Vec<String>)> = Vec::new();
     for t in &held.tasks {
-        let (key, task) = t.split_once(':').unwrap_or((&held.feature, t));
+        let (key, task) = l7r_base::names::own(&held.feature, t);
         match features.iter_mut().find(|(k, _)| k == key) {
             Some((_, ts)) => ts.push(task.to_owned()),
             None => features.push((key.to_owned(), vec![task.to_owned()])),

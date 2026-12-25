@@ -35,11 +35,13 @@ use l7r_lane::lane_wake::watchdog as state;
 use serde_json::{json, Value};
 
 use crate::dispatch::run::refused;
-use crate::locks;
+use crate::{locks, real};
 
+pub mod disk;
 pub mod find;
 pub mod guard;
 pub mod heal;
+pub mod idle;
 pub mod judge;
 pub mod line;
 pub mod orphan;
@@ -311,8 +313,18 @@ fn lane_stalls(
     let log = lines(common);
     let mut found = stall::stalls(&stall::read(common, at, bounds.queued_s), &log, at, bounds);
     let attempts = l7r_base::names::lane_dir(common).join(crate::ask::ATTEMPTS);
+    // a knob that is no number is the default
+    let unswept = locks::knob(env, disk::STALE_KNOB, disk::STALE_S).unwrap_or(disk::STALE_S);
+    found.extend(disk::found(common, &log, at, unswept, bounds.again_s));
+    found.extend(disk::filling::found(
+        common,
+        &log,
+        at,
+        (unswept, bounds.again_s),
+        &disk::filling::Bounds::of(env),
+    ));
     found.extend(progress::found(
-        &progress::live::read(common, Path::new("/proc")),
+        &progress::live::read(common, &real::proc()),
         &log,
         at,
         progressed,
@@ -334,7 +346,7 @@ fn line_faults(
     bounds: &line::Bounds,
 ) -> Vec<Finding> {
     let log = lines(common);
-    let asked = line::live::asked(common, Path::new("/proc"), shown, briefs, &log);
+    let asked = line::live::asked(common, &real::proc(), shown, briefs, &log);
     let mut record = line::Record::read(common);
     let found = line::found((shown, &asked), &mut record, &log, at, bounds);
     record.write(common);
@@ -349,7 +361,7 @@ fn take(common: &Path, unattended: bool, wait: f64) -> Result<std::fs::File, Rep
     let failed = |e: String| reply(String::new(), format!("{e}\n"), 1);
     let mut got = l7r_base::tool::flock_within(&lock, 0.0);
     if matches!(got, Ok(None)) && !unattended && state::unattended(common) {
-        let now = crate::hold::now();
+        let now = real::now();
         let ask = json!({"utc": stamp(now), "t": now, "event": state::ATTEND});
         record(common, &ask).map_err(failed)?;
         got = l7r_base::tool::flock_within(&lock, wait);
@@ -375,16 +387,18 @@ fn stood_still(
     bound: f64,
 ) -> Vec<Finding> {
     let home = env("HOME");
-    still::still(
-        common,
-        Path::new("/proc"),
-        (at, bound),
-        &lines(common),
-        &|sid| find::transcript(home.as_deref(), Some(sid)),
-    )
+    still::still(common, &real::proc(), (at, bound), &lines(common), &|sid| {
+        find::transcript(home.as_deref(), Some(sid))
+    })
 }
 
-type AllBounds = (stall::Bounds, progress::Bounds, line::Bounds, stray::Bounds);
+type AllBounds = (
+    stall::Bounds,
+    progress::Bounds,
+    line::Bounds,
+    stray::Bounds,
+    idle::Bounds,
+);
 
 // The bounds of the findings that have several, from `env`; the stalls' period is the progress's and the strays' too.
 fn all_bounds(env: &dyn Fn(&str) -> Option<String>) -> Result<AllBounds, String> {
@@ -394,6 +408,7 @@ fn all_bounds(env: &dyn Fn(&str) -> Option<String>) -> Result<AllBounds, String>
         progress::Bounds::of(env, stalled.again_s)?,
         line::Bounds::of(env)?,
         stray::Bounds::of(env, stalled.again_s)?,
+        idle::Bounds::of(env)?,
     ))
 }
 
@@ -418,7 +433,7 @@ pub fn cli(
         Ok(k) => k,
         Err(e) => return reply(String::new(), e, 2),
     };
-    let (bounds, progressed, compared, strayed) = match all_bounds(env) {
+    let (bounds, progressed, compared, strayed, idled) = match all_bounds(env) {
         Ok(b) => b,
         Err(e) => return reply(String::new(), e, 2),
     };
@@ -439,14 +454,15 @@ pub fn cli(
         events: &events,
         transcript: transcript.as_deref(),
     };
-    let now = crate::hold::now;
+    let now = real::now;
+    let proc = real::proc();
     let readers = find::Readers {
         due: &|| live.due(now()),
         free_pick: &|| live.pick(&crate::offer::free_pick(common), now(), free_s),
         dispatch: &|| live.dispatch(),
         open: &|| l7r_lane::owed_due::open_ids(common),
         busy: &|| live.busy(),
-        orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
+        orphans: &|| live.orphans(now(), orphan_s, proc.as_path()),
         state: &|t| orphan::state(common, t),
         still: &|| stood_still(common, env, now(), still_s),
         line: &|| {
@@ -454,9 +470,10 @@ pub fn cli(
             line_faults(common, &shown(common), &briefs, now(), &compared)
         },
         stray: &|| {
-            let at = (common, Path::new("/proc"), tools.as_path());
+            let at = (common, proc.as_path(), tools.as_path());
             stray::found(at, &mut seen.borrow_mut(), &lines, now(), &strayed)
         },
+        idle: &|| idle::live::found(common, now(), &idled),
         // a recorded lane hold is a deliberate stop
         held: &|| l7r_lane::deliberate::held(common),
         stalls: &|| lane_stalls(common, env, now(), &bounds, &progressed),
@@ -471,7 +488,7 @@ pub fn cli(
             every_s,
             idle_s,
             now: &now,
-            sleep: &crate::wake::clock_sleep,
+            sleep: &real::sleep,
             find: &|| {
                 if unattended {
                     find::standing(&readers)
@@ -491,7 +508,7 @@ pub fn cli(
                 waiter.borrow_mut().step(wait)
             },
             heal: &|| {
-                let at = (now(), orphan_s, Path::new("/proc"));
+                let at = (now(), orphan_s, proc.as_path());
                 live.heal(at, &heal::clean, &release)
             },
             unattended,

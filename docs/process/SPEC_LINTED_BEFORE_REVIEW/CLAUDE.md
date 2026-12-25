@@ -14,4 +14,4 @@ The lint is `l7r-gate check spec-lint`. Any finding fails it, and it has no esca
 - `figures_rerun`: `make figures` runs each recorded command again; a moved count fails, a moved timing is reported.
 - `run_before_round`: the lint runs in `make quick`, the static checks and the push, over the specs a change touches.
 - `landed_spec_delta`: a spec directory already on main is judged on the findings a change adds; a new one is judged whole.
-- `touched_files_whole`: a builder's checks judge the whole of each spec file touched, less what main holds.
+- `touched_files_whole`: a builder's checks judge the whole of each spec file touched, less what `develop` holds.

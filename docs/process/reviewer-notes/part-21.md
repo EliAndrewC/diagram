@@ -54,3 +54,25 @@ The GM's words: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: h
 
 A hand edit answers a checklist of its own, apart from the one a planned task answers. `docs/process/hand-edit-checklist.md` (v1, the same day) holds nine questions; the session's filing script for hand fixes refuses one that has no answers beside it.
 **The reviewer's look**: whether hand fixes filed since carry the answers and whether the answers are true; which question was answered by rote; which fault of a hand edit none of the nine would have caught.
+
+<!-- item: RN-261 -->
+The GM's words: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: the reviewer samples the coordinating session's own messages (RN-261)", from "A thing that the process reviewer should probably do".
+
+The reviewer reads a sample of what passes in the coordinating session, from time to time, and asks which messages should not have been there. About once a day, not each hour: one hour's messages, or a random sample. What is looked for is whatever wastes turns and tokens: notices of finished jobs, repeats of a hook, replies that say nothing changed.
+**What stood on 2026-12-24**: RN-253 (few turns, short) stood since that morning, and the GM found the session "still super-chatty" at 1:15 PM. Each background command the session starts puts a notice in it when it ends, and the notice starts a turn with a reply. A Stop line about a running make, the documentation launcher's own, sent it back four times in about half an hour. A task of 526 holds both.
+**The reviewer's look**: in the sample, each message by its cause (the GM, a job's end, a hook, a timer) and by what it led to (an act, words alone); the causes that lead to words alone, with their count and tokens a day; for each, whether the job could have run detached with its result in a file.
+
+<!-- item: RN-262 -->
+The GM's words: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: a problem the session names comes with its fix (RN-262)", from "Also, if something has to wait 20 minutes".
+
+A message of the coordinating session that names a problem, its own slowness included, says in the same message what mends it: the fix in hand, the task filed, or why nothing is owed.
+**What stood on 2026-12-24**: the Stop hook reads the final message by lists of words, for a promise put off, a standing change and a question, and only what they hit goes to a reader (`GM_ESCALATIONS_FILTERED`). A fault admitted with no promise beside it matches none, and passed. The session's "about 20 minutes" was wrong as well: the builder's report was written at 2:11 PM, the arbiter was asked at 2:15, and the hand-in was through by 2:23.
+**The reviewer's look**: in the day's messages to the GM, each problem named, and beside it a fix, a task or a reason; the ones with none, with what became of them. Of the check once it is built: what it held, how many of those were right, and the turns it cost.
+
+<!-- item: RN-263 -->
+The GM's words: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: the coordinating session ends the sessions it started without asking (RN-263)", from "Why are you not allowed to end another Claude session".
+
+The coordinating session ends an agent or a session it started whenever its judgment says so, and never asks the GM for leave: that is the orchestrator's work.
+**What stood on 2026-12-24**: no rule of the project forbade it. The session had kept a rule of its own, "never kill a claude process", after a day when it ended its own process by a parent pid it had looked up, and had carried it on as if it were a permission. A duplicate session it had started by mistake held 23 minutes of compile places meanwhile.
+**What stays**: a process is ended only once its tree and command line were read; the GM's own sessions, Host's and another project's are not the coordinating session's to end; committed work is kept as a bundle first.
+**The reviewer's look**: in the messages to the GM, each request for leave; the ones for what is the coordinating session's own work, with what waited meanwhile.

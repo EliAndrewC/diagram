@@ -28,8 +28,8 @@ const HELD: &str = "held for";
 // The tasks the reviewer notes under `clone` hold, each with its reason naming its note; none where no note reads.
 #[must_use]
 pub fn read(clone: &Path) -> Vec<Held> {
-    let staged =
-        crate::tiers::value(clone, crate::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    let staged = l7r_lane_facts::knobs::value(clone, l7r_lane_facts::knobs::HAND_IN_BASE)
+        .is_ok_and(|v| v == "staged");
     let mut out = Vec::new();
     if staged {
         let staging = l7r_base::names::STAGING;

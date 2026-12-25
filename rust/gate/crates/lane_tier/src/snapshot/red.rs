@@ -8,6 +8,11 @@
 //    A failing test whose units name several changes is one change's red: its crate is run again at each of them but the last, and
 //    only the one it turns red at is ejected for it (`red/contested.rs`).
 //
+// 1a. Before step 1's placement, where a `[blocking]` hand-in stands on `staging` past the snapshot's end, the checks are run on
+//     `develop` (`check-<n>-p0.log`). The red the hand-in mends is `develop`'s own and in every prefix, and no run of the snapshot can
+//     hold the mend. Where `develop` is red in the snapshot's red too, nothing is placed, bisected or ejected, and one line that owes
+//     nothing says so: the snapshot that holds the hand-in judges the red (`red/bisect/beyond.rs`).
+//
 // 2. Else bisected by prefix over the first-parent chain `develop`..S (`crate::bisect`, `red/bisect.rs`). Each prefix is run as
 //    the snapshot was, with its own `run` line (`prefix`, `k`) and attempt file (`check-<n>-p<k>.log`), and a green prefix moves
 //    `develop` to its last commit at once (a `moved` line with `prefix`). The last commit of the first red prefix is the failing
@@ -31,6 +36,14 @@
 //     (`check-<n>-p<k>-alone.log`). Where it is not red alone, the red comes from the blocking change (the oldest, where there
 //     are several), which is then the one ejected and not the change before it.
 //
+//     A prefix may lack a change the blocking one was built on, and be red with it for that absence alone. Such a red prefix is
+//     run without any cure at once, and that run is its answer: the search goes on past it where it is not red alone, and a
+//     blocking change red itself is found at its own place in the chain (`red/cures.rs`). Where it is red alone too, the red may
+//     be the one the blocking change mends. The search goes on past it then, where the two runs share no failing case or the
+//     shortest prefix that holds what the blocking change was built on is not red.
+//     Where that longer prefix is red too, a change is charged only where that prefix without it is not red or less red, and with none
+//     so shown the red is filed as the hand-ins', nothing ejected (`red/bisect/brought.rs`).
+//
 // 2b. A prefix between a dependent and its dependency's repair (`super::waits::repaired`). A hand-in built on a change ejected
 //     since waits for that change's repair, but once the repair is on the chain a red for another change bisects prefixes that
 //     end at the dependent or after it and before the repair, and those lack the dependency. Such a prefix is run with the repair
@@ -38,7 +51,9 @@
 //     A repair that does not apply is left out, and its run line's `repaired` lacks it. Where the first red prefix wanted a
 //     repair, the red is the repair's, and the dependent is not charged for it, in two cases: the repair did not apply there, or
 //     the prefix just before the dependent (`develop`, for the chain's first) is red with the repair alone applied
-//     (`check-<n>-p<i>-alone.log`).
+//     (`check-<n>-p<i>-alone.log`). A repair may itself be fixed on top of a repair ejected before it and never reverted. A
+//     prefix that lacks that one runs with both applied, the older first, since the later one was written on it and may not
+//     apply, or be red, without it.
 //
 // 2c. A red change whose revert could not be made (`super::unreverted`). Where that change's own red showed every failing case of
 //     a red unit, the unit is placed on no other change (`red/on_top.rs`). A prefix between the change and its repair runs with
@@ -268,6 +283,10 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if !theirs.is_empty() && reds.is_empty() && !mended {
         return Ok(false);
     }
+    let units: Vec<String> = reds.iter().map(|r| r.unit.clone()).collect();
+    if bisect::beyond::stands(t, snap, (&lane, &hand_ins), &units)? {
+        return Ok(false);
+    }
     let held: Vec<(String, String)> =
         waits::all(t.common, snap.tree, snap.s, snap.chain, &pool, &lane)
             .into_iter()
@@ -341,11 +360,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         return on_top::held(t, snap, &held).map(|()| false);
     }
     // a red mended on `staging` since the snapshot was cut is the next snapshot's to judge, and nothing is bisected
-    let units: Vec<String> = if spared.is_empty() {
-        reds.iter().map(|r| r.unit.clone()).collect()
-    } else {
-        spared
-    };
+    let units = if spared.is_empty() { units } else { spared };
     if let Some(f) = fixed::on_staging(t.common, snap, &units) {
         return fixed::said(t, snap, &f).map(|()| false);
     }
@@ -838,6 +853,7 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
 
 mod bisect;
 mod contested;
+mod cures;
 mod fixed;
 mod hand_ins;
 mod known;

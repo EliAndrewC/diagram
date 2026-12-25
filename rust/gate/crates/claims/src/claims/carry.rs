@@ -54,14 +54,10 @@ pub fn touches_engine(root: &Path) -> bool {
 }
 
 // Every path the working tree changes against its base, untracked ones among them: the base a hand-in names, else the merge base
-// with origin/main, else HEAD.
+// with the branch work is compared with (`l7r_gate_core::delta_base`), else HEAD.
 pub fn delta_paths(root: &Path) -> Vec<String> {
-    let base = l7r_gate_core::delta_base::named(root)
-        .or_else(|| {
-            git_lines(root, &["merge-base", "origin/main", "HEAD"])
-                .into_iter()
-                .next()
-        })
+    let base = Some(l7r_gate_core::delta_base::of(root))
+        .filter(|b| !b.is_empty())
         .unwrap_or_else(|| "HEAD".to_owned());
     let mut paths = git_lines(root, &["diff", "--name-only", &base]);
     paths.extend(l7r_base::untracked::under(root, &[]));
@@ -496,7 +492,7 @@ pub struct Reading {
 }
 
 // (owed refusals, introduced, pre-existing, carried) at `root` against the base a hand-in names, else the merge base with
-// origin/main, else HEAD.
+// the branch work is compared with (`l7r_gate_core::delta_base`), else HEAD.
 pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
     let store = super::landing::store(root)?;
     let due = owed(
@@ -509,9 +505,9 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
     let owed_keys: Vec<String> = due.iter().map(|(k, _)| k.clone()).collect();
     // at a hand-in, the base it names: a finding on another task's staged code below it is not the work's
     let hand_in = l7r_gate_core::delta_base::named(root);
-    let mut mb = hand_in.clone().unwrap_or_else(|| {
-        l7r_base::py_text::strip(&git(root, &["merge-base", "HEAD", "origin/main"])).to_owned()
-    });
+    let mut mb = hand_in
+        .clone()
+        .unwrap_or_else(|| l7r_gate_core::delta_base::of(root));
     if mb.is_empty() {
         l7r_base::py_text::strip(&git(root, &["rev-parse", "HEAD"])).clone_into(&mut mb);
     }

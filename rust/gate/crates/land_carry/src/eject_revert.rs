@@ -57,7 +57,7 @@ use std::path::Path;
 use l7r_gate_task_base::held::REFS as DONE_REFS;
 use l7r_lane::lane_log::write;
 use l7r_lane::repair_type::{INTEGRATE, WHY_ON_TOP};
-use l7r_lane::task_refs::TASK_BRANCHES;
+use l7r_lane_facts::ref_names::TASK_BRANCHES;
 use serde_json::{json, Value};
 
 use super::branches::{self, short, Swap};
@@ -883,7 +883,7 @@ pub(super) fn task_now(
     feature: &str,
     task: &str,
 ) -> (String, String) {
-    let (key, id) = task.split_once(':').unwrap_or((feature, task));
+    let (key, id) = l7r_base::names::own(feature, task);
     l7r_records::features::moved::moved_in(&texts.moves(), key, id)
         .unwrap_or_else(|| (key.to_owned(), id.to_owned()))
 }

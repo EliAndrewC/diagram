@@ -27,7 +27,8 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let mirror = std::fs::canonicalize(&*d).unwrap().join("diagram");
     std::fs::create_dir_all(&mirror).unwrap();
     let git = |args: &[&str]| l7r_gate_core::record::testkit::git(&mirror, args);
-    git(&["init", "-q"]);
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&mirror.to_string_lossy(), &["init", "-q"]);
     l7r_gate_core::record::testkit::commit(&mirror, "the checkout");
     git(&["worktree", "add", "-q", "--detach", ".worktrees/me"]);
     let coordinator = l7r_base::builder_pool::Tree {
@@ -235,6 +236,7 @@ fn the_command_answers_as_argparse_and_the_tool_did() {
         cwd: top.clone(),
         sheet: s.clone(),
         today: || "2026-11-14".to_owned(),
+        hold_wait: 0.0,
     };
     let run = |a: &[&str]| cli(&args(a), &env);
     for (bad, why) in [
@@ -282,6 +284,7 @@ fn the_command_answers_as_argparse_and_the_tool_did() {
         cwd: top.clone(),
         sheet: d.join("file/s.md"),
         today: d_day,
+        hold_wait: 0.0,
     };
     assert_eq!(cli(&args(&["sweep"]), &broken).code, 1);
     assert_eq!(
@@ -296,6 +299,7 @@ fn the_command_answers_as_argparse_and_the_tool_did() {
         cwd: PathBuf::from("/"),
         sheet: s,
         today: d_day,
+        hold_wait: 0.0,
     };
     assert_eq!(cli(&args(&["query", "0061"]), &outside).code, 0);
 }

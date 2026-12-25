@@ -27,3 +27,35 @@ And on the coordinating session's own builds of the tools, dictated:
 The GM, in the same message:
 
 > As for hand edits, it sounds like we should have a checklist for hand edits that's separate from the checklist for kind of more considered things.
+
+## 2026-12-24: the reviewer samples the coordinating session's own messages (RN-261)
+
+The GM, about 1:15 PM ET, naming the notice of a background command's end as the example:
+
+> Our orchestrator session still seems super-chatty, e.g. is this really a message which belongs in the main session?
+
+And a few minutes later:
+
+> A thing that the process reviewer should probably do is periodically look at just all of the messages that are in the main orchestrator session over the last hour. I mean, I'm not saying it needs to do this literally every hour. That seems like it's probably wasteful. But from time to time I don't know, once a day or something, look at an hour worth of messages or a random sampling or whatever, and then say like, "Hey, are there a bunch of messages here that should not be in the main session because it wastes turns and tokens?"
+
+## 2026-12-24: a problem the session names comes with its fix (RN-262)
+
+The GM, 2:29 PM ET, after the session wrote of a held tree "That was too slow on my part" and proposed nothing:
+
+> Also, if something has to wait 20 minutes for its ruling and it was too slow on your part, then what is the tooling fix that we are going to make in order to have that not happen in the future? And do we need to expand our checks of your messages? 'Cause we have stop hooks that I think run our messages through a separate LLM checker to specifically ask whether you have promised to do something without filing a task for it. And so, does that need to be widened? Because I'm surprised and considered a problem that you clearly identified a problem, and then there was no proposed fix for it or anything. You know?
+
+## 2026-12-24: the coordinating session ends the sessions it started without asking (RN-263)
+
+The GM, about 3:05 PM ET, after the session asked leave to end a duplicate session of its own:
+
+> Why are you not allowed to end another Claude session on your own? If it's an agent that you started, then why is that not okay? Your job is the orchestrator. That's a key part of your responsibilities. You shouldn't have to ask me.
+
+And two minutes on:
+
+> What do we need to do in order to make it clear for the next time this comes up that you don't need to ask me in the future?
+
+## 2026-12-24: a fix of a flaky test put onto develop at once (526 T42)
+
+The GM, 2:28 PM ET, as the task's line records it:
+
+> if we have failing flaky tests, can we expedite getting the changes actually on to develop when they are critical showstopper bugs that are ruining our ability to have good throughput?

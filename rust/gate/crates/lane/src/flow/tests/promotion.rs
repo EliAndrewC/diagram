@@ -73,7 +73,7 @@ fn a_green_hand_in_is_promoted_over_a_task_filed_with_its_queue_line_with_stagin
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     let hand_in = w.tip(STAGING);
@@ -151,52 +151,93 @@ fn documents_built_on_an_ejected_change_are_promoted_and_code_waits_for_the_repa
     assert_eq!(awaited(&w.common, &w.tree), None);
 }
 
+// `files` committed onto `staging` in the lane's tree: the commit.
+fn onto_staging(w: &World, files: &[&str], subject: &str) -> String {
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    for f in files {
+        l7r_gate_core::ci::fixtures::put(&lane, f, &format!("{subject}\n"));
+    }
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", subject]);
+    let sha = git(&lane, &["rev-parse", "HEAD"]);
+    git(&lane, &["update-ref", STAGING, &sha]);
+    sha
+}
+
+// `file` on `staging` as T01's answer to the repair `of`: the commit.
+fn answering(w: &World, file: &str, of: &serde_json::Value) -> String {
+    let fix = onto_staging(w, &[file], "900 T01 repair: the red mended on top");
+    let done = serde_json::json!({"utc": "2026-12-20T06:17:42Z", "event": "done", "tree": "t", "detail": "900 T01", "commit": fix,
+        "repair_of": of, "base": "staged"});
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+    fix
+}
+
+// The check: red while T01's work stands without its fix.
+fn red_unfixed(tree: &Path, _: &str) -> i32 {
+    i32::from(tree.join(super::WORK).exists() && !tree.join("notes/fix.txt").exists())
+}
+
+// T01 red with a sweep over its file, which keeps its revert from being made: the world, and the repair filed on top.
+fn fixed_on_top(tag: &str) -> (World, serde_json::Value) {
+    let w = World::new(tag);
+    w.review_t01();
+    handed(&w.hand_in());
+    onto_staging(&w, &[super::WORK, "notes/other.txt"], "477 T580: the sweep");
+    assert!(w.promote_by(&red_unfixed));
+    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    assert_eq!(entries.len(), 1, "{entries:?}");
+    assert_eq!(entries[0]["why"], "on-top");
+    let repair = entries[0]["repair"].clone();
+    (w, repair)
+}
+
 // A RED CHANGE WHOSE REVERT CANNOT BE MADE: T01 is red, a sweep over its file keeps its revert from being made, and its repair is filed on
 // top. `develop` stands, nothing run and no other change ejected, until that repair is in; then the whole of `staging` is promoted.
 #[test]
 fn promotion_waits_for_the_repair_of_a_red_change_it_could_not_revert() {
-    use l7r_lane::lane_log::write;
-    let w = World::new("flow-promotion-on-top");
-    w.review_t01();
-    handed(&w.hand_in());
+    let (w, repair) = fixed_on_top("flow-promotion-on-top");
     let before = w.tip(DEVELOP);
-    let lane = w.lane();
-    let put = |files: &[&str], subject: &str| {
-        git(&lane, &["checkout", "-q", "--detach", STAGING]);
-        for f in files {
-            l7r_gate_core::ci::fixtures::put(&lane, f, &format!("{subject}\n"));
-        }
-        git(&lane, &["add", "-A"]);
-        git(&lane, &["commit", "-qm", subject]);
-        let sha = git(&lane, &["rev-parse", "HEAD"]);
-        git(&lane, &["update-ref", STAGING, &sha]);
-        sha
-    };
-    put(&[super::WORK, "notes/other.txt"], "477 T580: the sweep");
-    let red = |tree: &Path, _: &str| {
-        i32::from(tree.join(super::WORK).exists() && !tree.join("notes/fix.txt").exists())
-    };
-    assert!(w.promote_by(&red));
-    let entries = write::repairs(&w.common);
-    assert_eq!(entries.len(), 1, "{entries:?}");
-    assert_eq!(entries[0]["why"], "on-top");
-    put(&["notes/later.txt"], "900 T02: a later hand-in");
-    assert!(!w.promote_by(&red), "nothing is run before the repair");
+    onto_staging(&w, &["notes/later.txt"], "900 T02: a later hand-in");
+    assert!(
+        !w.promote_by(&red_unfixed),
+        "nothing is run before the repair"
+    );
     assert_eq!(w.tip(DEVELOP), before);
     let said = ask(&["status"], &w.root).stdout;
     assert!(
         said.contains("is red and could not be reverted; it waits for repair"),
         "{said}"
     );
-    let fix = put(&["notes/fix.txt"], "900 T01 repair: the red mended on top");
-    let done = serde_json::json!({"utc": "2026-12-20T06:17:42Z", "event": "done", "tree": "t", "detail": "900 T01", "commit": fix,
-        "repair_of": entries[0]["repair"], "base": "staged"});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
-    let text = std::fs::read_to_string(&log).unwrap_or_default();
-    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
-    assert!(w.promote_by(&red));
-    git(&w.root, &["merge-base", "--is-ancestor", &fix, DEVELOP]);
-    assert_eq!(write::repairs(&w.common).len(), 1, "nothing else ejected");
+    let fix = answering(&w, "notes/fix.txt", &repair);
+    assert!(w.promote_by(&red_unfixed));
+    assert_eq!(w.tip(DEVELOP), fix);
+    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    assert_eq!(entries.len(), 1, "nothing else ejected");
+}
+
+// ITS REPAIR EJECTED, AND THAT ONE ANSWERED MOOT: the first repair leaves T01 red and is ejected, the mend reaches `staging` under no
+// repair's name, and `make repair-moot C=` answers the ejected repair. `develop` then moves to the mend; else it would stand for ever.
+#[test]
+fn promotion_goes_on_once_the_ejected_repair_of_such_a_change_is_answered_moot() {
+    let (w, repair) = fixed_on_top("flow-promotion-on-top-moot");
+    let vain = answering(&w, "notes/vain.txt", &repair);
+    assert!(w.promote_by(&red_unfixed));
+    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    assert_eq!(entries.len(), 2, "{entries:?}");
+    let mend = onto_staging(&w, &["notes/fix.txt"], "900 T02: the mend");
+    let before = w.tip(DEVELOP);
+    assert!(!w.promote_by(&red_unfixed));
+    assert_eq!(w.tip(DEVELOP), before, "promotion waits");
+    let why = Some("mended on staging");
+    let now = "2026-12-24T19:00:00Z";
+    let said = crate::moot::moot_change(&w.common, Some(&vain), why, now);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(w.promote_by(&red_unfixed));
+    assert_eq!(w.tip(DEVELOP), mend);
 }
 
 // A hand-in of `file` on `staging`, T02's, its tree's base holding the ejected `change` and not the revert.
@@ -320,6 +361,109 @@ fn a_hand_in_red_alone_in_a_test_the_batch_cures_is_not_blamed_for_the_snapshot_
     assert!(!held.lines().any(|f| f == "notes/bad.txt"), "{held}");
 }
 
+// A `[blocking]` HAND-IN BUILT ON A CHANGE BEFORE IT, in a snapshot another change turns red. Run on the prefixes that lack what it was
+// built on, it is red for that alone: the red change is ejected, and the blocking one is promoted.
+#[test]
+fn a_blocking_hand_in_is_not_blamed_on_a_prefix_that_lacks_what_it_was_built_on() {
+    promoted_but_the_red_change("flow-promotion-cure-base", false);
+}
+
+// The same where `develop` holds the red the blocking hand-in mends, so that a prefix without it is red too: the hand-in such a prefix
+// ends at is not ejected for either.
+#[test]
+fn a_hand_in_red_for_a_blocking_one_s_sake_with_it_and_without_it_is_promoted() {
+    promoted_but_the_red_change("flow-promotion-cure-twice", true);
+}
+
+// A hand-in, what the blocking work uses, a red change and the blocking work, promoted: all but the red change is on `develop`. `mends`,
+// a tree without the blocking work is red.
+fn promoted_but_the_red_change(tag: &str, mends: bool) {
+    let w = World::new(tag);
+    handed(&w.hand_in());
+    let lane = w.lane();
+    let put = |file: &str, text: &str, subject: &str| {
+        git(&lane, &["checkout", "-q", "--detach", STAGING]);
+        l7r_gate_core::ci::fixtures::put(&lane, file, text);
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", subject]);
+        git(&lane, &["update-ref", STAGING, "HEAD"]);
+        git(&lane, &["rev-parse", "HEAD"])
+    };
+    // the bisection's first prefix ends here, before what the blocking work uses
+    put("notes/more.txt", "m\n", "901: a sound change");
+    let base = put("notes/base.txt", "b\n", "901: what the blocking work uses");
+    put("notes/bad.txt", "b\n", "901: a change red for good");
+    let tasks = "- [x] T01 [blocking] the lane is broken\n";
+    let blocking = put("specs/901-b/tasks.md", tasks, "901 T01: the blocking work");
+    let done = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": "901 T01",
+        "commit": blocking, "handed_in": true, "base": "staged", "built_on": [base]});
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+    let red = |tree: &Path, _: &str| {
+        let has = |f: &str| tree.join(f).exists();
+        let absent = has("specs/901-b/tasks.md") && !has("notes/base.txt");
+        let unmended = mends && !has("specs/901-b/tasks.md");
+        i32::from(has("notes/bad.txt") || absent || unmended)
+    };
+    w.promote_by(&red);
+    w.promote_by(&red);
+    let log = crate::log::read(&w.common).to_vec();
+    let alone = |l: &serde_json::Value| l["event"] == "run" && l["alone"] == true;
+    assert!(log.iter().any(alone), "{log:#?}");
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING), "{log:#?}");
+    let held = git(&w.root, &["ls-tree", "-r", "--name-only", DEVELOP]);
+    let has = |f: &str| held.lines().any(|l| l == f);
+    assert!(
+        has("specs/901-b/tasks.md") && has("notes/base.txt") && has("notes/more.txt"),
+        "{held}"
+    );
+    assert!(has(super::WORK), "the first hand-in: {held}");
+    assert!(!has("notes/bad.txt"), "{held}");
+}
+
+// A `[blocking]` HAND-IN THAT WAITS for the repair of an ejected change it was built on, `develop` red in what it mends. The snapshot is
+// cut before it and is red for that: the sound hand-in there is not ejected, and is promoted with the blocking one once the repair is in.
+#[test]
+fn a_hand_in_before_a_blocking_one_that_waits_is_not_blamed_for_the_red_it_mends() {
+    let w = World::new("flow-promotion-cure-waits");
+    handed(&w.hand_in());
+    let sound = w.tip(STAGING);
+    let bad = onto_staging(&w, &["notes/bad.txt"], "901: a change red for good");
+    let lane = w.lane();
+    let tasks = "- [x] T01 [blocking] the lane is broken\n";
+    l7r_gate_core::ci::fixtures::put(&lane, "specs/901-b/tasks.md", tasks);
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", "901 T01: the blocking work"]);
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    let done = |detail: &str, commit: &str, on: &[&str]| {
+        let line = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": detail,
+            "commit": commit, "handed_in": true, "base": "staged", "built_on": on});
+        let log = w.common.join(l7r_base::names::POOL_LOG);
+        let text = std::fs::read_to_string(&log).unwrap_or_default();
+        std::fs::write(&log, format!("{text}{line}\n")).unwrap();
+    };
+    done("901 T02", &bad, &[]);
+    done("901 T01", &w.tip(STAGING), &[&bad]);
+    let red = |tree: &Path, _: &str| {
+        let has = |f: &str| tree.join(f).exists();
+        i32::from(has("notes/bad.txt") || !has("specs/901-b/tasks.md"))
+    };
+    w.promote_by(&red);
+    let ejected = || -> Vec<serde_json::Value> {
+        let log = crate::log::read(&w.common).to_vec();
+        let of = log.into_iter().filter(|l| l["event"] == "eject");
+        of.map(|l| l["change"].clone()).collect()
+    };
+    assert_eq!(ejected(), [bad.as_str()], "not the sound {sound}");
+    let fix = onto_staging(&w, &["notes/good.txt"], "901 T02: the red change again");
+    done("901 T02", &fix, &[]);
+    w.promote_by(&red);
+    assert_eq!(ejected(), [bad.as_str()]);
+    assert_eq!(w.tip(DEVELOP), fix);
+    git(&w.root, &["merge-base", "--is-ancestor", &sound, DEVELOP]);
+}
+
 // A PLAN STUB REPEATED ON `develop` AND `staging`: crossed filings can leave one stub several times, the same bytes, on both. A section
 // filed onto `develop` while the next snapshot runs meets the snapshot's own beside it, and the green is promoted, the stub there once.
 #[test]
@@ -330,7 +474,7 @@ fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
         who: "t",
         utc: "2026-12-22T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     let path = format!("{SPEC}/plan.md");
@@ -383,7 +527,7 @@ fn a_box_the_snapshot_holds_and_a_filing_archived_meanwhile_is_promoted_in_the_a
         who: "t",
         utc: "2026-12-24T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     assert!(w.promote());

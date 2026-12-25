@@ -146,13 +146,13 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     // a builder's session starts none
     assert_eq!(cli_said(&start(&builder).to_string()).code, 0);
     // nor does a child session (`claude -p --agent builder`), even in the coordinator's tree
-    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
+    let builder = l7r_lane_facts::agent::testkit::hook(true);
     let child = cli_said(&start(&coord).to_string());
     drop(builder);
     assert_eq!(child.code, 0, "{child:?}");
     // the coordinator's own hook carries `CLAUDE_CODE_CHILD_SESSION` too, and starts it: only the session's own process tells a child
     // session
-    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let main = l7r_lane_facts::agent::testkit::hook(false);
     let own = cli_said(&start(&coord).to_string());
     drop(main);
     assert_eq!(own.stderr, want, "{own:?}");

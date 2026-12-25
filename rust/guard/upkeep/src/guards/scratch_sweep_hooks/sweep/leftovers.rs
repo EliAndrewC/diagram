@@ -26,6 +26,7 @@ use std::process::{Command, Stdio};
 use std::time::SystemTime;
 
 use l7r_base::layout::Layout;
+use l7r_base::names::STANDALONE;
 
 use super::{children, idle, Config};
 
@@ -260,13 +261,16 @@ pub(super) fn landed(git: &Path, numbers: &[u64]) -> Vec<(PathBuf, &'static str)
 }
 
 // The feature and task number an entry named by `make builder-brief`'s prefix gives: `<F>-t<N>` then anything but a digit
-// (`473-t05-red.log` is 473's T5, `473-t050` its T50); none for a bare `t<N>` entry or a name with no number after `-t`.
+// (`473-t05-red.log` is 473's T5, `473-t050` its T50), and a standalone task's
+// `standalone-s<N>` (`standalone-s2-x.log` is `standalone`'s S2); none for a bare `t<N>` entry or a name with no number after `-t`.
 pub(super) fn feature_named(name: &str) -> Option<(&str, u64)> {
     let (feature, rest) = name.split_once('-')?;
-    if feature.is_empty() || !feature.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    number(rest, 't').map(|n| (feature, n))
+    let letter = match feature {
+        STANDALONE => 's',
+        f if !f.is_empty() && f.bytes().all(|b| b.is_ascii_digit()) => 't',
+        _ => return None,
+    };
+    number(rest, letter).map(|n| (feature, n))
 }
 
 // The landed tasks' own scratch in the landing session's scratchpad: an entry named for the task's number, `t<N>` then anything but a

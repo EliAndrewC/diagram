@@ -14,7 +14,7 @@
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_lane::lane_wake::agent;
+use l7r_lane_facts::agent;
 use serde_json::{json, Value};
 
 use super::{

@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use std::process::{Command, ExitStatus, Stdio};
 
 use l7r_event_log::guards::event_log_hooks::{append_row_with, blocks_line, phase_row};
 use l7r_gate_core::program::is_gate;
@@ -31,6 +32,20 @@ pub struct Run<'a> {
     pub times: Times,
     // What the queue's end runs for `record record-owed` and `land --file-pages` ([`end_gate`]). A stand-in in a test.
     pub gate: PathBuf,
+    // Runs one session's process to its end ([`to_its_end`]). A stand-in in a test.
+    pub session: &'a Session<'a>,
+}
+
+// One session's process, run to its end: its exit.
+pub type Session<'a> = dyn Fn(&mut Command) -> std::io::Result<ExitStatus> + 'a;
+
+// The queue's own [`Session`].
+//
+// # Errors
+//
+// The start's or the wait's.
+pub fn to_its_end(cmd: &mut Command) -> std::io::Result<ExitStatus> {
+    cmd.status()
 }
 
 // The session dispatching this queue into its own tree: `own` (the caller's `CLAUDE_CODE_SESSION_ID`) where it claims `root`, else the
@@ -191,7 +206,7 @@ fn say(log: &mut File, line: &str) -> Result<(), String> {
 }
 
 // The exit code, or minus the signal that ended the process.
-fn code_of(status: std::process::ExitStatus) -> i32 {
+fn code_of(status: ExitStatus) -> i32 {
     use std::os::unix::process::ExitStatusExt as _;
     status
         .code()
@@ -200,9 +215,9 @@ fn code_of(status: std::process::ExitStatus) -> i32 {
 
 // A `then` step run in the root: the briefs it printed, one a line.
 fn then_briefs(script: &str, root: &str) -> Result<Vec<String>, String> {
-    let got = std::process::Command::new(script)
+    let got = Command::new(script)
         .current_dir(root)
-        .stdin(std::process::Stdio::inherit())
+        .stdin(Stdio::inherit())
         .output()
         .map_err(|e| format!("{script}: {e}"))?;
     let text = String::from_utf8(got.stdout).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
@@ -248,15 +263,16 @@ fn run_session(
         let opened = File::create(&result).and_then(|o| Ok((o, File::create(&stderr)?)));
         let status = opened
             .and_then(|(out, err)| {
-                std::process::Command::new(&cmd[0])
+                let mut session = Command::new(&cmd[0]);
+                session
                     .args(&cmd[1..])
                     .current_dir(&ctx.root)
                     .env_clear()
                     .envs(session_env(env, item, &ctx.cwd))
-                    .stdin(std::process::Stdio::null())
+                    .stdin(Stdio::null())
                     .stdout(out)
-                    .stderr(err)
-                    .status()
+                    .stderr(err);
+                (run.session)(&mut session)
             })
             .map_err(|e| format!("{}: {e}", cmd[0]));
         let (stalled, idle) = watch.stop();
@@ -520,14 +536,14 @@ const WHY_CHARS: usize = 200;
 // asked for the tools' build that stands now (`L7R_GATE_TOOLS`), never the one the runner's own start named (`L7R_GATE_FRESH`). `end` carries `L7R_PAGE_QUEUE_END`,
 // the runner's pid, so that `land --file-pages`, which refuses a hand filing while the queue's mark stands, lets the queue's own through.
 fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> (String, bool) {
-    let mut cmd = std::process::Command::new(&run.gate);
+    let mut cmd = Command::new(&run.gate);
     cmd.args(args)
         .current_dir(&run.ctx.root)
         .env_clear()
         .envs(run.environ.iter().map(|(k, v)| (k, v)))
         .env_remove("L7R_GATE_FRESH")
         .env("L7R_GATE_TOOLS", "1")
-        .stdin(std::process::Stdio::null());
+        .stdin(Stdio::null());
     if end {
         // the queue's own filing, let through its mark
         cmd.env(

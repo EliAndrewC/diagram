@@ -97,6 +97,17 @@ fn an_option_it_does_not_know_stops_the_test() {
     run(&held, &["status", "--short"]);
 }
 
+#[test]
+#[should_panic(expected = "past a marked path")]
+fn a_command_that_writes_the_index_past_a_marked_path_stops_the_test() {
+    let held = top("marked");
+    run(&held, &["init", "-q"]);
+    std::fs::write(format!("{}/a.md", *held), "a\n").unwrap();
+    run(&held, &["add", "-A"]);
+    run(&held, &["update-index", "--assume-unchanged", "a.md"]);
+    run(&held, &["add", "-A"]);
+}
+
 // A linked tree is listed beside its checkout, on a branch or at a commit alone, and is gone once removed.
 #[test]
 fn the_linked_trees_are_listed_until_they_are_removed() {
@@ -251,7 +262,7 @@ fn what_it_does_not_work_out_stops_the_test() {
     assert!(stops("abort", "revert --abort"));
     assert!(stops("pattern", "grep f.* HEAD"));
     assert!(stops("size", "cat-file -s HEAD"));
-    assert!(stops("patch", "show --format=%s -p HEAD"));
+    assert!(stops("patch", "show -p HEAD"));
     assert!(!stops("known", "log --format=%s"));
 }
 
@@ -296,7 +307,7 @@ fn a_git_fed_by_hand_is_answered_from_memory() {
     };
     assert_eq!(git(&dir, &["init", "-q"], "").0, 0);
     let empty = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391";
-    let rows = format!("100644 {empty}\tfull/1\n100644 {empty}\tfull/2\n");
+    let rows = format!("100644 {empty}\tfull/1\n100644 blob {empty}\tfull/2\n");
     let index = ["update-index", "--add", "--index-info"];
     assert_eq!(git(&dir, &index, &rows).0, 0);
     assert_eq!(git(&dir, &["ls-files"], "").1, "full/1\nfull/2\n");
@@ -420,6 +431,13 @@ fn a_mirrored_repository_keeps_its_refs_on_disk() {
     assert_eq!(read("worktrees/w/HEAD").unwrap(), "ref: refs/heads/side\n");
     ask(at, "update-ref -d refs/heads/side");
     assert_eq!(read("refs/heads/side"), None);
+    // a remote's branches go with it
+    ask(at, "clone -q --bare . far.git");
+    ask(at, "remote add far far.git");
+    ask(at, "fetch -q far");
+    assert_eq!(read("refs/remotes/far/main").unwrap(), id);
+    ask(at, "remote remove far");
+    assert_eq!(read("refs/remotes/far/main"), None);
 }
 
 // A thread given the repositories asks and changes the same ones.

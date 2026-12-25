@@ -3,7 +3,9 @@
 
 use std::fmt::Write as _;
 
-use super::super::super::tests::{feature_at, git, repo};
+use std::path::Path;
+
+use super::super::super::tests::{ended, feature_at, git, repo, told, unreadable};
 use super::{carries, cites, out_of_scope, refusals, Scope};
 
 // A `git diff -U0` section of `path` adding `added` and removing `removed`.
@@ -103,11 +105,13 @@ fn the_records_in_scope_by_path_are_the_shared_list() {
         feature: "485-f",
         declared: &[],
     };
-    for r in l7r_records::procedure::conversion_records("485-f") {
-        assert!(scope.by_path(&r), "{r}");
-    }
-    for r in l7r_records::procedure::conversion_records("999-g") {
-        assert!(r.starts_with("docs/") || !scope.by_path(&r), "{r}");
+    for at in ["specs", "specs/open/features", "specs/closed/features"] {
+        for r in l7r_records::procedure::conversion_records(&format!("{at}/485-f")) {
+            assert!(scope.by_path(&r), "{r}");
+        }
+        for r in l7r_records::procedure::conversion_records(&format!("{at}/999-g")) {
+            assert!(r.starts_with("docs/") || !scope.by_path(&r), "{r}");
+        }
     }
 }
 
@@ -201,10 +205,9 @@ fn the_hand_in_diff_read_from_its_refs() {
     let got = refusals(&root, &dir, "T07", "X_Y");
     let ok = got.len() == 1 && got[0].contains("could not be read");
     assert!(ok, "{got:?}");
-    // the refs not readable: no repository
-    let bare = repo();
-    std::fs::remove_dir_all(bare.join(".git")).unwrap();
-    assert!(refusals(&bare, &dir, "T06", "X_Y")[0].starts_with("the task's diff could not be read"));
+    // the refs not readable
+    unreadable("for-each-ref");
+    assert!(refusals(&root, &dir, "T06", "X_Y")[0].starts_with("the task's diff could not be read"));
 }
 
 // A carry settles the hand-in's ref away, so the close-out reads the commits that carry the task, each whose subject opens
@@ -246,11 +249,7 @@ fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
     let ok = got.len() == 1 && got[0].starts_with("rust/d.rs is outside");
     assert!(ok, "{got:?}");
     // a ref git cannot resolve: the commits are not read, and that is said, never read as none
-    std::fs::write(
-        root.join(".git/refs/heads/broken"),
-        format!("{}\n", "1".repeat(40)),
-    )
-    .unwrap();
+    unreadable("log");
     let got = refusals(&root, &dir, "T06", "X_Y");
     let ok = got.len() == 1 && got[0].contains("git log --all failed");
     assert!(ok, "{got:?}");
@@ -328,12 +327,12 @@ fn a_task_branch_is_read_from_where_it_left_the_integration_branches() {
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["branch", "develop"]);
     // another task's code reaches origin/main, and the handout's base takes it in as a merge
-    git(&root, &["checkout", "-qb", "other"]);
+    git(&root, &["checkout", "-q", "-b", "other"]);
     std::fs::write(root.join("rust/land.rs"), "fn other_lane() {}\n").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "486 r530: another lane's code"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    git(&root, &["checkout", "-qb", "task/375-T06", "develop"]);
+    git(&root, &["checkout", "-q", "-b", "task/375-T06", "develop"]);
     git(
         &root,
         &["merge", "-q", "--no-ff", "-m", "take main", "other"],
@@ -361,12 +360,10 @@ fn a_hand_in_whose_commits_cannot_be_walked_is_said() {
     git(&root, &["branch", "develop"]);
     std::fs::write(root.join("a"), "b\n").unwrap();
     git(&root, &["commit", "-qam", "between"]);
-    let between = git(&root, &["rev-parse", "HEAD"]);
     std::fs::write(root.join("a"), "c\n").unwrap();
     git(&root, &["commit", "-qam", "375 T08: converted"]);
     git(&root, &["update-ref", "refs/l7r/done/375-T08", "HEAD"]);
-    let id = between.trim();
-    std::fs::remove_file(root.join(".git/objects").join(&id[..2]).join(&id[2..])).unwrap();
+    unreadable("rev-list");
     let got = refusals(&root, &dir, "T08", "X_Y");
     let ok = got.len() == 1 && got[0].contains("(git rev-list failed in");
     assert!(ok, "{got:?}");
@@ -501,12 +498,25 @@ fn a_moved_file_s_pruned_row_passes_the_close_out_of_the_commit() {
     }
 }
 
+// The regeneration's stand-in: `<script> check process-idents --refs <IDENT> <tree>` writes what `text` gives for the ident as its
+// refs.json, as `make process-refs` writes the real one.
+fn regenerating(text: impl Fn(&str) -> String + 'static) {
+    told(move |cmd| {
+        let words: Vec<&str> = cmd.get_args().filter_map(|a| a.to_str()).collect();
+        let ["check", "process-idents", "--refs", ident, tree] = words[..] else {
+            return None;
+        };
+        let refs = format!("docs/process/{ident}/refs.json");
+        std::fs::write(Path::new(tree).join(refs), text(ident)).unwrap();
+        Some(ended(0, "", ""))
+    });
+}
+
 // A conversion that moves citations between idents moves another ident's `refs.json`, which the hand-in regenerates as `make
 // process-refs` writes it. That file is in scope where its bytes at the commit are what the regeneration writes there, read in a
 // clean checkout of the commit. A hand edit is refused, the checkout removed either way.
 #[test]
 fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
-    use std::os::unix::fs::PermissionsExt as _;
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
@@ -517,15 +527,7 @@ fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["branch", "develop"]);
-    // the regeneration's stand-in, untracked: `<script> check process-idents --refs <IDENT> <tree>` writes the ident's refs.json
-    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    let script = root.join("scripts/gates/l7r-gate.sh");
-    std::fs::write(
-        &script,
-        "#!/bin/sh\nprintf 'regenerated %s\\n' \"$4\" > \"$5/docs/process/$4/refs.json\"\n",
-    )
-    .unwrap();
-    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+    regenerating(|ident| format!("regenerated {ident}\n"));
     std::fs::write(root.join(refs), "regenerated OTHER\n").unwrap();
     git(
         &root,
@@ -559,7 +561,6 @@ fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
 // line; a hand edit - a line added, one of another file missing, one the commit took out - is not.
 #[test]
 fn a_list_short_of_a_refs_line_a_later_commit_regenerated_is_in_scope() {
-    use std::os::unix::fs::PermissionsExt as _;
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/OTHER")).unwrap();
@@ -577,16 +578,9 @@ fn a_list_short_of_a_refs_line_a_later_commit_regenerated_is_in_scope() {
     };
     commit("base", &named(&[a]));
     git(&root, &["branch", "develop"]);
-    // the regeneration's stand-in: it writes the whole list whatever the commit holds
-    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    std::fs::write(root.join("whole.json"), &whole).unwrap();
-    let script = root.join("scripts/gates/l7r-gate.sh");
-    let body = format!(
-        "#!/bin/sh\ncp {} \"$5/docs/process/$4/refs.json\"\n",
-        root.join("whole.json").display()
-    );
-    std::fs::write(&script, body).unwrap();
-    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+    // the whole list, whatever the commit holds
+    let list = whole.clone();
+    regenerating(move |_| list.clone());
     let ask = |task: &str| refusals(&root, &dir, task, "X_Y").len();
     // short of the line, and no later commit: refused; a later commit that leaves it short: refused still
     commit("375 T06: X_Y converted", &named(&[a, b]));

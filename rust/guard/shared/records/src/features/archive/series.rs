@@ -17,13 +17,13 @@ use l7r_base::plan_text::leading_tasks;
 
 // A part's first line opens with this.
 const PART: &str = "<!-- Part ";
-// What a split leaves the file at most, its oldest units moved until it stands within: half the bar, so filings and the builders'
+// What a split leaves the file at most, its oldest units moved until it stands within: half the bar, a guess, so filings and the builders'
 // sections have room before the next split (a plan stub is about 2,500 bytes).
-// PROCESS: GUESS
+// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole
 pub(super) const KEEP: usize = MD_BOUND / 2;
-// A part's most bytes as written: half the bar, so a builder filling a stub in place (a filled section runs to about 3,900 bytes)
+// A part's most bytes as written: half the bar, a guess, so a builder filling a stub in place (a filled section runs to about 3,900 bytes)
 // leaves the part within the bar.
-// PROCESS: GUESS
+// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole
 pub(super) const FILL: usize = MD_BOUND / 2;
 
 // One rolling file of a feature directory and how it rolls over.

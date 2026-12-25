@@ -26,7 +26,7 @@ l7r_records = { path = "../records" }
 # the walk of a command and its parked stages, out of `l7r_records` (499 T97)
 l7r_tree_walk = { path = "../tree_walk" }
 l7r_hooks = { path = "../hooks" }
-l7r_lane = { path = "../lane" }
+l7r_lane_facts = { path = "../lane_facts" }
 # the agent readers the guard reads a running builder by (497 T93)
 l7r_event_log = { path = "../event_log" }
 # the readings the guard asks: the waits, the holds, the active test and the policy's class pick (499 T90)
@@ -48,7 +48,7 @@ l7r_records = { path = "../records", features = ["test-env"] }
 l7r_check_rounds = { path = "../check_rounds", features = ["test-env"] }
 l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
 l7r_hooks = { path = "../hooks", features = ["test-env"] }
-l7r_lane = { path = "../lane", features = ["test-env"] }
+l7r_lane_facts = { path = "../lane_facts", features = ["test-env"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

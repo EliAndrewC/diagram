@@ -3,7 +3,7 @@
 // that neither page can link to the other without being linked back.
 
 use crate::record::questions::{Page, Record};
-use crate::{re, Error, Result};
+use crate::{Error, Result};
 
 pub const TO_RENDERING: &str = "How it's drawn";
 pub const TO_RESEARCH: &str = "The history behind it";
@@ -55,20 +55,21 @@ pub fn link(page_html: &str, page: &Page, all_pairs: &[Pair]) -> Result<String> 
     if anchors.is_empty() {
         return Ok(page_html.to_owned());
     }
-    let heading = re(&format!(
-        r#"<h[23] id="{}">"#,
-        fancy_regex::escape(&page.heading_id)
-    ));
-    let m = heading
-        .find(page_html)
-        .ok()
-        .flatten()
+    // found as text: a pattern of the page's own id would be compiled for each page of each build
+    let opened = |level: u8| {
+        let tag = format!(r#"<h{level} id="{}">"#, page.heading_id);
+        page_html.find(&tag).map(|at| at + tag.len())
+    };
+    let end = [2, 3]
+        .into_iter()
+        .filter_map(opened)
+        .min()
         .ok_or_else(|| Error::new("AssertionError", page.file.clone()))?;
     Ok(format!(
         r#"{}<span class="xref">{}</span>{}"#,
-        &page_html[..m.end()],
+        &page_html[..end],
         anchors.join(" - "),
-        &page_html[m.end()..]
+        &page_html[end..]
     ))
 }
 

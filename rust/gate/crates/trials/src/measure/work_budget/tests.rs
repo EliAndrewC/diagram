@@ -142,12 +142,8 @@ fn world(tag: &str, body: &str) -> l7r_base::tempdir::TempDir {
 }
 
 fn git_init(root: &std::path::Path) {
-    let done = std::process::Command::new("git")
-        .args(["init", "-q"])
-        .current_dir(root)
-        .output()
-        .unwrap();
-    assert!(done.status.success());
+    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
+    assert!(said.ok(), "{}", said.err);
 }
 
 fn driver() -> String {

@@ -4,7 +4,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_task_tree::told::repo;
+
+use crate::dispatch::stand::{self, Stand};
 use l7r_gate_core::Reply;
 use l7r_gate_task_add::task_add::wrote::Wrote;
 
@@ -12,8 +15,8 @@ const STUB: &str = "\n### T09 (<why: the finding>)\n\nits stub\n";
 
 // A repository holding feature 461's tasks.md and plan.md, committed; a draft line of another writer appended to plan.md,
 // uncommitted; then the filing's box and stub written, and what it wrote. A stand-in gate binary exiting `code` beside it.
-fn world(tag: &str, code: i32) -> (l7r_base::tempdir::TempDir, Wrote, PathBuf) {
-    let dir = repo(tag);
+fn world(tag: &str, code: i32) -> (Stand, Wrote, PathBuf) {
+    let dir = stand::over(repo(tag));
     put(
         &dir,
         "specs/461-x/tasks.md",
@@ -48,7 +51,7 @@ fn world(tag: &str, code: i32) -> (l7r_base::tempdir::TempDir, Wrote, PathBuf) {
     };
     let gate = dir.join("gate.sh");
     let log = dir.join("gate.log");
-    l7r_gate_core::write_executable(
+    stand::script(
         &gate,
         &format!("#!/bin/sh\necho \"$* COMMITTED=$COMMITTED MSG=$MSG\" >> {}\necho 'file-staged: the stand-in filed it'\nexit {code}\n", log.display()),
     );
@@ -181,7 +184,7 @@ fn a_commit_or_a_filing_that_fails_says_the_command_that_does_it() {
 // The command's own entry: a filing refused (no feature named) comes back as the task crate says it.
 #[test]
 fn the_entry_answers_a_refused_filing_as_it_stands() {
-    let dir = repo("at-once-entry");
+    let dir = stand::over(repo("at-once-entry"));
     let said = super::task_add(&[], &dir);
     assert_eq!(said.code, 2, "{}", said.stdout);
 }
@@ -220,7 +223,7 @@ fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
 // the filing made. Left at the rolled text without the stub, it would hold the next `make file-staged` as unfinished work.
 #[test]
 fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
-    let dir = repo("at-once-rolled");
+    let dir = stand::over(repo("at-once-rolled"));
     put(
         &dir,
         "specs/461-x/tasks.md",
@@ -277,7 +280,7 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
         ],
     };
     let gate = dir.join("gate.sh");
-    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    stand::script(&gate, "#!/bin/sh\nexit 0\n");
     let said = super::filed(&dir, (kept(), wrote), true, &gate);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(shown(&dir, "specs/461-x/plan.md").contains("### T09"));

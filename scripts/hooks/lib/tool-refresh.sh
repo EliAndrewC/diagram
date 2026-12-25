@@ -45,11 +45,13 @@ tools_wait() {
   return 0
 }
 
-# tools_alike <sha> <other>: true where the two commits hold the same tool sources, the last answer kept (a wait asks it each look)
+# tools_alike <sha> <other>: true where the two commits build the same programs (`tools_quiet`), the last answer kept (a wait asks it each
+# look). <sha> is still being built, so the list is the good build's: a file new to the programs since then is missed, and costs the end
+# of a build that could have been cut; what is kept is decided by `tools_adopt`, on the finished build's own list
 tools_alike() {
   [ "$1" != "$2" ] || return 0
   if [ "${TOOLS_ALIKE_OF:-}" != "$1 $2" ]; then
-    git -C "$clone" "${TOOLS_QUIET[@]}" "$1" "$2" -- "${TOOLS_SOURCES[@]}" 2>/dev/null; TOOLS_ALIKE=$? TOOLS_ALIKE_OF="$1 $2"
+    tools_quiet "$clone" "$TOOLS/good/compiled" "$1" "$2" "${TOOLS_SOURCES[@]}"; TOOLS_ALIKE=$? TOOLS_ALIKE_OF="$1 $2"
   fi
   [ "$TOOLS_ALIKE" -eq 0 ]
 }
@@ -262,17 +264,26 @@ tools_lay() {
   { [ -x "$last" ] && cmp -s "$1" "$last" && ln "$last" "$2" 2>/dev/null; } || cp "$1" "$2"
 }
 
+# tools_listed <binary's .d> <tree it was built in>: the files of <tree> cargo compiled the binary from, from the tree's root, one a line;
+# false where the list is unread, names none or escapes a character
+tools_listed() {
+  local line listed
+  { read -r line < "$1"; } 2>/dev/null && [[ $line != *\\* ]] \
+    && listed=$(tr ' ' '\n' <<< "${line#*: }" | xargs -d '\n' realpath -ms | sed -n "s|^$2/||p") && [ -n "$listed" ] && printf '%s\n' "$listed"
+}
+
 # tools_build <clone> <sha>: develop's <sha> checked out into `src/`, built in `target/`, checked and kept as `good.<sha>`; TOOLS_WHY says
 # why not, empty where it is kept. Run under the lock.
 tools_build() {
-  local clone=$1 sha=$2 dir=$TOOLS src="$TOOLS/src" tgt="$TOOLS/target" cargo b at new="$TOOLS/new.develop"
+  local clone=$1 sha=$2 dir=$TOOLS src="$TOOLS/src" tgt="$TOOLS/target" cargo b at from new="$TOOLS/new.develop"
   TOOLS_WHY= TOOLS_GAVE=
   tools_cargo; cargo=$TOOLS_CARGO
   echo "l7r-tools: building develop's ${sha:0:10} from $clone ($(date -u +%FT%TZ)) with cargo $cargo"
   mkdir -p "$src"
   if ! GIT_INDEX_FILE="$dir/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$sha"; then
     TOOLS_WHY="could not be checked out"
-  elif ! . "${BASH_SOURCE[0]%/*}/build-slot.sh" || ! . "${BASH_SOURCE[0]%/*}/tool-store.sh"; then
+  elif ! declare -F build_slot_take tool_store_turn > /dev/null \
+    && { ! . "${BASH_SOURCE[0]%/*}/build-slot.sh" || ! . "${BASH_SOURCE[0]%/*}/tool-store.sh"; }; then
     TOOLS_WHY="could not be built: a library beside ${BASH_SOURCE[0]} is missing"  # never the loop below with its turn undefined
   else
     build_slot_cargo "$cargo"
@@ -287,11 +298,16 @@ tools_build() {
   [ -n "$TOOLS_WHY" ] || { rm -rf "$new" && mkdir -p "$new"; } || TOOLS_WHY="could not be kept"
   for b in l7r-guard l7r-gate l7r-rust; do
     [ -z "$TOOLS_WHY" ] || break
-    at=$tgt/tool/$b
-    [ -n "${STORE_DONE[$b]:-}" ] || { tool_store_at "$b"; at=$STORE_AT/$b; touch "$STORE_AT"; tool_store_log "$b" "${STORE_WAITED:-served}"; }
+    at=$tgt/tool/$b from=$src
+    [ -n "${STORE_DONE[$b]:-}" ] || { tool_store_at "$b"; at=$STORE_AT/$b; tools_first "$STORE_AT/tree"; from=$TOOLS_LINE; touch "$STORE_AT"; tool_store_log "$b" "${STORE_WAITED:-served}"; }
     tools_lay "$at" "$new/$b" || TOOLS_WHY="could not be kept"
+    # `compiled`, the three programs' sources as `tools_quiet` reads them: none kept where one program's list cannot be read
+    [ -n "$TOOLS_WHY" ] || tools_listed "$at.d" "$from" > "$new/$b.listed" || rm -f "$new/$b.listed"
   done
   [ -n "$TOOLS_WHY" ] || tools_passes "$new"
+  [ -n "$TOOLS_WHY" ] || ! cat "$new"/{l7r-guard,l7r-gate,l7r-rust}.listed > "$new/compiled.all" 2>/dev/null \
+    || LC_ALL=C sort -u "$new/compiled.all" > "$new/compiled" || rm -f "$new/compiled"
+  rm -f "$new"/*.listed "$new/compiled.all"
   [ -z "$TOOLS_WHY" ] || rm -rf "$new"
   [ -z "$TOOLS_WHY" ] || return 1
   tools_shell "$clone" "$sha" "$new"
@@ -303,16 +319,18 @@ tools_build() {
   mv -T "$new" "$TOOLS/good.$sha" 2>/dev/null || { rm -rf "$new"; tools_kept "$sha"; } || { TOOLS_WHY="could not be kept"; return 1; }
 }
 
-# tools_adopt <clone> <from> <sha>: true where <sha>'s tool sources differ from <from>'s in comments alone (`TOOLS_QUIET`), <from>'s kept
-# build then kept as <sha>'s too, its programs linked (`tools_lay`), so a tree at <sha> finds one that holds its sources exactly
-# (`tools_may`). Sources that did not move at all are left to the build, whose three programs the store then serves
+# tools_adopt <clone> <from> <sha>: true where <sha>'s tool sources differ from <from>'s, but in no program (`tools_quiet`: comments, and
+# files <from>'s programs were not compiled from). <from>'s kept build is then kept as <sha>'s too, its programs linked (`tools_lay`), so a
+# tree at <sha> finds one that holds its sources exactly (`tools_may`); its `compiled` list with it, since no line that brings a file in
+# moved. Sources that did not move at all are left to the build, whose three programs the store then serves
 tools_adopt() {
   local clone=$1 from=$2 sha=$3 new="$TOOLS/new.adopt.$BASHPID" b
   tools_kept "$from" && ! git -C "$clone" diff --quiet "$from" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null \
-    && git -C "$clone" "${TOOLS_QUIET[@]}" "$from" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null || return 1
+    && tools_quiet "$clone" "$TOOLS/good.$from/compiled" "$from" "$sha" "${TOOLS_SOURCES[@]}" || return 1
   rm -rf "$new" && mkdir -p "$new" || return 1
   for b in l7r-guard l7r-gate l7r-rust; do tools_lay "$TOOLS/good.$from/$b" "$new/$b" || return 1; done
   for b in l7r-gate l7r-rust; do printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/$b.build.json" || return 1; done
+  [ ! -e "$TOOLS/good.$from/compiled" ] || cp "$TOOLS/good.$from/compiled" "$new/compiled" || return 1
   tools_shell "$clone" "$sha" "$new"
   printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone" && rm -rf "$TOOLS/good.$sha" && mv -T "$new" "$TOOLS/good.$sha"
 }
@@ -330,14 +348,14 @@ tools_refresh() {
     # one kept before the hooks' scripts were (or by a refresh of then) is given them
     [ -e "$TOOLS/good.$sha/main-checkout" ] || tools_shell "$clone" "$sha" "$TOOLS/good.$sha"
   elif [ -n "$good" ] && tools_adopt "$clone" "$good" "$sha"; then
-    echo "l7r-tools: develop's ${sha:0:10} changes no tool past its comments: ${good:0:10}'s build is its own (516 T51)"
+    echo "l7r-tools: develop's ${sha:0:10} changes no line a tool is built from, comments apart: ${good:0:10}'s build is its own (526 T12)"
   elif ! tools_build "$clone" "$sha"; then
     if [ -n "$TOOLS_GAVE" ]; then
       echo "l7r-tools: develop's ${sha:0:10} gave way at $(date -u +%FT%TZ) to $(if [ "$TOOLS_GAVE" = lane ]; then echo "a lane step that waits for the tools"; else echo "${TOOLS_GAVE:0:10}, develop's tip since"; fi); its finished crates stay (502 T38)"
       return 75
     fi
     printf '%s\n' "$sha" > "$TOOLS/failed"
-    local stay="each tree's own build"; [ -n "$good" ] && stay="develop's ${good:0:10}"
+    local stay="no copy at all: a call in any tree but a builder's is refused"; [ -n "$good" ] && stay="develop's ${good:0:10}"
     printf "l7r-tools: develop's %s %s, so it is kept off: the tools stay on %s (feature 464 T62)\n" "${sha:0:10}" "$TOOLS_WHY" "$stay" | tee "$TOOLS/notice"
     return 1
   fi

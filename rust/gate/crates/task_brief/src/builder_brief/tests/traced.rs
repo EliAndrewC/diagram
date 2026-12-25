@@ -18,7 +18,7 @@ fn briefed(tag: &str, subject: &str, path: &str, unit: &str) -> (String, String)
     let (dir, root) = world(tag);
     put(
         &root,
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"review-tier": {"state": "builder"}}).to_string(),
     );
     put(&root, path, "fn main() {}\n");

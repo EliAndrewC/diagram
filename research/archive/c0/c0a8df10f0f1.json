@@ -2,12 +2,14 @@
  "captured": "2026-12-23T09:26:55+00:00",
  "final_url": "https://k-rain.repo.nii.ac.jp/record/1150/files/kokugakuinhogaku_053_02_002.pdf",
  "first": "c0/c0a8df10f0f1/20261223T092527Z",
- "gm_copies": [],
+ "gm_copies": [
+  "gm-copies/takashio-2015-kuji-sosho.pdf"
+ ],
  "keys": [
   "takashio-2015-kuji-sosho"
  ],
  "notes": [],
- "outcome": "partial",
+ "outcome": "archived-gm-copy",
  "path": "c0/c0a8df10f0f1/20261223T092652Z",
  "reason": "HTTP 406",
  "revision": "",

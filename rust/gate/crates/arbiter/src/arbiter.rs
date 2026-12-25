@@ -246,7 +246,7 @@ pub fn spec_owes(d: &Path) -> bool {
         return false;
     };
     let says = |r: &Regex| r.is_match(&body).unwrap_or(false);
-    let planned = d.join("tasks.md").is_file();
+    let planned = l7r_records::features::spec_dir::has_tasks(&d);
     if !planned && (says(&STATUS_FILED) || says(&STATUS_UNBUILT)) {
         return false;
     }

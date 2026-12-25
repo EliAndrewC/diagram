@@ -224,6 +224,13 @@ fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
             }
         };
         super::io(std::fs::write(&file, message))?;
+        // the last box ticked closes the feature, which goes to the closed ones in the same commit
+        if let Err(why) = l7r_records::features::shelf::settle_uncommitted(tree) {
+            back(tree, &head)?;
+            return Ok(Onto::Refused(format!(
+                "builder-done: refused - nothing done: {why}\n"
+            )));
+        }
         staging::all(tree)?;
         let committed = must(tree, &["commit", "-q", "-F", &file.to_string_lossy()]);
         if let Err(why) = committed {
@@ -283,7 +290,7 @@ fn ticked(
     let root = tick::repo_root(tree);
     let dir = tick::spec_dir(&root, feature).ok_or_else(|| {
         format!(
-            "builder-done: refused - nothing done: no single specs/{feature}* directory under {}\n",
+            "builder-done: refused - nothing done: no single feature {feature} under {}\n",
             root.display()
         )
     })?;

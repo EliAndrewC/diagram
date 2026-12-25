@@ -1,7 +1,6 @@
 // The record's rules on fixture repositories.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use super::{
     already_verified, cli, lane_run, read, record, second_red_gate, state_file, utc, write, Run,
@@ -9,14 +8,8 @@ use super::{
 };
 
 fn git(dir: &Path, args: &[&str]) {
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap()
-        .status
-        .success());
+    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
 fn put(dir: &Path, rel: &str, text: &str) {
@@ -300,7 +293,7 @@ mod lane {
         let (_d, land) = lane_world("lane-again");
         log(&land, &[OPEN, r#"{"event":"stop","batch":"b1"}"#, OPEN]);
         assert!(!owed_after_two_reds(&land, "b1", 0));
-        // a stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, which runs on
+        // a stop marked open (`l7r_lane_facts::runner::OPEN_FIELD`) holds a change, not the batch, which runs on
         let (_d, land) = lane_world("lane-held");
         log(
             &land,

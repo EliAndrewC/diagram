@@ -19,6 +19,8 @@ fn bare(tag: &str) -> TempDir {
     built(tag, &[&[("pool/m.json", "x = 1\n")]], 0).0
 }
 
+mod e2e;
+
 // A repository whose `origin/main` holds one engine and whose HEAD changes it, the port switch at `port`; and the short ids of the
 // two commits.
 fn work(tag: &str, port: Option<&str>) -> (TempDir, String, String) {
@@ -422,6 +424,7 @@ fn each_failing_seed_is_read_against_its_baseline_on_mains_engine() {
     );
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn a_seed_newly_failing_owes_part_b_and_a_baseless_one_is_no_news() {
     let empty = json!({});
@@ -465,6 +468,7 @@ fn a_roll_over_an_uncommitted_engine_diff_is_stamped() {
     assert_eq!(flag(&root).stdout, "");
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn a_cohort_with_a_newly_failing_seed_prints_what_is_owed_only_when_a_task_is_in_flight() {
     let (root, base, head) = work("owed", Some("integrated"));
@@ -600,6 +604,7 @@ fn a_seed_is_newly_failing_only_against_a_baseline_on_main() {
     assert_eq!(newly_failing(&now, &mine, &main), [3]);
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_table() {
     let root = bare("approach");
@@ -714,16 +719,6 @@ fn two_pairs_in_one_run_each_read_their_own_versions() {
     let asks = [(base.clone(), head.clone()), (head.clone(), head.clone())];
     r.prime(&asks);
     assert!(!r.counter_only(&base, &head));
-}
-
-#[test]
-fn a_mode_change_alone_is_counter_only() {
-    let (root, _, _) = work("mode", Some("integrated"));
-    let before = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["config", "core.fileMode", "true"]);
-    git(&root, &["update-index", "--chmod=+x", "pool/m.json"]);
-    git(&root, &["commit", "-qm", "mode"]);
-    assert!(Repo::new(&root).counter_only(&before, "HEAD"));
 }
 
 // The paths the landing counts as engine code, and near misses that it does not.

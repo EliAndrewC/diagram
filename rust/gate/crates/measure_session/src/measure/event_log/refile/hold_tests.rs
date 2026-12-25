@@ -62,7 +62,7 @@ fn world(d: &Path) {
 
 #[test]
 fn a_pool_tree_s_phase_line_moves_to_its_holder_s_feature_once() {
-    let d = crate::checks::scratch("measure-refile-hold");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-hold");
     world(&d);
     let ev = d.join("events");
     let unfiled = [

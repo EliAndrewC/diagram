@@ -210,13 +210,20 @@
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/TASK_APPROACH_ANSWERED/history.md",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/audits/citation-trials/524-T45.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/reviews/part-2.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+    "docs/records/measurements/2026-12-24/citation-trials/RESEARCH_CLAIMS_CHECKED.md",
+    "docs/records/review-ledger/2026-12-121.md",
     "research/CLAUDE.md",
     "research/record-checks.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
@@ -261,6 +268,10 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "specs/449-rust-codebase/archive/plan-done/033-T061-T417.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "405 T36"
     },
     {
@@ -289,11 +300,23 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "461 T41"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "524 T45"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "524 T70"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "526 T17"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "526 T28"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
@@ -373,7 +396,15 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
+      "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
       "name": "docs/settings/claims-deferred.json"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
+      "name": "specs/430-faster-landings/request.md"
     }
   ],
   "rules": [
@@ -396,6 +427,62 @@
     {
       "file": "docs/guidance/research/research-doctrine/part-4.md",
       "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.callees_not_followed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.counter_only_cleared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.hand_in_own_claims"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.introduced_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.known_drift_recorded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.phase_task_clean"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.push_escape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
     },
     {
       "file": "docs/process/reviews/part-2.md",

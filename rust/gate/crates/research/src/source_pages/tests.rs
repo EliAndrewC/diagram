@@ -71,7 +71,11 @@ impl Transport for Net {
     fn open(&mut self, url: &str) -> std::result::Result<Response, String> {
         let body = match url {
             "http://a.org/p" => "<p>One. Two.</p>".to_owned(),
-            "http://a.org/long" => format!("<p>{}</p>", "Line of text. ".repeat(3000)),
+            // past two parts, in few sentences: each one costs the page's patterns a match
+            "http://a.org/long" => {
+                let line = format!("Line of text. Line of {}. ", "text".repeat(13));
+                format!("<p>{}</p>", line.repeat(560))
+            }
             _ => return Err("URLError: down".to_owned()),
         };
         Ok(Response {

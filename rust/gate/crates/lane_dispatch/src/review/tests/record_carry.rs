@@ -5,8 +5,8 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{put, repo};
+use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_task_tree::told::{repo, Told};
 use serde_json::json;
 
 use super::{hand_in, run};
@@ -14,7 +14,7 @@ use super::{hand_in, run};
 // The world: hand-ins `a` (468 T01) and `b` (470 T02) on the pool's log, `c` handed in with no `done` line, and batches lane-1 to
 // lane-4 each holding all three.
 struct World {
-    dir: TempDir,
+    dir: Told,
     a: String,
     b: String,
     c: String,

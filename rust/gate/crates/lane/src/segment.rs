@@ -167,7 +167,7 @@ fn minutes(at: f64, now: f64) -> i64 {
 #[must_use]
 pub(crate) fn line(common: &Path, cwd: &Path, asks: &dyn Asks) -> String {
     let fields = fields(common, cwd, asks);
-    let (line, note) = format::line(&l7r_lane::tiers::clone_of(common), common, &fields);
+    let (line, note) = format::line(&l7r_lane_facts::knobs::clone_of(common), common, &fields);
     match note {
         Some(n) => format!("{line}{SEP}{n}"),
         None => line,
@@ -206,10 +206,13 @@ fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
 
 // The line's fields under `common`, read from `cwd` with what `asks` says of its refs ([`format::NAMES`]).
 fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
-    let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();
+    // one reading of the logs for the queues and the head; what its parse freed is given back before the text is read beside it
+    let logs = l7r_lane::lane_wake::Reading::slim(common.to_path_buf());
+    let stages = crate::lane::stage_queues(asks, &logs);
+    l7r_base::arena::settle();
+    let text = recent::text(&log::path(common), recent::LOG_END);
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
-    let stages = crate::lane::stage_queues(common, asks);
     let queued = stages.validation;
     let mut said = Said::default();
     let mut f = Fields::default();
@@ -253,7 +256,7 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
         }
     }
     // the head comes last, because it leaves out the builders that the phrases name
-    head((common, asks), cwd, &said, &mut f);
+    head((&logs, asks), cwd, &said, &mut f);
     f
 }
 
@@ -294,17 +297,21 @@ fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
     f.count("queued", queued);
 }
 
-// The head of the line under `common`, how many builders are allowed read from `cwd`. The queued tasks are read in the
+// The head of the line over the logs' reading `logs`, how many builders are allowed read from `cwd`. The queued tasks are read in the
 // coordinator's tree, as the handout reads them. The builders that the phrases in `said` name are not counted again.
-fn head((common, asks): (&Path, &dyn Asks), cwd: &Path, said: &Said, f: &mut Fields) {
-    let logs = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+fn head(
+    (logs, asks): (&l7r_lane::lane_wake::Reading, &dyn Asks),
+    cwd: &Path,
+    said: &Said,
+    f: &mut Fields,
+) {
     let active = active::count(
-        &logs,
+        logs,
         &asks.proc(),
         std::time::SystemTime::now(),
         &said.running,
     );
-    let queued = asks.queued(common, &logs);
+    let queued = asks.queued(logs.common(), logs);
     slots(f, &active, builder_queue::builders(Some(cwd)), queued);
 }
 
@@ -699,7 +706,9 @@ fn validating(
         let event = x["event"].as_str().unwrap_or_default();
         match event {
             // a stop marked open holds one change and not the batch: the rest is gated again
-            "stop" if x[l7r_lane::lane_log::OPEN_FIELD] == true => (r.gate, r.end) = (true, None),
+            "stop" if x[l7r_lane_facts::runner::OPEN_FIELD] == true => {
+                (r.gate, r.end) = (true, None)
+            }
             "landed" | "stop" => return None,
             "carry" | "again" => (r.gate, r.end) = (true, None),
             "flaky" if x["again"] == true => (r.gate, r.end) = (true, None),
@@ -836,6 +845,7 @@ mod format;
 pub(crate) mod in_flight;
 pub(crate) mod kept;
 mod rebuild;
+mod recent;
 mod stuck;
 mod tree_hold;
 pub mod waits;

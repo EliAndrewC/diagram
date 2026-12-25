@@ -9,6 +9,9 @@ A defect is a wrong outcome, never a difference, and no output is held to exact 
   changed only for a wrong outcome.
 - `ported_check_works`: a check moved or rewritten still fails its red fixtures and passes the sheets it passed. A verdict that
   changes because a bug was fixed is expected.
+- `outside_note_filed`: a check's finding on text the change did not write is filed as an open row of the feature, not fixed there, and
+  only where its line ends `| effect: <the wrong outcome its reader or user meets>`. Any other line under `OUTSIDE THE CHANGE`, and
+  every line under `NOTED, NOT FILED`, is printed and kept in the feature's `noted.jsonl`, which is no open work.
 
 **Asked, not refused**, so there is no escape:
 

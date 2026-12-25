@@ -25,7 +25,8 @@
 set -uo pipefail
 
 # GUARD_EDIT_OK: three dots, the merge base - see review-gate.sh; another session's push is not this clone's delta
-RANGE="${1:-origin/main...HEAD}"
+RANGE="${1:-$("$(dirname "${BASH_SOURCE[0]}")/work-range.sh")}"
+[ -n "$RANGE" ] || { echo "plan-gate: no range to read - scripts/gates/work-range.sh printed none" >&2; exit 1; }
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT" || exit 0
 

@@ -14,7 +14,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::lookup::{self, At, Folder, Missed};
+use l7r_base::names::STANDALONE;
+use l7r_records::features::lookup::{self, is_standalone, At, Folder, Missed};
 
 use super::super::sections::re;
 use super::{has_label, shown};
@@ -29,7 +30,7 @@ static BULLET: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^[-*] "));
 static ITEM12: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?ms)^12\.\s+\*\*Before any fix\.?\*\*.*?(?=^\d+\.\s|^\*\*|^#|^<!--|\z)")
 });
-static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[([ xX])\] (T\d+[a-z]?)\b"));
+static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[([ xX])\] ([ST]\d+[a-z]?)\b"));
 // An item fixed in the task. "not fixed here" is a deferral's reason, never a fix.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(?<!not )(?<!n't )\bfixed here\b"));
 static NO_DEFECT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bnot a defect\b"));
@@ -40,7 +41,7 @@ static REASON: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 // A task id, its feature's number before it where it is filed in another feature (`489 T16`).
-const TASK: &str = r"(?:\d{3}\s+)?T\d+[a-z]?";
+const TASK: &str = r"(?:\d{3}\s+)?[ST]\d+[a-z]?";
 static FILED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"(?i)\b(?:filed as|added to|folded into)\s+`?({TASK})\b"
@@ -54,7 +55,7 @@ static ORDER: LazyLock<Regex> = LazyLock::new(|| {
 });
 static ID: LazyLock<Regex> = LazyLock::new(|| re(TASK));
 // A feature-qualified id's two halves: `489 T16`.
-static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{3})\s+(T\d+[a-z]?)$"));
+static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{3})\s+([ST]\d+[a-z]?)$"));
 // A class of defect ("every writer", "each of the forms", "all the files"): the nouns a defect's class is named by, after each of
 // the three openings ("each of the tests" names none). "every crate", "every test" and "every suite" name what a tool or a run covers,
 // not a defect's reach ("`make format` formats every crate"), so they are left out.
@@ -109,7 +110,13 @@ impl Boxes {
     // in this feature is bare (`477 T16` in feature 477 is `T16`), another feature's keeps its number, its space made one.
     fn canon(&self, id: &str) -> String {
         let Some(c) = QUALIFIED.captures(id).ok().flatten() else {
-            return id.to_owned();
+            // a standalone task's id is no feature's, wherever it is named
+            let own = is_standalone(id) && Self::number(&self.dir) != STANDALONE;
+            return if own {
+                format!("{STANDALONE} {id}")
+            } else {
+                id.to_owned()
+            };
         };
         let root = lookup::place_of(&self.dir).0;
         let (number, bare) = l7r_records::features::moved::resolve(&root, &c[1], &c[2]);

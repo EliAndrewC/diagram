@@ -17,6 +17,8 @@ A research-record check runs only where the words it reads changed, and the push
 - `answer_at_words_read`: `make record-checked CHECK= BUNDLE= RESULT=` answers a unit at the words its bundle held. With no bundle:
   `REASON="<why>"`, or `Q= NOTES=` for `source-reader`.
 - `answer_stands`: an answer holds while what its check read of the note stands, though other words of the unit moved.
+- `rerun_wording_held`: a check run again on text it had answered leaves that answer's wording standing: `make apply-edits` holds the
+  re-run's wording EDITs and lists them in `noted.jsonl`; its factual ones apply. `RERUN_OK="<why>"` applies them all.
 - `own_edits_settle`: a round's own EDITs, put in by `make apply-edits FROM=<reply>`, owe that round no other.
 - `accepted_round_answers`: at a page queue's end, a unit whose round the arbiter accepted is answered.
 - `foreign_build_reasked`: a landing asks again a unit answered by a tool built with uncommitted code not its own, but a

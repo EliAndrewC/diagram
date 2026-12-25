@@ -122,7 +122,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         staged: false,
     };
     let why = super::super::first_pass(None, ("", ""), &asked).join("\n");
-    has(&why, "no single specs/9001* directory with a tasks.md in ");
+    has(&why, "no single feature 9001 with a tasks.md in ");
     has(&why, "make builder-done T=T01 F=<feature>");
     // through the hand-in, nothing committed
     put(&tree, "rust/held.rs", "fn held() {}\n");
@@ -135,7 +135,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         &CLONE,
         &asking,
     );
-    nothing_done(&root, &said, 2, "no single specs/9001* directory");
+    nothing_done(&root, &said, 2, "no single feature 9001");
     // a pass that raises: its tasks.md unreadable as text
     let (fx, tree) = at_hand_in("hand-in-raise");
     std::fs::write(tree.join("specs/449-x/tasks.md"), b"\xff\xfe\n").unwrap();
@@ -175,7 +175,7 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
 // The pool log's one line: the tree briefed as `kind` at the review tier in force, its `tier` and `utc` as `make builder-brief`
 // writes them, which the hand-in's tier reads.
 fn brief(fx: &Fx, tree: &Path, kind: &str) {
-    let tier = l7r_lane::tiers::review_tier_at(&fx.root).word();
+    let tier = l7r_lane_facts::knobs::review_tier_at(&fx.root).word();
     let line = serde_json::json!({"utc": "2026-12-09T15:00:00Z", "event": "brief", "tree": tree, "detail": "449 T1", "kind": kind, "tier": tier});
     put(&fx.root, ".git/builder-pool.log", &format!("{line}\n"));
 }

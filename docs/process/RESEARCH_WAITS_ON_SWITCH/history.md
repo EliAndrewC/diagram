@@ -5,28 +5,34 @@
   broken file reads as. For the exception by which a foundational or likely wrong decision is searched first: whether it stands
   while research is deferred.
 - **Taken**: a `research` entry beside the claims and port switches, with `starts_refused`, `open_is_silent`,
-  `thrown_with_reason` and `escape_with_reason`. The exception goes through the escape too, because the GM deferred all of it. What
-  a physical task's boxes answer and what a port stage's end does while research is deferred came in the same task; no decision
-  owns either yet (524 T73 is to place them).
-- **Rejected**: a broken file that reads `deferred`, which would put research off silently.
-- **Reopens**: more than 1 in 5 of the decisions drawn `UNRESEARCHED` while deferred changing a map visibly once searched, or more
-  than 1 in 3 of the guard's refusals escaped (both a GUESS, `docs/process/audits/research-switch.md`).
+  `thrown_with_reason` and `escape_with_reason`. The exception does not stand while research is deferred (why.md,
+  `escape_with_reason`). What a physical task's boxes answer and what a port stage's end does while research is deferred came in
+  the same task; no decision owns either yet (524 T73 is to place them). 451 T244 also drew the line that a session with a tree of
+  its own reads that tree's record; since 463 T003 (2026-12-01, below) that stands in the older layout alone.
+- **Rejected**: a broken file that reads `deferred`. Neither 451 T244's line nor the old decision records why a broken file reads
+  `open`.
+- **Reopens**: more than 1 in 5 of the decisions drawn `UNRESEARCHED` in the last deferral changing a map visibly once searched (a
+  GUESS); or `RESEARCH_OK` used more than 2 times over the span of the last 100 tasks landed while research was deferred (2%, a
+  GUESS; a bound from above, each use taken as a task of its own). 524 T77 set the second in place of 451 T244's 1 in 3 of the
+  guard's refusals; `docs/process/audits/research-switch.md` holds both.
 - **Measurements**: none was taken when it was made.
   - `2026-12-24T16-31-44Z`: research was deferred once, for 11.5 hours, and the guard log holds no firing.
 
-## 2026-12-01: which tree's record is read (463 T022)
+## 2026-12-01: which tree's record is read (463 T003, 463 T022)
 
-- **Weighed**: where a session names no tree of its own, reading the main checkout's record as before, against asking the layout
-  resolver for the switch's home.
-- **Taken**: `coordinator_record`, by the resolver, for the develop branch layout alone; any other layout reads the file it did.
-- **Rejected**: the main checkout's record in that layout, the one defect the move of three guards onto the resolver found.
+- **Weighed**: for a session with a tree of its own, the tree its claim or its name gives, as before, against the coordinator's
+  tree wherever the tree registry names one (463 T003). For a session that names no tree of its own, reading the main checkout's
+  record as before, against asking the layout resolver for the switch's home (463 T022).
+- **Taken**: `coordinator_record`, for the develop branch layout alone: every session there reads the coordinator's record. 463
+  T003 made the registry's coordinator tree the answer for any session, ahead of its claim and its name; 463 T022 sent the fallback
+  to the main checkout to the same tree. Any other layout reads the file it did.
+- **Rejected**: in that layout, the record of a session's own tree, and the main checkout's.
 - **Reopens**: the switch thrown in another tree than the coordinator's.
 
 ## 2026-12-08: a record that is missing (477 T179)
 
-- **Weighed**: a missing file read as never set, so `open`, against refusing: the reader had taken it for `open` while the GM might
-  have deferred research.
-- **Taken**: `missing_record_refused`, with the same escape. The reader itself still answers `open` and says the file is missing,
-  because its other readers need a state, and a tick must not take a missing record for a deferral.
+- **Weighed**: a missing file read as never set, so `open`, against refusing.
+- **Taken**: `missing_record_refused` (its reason in why.md), with the same escape. The reader itself still answers `open` and says
+  the file is missing; 477 T179's line records no reason for that.
 - **Rejected**: silence on a missing record in a tree of this project; it stays for a scratch directory, which has none to lose.
 - **Reopens**: a move of `switches.json` that leaves working trees refused.

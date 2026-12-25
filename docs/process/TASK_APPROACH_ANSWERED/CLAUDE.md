@@ -1,0 +1,32 @@
+A task's approach is answered in its plan before its tick, and again after a trigger
+
+- `one_checklist`: the questions are those of `docs/process/approach-checklist.md`, for every feature's plan. No line in a plan names
+  another list.
+- `property_traced`: a task that builds on something the engine does says who decided it: the research, the GM or us. What nobody
+  decided is ours, free to move, and is never given to the GM as a finding.
+- `map_work_questioned`: work on a map answers, in the same plan section, the questions of its occasion in
+  `docs/process/map-work-checklist.md` too, a line each. No tool asks them, so nothing is refused.
+- `where_section_owed`: they are asked of a task that owes a plan section of its own. A build half's hand-in leaves them to its closing half.
+
+**Refused**, by `make tick` and `make decide`:
+
+- `answered_before_tick`: a task with no `### T<n> Approach` block, or one that leaves a numbered item of part A unanswered. A bundle's
+  block answers for each task its heading lists.
+- `asked_where_written`: an item the checklist marks `(asked where written)`, only where the block writes its number and leaves it empty.
+- `trigger_answered`: a task that owes a part after a trigger, until a block stamped at or after it, to the minute, answers every item.
+- `stamp_not_ahead`: a block stamped later than the clock; `make plan-delta` refuses it too.
+- `beside_its_task`: a part B that stands apart from its task's other sections; `make decide` alone.
+
+**Owed**:
+
+- `trigger_owes`: a round arbiter's ruling on an `hour:` or `red-gate@` trigger, or a cohort seed that fails and passed at its baseline
+  on main, owes part B. A Decisions block reviewed again after a CLEAR, changed by more than a typo, owes the Approach answered again.
+- `every_task_in_flight`: an `hour:` ruling or a seed charges the active task and each open one started since the feature's last tick.
+- `one_section_a_gate`: a red gate's ruling owes one part B for all it charges: the open tasks of the landing it names, or, naming none,
+  those in flight.
+
+**Way out**: no escape; the answer is a few lines in the plan.
+
+- `misfiled_withdrawn`: a part B charged by a ruling that is not the task's goes by `make approach-withdraw F= T= TRIGGER= WHY="<reason>"`.
+- `set_down_waits_ruling`: `make set-down` is refused while an open task owes a part B and the round arbiter has ruled on nothing since.
+  Instead: `make arbiter-ask`. Escape: `SET_DOWN_OK="<reason>"`, for the usage cap's wind-down.

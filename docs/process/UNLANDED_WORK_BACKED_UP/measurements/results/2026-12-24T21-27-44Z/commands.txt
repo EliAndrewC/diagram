@@ -1,0 +1,6 @@
+# at 0745877b4f, the lane's log read 2026-12-24T21-27-44Z; origin/main last moved 2026-12-21T07:04:50Z, so no kept push is cleared after it
+grep '"event":"backup-push"' "$(git rev-parse --git-common-dir)/l7r-lane/lane.jsonl"
+# every line, 2026-11-29 to 2026-12-24: 1535 pushes, 48 not ok; seconds of the ok ones: median 2.49, 95th percentile 8.34, longest 172.71
+# since 2026-12-21T07:04:50+00:00, by branch, the gap between one push's utc and the next:
+#   staging: 213 pushes, 199 of 212 gaps under STAGE_BACKUP_S (the count bound fired), median gap 1148 s
+#   develop: 138 pushes, 109 of 137 gaps under STAGE_BACKUP_S (the count bound fired), median gap 1534 s

@@ -185,8 +185,9 @@ pub fn given(cmd: &Command, input: &str) -> Option<Output> {
     told
 }
 
-// What this thread was given for `cmd` with `input` on its stdin, if anything.
-pub(crate) fn answered(cmd: &Command, input: &str) -> Option<Output> {
+// What this thread was given for `cmd` with `input` on its stdin, if anything: also for a caller that starts its child itself.
+#[must_use]
+pub fn answered(cmd: &Command, input: &str) -> Option<Output> {
     let given = ANSWERS.with(|a| a.borrow().clone())?;
     given(cmd, input)
 }

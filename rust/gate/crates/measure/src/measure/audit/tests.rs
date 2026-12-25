@@ -107,7 +107,7 @@ fn a_record_the_recipe_raised_on_fails_the_section() {
 // Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn the_guard_firings_are_counted_by_guard_and_rule() {
-    let dir = scratch("audit-guards");
+    let dir = l7r_gate_core::ci::fixtures::no_repo("audit-guards");
     let log = dir.join("guard-log");
     let empty = run(&["guards"], &dir, &log);
     assert_eq!(
@@ -463,7 +463,7 @@ const FIXTURE_ROWS: [(&str, &str, &str, &str, &str); 15] = [
 // Asserts GUARD_FIRINGS_LOGGED.fixtures_left_out.
 #[test]
 fn the_test_fixtures_rows_are_left_out_and_counted() {
-    let dir = scratch("audit-fixtures");
+    let dir = l7r_gate_core::ci::fixtures::no_repo("audit-fixtures");
     let log = dir.join("guard-log");
     for (name, guard, event, rule, detail) in FIXTURE_ROWS {
         let text = format!(
@@ -580,7 +580,7 @@ fn closing_events(dir: &Path) {
 // A repository whose event logs hold cohort test runs, and a guard log of `closing-owes` rows.
 fn closing_world() -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let dir = scratch("audit-closing");
-    git(&dir, &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&dir, &[]);
     let log = dir.join("guard-log");
     let row = |name: &str, utc: &str, event: &str, rule: &str| {
         put(
@@ -689,7 +689,7 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
     let dir = scratch("audit-claims-layout");
     let main = dir.join("diagram");
     std::fs::create_dir_all(&main).unwrap();
-    git(&main, &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&main, &[]);
     git(
         &main,
         &[
@@ -764,7 +764,7 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
 #[test]
 fn the_runs_are_read_from_the_working_directory_s_repository_alone() {
     let dir = scratch("audit-runs-root-alone");
-    git(&dir, &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&dir, &[]);
     let phase = |t0: &str| format!(r#"{{"ev":"Phase","step":"test","t0":"{t0}","t1":"{t0}"}}"#);
     put(
         &dir,
@@ -800,7 +800,7 @@ fn pack(log: &Path, day: &str, entries: &[(&str, &str)]) {
 // Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn the_archived_days_firings_are_counted_too() {
-    let dir = scratch("audit-archive");
+    let dir = l7r_gate_core::ci::fixtures::no_repo("audit-archive");
     let log = dir.join("guard-log");
     let today =
         r#"{"utc": "2026-11-02T10:00:00Z", "guard": "g", "event": "blocked", "detail": ""}"#;

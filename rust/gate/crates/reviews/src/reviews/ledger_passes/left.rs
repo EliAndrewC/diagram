@@ -37,8 +37,8 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-static FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\bfeature (\d{3}-[\w-]+)"));
-static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\btask (T\d+[a-z]?)\b"));
+static FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\bfeature ((?:\d{3}|standalone)-[\w-]+)"));
+static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\btask ([ST]\d+[a-z]?)\b"));
 const PLAN_REVIEW: &str = "MODE 4: PLAN REVIEW";
 
 fn group(pattern: &Regex, text: &str) -> Option<String> {

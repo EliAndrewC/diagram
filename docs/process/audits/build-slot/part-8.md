@@ -91,3 +91,72 @@ The last window overlaps the day above it. Of the 89 tips compiled on 12-23, 29 
 Price: `develop`'s refresh after a promotion takes a median of about 3.5 minutes with no build made ahead, and it compiles `l7r-gate` and
 `l7r-guard` itself, since the check tree makes `l7r-rust` alone. No promotion waits for it: the check runner's own wait for it is a median of 0.2 s.
 What would reopen it: that refresh shown to hold work up.
+
+## A tool is compared by the files it is compiled from (526 T12)
+
+Adopted 2026-12-24. 516 T51 let a move of comments alone pass without a build of develop's tools, but still compared test files and the
+test-only crate `held_git`. Now each build keeps cargo's own list of the files its three programs were compiled from, and a change of any
+other file is no change of a tool. Manifests, the lockfile and cargo's configuration always count.
+
+Measured by replaying develop's builds in the tools' `build.log`, 2026-12-23T06:30Z to 2026-12-24T18:30Z, against the list of 2026-12-24.
+120 builds followed a move of the tool sources. 14 changed comments alone, all before 516 T51 landed. 9 more changed only files no tool is
+compiled from, 7 of them in the 25 hours after it; six of the 7 have a build time in the event log, 766 s together. One more changed
+only the test module that closes a compiled file, which is left out of the compare too.
+
+Still built, since a kept build could otherwise answer for another program: a move of a `mod` line, of a test-only dependency, or of a test
+item with code after it, whose lines could stand inside a string literal of the program.
+
+Not taken: leaving files out by name (`tests.rs`, `testkit.rs`). A name does not say what cargo compiles, and the list does.
+
+Falsifier: a program built from a commit that took over a kept build, differing from it in more than line numbers and paths.
+
+It was shown the same day: promotion's runner stood 21.8 minutes in the 24 hours to 2026-12-24T18:23Z on that refresh, 20.6 of them with a hand-in
+waiting; the median stayed near 5 s, three waits making most of it. The builds ahead stay out. On the GM's word ("there's no reason to have
+promotion wait on the tooling builds") the runner waits for none: it starts the refresh in its own place at the compiler, tests the next snapshot on
+the kept build that stands, asks again before each step, and takes the new build between two batches. Validation's runner still waits.
+Price: a snapshot formed while the refresh runs is promoted by the tools of the `develop` before. What would reopen it: a wrong promotion laid to that.
+
+## One idle place is lent as a first (2026-12-24, by hand)
+
+Adopted 2026-12-24; the GM agreed to it that day at 1:45 PM ET. In 476 looks over 40 minutes from 18:03Z a mean of 6.2 of the 8 places were
+in use while 9.3 builds waited, and in 289 looks a build waited while a place stood free. A long build starts on places 4 to 7 alone, and
+waited 7 to 10 minutes for one; of the builds started from 17:00Z to 19:30Z none started on `token-1` and 29 on `token-0`.
+
+Now the first long build in line starts on `token-1` once it has seen it idle for 10 s (a GUESS), while `token-0` stands free too. So one is
+lent at a time and a critical build that comes finds a place at once. None is lent while a critical build waits or is short of a place, at a
+count set by hand or lowered, or with the memory in use past the ninth token's line. The rule stands in `slot/pool.rs` (`borrowed`) and in
+`build-slot.sh` (`_build_slot_borrowed`). No build grows by the two, as 511 T14 has it (part 6).
+
+It comes back once the borrower could grow by a common place, else at that build's end. Cargo hands back no place for the one job it always
+runs, so a build on the lent place alone cannot be cut short at a crate; giving a returned common place up for it would free one and take
+one, no gain to the critical build.
+
+Price: a critical build that comes meanwhile grows by one place fewer until then. Back-out, for every build that waits after it:
+`echo off > ~/.cache/l7r-build-slots/lend-idle`; a number there is the seconds. Falsifier: over a day with it in the trees' tools,
+promotion's `slot-wait` minutes above the day before's, or a critical build left on one place for many minutes again, as check-3636 was.
+
+## One copy for every tree
+
+Adopted 2026-12-24, by hand on the GM's expedited route. The check tree runs a kept build since the same day ([part-7.md](part-7.md)). Every other tree that is no builder's runs `develop`'s kept tools
+and compiles none, whatever code it stands at: the coordinator's (46 builds, 246 minutes, in 36 hours), the lane's, reviews', page sessions' and
+the main checkout. That takes the place of "What runs now" and "The coordinator's tree" above. With no kept build a call waits for the
+refresh, and with none after it is refused. The refresh runs `develop`'s kept scripts, whichever tree's call starts it.
+
+Price: until `develop` takes a move, its older reader runs over newer records; one line says so where git can tell. Falsifier: a record misread
+that way and acted on, or `make tool-builds` still naming builds in those trees.
+
+## A build waits for its target directory before a token
+
+Adopted 2026-12-24 (519 T13). Cargo locks its build directory for the length of a build, so a second cargo of that directory only waits.
+On 2026-12-23 at 17:18 ET a tree's second tool build had held a compiler token for 1301 s so, with no CPU used, while another tree's check
+had waited over 1685 s for one (read from `/proc` and `ps`). The tool builds never looked at that lock, and the checks' builds looked
+once, before their slot, minutes before they got a token.
+
+Now a build keeps a token only with its directory's turn: the file `.l7r-turn` beside cargo's `.cargo-lock`, held until the build ends. Where
+either file is held it gives the token back and waits with none, and with no ticket and no waiter's mark. The turn covers the while
+between a build's start and cargo's own lock. A tool build comes back to its old place in the line, a check's build stands in it anew.
+The rule stands in `build-slot.sh` (`_build_slot_busy`, `_build_slot_turn`) and in `target_lock.rs`; a launcher names its directory in
+`BUILD_SLOT_TARGET`.
+
+Price: two or three more lock looks at each poll. Falsifier: a cargo that has compiled nothing for minutes, waiting on a `.cargo-lock`, with a
+token held by its launcher; or a build that waits on a turn nobody compiles under.

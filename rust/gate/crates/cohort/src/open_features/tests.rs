@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo, scratch};
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo, put, scratch};
 use serde_json::json;
 
 use super::work_budget_view::lines;
@@ -239,36 +239,17 @@ fn the_single_answers_come_first_in_mains_order() {
     assert_eq!(run(&dir, &["--nonsense"]).code, 2);
 }
 
-// A copy of `from`, file for file.
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).unwrap();
-    for e in std::fs::read_dir(from).unwrap().flatten() {
-        let (src, dst) = (e.path(), to.join(e.file_name()));
-        if e.file_type().unwrap().is_dir() {
-            copy_tree(&src, &dst);
-        } else {
-            std::fs::copy(&src, &dst).unwrap();
-        }
-    }
-}
-
-// A session clone beside the tree, its event log `hours` old: a copy of one built with git outside `.clones/`.
+// A session clone beside the tree, held in memory with its files on disk, its event log `hours` old.
 fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
-    let built = dir.join("clone-template");
-    if !built.join(".git/HEAD").is_file() {
-        std::fs::create_dir_all(&built).unwrap();
-        git(&built, &["init", "-q", "-b", "main"]);
-        let config = built.join(".git/config");
-        let mut text = std::fs::read_to_string(&config).unwrap();
-        text.push_str("[user]\n\temail = t@t\n\tname = t\n");
-        std::fs::write(&config, text).unwrap();
-        tree(&built);
-        put(&built, "specs/4-done/tasks.md", "- [x] T1\n");
-        commit(&built, "x", "x\n");
-        git(&built, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    }
     let c = dir.join(".clones").join(name);
-    copy_tree(&built, &c);
+    std::fs::create_dir_all(&c).unwrap();
+    l7r_base::testkit::git::run(&c.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    git(&c, &["config", "user.email", "t@t"]);
+    git(&c, &["config", "user.name", "t"]);
+    tree(&c);
+    put(&c, "specs/4-done/tasks.md", "- [x] T1\n");
+    commit(&c, "x", "x\n");
+    git(&c, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     put(&c, ".git/l7r-events/f.jsonl", "{}\n");
     let when = SystemTime::now() - Duration::from_secs(hours * 3600);
     std::fs::File::options()

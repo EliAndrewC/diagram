@@ -3,7 +3,7 @@
 
 use super::super::sections::parses;
 use super::super::show::cited;
-use super::{feature_at, repo, run};
+use super::{feature_at, git, repo, run, write_json};
 
 const PLAN: &str = "# plan\n\n**D1 - a decision.**\n\n## Tasks\n\n### T05 (the bath)\n\n- the bath, beside T06, 451 T08 and 449 T92; T11 and T99 too\n\n### T05 Approach (checklist part A)\n\n1. **The goal.** a bath\n\n### T06 (the wells, left by T05)\n\n- a well, by T11 and 449\n  T92\n\n### T07, T08 Approach (checklist part A)\n\n1. **Shared.** both\n\n### T08 (its own)\n\n- eight\n\n### T09 (mentions T10 only)\n\n- nine\n\n### T92 (this feature's own T92)\n\n- not 449's\n\n### T05 part B (2026-11-27T07:20Z)\n\n- the bath again\n";
 const DONE: &str = "# the plan's finished sections\n\n<!-- plan-archive: archived 2026-11-20 -->\n### T11 (archived)\n\n- eleven\n<!-- plan-archive: archived 2026-11-21 -->\n";
@@ -353,6 +353,16 @@ fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
         "{rolled}"
     );
     assert!(rolled.ends_with(&numbered(3)), "{rolled}");
+    // the file to Read is named where it stands, in the new layout too
+    let moved = root.join("specs/open/features/451-x");
+    std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
+    std::fs::rename(&dir, &moved).unwrap();
+    let there = run(&root, &["section", "451", "T12"]).stdout;
+    assert!(
+        there.contains("==> its stub, specs/open/features/451-x/plan/01-t12.md:3 ("),
+        "{there}"
+    );
+    std::fs::rename(&moved, &dir).unwrap();
     // a stub with one block filled is a section
     plan = plan.replacen(
         "<what changes, where, and how it was measured",
@@ -379,4 +389,79 @@ fn a_task_s_folded_findings_print_with_its_section() {
     let line = "T02: folded in under its box, build it with the task: a quote drops its mark\n";
     assert!(out.contains(line), "{out}");
     assert_eq!(out.matches("folded in under").count(), 1, "{out}");
+}
+
+// A standalone task's section is read from its own file, though its home holds no plan.md; an id with no file has none.
+#[test]
+fn a_standalone_task_s_section_is_its_file_s() {
+    let root = repo();
+    let home = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let own = "---\nid: S2\ntitle: the bath\n---\n\nWhy.\n\n### S2 Approach (checklist part A)\n\n1. **The goal.** a bath\n";
+    std::fs::write(home.join("S2.md"), own).unwrap();
+    std::fs::write(home.join("S3.md"), own.replace("S2", "S3")).unwrap();
+    let got = run(&root, &["section", "standalone", "S2"]);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert!(got.stdout.contains("### S2 (the bath)"), "{}", got.stdout);
+    assert!(got.stdout.contains("### S2 Approach"), "{}", got.stdout);
+    assert!(!got.stdout.contains("S3"), "{}", got.stdout);
+    let none = run(&root, &["section", "standalone", "S9"]);
+    assert!(!none.stdout.contains("### S"), "{}", none.stdout);
+}
+
+// Catches a plan verb that asks the standalone tasks' home for a file it has not (plan.md, tasks.md, request.md): S2's section is bundled
+// by `decide` and by `delta` with its own file's words as the request, and its verdict is recorded beside the files for S2 alone.
+#[test]
+fn a_standalone_task_s_review_is_asked_and_recorded_at_its_home() {
+    let root = repo();
+    let home = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let own = |id: &str, asked: &str, section: &str| {
+        let text = format!("---\nid: {id}\ntitle: {id}'s bath\nkind: local/tooling\n---\n\n{asked}\n\n### {id} ({id}'s bath)\n\n- **Approach**: {section}\n");
+        std::fs::write(home.join(format!("{id}.md")), text).unwrap();
+    };
+    let words = "The GM: \"the bath should stand where the old well is\".";
+    let quoting =
+        "the bath moves, since the GM said \"the bath should stand where the old well is\".";
+    own("S2", "The bath is far off.", quoting);
+    own("S3", words, "another bath.");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S2, S3: filed"]);
+    // the GM's words are looked for in S2's own file above its section, and S3's are not S2's
+    let decide = || run(&root, &["decide", "standalone", "S2"]);
+    let unheld = decide();
+    assert_eq!(unheld.code, 2, "{}", unheld.stdout);
+    let to = "a standalone task's: to its file, above its section";
+    assert!(unheld.stderr.contains(to), "{}", unheld.stderr);
+    own("S2", words, quoting);
+    let decided = decide();
+    assert_eq!(decided.code, 0, "{}", decided.stderr);
+    let bundles = root.join("bundles");
+    let bundled = |file: &str| {
+        let dirs = std::fs::read_dir(&bundles).unwrap().flatten();
+        dirs.map(|d| std::fs::read_to_string(d.path().join(file)).unwrap())
+            .collect::<String>()
+    };
+    let request = bundled("request.md");
+    assert!(request.contains("What was asked is the task's own file"));
+    assert!(request.contains(&format!("## S2: S2's bath\n\n{words}\n")));
+    assert!(!request.contains("S3") && !request.contains("Approach"));
+    assert!(bundled("blocks.md").contains("the bath moves"));
+    // `delta` bundles both sections until a verdict stands, S3's alone after S2's CLEAR
+    let delta = || run(&root, &["delta", "standalone"]);
+    let both = delta();
+    assert!(both.stdout.contains("-blocks-S2-S3-"), "{}", both.stdout);
+    let sha = run(&root, &["section-sha", "standalone", "S2"]).stdout;
+    let verdict = serde_json::json!({"section_sha256": sha.trim(), "decisions": []});
+    let src = write_json(&root, "v.json", &verdict);
+    let verb = ["record-task", "standalone", "S2", &src];
+    let recorded = run(&root, &[&verb[..], &["--as", "spec-fidelity"]].concat());
+    let said = "CLEAR recorded for standalone-tasks S2";
+    assert!(recorded.stdout.contains(said), "{}", recorded.stderr);
+    let text = std::fs::read_to_string(home.join("plan-review.json")).unwrap();
+    let record: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(record["tasks"]["S2"]["verdict"], "CLEAR");
+    assert!(record["tasks"].get("S3").is_none(), "{text}");
+    let left = delta();
+    assert!(left.stdout.contains("-blocks-S3-"), "{}", left.stdout);
 }

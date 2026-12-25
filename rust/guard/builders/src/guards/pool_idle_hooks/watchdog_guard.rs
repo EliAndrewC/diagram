@@ -17,7 +17,9 @@ use super::autostart::{answer, coordinator_tree};
 use super::common_of;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Reply;
-use l7r_lane::lane_wake::{agent, session_proc, watchdog::guard};
+use l7r_lane::lane_wake::watchdog::guard;
+use l7r_lane_facts::agent;
+use l7r_lane_facts::session_proc;
 
 // PROCESS: NONE - What a session's start waits past the running guard's own look, in seconds: its waking and ending.
 const HANDOVER_S: f64 = 5.0;

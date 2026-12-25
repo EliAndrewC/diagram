@@ -8,7 +8,6 @@ use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::git;
 
 use super::super::super::tests::{fx, fx_uncommitted, Fx};
 
@@ -112,12 +111,6 @@ pub fn landing(tag: &str) -> Fx {
     }
     let fx = fx_uncommitted(tag);
     begun(&fx.root);
-    git(&fx.root, &["add", "-A"]);
-    git(&fx.root, &["commit", "-qm", "start"]);
-    let origin = fx.dir.join("origin.git");
-    let origin = origin.to_string_lossy();
-    git(&fx.root, &["clone", "-q", "--bare", ".", &origin]);
-    git(&fx.root, &["remote", "add", "origin", &origin]);
-    git(&fx.root, &["fetch", "-q", "origin"]);
+    l7r_gate_land_run::testkit::over_origin(&fx.dir);
     fx
 }

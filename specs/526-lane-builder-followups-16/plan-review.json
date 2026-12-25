@@ -1,0 +1,1685 @@
+{
+ "feature": "526-lane-builder-followups-16",
+ "tasks": {
+  "T11": {
+   "section_sha256": "7875bbec2b81886aeffaa1aea6b382a3a368a24ccd55041c9bf5cec8b2e29b89",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "An ejected later hand-in answers a dependent's wait where no revert line on staging names it and develop holds it (Approach, item 7)",
+     "class": "within",
+     "why": "This is the task line's own rule: a repair never reverted that develop holds answers."
+    },
+    {
+     "id": "D2",
+     "summary": "Ejected and reverted, or ejected, unreverted and not on develop: answers nothing (item 7)",
+     "class": "within",
+     "why": "The line's two conditions are no revert and develop holds it; a repair failing either is outside what it asks to answer."
+    },
+    {
+     "id": "D3",
+     "summary": "The two older conditions stay: the snapshot's tip holds the repair and X's revert does not (item 7)",
+     "class": "within",
+     "why": "The line asks only that an ejected repair stop being passed over; these keep a wait where the work is missing from the snapshot, the goal item 1 states."
+    },
+    {
+     "id": "D4",
+     "summary": "repaired, repair_after, unreverted.rs answer, red/stands.rs and red/fixed.rs keep the plain test; first.rs and red.rs's charge take the fix through waits.rs (item 8)",
+     "class": "within",
+     "why": "The line names later() alone. The plan read the other readers and gives for each why the case does not arise or the question differs, so no reader is left with the defect as an exception. Judged on the plan's account; the code was not read."
+    },
+    {
+     "id": "D5",
+     "summary": "A repair itself ejected and mended by a second repair keyed to it is not fixed here; filed as T27, to land before T12 (Found and left)",
+     "class": "within",
+     "why": "Another cause than the line's: there the repair does not stand and the next repair is never looked up. The line's rule is delivered whole, and the neighbor is filed with an order, not dropped or excepted."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T34": {
+   "section_sha256": "ca72d34936e969b73533d8dd9e60fda6ba1c26afe9a1e24a38274c577e08da17",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T34-approach",
+     "summary": "The moot is asked at every link of the walk from the red change's repair to later repairs, by R= or C=",
+     "class": "within",
+     "why": "This is the defect the task line names, mended for a chain of any length rather than the second link alone."
+    },
+    {
+     "id": "T34-2",
+     "summary": "An ejected repair with nothing said of it still answers nothing",
+     "class": "within",
+     "why": "The task asks for an answered moot to count; a red change with no answer is still owed one, as T27's rule has it."
+    },
+    {
+     "id": "T34-7",
+     "summary": "Precedence: the first link's moot before any hand-in; at one repair with several hand-ins, a standing mend before a moot further on",
+     "class": "within",
+     "why": "The red change is answered either way, so no case the task covers is left standing; the order only picks which answer is reported."
+    },
+    {
+     "id": "T34-8",
+     "summary": "An ejection that filed no repair is followed to no hand-in; a C= moot of that change answers it",
+     "class": "within",
+     "why": "With no repair id no hand-in can name it, and matching an empty repair_of would take an unrelated line for an answer; the moot still reaches it, so the asked behavior is not withheld."
+    },
+    {
+     "id": "T34-9",
+     "summary": "The readers of standing are left as they are, mended.rs carries the cut to staging's tip for this moot as for the first, and waits.rs is unchanged",
+     "class": "within",
+     "why": "The plan checks the other readers of moots and states that none walks such a chain, so the rule is carried through rather than excepted; waits.rs has it since T27."
+    },
+    {
+     "id": "T34-3-6",
+     "summary": "Tests run on the old code first; green exits by unit, tier-step and carry tests; a red exit is recorded and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "How the work is shown to work; nothing asked is dropped, and giving up is not left to the session."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T63": {
+   "section_sha256": "646e13910513cbae7e626e06859cbe33ba3c384d9a349cff7fd1ec90066b779e",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Comments and one record only, no code change",
+     "class": "within",
+     "why": "The task asks for citations, Asserts lines and an untested_by_design record; none of it needs a change of behavior."
+    },
+    {
+     "id": "D2",
+     "summary": "The owner's rule is put above the pointer's at the two citations and three tests found by grep; the pointer rule's own directory and generated records are left",
+     "class": "within",
+     "why": "These are the start and line sites and the three tests the task names, all of them; what is left out is the pointer's own card and generated files, not code citing it alone."
+    },
+    {
+     "id": "D3",
+     "summary": "The pointer's lines stay beneath the owner's",
+     "class": "within",
+     "why": "The task says to cite the owner's rule first, not instead."
+    },
+    {
+     "id": "D4",
+     "summary": "One untested_by_design entry naming the test file in place of 29 entries, narrowed if a later case there asserts the rule",
+     "class": "within",
+     "why": "It covers the same 29 cases the task asks to have listed, in the form the plan cites process-format.md as allowing. The count of entries is the session's wording of the task, not the GM's, and the stated bound keeps the entry from covering a case that does assert the rule."
+    },
+    {
+     "id": "D5",
+     "summary": "Exits: green on make builder-checks; red is recorded and the task set down, a claim that it cannot be done going to the arbiter",
+     "class": "within",
+     "why": "No part of the work is dropped by it: a failure is recorded and an impossibility claim is ruled on by another."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T42": {
+   "section_sha256": "5dd8a9f2d1709fc932f35291838699d775e83f9771881cb55fdf0b801568b33a",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "The route needs a red promotion batch in the lane's log and a stated reason; without them it is refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM set the condition himself: 'when they are critical showstopper bugs that are ruining our ability to have good throughput'. One red batch is enough, and the session judges whether the red is chance, so no flaky test that stops promotion is shut out."
+    },
+    {
+     "id": "D-b-pick",
+     "summary": "The commit must be on staging and not ejected; it is picked alone onto develop's tip",
+     "class": "within",
+     "why": "The request is to get the fix onto develop ahead of the queue; taking it alone is that."
+    },
+    {
+     "id": "D-b-refusal",
+     "summary": "A fix that does not apply without changes staging holds ahead, or that adds nothing, is refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a fix cannot be put on develop alone; carrying the changes ahead of it would expedite unpromoted work the GM did not ask to expedite. A fix that adds nothing is on develop already. The session can still write the fix so that it applies to develop."
+    },
+    {
+     "id": "D-c",
+     "summary": "The named crates' tests run afresh, then promotion's own checks on this one change; a red moves nothing",
+     "class": "within",
+     "why": "The request is to expedite, not to skip tests; the wait removed is the queue's."
+    },
+    {
+     "id": "D-d",
+     "summary": "Tests run in a standing scratch tree at the critical compile place while promotion goes on",
+     "class": "within",
+     "why": "Where the tests run; it keeps promotion's throughput, which is the request's purpose."
+    },
+    {
+     "id": "D-e",
+     "summary": "Promotion's runner is stopped only for the swap and started again on every way out",
+     "class": "within",
+     "why": "The mechanics of moving develop, with the shortest pause."
+    },
+    {
+     "id": "D-f",
+     "summary": "If code moved develop, test again, three tries; if it moved in the moment of the stop, refuse and run again; filings of documents alone need no new test",
+     "class": "within",
+     "why": "It delays a fix under a race and denies none: the command can be run again."
+    },
+    {
+     "id": "D-g",
+     "summary": "Staging takes develop's new commit by merge first, then develop moves by compare-and-swap",
+     "class": "within",
+     "why": "The link the hand-made move also made; it limits nothing asked for."
+    },
+    {
+     "id": "D-h",
+     "summary": "One log line records the move; nothing goes to main by this command",
+     "class": "within",
+     "why": "The GM asked for develop and did not name main."
+    },
+    {
+     "id": "rules",
+     "summary": "EXPEDITE_BYPASSES_FULL_GATE gains develop_for_chance_red and develop_tests_first; its rules for main are unchanged",
+     "class": "within",
+     "why": "It records develop's case as built in D-a and D-c."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T67": {
+   "section_sha256": "47f5215accbbbc3e3660d66782c3c72d75aa04da66c6feaa102215003412395d",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T67-owner",
+     "summary": "The backup push of staging and develop is placed under UNLANDED_WORK_BACKED_UP as two card rules, not under an ident of its own or one of three other idents",
+     "class": "within",
+     "why": "The task line offers exactly this choice (a rule of UNLANDED_WORK_BACKED_UP or an ident of its own); the GM's purpose for the push, a backup out of an abundance of caution, is that decision's subject."
+    },
+    {
+     "id": "T67-two-rules",
+     "summary": "The rules are staged_pushed_when_stuck and staged_push_holds_nothing",
+     "class": "within",
+     "why": "The first is the GM's 2026-11-28 word (a push only when something has kept work from progressing for some commits or time); the second is accepted D16 (a failed push holds nothing, said once). The plan attributes the first to the GM and the rest to D16 and the code."
+    },
+    {
+     "id": "T67-docs-only",
+     "summary": "Documents, comments and citations alone; STAGE_BACKUP_S, STAGE_BACKUP_COMMITS and LOCK_WAIT_S are recorded in ident.json and no value moves",
+     "class": "within",
+     "why": "The task is docs/tooling and asks for a placement; it asks for no change of behavior, and D16's bounds stand as accepted."
+    },
+    {
+     "id": "T67-comment",
+     "summary": "The STAGE_BACKUP_COMMITS comment (fires only in a burst) is corrected to what the log shows, the value left",
+     "class": "within",
+     "why": "Restating a claim the measurement contradicts reduces nothing asked."
+    },
+    {
+     "id": "T67-count-bound",
+     "summary": "The count bound causing about three staging pushes an hour is not changed here; filed as T89, to land before T88",
+     "class": "within",
+     "why": "The GM allowed a bound of commits or of time and named an hour as plenty, not as a limit; the value is a GUESS knob in D16. T67 asks only for the owner, and the finding is stated openly, measured and filed with an order, not dropped."
+    },
+    {
+     "id": "T67-done",
+     "summary": "Done when the settings stand in ident.json, backup.rs cites the rules and a test's Asserts line names each",
+     "class": "within",
+     "why": "This is the placement the task asks for, made checkable."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T43": {
+   "section_sha256": "b553ddb7f9b4507d48ac52bf5386a6335d60ab507f01161d3ca03af8352a187f",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T43@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T43's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "57b2e26b88ac9acbfa8d5693afb058c14606b185736e75c628b56dc2a8f251ce",
+    "reviewed": "2026-12-24",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "decision-1-background",
+      "summary": "The read runs in the background idle check and wakes the session, instead of holding the Stop.",
+      "class": "within",
+      "why": "The message is on the GM's screen before any Stop hook runs, so the session is still made to give the fix; nothing he asked for is lost."
+     },
+     {
+      "id": "decision-2-readers-agree",
+      "summary": "A first read, then two confirming reads; a hold only where all agree.",
+      "class": "within",
+      "why": "How the separate LLM check he named is built; it sets precision, and his own case is held."
+     },
+     {
+      "id": "decision-3-once-a-message",
+      "summary": "Each message is read once and held at most once.",
+      "class": "within",
+      "why": "The session is told of every hold; saying it once drops no message from the check."
+     },
+     {
+      "id": "answer-to-a-hold-not-read",
+      "summary": "The session's answer to a hold is not itself read.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Unchanged since round 1, where it was ruled LEGITIMATE: reading the answer to a hold can hold the answer in turn, a loop that defeats the check's purpose."
+     },
+     {
+      "id": "decision-4-no-escape-word",
+      "summary": "The hold speaks once and blocks nothing; no escape word.",
+      "class": "within",
+      "why": "Form of the hold only."
+     },
+     {
+      "id": "decision-5-failed-read",
+      "summary": "A failed read says nothing to the session and leaves a failed-open row in the guard log.",
+      "class": "within",
+      "why": "A failure is recorded and visible; no class of message is excluded by it."
+     },
+     {
+      "id": "tool-and-process-faults-off",
+      "summary": "Holds on a tool's or a process's fault stay off, filed as T64, landing before T44.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Unchanged since round 1, where it was ruled LEGITIMATE: 3 of 3 holds measured wrong, and it is deferred to a filed task with a landing order, not dropped."
+     },
+     {
+      "id": "longer-messages-of-turns-the-GM-did-not-start-off",
+      "summary": "Messages of more than one line in turns the GM did not start stay off, filed as T81, landing before T44.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "This is round 1's blocked item, now measured: 5 holds in 300 sampled messages, 2 right at most. Waking the session mostly wrongly would defeat the purpose and spend the turns RN-261 complains of. It is deferred to a filed task, on the same ground as the tool faults."
+     },
+     {
+      "id": "one-line-replies-to-notices-not-read",
+      "summary": "One-line replies to notices are never read, with no reason, no measurement and no task.",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "Round 1 blocked the exclusion of every message in a turn the GM did not start; this is the part of it left unanswered. The sample was of messages of more than one line and T81 is stated for the longer messages, so neither covers these. RN-262 asks about the checks of the session's messages and excepts none by length; an admission such as 'That was too slow on my part' fits on one line. The words 'never the one-line replies to notices' are the task line's, the session's own, not the GM's. Cure: run the frozen prompts on a sample of them and apply the same bar, live if most holds are right, otherwise in T81; or widen T81 to name them and say here that they are off until then."
+     },
+     {
+      "id": "builder-and-headless-stops-not-read",
+      "summary": "A builder's or any headless session's Stop is not read.",
+      "class": "within",
+      "why": "The GM asked about the checks of the coordinating session's messages to him; a builder's final message does not go to him."
+     },
+     {
+      "id": "ok-lines-only-not-read",
+      "summary": "A message holding nothing but ..._OK: lines is not read.",
+      "class": "within",
+      "why": "Such a message is hook escape lines and is no statement to the GM."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
+  },
+  "T59": {
+   "section_sha256": "d00d3659c35b9a52158cc1a9508089569cd9c73661a6c309b0dd1ec1089ef5da",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T59@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T59's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "f1c795ec8b92fe7ac66a78cb486ad51d60b9eb7b19e5cc20d7b308c2e8114716",
+    "reviewed": "2026-12-24",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "7-base-run",
+      "summary": "A prefix red both ways is asked a third run, the shortest prefix holding the base of every cure it lacks, with its cures; not red, the search goes on past it",
+      "class": "within",
+      "why": "It is the task's fix: that run has neither false red, so the sound change is no longer charged there."
+     },
+     {
+      "id": "7-disjoint",
+      "summary": "The search also goes on where any two of the runs each name a failing case of every red unit and share none; the prefix's own two runs are compared first",
+      "class": "within",
+      "why": "A red of the prefix's own would be in every one of the runs, so disjoint cases show it has none."
+     },
+     {
+      "id": "7-charge",
+      "summary": "Where the search ends on a prefix red both ways, each change from it to the base is reverted alone from the base run, and the first whose removal takes the red (or one named case of it) away is ejected",
+      "class": "within",
+      "why": "Answers round 1's finding for a red that one change brings: the change that brought it is charged, not the first in the chain."
+     },
+     {
+      "id": "7-one-ejected",
+      "summary": "The first change so found is ejected and no more are asked",
+      "class": "within",
+      "why": "One charge for each bisection; a second red change is met by the next snapshot."
+     },
+     {
+      "id": "8-left",
+      "summary": "Where no single removal takes a red away, the first red prefix's change is charged, as today, and this is called no task because no run of the chain's changes tells the changes apart",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "It leaves the outcome the task's line names (a change with neither red is ejected), and the impossibility it rests on does not hold for the first case it lists. Chain c1 (sound, the first red prefix), c2 and c3 each bringing the same red, c4 the cure's base, runs naming no case: each single removal stays red, so c1 is ejected. The base run with c2 and c3 both reverted and c1 kept is not red, which clears c1. The list also omits a case: c2 reds one unit and c3 another. Reverting c2 turns its unit green, so by item 7's words the run no longer 'still names each red unit' and is not 'not red' either; c2 is not charged, nor c3, and c1 is, though the run did tell. For a cure or later change that needs the red change's code, or a revert that does not apply, the reason may hold; it has to be shown for those alone."
+     },
+     {
+      "id": "8-not-asked",
+      "summary": "A merge, a revert or a change ejected already is not asked at the charge",
+      "class": "within",
+      "why": "The tier ejects none of them, so asking could lead to no charge; what is charged instead falls under 8-left."
+     },
+     {
+      "id": "9-stands-before",
+      "summary": "stands_before counts a suite red both ways only where the two runs share a failing case of it or either names none; no base run there",
+      "class": "within",
+      "why": "Carries the fix to the other site with the same cause; a change spared there is still bisected by the new rule."
+     },
+     {
+      "id": "9-untouched",
+      "summary": "red_repair, step 2a's run at the charge and the batch's bisection are left as they are",
+      "class": "within",
+      "why": "By the plan's account none of them reads a prefix red both with and without a cure whose base it lacks."
+     },
+     {
+      "id": "3-tests-first",
+      "summary": "The scenario tests are run on the old code first, since the defect was read and never observed",
+      "class": "within",
+      "why": "Shows the defect before the fix; narrows nothing."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
+  }
+ },
+ "blocks": {
+  "### T11 (promotion held on 2026-12-24 by a repair ejected though `develop` held it)": {
+   "sha256": "00831de23ee907368637e85c582a05f90a9918a4d90e10250a496be38c9f514d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "be8d5acb7793be29e66f5ce9f8372f088049b72b142393c0828e746e71f7df8e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T12 (develop's kept tools were built again for changes no tool is compiled from)": {
+   "sha256": "f5568af93044c1b417ecff7fbdaf98829c37969f2915f4c51a4505ab84d5b453",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "67180ffc217df85816de5aade388000413317d8714e7e99d0f5e263893297408",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (the repair of an ejected repair answers no wait on the first change; found in the code by T11)": {
+   "sha256": "c6e2c789629c05061b93b89c0a8754cd3f5497d3c6f5754211b9318d2eb8f529",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "d6c05cbacf3fc89739ee68198530f0ccd745de14309147f0e1b79c6bf8cfcfa4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 (a moot of the repair of an ejected repair leaves the red change standing; found in the code by T27)": {
+   "sha256": "61fd00566fd7d5192d4688db356c75420bbf353b19526daa3b69cb39de3e4d88",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "0232267e73a10a358f8ecab8dd22af33e74d91c61f7782051a29b47498de9d38",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T35 (a bisection prefix that lacks an ejected repair runs with the mend on top of it alone; found in the code by T27)": {
+   "sha256": "7d36530473638cd598c1ee0dfad46e8c10c9901be0e59e987187deb42f8a71ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "da0633c6aa5822df0608d27f6325bdb98fdadbd9543317d3acd0f4dcc5150e2f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T46 (a `[blocking]` hand-in run as a cure on a prefix that lacks what it was built on is charged for that absence; found in the code by T35)": {
+   "sha256": "f294145c33711f048aed6eddff4a222b7e7b57e651789c3d2339d4edfee70d7b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "82859b80843d621621ab39e81a00d69ede279e534678443b64957494627d176a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 (526 T49's finding: the watch on the lane's watchdog cited a pointer rule alone)": {
+   "sha256": "d8fb16a10770fe51b3b01c390062da624133ba9d24daccccc62d1b18700c6d2a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "4d2942fbd4d69cd74540fe4cf0eaf4c992373930ac621e0103ebe8916fabbf1a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T42 (a fix of a chance test waited on staging behind the promotion batches it mends; the GM asked for it on develop at once, 2026-12-24)": {
+   "sha256": "0c7383d4e3ae814eb7ddfce833fb373a08e9bd70bca4bd43dcb1a2ceebcd01fe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "9c30dd22fb0ed666f6c3176833838a0f4d29e579b96491e0845a6897defd0cc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (the backup push of `staging` and `develop` had no owner; found by 526 T54)": {
+   "sha256": "05a3920a99ff40a849e9ee70fa24c95392f49d2e012ebc0a7bc4ebdb0db57734",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "7f7f56310fb1b6330488d819b02cefba39c719d8c12451340df835261dee3119",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T43 (a message that admits a lapse and says nothing that mends it is held; RN-262)": {
+   "sha256": "390457f92b8b03bd8ac21ced59b936490f6b56bd673b0178af65e58c343b77df",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "479a57581c2cb11700a5179302d87888a71f1a29a21be8884cd27ddf6812ae4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T59 (a bisection prefix red both with a cure and without it, for two reasons, charges a change that has neither; found by T46's plan review)": {
+   "sha256": "2f8d6b89591b0d3d16ec3d9242237a34c4ccf21110f220942aec6eb057ad106b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "8be14471c3b36bec58a10b98525a1055c622a4d422ed2521339d55b2c53c4861",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T45 (`make procedure-close` opened every agent file of every session, found by the timing of its tests, 2026-12-24)": {
+   "sha256": "2f848b0d238fe24ff79317c638abed024fa3bb285bb431030aba7858fe6d7dab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "f374e98be0f92d9a5fe06c33054634075e2064583fbb14234760f052b48c18cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T91 (a snapshot cut before a waiting `[blocking]` cure is red for develop's own red, and its first change is ejected for it; found by T59's scenario tests)": {
+   "sha256": "ebf97c531104b0653541ff637657fa5c2b69183ea3ce6116674a99e6ee9b68f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "f9a6d41f7b3cd8ec7a2e6134f35159fcc0ab8a165d7d20054cac2f21dcaa1fa0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T11 (promotion held on 2026-12-24 by a repair ejected though `develop` held it)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "An ejected later hand-in answers a dependent's wait where no revert line on staging names it and develop holds it (Approach, item 7)",
+     "class": "within",
+     "why": "This is the task line's own rule: a repair never reverted that develop holds answers."
+    },
+    {
+     "id": "D2",
+     "summary": "Ejected and reverted, or ejected, unreverted and not on develop: answers nothing (item 7)",
+     "class": "within",
+     "why": "The line's two conditions are no revert and develop holds it; a repair failing either is outside what it asks to answer."
+    },
+    {
+     "id": "D3",
+     "summary": "The two older conditions stay: the snapshot's tip holds the repair and X's revert does not (item 7)",
+     "class": "within",
+     "why": "The line asks only that an ejected repair stop being passed over; these keep a wait where the work is missing from the snapshot, the goal item 1 states."
+    },
+    {
+     "id": "D4",
+     "summary": "repaired, repair_after, unreverted.rs answer, red/stands.rs and red/fixed.rs keep the plain test; first.rs and red.rs's charge take the fix through waits.rs (item 8)",
+     "class": "within",
+     "why": "The line names later() alone. The plan read the other readers and gives for each why the case does not arise or the question differs, so no reader is left with the defect as an exception. Judged on the plan's account; the code was not read."
+    },
+    {
+     "id": "D5",
+     "summary": "A repair itself ejected and mended by a second repair keyed to it is not fixed here; filed as T27, to land before T12 (Found and left)",
+     "class": "within",
+     "why": "Another cause than the line's: there the repair does not stand and the next repair is never looked up. The line's rule is delivered whole, and the neighbor is filed with an order, not dropped or excepted."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T12 (develop's kept tools were built again for changes no tool is compiled from)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T12-rule",
+     "summary": "A changed file counts only if it is on the union of the three programs' .d lists; 516 T51's comment compare is asked of the rest",
+     "class": "within",
+     "why": "It is the task line's own instruction: compare what the binary compiles."
+    },
+    {
+     "id": "T12-not-by-name",
+     "summary": "Test-only files are found by cargo's lists, not by file name",
+     "class": "within",
+     "why": "A choice of how; it reaches every test-only file, held_git and testkit included, so nothing asked is lost."
+    },
+    {
+     "id": "T12-adopt",
+     "summary": "A build taken over takes the compiled list with it",
+     "class": "within",
+     "why": "A build is taken over only where no counting line moved, so the list still holds; it keeps the rule working across successive moves."
+    },
+    {
+     "id": "T12-no-list-fallback",
+     "summary": "Where one of the three lists cannot be read, none is kept and every file counts as today",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Without a list what the binary compiles is not known, so the rule cannot be applied; answering from the kept build there would break the constraint that a verdict comes from the code it judges."
+    },
+    {
+     "id": "T12-manifests-count",
+     "summary": "Cargo.toml, Cargo.lock, build.rs, the toolchain file and .cargo/ always count, so a change of test-only dependencies still builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These files decide what is compiled and the lists do not name them all, so the lists cannot show such a change to be quiet; dropping them would remove the line the safety argument rests on."
+    },
+    {
+     "id": "T12-mod-line",
+     "summary": "A changed `mod tests;` line in a compiled file still builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule is safe only because a mod line that brings a file in is itself a counted change; counting every mod line is that safeguard."
+    },
+    {
+     "id": "T12-inline-tests",
+     "summary": "A change only to tests written inside a compiled file still builds all three programs",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks for no rebuild on a move that changes only comments and tests, and to compare what the binary compiles; a test item inside a compiled file is a test and is not compiled into the program. The plan gives no reason but rarity (1 build of 120), and a small saving is not an impossibility, not implied by the request, and does not defeat its purpose. It is bundled with two unlike cases whose safety reason does not cover it. RN-259, in this same request, says an exception to an agreed performance rule is either dropped or taken to the GM, not left in a line of a plan."
+    },
+    {
+     "id": "T12-sites-left",
+     "summary": "tools_unedited and the two compares in tools_older keep the old compare",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The list is sound only when one side of the compare is the build it came from: against a branch or the tree's own HEAD, a file brought in by an already committed mod line is on no list, so an edit to it would be wrongly dropped. A branch tip or HEAD need not have a kept build. Judged on the plan's statement of what these sites compare, the bundle holding no code."
+    },
+    {
+     "id": "T12-order",
+     "summary": "Lands before T23",
+     "class": "within",
+     "why": "Order only."
+    },
+    {
+     "id": "T12-benefit",
+     "summary": "The saving is restated from the line's 82 min/day to about 12 min/day after 516 T51",
+     "class": "within",
+     "why": "A corrected estimate; it asks for no less work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T12 (develop's kept tools were built again for changes no tool is compiled from)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-compiled-list",
+     "summary": "A changed file counts only if it is on the union of cargo's three .d lists kept beside develop's build",
+     "class": "within",
+     "why": "The task line asks to compare what the binary compiles; this is that list."
+    },
+    {
+     "id": "T12-closing-test-module",
+     "summary": "A changed file is compared once more without the #[cfg(test)] module that closes it",
+     "class": "within",
+     "why": "Carries the rule to tests written inside a compiled file, the case round 1 ruled NOT LEGITIMATE to leave out; it takes in the 1 build of 120 the replay found there."
+    },
+    {
+     "id": "T12-test-item-with-code-after",
+     "summary": "A changed test item with code after it in a compiled file still builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The compare is of lines, and the same lines can be a string literal of the program, so leaving them out could keep a build whose program is not the tree's, which defeats the purpose of skipping only builds that change no tool. The replay's 24 needless builds are all accounted for by the three cases handled (14 + 9 + 1), so none of the 120 falls here."
+    },
+    {
+     "id": "T12-mod-line",
+     "summary": "A changed `mod tests;` line in a compiled file still builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The list is safe only because the line that brings a new file in always counts; excusing mod lines removes that ground. None of the 24 needless builds was of this kind."
+    },
+    {
+     "id": "T12-manifests-count",
+     "summary": "Cargo.toml, Cargo.lock, build.rs, the toolchain file and .cargo/ always count, so a test-only dependency change still builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They can change the program and the .d lists do not record what they change, so a kept build could answer for another program. None of the 24 needless builds was of this kind."
+    },
+    {
+     "id": "T12-no-list-fallback",
+     "summary": "Where one of the three lists cannot be read, none is kept and every file counts as today",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With no complete list there is nothing to show that a changed file is outside the programs; a build is the only sound answer."
+    },
+    {
+     "id": "T12-adopt-carries-list",
+     "summary": "A build taken over takes its list with it",
+     "class": "within",
+     "why": "Needed for the rule to hold on the next move; no line that brings a file in moved."
+    },
+    {
+     "id": "T12-sites-changed",
+     "summary": "tools_adopt, tools_alike, tools_same, tools_same_at, tools_beside and the compare in tools_older of the filing's own files take the new compare",
+     "class": "within",
+     "why": "Carries the rule to every compare with a kept build, one more than at round 1, as the GM's RN-259 asks of a rule agreed on."
+    },
+    {
+     "id": "T12-sites-left",
+     "summary": "tools_unedited and the other compare in tools_older keep the old compare",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Neither side is the build the list came from, so a file brought in by a line committed since would be on no list and its edit missed. The stated reason covers the list, not the closing-test-module compare; that part stands because neither site compares a move of develop with its kept build, which is what the task asks about."
+    },
+    {
+     "id": "T12-word-origin",
+     "summary": "tools_older_key names word-origin beside find, turning test-l7r-gate.10.sh green",
+     "class": "within",
+     "why": "A known red test fixed in the same step, as the GM's fix-as-we-go rule asks; it narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T27 (the repair of an ejected repair answers no wait on the first change; found in the code by T11)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-walk",
+     "summary": "One walk of later hand-ins, on from each ejected repair to those answering its own repair, read by the wait, the bisection prefixes and the carry of a cut",
+     "class": "within",
+     "why": "It is the task's defect: later() read the first repair entry alone, and repaired() missed it the same way. The carry shares the cause and is taken too, which widens the fix."
+    },
+    {
+     "id": "T27-A2",
+     "summary": "T11's rule stands; an ejected and reverted repair answers nothing by itself; each link is asked whether the change's revert holds it",
+     "class": "within",
+     "why": "The task asks that the mend free the wait, not the reverted repair, whose work is off the branch."
+    },
+    {
+     "id": "T27-A7",
+     "summary": "An ejected repair's own tasks are not followed, only hand-ins answering its repair or sharing a task of the first change",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A hand-in sharing only a task the first change lacks is no evidence that the first change's work is back; following it would lift a wait while the work is missing, against the task's purpose. A repair keyed main r<n> owns no task, so the shape the task names loses nothing."
+    },
+    {
+     "id": "T27-A8",
+     "summary": "A moot on an ejected repair, or on its own repair, further along the chain answers the wait",
+     "class": "within",
+     "why": "Same meaning as a moot of the first repair, and it covers r326-class chains that ended moot (r329, r712), where no further repair would come."
+    },
+    {
+     "id": "T27-A9",
+     "summary": "unreverted.rs, red/fixed.rs, red/stands.rs, red/hand_ins.rs and lane_base's Repaired are looked at and left as they are",
+     "class": "within",
+     "why": "Each is given a reason it does not share the cause: it follows the next repair already, asks another question, or holds nothing up. The task names the wait and the bisection only."
+    },
+    {
+     "id": "T27-left-1",
+     "summary": "A red change fixed on top standing for ever where its repair's own repair was answered moot is filed as T34, before T12",
+     "class": "within",
+     "why": "Another reader than the two the task names, and no wait of a dependent; filed and ordered, not dropped or excepted."
+    },
+    {
+     "id": "T27-left-2",
+     "summary": "A bisection prefix running with the mend alone where the ejected repair was never reverted is filed as T35, before T12",
+     "class": "within",
+     "why": "The task's bisection defect is that repaired() does not find the mend, which is fixed. This is how many commits a prefix applies for a repair, already so for unreverted.rs's repairs; filed and ordered, not dropped or excepted."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T34 (a moot of the repair of an ejected repair leaves the red change standing; found in the code by T27)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-approach",
+     "summary": "The moot is asked at every link of the walk from the red change's repair to later repairs, by R= or C=",
+     "class": "within",
+     "why": "This is the defect the task line names, mended for a chain of any length rather than the second link alone."
+    },
+    {
+     "id": "T34-2",
+     "summary": "An ejected repair with nothing said of it still answers nothing",
+     "class": "within",
+     "why": "The task asks for an answered moot to count; a red change with no answer is still owed one, as T27's rule has it."
+    },
+    {
+     "id": "T34-7",
+     "summary": "Precedence: the first link's moot before any hand-in; at one repair with several hand-ins, a standing mend before a moot further on",
+     "class": "within",
+     "why": "The red change is answered either way, so no case the task covers is left standing; the order only picks which answer is reported."
+    },
+    {
+     "id": "T34-8",
+     "summary": "An ejection that filed no repair is followed to no hand-in; a C= moot of that change answers it",
+     "class": "within",
+     "why": "With no repair id no hand-in can name it, and matching an empty repair_of would take an unrelated line for an answer; the moot still reaches it, so the asked behavior is not withheld."
+    },
+    {
+     "id": "T34-9",
+     "summary": "The readers of standing are left as they are, mended.rs carries the cut to staging's tip for this moot as for the first, and waits.rs is unchanged",
+     "class": "within",
+     "why": "The plan checks the other readers of moots and states that none walks such a chain, so the rule is carried through rather than excepted; waits.rs has it since T27."
+    },
+    {
+     "id": "T34-3-6",
+     "summary": "Tests run on the old code first; green exits by unit, tier-step and carry tests; a red exit is recorded and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "How the work is shown to work; nothing asked is dropped, and giving up is not left to the session."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T35 (a bisection prefix that lacks an ejected repair runs with the mend on top of it alone; found in the code by T27)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A mend carries the never-reverted ejected repairs it is fixed on top of; a prefix applies those it lacks before the mend, oldest first (Approach, 5, 7)",
+     "class": "within",
+     "why": "The task line asks for this: apply both, in order."
+    },
+    {
+     "id": "D2",
+     "summary": "The chain is followed over any number of links; a reverted link is followed but not applied (7)",
+     "class": "within",
+     "why": "The task line covers only an ejected repair never reverted; a mend written after a revert does not hold that work."
+    },
+    {
+     "id": "D3",
+     "summary": "The run with a repair alone, which decides the charge, applies the brought repairs too (7)",
+     "class": "within",
+     "why": "The wrong charge is what the task names."
+    },
+    {
+     "id": "D4",
+     "summary": "A red change that stops at a prefix is left out; a mend that stops takes out those brought for it and is charged as step 2b has it (8)",
+     "class": "within",
+     "why": "The mend has had its base applied by then, as the task asks; step 2b is standing behavior."
+    },
+    {
+     "id": "D5",
+     "summary": "Both sources, unreverted.rs and waits.rs, take the rule through repaired (9)",
+     "class": "within",
+     "why": "Both are the sites the task line names."
+    },
+    {
+     "id": "D6",
+     "summary": "A mend whose done line answers no repair, one that shares the task alone, runs alone as today (9)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line covers every mend fixed on top of an ejected, unreverted repair, with no exception for how the mend was paired. Running alone as today is the defect itself: such a mend can fail to apply or be red for the missing repair and be charged, against the block's own goal (1). The reason given, that it names nothing to go back by, is not shown: the block says the tier pairs it by the shared task, which is a link. It is neither shown impossible nor filed. To clear: follow the shared task back too, or state why an unreverted ejected repair can never lie under such a mend."
+    },
+    {
+     "id": "D7",
+     "summary": "A blocking hand-in run as a cure before its own dependency is not fixed here; filed as T46, landing before T44 (Found and left)",
+     "class": "within",
+     "why": "The task line is about a mend and the ejected repair under it; a cure's built_on dependency is a different cause, and its fix is filed and ordered."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T35 (a bisection prefix that lacks an ejected repair runs with the mend on top of it alone; found in the code by T27)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A prefix applies the ejected, never reverted repairs it lacks before the mend, oldest first, followed back over every link (7)",
+     "class": "within",
+     "why": "The task line asks for both, in order; following further links is the same rule carried through."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair a revert took out is not applied but is followed (7)",
+     "class": "within",
+     "why": "The task line names only an ejected repair never reverted; the mend was written without the reverted work."
+    },
+    {
+     "id": "D3",
+     "summary": "Only repairs after the prefix's end are applied, and the repair-alone run that decides the charge applies them too (7)",
+     "class": "within",
+     "why": "Those before the end are already in the tree; the charge run is where the wrongful charge is made, so it must take the rule."
+    },
+    {
+     "id": "D4",
+     "summary": "A brought repair that does not apply at a prefix is left out and the mend tried without it (8)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A change that does not apply cannot be put in the tree, so 'apply both' is impossible there; the mend still gets its run rather than being charged for the other's failure to apply."
+    },
+    {
+     "id": "D5",
+     "summary": "A mend that stops takes out the repairs brought for it and is charged as step 2b has it (8)",
+     "class": "within",
+     "why": "The brought repairs are there only for the mend; the charge rule for a repair that does not apply is unchanged and not what the task asks to alter."
+    },
+    {
+     "id": "D6",
+     "summary": "A mend whose done line answers no repair is paired by its task and goes back to the ejected hand-ins that share a task with it (7)",
+     "class": "within",
+     "why": "This is round 1's NOT LEGITIMATE item put right: the mend paired by task alone no longer runs alone, and tests/later.rs is named for it."
+    },
+    {
+     "id": "D7",
+     "summary": "A task-paired mend does not go back to an ejected hand-in that another hand-in answers (7)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The mend fixed on top of that hand-in is the one whose done line answers it, and that pair is applied under D1. Bringing it for a mend that only shares its task, without its own answer, puts a known-red change into the run that decides the charge, so a sound mend would be charged for another's red: the very outcome the task exists to end."
+    },
+    {
+     "id": "D8",
+     "summary": "Both kinds of repair take the rule in repaired; carry.rs and the waits are left alone (9)",
+     "class": "within",
+     "why": "The task line names both sources; the others apply nothing."
+    },
+    {
+     "id": "D9",
+     "summary": "A blocking hand-in run as a cure before its own dependency is not fixed here, filed as T46 before T44",
+     "class": "within",
+     "why": "The task line is about an ejected repair and its mend; a cure's missing dependency is another defect, filed and ordered rather than dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T46 (a `[blocking]` hand-in run as a cure on a prefix that lacks what it was built on is charged for that absence; found in the code by T35)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T46-A7/A8 left out only after a red with it",
+     "summary": "A cure whose base the prefix lacks still runs there first, and is left out only by a second run once that prefix is red; the task line says left out there, or run with what it was built on.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's purpose is that the cure is not charged for the absence, and the second run gives that. Taken literally, leaving it out wherever any built_on commit is missing drops it from nearly every prefix and charges the red it cures to the chain's first change, the wrong ejection step 2a exists to prevent; bringing all of its base runs the red change too. Item 8 shows both concretely. The outcome is never less than the line's first way gives."
+    },
+    {
+     "id": "T46-A7 red without the cures",
+     "summary": "A prefix red with its cures and red again without them is a red prefix as any other, and a change red both ways is charged.",
+     "class": "within",
+     "why": "The task line concerns the cure being charged, and here it is not. The line's own first way (left out there) gives the same result in this case, so nothing asked for is dropped."
+    },
+    {
+     "id": "T46-A7 not red without the cures",
+     "summary": "The search goes on past the prefix and develop is not moved to it.",
+     "class": "within",
+     "why": "Keeps step 2a's rule that develop moves to no prefix lacking a blocking hand-in, while not charging the cure."
+    },
+    {
+     "id": "T46-A7 cure red itself",
+     "summary": "A cure red of its own is still charged, at the prefix that ends at it; a prefix lacking nothing of a cure's base is charged as today.",
+     "class": "within",
+     "why": "The line asks only that a cure not be charged for an absence; with its base present there is none."
+    },
+    {
+     "id": "T46-A7 no built_on",
+     "summary": "A done line with no built_on is read as needing nothing, as today.",
+     "class": "within",
+     "why": "The line covers a prefix that lacks a change the cure was built on; a done line that records none states no such lack."
+    },
+    {
+     "id": "T46-A9 cost",
+     "summary": "At most one more run for each red prefix that lacks a cure's base, none on a green one.",
+     "class": "within",
+     "why": "The cost of doing what the line asks; no requirement limits it."
+    },
+    {
+     "id": "T46-A10 sibling sites",
+     "summary": "stands_before counts a suite only where it is red both times, the stray check reads the run the prefix is judged by, and red_repair and the batch bisection are left alone because they apply no cure.",
+     "class": "within",
+     "why": "Carries the fix to the sites that share the cause; the two left alone cannot show it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T46-A2",
+     "summary": "Step 2a stands: a red only a blocking hand-in cures is charged to no change before it, develop moves to no prefix lacking one, a blocking hand-in red itself is charged.",
+     "class": "within",
+     "why": "The task line asks for a correction inside step 2a, not for its removal; the constraint keeps what the line takes as given."
+    },
+    {
+     "id": "T46-A7/A8",
+     "summary": "A cure whose base the prefix lacks still runs there first, and is left out only by a second run once that prefix is red; the task line says left out there, or run with what it was built on.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's outcome holds: a cure red only for the absence is not charged, since the prefix is run again without it before any charge. Taken literally, the first way drops the cure from nearly every prefix (built_on lists every commit the base held that main lacked, needed or not) and charges the red it mends to the chain's first change, which step 2a exists to prevent; the second brings nearly the whole chain, the red change with it, to each prefix. Either defeats the line's own purpose."
+    },
+    {
+     "id": "T46-A7b",
+     "summary": "Not red without the cures, the search goes on past the prefix and develop is not moved; a prefix that lacks nothing of a cure's base is charged as today.",
+     "class": "within",
+     "why": "The task line covers only a prefix lacking what the cure was built on; elsewhere the charge is right as it is, and not moving develop keeps step 2a."
+    },
+    {
+     "id": "T46-A7c",
+     "summary": "A done line with no built_on is read as needing nothing, as today.",
+     "class": "within",
+     "why": "The line's case is a cure lacking a change it was built on; where none is recorded there is no such change to name."
+    },
+    {
+     "id": "T46-A9",
+     "summary": "At most one more run for each red prefix that lacks a cure's base, none on a green one.",
+     "class": "within",
+     "why": "A stated cost, taking nothing from what was asked."
+    },
+    {
+     "id": "T46-A10",
+     "summary": "stands_before counts a suite only where it is red both times; the stray check reads the run the prefix is judged by; red_repair and the batch bisection are left alone, as neither applies cures.",
+     "class": "within",
+     "why": "Carries the same correction to each site sharing the cause; the two left alone do not have it."
+    },
+    {
+     "id": "T46-A6",
+     "summary": "Exits: scenario tests in tests/cures.rs and one flow test, the test run on the old code first.",
+     "class": "within",
+     "why": "How the fix is shown to work; it includes that a cure red itself and a change red both ways are still charged."
+    },
+    {
+     "id": "T46-FL",
+     "summary": "Left to T59, landing before T44: a prefix red with the cure for its absent base alone, and red without it for the red the cure mends, charges its last change with neither red its own, where the run without the cure names no case or fails one the snapshot fails too.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against the block's own goal (item 1) this leaves a wrong charge, so it is judged as a narrowing. The task line asks that the cure not be charged for the absence, and that holds here too: the one charged is the prefix's last change, not the cure. The line's own first way (left out there) has the same residue, so nothing it asked for is withheld. The two runs hold nothing that tells this case from a change red by itself, the wrong charge is not one this block introduces (a red prefix was charged before it), and it is named and filed as its own task with an order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T63 (526 T49's finding: the watch on the lane's watchdog cited a pointer rule alone)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Comments and one record only, no code change",
+     "class": "within",
+     "why": "The task asks for citations, Asserts lines and an untested_by_design record; none of it needs a change of behavior."
+    },
+    {
+     "id": "D2",
+     "summary": "The owner's rule is put above the pointer's at the two citations and three tests found by grep; the pointer rule's own directory and generated records are left",
+     "class": "within",
+     "why": "These are the start and line sites and the three tests the task names, all of them; what is left out is the pointer's own card and generated files, not code citing it alone."
+    },
+    {
+     "id": "D3",
+     "summary": "The pointer's lines stay beneath the owner's",
+     "class": "within",
+     "why": "The task says to cite the owner's rule first, not instead."
+    },
+    {
+     "id": "D4",
+     "summary": "One untested_by_design entry naming the test file in place of 29 entries, narrowed if a later case there asserts the rule",
+     "class": "within",
+     "why": "It covers the same 29 cases the task asks to have listed, in the form the plan cites process-format.md as allowing. The count of entries is the session's wording of the task, not the GM's, and the stated bound keeps the entry from covering a case that does assert the rule."
+    },
+    {
+     "id": "D5",
+     "summary": "Exits: green on make builder-checks; red is recorded and the task set down, a claim that it cannot be done going to the arbiter",
+     "class": "within",
+     "why": "No part of the work is dropped by it: a failure is recorded and an impossibility claim is ruled on by another."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T42 (a fix of a chance test waited on staging behind the promotion batches it mends; the GM asked for it on develop at once, 2026-12-24)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "The route needs a red promotion batch in the lane's log and a stated reason; without them it is refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM set the condition himself: 'when they are critical showstopper bugs that are ruining our ability to have good throughput'. One red batch is enough, and the session judges whether the red is chance, so no flaky test that stops promotion is shut out."
+    },
+    {
+     "id": "D-b-pick",
+     "summary": "The commit must be on staging and not ejected; it is picked alone onto develop's tip",
+     "class": "within",
+     "why": "The request is to get the fix onto develop ahead of the queue; taking it alone is that."
+    },
+    {
+     "id": "D-b-refusal",
+     "summary": "A fix that does not apply without changes staging holds ahead, or that adds nothing, is refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a fix cannot be put on develop alone; carrying the changes ahead of it would expedite unpromoted work the GM did not ask to expedite. A fix that adds nothing is on develop already. The session can still write the fix so that it applies to develop."
+    },
+    {
+     "id": "D-c",
+     "summary": "The named crates' tests run afresh, then promotion's own checks on this one change; a red moves nothing",
+     "class": "within",
+     "why": "The request is to expedite, not to skip tests; the wait removed is the queue's."
+    },
+    {
+     "id": "D-d",
+     "summary": "Tests run in a standing scratch tree at the critical compile place while promotion goes on",
+     "class": "within",
+     "why": "Where the tests run; it keeps promotion's throughput, which is the request's purpose."
+    },
+    {
+     "id": "D-e",
+     "summary": "Promotion's runner is stopped only for the swap and started again on every way out",
+     "class": "within",
+     "why": "The mechanics of moving develop, with the shortest pause."
+    },
+    {
+     "id": "D-f",
+     "summary": "If code moved develop, test again, three tries; if it moved in the moment of the stop, refuse and run again; filings of documents alone need no new test",
+     "class": "within",
+     "why": "It delays a fix under a race and denies none: the command can be run again."
+    },
+    {
+     "id": "D-g",
+     "summary": "Staging takes develop's new commit by merge first, then develop moves by compare-and-swap",
+     "class": "within",
+     "why": "The link the hand-made move also made; it limits nothing asked for."
+    },
+    {
+     "id": "D-h",
+     "summary": "One log line records the move; nothing goes to main by this command",
+     "class": "within",
+     "why": "The GM asked for develop and did not name main."
+    },
+    {
+     "id": "rules",
+     "summary": "EXPEDITE_BYPASSES_FULL_GATE gains develop_for_chance_red and develop_tests_first; its rules for main are unchanged",
+     "class": "within",
+     "why": "It records develop's case as built in D-a and D-c."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T67 (the backup push of `staging` and `develop` had no owner; found by 526 T54)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-owner",
+     "summary": "The backup push of staging and develop is placed under UNLANDED_WORK_BACKED_UP as two card rules, not under an ident of its own or one of three other idents",
+     "class": "within",
+     "why": "The task line offers exactly this choice (a rule of UNLANDED_WORK_BACKED_UP or an ident of its own); the GM's purpose for the push, a backup out of an abundance of caution, is that decision's subject."
+    },
+    {
+     "id": "T67-two-rules",
+     "summary": "The rules are staged_pushed_when_stuck and staged_push_holds_nothing",
+     "class": "within",
+     "why": "The first is the GM's 2026-11-28 word (a push only when something has kept work from progressing for some commits or time); the second is accepted D16 (a failed push holds nothing, said once). The plan attributes the first to the GM and the rest to D16 and the code."
+    },
+    {
+     "id": "T67-docs-only",
+     "summary": "Documents, comments and citations alone; STAGE_BACKUP_S, STAGE_BACKUP_COMMITS and LOCK_WAIT_S are recorded in ident.json and no value moves",
+     "class": "within",
+     "why": "The task is docs/tooling and asks for a placement; it asks for no change of behavior, and D16's bounds stand as accepted."
+    },
+    {
+     "id": "T67-comment",
+     "summary": "The STAGE_BACKUP_COMMITS comment (fires only in a burst) is corrected to what the log shows, the value left",
+     "class": "within",
+     "why": "Restating a claim the measurement contradicts reduces nothing asked."
+    },
+    {
+     "id": "T67-count-bound",
+     "summary": "The count bound causing about three staging pushes an hour is not changed here; filed as T89, to land before T88",
+     "class": "within",
+     "why": "The GM allowed a bound of commits or of time and named an hour as plenty, not as a limit; the value is a GUESS knob in D16. T67 asks only for the owner, and the finding is stated openly, measured and filed with an order, not dropped."
+    },
+    {
+     "id": "T67-done",
+     "summary": "Done when the settings stand in ident.json, backup.rs cites the rules and a test's Asserts line names each",
+     "class": "within",
+     "why": "This is the placement the task asks for, made checkable."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T43 (a message that admits a lapse and says nothing that mends it is held; RN-262)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "not-read-turns-the-GM-did-not-start",
+     "summary": "The reader skips every final message of a turn in which no message of the GM stands, so a lapse the coordinating session admits in a turn begun by a notice, a builder's return or a wake-up is never held.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "RN-262 asks to 'expand our checks of your messages' because 'you clearly identified a problem, and then there was no proposed fix'; it sets no limit to messages that answer him. Such a turn's message stands in the same session he reads, so an admitted lapse there leaves him to ask what is done about it, which is the plan's own stated goal defeated. Reading it is possible, and the plan gives no reason and no measurement for skipping it, nor files it. The no-loop reason in Decision 3 covers only the answer to a hold, a different case. The task line's 'never the one-line replies to notices' is the session's wording, not the GM's, and is narrower than skipping the whole turn class."
+    },
+    {
+     "id": "answer-to-a-hold-not-read",
+     "summary": "Decision 3, second half: the session's answer to a hold is not itself read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Reading it could wake the session over its own answer again and again; the hold has already asked for the fix, and the GM objects the same day (RN-261) to messages that waste turns and tokens. Judged apart from other turns the GM did not start."
+    },
+    {
+     "id": "tool-and-process-faults-off",
+     "summary": "Holds on a tool's or a process's fault stay off and are filed as T64, landing before T44; only the session's own lapses go live.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are 'a problem', so this narrows them. As measured all 3 such holds were wrong, so switching them on as built would catch no unfixed problem and spend a turn each time, against the request's purpose and RN-261. His own case is the session's own lapse and is held. The remainder is deferred to a filed task with a landing order, not dropped; the ruling rests on T64 being filed as stated."
+    },
+    {
+     "id": "Decision 1",
+     "summary": "The read runs in the background idle check and wakes the session, rather than holding the turn.",
+     "class": "within",
+     "why": "The message is on the GM's screen before any Stop hook runs, so holding the turn would not keep it from him; the session is still made to give the fix unasked."
+    },
+    {
+     "id": "Decision 2",
+     "summary": "A first read, then two confirming reads that must all agree before a hold.",
+     "class": "within",
+     "why": "How a fault is recognized; no kind of message or own lapse is excluded by rule."
+    },
+    {
+     "id": "Decision 3",
+     "summary": "Each message is read once and held at most once.",
+     "class": "within",
+     "why": "One hold asks for the fix; the request asks for no repetition."
+    },
+    {
+     "id": "Decision 4",
+     "summary": "No escape word; the hold speaks once and blocks nothing.",
+     "class": "within",
+     "why": "The request asks that a missing fix be caught; it sets no form of refusal."
+    },
+    {
+     "id": "Decision 5",
+     "summary": "A failed read says nothing to the session and leaves a row in the guard log.",
+     "class": "within",
+     "why": "A failure of the reader, not a carved-out case, and it is made visible."
+    },
+    {
+     "id": "not-read-builders-and-headless",
+     "summary": "Builders' and headless sessions' Stops are not read.",
+     "class": "within",
+     "why": "The GM speaks of the coordinating session's messages to him."
+    },
+    {
+     "id": "not-read-ok-lines",
+     "summary": "A message holding only ..._OK: lines is not read.",
+     "class": "within",
+     "why": "Such lines answer a guard and carry no prose to the GM."
+    },
+    {
+     "id": "live-only-where-mostly-right",
+     "summary": "A kind of hold goes live only where most of its holds are right on messages the prompts were not tuned on; the red exit goes to the arbiter.",
+     "class": "within",
+     "why": "How the check is shown to do its job; what it leaves off is ruled on separately above."
+    }
+   ],
+   "tasks": [
+    "T43"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T43 (a message that admits a lapse and says nothing that mends it is held; RN-262)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "decision-1-background",
+     "summary": "The read runs in the background idle check and wakes the session, instead of holding the Stop.",
+     "class": "within",
+     "why": "The message is on the GM's screen before any Stop hook runs, so the session is still made to give the fix; nothing he asked for is lost."
+    },
+    {
+     "id": "decision-2-readers-agree",
+     "summary": "A first read, then two confirming reads; a hold only where all agree.",
+     "class": "within",
+     "why": "How the separate LLM check he named is built; it sets precision, and his own case is held."
+    },
+    {
+     "id": "decision-3-once-a-message",
+     "summary": "Each message is read once and held at most once.",
+     "class": "within",
+     "why": "The session is told of every hold; saying it once drops no message from the check."
+    },
+    {
+     "id": "answer-to-a-hold-not-read",
+     "summary": "The session's answer to a hold is not itself read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1, where it was ruled LEGITIMATE: reading the answer to a hold can hold the answer in turn, a loop that defeats the check's purpose."
+    },
+    {
+     "id": "decision-4-no-escape-word",
+     "summary": "The hold speaks once and blocks nothing; no escape word.",
+     "class": "within",
+     "why": "Form of the hold only."
+    },
+    {
+     "id": "decision-5-failed-read",
+     "summary": "A failed read says nothing to the session and leaves a failed-open row in the guard log.",
+     "class": "within",
+     "why": "A failure is recorded and visible; no class of message is excluded by it."
+    },
+    {
+     "id": "tool-and-process-faults-off",
+     "summary": "Holds on a tool's or a process's fault stay off, filed as T64, landing before T44.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1, where it was ruled LEGITIMATE: 3 of 3 holds measured wrong, and it is deferred to a filed task with a landing order, not dropped."
+    },
+    {
+     "id": "longer-messages-of-turns-the-GM-did-not-start-off",
+     "summary": "Messages of more than one line in turns the GM did not start stay off, filed as T81, landing before T44.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is round 1's blocked item, now measured: 5 holds in 300 sampled messages, 2 right at most. Waking the session mostly wrongly would defeat the purpose and spend the turns RN-261 complains of. It is deferred to a filed task, on the same ground as the tool faults."
+    },
+    {
+     "id": "one-line-replies-to-notices-not-read",
+     "summary": "One-line replies to notices are never read, with no reason, no measurement and no task.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Round 1 blocked the exclusion of every message in a turn the GM did not start; this is the part of it left unanswered. The sample was of messages of more than one line and T81 is stated for the longer messages, so neither covers these. RN-262 asks about the checks of the session's messages and excepts none by length; an admission such as 'That was too slow on my part' fits on one line. The words 'never the one-line replies to notices' are the task line's, the session's own, not the GM's. Cure: run the frozen prompts on a sample of them and apply the same bar, live if most holds are right, otherwise in T81; or widen T81 to name them and say here that they are off until then."
+    },
+    {
+     "id": "builder-and-headless-stops-not-read",
+     "summary": "A builder's or any headless session's Stop is not read.",
+     "class": "within",
+     "why": "The GM asked about the checks of the coordinating session's messages to him; a builder's final message does not go to him."
+    },
+    {
+     "id": "ok-lines-only-not-read",
+     "summary": "A message holding nothing but ..._OK: lines is not read.",
+     "class": "within",
+     "why": "Such a message is hook escape lines and is no statement to the GM."
+    }
+   ],
+   "tasks": [
+    "T43"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T43 (a message that admits a lapse and says nothing that mends it is held; RN-262)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T43@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T43's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T43"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T59 (a bisection prefix red both with a cure and without it, for two reasons, charges a change that has neither; found by T46's plan review)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1-3,6",
+     "summary": "Goal, T46's rules kept, tests run on the old code first, exits",
+     "class": "within",
+     "why": "States the task line's own outcome and how it is shown; nothing asked is dropped."
+    },
+    {
+     "id": "7a",
+     "summary": "Two runs that each name a case of every red unit and share none are two reds; the search goes on past the prefix with no further run",
+     "class": "within",
+     "why": "Mends the line's defect: a change's own red would show in both runs."
+    },
+    {
+     "id": "7b",
+     "summary": "Else run the shortest prefix that holds the base of every cure lacked, with its cures; not red, go on past",
+     "class": "within",
+     "why": "Mends the line's defect where cases do not tell the reds apart."
+    },
+    {
+     "id": "8",
+     "summary": "Where that longer prefix is red too and the cases do not differ, the first red prefix is still charged, though its change may have no red; called a limit of the method and not a task to file",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This leaves part of the very defect in the task's line, a change with no red charged, and breaks the section's own goal (item 1). The ground given is impossibility, but it is shown only for runs of a prefix. The prefix before the charged one was not red both ways, so the red lies between the charged change and the base; the longer prefix with the charged change left out, run with the cures, holds the base and says whether that change brought the red, wherever the rest applies without it. The cases of the longer run are also not used: item 7 charges on any red there, even one naming a case that a complete list from the shorter prefix's runs lacks, which clears the change with no run. The cost ground (one repair) is not shown either: by item 13 the red change stays on staging, so while the red the cure mends stands, the next snapshot can charge the next innocent change the same way."
+    },
+    {
+     "id": "9a",
+     "summary": "stands_before counts a suite red both ways only where the runs share a failing case or either names none",
+     "class": "within",
+     "why": "A sibling site beyond the task's line, which names asked() alone; the change only tightens it."
+    },
+    {
+     "id": "9b",
+     "summary": "red_repair, step 2a's run and lane_snapshot's bisection are left unchanged",
+     "class": "within",
+     "why": "By the section's account none of them meets the state the line describes."
+    },
+    {
+     "id": "10,12",
+     "summary": "At most one more run for each different base, none where the tree is already run; one landing",
+     "class": "within",
+     "why": "Cost and delivery; narrows nothing asked."
+    }
+   ],
+   "tasks": [
+    "T59"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T59 (a bisection prefix red both with a cure and without it, for two reasons, charges a change that has neither; found by T46's plan review)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "7-base-run",
+     "summary": "A prefix red both ways is asked a third run, the shortest prefix holding the base of every cure it lacks, with its cures; not red, the search goes on past it",
+     "class": "within",
+     "why": "It is the task's fix: that run has neither false red, so the sound change is no longer charged there."
+    },
+    {
+     "id": "7-disjoint",
+     "summary": "The search also goes on where any two of the runs each name a failing case of every red unit and share none; the prefix's own two runs are compared first",
+     "class": "within",
+     "why": "A red of the prefix's own would be in every one of the runs, so disjoint cases show it has none."
+    },
+    {
+     "id": "7-charge",
+     "summary": "Where the search ends on a prefix red both ways, each change from it to the base is reverted alone from the base run, and the first whose removal takes the red (or one named case of it) away is ejected",
+     "class": "within",
+     "why": "Answers round 1's finding for a red that one change brings: the change that brought it is charged, not the first in the chain."
+    },
+    {
+     "id": "7-one-ejected",
+     "summary": "The first change so found is ejected and no more are asked",
+     "class": "within",
+     "why": "One charge for each bisection; a second red change is met by the next snapshot."
+    },
+    {
+     "id": "8-left",
+     "summary": "Where no single removal takes a red away, the first red prefix's change is charged, as today, and this is called no task because no run of the chain's changes tells the changes apart",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It leaves the outcome the task's line names (a change with neither red is ejected), and the impossibility it rests on does not hold for the first case it lists. Chain c1 (sound, the first red prefix), c2 and c3 each bringing the same red, c4 the cure's base, runs naming no case: each single removal stays red, so c1 is ejected. The base run with c2 and c3 both reverted and c1 kept is not red, which clears c1. The list also omits a case: c2 reds one unit and c3 another. Reverting c2 turns its unit green, so by item 7's words the run no longer 'still names each red unit' and is not 'not red' either; c2 is not charged, nor c3, and c1 is, though the run did tell. For a cure or later change that needs the red change's code, or a revert that does not apply, the reason may hold; it has to be shown for those alone."
+    },
+    {
+     "id": "8-not-asked",
+     "summary": "A merge, a revert or a change ejected already is not asked at the charge",
+     "class": "within",
+     "why": "The tier ejects none of them, so asking could lead to no charge; what is charged instead falls under 8-left."
+    },
+    {
+     "id": "9-stands-before",
+     "summary": "stands_before counts a suite red both ways only where the two runs share a failing case of it or either names none; no base run there",
+     "class": "within",
+     "why": "Carries the fix to the other site with the same cause; a change spared there is still bisected by the new rule."
+    },
+    {
+     "id": "9-untouched",
+     "summary": "red_repair, step 2a's run at the charge and the batch's bisection are left as they are",
+     "class": "within",
+     "why": "By the plan's account none of them reads a prefix red both with and without a cure whose base it lacks."
+    },
+    {
+     "id": "3-tests-first",
+     "summary": "The scenario tests are run on the old code first, since the defect was read and never observed",
+     "class": "within",
+     "why": "Shows the defect before the fix; narrows nothing."
+    }
+   ],
+   "tasks": [
+    "T59"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T59 (a bisection prefix red both with a cure and without it, for two reasons, charges a change that has neither; found by T46's plan review)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T59@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T59's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T59"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T59@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T59's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T59"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T45 (`make procedure-close` opened every agent file of every session, found by the timing of its tests, 2026-12-24)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-1",
+     "summary": "prompts() passes over, unopened, each .meta.json last written before the oldest bundle with no verdict",
+     "class": "within",
+     "why": "It is the task line's own fix, by the same bound and the same file time."
+    },
+    {
+     "id": "T45-2",
+     "summary": "The bundle's time is read from its run directory's name, not its file time",
+     "class": "within",
+     "why": "The task line leaves open how the bundle's age is read; the name is the earlier of the two, so the bound errs toward opening more files and misses no run."
+    },
+    {
+     "id": "T45-3",
+     "summary": "The bound is the oldest unjudged bundle of the ident, the verdict in hand counted as one; an unreadable name or file time falls back to reading",
+     "class": "within",
+     "why": "The check asks only about this ident's bundles, and each unknown case reads as before, so nothing the check covers is dropped."
+    },
+    {
+     "id": "T45-4",
+     "summary": "No second bound for an ident whose old bundle nobody was sent on, where the median ident still opens 88%",
+     "class": "within",
+     "why": "The task line asks for the one bound and no more; the smaller gain is stated, and a guessed window could miss a real run, which the check must not."
+    },
+    {
+     "id": "T45-5",
+     "summary": "The measure_* crates' readers of .meta.json are left",
+     "class": "within",
+     "why": "The task line names prompts() in procedure-close; those are reports over their own window with no bundle to bound by, so the fix does not apply to them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T91 (a snapshot cut before a waiting `[blocking]` cure is red for develop's own red, and its first change is ejected for it; found by T59's scenario tests)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T91-ask-first",
+     "summary": "Before a red is placed or bisected, staging is read for a non-ejected [blocking] hand-in past the snapshot's end; with one, the checks run once on develop, and a red develop shows too ejects nothing (item 7)",
+     "class": "within",
+     "why": "This is the outcome the task line asks for: the red the waiting cure mends, develop's own, is no longer charged to the snapshot's first change."
+    },
+    {
+     "id": "T91-snapshot-cures-applied",
+     "summary": "Develop's run has the cures the snapshot itself holds applied, so a red they mend is not counted as develop's (item 7)",
+     "class": "within",
+     "why": "It keeps a red develop no longer shows, once those cures are in, from excusing a change; it leaves no part of the task's case out."
+    },
+    {
+     "id": "T91-green-or-other-red",
+     "summary": "Where develop is green, or red only in tests the snapshot passes, the red is placed or bisected as today (item 7)",
+     "class": "within",
+     "why": "A red develop does not show is a change's own; ejection for it is unchanged, and the task asks nothing else of that case."
+    },
+    {
+     "id": "T91-unnamed-red",
+     "summary": "A red on develop whose output names no case is read as possibly the snapshot's red, and nothing is ejected (item 7)",
+     "class": "within",
+     "why": "It errs toward not ejecting a sound change, the harm the task names; a change that is red is judged by the next snapshot."
+    },
+    {
+     "id": "T91-hold",
+     "summary": "A red change in a snapshot whose develop is red as well is not ejected by that snapshot; the next one, holding the cure or cut again, judges it (items 7 and 10)",
+     "class": "within",
+     "why": "The judgment is put off to a named snapshot with a stated end, not dropped; no red change reaches develop by it."
+    },
+    {
+     "id": "T91-wait-stands",
+     "summary": "The waiting cure is not run with the snapshot; the wait of waits.rs stands (items 2 and 8)",
+     "class": "within",
+     "why": "The task line describes the wait as how the state arises and asks that the red not be mischarged; it does not ask that the wait be removed."
+    },
+    {
+     "id": "T91-other-sites",
+     "summary": "The same question covers a second [blocking] hand-in after a first one's prefix, a cure handed in while the snapshot ran, and the record's placement by files (item 9)",
+     "class": "within",
+     "why": "The same cause at its other sites, met by the one question; it carries the task's fix through, and takes nothing out."
+    },
+    {
+     "id": "T91-left-T93",
+     "summary": "A red of develop's own in no crate test unit with no [blocking] hand-in on staging to mend it is still charged to the first change; left to T93, to land before T92",
+     "class": "within",
+     "why": "FR-001 has each task worked as its own line says, and T91's line is a [blocking] cure left out of the snapshot. Here there is no cure to leave out: a separate defect with its own trigger, which the plan names and files as its own task, with its place in the order, and does not call acceptable."
+    }
+   ]
+  }
+ ]
+}

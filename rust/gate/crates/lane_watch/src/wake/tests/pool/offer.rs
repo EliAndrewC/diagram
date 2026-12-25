@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use l7r_lane::owed_due;
 use serde_json::json;
@@ -68,7 +68,7 @@ fn landed(common: &Path, b: &str) {
 // offered. The wait returns once the pick has stood the grace, the landed lines summed up before its own line.
 #[test]
 fn a_pick_offered_with_no_builder_in_flight_wakes_the_wait_once_it_stands() {
-    let t = TempDir::new("lane-wake-offer");
+    let t = told::dir("lane-wake-offer");
     let c = t.path();
     let offered: RefCell<Vec<String>> = RefCell::new(Vec::new());
     let pick = || offered.borrow().clone();
@@ -98,7 +98,7 @@ fn a_pick_offered_with_no_builder_in_flight_wakes_the_wait_once_it_stands() {
 // item ends the wait, so that the test does not spin.
 #[test]
 fn the_pick_offered_as_the_wait_started_or_one_that_goes_within_its_grace_wakes_nothing() {
-    let t = TempDir::new("lane-wake-offer-same");
+    let t = told::dir("lane-wake-offer-same");
     let c = t.path();
     // 1000 s is 00:16:40; the item is due at 00:50, the 400th sleep (3000 s)
     let row = json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": "ends it", "when": "1970-01-01T00:50", "state": "open", "reminded": 0});
@@ -126,7 +126,7 @@ fn the_pick_offered_as_the_wait_started_or_one_that_goes_within_its_grace_wakes_
 // hand that one to a second free tree, so the wait wakes once it has stood its grace, though the top pick never changed.
 #[test]
 fn a_task_offered_below_a_standing_pick_wakes_the_wait_once_it_stands() {
-    let t = TempDir::new("lane-wake-offer-below");
+    let t = told::dir("lane-wake-offer-below");
     let c = t.path();
     let offered: RefCell<Vec<String>> = RefCell::new(vec!["468 T184".to_owned()]);
     let pick = || offered.borrow().clone();
@@ -147,7 +147,7 @@ fn a_task_offered_below_a_standing_pick_wakes_the_wait_once_it_stands() {
 // wakes nothing, nor does a next pick that goes and comes back. An owed item ends the wait, so that the test does not spin.
 #[test]
 fn the_pick_and_next_offered_as_the_wait_started_wake_nothing_in_any_order() {
-    let t = TempDir::new("lane-wake-offer-order");
+    let t = told::dir("lane-wake-offer-order");
     let c = t.path();
     // 1000 s is 00:16:40; the item is due at 00:50, the 400th sleep (3000 s)
     let row = json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": "ends it", "when": "1970-01-01T00:50", "state": "open", "reminded": 0});
@@ -178,7 +178,7 @@ fn a_repair_moving_from_a_next_pick_to_the_pick_wakes_nothing() {
     use l7r_queue::builder_queue::{Idle, Verdict};
 
     use super::super::super::offer::named;
-    let t = TempDir::new("lane-wake-offer-repair");
+    let t = told::dir("lane-wake-offer-repair");
     let c = t.path();
     // 1000 s is 00:16:40; the item is due at 00:50, the 400th sleep (3000 s)
     let row = json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": "ends it", "when": "1970-01-01T00:50", "state": "open", "reminded": 0});

@@ -30,7 +30,7 @@ fn at(hms: &str) -> String {
 )]
 pub fn tree(tag: &str) -> TempDir {
     let d = crate::checks::scratch(tag);
-    git(&d, "2026-11-01T08:00:00Z", &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&d, &[]);
     // the registry names this checkout as the coordinator's tree
     crate::layout_world::coordinator_of(&d);
     let s = "specs/901-s";

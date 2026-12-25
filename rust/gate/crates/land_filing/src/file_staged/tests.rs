@@ -293,6 +293,7 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
 // `rust/gate/crates/land_carry/src/carry/settled/tests.rs`.
 #[test]
 fn a_tick_meeting_an_edit_of_its_open_line_is_settled_by_the_tick_s_rule() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let w = World::new("file-staged-tick", STAGED);
     w.hand_in(&[(TASKS_MD, &TASKS.replace("T9 nine", "T9 [blocking] nine"))]);
     put(&w.root, TASKS_MD, &TASKS.replace("- [ ] T9 nine\n", ""));
@@ -373,6 +374,7 @@ fn the_land_command_line_files_and_a_git_step_that_fails_is_said() {
 #[test]
 fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_path_still_refuses()
 {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick.
     // a tick stages its archive writes; a filing takes them as it takes tracked changes
     let w = World::new("file-staged-tick", STAGED);
     put(&w.root, TASKS_MD, &with_task("T10"));
@@ -563,7 +565,7 @@ fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     assert_eq!(said.code, 1, "{}", said.stdout);
     let err = said.stderr;
     let stopped = err.contains("file-staged: STOPPED - refs/heads/staging unmoved");
-    let named = err.contains("specs/451-x: task id T10 is on two task lines");
+    let named = err.contains("feature 451: task id T10 is on two task lines");
     assert!(stopped && named, "{err}");
     assert_eq!(w.rev(STAGING), held);
     // the clone's own commit made it alone (a fast-forward): stopped the same way
@@ -947,6 +949,7 @@ mod register;
 mod replay;
 mod request;
 mod settled_alone;
+mod shelf;
 mod tick;
 mod uncommitted;
 mod verified;

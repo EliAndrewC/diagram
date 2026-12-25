@@ -31,7 +31,7 @@ const RUN_ON: &str = r"(?:(?:\s*\((?:(?!(?:FR|SC)-\d|\bD\d)[^()])*\))?(?:,\s*|,?
 // carry the reviewed feature's same-named id.
 static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r"(?<![-\w])(?:[Ff]eature\s+)?(\d{{3}})(?:'s|,)?\s+(?:amendment\s+\d+,?\s+)?(?:T\d+[a-z]?'s\s+)?\(?(?:(?:plan|spec)\s+)?({ID}\b{RUN_ON})|(?<![-\w])({ID}\b{RUN_ON})(?=\s+(?:in|of|from)\s+(?:[Ff]eature\s+)?\d{{3}}\b)"
+        r"(?<![-\w])(?:[Ff]eature\s+)?(\d{{3}})(?:'s|,)?\s+(?:amendment\s+\d+,?\s+)?(?:[ST]\d+[a-z]?'s\s+)?\(?(?:(?:plan|spec)\s+)?({ID}\b{RUN_ON})|(?<![-\w])({ID}\b{RUN_ON})(?=\s+(?:in|of|from)\s+(?:[Ff]eature\s+)?\d{{3}}\b)"
     ))
 });
 // An id named with a possessive that is no feature number ("house style's D11", "the spec's FR-002"): the name before `'s` says whose it
@@ -64,13 +64,13 @@ static NEXT_TOP: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,4} "));
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,6} "));
 static NEXT_TWO: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^##"));
 static MKEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:([a-z0-9][a-z0-9-]*)"));
-static BLOCK_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^#+ (T\d+)\b"));
+static BLOCK_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^#+ ([ST]\d+)\b"));
 
 const TOO_LONG: usize = 40;
 
 // A task section's own decision label, `T256-D1`, is not the spec's D1, which `IDS` would read in it, the `-` being a word boundary: the
 // label is dropped before the ids are read.
-static TASK_LABEL: LazyLock<Regex> = LazyLock::new(|| re(r"\bT\d+[a-z]?-D\d+[a-z]?\b"));
+static TASK_LABEL: LazyLock<Regex> = LazyLock::new(|| re(r"\b[ST]\d+[a-z]?-D\d+[a-z]?\b"));
 
 // `text` with each cited requirement or decision range written out id by id; a range whose ends are more than 40 apart is left as it is.
 fn expand_ranges(text: &str) -> String {
@@ -438,6 +438,9 @@ fn earlier_md(earlier: &[(String, String, String)]) -> String {
     format!("# Each changed block's text when last judged, with that verdict\n\n{before}")
 }
 
+// What opens a standalone task's `request.md` in its bundle, since the MANIFEST calls that file the GM's words.
+const ALONE: &str = "# A standalone task has no feature and no request of its own\n\nWhat was asked is the task's own file, here: its title and the words before its section. They are the session's filing, and the GM's words only where they quote him.\n\n";
+
 // Write the bundle for the blocks `under` and return its MANIFEST; `earlier` is `{key: (its text when last judged, the verdict it got)}`.
 pub(super) fn build(
     spec_dir: &Path,
@@ -453,7 +456,8 @@ pub(super) fn build(
         .to_string_lossy()
         .into_owned();
     // No request, no bundle: a review against the spec alone tests the plan for self-consistency only.
-    if !spec_dir.join("request.md").is_file() {
+    let alone = l7r_records::features::lookup::is_home_dir(spec_dir);
+    if !alone && !spec_dir.join("request.md").is_file() {
         return Err(format!("plan bundle: feature {feature}'s request.md is missing - write the GM's words there verbatim (the request and every amendment, as the spec's 'The request' quotes them), commit it, and build again"));
     }
     // A name past 120 characters is cut to 80 and a hash of the whole name added, so that it fits the file system and stays distinct.
@@ -520,8 +524,10 @@ pub(super) fn build(
         format!("# Every other requirement, its first sentence on one line (past {INDEX_CAP} characters cut at a word and marked [...])\n\n{index}"),
     );
     let ours = ours(&feature, under, &owners);
-    // The whole request, its parts too where it is split.
-    let whole = l7r_records::features::archive::request::full_with(spec_dir, read);
+    let mut whole = super::request::of(spec_dir, &bodies);
+    if alone {
+        whole.insert_str(0, ALONE);
+    }
     let (req, left) = trimmed_request(&whole, answered(&ours, &spec));
     write("request.md", req);
     let shown = if left.is_empty() {

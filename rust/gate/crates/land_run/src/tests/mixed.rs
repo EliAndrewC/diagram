@@ -6,7 +6,7 @@ use std::time::SystemTime;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{fx, has, tasks, Fx, Group, NOTE, PLAN, PLAN_SHA, TASKS};
+use super::{fx, given, has, tasks, Fx, Group, NOTE, PLAN, PLAN_SHA, TASKS};
 
 // The fixture with further features beside `449-x`, each holding the same `T1` and `T2`, its plan reviewed CLEAR, on origin/main.
 fn several(tag: &str, names: &[&str]) -> Fx {
@@ -49,16 +49,24 @@ fn count(hay: &str, needle: &str) -> usize {
 
 const PUSH: &str = "sync-with-main.sh done";
 
+// The push writes the environment it is given to the stub directory's `pushed`.
+fn tells(fx: &Fx) {
+    let to = fx.stub.join("pushed");
+    fx.does(PUSH, move |cmd| {
+        let told = |name| given(cmd, name);
+        let (feature, ticks) = (told("SPECIFY_FEATURE"), told("L7R_LAND_TICKS"));
+        let ready = told("L7R_LAND_READY");
+        std::fs::write(&to, format!("{feature} [{ticks}] [{ready}]\n")).unwrap();
+        String::new()
+    });
+}
+
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn two_features_land_from_one_gate_and_one_push_neither_ticked() {
     let fx = several("mixed-clean", &["450-y"]);
     // the push's environment, as the stub met it
-    fx.answer(
-        PUSH,
-        "sh",
-        "echo \"$SPECIFY_FEATURE [$L7R_LAND_TICKS] [$L7R_LAND_READY]\" > \"$STUB_DIR/pushed\"\n",
-    );
+    tells(&fx);
     let both = groups(&fx, &[("449", &["T1"]), ("450", &["T1"])]);
     assert_eq!(fx.land.landing_of(&both, NOTE, SystemTime::now()), Ok(0));
     let (out, err) = fx.said();
@@ -145,11 +153,7 @@ fn started(fx: &Fx) {
 fn the_push_names_the_group_ruled_ready_and_is_told_every_ready_group_s_ruling() {
     let fx = several("mixed-ready", &["450-y"]);
     started(&fx);
-    fx.answer(
-        PUSH,
-        "sh",
-        "echo \"$SPECIFY_FEATURE [$L7R_LAND_TICKS] [$L7R_LAND_READY]\" > \"$STUB_DIR/pushed\"\n",
-    );
+    tells(&fx);
     // only 450's hold stands: it is ruled ready, and the push names it
     let held = "T9 nine  <- the active task".to_owned();
     fx.answers
@@ -166,11 +170,7 @@ fn the_push_names_the_group_ruled_ready_and_is_told_every_ready_group_s_ruling()
     // both held and both ready: BOTH land in the one push, which names the first and is told the second's ruling by its feature
     let two = several("mixed-ready-two", &["450-y"]);
     started(&two);
-    two.answer(
-        PUSH,
-        "sh",
-        "echo \"$SPECIFY_FEATURE [$L7R_LAND_TICKS] [$L7R_LAND_READY]\" > \"$STUB_DIR/pushed\"\n",
-    );
+    tells(&two);
     *two.answers.holding.borrow_mut() = held;
     let both = groups(&two, &[("449", &["T2"]), ("450", &["T2"])]);
     assert_eq!(two.land.land_groups(&both, NOTE), Ok(0));

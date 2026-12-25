@@ -1,9 +1,9 @@
 // A landing another started task holds lands beside it where each of its tasks is started, its plan section CLEAR and its files its
 // own; the push is told so; each reason it cannot is said.
 
-use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::super::tests::{fx, has, Fx, NOTE};
+use super::super::tests::{fx, given, has, logged, Fx, NOTE};
 use super::{open_tasks, started_tasks, Group};
 use l7r_records::features::touch::{edit_lines, last_changes};
 
@@ -13,16 +13,19 @@ const HELD: &str =
 // A file committed on the delta at a time far ahead, so an edit line of 2099-01-01 is in it and one of 2099-12-01 after it.
 fn committed(fx: &Fx, rel: &str) {
     put(&fx.root, rel, "x\n");
-    for args in [&["add", "-A"][..], &["commit", "-qm", rel]] {
-        let ok = std::process::Command::new("git")
-            .args(args)
-            .current_dir(&fx.root)
-            .env("GIT_COMMITTER_DATE", "2099-06-01T00:00:00Z")
-            .status()
-            .unwrap()
-            .success();
-        assert!(ok);
-    }
+    committed_at(fx, JUNE_2099, rel);
+}
+
+// The first of June 2098 and of June 2099, in seconds.
+const JUNE_2098: u64 = 4_052_419_200;
+const JUNE_2099: u64 = 4_083_955_200;
+
+// The clone's every change committed at `when`.
+fn committed_at(fx: &Fx, when: u64, subject: &str) {
+    l7r_held_git::dated(Some(when), || {
+        git(&fx.root, &["add", "-A"]);
+        git(&fx.root, &["commit", "-qm", subject]);
+    });
 }
 
 // A line of the feature's event log: `task` wrote `rel` at `t`, by an edit or (`bash`) a shell write.
@@ -83,11 +86,11 @@ fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
         "2099-01-01T00:00:00Z",
         false,
     );
-    fx.answer(
-        "sync-with-main.sh done",
-        "sh",
-        "printf 'READY=%s\\n' \"$L7R_LAND_READY\" >> \"$STUB_DIR/log\"\n",
-    );
+    let log = fx.stub.join("log");
+    fx.does("sync-with-main.sh done", move |cmd| {
+        logged(&log, &format!("READY={}\n", given(cmd, "L7R_LAND_READY")));
+        String::new()
+    });
     assert_eq!(land(&fx), Ok(0), "{:?}", fx.said());
     let out = fx.said().0;
     has(&out, "land: T1 ready beside the active task");
@@ -324,33 +327,11 @@ fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_
     started(&fx, &["T1", "T2"]);
     // T1's help line committed on the delta in place of the old one; T2's ruff line made before the commit, left in the clone uncommitted
     put(&fx.root, "Makefile", "base\nold help\n");
-    for args in [&["add", "-A"][..], &["commit", "-qm", "base"]] {
-        assert!(std::process::Command::new("git")
-            .args(args)
-            .current_dir(&fx.root)
-            .env("GIT_COMMITTER_DATE", "2098-06-01T00:00:00Z")
-            .status()
-            .unwrap()
-            .success());
-    }
+    committed_at(&fx, JUNE_2098, "base");
     // the base landed: the delta's read fetches origin, so a moved remote ref alone would be put back
-    let ok = std::process::Command::new("git")
-        .args(["push", "-q", "origin", "HEAD:main"])
-        .current_dir(&fx.root)
-        .status()
-        .unwrap()
-        .success();
-    assert!(ok);
+    git(&fx.root, &["push", "-q", "origin", "HEAD:main"]);
     put(&fx.root, "Makefile", "base\nhelp: T1's line\n");
-    for args in [&["add", "-A"][..], &["commit", "-qm", "T1 help"]] {
-        assert!(std::process::Command::new("git")
-            .args(args)
-            .current_dir(&fx.root)
-            .env("GIT_COMMITTER_DATE", "2099-06-01T00:00:00Z")
-            .status()
-            .unwrap()
-            .success());
-    }
+    committed_at(&fx, JUNE_2099, "T1 help");
     put(&fx.root, "Makefile", "ruff: T2's line\nhelp: T1's line\n");
     let path = format!("{}/Makefile", fx.root.display());
     let edit = |task: &str, adds: &[&str], cuts: &[&str]| {

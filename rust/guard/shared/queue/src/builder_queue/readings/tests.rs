@@ -5,7 +5,6 @@
 use std::path::{Path, PathBuf};
 
 use super::{performance, policy_pick, waits_on, Lands, OpenTask};
-use l7r_base::tool::ask;
 
 const TASKS: &str = "- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] GM review (make gm-reviewed F=385)\n";
 // T03's start stands before T02's, so 385-x's last start, which orders it among the started features, is the one at 23:00
@@ -28,7 +27,7 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     };
     let m = d.join("m");
     let c = m.join(".worktrees/coordinator");
-    let git = |args: &[&str]| assert!(ask(Path::new("/"), "git", args, "").ok(), "{args:?}");
+    let git = |args: &[&str]| crate::testkit::git(Path::new("/"), args);
     let at = m.to_string_lossy().into_owned();
     git(&["init", "-q", &at]);
     git(&[

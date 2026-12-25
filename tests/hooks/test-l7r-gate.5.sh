@@ -29,6 +29,8 @@ cat > "$TMP/cargo" <<'EOF'
 s=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done
 echo "mark=${L7R_BUILD_SLOT_HELD:-}$s" >> "$CALLS"
 echo "cargo-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"
+# each build directory whose turn is held as this cargo runs (519 T13)
+for t in "$CARGO_TARGET_DIR"/*/.l7r-turn; do [ -e "$t" ] && ! flock -n "$t" true && echo "$t" >> "$TURNS"; done
 echo "cargo-flags=${CARGO_MAKEFLAGS-unset}" >> "$JOBSLOG"
 # (none looked at under PROBE_GROW: a look holds the token while it lasts, so the broker, choosing at that instant, passed it over for the
 # next and the case read `grown=token-0:free`, 499 T87)
@@ -49,7 +51,7 @@ EOF
 # `--cargo-json` as a gate binary built before it does
 printf '#!/usr/bin/env bash\na=("$@"); for i in "${!a[@]}"; do [ "${a[$i]}" = --cargo-json ] || continue; [ -n "${OLD_GATE:-}" ] && exit 2; cat "${a[$((i + 1))]}" > "$PHASES.json"; done\necho "$*" >> "$PHASES"\n' > "$TMP/phase-gate"
 chmod +x "$TMP/cargo" "$TMP/phase-gate"
-export SLOTS JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUILD_SLOT_DIR="$SLOTS" L7R_TOOL_PHASE_GATE="$TMP/phase-gate" \
+export SLOTS TURNS="$TMP/turns" JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUILD_SLOT_DIR="$SLOTS" L7R_TOOL_PHASE_GATE="$TMP/phase-gate" \
   L7R_MEM_CGROUP="$TMP/cgroup" L7R_GATE_TARGET="$TMP/target" L7R_GATE_CARGO="$TMP/cargo" L7R_BUILD_SLOT_POLL=0.05
 # every section but 18, 20 and 22 holds the two counted slots alone: no room slot past them
 export L7R_BUILD_SLOTS_ROOM=0
@@ -83,6 +85,9 @@ has "gate build: the mark's tree" "\"clone\":\"$C\",\"make\":\"" "$m"
 has "gate build: the mark's step and name" '"step":"tool-build","name":"l7r-gate","pid":' "$m"
 has "gate build: the mark's slot" '"slot":"wide","who":"tree (pid ' "$m"
 
+is "gate build: it holds its own directory's turn (519 T13)" "$TMP/target/tool/.l7r-turn" "$(last "$TURNS")"
+flock -n "$TMP/target/tool/.l7r-turn" true; is "gate build: the turn let go at its end" 0 $?
+
 # 2. the rust verb builds l7r-rust the same way
 rm -f "$TMP/target/tool/l7r-rust"
 gate rust y > /dev/null
@@ -109,7 +114,7 @@ release
 
 # 4. every slot held: it waits, and takes the first freed; its wait is a slot-wait line, code 0
 fresh; hold slot-0 slot-1
-( sleep 0.6; kill "$HELD_slot_1" ) &
+( sleep 3; kill "$HELD_slot_1" ) &
 gate x > /dev/null
 is "all held: the freed slot taken (the lane never)" "mark=1 small-0:free slot-0:held slot-1:held" "$(last "$CALLS")"
 has "all held: the wait written as slot-wait, code 0" "slot-wait:" "$(last "$PHASES")"
@@ -154,6 +159,7 @@ guard() { L7R_GUARD_TARGET="$G" L7R_GUARD_CARGO="$TMP/cargo" "$C/scripts/hooks/l
 fresh; rm -rf "$G"
 echo '{}' | L7R_GUARD_BUILD_SECS=20 guard Stop > /dev/null 2>&1
 is "guard build: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+is "guard build: it holds its own directory's turn" "$G/tool/.l7r-turn" "$(last "$TURNS")"
 has "guard build: its Phase line names l7r-guard" ":0:l7r-guard" "$(last "$PHASES")"
 has "guard build: its line says it is never told" "--wide the guard's build is never told" "$(last "$PHASES")"
 has "guard build: its start mark, rooted at the tree and named l7r-guard" '"step":"tool-build","name":"l7r-guard"' "$(lasthold "$SLOTS/holds.jsonl")"
@@ -201,11 +207,51 @@ moved10() { mkdir -p "$R/rust/gate/src"; printf '%b' "$1" > "$R/rust/gate/src/q.
 moved10 '// one\nfn q() {}\n'; refresh10 > /dev/null; : > "$CALLS"
 moved10 '// two\n\n// words\nfn q() {}\n'; log=$(refresh10)
 is "tools refresh: comments alone moved: no cargo ran" "" "$(cat "$CALLS")"
-has "tools refresh: comments alone moved: said so" "changes no tool past its comments" "$log"
+has "tools refresh: comments alone moved: said so" "changes no line a tool is built from" "$log"
 is "tools refresh: comments alone moved: the good build is the new commit's" "$(git -C "$R" rev-parse HEAD)" "$(cat "$TMP/tools/good/commit")"
 moved10 '// two\nfn q() {}\n'; refresh10 > /dev/null; : > "$CALLS"  # one line of code for another, no comment or blank line moved
 moved10 '// two\nfn q() { r() }\n'; refresh10 > /dev/null
 is "tools refresh: code moved: cargo ran" "yes" "$([ -s "$CALLS" ] && echo yes)"
+
+# 10c. A DEVELOP THAT MOVED ONLY FILES NO TOOL IS COMPILED FROM BUILDS NONE (526 T12): cargo's own lists are kept with the build, and a test
+# file, a test-only crate and a comment beside them are no change of it; a file on the list is, whatever its name, and so is a manifest
+ran10() { : > "$CALLS"; refresh10 > "$TMP/log10"; [ -s "$CALLS" ] && echo built || echo "none $([ "$(cat "$TMP/tools/good/commit")" = "$(git -C "$R" rev-parse HEAD)" ] && echo taken)"; }
+put10() { mkdir -p "$R/${1%/*}"; printf '%b' "$2" > "$R/$1"; git -C "$R" add -A; git -C "$R" commit -qm "$1"; }
+lists10() { for b in l7r-guard l7r-gate l7r-rust; do printf '%s: %s\n' "$b" "$TMP/tools/src/rust/gate/src/q.rs $TMP/tools/src/rust/gate/x/../src/tests.rs" > "$TMP/tools/target/tool/$b.d"; done; }
+lists10; put10 rust/gate/src/q.rs 'fn q() { s() }\n'; refresh10 > /dev/null
+is "tools refresh: the build keeps cargo's lists as one" "rust/gate/src/q.rs rust/gate/src/tests.rs" "$(paste -sd' ' "$TMP/tools/good/compiled")"
+is "tools refresh: no part of the lists is left" "" "$(ls "$TMP/tools/good/" | grep -E 'listed|compiled.all')"
+put10 rust/gate/src/q/tests.rs 'fn t() {}\n'
+is "tools refresh: a new test file: none built" "none taken" "$(ran10)"
+is "tools refresh: the list goes with the build taken" "rust/gate/src/q.rs rust/gate/src/tests.rs" "$(paste -sd' ' "$TMP/tools/good/compiled")"
+put10 rust/guard/shared/held_git/src/lib.rs 'fn h() {}\n'; put10 rust/gate/src/q.rs '// why\nfn q() { s() }\n'
+is "tools refresh: a test-only crate and a comment: none built" "none taken" "$(ran10)"
+put10 rust/gate/src/tests.rs 'fn compiled() {}\n'
+is "tools refresh: a file named as a test's that cargo compiled: built" "built" "$(ran10)"
+put10 rust/gate/src/q.rs 'mod more;\nfn q() { s() }\n'
+is "tools refresh: the line that brings a file in: built" "built" "$(ran10)"
+for f in rust/gate/Cargo.toml rust/gate/build.rs rust/Cargo.lock .cargo/config.toml; do
+  put10 "$f" 'x = 1\n'
+  is "tools refresh: $f, on no list: built" "built" "$(ran10)"
+done
+# the test module that closes a compiled file is in no program; the same words in a string, one with code after it, and code beside it are
+closed10() { put10 rust/gate/src/q.rs "$1#[cfg(test)]\\nmod tests {\\n    fn $2() {}\\n}\\n${3:-}"; }
+closed10 'fn q() {}\n' a; refresh10 > /dev/null
+closed10 '// why\nfn q() {}\n' b
+is "tools refresh: a closing test module and a comment: none built" "none taken" "$(ran10)"
+closed10 'fn q() { r() }\n' b
+is "tools refresh: code above a closing test module: built" "built" "$(ran10)"
+closed10 'const Q: &str = "\n' a '";\n'; refresh10 > /dev/null; closed10 'const Q: &str = "\n' b '";\n'
+is "tools refresh: a test module's words in a string: built" "built" "$(ran10)"
+closed10 'fn q() {}\n' a 'fn z() {\n}\n'; refresh10 > /dev/null; closed10 'fn q() {}\n' b 'fn z() {\n}\n'
+is "tools refresh: a test module with code after it: built" "built" "$(ran10)"
+git -C "$R" rm -q rust/gate/src/q.rs; git -C "$R" commit -qm gone
+is "tools refresh: a compiled file removed: built" "built" "$(ran10)"
+# a program whose list cannot be read leaves the build without one, and then every file counts
+rm -f "$TMP/tools/target/tool/l7r-rust.d"; put10 rust/gate/src/q.rs 'fn q() {}\n'; refresh10 > /dev/null
+is "tools refresh: one list unread: none kept" "none" "$([ -e "$TMP/tools/good/compiled" ] || echo none)"
+put10 rust/gate/src/q/tests.rs 'fn t2() {}\n'
+is "tools refresh: no list: a test file counts" "built" "$(ran10)"
 
 # 11. a refresh started from a process whose HOME is not the account's and whose PATH has no cargo (464 T105: 'env: cargo: No such
 # file or directory', exit 127, build.log 2026-11-30T04:27:02Z) runs the account's ~/.cargo/bin/cargo, as l7r-gate.sh resolves it;
@@ -268,9 +314,10 @@ cases() { L7R_GUARD_TARGET="$TMP/ctarget" L7R_GUARD_CARGO="$TMP/cargo" "$C/tests
 fresh
 cases
 is "guard cases: their cargo under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+is "guard cases: they hold the checks' directory's turn" "$TMP/ctarget/debug/.l7r-turn" "$(last "$TURNS")"
 has "guard cases: their start mark names its own step" '"step":"guard-cases","name":"l7r_guard"' "$(lasthold "$SLOTS/holds.jsonl")"
 fresh; hold small-0 slot-0 slot-1
-( sleep 0.6; kill "$HELD_slot_0" ) &
+( sleep 3; kill "$HELD_slot_0" ) &
 cases
 is "guard cases, every slot held: waited, the freed one taken" "mark=1 small-0:held slot-0:held slot-1:held" "$(last "$CALLS")"
 release
@@ -325,7 +372,7 @@ is "coordinator build: ahead let go once it held a slot" free "$(ahead_free)"
 release
 # (c) another tree's build finds `ahead` held: it takes no free wide slot until `ahead` has gone, and its wait is booked
 fresh; hold ahead
-( sleep 0.6; kill "$HELD_ahead" ) &
+( sleep 3; kill "$HELD_ahead" ) &
 gate x > /dev/null
 is "another tree's build behind a waiter ahead: built once it had gone" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 has "another tree's build behind a waiter ahead: its wait a slot-wait line" "slot-wait:" "$(last "$PHASES")"
@@ -346,7 +393,7 @@ fresh; rm -f "$TMP/looked"
 bash -c 'exec 9<> "$1" && flock -s 9 && : > "$2" && exec sleep 60' _ "$SLOTS/ahead" "$TMP/looked" &
 look=$!
 for _ in $(seq 100); do [ -e "$TMP/looked" ] && break; sleep 0.05; done
-( sleep 0.6; kill "$look" ) &
+( sleep 3; kill "$look" ) &
 gate x > /dev/null
 is "another tree's build beside a look at ahead: a wide slot taken" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 is "another tree's build beside a look at ahead: no wait" none "$(case $(last "$PHASES") in *slot-wait:*) echo waited ;; *) echo none ;; esac)"
@@ -618,6 +665,45 @@ is "gate first: a long build takes no first token while a builder's gate build w
 kill "$wanting"; wait "$longw"
 is "gate first: and goes on once none does" done "$(cat "$TMP/long-ended" 2>/dev/null)"
 release
+# ONE IDLE PLACE IS LENT AS A FIRST (`slot/pool.rs`' `borrowed`): a long build that waits starts on token-1 once it stood idle for
+# `lend-idle` seconds. Catches one lent with none left below it, near the memory line, past a critical build or at `off`, one that
+# critical builds are kept waiting by, and one held on beside a common place that stands free
+started() { grep '"ev":"Token"' "$SLOTS/holds.jsonl" 2>/dev/null | tail -n 1 | sed 's/.*"token":"//; s/".*//'; }
+# lends <label> <wanted token> [VAR=value]...: the token a long build has started on after a second, or none; then its places let go
+lends() {
+  local label=$1 wanted=$2; shift 2
+  fresh; rm -f "$SLOTS/holds.jsonl"; hold token-2 token-3 token-4 token-5 token-6 token-7
+  ( lent "$@" "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1 ) & longw=$!
+  for _ in $(seq 20); do [ -n "$(started)" ] && break; sleep 0.05; done
+  is "one place lent: $label" "$wanted" "$(started)"
+  kill "$HELD_token_7"; wait "$longw"
+}
+echo 0 > "$SLOTS/lend-idle"; echo $((1 << 30)) > "$SLOTS/mem-used"
+lends "a long build that waits starts on the idle one" token-1 env; release
+lends "none before it stood idle for the knob's time" "" env L7R_BUILD_LEND_IDLE=60; release
+lends "none at the word off" "" env L7R_BUILD_LEND_IDLE=off; release
+lends "a short build is lent none" "" env L7R_TOOL_BUILD_SLOT=small L7R_BUILD_POLICY=eight; release
+hold token-0; lends "none with the other held" "" env; release
+bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-more" & wanting=$!
+for _ in $(seq 100); do [ "$(mark_of token-want-more)" = held ] && break; sleep 0.05; done
+lends "none while a critical build is short of one" "" env; release
+echo $((9 << 30)) > "$SLOTS/mem-used"
+lends "none with memory near its line" "" env; release
+echo $((1 << 30)) > "$SLOTS/mem-used"
+hold token-1; fresh; rm -f "$SLOTS/holds.jsonl"; hold token-2 token-3 token-4 token-5 token-6 token-7
+L7R_BUILD_CRITICAL=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "one place lent: a critical build starts at once on the other" token-0 "$(started)"
+release
+# (the broker alone, its launcher a sleep: the lent token open here as the launcher holds it, a common one free)
+sleep 60 & parent=$!
+mkfifo "$SLOTS/lend.fifo" "$SLOTS/lend.fifo.tick"
+back=$( . "$C/scripts/hooks/lib/build-slot.sh"; exec {BUILD_SLOT_TOKEN}<> "$SLOTS/token-1"; flock "$BUILD_SLOT_TOKEN"
+  _build_slot_broker "$SLOTS" "$SLOTS/lend.fifo" 4 8 "$parent" 2 4 "" lent < /dev/null > /dev/null 2>&1 & broker=$!
+  for _ in $(seq 100); do [ "$(mark_of token-1)" = free ] && break; sleep 0.05; done
+  echo "$(mark_of token-1) $(mark_of token-4)"; rm -f "$SLOTS/lend.fifo" "$SLOTS/lend.fifo.tick"; wait "$broker" )
+is "one place lent: it comes back once a common one is free, kept in its stead" "free held" "$back"
+rm -f "$SLOTS/lend-idle" "$SLOTS/mem-used" "$SLOTS/lend.fifo.lent"
+release
 # ANY TOOL BUILD OF A PRIORITIZED TREE GOES FIRST TOO (511 T22, `slot/first.rs`): develop's `l7r-rust first` answers for the tree, by the
 # tree alone. Catches a prioritized builder's tool build waiting behind the others
 ASK="$TMP/ask"; mkdir -p "$ASK/good"
@@ -703,7 +789,7 @@ later "$C/rust/gate/src/main.rs"; hold token-3 token-4 token-5 token-6 token-7; 
 L7R_BUILD_TOKENS_EXPRESS=1 gate x > /dev/null
 is "express: the long builds' tokens held: the lane's own taken" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
 case $(last "$PHASES") in *slot-wait*) is "express: the lane's token: no wait" none waited ;; *) is "express: the lane's token: no wait" 1 1 ;; esac
-( sleep 0.6; kill "$HELD_token_7" ) &
+( sleep 3; kill "$HELD_token_7" ) &
 later "$C/rust/guard/lib.rs"
 L7R_BUILD_TOKENS_EXPRESS=1 gate x > /dev/null
 has "express: a wide build never takes it: it waits" "slot-wait:" "$(last "$PHASES")"
@@ -714,7 +800,7 @@ aged
 L7R_BUILD_TOKENS_EXPRESS=2 gate x > /dev/null
 is "express: the limit lowered to 8: the lane's own still" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
 case $(last "$PHASES") in *slot-wait*) is "express: the limit lowered: no wait" none waited ;; *) is "express: the limit lowered: no wait" 1 1 ;; esac
-( sleep 0.6; kill "$HELD_token_3" ) &
+( sleep 3; kill "$HELD_token_3" ) &
 later "$C/rust/guard/lib.rs"
 L7R_BUILD_TOKENS_EXPRESS=2 gate x > /dev/null
 has "express: the limit lowered: a wide build waits for the common one" "slot-wait:" "$(last "$PHASES")"

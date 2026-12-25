@@ -56,6 +56,22 @@ pub(super) fn snapshot(tree: &Path) -> Result<String, String> {
 
 // [`snapshot`], written through an index at `index`, removed after.
 pub(super) fn snapshot_by(tree: &Path, index: &Path) -> Result<String, String> {
+    written(tree, index, &|| staging::all_on(tree, Some(index)))
+}
+
+// [`snapshot_by`] of what `tree` holds at `paths`, the rest as its own index has it: git's walk of the whole tree for new files is most
+// of a snapshot's time. The whole where those alone cannot be written, as beside a path left unmerged.
+pub(super) fn snapshot_of(tree: &Path, index: &Path, paths: &[String]) -> Result<String, String> {
+    written(tree, index, &|| staging::only(tree, index, paths))
+        .or_else(|_| snapshot_by(tree, index))
+}
+
+// The git tree of `tree`'s own index once `staged` has put its work in the copy at `index`, removed after.
+fn written(
+    tree: &Path,
+    index: &Path,
+    staged: &dyn Fn() -> Result<(), String>,
+) -> Result<String, String> {
     // the tree's own index as the start, so only what changed is read; its mtime kept, since git reads a file again where the index is
     // no newer than it, and a newer copy would hide an edit of the same size made in the clock tick the index was written in
     let own = git_dir(tree)?.join("index");
@@ -63,8 +79,7 @@ pub(super) fn snapshot_by(tree: &Path, index: &Path) -> Result<String, String> {
         .and_then(|_| std::fs::metadata(&own)?.modified())
         .and_then(|at| File::options().write(true).open(index)?.set_modified(at))
         .map_err(|e| format!("{}: {e}", index.display()))?;
-    let written =
-        staging::all_on(tree, Some(index)).and_then(|()| by_index(tree, index, &["write-tree"]));
+    let written = staged().and_then(|()| by_index(tree, index, &["write-tree"]));
     let _ = std::fs::remove_file(index);
     written
 }

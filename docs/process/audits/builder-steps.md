@@ -12,10 +12,14 @@ cost: at each promotion one run of a built program, and once a day a reading of 
 last-audited: never
 cadence-days: 30
 covers: builder-steps
-covers: builder-step-check
+covers: .claude/agents/builder-step-check.md
 covers: PAST
 covers: OVER_MIN
 covers: OVER_GB_MIN
 covers: GROWN
+covers: SAMPLED_S
 ---
 What it does is `docs/process/BUILDER_STEP_WEIGHED/`; the questions are `docs/process/builder-step-checklist.md`.
+
+`SAMPLED_S` = 10 s is no knob of its own: it is the memory sampler's interval (`EVERY_S`, `memory-sampler.md`), by which a day's
+gigabyte-minutes are reckoned from its samples. Where the sampler runs at another interval, those figures are wrong by the same ratio.

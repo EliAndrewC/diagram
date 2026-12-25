@@ -449,13 +449,14 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
         .and_then(Value::as_array)
         .map(|a| a.iter().map(py_str).collect())
         .unwrap_or_default();
+    let branch = l7r_base::work_base::of(root);
     let landed: i64 = strip(&g(
         root,
         &[
             "log",
             "-1",
             "--format=%ct",
-            "origin/main",
+            branch,
             "--",
             &format!("{feature}/tasks.md"),
             // a rolled-over tasks.md's parts land with it
@@ -489,17 +490,15 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
             .collect::<Vec<_>>()
             .join(", ")
     };
-    vec![format!("## The round counter\n\nepoch: {when} (the feature's tasks.md last landed on origin/main). Rounds counted after it: {} of the {} kept - {names}.\n", live.len(), kept.len())]
+    vec![format!("## The round counter\n\nepoch: {when} (the feature's tasks.md last landed on {}). Rounds counted after it: {} of the {} kept - {names}.\n", l7r_base::work_base::word(branch), live.len(), kept.len())]
 }
 
 // The commits on HEAD's first-parent line, or None outside a repository.
 fn own_line(root: &Path) -> Option<HashSet<String>> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["rev-list", "--first-parent", "HEAD"])
-        .output()
-        .ok()?;
+    let mut ask = Command::new("git");
+    ask.arg("-C").arg(root);
+    ask.args(["rev-list", "--first-parent", "HEAD"]);
+    let done = l7r_base::spawn::output(&mut ask).ok()?;
     done.status.success().then(|| {
         String::from_utf8_lossy(&done.stdout)
             .split_whitespace()

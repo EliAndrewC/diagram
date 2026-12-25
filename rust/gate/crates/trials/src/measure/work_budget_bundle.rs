@@ -262,12 +262,7 @@ fn budget_bundle(root: &Path, phase: &str, derivation: &str, out: &Path) -> R<(i
     if !bad.is_empty() {
         return Ok((1, format!("work-budget-bundle: REFUSED - a MODE BUDGET bundle holds no code and no counts of today's code:\n{}", indented(&bad))));
     }
-    let Some(contract) = derivation::CONTRACT
-        .find(&text)
-        .ok()
-        .flatten()
-        .map(|m| m.as_str().to_owned())
-    else {
+    let Some([contract, _]) = derivation::section(derivation::CONTRACT, &text) else {
         return Ok((1, "work-budget-bundle: REFUSED - the derivation has no `## Contract` section (what the stage reads and writes)".to_owned()));
     };
     let mut short = derivation::form_problems(&text)?;
@@ -283,7 +278,7 @@ fn budget_bundle(root: &Path, phase: &str, derivation: &str, out: &Path) -> R<(i
     }
     mkdir(out)?;
     write(&out.join("derivation.md"), &text)?;
-    write(&out.join("contract.md"), &contract)?;
+    write(&out.join("contract.md"), contract)?;
     // the earlier verdicts, for the judge to confirm each closed
     let name = src.file_name().unwrap_or_default().to_string_lossy();
     let stage = name.strip_suffix(".derivation.md").unwrap_or(&name);

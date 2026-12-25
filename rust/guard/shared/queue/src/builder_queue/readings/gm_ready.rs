@@ -68,7 +68,7 @@ fn of_feature(root: &Path, dir: &Path, lands: &mut Lands) -> Result<Vec<Ready>, 
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let number: String = name.chars().take_while(char::is_ascii_digit).collect();
+    let number = l7r_base::names::key_of(&name);
     let boxes = open_boxes(&l7r_records::features::tasks::open_text(dir)?);
     let mut out = Vec::new();
     for (id, title) in &boxes {

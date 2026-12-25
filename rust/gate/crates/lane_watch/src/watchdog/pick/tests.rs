@@ -1,7 +1,7 @@
 // A free tree's pick is the session's at once where the session hands out the work. Where the lane's runner does, it is the
 // session's only once the runner has not filled the tree within its bound and has no brief under way.
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use serde_json::json;
 
 use super::{finding, Runner, Standing, Stood};
@@ -97,7 +97,8 @@ fn the_session_s_own_pick_is_a_finding_at_once_and_no_pick_is_none() {
 #[test]
 fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
     use l7r_base::builder_pool::{write, Tree};
-    let t = TempDir::new("lane-watchdog-pick");
+    let t = told::dir("lane-watchdog-pick");
+    t.real_locks();
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     l7r_gate_core::ci::fixtures::git(&repo, &["init", "-q"]);
@@ -144,7 +145,7 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
     };
     let picks = ["495 T40".to_owned()];
     let at = |utc: &str| live.pick(&picks, l7r_base::iso::parse(utc).unwrap(), 600.0);
-    let held = l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::RUNNER_LOCK), 1.0);
+    let held = l7r_base::tool::flock_within(&lane.join(l7r_lane_facts::runner::RUNNER_LOCK), 1.0);
     let held = held.unwrap().unwrap();
     assert_eq!(at("2026-12-19T19:56:59Z"), None);
     let f = at("2026-12-19T19:57:00Z").unwrap();

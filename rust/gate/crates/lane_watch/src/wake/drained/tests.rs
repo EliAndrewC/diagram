@@ -1,30 +1,20 @@
 // The lane drained: idle over `origin/main` only with nothing held, open, waiting, ahead or offered, and said once for each main
 // that the lane was not idle over as the wait started.
 
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::PathBuf;
 
 use l7r_base::builder_pool::{self, Tree};
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told::{self, Told};
 use serde_json::json;
 
+use super::super::tests::git;
 use super::{idle, Seen};
 use crate::log;
 
-fn git(repo: &Path, args: &[&str]) -> String {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(repo)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
-    String::from_utf8_lossy(&out.stdout).trim().to_owned()
-}
-
 // A repository whose `origin/main`, `staging` and `develop` stand at one commit: its git common directory and that commit.
-fn landed(t: &TempDir) -> (PathBuf, String) {
+fn landed(t: &Told) -> (PathBuf, String) {
     git(t.path(), &["init", "-q"]);
+    t.mirrored(t.path());
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
     for r in [
@@ -43,7 +33,7 @@ fn nothing() -> Vec<String> {
 
 #[test]
 fn a_landed_lane_with_nothing_offered_is_idle_over_main() {
-    let t = TempDir::new("lane-drained-idle");
+    let t = told::dir("lane-drained-idle");
     let (c, main) = landed(&t);
     assert_eq!(idle(&c, &nothing), Some(main));
     // a branch that does not exist has nothing to land
@@ -53,7 +43,7 @@ fn a_landed_lane_with_nothing_offered_is_idle_over_main() {
 
 #[test]
 fn a_branch_ahead_of_main_is_no_idle() {
-    let t = TempDir::new("lane-drained-ahead");
+    let t = told::dir("lane-drained-ahead");
     let (c, _) = landed(&t);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "filing"]);
     let tip = git(t.path(), &["rev-parse", "HEAD"]);
@@ -63,14 +53,14 @@ fn a_branch_ahead_of_main_is_no_idle() {
 
 #[test]
 fn a_pick_offered_is_no_idle() {
-    let t = TempDir::new("lane-drained-pick");
+    let t = told::dir("lane-drained-pick");
     let (c, _) = landed(&t);
     assert_eq!(idle(&c, &|| vec!["468 T1".to_owned()]), None);
 }
 
 #[test]
 fn a_builder_in_flight_or_a_batch_open_is_no_idle() {
-    let t = TempDir::new("lane-drained-held");
+    let t = told::dir("lane-drained-held");
     let (c, _) = landed(&t);
     log::append(
         &c,
@@ -100,7 +90,7 @@ fn a_builder_in_flight_or_a_batch_open_is_no_idle() {
 
 #[test]
 fn a_hand_in_waiting_is_no_idle() {
-    let t = TempDir::new("lane-drained-waiting");
+    let t = told::dir("lane-drained-waiting");
     let (c, _) = landed(&t);
     git(
         t.path(),
@@ -115,7 +105,7 @@ fn a_hand_in_waiting_is_no_idle() {
 
 #[test]
 fn no_origin_main_is_no_idle() {
-    let t = TempDir::new("lane-drained-no-main");
+    let t = told::dir("lane-drained-no-main");
     git(t.path(), &["init", "-q"]);
     assert_eq!(idle(&t.path().join(".git"), &nothing), None);
 }

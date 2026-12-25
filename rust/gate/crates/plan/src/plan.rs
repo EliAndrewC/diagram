@@ -34,6 +34,7 @@ pub use {
     bundle::rounds_of,
     record::{feature_task, task_ids, Accepted},
 };
+mod request;
 mod sections;
 mod show;
 pub use show::{decision, decision_in, heading, headings_in, task_section};
@@ -49,6 +50,7 @@ use l7r_base::log::{civil, write as log_write, Entry};
 use l7r_base::{escape, sha256};
 use serde_json::{json, Value};
 
+pub use history::blobs;
 use history::History;
 pub use procedure::{
     gate_in as procedure_gate_in, procedure_of, AS as PROCEDURE_ROW, HAND_IN_MARK,
@@ -269,7 +271,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         let named = missing.unwrap_or_else(|| words[2].clone());
         // At a review tier past the builder's, a builder's task owes no plan section and no `make decide`: its commit's Decisions list is
         // what the tier's batched review reads (`tier_review_owed`).
-        let tier = l7r_lane::tiers::review_tier_at(root);
+        let tier = l7r_lane_facts::knobs::review_tier_at(root);
         if verb == "decide" && !tier.at_builder() {
             return said(format!("decide: review-tier is {} - {named} owes no plan section and no make decide; commit with a Decisions: list (each choice the task line did not dictate, with its why), which the {} tier's review reads\n", tier.word(), tier.word()));
         }
@@ -292,6 +294,8 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     if taken.is_some() {
         found.retain(|f| !f.deferral());
     }
+    // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
+    // PROCESS: TASK_APPROACH_ANSWERED.beside_its_task
     let mut checklist: Vec<String> = members
         .iter()
         .filter_map(|t| approach::refusal(&dir, &top, t))
@@ -383,6 +387,7 @@ fn bundle_refusal(
 fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let plan = dir.join("plan.md");
     let text = once::text(&plan);
+    // PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead
     if let Some(ahead) = approach::future_refusal(&text, None) {
         return fail(format!("plan-delta: {ahead}\n"), 1);
     }
@@ -508,6 +513,7 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
 
 // `plan approach withdraw <feature> <task> <trigger>` (`make approach-withdraw`): the owing withdrawn, its reason `APPROACH_WHY` recorded
 // by the tool as `DEFER_FORM_OK` is (the guard log and the bypass records), or the refusal.
+// PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn
 fn approach_withdraw(words: &[String], root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let why = env("APPROACH_WHY").unwrap_or_default().trim().to_owned();
     if !escape::enough(&why) {
@@ -605,7 +611,7 @@ pub use sections::wording_only as section_wording_only;
 // holds the gate never applied, and `make audit` would list the wrong ones.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
-    let tier = l7r_lane::tiers::review_tier_at(root);
+    let tier = l7r_lane_facts::knobs::review_tier_at(root);
     if tier.at_builder() {
         return task::push_held(root, range, "HEAD")
             .iter()
@@ -708,7 +714,9 @@ fn answer(
             split::open_plan(&dir)
         }
         ("slim" | "archive" | "delta" | "split", 2) => {
-            let Some(dir) = resolve(&words[1], root).filter(|d| d.join("plan.md").is_file()) else {
+            let Some(dir) =
+                resolve(&words[1], root).filter(|d| l7r_records::features::spec_dir::has_plan(d))
+            else {
                 return fail(
                     format!("{verb}: no single feature {} with a plan.md\n", words[1]),
                     2,
@@ -764,9 +772,12 @@ fn answer(
         },
         ("push", 1 | 2) => {
             // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
-            let range = words.get(1).map_or("origin/main...HEAD", String::as_str);
+            let range = words
+                .get(1)
+                .cloned()
+                .unwrap_or_else(|| l7r_gate_core::delta_base::range(root));
             // The builder's plan reviews, or past its tier the tier's review and the procedure close-outs.
-            let found = procedure::push_rows(root, range);
+            let found = procedure::push_rows(root, &range);
             let lines: Vec<String> = found
                 .iter()
                 .map(|(f, rule, reason)| format!("{f}\t{rule}\t{reason}\n"))
@@ -803,7 +814,7 @@ pub fn replaces_plan_review(spec_dir: &Path, task: &str) -> bool {
 pub fn tier_review_owed(
     root: &Path,
     _range: &str,
-    tier: l7r_lane::tiers::ReviewTier,
+    tier: l7r_lane_facts::knobs::ReviewTier,
 ) -> Vec<(String, &'static str, String)> {
     tier_review_owed_for(root, tier, environment("L7R_LANE_BATCH").as_deref())
 }
@@ -819,18 +830,18 @@ pub fn tier_review_owed(
 #[must_use]
 pub fn tier_review_owed_for(
     root: &Path,
-    tier: l7r_lane::tiers::ReviewTier,
+    tier: l7r_lane_facts::knobs::ReviewTier,
     batch: Option<&str>,
 ) -> Vec<(String, &'static str, String)> {
     use l7r_gate_reviews::reviews::tier_review::{self, State};
-    if tier == l7r_lane::tiers::ReviewTier::Builder {
+    if tier == l7r_lane_facts::knobs::ReviewTier::Builder {
         return Vec::new();
     }
-    let (Some(batch), Some(common)) = (batch, l7r_lane::tiers::common_of(root)) else {
+    let (Some(batch), Some(common)) = (batch, l7r_lane_facts::knobs::common_of(root)) else {
         return Vec::new();
     };
     if !matches!(
-        l7r_lane::tiers::hand_in_base(&common),
+        l7r_lane_facts::knobs::hand_in_base(&common),
         Ok(l7r_base::builder_pool::Base::Staged)
     ) {
         return Vec::new();
@@ -846,7 +857,7 @@ pub fn tier_review_owed_for(
         return Vec::new();
     };
     let row = format!("lane batch {batch}");
-    if tier == l7r_lane::tiers::ReviewTier::StagedToDevelop {
+    if tier == l7r_lane_facts::knobs::ReviewTier::StagedToDevelop {
         return staged_review_owed(&common, &lane, &first["snapshot"], row);
     }
     match tier_review::standing(&common, batch) {

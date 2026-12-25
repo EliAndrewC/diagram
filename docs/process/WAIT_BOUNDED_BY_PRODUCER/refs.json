@@ -100,6 +100,8 @@
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/NO_POLLING/CLAUDE.md",
     "docs/process/NO_POLLING/history.md",
     "docs/process/NO_POLLING/ident.json",
@@ -287,6 +289,10 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
       "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/detached.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/quiet.rs"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",

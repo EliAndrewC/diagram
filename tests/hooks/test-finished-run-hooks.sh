@@ -108,11 +108,11 @@ LV=$N/.worktrees/b1; tree "$LV"; LVG=$(gitdir "$LV")  # a pool tree; its told ma
 check "a tree with no make running reports nothing live" "" "$("$HOOK" live "$LV")"
 
 cat > "$LV/Makefile" <<MK
-sleeper:
+done:
 	@sleep $RUN_S
 MK
-( cd "$LV" && make sleeper >/dev/null 2>&1 & ) ; settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
-check "a live make in the tree is found, with its target" yes "$(has "$("$HOOK" live "$LV")" sleeper)"
+( cd "$LV" && make done >/dev/null 2>&1 & ) ; settle 'o=$("$HOOK" live "$LV") && seen o -q done'
+check "a live make in the tree is found, with its target" yes "$(has "$("$HOOK" live "$LV")" done)"
 
 lstop() { printf '{"session_id":"t","cwd":"%s"%s}' "$LV" "${1:-}" | "$HOOK" stop >/dev/null 2>"$T/fr.err"; }
 lstop; check "stop refuses a turn that would close over a live run" 2 "$?"
@@ -140,9 +140,9 @@ echo "6b. a run the HARNESS tracks is let through: an ancestor named claude (fea
 # Asserts LIVE_RUN_NOT_ABANDONED.pass_silent.
 endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'; rm -f "$LVG/live-run.told"
 cat > "$LV/Makefile" <<MK
-sleeper:
+done:
 	@sleep $RUN_S
-phases:
+quick:
 	@\$(MAKE) --no-print-directory p1; \$(MAKE) --no-print-directory p2
 p1:
 	@sleep 3
@@ -155,8 +155,8 @@ mkdir -p "$T/tasks"; cp "$(command -v bash)" "$T/claude"
 # subshell that exits at once; started bare, its parent is this suite, whose ancestor is the REAL harness, and the
 # judge reports it tracked - correctly); and `bash -c "... && make x"` execs INTO its last command, so the
 # `claude`-named shell vanished and left the make with no ancestor at all - the trailing `; :` keeps it a parent.
-( "$T/claude" -c "cd $LV && make sleeper; :" > "$T/tasks/t1.output" 2>&1 & ) ; settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
-check "the judge sees the run as tracked" yes "$(has "$("$HOOK" judge "$LV")" ' sleeper tracked ')"
+( "$T/claude" -c "cd $LV && make done; :" > "$T/tasks/t1.output" 2>&1 & ) ; settle 'o=$("$HOOK" live "$LV") && seen o -q done'
+check "the judge sees the run as tracked" yes "$(has "$("$HOOK" judge "$LV")" ' done tracked ')"
 OUT=$(printf '{"session_id":"t","cwd":"%s"}' "$LV" | "$HOOK" stop 2>"$T/fr.err"); RC=$?
 check "stop lets a tracked run through" 0 "$RC"
 check "...and says nothing of it (468 T131: it asks nothing; the pass is only recorded)" yes "$([ -z "$OUT" ] && echo yes || echo no)"
@@ -169,8 +169,8 @@ echo "6c. a detached run with a WAITER on its log is let through; one on another
 # Asserts LIVE_RUN_NOT_ABANDONED.wait_named.
 # Asserts LIVE_RUN_NOT_ABANDONED.pass_silent.
 rm -f "$LVG/live-run.told"
-( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/run.log" 2>&1 & )
-settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
+( setsid nohup bash -c "cd $LV && exec make done" </dev/null > "$T/run.log" 2>&1 & )
+settle 'o=$("$HOOK" live "$LV") && seen o -q done'
 check "detached and unwatched: the judge says so, naming the log" yes "$(has "$("$HOOK" judge "$LV")" " unwatched $T/run.log")"
 setsid nohup bash -c "until grep -q $NEVER $T/other.log 2>/dev/null; do sleep 3; done" </dev/null >/dev/null 2>&1 &
 settle 'pgrep -f "grep -q $NEVER $T/other.log" >/dev/null'
@@ -180,7 +180,7 @@ check "...and says a background-mode run needs no loop" yes "$(has "$(cat "$T/fr
 setsid nohup bash -c "until grep -q $NEVER $T/run.log; do sleep 3; done" </dev/null >/dev/null 2>&1 &
 settle 'pgrep -f "grep -q $NEVER $T/run.log" >/dev/null'
 rm -f "$LVG/live-run.told"
-check "the judge sees the run as watched, with its waiter" yes "$(has "$("$HOOK" judge "$LV")" " sleeper watched ")"
+check "the judge sees the run as watched, with its waiter" yes "$(has "$("$HOOK" judge "$LV")" " done watched ")"
 OUT=$(printf '{"session_id":"t","cwd":"%s"}' "$LV" | "$HOOK" stop 2>"$T/fr.err"); RC=$?
 check "stop lets a watched run through" 0 "$RC"
 check "...and says nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes || echo no)"
@@ -189,7 +189,7 @@ pkill -f "$NEVER" 2>/dev/null; endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV"
 echo "6d. ONCE PER ROOT RUN: a phase child appearing does not refuse again (the R1 shape)"
 # Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
 rm -f "$LVG/live-run.told"
-( setsid nohup bash -c "cd $LV && exec make phases" </dev/null > "$T/phases.log" 2>&1 & )
+( setsid nohup bash -c "cd $LV && exec make quick" </dev/null > "$T/phases.log" 2>&1 & )
 settle '[ -n "$("$HOOK" live "$LV")" ]'
 check "the two-phase run shows ONE root (the child speaks through it)" 1 "$("$HOOK" judge "$LV" | wc -l)"
 FIRST=$("$HOOK" live "$LV" | tr '\n' ' ')
@@ -208,17 +208,17 @@ echo "6g. a waiter naming the log through a VARIABLE, and a chain watched on its
 # Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
 rm -f "$LVG/live-run.told"
 mkdir -p "$T/v"
-( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/v/maps.log" 2>&1 & )
+( setsid nohup bash -c "cd $LV && exec make done" </dev/null > "$T/v/maps.log" 2>&1 & )
 setsid nohup bash -c "S=$T/v; until grep -q $NEVER \$S/maps.log; do sleep 3; done" </dev/null >/dev/null 2>&1 &
-settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper && pgrep -f "maps.log; do sleep" >/dev/null'
-check "S=<dir>; ... \$S/maps.log: the judge sees the run as watched" yes "$(has "$("$HOOK" judge "$LV")" " sleeper watched ")"
+settle 'o=$("$HOOK" live "$LV") && seen o -q done && pgrep -f "maps.log; do sleep" >/dev/null'
+check "S=<dir>; ... \$S/maps.log: the judge sees the run as watched" yes "$(has "$("$HOOK" judge "$LV")" " done watched ")"
 lstop; check "...and the turn closes" 0 "$?"
 pkill -f "$NEVER" 2>/dev/null; endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ] && ! pgrep -f "$NEVER" >/dev/null'
 rm -f "$LVG/live-run.told" "$T/v/b.log"
-( setsid nohup bash -c "cd $LV && make sleeper > $T/v/a.log 2>&1; make sleeper > $T/v/b.log 2>&1; echo $NEVER-DONE >> $T/v/b.log" </dev/null >/dev/null 2>&1 & )
+( setsid nohup bash -c "cd $LV && make done > $T/v/a.log 2>&1; make done > $T/v/b.log 2>&1; echo $NEVER-DONE >> $T/v/b.log" </dev/null >/dev/null 2>&1 & )
 setsid nohup bash -c "until grep -q $NEVER-DONE $T/v/b.log 2>/dev/null; do sleep 3; done" </dev/null >/dev/null 2>&1 &
-settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper && pgrep -f "$NEVER-DONE $T/v/b.log" >/dev/null'
-check "a chain's first make, its waiter on the chain's last log (not there yet): watched" yes "$(has "$("$HOOK" judge "$LV")" " sleeper watched ")"
+settle 'o=$("$HOOK" live "$LV") && seen o -q done && pgrep -f "$NEVER-DONE $T/v/b.log" >/dev/null'
+check "a chain's first make, its waiter on the chain's last log (not there yet): watched" yes "$(has "$("$HOOK" judge "$LV")" " done watched ")"
 lstop; check "...and the turn closes" 0 "$?"
 pkill -f "$NEVER" 2>/dev/null; endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ] && ! pgrep -f "$NEVER" >/dev/null'
 rm -f "$LVG/live-run.told"
@@ -230,14 +230,14 @@ rm -f "$LVG/live-run.told"
 # a clone's .clones/)
 echo "6e. another session's run is not this session's: a tree nested under the checkout, prefix sibling"
 # Asserts LIVE_RUN_NOT_ABANDONED.runs_by_tree.
-NEST=$N/.worktrees/b2; tree "$NEST"; printf 'sleeper:\n\t@sleep %s\n' "$RUN_S" > "$NEST/Makefile"
-SIB=${LV}2; tree "$SIB"; printf 'sleeper:\n\t@sleep %s\n' "$RUN_S" > "$SIB/Makefile"
-( setsid nohup bash -c "cd $NEST && exec make sleeper" </dev/null >"$T/nest.log" 2>&1 & )
-( setsid nohup bash -c "cd $SIB && exec make sleeper" </dev/null >"$T/sib.log" 2>&1 & )
-settle 'o=$("$HOOK" live "$NEST") && seen o -q sleeper && o=$("$HOOK" live "$SIB") && seen o -q sleeper'
+NEST=$N/.worktrees/b2; tree "$NEST"; printf 'done:\n\t@sleep %s\n' "$RUN_S" > "$NEST/Makefile"
+SIB=${LV}2; tree "$SIB"; printf 'done:\n\t@sleep %s\n' "$RUN_S" > "$SIB/Makefile"
+( setsid nohup bash -c "cd $NEST && exec make done" </dev/null >"$T/nest.log" 2>&1 & )
+( setsid nohup bash -c "cd $SIB && exec make done" </dev/null >"$T/sib.log" 2>&1 & )
+settle 'o=$("$HOOK" live "$NEST") && seen o -q done && o=$("$HOOK" live "$SIB") && seen o -q done'
 check "a run in a tree NESTED under the main checkout is not live there" "" "$("$HOOK" live "$N")"
 check "...nor judged there" "" "$("$HOOK" judge "$N")"
-check "...but is live in its own tree" yes "$(has "$("$HOOK" live "$NEST")" sleeper)"
+check "...but is live in its own tree" yes "$(has "$("$HOOK" live "$NEST")" done)"
 check "a run in a PREFIX sibling (b1 vs b12) is not live here" "" "$("$HOOK" live "$LV" | grep -c . | grep -v '^0$')"
 check "...nor judged here" "" "$("$HOOK" judge "$LV")"
 rm -f "$LVG/live-run.told"; lstop; check "stop lets the turn close over other sessions' runs" 0 "$?"
@@ -249,8 +249,8 @@ echo "6f. told about two runs, one finishes: the other does not refuse again"
 # Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
 # Asserts LIVE_RUN_NOT_ABANDONED.wait_named.
 rm -f "$LVG/live-run.told"
-( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/a.log" 2>&1 & )
-( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/b.log" 2>&1 & )
+( setsid nohup bash -c "cd $LV && exec make done" </dev/null > "$T/a.log" 2>&1 & )
+( setsid nohup bash -c "cd $LV && exec make done" </dev/null > "$T/b.log" 2>&1 & )
 settle '[ "$("$HOOK" live "$LV" | wc -l)" -eq 2 ]'
 lstop; check "two unwatched runs: refused once" 2 "$?"
 check "...naming each run's own log" yes "$(has "$(cat "$T/fr.err")" "$T/b.log")"
@@ -320,10 +320,28 @@ echo "9. a verify gate's refusal names make verify-wait (feature 385: the loop m
 # Asserts LIVE_RUN_NOT_ABANDONED.wait_named.
 # GUARD_EDIT_OK: feature 385 - a new case for the verify-gate branch of the refusal; nothing existing loosened
 rm -f "$LVG/live-run.told"
-( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/verify-gate-1.log" 2>&1 & )
+( setsid nohup bash -c "cd $LV && exec make done" </dev/null > "$T/verify-gate-1.log" 2>&1 & )
 settle 'o=$("$HOOK" judge "$LV") && seen o -q "unwatched $T/verify-gate-1.log"'
 lstop; check "a detached verify gate: refused" 2 "$?"
 check "...and the refusal names make verify-wait, not a loop" yes "$(has "$(cat "$T/fr.err")" 'make verify-wait')"
+endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'
+
+echo "9b. a routine job detached on purpose is let through, its pass logged (the GM 2026-12-24)"
+# Asserts LIVE_RUN_NOT_ABANDONED.unwatched_refused.
+# Asserts LIVE_RUN_NOT_ABANDONED.pass_silent.
+# GUARD_EDIT_OK: the GM 2026-12-24 - only a run that ends in a verdict is held; the runs above are named for such targets
+rm -f "$LVG/live-run.told"
+printf 'task-add:\n\t@sleep %s\n' "$RUN_S" >> "$LV/Makefile"
+( setsid nohup bash -c "cd $LV && exec make task-add" </dev/null > "$T/task-add.log" 2>&1 & )
+settle 'o=$("$HOOK" live "$LV") && seen o -q task-add'
+OUT=$(printf '{"session_id":"t","cwd":"%s"}' "$LV" | "$HOOK" stop 2>&1); RC=$?
+check "a detached make task-add: the turn closes" 0 "$RC"
+check "...in silence" "" "$OUT"
+RULES4=$(jq -rs 'map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "None") + "\u0027") + ")") | join(" ")' "$GUARD_LOG_DIR"/*.json 2>/dev/null)
+check "...its pass logged with its own rule" yes "$(has "$RULES4" "'permitted', 'no-verdict'")"
+LISTED=$(sed -n '/^pub(crate) const VERDICT_RUNS/,/^];/s/^ *"\(.*\)",$/\1/p' "$HERE/../../rust/guard/run_state/src/guards/finished_run_hooks/runs.rs")
+check "the list of held targets is read" yes "$(has "$LISTED" 'rust-test')"
+check "...and each is a target of the Makefile, so none falls off it renamed" "" "$(for t in $LISTED; do grep -q "^$t:" "$HERE/../../Makefile" || echo "$t"; done)"
 endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'
 
 echo "10. a harness named by its version tracks its run; a still-running builder's run waits on the builder (451 T85)"
@@ -335,9 +353,9 @@ echo "10. a harness named by its version tracks its run; a still-running builder
 rm -f "$LVG/live-run.told"
 mkdir -p "$T/v" "$T/ev" "$T/tmp/-diagram/s/tasks"; cp "$(command -v bash)" "$T/v/2.1.325"
 TO="$T/tmp/-diagram/s/tasks/bt85.output"
-( exec -a "claude bg-spare" "$T/v/2.1.325" -c "bash -c 'cd $LV && make sleeper; :' > $TO 2>&1; :" </dev/null >/dev/null 2>&1 & )
-settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
-check "a harness named by its version: the judge sees its run as tracked" yes "$(has "$("$HOOK" judge "$LV")" ' sleeper tracked ')"
+( exec -a "claude bg-spare" "$T/v/2.1.325" -c "bash -c 'cd $LV && make done; :' > $TO 2>&1; :" </dev/null >/dev/null 2>&1 & )
+settle 'o=$("$HOOK" live "$LV") && seen o -q done'
+check "a harness named by its version: the judge sees its run as tracked" yes "$(has "$("$HOOK" judge "$LV")" ' done tracked ')"
 TR="$T/session.jsonl"; : > "$TR"
 vstop() { printf '{"session_id":"t","cwd":"%s","transcript_path":"%s"}' "$LV" "$TR" | L7R_EVENTS_DIR="$T/ev" "$HOOK" stop 2>"$T/fr.err"; }
 vstop >/dev/null; check "...and a stop lets it through" 0 "$?"
@@ -359,8 +377,8 @@ echo "11. a run is its starter's to wait on: another session's, a builder's own 
 # one a builder's own sub-agent made waits on the sub-agent while it runs (its meta's parentAgentId, its dispatcher's own transcript);
 # and the same refusal again is said in one line.
 rm -f "$LVG/live-run.told"
-( exec -a "claude bg-spare" "$T/v/2.1.325" -c "bash -c 'cd $LV && make sleeper; :' > $TO 2>&1; :" </dev/null >/dev/null 2>&1 & )
-settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
+( exec -a "claude bg-spare" "$T/v/2.1.325" -c "bash -c 'cd $LV && make done; :' > $TO 2>&1; :" </dev/null >/dev/null 2>&1 & )
+settle 'o=$("$HOOK" live "$LV") && seen o -q done'
 : > "$TR"
 printf '{"t":"T","sid":"page","ev":"PostToolUse","tool":"Bash","id":"u","by":"apage","ms":4,"bg":"bt85"}\n' > "$T/ev/451-x.jsonl"
 OUT=$(vstop); RC=$?

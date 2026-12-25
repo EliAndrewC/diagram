@@ -116,7 +116,7 @@ fn carried_by(command: &str, t0: f64, handed: &[HandIn]) -> Option<String> {
 }
 
 // The tasks a `COMMIT=` naming a handout's task branch (`task/<feature>-<T1>[+<T2>...]`, whole or under `refs/heads/`) carried, as a
-// `done` row's detail reads them (`<feature> T1,T2`; a task of another feature `464:T82`), read by `task_refs::names`; `None` for any
+// `done` row's detail reads them (`<feature> T1,T2`; a task of another feature `464:T82`), read by `l7r_lane_facts::ref_names::names`; `None` for any
 // other name.
 fn branch_tasks(commit: &str) -> Option<String> {
     let full = if commit.starts_with("refs/") {
@@ -124,7 +124,7 @@ fn branch_tasks(commit: &str) -> Option<String> {
     } else {
         format!("refs/heads/{commit}")
     };
-    let names = l7r_lane::task_refs::names(&full);
+    let names = l7r_lane_facts::ref_names::names(&full);
     let (lead, _) = names.first()?.rsplit_once('-')?;
     let tasks: Vec<String> = names
         .iter()

@@ -366,7 +366,7 @@ pub fn bundle(
     let index = load_map(&root.join(INDEX))?;
     let mut cited: Vec<String> = Vec::new();
     let mut parts: Vec<String> = HEAD.iter().map(|s| (*s).to_owned()).collect();
-    let marked = changed_lines(root, "origin/main");
+    let marked = changed_lines(root, l7r_gate_core::delta_base::against(root));
     let mut gather = Gather {
         refs: with.to_vec(),
         tables: Tables::default(),

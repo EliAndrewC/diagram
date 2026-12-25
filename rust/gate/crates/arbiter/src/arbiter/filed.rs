@@ -20,15 +20,16 @@ fn at_staged(tree: &Path) -> bool {
     let canon = |p: &Path| std::fs::canonicalize(p).ok();
     Layout::of(tree).is_some_and(|l| {
         canon(&l.coordinator()).is_some_and(|c| canon(tree) == Some(c))
-            && l7r_lane::tiers::hand_in_base(l.common()) == Ok(Base::Staged)
+            && l7r_lane_facts::knobs::hand_in_base(l.common()) == Ok(Base::Staged)
     })
 }
 
 // The line said of the ruling on `trigger` recorded in the feature directory `d`: its row filed through the gate's launcher
 // under its tree, or none where `d`'s tree is no coordinator's at `staged` or the row stands committed.
 pub(super) fn row_filed(d: &Path, trigger: &str) -> String {
-    let tree = &place_of(d).0;
-    filed_by(d, tree, trigger, &tree.join("scripts/gates/l7r-gate.sh"))
+    // in either layout of `specs/`
+    let tree = place_of(d).0;
+    filed_by(d, &tree, trigger, &tree.join("scripts/gates/l7r-gate.sh"))
 }
 
 // [`row_filed`] with the gate's launcher `gate`.
@@ -74,7 +75,7 @@ fn committed_alone(tree: &Path, rel: &str, msg: &str) -> Result<(), String> {
     let add = ["add", "--", rel];
     let commit = ["commit", "-q", "-m", msg, "--only", "--", rel];
     for args in [&add[..], &commit[..]] {
-        let ran = Command::new("git").arg("-C").arg(tree).args(args).output();
+        let ran = l7r_base::spawn::output(Command::new("git").arg("-C").arg(tree).args(args));
         let ran = ran.map_err(|e| format!("git could not run: {e}"))?;
         if !ran.status.success() {
             return Err(String::from_utf8_lossy(&ran.stderr).trim().to_owned());

@@ -1,0 +1,347 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "citation": "<!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.finishing_command"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/apply.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/resolve.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/lib.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->"
+    },
+    {
+      "file": "scripts/land-tooling.sh",
+      "citation": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
+    "docs/process/worktrees/part-3.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/land_base/src/tests.rs",
+    "rust/gate/crates/land_base/src/unfinished.rs",
+    "rust/gate/crates/land_base/src/unfinished/tests.rs",
+    "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs",
+    "rust/gate/crates/land_carry/src/carry.rs",
+    "rust/gate/crates/land_carry/src/carry/apply.rs",
+    "rust/gate/crates/land_carry/src/carry/resolve.rs",
+    "rust/gate/crates/land_carry/src/carry/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/e2e.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/files.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/generated.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/held.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/no_commit.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/notes.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/predecessor.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/spec.rs",
+    "rust/gate/crates/land_filing/src/file_staged.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests.rs",
+    "rust/gate/crates/land_run/src/lib.rs",
+    "rust/gate/crates/land_run/src/tests/unfinished.rs",
+    "scripts/container/builder-brief.md",
+    "scripts/land-tooling.sh",
+    "scripts/sync-with-main.sh",
+    "tests/hooks/sync-with-main-cases.land.sh",
+    "tests/hooks/test-land-tooling.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "451 T292"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "451 T300"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "461 T73"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "464 T95"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "464 T118"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "477 T65"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "494 T54"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "526 T65"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_base/src/tests.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_base/src/unfinished.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_base/src/unfinished/tests.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_carry/src/carry.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_carry/src/carry/tests"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_carry/src/carry/tests.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_run/src/tests"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_run/src/tests.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
+      "name": "rust/gate/crates/land_carry/src/carry.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.finishing_command"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.finishing_command"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.finishing_command"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/apply.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/resolve.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/e2e.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/files.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/generated.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/held.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/no_commit.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/no_commit.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/no_commit.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/notes.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/predecessor.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/spec.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/lib.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/tests/unfinished.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
+    {
+      "file": "scripts/land-tooling.sh",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "tests/hooks/test-land-tooling.sh",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    }
+  ]
+}

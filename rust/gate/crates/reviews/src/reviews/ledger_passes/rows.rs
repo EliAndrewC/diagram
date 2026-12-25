@@ -35,12 +35,15 @@ static PLAN_RECORDED: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 const PLAN_WHERE: &str = "the plan-verdict record (make plan-verdict)";
-static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"feature (\d{3}-[\w-]+)"));
-static PLAN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\btask (T\d+[a-z]?)\b"));
+static PLAN_FEATURE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"feature ((?:\d{3}|standalone)-[\w-]+)"));
+static PLAN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\btask ([ST]\d+[a-z]?)\b"));
 // The bundle a plan review's prompt names (`plan`'s `bundle.rs`): `plan-<feature>-T88-<8 hex>` of one task's section,
 // `plan-<feature>-blocks-T09-T23-<8 hex>` of changed blocks, `...-blocks-plan-<8 hex>` where no block is a task's.
 static PLAN_BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"/plan-\d{3}-[\w-]+?-(?:blocks-)?(T\d+[a-z]?(?:-T\d+[a-z]?)*|plan)-[0-9a-f]{8}/")
+    re(
+        r"/plan-(?:\d{3}|standalone)-[\w-]+?-(?:blocks-)?([ST]\d+[a-z]?(?:-[ST]\d+[a-z]?)*|plan)-[0-9a-f]{8}/",
+    )
 });
 
 fn group(pattern: &Regex, text: &str) -> Option<String> {

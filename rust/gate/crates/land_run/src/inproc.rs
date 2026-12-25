@@ -66,7 +66,8 @@ impl Inproc for Real {
 #[cfg(test)]
 pub mod tests {
     use super::{Inproc, Real};
-    use l7r_gate_core::ci::fixtures::{put, repo};
+    use l7r_gate_core::ci::fixtures::put;
+    use l7r_gate_land_base::testkit::held::bare as repo;
 
     // Each real answer is its command's, on a scratch tree with no claims, no ledger row owed and no active task.
     #[test]

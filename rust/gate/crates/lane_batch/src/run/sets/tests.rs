@@ -303,6 +303,6 @@ fn a_batch_whose_tree_is_not_brought_or_whose_feature_has_no_spec_directory_is_a
     };
     s.changes = &unnamed;
     let gone = s.act(todo).unwrap_err();
-    assert!(gone.contains("no single specs/999-* directory"), "{gone}");
+    assert!(gone.contains("no single feature 999"), "{gone}");
     assert!(b.lines().is_empty());
 }

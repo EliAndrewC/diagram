@@ -201,7 +201,7 @@ pub struct Unsized {
     pub why: String,
 }
 
-// The sizing refusal `e`'s own command earns of the brief: [`l7r_lane::builder_brief::oversize`] of its kind, jobs and measures;
+// The sizing refusal `e`'s own command earns of the brief: [`l7r_lane_facts::builder_brief::oversize`] of its kind, jobs and measures;
 // none where the brief takes it. NOT a `fix` whose line names a new mechanism: that test misreads lines (a quoted phrase, `make
 // -C`), so such an entry stays READY and named, FLAGGED with its build-half command and its `SIZING_OK` escape.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
@@ -211,8 +211,8 @@ pub(super) fn refusal(e: &Entry) -> Option<String> {
     } else {
         e.jobs.parse().unwrap_or(0)
     };
-    l7r_lane::builder_brief::oversize(&e.kind, jobs, &e.measures)
-        .map(l7r_lane::builder_brief::Oversize::said)
+    l7r_lane_facts::builder_brief::oversize(&e.kind, jobs, &e.measures)
+        .map(l7r_lane_facts::builder_brief::Oversize::said)
 }
 
 // THE READY ENTRIES SET ASIDE: each board's free entry whose own command the brief's sizing refuses, with why, in the boards'
@@ -267,6 +267,6 @@ fn command_refusal(command: &str) -> Option<String> {
             .find_map(|w| w.strip_prefix(name))
             .unwrap_or_default()
     };
-    l7r_lane::builder_brief::oversize(of("KIND="), 1, of("MEASURES="))
-        .map(l7r_lane::builder_brief::Oversize::said)
+    l7r_lane_facts::builder_brief::oversize(of("KIND="), 1, of("MEASURES="))
+        .map(l7r_lane_facts::builder_brief::Oversize::said)
 }

@@ -31,7 +31,7 @@
 //   past it to the caller's last edit not landed. The landing is matched on the edit's task, not the decide's: the main session's
 //   decides are filed under the task it is deciding, not yet landed, so keyed on that it would be told of an edit landed long before.
 //   A landing line is the main session's, so it lands a builder's edits of its tasks too; an edit with no `task` is landed by none.
-// - A builder (`l7r_lane::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
+// - A builder (`l7r_lane_facts::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
 //   log lines its session's with no `by`) is told both tiers' runs, the first tier's `make builder-checks` first and in the
 //   foreground, since `builder_confine_hooks/background.rs` makes a backgrounded one so. A `builder-checks` it started since its last
 //   code edit is a start as `closing-checks` is.
@@ -49,6 +49,7 @@ use l7r_base::make::invoked;
 use l7r_base::state::field;
 
 // The foreground rule's escape: its own token, not the run count's `STATIC_OK`.
+// PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused
 pub(super) const TOKEN: &str = "FOREGROUND_OK";
 
 // What the guard says of a call.
@@ -114,6 +115,7 @@ pub(super) fn told(
     let background = tool.get("run_in_background") == Some(&Value::Bool(true));
     // the foreground refusal before the decide branch: a decide in the chain must not cover a closing check run beside it
     let closing = targets.iter().find(|t| CLOSING.contains(&t.as_str()));
+    // PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused
     // a builder past the review tier `builder` writes no plan section and runs no decide, so nothing runs beside its check
     if let Some(ran) = closing.filter(|_| !background && (!builder() || beside())) {
         return Some(match escape_or_refuse(cmd, TOKEN) {
@@ -128,6 +130,7 @@ pub(super) fn told(
     None
 }
 
+// PROCESS: STATIC_RUNS_PER_TASK.closing_order_told
 fn decide(
     input: &Value,
     builder: bool,

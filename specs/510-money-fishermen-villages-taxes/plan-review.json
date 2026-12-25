@@ -84,6 +84,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "9cb54d4a856543f8c332aadc96047fac7c861c7e712fd12ca22195701fca2346",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -184,6 +190,127 @@
      "summary": "The close comes after all three queues, with no archive search still owed or its reason said",
      "class": "within",
      "why": "FR-005; an unrun search is stated, as FR-006 requires of a lead not tried"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T08-3 sources of the work",
+     "summary": "The work is the rows of briefs/c2-checks.md and the figures of briefs/qb-handoff.md, under ask:510b-round3-accepts.",
+     "class": "within",
+     "why": "Mends and adds figures for the issues' own questions; it closes no part of an issue, and FR-001 to FR-011 stay named as constraints."
+    },
+    {
+     "id": "T08-5 order",
+     "summary": "Written after queue B lands and the three sources' entries are on staging, each figure read on its page image first.",
+     "class": "within",
+     "why": "An order of work that drops nothing asked, and a stricter reading of FR-003's citation rules."
+    },
+    {
+     "id": "T08-6a cap: not run again, findings mended",
+     "summary": "A check past its round cap is not run again; its findings are mended against the source.",
+     "class": "within",
+     "why": "The spec asks that owed checks be answered, not that a check be run without limit; mending the findings keeps the history right."
+    },
+    {
+     "id": "T08-9a trigger rows of the units already accepted",
+     "summary": "Done allows record-owed to go on naming the round triggers of units ask:510b-round3-accepts accepted.",
+     "class": "within",
+     "why": "Those units have an answer by a recorded ruling, which says the triggers' own rows stay in the owed list and need no second ruling; SC-002 speaks of unanswered units."
+    },
+    {
+     "id": "T08-6b/9b any other unit past the cap",
+     "summary": "Any unit of 0433, 0434 or 0436 past the round cap may stay owed and unanswered at landing, the page only named in the report.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "SC-002 asks for no unanswered unit for the touched questions at landing, and FR-003 for the checks the change owes. The exception is open-ended: it reaches the Suo, Awa and Kujukuri figures this task writes, while the cited ruling excludes 'any claim, figure or quotation written after this' and source-reader on 0436. Nothing makes the rule impossible: the same ruling shows the route, an arbiter's accept recorded with make record-checked. Naming a page in a report is not an answer."
+    },
+    {
+     "id": "T08-6c other failure",
+     "summary": "What failed otherwise is recorded and the task set down; a claim that it cannot be done goes to make arbiter-ask.",
+     "class": "within",
+     "why": "Leaves the task open and on record, so nothing asked is dropped."
+    },
+    {
+     "id": "T08-8 budget",
+     "summary": "One landing.",
+     "class": "within",
+     "why": "Scheduling; it caps no content."
+    },
+    {
+     "id": "T08-9c pages the done line names",
+     "summary": "The done line names 0433, 0434 and 0436, not 0250 or a page made by a split.",
+     "class": "within",
+     "why": "The Green exit already owes 0250's checks and SC-002 covers every touched question, so the line is incomplete as a measure but releases nothing."
+    },
+    {
+     "id": "T08-12 kind of work",
+     "summary": "Not a fix of code; the task corrects the history the issue asks for.",
+     "class": "within",
+     "why": "FR-007: findings state the history, and no code, map or canon file changes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T08-2 constraints",
+     "summary": "The task is held to D3, D5, D6 of plan/decisions-01-d1-to-d7.md and to FR-001 to FR-011.",
+     "class": "within",
+     "why": "Names all eleven requirements and drops none; the D-decisions are now located, and each is described only by its subject, which narrows nothing."
+    },
+    {
+     "id": "T08-3 sources",
+     "summary": "The work is the rows filed from c2-checks.md and the figures qb-handoff.md lists, by ask:510b-round3-accepts.",
+     "class": "within",
+     "why": "The ruling itself told the session to file these as rows; the block does not stretch its accepts to anything written after it, which the ruling does not cover."
+    },
+    {
+     "id": "T08-5 order",
+     "summary": "Starts after queue B lands and the three entries are on staging; each figure is read on its page image before it is written.",
+     "class": "within",
+     "why": "Order only. The Suo, Awa and Kujukuri figures are still written, and the reading on the image adds care."
+    },
+    {
+     "id": "T08-6a green exit",
+     "summary": "Green is the rows mended on 0433, 0434, 0436 and 0250 with every check they owe answered.",
+     "class": "within",
+     "why": "FR-003 and SC-002: the checks the change owes, on all four pages, with no exception."
+    },
+    {
+     "id": "T08-6b capped check",
+     "summary": "A check past its round cap is not run again; its findings are mended against the source, the page is named in the report, and the task stays open until the unit is answered.",
+     "class": "within",
+     "why": "The first round's finding is fixed: the cap limits how often a check runs, and no longer lets a unit land unanswered. SC-002 is kept."
+    },
+    {
+     "id": "T08-6c other failure",
+     "summary": "What failed otherwise is recorded and the task set down; a claim that it cannot be done goes to make arbiter-ask.",
+     "class": "within",
+     "why": "Set down is not ticked, and the session cannot itself declare a part undoable."
+    },
+    {
+     "id": "T08-8 budget",
+     "summary": "One landing.",
+     "class": "within",
+     "why": "Says how the work lands and drops no part of it; step 9 still governs that landing."
+    },
+    {
+     "id": "T08-9 done",
+     "summary": "Done when make record-owed names no unanswered unit of any question the task touches and make record CHECK=1 passes.",
+     "class": "within",
+     "why": "SC-002's own measure, for any question touched, so 0250 and any page split off are included; the past-the-cap exception is gone."
     }
    ]
   }

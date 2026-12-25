@@ -269,7 +269,7 @@ fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
         out.extend(its.map(|e| carried(&e.to_string())));
     }
     if out.is_empty() {
-        format!("{name}: its line was not found in the tree's specs/{feature}-* tasks files")
+        format!("{name}: its line was not found in feature {feature}'s tasks files in the tree")
     } else {
         out.join("\n")
     }

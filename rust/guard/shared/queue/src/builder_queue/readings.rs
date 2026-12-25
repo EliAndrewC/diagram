@@ -22,7 +22,7 @@ fn re(pattern: &str) -> Regex {
 }
 
 // An open box of tasks.md: its id and the rest of its line.
-static OPEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \] (T\d+[a-z]?) (.*)$"));
+static OPEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \] ([ST]\d+[a-z]?) (.*)$"));
 
 // A log's rows, none where it is absent.
 //
@@ -42,9 +42,9 @@ pub fn rows(path: &Path) -> Result<Vec<Value>, String> {
 }
 
 // A task its line says it comes after (`after T86`).
-static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (T\d+[a-z]?)\b"));
+static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter ([ST]\d+[a-z]?)\b"));
 // An open task's line saying it lands before another (`lands before T22`): that other waits on its landing.
-static BEFORE: LazyLock<Regex> = LazyLock::new(|| re(r"\blands before (T\d+[a-z]?)\b"));
+static BEFORE: LazyLock<Regex> = LazyLock::new(|| re(r"\blands before ([ST]\d+[a-z]?)\b"));
 // A full day in microseconds.
 const DAY_MICROS: i64 = 86_400 * 1_000_000;
 
@@ -237,10 +237,12 @@ pub fn active(
 ) -> Result<Vec<(String, String)>, String> {
     let spec_dir = l7r_records::features::spec_dir::dir(root, feature);
     let tasks = spec_dir.join("tasks.md");
-    if feature.is_empty() || !tasks.is_file() {
+    if feature.is_empty() || !l7r_records::features::spec_dir::has_tasks(&spec_dir) {
         return Ok(Vec::new());
     }
-    read(&tasks)?;
+    if tasks.is_file() {
+        read(&tasks)?;
+    }
     // the open boxes of the parts a long tasks file is split into count too
     let boxes = open_boxes(&l7r_records::features::tasks::open_text(&spec_dir)?);
     let set_down = !starting && set_down_since::down_since(downs, feature, since);
@@ -285,7 +287,7 @@ pub struct Pick {
 
 // A feature directory's key: the number its name opens with.
 fn key_of(name: &str) -> String {
-    name.chars().take_while(char::is_ascii_digit).collect()
+    l7r_base::names::key_of(name)
 }
 
 // The clone's feature directory keyed `key` (the first by name) and its open boxes; an empty name where none is.

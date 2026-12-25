@@ -170,3 +170,25 @@ fn a_task_s_own_file_is_ticked_by_its_move() {
     );
     assert!(d.join("tasks/F9001.T08.md").is_file());
 }
+
+// A standalone task's tick moves its file to the finished ones' folder. It is the last one open, and no closing check is asked, since its
+// home never closes.
+#[test]
+fn a_standalone_task_s_tick_moves_its_file_and_closes_nothing() {
+    let dir = held_repo("tick-standalone");
+    let root = root_of(&dir);
+    std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
+    let text = "---\nid: S7\ntitle: seven\n---\n\nWhy.\n";
+    put(&root, "specs/open/standalone-tasks/S7.md", text);
+    let d = root.join("specs/open/standalone-tasks");
+    let said = tick(&ask(&root, &d, "S7", "seen to work"), false, false);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!d.join("S7.md").exists() && !d.join("tasks.md").exists());
+    let closed = std::fs::read_to_string(root.join("specs/closed/standalone-tasks/S7.md")).unwrap();
+    assert_eq!(
+        closed,
+        "---\nid: S7\ntitle: seven\nverify: DONE. seen to work\n---\n\nWhy.\n"
+    );
+    let again = tick(&ask(&root, &d, "S7", "n"), false, false);
+    assert!(again.stderr.contains("already ticked"), "{}", again.stderr);
+}

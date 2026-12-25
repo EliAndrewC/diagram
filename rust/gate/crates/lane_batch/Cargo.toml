@@ -22,6 +22,7 @@ l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
 l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }

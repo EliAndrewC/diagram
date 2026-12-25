@@ -4,7 +4,7 @@
 
 use super::super::answers::{read_answer, store};
 use super::run;
-use crate::record::testkit::{commit, edit_everything, put, record, PAGE};
+use crate::record::testkit::{commit, edit_everything, held, put, PAGE};
 
 const FEATURE: &str = "487-money";
 // A ruling's time past every fixture commit: the last commit at or before it is HEAD.
@@ -60,7 +60,7 @@ fn owed(root: &std::path::Path) -> Vec<String> {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers.
 #[test]
 fn a_queue_s_accepts_answer_the_units_their_rounds_read_and_no_other() {
-    let root = record("owed-ruled");
+    let root = held("owed-ruled");
     edit_everything(&root);
     commit(&root, "the queue's fixes");
     let before = owed(&root);
@@ -138,7 +138,7 @@ fn a_queue_s_accepts_answer_the_units_their_rounds_read_and_no_other() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers.
 #[test]
 fn a_unit_edited_since_its_ruling_stays_owed() {
-    let root = record("owed-ruled-edited");
+    let root = held("owed-ruled-edited");
     edit_everything(&root);
     commit(&root, "the fixes the round read");
     dispatched(
@@ -181,7 +181,7 @@ fn a_unit_edited_since_its_ruling_stays_owed() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers.
 #[test]
 fn no_ruling_of_the_queue_answers_nothing() {
-    let root = record("owed-ruled-none");
+    let root = held("owed-ruled-none");
     let out = run(&root, &["--ruled-since", "1000"]);
     assert_eq!(
         (out.code, out.stdout.as_str()),
@@ -196,7 +196,7 @@ fn no_ruling_of_the_queue_answers_nothing() {
 // The rulings of one commit work it out once, and the texts read for it are let go of (516 T02).
 #[test]
 fn a_ruling_s_commit_is_worked_out_once_and_its_texts_are_not_kept() {
-    let root = record("owed-ruled-once");
+    let root = held("owed-ruled-once");
     edit_everything(&root);
     commit(&root, "the queue's fixes");
     // a page edited since is read from its commit, which the count shows
@@ -223,7 +223,7 @@ fn a_ruling_s_commit_is_worked_out_once_and_its_texts_are_not_kept() {
 // so every one the rev holds is there.
 #[test]
 fn a_rev_with_no_merge_base_fingerprints_its_units_against_an_empty_record() {
-    let root = record("owed-ruled-no-base");
+    let root = held("owed-ruled-no-base");
     let git = |args: &[&str]| {
         l7r_gate_core::record::repo::git(&root, args)
             .trim()

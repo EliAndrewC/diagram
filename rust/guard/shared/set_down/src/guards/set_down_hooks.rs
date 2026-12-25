@@ -462,7 +462,7 @@ mod idle;
 mod last_words;
 mod stalls;
 use builders::runner_builds;
-pub use idle::{idle_check, idle_check_with, status, Procs};
+pub use idle::{idle_check, idle_check_after, idle_check_with, status, Procs};
 use l7r_event_log::agents::builder_brief;
 
 #[cfg(test)]

@@ -202,7 +202,7 @@ pub fn parse(words: &str) -> Result<Vec<(String, Option<u64>)>, String> {
                 if head
                     .rsplit(':')
                     .next()
-                    .is_some_and(|t| t.starts_with(['T', 'r'])) =>
+                    .is_some_and(|t| t.starts_with(['T', 'S', 'r'])) =>
             {
                 let n = n.parse::<u64>().map_err(|_| {
                     format!("{word}: a task's depth is a whole number after it, as 477 T343:3")
@@ -215,7 +215,7 @@ pub fn parse(words: &str) -> Result<Vec<(String, Option<u64>)>, String> {
         if head
             .rsplit(':')
             .next()
-            .is_some_and(|t| t.starts_with(['T', 'r']))
+            .is_some_and(|t| t.starts_with(['T', 'S', 'r']))
         {
             depths.push(depth);
         }

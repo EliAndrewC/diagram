@@ -706,7 +706,8 @@ fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_
 // Catches a pool that stands empty from its dispatcher's death to the next hand-in.
 #[test]
 fn a_dead_dispatcher_is_restarted_with_nothing_on_staging() {
-    use l7r_lane::tiers::{set, By, HAND_IN_BASE, RUN_DISPATCH};
+    use l7r_lane::{tiers::set, tiers::By, tiers::RUN_DISPATCH};
+    use l7r_lane_facts::knobs::HAND_IN_BASE;
     let dir = repo("supervise-dispatcher");
     let common = dir.path().join(".git");
     let by = By {

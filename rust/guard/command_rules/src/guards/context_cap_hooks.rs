@@ -3,13 +3,13 @@
 // refused, the refusal naming the handoff file and the next step.
 //
 // Who is a builder: a payload with an `agent_id`, which only a subagent's carries, whose `agent_type` is no defined
-// check of the tree (`l7r_lane::builder_brief::defined_check`). `context_cap_hooks/payloads.json` holds captured
+// check of the tree (`l7r_lane_facts::builder_brief::defined_check`). `context_cap_hooks/payloads.json` holds captured
 // payloads of a builder, a defined agent and the main session. The main session and a defined agent pass before any
 // transcript is read for its context, so a review agent is never stopped as it finishes. A headless builder is a
 // top-level `claude -p` with no `agent_id`; it is known by the environment it was started with and the `BUILDER-BRIEF`
 // marker in its first prompt ([`builder_of`]).
 //
-// Its context is read from its own transcript (`l7r_lane::context`). For a subagent the payload's `transcript_path` is
+// Its context is read from its own transcript (`l7r_lane_facts::context`). For a subagent the payload's `transcript_path` is
 // the session's, so the builder's own is derived from it; for a headless builder it is the builder's own. Where the
 // context cannot be read the call passes: a guard that cannot see the context does not guess it.
 //
@@ -46,8 +46,8 @@ use l7r_base::state::field;
 use l7r_event_log::guards::event_log_hooks::filed_at;
 use l7r_event_log::guards::event_log_hooks::read::read_jsonl;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane::context::{builder_transcript, context, own_transcript};
-use l7r_lane::lane_wake::agent::{headless_by, ENV as LANE_ENV};
+use l7r_lane_facts::{agent::headless_by, agent::ENV as LANE_ENV};
+use l7r_lane_facts::{context::builder_transcript, context::context, context::own_transcript};
 use l7r_records::features::tasks::{all_text, archived};
 
 pub const GUARD: Guard = Guard {
@@ -60,7 +60,7 @@ pub const GUARD: Guard = Guard {
 // The context, in tokens, past which a builder's next tool call is refused. The value stands in the shared crate
 // because the idle check reads it too, to tell a capped builder's wake from a stalled one's.
 // PROCESS: BUILDER_CONTEXT_CAP.cap
-pub const CONTEXT_CAP_TOKENS: u64 = l7r_lane::context::CAP_TOKENS;
+pub const CONTEXT_CAP_TOKENS: u64 = l7r_lane_facts::context::CAP_TOKENS;
 
 const TOKEN: &str = "CONTEXT_OK";
 
@@ -298,7 +298,7 @@ struct Builder {
 
 // The builder behind a call: None for the main session, an id no path can take, a call in no tree, or a defined agent.
 // A top-level `claude -p` that the lane's runner or another session started carries no `agent_id`, so it is known by
-// its environment and by the `BUILDER-BRIEF` marker in its first prompt (`l7r_lane::context::headless`); without that
+// its environment and by the `BUILDER-BRIEF` marker in its first prompt (`l7r_lane_facts::context::headless`); without that
 // reading the cap would never see it. Only such a session's transcript is read here; the main session returns with
 // nothing read.
 // PROCESS: BUILDER_CONTEXT_CAP.builders_only
@@ -312,7 +312,7 @@ fn builder_of(input: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) 
         c => PathBuf::from(c),
     })?;
     let kind = field(input, "agent_type");
-    let defined = plain(kind) && l7r_lane::builder_brief::defined_check(&tree, kind);
+    let defined = plain(kind) && l7r_lane_facts::builder_brief::defined_check(&tree, kind);
     (!defined).then_some(Builder { tree, agent, own })
 }
 
@@ -426,7 +426,7 @@ fn resume(
         return Some(Said::ResumeNoMeta(to.to_owned()));
     };
     let kind = field(&meta, "agentType");
-    if plain(kind) && l7r_lane::builder_brief::defined_check(&tree, kind) {
+    if plain(kind) && l7r_lane_facts::builder_brief::defined_check(&tree, kind) {
         return None;
     }
     let past = context(&own).filter(|&n| n > cap);

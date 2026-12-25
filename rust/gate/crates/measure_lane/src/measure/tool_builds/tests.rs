@@ -580,24 +580,25 @@ fn a_reflog_gives_head_at_a_time_and_a_subject_its_task() {
 // is dated 2001 (1,000,000,000 s), long before the test runs, so that if git read the reader's `since` as now it would find none.
 fn repo(dir: &Path) -> (String, String) {
     let git = |args: &[&str]| {
-        let done = std::process::Command::new("git")
-            .arg("-C")
-            .arg(dir)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .env("GIT_AUTHOR_DATE", "@1000000000 +0000")
-            .env("GIT_COMMITTER_DATE", "@1000000000 +0000")
-            .args(args)
-            .output()
-            .unwrap();
+        let done = l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(dir)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .env("GIT_AUTHOR_DATE", "@1000000000 +0000")
+                .env("GIT_COMMITTER_DATE", "@1000000000 +0000")
+                .args(args),
+        )
+        .unwrap();
         String::from_utf8_lossy(&done.stdout).trim().to_owned()
     };
-    git(&["init", "-q", "-b", "develop"]);
+    l7r_gate_core::ci::fixtures::held(dir, &["-b", "develop"]);
     std::fs::create_dir_all(dir.join("rust/gate/crates/lane/src")).unwrap();
     std::fs::write(dir.join("rust/gate/crates/lane/src/a.rs"), "a").unwrap();
     git(&["add", "-A"]);
     git(&["commit", "-qm", "499 T7: the lane"]);
     let dev = git(&["rev-parse", "HEAD"]);
-    git(&["checkout", "-qb", "side"]);
+    git(&["checkout", "-q", "-b", "side"]);
     std::fs::write(dir.join("rust/gate/crates/lane/src/a.rs"), "b").unwrap();
     git(&["commit", "-qam", "499 T8: more"]);
     let side = git(&["rev-parse", "HEAD"]);

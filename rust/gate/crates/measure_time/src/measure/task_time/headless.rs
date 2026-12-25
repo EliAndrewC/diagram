@@ -3,7 +3,7 @@
 // no task, under whatever feature the tree fell back to. Read as they stand, those lines would book its work to no landed task.
 //
 // Such a session is known by the first prompt of its transcript (`<projects>/<project>/<sid>.jsonl`), whose first line is a
-// brief's marker (`BUILDER-BRIEF <feature> <task> ...`, `l7r_lane::builder_brief`). Its lines are retagged with that feature
+// brief's marker (`BUILDER-BRIEF <feature> <task> ...`, `l7r_lane_facts::builder_brief`). Its lines are retagged with that feature
 // and task and marked [`MARK`]. The booking then books its turns as a builder's (`builders: ...`) and its span as the task's
 // builder minutes, and walks its blocking as a session's own.
 
@@ -55,7 +55,7 @@ pub fn briefed(sids: &[String], projects: &Path, features: &[String]) -> HashMap
         let marker = projects_in
             .iter()
             .find_map(|p| first_prompt(&projects.join(p).join(format!("{sid}.jsonl"))))
-            .and_then(|text| l7r_lane::builder_brief::parse(text.lines().next()?));
+            .and_then(|text| l7r_lane_facts::builder_brief::parse(text.lines().next()?));
         if let Some(m) = marker {
             let feature = features
                 .iter()

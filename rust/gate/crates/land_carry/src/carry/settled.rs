@@ -23,7 +23,7 @@ pub(super) fn id(block: &str) -> Option<&str> {
         .strip_prefix("- [ ] ")
         .or_else(|| line.strip_prefix("- [x] "))?;
     let word = rest.split_whitespace().next()?;
-    let digits = word.strip_prefix('T')?;
+    let digits = word.strip_prefix(['T', 'S'])?;
     (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then_some(word)
 }
 

@@ -5,6 +5,7 @@ use super::super::bare::{bare, hand_in, sha, Bare, ID};
 use super::super::{kept, step as run_step};
 use super::*;
 use crate::log::HandInState;
+use l7r_lane_facts::knobs;
 use serde_json::Value;
 
 // The batch picked of `lane`, every hand-in of the pool on the lane, `on_main` landed: each commit's first letter, and the wait's.
@@ -21,7 +22,7 @@ fn picked(b: &Bare, on_main: &[&str]) -> (String, Option<(String, String)>) {
         batches: &batches,
     };
     let pool = log::pool(&b.common);
-    let c = pick(&w, &pool);
+    let c = pick(&w, (&pool, &built::rows(&b.common)));
     let first = |h: &HandIn| h.commit[..1].to_owned();
     (
         c.batch.iter().map(|h| first(h)).collect(),
@@ -114,7 +115,12 @@ fn a_resume_drops_a_superseded_change_unless_a_later_one_of_the_batch_is_built_o
     let newer = hand_in("461", &["T01"], "c");
     let all = [x.clone(), y, newer];
     let ran = |remaining: &[String], pool: &[Value]| {
-        let got = kept(ID, remaining, &all, &pool.to_vec().into())?;
+        let got = kept(
+            ID,
+            remaining,
+            &all,
+            (&pool.to_vec().into(), &Rows::default()),
+        )?;
         Ok(got
             .iter()
             .map(|h| h.commit[..1].to_owned())
@@ -210,7 +216,7 @@ fn validation_off_forms_no_batch_and_writes_no_line() {
         who: "t",
         utc: "2026-12-17T19:00:00Z",
     };
-    let clone = tiers::clone_of(&b.common);
+    let clone = knobs::clone_of(&b.common);
     tiers::set(&clone, tiers::VALIDATION, "off", by()).unwrap();
     assert_eq!(run_step(&b.lane()), Ok(false));
     assert_eq!(b.lines().len(), 2);

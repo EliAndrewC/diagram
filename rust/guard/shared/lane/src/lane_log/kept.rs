@@ -10,7 +10,8 @@ use serde_json::Value;
 use super::tail::Rows;
 
 // The lines of `file` holding one of `tokens` (as [`super::lines_with`] keeps them), parsed in order; the index of them kept under
-// `common`'s [`CACHE`](l7r_base::kept_file::CACHE) and folded over only the bytes appended since. None for a missing file.
+// `common`'s [`CACHE`](l7r_base::kept_file::CACHE) and folded over only the bytes appended since. A `done` line of the pool's log comes
+// without its `built_on`. None for a missing file.
 #[must_use]
 pub fn lines_kept(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
     #[cfg(any(test, feature = "test-env"))]
@@ -18,7 +19,14 @@ pub fn lines_kept(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
     if let Some(kept) = super::tail::lines_holding(file, tokens) {
         return kept;
     }
-    super::parse_lines(&l7r_base::kept_file::text_kept(file, common, tokens))
+    // what a hand-in was built on is asked of [`super::built`] alone, so an older `done` line's list is not read from disk here
+    let list = file.ends_with(l7r_base::names::POOL_LOG);
+    super::parse_lines(&l7r_base::kept_file::text_kept_without(
+        file,
+        common,
+        tokens,
+        list.then_some("built_on"),
+    ))
 }
 
 // [`lines_kept`] shared: while the logs are kept parsed ([`super::tail::enable`]), the kept rows themselves, not a copy. They hold the
@@ -31,3 +39,31 @@ pub fn rows_kept(file: &Path, common: &Path, tokens: &[&str]) -> Arc<Rows> {
     }
     Arc::new(lines_kept(file, common, tokens).into())
 }
+
+// The fields of the lane's lines that [`lines_slim`] leaves out: words for a session and paths, long, that neither a hand-in's state nor a
+// repair's is read from.
+const UNREAD: [&str; 4] = ["line", "appended", "cmd", "report"];
+
+// [`lines_kept`] for a process that holds the lines beside much else, each without its [`UNREAD`] fields and in no more memory than it
+// needs: a parsed object's room doubles as it grows, which was a sixth of the lane's lines' memory (2026-12-24).
+#[must_use]
+pub fn lines_slim(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
+    super::parse_by(&l7r_base::kept_file::text_kept(file, common, tokens), slim)
+}
+
+// A part's objects, each less its [`UNREAD`] fields and copied, since a copy takes its exact room.
+fn slim(part: &str) -> Vec<Value> {
+    let less = |mut v: Value| {
+        if let Some(o) = v.as_object_mut() {
+            o.retain(|k, _| !UNREAD.contains(&k.as_str()));
+        }
+        v.clone()
+    };
+    let parsed = part
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok());
+    parsed.filter(Value::is_object).map(less).collect()
+}
+
+#[cfg(test)]
+mod tests;

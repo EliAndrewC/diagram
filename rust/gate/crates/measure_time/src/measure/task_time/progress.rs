@@ -35,7 +35,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool::{self, Tree};
 use l7r_base::layout::common_git_dir;
 use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_lane::context::context;
+use l7r_lane_facts::context::context;
 
 use super::super::events::{is, names, or_s, t_of, ts, Event, Raised};
 use super::super::reply;

@@ -67,6 +67,7 @@
     {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests/recipe.rs", "why": "the make recipe's words handed to the gate; no rule of the card"},
     {"tests": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs", "why": "the check rounds' holds and counts; no rule of the card is what these assert"},
     {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests/detached.rs", "why": "the finished-run guard's reading of a background call's shell under init (499 T64); no message's list is what it asserts"},
+    {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests/quiet.rs", "why": "the finished-run guard's list of the runs a Stop is held for; no message's list is what it asserts"},
     {"tests": "tests/hooks/test-finished-run-hooks.sh", "why": "the finished-run guard's own reports of a finished or still running make; a case renders its message into the store where budget_by_kind is held, but asserts no rule of the card"},
     {"tests": "rust/gate/crates/record/src/record/stale_terms/tests.rs", "why": "the stale-terms search's own candidates; the guard's report cites the card for its list cap, which the test below asserts"},
     {"tests": "rust/guard/shared/check_rounds/src/checks/arbiter/tests.rs::the_feature_is_read_in_its_order", "why": "the arbiter's rulings and triggers read back; the card is cited for the trigger list's cap, asserted by the test below"},

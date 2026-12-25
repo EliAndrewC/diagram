@@ -12,29 +12,15 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/06-t75-to-t73.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T74 [kind: docs/tooling] documents that misstate the research switch: docs/process/audits/research-switch.md (its last lines) says a missing record reads open and docs/process/switches.md names the malformed entry alone, where since 477 T179 the guard refuses on a record missing from a project tree; and agents-record-checks.md, agents-research-and-dormant.md, page-session-runner-bounds.md, source-fetch-and-archive-bounds.md, doc-rules-research-steps.md and triage-text-rules.md in docs/process/audits/ say research was deferred on 2026-12-02, where docs/settings/switches.json's log holds it open since 2026-11-26T04:22:44Z (found by 524 T48)
-      research: rendering
-- [ ] T77 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T48, the conversion of `RESEARCH_WAITS_ON_SWITCH`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
 - [ ] T79 [bugfix] [kind: local/tooling] the staging-conflict check of make rust-test and make builder-checks gives up in a tree with uncommitted work: 'git update-index refused the stages' (rust/gate/crates/land_carry/src/carry/foresee.rs:114) and once exit 124, in b6 on 2026-12-24 (491 T52's report); the checks then go on with the conflict unasked
-      research: rendering
-- [ ] T84 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T49, the conversion of `REVIEWED_TREE_FROZEN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
 - [ ] T82 [bugfix] [kind: local/tooling] the pair guard's cached engine key never refreshes: engine_key (rust/guard/run_state/src/guards/pair_hooks/state.rs) keeps <tree git dir>/pairing-key until a .py under l7r/ or pool/ is newer, and git ls-files counts 0 such files (2026-12-24), so a review of a unit with no snapshot is recorded at an old key; ask the engine's Rust sources and specs instead
       research: rendering
 - [ ] T83 [kind: docs/tooling] two texts still say neither the gate nor the review runs alone, against REVIEW_ON_GREEN_GATE.gate_as_typed (383 FR-003): the printf opening make verify's recipe (Makefile) and docs/guidance/engine/loop.md, The paired gate
       research: rendering
-- [ ] T85 [kind: docs/tooling] no card names the review prerequisites a dispatch is refused for (REVIEW_PREREQ_OK; prerequisites in rust/guard/run_state/src/guards/pair_hooks/review.rs, check in rust/gate/crates/reviews/src/reviews/prereq.rs; feature 240's: a finding with no record, a stale or partial map, a figure with no record): name its rule on REVIEW_ON_GREEN_GATE or rule it another ident's by docs/process/placement-checklist.md
-      research: rendering
 - [ ] T80 [kind: local/tooling] make verify's printed line no longer says to send the review agents in one message (REVIEW_ONE_UNIT_PER_DISPATCH.sent_together): scripts/gates/review-tree.sh line 219 says 'dispatch <n> review agent(s), ONE PER UNIT' and not that all go in one message, or 4 or more as one check-wave workflow (docs/process/reviews/part-1.md); 0 dispatches of the 30 days to 2026-12-24 were logged serialized, 1 was dispatched
       research: rendering
 - [ ] T81 [kind: local/tooling] the pair guard counts a review dispatch with no UNIT: line by its maps alone, so a glyph-check or size-audit asked in prose for two elements of one map passes as one unit (REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each): units_named and maps_named in rust/gate/crates/reviews/src/reviews/prereq.rs; the one dispatch logged in the 30 days to 2026-12-24 was such, glyph-check:kuwabata
-      research: rendering
-- [ ] T86 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T50, the conversion of `REVIEW_ONE_UNIT_PER_DISPATCH`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
-- [ ] T90 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T51, the conversion of `REVIEW_ON_GREEN_GATE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
-- [ ] T89 [kind: docs/tooling] a close-out resumed after ONTO_STAGING=1 starts the old script: Workflow({name: "close-out"}) takes the copy the session read at its start, not the one the tree now holds (524 T25, 2026-12-24: the persisted script matched the pre-staging .claude/workflows/close-out.js byte for byte, 451 changed lines behind; stopped by hand and started again by scriptPath) - docs/process/procedures/close-out.md's Working checklist gains the pitfall: after ONTO_STAGING=1, launch Workflow({scriptPath: <TREE>/.claude/workflows/close-out.js, args})
       research: rendering
 - [ ] T87 [detection] [kind: local/tooling] RECIPE_COMMENT_NEVER_RUNS: the code disagrees with the decision's text, which stands (process-drift in 523 T88's close-out): rust/guard/command_rules/src/guards/guard_file_hooks.rs::judge#RECIPE_COMMENT_NEVER_RUNS - recipe_hazards(&body) reads only new_string/content, so an Edit whose new text is a fragment inside an existing : ... comment is not judged as part of it; decided: an edit adding one is refused before the marker escape; why.md's It judges the text the edit adds, not the file it leaves is a limit the old decision does not make and the code gives no reason for; fix: code; effect: a wrong write passes: an Edit replacing test-full with a backticked make test-full mid-comment holds no :  line, so it is let through and can run before the tree scan sees it
       research: rendering

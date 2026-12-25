@@ -13,7 +13,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 // The bar a `.md` file is held within.
-// PROCESS: GUESS
+// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 pub const BAR: usize = 20_000;
 // What a part is packed to: under the bar, with room for its header.
 // PROCESS: GUESS

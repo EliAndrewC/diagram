@@ -548,6 +548,7 @@ fn first_of(root: &Path, ids: &[&str]) -> Vec<Checked> {
 
 // A task whose work was built inside another task's reviewed section closes with it: `Built here:` in the host's section, the host CLEAR
 // and in the landing or ticked, its own section the unfilled stub. It is refused otherwise, in the first pass (`checks`) as at the tick.
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
 #[test]
 fn a_task_built_inside_another_s_section_closes_with_it() {
     let (_dir, root, _) = absorbed("built-inside");
@@ -690,6 +691,7 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
 
 // A stub section's two asks, the plan gate's of the task and its Approach block's, are put off at `Section::Closing`, a build half's
 // hand-in, every other ask standing; `Section::Owed`, and the tick itself, still ask both.
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
 #[test]
 fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     let dir = held_repo("section-later");
@@ -734,6 +736,7 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     assert!(asked(Section::Closing).tick.contains("already ticked"));
 }
 
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
 #[test]
 fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_gate_and_at_builder_is_refused(
 ) {
@@ -900,7 +903,7 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let switches = serde_json::json!({"review-tier": {"state": "builder"}, "hand-in-base": {"state": "staged"}});
-    put(&root, l7r_lane::switches::FILE, &switches.to_string());
+    put(&root, l7r_lane_facts::switches::FILE, &switches.to_string());
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -931,7 +934,7 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     // off staged a hand tick on main: ticked as before
     put(
         &root,
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"review-tier": {"state": "builder"}}).to_string(),
     );
     let plain = tick(&ask(&root, &d, "T01", "n"), true, false);

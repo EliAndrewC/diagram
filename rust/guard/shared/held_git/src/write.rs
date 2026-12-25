@@ -212,9 +212,24 @@ impl Repo {
         let logged = ["refs/heads/", "refs/remotes/"];
         for (name, id) in &self.refs {
             if was.get(name) != Some(id) && logged.iter().any(|p| name.starts_with(p)) {
-                self.moved.insert(name.clone(), super::now());
+                let moves = self.moved.entry(name.clone()).or_default();
+                moves.push((super::now(), id.clone()));
             }
         }
+    }
+
+    // HEAD stands on a commit now, where `was` is what it named before and the commit that was: kept where either is another.
+    pub fn stands(&mut self, was: &(String, Option<String>)) {
+        let now = self.standing();
+        if let (true, Some(id)) = (now != *was, now.1) {
+            self.stood.push((super::now(), id));
+        }
+    }
+
+    // What HEAD names, and the commit it is on.
+    pub fn standing(&self) -> (String, Option<String>) {
+        let on = self.commit_of("HEAD").map(|c| c.id.clone());
+        (self.head.clone(), on)
     }
 
     // A commit of `tree` on `parents`, made now and saying `message`, HEAD moved to it.
@@ -378,11 +393,12 @@ impl Repo {
         fails(0)
     }
 
-    // `update-index --index-info`, fed `<mode> <id>[ <stage>]\t<path>` a line: each path in the index or at its stage, or of mode 0 out of both.
+    // `update-index --index-info`, fed `<mode> <id>[ <stage>]\t<path>` a line, or `ls-tree`'s `<mode> blob <id>\t<path>`: each path in the
+    // index or at its stage, or of mode 0 out of both.
     pub fn index_info(&mut self, rows: &str) -> Said {
         for row in rows.lines() {
             let (what, path) = row.split_once('\t').unwrap();
-            let what: Vec<&str> = what.split(' ').collect();
+            let what: Vec<&str> = what.split(' ').filter(|w| *w != "blob").collect();
             if what[0] == "0" {
                 self.index.remove(path);
                 self.stages.remove(path);

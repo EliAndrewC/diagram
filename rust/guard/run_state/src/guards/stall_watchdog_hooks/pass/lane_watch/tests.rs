@@ -9,7 +9,8 @@ use super::{line, Paths};
 use l7r_base::names::{lane_dir, LANE_LOG};
 use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_wake::watchdog::{record, seen};
-use l7r_lane::lane_wake::{take_unread, RUNNER_LOCK, WATCHDOG_LOCK};
+use l7r_lane::{lane_wake::take_unread, lane_wake::WATCHDOG_LOCK};
+use l7r_lane_facts::runner::RUNNER_LOCK;
 
 // 2026-12-22T18:25:00Z.
 const NOW: f64 = 1_797_963_900.0;
@@ -67,6 +68,8 @@ fn started(w: &World, n: usize) -> String {
 
 // The watchdog killed by hand: seen up at one pass, down at the next, over ten minutes down at the third - started then, and said
 // once and hourly, each pass that finds it down starting it.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts STALLED_SESSION_MARKED.lane_watchdog_watched.
 #[test]
 fn one_down_past_ten_minutes_is_started_and_said_once_and_then_hourly() {
     let w = world("down");
@@ -94,6 +97,8 @@ fn one_down_past_ten_minutes_is_started_and_said_once_and_then_hourly() {
     assert_eq!(take_unread(&w.common).len(), 1);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts STALLED_SESSION_MARKED.lane_watchdog_watched.
 #[test]
 fn a_lane_at_rest_is_left_and_a_recorded_stop_is_said_and_not_started_over() {
     let mut w = world("rest");
@@ -131,6 +136,8 @@ fn a_lane_at_rest_is_left_and_a_recorded_stop_is_said_and_not_started_over() {
 }
 
 // The coordinator's tree with no gate: said as such. A log that takes no line leaves it unsaid, for the next pass.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts STALLED_SESSION_MARKED.lane_watchdog_watched.
 #[test]
 fn one_that_cannot_be_started_says_so_and_an_unwritten_line_is_said_again() {
     let mut w = world("no-gate");

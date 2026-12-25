@@ -542,6 +542,7 @@ brands	firebrand
 break of slope	break of slope
 brinjal	brinjal
 brinjals	brinjal
+british factory	British factory
 broadcast	broadcast sowing
 broadcast oilseed stand	broadcast sowing
 broadcast sowing	broadcast sowing
@@ -602,6 +603,7 @@ burial societies	burial society
 burial society	burial society
 burn lime	lime burner
 burning lime	lime burner
+burnt lime	lime
 bursaries	rent bursary
 bursary	rent bursary
 burthen	burthen
@@ -1001,6 +1003,8 @@ consolidated paddies	kochi seiri
 consolidated paddy	kochi seiri
 consoo	Consoo
 consoo fund	Consoo
+constable	constable
+constables	constable
 consumer price index	consumer price index
 consumer price indices	consumer price index
 contour	contour
@@ -1478,6 +1482,8 @@ dutch medicine	Dutch medicine
 dutch school	Dutch school
 dutch-school	Dutch school
 duty of water	water duty
+duty unit	duty unit
+duty units	duty unit
 dwarf bamboo	sasa
 dynasty province	dynasty province
 dynasty provinces	dynasty province
@@ -2080,6 +2086,7 @@ gangers	ganger
 gangi	gangi
 gannin	gannin
 gannin bozu	gannin
+ganquan	Ganquan
 gansu	Gansu
 garan	garan
 garans	garan
@@ -3565,6 +3572,7 @@ kujira shaku	whale-foot measure
 kujira-jaku	whale-foot measure
 kujishi	kujishi
 kujiyado	kujiyado
+kujukuri	Kujukuri
 kujuna	kujuna
 kumano	Kumano
 kumano road	Kumano
@@ -3641,10 +3649,14 @@ kōsatsu-ba	kosatsuba
 kōshin	Kōshin
 kōtō	kōtō
 kōyasan	Kōyasan
+labor levies	labor levy
+labor levy	labor levy
 labor service	labor service
 labour service	labor service
 labour services	labor service
 lacey	Lacey
+ladrone	Ladrones
+ladrones	Ladrones
 lady day	Lady Day
 lake biwa	Lake Biwa
 lake of ogura	Ogura lake
@@ -3756,6 +3768,7 @@ lighters	lighters
 lijia	lijia
 lijin	lijin
 likin	likin
+lime	lime
 lime burner	lime burner
 lime burners	lime burner
 limner	limner
@@ -3883,6 +3896,7 @@ lumen	lumen
 lumen-hour	lumen-hour
 lumen-hours	lumen-hour
 lumens	lumen-hour
+lump lime	lime
 lump sugar	loaf sugar
 lump village	kaison
 lump villages	kaison
@@ -4013,6 +4027,7 @@ matsutake	matsutake
 mature harappan	Harappan
 mayasaki	mayasaki
 mead	mead
+meakashi	meakashi
 meal-selling	meshimori
 meal-serving	meshimori
 meander	meander
@@ -4596,6 +4611,7 @@ okabasho	okabasho
 okabe	okabe
 okaji	ōkaji
 okajiba	ōkaji
+okappiki	okappiki
 okazaki	Okazaki
 okers	okers
 okido	Okido
@@ -4673,6 +4689,8 @@ ou	Ou
 ouchi	Ouchi
 out-to-out	out-to-out
 outcaste	outcaste
+outcaste guard	outcaste guard
+outcaste guards	outcaste guard
 outcastes	outcaste
 oute	ote-mon
 outer city	Outer City
@@ -4915,6 +4933,7 @@ postilions	postillion
 postillion	postillion
 postillions	postillion
 pound troy	troy pound
+powdered lime	lime
 poyang	Lake Poyang
 ppp	PPP
 ppps	PPP
@@ -5717,6 +5736,7 @@ shekel	shekel
 shekels	shekel
 shell keep	shell keep
 shell keeps	shell keep
+shell lime	lime
 shell white	shell white
 shell-bent nail	shell-bent nail
 shell-bent nails	shell-bent nail
@@ -6146,6 +6166,7 @@ stone fish weir	fish weir
 stone fish weirs	fish weir
 stone lantern	stone lantern
 stone lanterns	stone lantern
+stone lime	lime
 stone pitching	stone pitching
 stone weir	fish weir
 stone weirs	fish weir
@@ -6260,6 +6281,7 @@ sun-vigil	sun-vigil
 sun-vigils	sun-vigil
 sunk character	sunk characters
 sunk characters	sunk characters
+sunpu	Sunpu
 sunzi	Sunzi
 sunzi's	Sunzi
 suo	Suo
@@ -6546,6 +6568,8 @@ tertiary	tertiary source
 tertiary source	tertiary source
 tertiary summaries	tertiary source
 tertiary summary	tertiary source
+tesaki	tesaki
+tesaki's	tesaki
 tested on a body	body-tested
 tetsuki	tetsuki
 text layer	text layer
@@ -6562,6 +6586,10 @@ thatch fields	thatch field
 the pool	the pool
 the reform and opening-up	reform and opening-up
 the sparrow's	Sparrow Clan
+thief-taker	thief-taker
+thief-taker's	thief-taker
+thief-takers	thief-taker
+thief-takers'	thief-taker
 thin out	thinning
 thinned	thinning
 thinned out	thinning
@@ -6588,6 +6616,7 @@ three kingdoms	Three Kingdoms
 three kingdoms period	Three Kingdoms
 three mountains of dewa	Three Mountains of Dewa
 three parts a month	three parts a month
+three patrols	three patrols
 three rations	men's rations
 three treasures	Three Treasures
 three-bay two-corridor house	three-bay two-corridor house
@@ -6788,6 +6817,8 @@ trifoliate orange	trifoliate orange
 trifoliate oranges	trifoliate orange
 trigram	eight trigrams
 trigrams	eight trigrams
+trivet	trivet
+trivets	trivet
 troy ounce	troy ounce
 troy ounces	troy ounce
 troy oz	troy ounce
@@ -7243,6 +7274,7 @@ wubian	Wubian
 wuchang	Hankou
 wuchen	sexagenary year
 wudu	wudu
+wuhu	Wuhu
 wujing zongyao	Wujing Zongyao
 wuliao jiazhi zeli	Wuliao jiazhi zeli
 wusong	Wusong
@@ -7268,6 +7300,7 @@ xinjiang	Xinjiang
 xinpei	Tan Xinpei
 xinyou	xinyou
 xiongnu	Xiongnu
+xiushui	Xiushui
 xrf	XRF
 xu	xu
 xu guangqi	Xu Guangqi

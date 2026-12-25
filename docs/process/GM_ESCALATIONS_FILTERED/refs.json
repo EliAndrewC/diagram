@@ -94,6 +94,10 @@
       "citation": "// PROCESS: `GM_ESCALATIONS_FILTERED`"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
@@ -154,6 +158,7 @@
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-1.md",
+    "docs/process/reviewer-notes/part-21.md",
     "docs/process/reviews/escalation-check-promise.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -164,6 +169,8 @@
     "docs/records/review-ledger/2026-12-107.md",
     "docs/records/review-ledger/2026-12-108.md",
     "rust/guard/questions/src/guards/escalation_hooks.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise.rs",
@@ -275,12 +282,28 @@
       "name": "523 T44"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "526 T43"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "526 T64"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "526 T81"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": ".claude/agents/escalation-check.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "rust/guard/questions/src/guards/escalation_hooks.rs"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -341,6 +364,18 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-24T10-09-00Z/commands.txt",
       "name": "522 T98"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-24T20-55-00Z/results.md",
+      "name": "526 T43"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-24T20-55-00Z/results.md",
+      "name": "526 T64"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-24T20-55-00Z/results.md",
+      "name": "526 T81"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/why.md",
@@ -429,6 +464,14 @@
       "rule": "GM_ESCALATIONS_FILTERED.review_filtered"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
       "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
@@ -487,6 +530,10 @@
     {
       "file": "tests/hooks/test-escalation-hooks.sh",
       "rule": "GM_ESCALATIONS_FILTERED.disposed_review_passes"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "GM_ESCALATIONS_FILTERED.lapse_mended"
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",

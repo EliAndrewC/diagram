@@ -93,7 +93,7 @@ pub(super) fn rests(left: &BTreeMap<String, Left>, name: &str) -> BTreeSet<Strin
             continue;
         };
         for r in &l.rest {
-            let (key, task) = r.split_once(':').unwrap_or((&l.key, r));
+            let (key, task) = l7r_base::names::own(&l.key, r);
             let rest = format!("{key} {task}");
             if out.insert(rest.clone()) {
                 todo.push(rest);

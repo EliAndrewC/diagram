@@ -298,7 +298,7 @@ fn landing_on_a_ticked_task_settles_the_fix_now() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
         r.stdout,
-        "arbiter-fix-done: 1 fix(es) settled - ask:e1: 998-y T06 is ticked, its done row written to specs/999-x/arbiter.jsonl\n"
+        "arbiter-fix-done: 1 fix(es) settled - ask:e1: 998-y T06 is ticked, its done row written to feature 999's arbiter.jsonl\n"
     );
     assert!(open_fixes(&root.join("specs/999-x")).is_empty());
     let log = std::fs::read_to_string(root.join("specs/999-x/arbiter.jsonl")).unwrap();

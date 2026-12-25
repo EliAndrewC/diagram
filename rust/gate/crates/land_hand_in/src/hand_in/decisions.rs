@@ -1,10 +1,10 @@
-// A hand-in's Decisions list. At a review tier past the builder's (`l7r_lane::tiers::ReviewTier`, the knob `review-tier` of `make
+// A hand-in's Decisions list. At a review tier past the builder's (`l7r_lane_facts::knobs::ReviewTier`, the knob `review-tier` of `make
 // tiers`) no builder writes a plan section or has it reviewed, so the commit's message carries what the batched review reads in its
 // place: a `Decisions:` line, then each choice the task line and the plan did not dictate, one item a line with its why
 // (`Decisions: none` where there was no such choice). At `builder` the plan section and its review are owed and no list is asked. A
 // fix-up's commit is the batch's and not a task's, so none is asked of it.
 
-use l7r_lane::tiers;
+use l7r_lane_facts::knobs;
 use l7r_queue::builder_queue::repairs;
 
 use super::{git, io, must, Asked, Hand};
@@ -31,7 +31,7 @@ pub(super) fn listed(message: &str) -> bool {
 // (`l7r_gate_task_tick::tick::briefed::of`), the tier in force only for tasks no brief names. A switch of the knob is never applied
 // to work briefed before it: a builder told to write no plan section would be refused for the lack of one.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
-pub fn tier(asked: &Asked) -> tiers::ReviewTier {
+pub fn tier(asked: &Asked) -> knobs::ReviewTier {
     l7r_gate_task_tick::tick::briefed::of(asked.tree, asked.feature, asked.tasks)
 }
 

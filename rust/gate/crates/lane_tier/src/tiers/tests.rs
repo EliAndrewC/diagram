@@ -48,7 +48,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     ));
     assert!(set.stdout.contains("  hand-in-base       clone                  since 2026-11-28T20:00:00Z by Tester: phase 1 again\n"), "{}", set.stdout);
     assert_eq!(
-        l7r_lane::tiers::hand_in_base(&common),
+        l7r_lane_facts::knobs::hand_in_base(&common),
         Ok(l7r_base::builder_pool::Base::Clone)
     );
     let line = log::read(&common).to_vec().pop().unwrap();
@@ -165,7 +165,8 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
 // crates built on them not linted - and nothing else.
 #[test]
 fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
-    use l7r_lane::tiers::{knob, CHECK_TIER_CHECKS};
+    use l7r_lane::tiers::CHECK_TIER_CHECKS;
+    use l7r_lane_facts::knobs::knob;
     let dir = made("lane-check-tier-lint");
     let root = dir.path();
     let makefile = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");

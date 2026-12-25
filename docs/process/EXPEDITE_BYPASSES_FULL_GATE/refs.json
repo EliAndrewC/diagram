@@ -4,6 +4,14 @@
     {
       "file": "rust/gate/crates/ci/src/ci/gated.rs",
       "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
+      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.develop_for_chance_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
+      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first"
     }
   ],
   "named_by": [
@@ -16,7 +24,9 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
     "docs/process/claims-blocks.json",
     "rust/gate/crates/ci/src/ci/gated.rs",
-    "rust/gate/crates/ci/src/ci/gated/tests.rs"
+    "rust/gate/crates/ci/src/ci/gated/tests.rs",
+    "rust/gate/crates/lane_tier/src/develop_fix.rs",
+    "rust/gate/crates/lane_tier/src/develop_fix/tests.rs"
   ],
   "names": [
     {
@@ -37,6 +47,10 @@
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "specs/526-lane-builder-followups-16/request.md"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
       "name": "461 T101"
     },
     {
@@ -48,12 +62,24 @@
       "name": "503 T42"
     },
     {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "526 T42"
+    },
+    {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
       "name": "rust/gate/crates/ci/src/ci/gated.rs"
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
       "name": "rust/gate/crates/ci/src/ci/gated/tests.rs"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/develop_fix.rs"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs"
     }
   ],
   "rules": [
@@ -64,6 +90,22 @@
     {
       "file": "rust/gate/crates/ci/src/ci/gated/tests.rs",
       "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.develop_for_chance_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.develop_for_chance_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first"
     }
   ]
 }

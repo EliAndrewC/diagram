@@ -20,7 +20,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_task_add::task_add::wrote::Moved;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 // The changes made to one record whole, in the order made: each one's text before and after it, None where no file.
 type Changes = Vec<(Option<String>, Option<String>)>;
@@ -125,16 +125,8 @@ fn git(dir: &Path, args: &[&str], stdin: &str, index: Option<&Path>) -> Result<S
     if let Some(i) = index {
         cmd.env("GIT_INDEX_FILE", i);
     }
-    cmd.stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    let said = |e: std::io::Error| format!("git {}: {e}", args.join(" "));
-    let mut child = cmd.spawn().map_err(said)?;
-    let fed = child.stdin.take().map_or(Ok(()), |mut i| {
-        std::io::Write::write_all(&mut i, stdin.as_bytes())
-    });
-    let done = child.wait_with_output().and_then(|d| fed.map(|()| d));
-    let done = done.map_err(said)?;
+    let done = l7r_gate_core::spawn::fed_bytes(&mut cmd, stdin.as_bytes().to_vec())
+        .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
     if done.status.success() {
         return Ok(String::from_utf8_lossy(&done.stdout).into_owned());
     }

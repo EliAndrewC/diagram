@@ -60,7 +60,7 @@ chmod +x "$TMP/cargo-own" "$TMP/cargo-tools"
 TOOLS="$TMP/tools"
 unset L7R_GATE_FRESH  # make hooks-test names its own tree's build so; the cases below say when a call carries it
 # a caller's own: with STALE_OK inherited, a tree that edits a tool source ran develop's build where its own was wanted (511 T18, 2026-12-23)
-unset L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_TOOLS L7R_GATE_HOOK L7R_GATE_PRINT_FRESH L7R_GATE_OWN_BUILD
+unset L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_TOOLS L7R_GATE_TOOLS_AHEAD L7R_GATE_HOOK L7R_GATE_PRINT_FRESH L7R_GATE_OWN_BUILD
 export L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo-tools" CALLS="$TMP/calls" \
   L7R_GATE_TARGET="$TMP/own-target" L7R_GATE_CARGO="$TMP/cargo-own"
 gate() { "$C/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
@@ -80,28 +80,28 @@ calls() { wc -l < "$CALLS" 2>/dev/null | tr -d ' ' || echo 0; }
 is "origin: the tree's own gate" "own x" "$(gate x)"
 [ -e "$TOOLS/on" ]; is "origin: no tools on" 1 $?
 
-# 2. staged: the first call starts the refresh and does not wait for it - its own build answers; the next, after it, develop's
+# 2. staged: the first call, with nothing kept yet, waits for develop's refresh and builds none; every later one runs what is kept
 record staged; develop v1
 dev1=$(git -C "$C" rev-parse develop)
 out=$(gate x); settle "$dev1"
-is "staged, none built yet: the call runs its own build, never waiting" "own x" "$out"
+is "staged, none kept yet: the call waits for develop's and builds none of its own" "develop v1 l7r-gate x" "$out"
 is "staged: the refresh built develop's tip" "develop v1 l7r-gate x" "$(gate x)"
 is "staged: the rust verb is develop's l7r-rust" "develop v1 l7r-rust y" "$(gate rust y)"
 is "staged: built once" 1 "$(calls)"
 is "staged: the good build's id names develop's tip" "{\"commit\": \"$dev1\", \"dirty\": {}}" "$(cat "$TOOLS/good/l7r-gate.build.json")"
 
-# 3. what asks for THIS tree's build is not redirected: a print-fresh (hooks-test), a fresh-binary call, a lane's tree's own make; a
-# builder's runs a kept one (test-l7r-gate.6.sh)
-is "print-fresh: the tree's own binary" "$TMP/own-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
+# 3. every call of a tree that is no builder's runs develop's: a print-fresh (hooks-test) names it by its commit's folder, a fresh-binary
+# call runs it, and so does a lane's tree with an edit; a builder's runs a kept one (test-l7r-gate.6.sh)
+is "print-fresh: develop's, by its commit" "$TOOLS/good.$dev1/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
 L="$M/.worktrees/b1"
 echo edit >> "$L/rust/gate/lib.rs"  # a tree whose tool sources match a good build shares it (461 T213, test-l7r-gate.6.sh)
 is "a builder's tree that edits a tool source: a kept build" "develop v1 l7r-gate x" "$(L7R_GATE_TARGET="$TMP/linked-target" "$L/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
 git -C "$M" worktree add -q --detach "$M/.worktrees/land" "$(git -C "$L" rev-parse HEAD)" 2>/dev/null; echo edit >> "$M/.worktrees/land/rust/gate/lib.rs"
-is "a lane's tree that edits a tool source: its own build" "own x" "$(L7R_GATE_TARGET="$TMP/land-target" "$M/.worktrees/land/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
-is "fresh-binary call naming this tree's build (hooks-test): its own" "own x" "$(L7R_GATE_FRESH="$TMP/own-target/tool/l7r-gate" gate x)"
+is "a lane's tree that edits a tool source: develop's" "develop v1 l7r-gate x" "$(L7R_GATE_TARGET="$TMP/land-target" "$M/.worktrees/land/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
+is "fresh-binary call naming this tree's build: develop's still" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TMP/own-target/tool/l7r-gate" gate x)"
 is "fresh-binary call naming the tools' build (a gate process's later call): develop's" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TOOLS/good/l7r-gate" gate x)"
 # a second staged checkout's coordinator does not take the tools while the first's stands
-M2="$TMP/main2"; checkout "$M2"; C2="$M2/.worktrees/coordinator"; cp "$C/docs/settings/switches.json" "$C2/dev/"
+M2="$TMP/main2"; checkout "$M2"; C2="$M2/.worktrees/coordinator"; cp "$C/docs/settings/switches.json" "$C2/docs/settings/"
 L7R_GATE_TARGET="$TMP/c2-target" "$C2/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1; settle
 is "a second checkout: the tools stay the first's coordinator's" "$C" "$(cat "$TOOLS/on")"
 # 4. the runners' query and run (L7R_GATE_TOOLS=1) are the tools', from any tree of the checkout
@@ -136,6 +136,15 @@ L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 gate >/dev/null
 is "good develop: the tools move" "develop v4 l7r-gate x" "$(gate x)"
 is "good develop: an unchanged file is not rewritten" "$was" "$(stat -c %Y.%y "$TOOLS/src/rust/Cargo.toml")"
 [ -e "$TOOLS/src/BADCHECK" ]; is "good develop: a file develop removed is removed" 1 $?
+
+# 7b. promotion's query (`L7R_GATE_TOOLS_AHEAD=1`) names the kept build at once, `owed` on a second line, and develop's own once it is there;
+# validation's, without that word, waits (above)
+dev4=$(git -C "$C" rev-parse develop); develop v5; dev5=$(git -C "$C" rev-parse develop)
+ahead() { L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 L7R_GATE_TOOLS_AHEAD=1 gate | tr '\n' ' '; }
+exec 7> "$TOOLS/lock"; flock 7  # the refresh held at its start
+is "promotion's query: the kept build, develop's owed" "$TOOLS/good.$dev4/l7r-gate owed " "$(ahead 7>&-)"
+exec 7>&-; settle "$dev5"
+is "promotion's query, once it is built: develop's, nothing owed" "$TOOLS/good.$dev5/l7r-gate " "$(ahead)"
 
 # 8. back to origin: the tools go off and every call is its tree's own again
 record origin

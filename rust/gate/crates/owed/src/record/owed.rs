@@ -46,7 +46,7 @@ fn usage(line: &str) -> Reply {
     }
 }
 
-// The merge base of HEAD with origin/main, else HEAD; at a hand-in, the base it names (`l7r_gate_core::delta_base`).
+// The merge base of HEAD with the branch work is compared with, else HEAD where there is no such branch; at a hand-in, the base it names (`l7r_gate_core::delta_base`).
 #[must_use]
 pub fn merge_base(root: &Path) -> String {
     l7r_gate_core::delta_base::named(root).unwrap_or_else(|| own_merge_base(root))
@@ -54,17 +54,14 @@ pub fn merge_base(root: &Path) -> String {
 
 // [`merge_base`] where no hand-in names one.
 fn own_merge_base(root: &Path) -> String {
-    if !git(root, &["rev-parse", "--verify", "-q", "origin/main"])
-        .trim()
-        .is_empty()
-    {
-        return git(root, &["merge-base", "HEAD", "origin/main"])
-            .trim()
-            .to_owned();
-    }
-    git(root, &["rev-parse", "--verify", "-q", "HEAD"])
-        .trim()
-        .to_owned()
+    let against = l7r_gate_core::delta_base::against(root);
+    let stands = git(root, &["rev-parse", "--verify", "-q", against]);
+    let ask: &[&str] = if stands.trim().is_empty() {
+        &["rev-parse", "--verify", "-q", "HEAD"]
+    } else {
+        &["merge-base", "HEAD", against]
+    };
+    git(root, ask).trim().to_owned()
 }
 
 // The file names of the write-ups that differ between `base` and `head` (None: the working tree, untracked files included).

@@ -68,6 +68,7 @@ use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick::Section;
 use l7r_lane::lane_log::ref_name;
 use l7r_lane::tiers;
+use l7r_lane_facts::knobs;
 use l7r_queue::builder_queue::repairs;
 
 use super::carry::apply::{apply, ended, verified, Applied};
@@ -271,7 +272,7 @@ pub(super) fn base_of(cwd: &Path, var: Option<&str>) -> Result<Base, String> {
     if let Some(why) = tiers::env_refusal(var) {
         return Err(why);
     }
-    tiers::hand_in_base(&common_of(cwd)?)
+    knobs::hand_in_base(&common_of(cwd)?)
 }
 
 // The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
@@ -295,9 +296,9 @@ fn land_for(asked: &Asked, (tools, home): (&str, &str)) -> Land {
 // directory for the feature in the tree, or an error - is a reason too, never a clear.
 pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     let found = l7r_gate_task_base::place::spec_dir(asked.tree, asked.feature)
-        .filter(|d| d.join("tasks.md").is_file());
+        .filter(|d| l7r_records::features::spec_dir::has_tasks(d));
     let Some(d) = found else {
-        return vec![format!("no single specs/{}* directory with a tasks.md in {} - the first pass cannot be asked; name the feature as F= names it (make builder-done T={} F=<feature>)", asked.feature, asked.tree.display(), asked.tasks.join(","))];
+        return vec![format!("no single feature {} with a tasks.md in {} - the first pass cannot be asked; name the feature as F= names it (make builder-done T={} F=<feature>)", asked.feature, asked.tree.display(), asked.tasks.join(","))];
     };
     // the pass's own Phase lines name the hand-in's tasks and feature (`Land::pass_step`)
     land.landing_tasks.replace(asked.tasks.to_vec());
@@ -688,7 +689,10 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     io(std::fs::write(&message, f.message()))?;
     // a tree on its task branch is detached first, so that the branch moves only by the hand-in's own commit
     let (_, on) = git(&hand.tree, &["symbolic-ref", "-q", "HEAD"])?;
-    if on.trim().starts_with(l7r_lane::task_refs::TASK_BRANCHES) {
+    if on
+        .trim()
+        .starts_with(l7r_lane_facts::ref_names::TASK_BRANCHES)
+    {
         must(&hand.tree, &["checkout", "-q", "--detach"])?;
     }
     staging::all(&hand.tree)?;

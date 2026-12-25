@@ -22,7 +22,7 @@ pub const FREE_S: f64 = 600.0;
 pub const FREE_KNOB: &str = "LANE_RUN_FREE_S";
 // The field of a [`REFUSED`] move whose refusal the lane has said, for standing past [`FREE_S`].
 pub const TOLD: &str = "told";
-// The field of a [`REFUSED`] move whose refusal no time clears (`l7r_lane::builder_brief::stands`).
+// The field of a [`REFUSED`] move whose refusal no time clears (`l7r_lane_facts::builder_brief::stands`).
 pub const STANDS: &str = "stands";
 
 // A task's refusals since the runner last started a builder for it.

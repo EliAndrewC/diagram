@@ -1,0 +1,12 @@
+kind	what	count
+rule	stale-terms (refused)	62
+rule	mode-3-preamble-stale-ok (passed on the escape)	87
+rule	mode-3-preamble (passed, no candidate)	96
+rule	STALE_TERMS_OK-no-reason (refused)	0
+after a refusal	the escape	58
+after a refusal	the arbiter's cap, met only past the escape	2
+after a refusal	a clean dispatch	1
+after a refusal	a second refusal	1
+window of 1,000 tasks	refused	14
+window of 1,000 tasks	passed on the escape	19
+window of 1,000 tasks	passed, no candidate	32

@@ -30,7 +30,7 @@ use std::path::Path;
 
 use l7r_base::pyjson::dumps;
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
-use l7r_records::features::{task_view, tasks};
+use l7r_records::features::{lookup::is_home_dir, shelf, task_view, tasks};
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply, Reply};
@@ -102,7 +102,7 @@ pub fn checks_of(
 ) -> Raise<Vec<Checked>> {
     // the whole open tasks, a rolled-over part's too
     let text = crate::open_tasks::whole(dir)?;
-    let deferred = l7r_lane::switches::research(root).deferred();
+    let deferred = l7r_lane_facts::switches::research(root).deferred();
     // the plan is judged once for the pass, on its first task to reach the gate: nothing below writes what it reads
     let shared = l7r_gate_plan::plan::Shared::default();
     let mut out = Vec::new();
@@ -160,6 +160,9 @@ fn close_owed(
     batch: &[Ticked],
     rows: &mut [Checked],
 ) -> Raise<()> {
+    if is_home_dir(dir) {
+        return Ok(());
+    }
     let open = l7r_records::features::splitlines(text)
         .iter()
         .filter(|l| l.starts_with("- [ ] "))
@@ -342,7 +345,9 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         .iter()
         .filter(|l| l.starts_with("- [ ] "))
         .count();
-    if remaining == 0 && gm_said.as_ref().is_none_or(|(ticked, _)| !ticked) {
+    // the standalone tasks' home is no feature, and never closes
+    let closes = remaining == 0 && !is_home_dir(dir);
+    if closes && gm_said.as_ref().is_none_or(|(ticked, _)| !ticked) {
         // the last tick closes the feature, so what its close owes is asked first
         match closing(ask, &mut err) {
             Ok(true) => {}
@@ -673,13 +678,30 @@ pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
     }
     // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
     // no hand tick waits on the lane, because the lane ticks nothing
-    let said = tick(&Ask::with_env(&root, &dir, task, note, env), boxes, landing);
+    let mut said = tick(&Ask::with_env(&root, &dir, task, note, env), boxes, landing);
     // what the task's hand-ins built with it under `ALSO=` was left open for this tick, and is ticked after it (`make land` ticks its own
     // list)
-    if landing {
-        return said;
+    if !landing {
+        said = carried::after(&root, &dir, task, note, env, said);
     }
-    carried::after(&root, &dir, task, note, env, said)
+    // a feature the ticks closed goes to the closed ones; a tick that `staging` takes leaves that to its filing, as it does the archive
+    if said.code == 0 && env(ARCHIVED_AT_FILING).is_none() {
+        match shelf::settle_uncommitted(&root) {
+            Ok(moved) => {
+                for line in moved {
+                    let _ = writeln!(said.stdout, "tick: {line}");
+                }
+            }
+            Err(why) => {
+                let _ = writeln!(
+                    said.stderr,
+                    "tick: {task} stands ticked; its feature's folder was not settled - {why}"
+                );
+                said.code = 1;
+            }
+        }
+    }
+    said
 }
 
 #[cfg(test)]

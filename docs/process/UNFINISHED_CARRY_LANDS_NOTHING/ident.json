@@ -1,7 +1,69 @@
 {
+  "summary": "Nothing lands or is pushed over an unfinished carry-over, and `make carry` brings a builder's commit over whole or stops",
   "label": "CONVENTION",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/land_base/src/unfinished.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "values": [
+    {
+      "name": "SHOWN",
+      "value": 6,
+      "date": "2026-11-26",
+      "measurement": null,
+      "at": "rust/gate/crates/land_base/src/unfinished.rs:SHOWN"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a landing or push is refused over work that was not unfinished, or a task is on main without its code"
+    },
+    {
+      "kind": "event",
+      "case": "more than 1 in 5 of the last 50 carries by make carry stop on a conflict of one repeated shape (a GUESS)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_base/src/unfinished.rs refuses; rust/gate/crates/land_carry/src/carry.rs carries"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the carries on the event log by outcome, counted by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/land_base/src/tests.rs",
+      "why": "the crate's git helpers, scratch trees and fixtures; the spared staged path is stated where it is asserted"
+    },
+    {
+      "tests": "rust/gate/crates/land_base/src/unfinished/tests.rs::a_directory_that_is_no_git_tree_is_said_so",
+      "why": "the answer for a directory that is no git tree, no state of a tree"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/carry/tests.rs",
+      "why": "the carry's arguments, its empty pick, the refs a hand-in kept and the parts of a rolled-over file: plumbing the card does not rule"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/carry/tests/",
+      "why": "the merge of one kind of file or one seam of the pick in detail; that a conflict is ruled or stops, and that the end is verified, is stated where it is asserted"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/tests.rs",
+      "why": "the filing onto staging; its one tie to this decision, the tick's spared files, is stated where it is asserted"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/tests/",
+      "why": "the filing onto staging, which this decision does not rule"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/tests.rs",
+      "why": "the landing after the unfinished work was asked"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/tests/",
+      "why": "the landing after the unfinished work was asked; the asking is stated in unfinished.rs"
+    }
+  ]
 }

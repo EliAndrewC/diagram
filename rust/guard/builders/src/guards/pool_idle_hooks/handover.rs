@@ -25,7 +25,7 @@ pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path
         return;
     };
     let transcript = field(input, "transcript_path");
-    let Some(tokens) = l7r_lane::context::context(Path::new(transcript)) else {
+    let Some(tokens) = l7r_lane_facts::context::context(Path::new(transcript)) else {
         return;
     };
     handover::note(
