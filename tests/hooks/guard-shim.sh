@@ -39,6 +39,9 @@ case "$guard:${1:-}" in
   checks-hooks:*) echo "usage: checks-hooks.sh launched|returned|after" >&2; exit 64 ;;
   record-edit-hooks:pretool-bash) exec "$tree/scripts/hooks/l7r-guard.sh" --only "$guard" PreToolUse ;;
 esac
+# THE STATE COMMANDS TOO RUN THE GUARD UNDER TEST: the launcher hands them to develop's guard but for a call that names its build limit, a
+# suite's, so a verb or a wording a tree adds was tried on a guard without it, and answered nothing (`stop-pass`, 2026-12-24)
+case "$guard" in escalation-hooks|agent-stall-hooks|finished-run-hooks) export L7R_GUARD_BUILD_SECS="${L7R_GUARD_BUILD_SECS:-45}" ;; esac
 # a guard's entries that are no hook event, by guard, because `check` is not the same mode in each (T014-T017 decisions (a))
 case "$guard:$event" in
   idle-tests-hooks:stagger) exec "$tree/scripts/hooks/l7r-guard.sh" --idle-tests "$@" ;;
