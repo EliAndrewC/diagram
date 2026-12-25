@@ -10,8 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T09 [bugfix] [kind: docs/map] Four older pages (0261, 0275, 0315, 0427) still say that no price or wage was found for a used kimono, sewing, a tailor or washing in Japan, where 0476, 0485 and 0486 now give them: each sentence corrected and linked to the page that holds the figure
-      research: rendering
 - [ ] GM review (make gm-reviewed F=514) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
