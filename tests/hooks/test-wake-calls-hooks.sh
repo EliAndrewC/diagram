@@ -64,6 +64,8 @@ run "" Stop ""
 if grep -qs '"src":"coordinator-wake"' "$W"/events/*.jsonl && grep -qs '"turns":5' "$W"/events/*.jsonl; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wake's Phase line, got: $(cat "$W"/events/*.jsonl 2>&1)"; fi
 
 # --- a message typed mid-turn
+# Asserts GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told.
+# Asserts GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar.
 # 477 T353: a message the GM typed mid-turn (a queued_command attachment, origin human) is told once, quoted, below the bar too;
 # a line of text after it is no bar (a hook cannot tell an acknowledgement from a progress line)
 mid() {  # mid <with a line of text after it: 1 or "">

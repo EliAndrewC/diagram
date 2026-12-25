@@ -55,6 +55,8 @@
     }
   ],
   "named_by": [
+    "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
+    "docs/process/GM_MESSAGE_ACKNOWLEDGED/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/ident.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/history.md",

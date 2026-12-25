@@ -380,6 +380,7 @@ fn mid_turn(clone: &Path, after: &[Value]) -> String {
 }
 
 // A message that the GM typed mid-turn is told on the next call, quoted, below the wake's bar too, once for that message.
+// Asserts GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told.
 #[test]
 fn a_gm_message_typed_mid_turn_is_told_once() {
     let (_dir, clone) = world("mid-turn");
@@ -397,6 +398,8 @@ acknowledge it in one line of text before your next tool call.";
 
 // A line of text after the message does not silence the notice, since a hook cannot tell an acknowledgement from a progress line.
 // A task's notification says nothing, and of two messages the newest is quoted.
+// Asserts GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar.
+// Asserts GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told.
 #[test]
 fn a_line_of_text_after_the_message_is_no_bar_and_a_tasks_notification_says_nothing() {
     let (_dir, clone) = world("mid-turn-text");
@@ -426,6 +429,7 @@ fn a_line_of_text_after_the_message_is_no_bar_and_a_tasks_notification_says_noth
     );
 }
 
+// Asserts GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told.
 #[test]
 fn the_notice_quotes_the_messages_first_line_cut_at_eighty_characters() {
     let long = format!("  {}\nsecond line", "word ".repeat(30));

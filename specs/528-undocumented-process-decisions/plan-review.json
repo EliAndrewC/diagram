@@ -1928,6 +1928,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T29": {
+   "section_sha256": "4d00751a03243c6b7ca93de8d94b5e9b0f1aea675d0df94351f45f71ac883e4b",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "A new ident, GM_MESSAGE_ACKNOWLEDGED, for the finding",
+     "class": "within",
+     "why": "The GM asked that effectively new process decisions result in a new ident; FR-003 says the same."
+    },
+    {
+     "id": "D2-two-rules",
+     "summary": "The one finding becomes two rules, mid_turn_message_told and text_is_no_bar",
+     "class": "within",
+     "why": "Both halves of the finding are documented and nothing in it is dropped; the GM asked for new rules to be documented."
+    },
+    {
+     "id": "D3-placed",
+     "summary": "Four standing idents weighed and rejected in history.md; no other group of the survey holds it",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM described at 11:58 PM."
+    },
+    {
+     "id": "D4-cited",
+     "summary": "Cited at the notice, its tests and its hook suite section; TOOL_CALLS_BATCHED's ident.json now names whose the tests are",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for, FR-005; comments and documents alone, FR-006."
+    },
+    {
+     "id": "D5-quote-length-none",
+     "summary": "The 80 characters quoted keep PROCESS: NONE",
+     "class": "within",
+     "why": "The request covers process decisions and rules; a display length is not a choice about how the work is done."
+    },
+    {
+     "id": "D6-convention-label",
+     "summary": "Labeled CONVENTION, not a GM ruling: he complained of the wait, 477 T353 chose the notice",
+     "class": "within",
+     "why": "FR-004: the source is named and no ruling is attributed to the GM that he did not make."
+    },
+    {
+     "id": "D7-measurement",
+     "summary": "Counts of messages answered in time are taken by a named script and recorded with date and span",
+     "class": "within",
+     "why": "Supports the reason with a named source, FR-004; dated with its method, and says that any line counts."
+    },
+    {
+     "id": "D8-lost-notice-filed",
+     "summary": "The notice lost when another guard refuses the call is not fixed here; stated in why.md and filed as F527.T82",
+     "class": "within",
+     "why": "The GM asked for a documentation task that documents the current state; FR-006 says no tool's behavior changes and a fault found becomes a task, which it has."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2053,6 +2109,12 @@
   },
   "### T28 Approach (checklist part A)": {
    "sha256": "10ef7cd13a51033aeb25a94731e57fef4c3aeedc3057bae2831c856720c8212e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach": {
+   "sha256": "81af9d28b94baabc3f63b8406ba987948c0eab380c1b24fde0209b3ff548f93e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3951,6 +4013,64 @@
      "summary": "Reasons: two rules rest on the GM's words in 499's request of 2026-12-20, figures on the task each names, the rest are said to be the session's choices",
      "class": "within",
      "why": "FR-004's sourcing. The two GM sources are in 499's request: no new tasks to start at the soft cap (T10), and dispatch whatever the batch is doing (T39)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T29 (the survey of 2026-12-24 found the notice of a message the GM types mid-turn held by no decision)",
+    "### T29 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "A new ident, GM_MESSAGE_ACKNOWLEDGED, for the finding",
+     "class": "within",
+     "why": "The GM asked that effectively new process decisions result in a new ident; FR-003 says the same."
+    },
+    {
+     "id": "D2-two-rules",
+     "summary": "The one finding becomes two rules, mid_turn_message_told and text_is_no_bar",
+     "class": "within",
+     "why": "Both halves of the finding are documented and nothing in it is dropped; the GM asked for new rules to be documented."
+    },
+    {
+     "id": "D3-placed",
+     "summary": "Four standing idents weighed and rejected in history.md; no other group of the survey holds it",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM described at 11:58 PM."
+    },
+    {
+     "id": "D4-cited",
+     "summary": "Cited at the notice, its tests and its hook suite section; TOOL_CALLS_BATCHED's ident.json now names whose the tests are",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for, FR-005; comments and documents alone, FR-006."
+    },
+    {
+     "id": "D5-quote-length-none",
+     "summary": "The 80 characters quoted keep PROCESS: NONE",
+     "class": "within",
+     "why": "The request covers process decisions and rules; a display length is not a choice about how the work is done."
+    },
+    {
+     "id": "D6-convention-label",
+     "summary": "Labeled CONVENTION, not a GM ruling: he complained of the wait, 477 T353 chose the notice",
+     "class": "within",
+     "why": "FR-004: the source is named and no ruling is attributed to the GM that he did not make."
+    },
+    {
+     "id": "D7-measurement",
+     "summary": "Counts of messages answered in time are taken by a named script and recorded with date and span",
+     "class": "within",
+     "why": "Supports the reason with a named source, FR-004; dated with its method, and says that any line counts."
+    },
+    {
+     "id": "D8-lost-notice-filed",
+     "summary": "The notice lost when another guard refuses the call is not fixed here; stated in why.md and filed as F527.T82",
+     "class": "within",
+     "why": "The GM asked for a documentation task that documents the current state; FR-006 says no tool's behavior changes and a fault found becomes a task, which it has."
     }
    ]
   }

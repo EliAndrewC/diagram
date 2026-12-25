@@ -8,10 +8,6 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 <!-- plan-archive: T14 to T28 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T29 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
 <!-- plan-archive: T30 to T30 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 
 ### T32 (<why: the finding or measurement that files it>)
@@ -241,24 +237,19 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-<!-- plan-archive: T17 to T27 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T27 Approach (checklist part A)
+<!-- plan-archive: T17 to T29 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+### T29 Approach
 
-1. **The goal, in the world.** A session that writes a folder's guide, names a kind of map or asks where a rule belongs finds what was chosen, and why, under one name.
-2. **The constraints.** `how.md` beside the findings; `process-format.md`; no tool's behavior changes; the GM named and never quoted.
-3. **Where each comes from.** G: his words of 2026-12-22, about 10:37 (503's request), and of 2026-12-18 and 2026-12-19 (496's request). O: the exact phrase for Mode A, and that a folder whose names tell gets no guide, the sessions' own in 503's spec.
-4. **Do they describe the world here?** Yes: every guide, line and file the rules speak of was counted in this tree on 2026-12-25, and where the code falls short `why.md` says so.
-5. **The order.** Nothing waits on it, and it waits for nothing.
-6. **The exits.** One ident for all was weighed: each finding can change without the others, so they stand apart. Ruling a finding out was weighed: each chooses something about the work, so none is. Green: the hand-in. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: the findings are a closed list.
-8. **The budget.** One hand-in.
-9. **Done, measured.** Each finding has its outcome, each rule stands on a card and each new ident is cited, and `make builder-checks` is green.
-10. **Before moving a constant.** N/A: no constant moves.
-11. **Before fitting things into room.** N/A: nothing is fitted into room.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
+1. No map changes. A session changing the guard finds why the notice speaks, and why text does not silence it.
+2. FR-003 to FR-006 of the spec, the group's `how.md`, `docs/process/process-format.md` and the ident check.
+3. G: the wait (477 `request/01`, 2026-12-10). O: the counts above. The rest is 477 T353's.
+4. They hold for the code as it stands on 2026-12-25, but for the lost notice, which `why.md` states.
+5. n/a: nothing is placed.
+6. (e): documented as the code stands, since the spec changes no behavior. Green: `make builder-checks` and a CLEAR review. Red: what
+   failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. No search.
+8. One hand-in.
+9. The finding has its outcome, each rule is cited where it is carried, and `check process-idents` passes. One goal.
+10. No constant moves.
+11. n/a: nothing is fitted into room.
 

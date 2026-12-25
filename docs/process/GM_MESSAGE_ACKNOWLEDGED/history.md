@@ -1,0 +1,26 @@
+## The session told of a message it was sent mid-turn (2026-12-10, 477 T353)
+
+- **Weighed**: when to speak: at every such message, or only where no text followed it; and what the notice says of the message. The
+  GM's words are in `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`.
+- **Rejected**: only where no text followed: the message of 13:25Z that day had a line after 82 s, which was of progress, and its answer
+  after 315 s.
+- **Rejected**: the time alone: the wording's review found that it does not say which message is meant.
+- **Taken**: `mid_turn_message_told` and `text_is_no_bar`. The same task cut some of the tool builds a message waited behind.
+- **Reopens**: the GM saying again that a message went unacknowledged.
+
+## An ident of its own (2026-12-25, 528 T29)
+
+- **Weighed**: which decision owns the notice: `TOOL_CALLS_BATCHED`, `COORDINATOR_ONLY_ORCHESTRATES`, `GM_ESCALATIONS_FILTERED`,
+  `FINISHED_RUN_REPORTED`, or an ident of its own.
+- **Rejected**: `TOOL_CALLS_BATCHED`: one guard gives both notices, but that one spares calls, and this one asks for a line whatever the
+  count.
+- **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says which work the session hands off. A session that hands all of it off can still
+  leave a message unacknowledged.
+- **Rejected**: `GM_ESCALATIONS_FILTERED`: it holds back what the session puts to the GM, and an acknowledgement puts nothing to him.
+- **Rejected**: `FINISHED_RUN_REPORTED`: it too tells the session a thing once, but so that a run is not misreported.
+- **Taken**: this ident; no behavior changed. The notice lost with a refused call is filed as 527 T82.
+- **Reopens**: a line following a told message no oftener than one the session was not told of.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-46-00Z/` - from 2026-12-12 to 2026-12-25, a line came in time after 164 of 202 messages told, and
+    after 48 of 69 in the two days when the guard took the coordinating session for another's child and told it nothing (mended by 502
+    T36). 15 were not told because their call was refused.
