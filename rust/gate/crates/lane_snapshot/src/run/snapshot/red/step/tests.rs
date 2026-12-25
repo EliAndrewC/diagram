@@ -15,6 +15,14 @@ fn placed_on(o: On) -> Placement {
     }
 }
 
+// The prefix before the change `on` asked for the units `of`.
+fn before(on: usize, of: &[&str]) -> Do {
+    Do::Before {
+        on,
+        units: units(of),
+    }
+}
+
 fn not_owed(at: Placement) -> Outcome {
     Outcome::Fixup { owed: false, at }
 }
@@ -149,7 +157,7 @@ fn a_placed_red_ejects_the_changes_it_is_placed_on_before_a_red_review_s() {
     ];
     assert_eq!(
         next(&Desc::default(), &outs),
-        Action::Do(Do::Eject(on(1, &["test"])))
+        Action::Do(before(1, &["test"]))
     );
 }
 
@@ -280,20 +288,50 @@ fn what_the_base_does_not_have_of_a_placed_red_is_ejected() {
     };
     let main = || Outcome::Base("m".to_owned());
     let none = || Outcome::Asked(Vec::new());
-    let all = Action::Do(Do::Eject(on()));
-    assert_eq!(after(vec![main(), none(), none()]), all);
+    let green = || Outcome::Stood(Vec::new());
+    assert_eq!(
+        after(vec![main(), none(), none(), green(), green()]),
+        Action::Do(Do::Eject(on()))
+    );
     let of_b = || Outcome::Asked(units(&["b test"]));
     let left = vec![(0, units(&["a test"])), (1, units(&["b lint"]))];
     assert_eq!(
-        after(vec![main(), none(), of_b()]),
+        after(vec![main(), none(), of_b(), green(), green()]),
         Action::Do(Do::Eject(left))
     );
     let of_a = Outcome::Asked(units(&["a test"]));
     let left = vec![(1, units(&["b lint"]))];
     assert_eq!(
-        after(vec![main(), of_a, of_b()]),
+        after(vec![main(), of_a, of_b(), green()]),
         Action::Do(Do::Eject(left))
     );
+}
+
+// Each change left is asked of the prefix before it for the units left on it. A unit red there is taken off its change, and where
+// nothing is left the red is bisected, which finds the earlier change that brought it.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn what_stood_before_a_change_is_not_charged_to_it() {
+    let on = || vec![(1, units(&["a test"])), (2, units(&["b lint", "b test"]))];
+    let after = |more: &[Outcome]| {
+        let outs = [&asking(on())[..], more].concat();
+        next(&Desc::default(), &outs)
+    };
+    let stood = |of: &[&str]| Outcome::Stood(units(of));
+    let asked = [
+        Outcome::Base("m".to_owned()),
+        Outcome::Asked(Vec::new()),
+        Outcome::Asked(units(&["b lint"])),
+    ];
+    let then = |more: &[Outcome]| after(&[&asked[..], more].concat());
+    assert_eq!(then(&[]), Action::Do(before(1, &["a test"])));
+    let a = stood(&["a test"]);
+    assert_eq!(then(&[a.clone()]), Action::Do(before(2, &["b test"])));
+    assert_eq!(
+        then(&[a.clone(), stood(&[])]),
+        Action::Do(Do::Eject(vec![(2, units(&["b test"]))]))
+    );
+    assert_eq!(then(&[a, stood(&["b test"])]), Action::Do(Do::Bisect));
 }
 
 // `staging` may have moved since the first re-check, so it is asked again before anything is ejected or bisected.
@@ -328,7 +366,7 @@ fn the_ejection_reads_the_red_as_the_fix_up_s_call_narrowed_it() {
     ];
     assert_eq!(
         next(&Desc::default(), &outs),
-        Action::Do(Do::Eject(on(3, &["test"])))
+        Action::Do(before(3, &["test"]))
     );
 }
 

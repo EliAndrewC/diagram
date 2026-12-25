@@ -34,6 +34,14 @@
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
     },
     {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/ahead.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again.rs",
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
     },
@@ -108,6 +116,7 @@
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
+    "rust/gate/crates/lane/src/flow/tests/stood_before.rs",
     "rust/gate/crates/lane_base/src/attribute/afresh.rs",
     "rust/gate/crates/lane_base/src/attribute/another.rs",
     "rust/gate/crates/lane_base/src/attribute/another/tests.rs",
@@ -123,8 +132,13 @@
     "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/base.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/base/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/ahead.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/ahead/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again.rs",
+    "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/ahead.rs",
     "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
@@ -157,6 +171,10 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/tip.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "S108"
+    },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "477 T146"
@@ -412,6 +430,10 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/stood_before.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
       "file": "rust/gate/crates/lane_base/src/attribute/afresh.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
     },
@@ -480,6 +502,22 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
     },
     {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/ahead.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/ahead/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
     },
@@ -488,8 +526,16 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
     },
     {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/ahead.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/mended.rs",

@@ -5,8 +5,9 @@
 //   `refs/l7r/batch/<id>`. The next attempt is that ref's tip, nothing carried. A batch gets one fix-up: a red that the fix-up's
 //   own gate repeats is placed and ejected (`Fix::spent`).
 // - Any other placed red is asked of `origin/main` alone first ([`base`]), and a red the base has too files main's repair and
-//   blames no change. What is left of it, a first-pass row naming a change (`why` `refusal`) and the change a bisection finds are ejected
-//   ([`eject_twice`]). The change is held out of the candidate with those built on it (`out::hold_out`), and the rest run again, so
+//   blames no change. Then the prefix just before the change is asked, and a red that stands there is an earlier change's: a gate's red is
+//   bisected for it (`bisect::ahead`), a refusal's row traced to it (`bisect::rows`). What is left of it, a
+//   first-pass row naming a change (`why` `refusal`) and the change a bisection finds are ejected ([`eject_twice`]). The change is held out of the candidate with those built on it (`out::hold_out`), and the rest run again, so
 //   an ejection never ends the batch. Nothing is reverted (`eject_revert::eject`): `develop` holds every change of a landing batch,
 //   and a revert on `staging` of what `develop` holds would turn the correctness tier's every snapshot red until a repair put it
 //   back. Instead one `integrate` repair, `why` `on-top`, fixes the change at `staging`'s tip. Its `eject` line keeps the `why`, by
@@ -44,7 +45,7 @@ use crate::log;
 use crate::tripwire;
 
 mod base;
-mod bisect;
+pub(in crate::run) mod bisect;
 pub(in crate::run) mod candidate;
 pub(in crate::run) mod step;
 // the candidate's ref, the end words of a red merge, the tree's git reads, a fix-up's hunks and the bringing of a candidate onto
@@ -80,7 +81,7 @@ pub(in crate::run) struct Out {
     pub dropped: bool,
 }
 
-// A placed red, or the changes a refusal names: each change ejected ([`eject_twice`]).
+// A placed red: each change ejected ([`eject_twice`]).
 pub(in crate::run) fn placed(
     l: &Lane,
     s: &Snap,

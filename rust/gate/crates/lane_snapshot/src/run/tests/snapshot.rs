@@ -467,6 +467,7 @@ fn mirrored_in(w: &World) -> PathBuf {
     )
 }
 
+mod ahead;
 mod asked;
 mod held_out;
 mod red;

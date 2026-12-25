@@ -1,7 +1,7 @@
 // Every change a refusal names, ejected in one attempt. Once a refused attempt's named changes are ejected and the candidate is
 // formed again without them, that candidate is asked at once, by its own launcher, for the rows the push checks (`push-checks
 // --every`, in `land_run`'s `push_rows` words), and then for the first pass's other gates that refuse a change ([`GATES`]). Each
-// change they name is ejected as the attempt's were, or held out where they name it for a wait, until they name none; then the next
+// change they name is ejected as the attempt's were (`red/bisect/rows.rs`), or held out where they name it for a wait, until they name none; then the next
 // attempt runs. A first-pass hold is followed the same way.
 //
 // An ejection can bring to light a refusal that the ejected change hid, such as a plan line that names a page only that change
@@ -22,18 +22,20 @@ use std::path::Path;
 use std::process::Stdio;
 
 use l7r_gate_land_run::{gate_row, push_row, push_rows};
+use l7r_gate_lane_batch::run::fixup::head::Lint;
 use serde_json::json;
 
 use super::super::{
-    attempt_named, change_of, fixup, last_wrote, short, HandIn, LandArgs, Lane, REFUSAL,
+    attempt_named, change_of, fixup, last_wrote, short, HandIn, LandArgs, Lane, Redden,
 };
-use super::red::{self, Out, Snap};
+use super::red::{bisect::rows, Out, Snap};
 use super::Held;
 use crate::ask::program_in;
-use crate::attribute::{self, Change, Refusal};
+use crate::attribute::{self, Change, Refusal, Verdict};
 use crate::place::Place;
 
-// The lane log's event of the rows asked again: `batch`, `n` (the refused attempt), `set`, `red` (the rows' units), `minutes`, `attempt`.
+// The lane log's event of the rows asked again: `batch`, `n` (the refused attempt), `set`, `red` (the rows' units), `minutes`, `attempt`. Of a
+// prefix asked before a change they name (`red/bisect/rows.rs`): `prefix`, `k`, `target` and `code` in place of the set and the units.
 pub(super) const ROWS_AGAIN: &str = "rows-again";
 // The candidate's launcher, from its root.
 const LAUNCHER: &str = "scripts/gates/l7r-gate.sh";
@@ -55,13 +57,18 @@ pub(super) enum Again {
 }
 
 // The changes of `todo` the rows name over the candidate in `s`'s tree, ejected or to be held out (the module's doc), attempt `n` the
-// refused one.
+// refused one and `fix` the batch's fix-up.
 //
 // # Errors
 //
 // The rows' file or the log's line that could not be written, or an ejection's own.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together
-pub(super) fn eject(l: &Lane, s: &Snap, todo: &[&HandIn], n: usize) -> Result<Again, String> {
+pub(super) fn eject(
+    l: &Lane,
+    s: &Snap,
+    todo: &[&HandIn],
+    (n, fix): (usize, Option<&str>),
+) -> Result<Again, String> {
     let launcher = s.tree.join(LAUNCHER);
     if !launcher.is_file() {
         return Ok(Again::Clear);
@@ -95,7 +102,19 @@ pub(super) fn eject(l: &Lane, s: &Snap, todo: &[&HandIn], n: usize) -> Result<Ag
     let changes = last_wrote::narrowed(s.tree, &reds, &changes, &shas);
     match attribute::refusal(&reds, &changes) {
         Refusal::Named(named) => {
-            red::placed_at(l, s, todo, &at, &named, REFUSAL, false).map(Again::Ejected)
+            let r = Redden {
+                n,
+                attempt: at,
+                units,
+                reds,
+                one_pass: Vec::new(),
+                verdict: Verdict::Unplaced,
+                review: Vec::new(),
+                own: Vec::new(),
+                stray: Verdict::Unplaced,
+                lint: Lint::default(),
+            };
+            rows::refused(l, s, todo, &r, &named, fix).map(Again::Ejected)
         }
         Refusal::Held {
             rows,

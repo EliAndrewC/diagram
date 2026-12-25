@@ -568,6 +568,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S108 (validation asks a placed red of the state just before its change; filed by 527 T05, read in the code)": {
+   "sha256": "574339fdad9a10bd249c27421d2da5d8fb4eac1b4d55c0404a9129c200252036",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S108 Approach (checklist part A)": {
+   "sha256": "95a85bd26e26df35b4bcef01188ced59cda312bd995fdd9455e505be34d78338",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3130,6 +3142,180 @@
      "why": "The filing asks nothing of that file, and the plan says the refusal stands with or without this task."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S108 (validation asks a placed red of the state just before its change; filed by 527 T05, read in the code)",
+    "### S108 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "After origin/main, each change about to be ejected is asked of the prefix just before it; a unit red there is taken off it, with a spared line",
+     "class": "within",
+     "why": "This is what the task asks for: validation asks the prefix as promotion does since 527 T05."
+    },
+    {
+     "id": "D2",
+     "summary": "Where nothing is left to eject the bisection runs; where something was ejected the spared unit is searched on the next attempt",
+     "class": "within",
+     "why": "The change that brought the red is still found by a run; the later editor is not held out for it."
+    },
+    {
+     "id": "D3",
+     "summary": "A crate's or hook suite's unit is asked by that run alone and counts on the same failing case; any other by one make done naming the same unit",
+     "class": "within",
+     "why": "How the question is asked, on the same terms as main's; no kind of gate red is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "The prefix ends at a cut, never inside a repair chain; green at an earlier cut leaves the charge as it was",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A prefix inside a chain lacks its repair, so a red there may be one the batch no longer has: it cannot answer who brought the red. The question is still asked at the nearest cut that can."
+    },
+    {
+     "id": "D5",
+     "summary": "Not asked for a crate the prefix does not hold, nor for the chain's first change",
+     "class": "within",
+     "why": "A crate that is absent cannot be red there, and main, already asked, is the prefix of the first change. No case of the fault is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "Not asked where the prefix does not merge with main; the record's charge stands",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There is no tree to run, so the question cannot be asked: impossible, not awkward."
+    },
+    {
+     "id": "D7",
+     "summary": "Not asked for a review's finding",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A review's finding is a reader's judgment that no crate run or gate of a prefix produces, so this question has no answer for it. Judged apart from the first-pass row it is bundled with."
+    },
+    {
+     "id": "D8",
+     "summary": "A first-pass refusal's row that an earlier change brought still holds out the later change whose file it names; filed as S1500",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task is a red of validation placed by the record on a later change that did not bring it. The plan lists this as a site with that cause and says it holds out the later change: a wrong outcome, against its own goal (item 1) and the decision summary it cites (item 12). Its reason, that it needs a run of the first pass over a prefix, is more work and not an impossibility. Filing S1500 records a known defect and does not fix it."
+    },
+    {
+     "id": "D9",
+     "summary": "Reds placed on several changes or none, a ruling's hand ejection, and promotion are left as they are",
+     "class": "within",
+     "why": "The first is charged by a run already, the second is the arbiter's word and not the record's, the third is fixed by 527 T05: none is the fault asked about."
+    },
+    {
+     "id": "D10",
+     "summary": "A batch of hand-ins made at origin is left as it is, since hand-in-base is staged and none forms",
+     "class": "within",
+     "why": "The task names the snapshot's validation, and by the plan's statement no such batch forms, so no wrong ejection is left there."
+    },
+    {
+     "id": "D11",
+     "summary": "The fault was never observed, so its scenario tests are shown red with the question taken out",
+     "class": "within",
+     "why": "How the fix is shown to work; narrows nothing."
+    }
+   ],
+   "tasks": [
+    "S108"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S108 (validation asks a placed red of the state just before its change; filed by 527 T05, read in the code)",
+    "### S108 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "After origin/main, each change about to be ejected is asked of the prefix just before it; a unit red there is taken off it, the rest ejected as before",
+     "class": "within",
+     "why": "This is the question the task says validation lacks and promotion has."
+    },
+    {
+     "id": "D2",
+     "summary": "Nothing left to eject: the bisection runs and ejects the change that brought the red; something ejected: the next attempt searches the spared unit",
+     "class": "within",
+     "why": "The red still ends on the change that brought it; only the attempt it is searched in differs."
+    },
+    {
+     "id": "D3",
+     "summary": "A crate's or suite's unit is asked by its run alone and counts on the same failing case; any other by one make done naming the same unit",
+     "class": "within",
+     "why": "How the question is put, for every kind of unit; the match is the one already used for main."
+    },
+    {
+     "id": "D4",
+     "summary": "The prefix ends at a cut, never inside a repair chain; green at an earlier cut leaves the charge as it was",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A prefix cut inside a chain lacks the repair and is red for that reason, so asking it would spare or charge wrongly and defeat the task's purpose. Unchanged since round 1."
+    },
+    {
+     "id": "D5",
+     "summary": "Not asked: a crate or file the prefix does not hold, the chain's first change, a row naming the change in no file part (as by its task)",
+     "class": "within",
+     "why": "None can have been brought by an earlier change of the batch: the thing named is not there before the change, or main alone stands before it and was asked."
+    },
+    {
+     "id": "D6",
+     "summary": "A prefix that does not merge with main is not asked; the record's charge stands",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There is no tree to run, so the question cannot be put. Unchanged since round 1."
+    },
+    {
+     "id": "D7",
+     "summary": "A review's finding is not asked of the prefix",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No run produces a review's finding, so no run of a prefix can answer for it. Unchanged since round 1."
+    },
+    {
+     "id": "D8",
+     "summary": "A first-pass refusal's rows are asked of the prefix by the first pass, or make quick for a size row, at the attempt and after an ejection; the first prefix showing them is searched for and its change ejected in the named one's place",
+     "class": "within",
+     "why": "This was the round 1 block (left to S1500). It is now built here, at both sites, and traces the row to the change that brought it."
+    },
+    {
+     "id": "D9",
+     "summary": "A row counts as standing before only where every part naming a file of the change stands there, numbers not compared",
+     "class": "within",
+     "why": "A change with a part of its own did bring a red and is rightly held out; line numbers move with the change's own edit."
+    },
+    {
+     "id": "D10",
+     "summary": "Where the commit found is a filing or a merge, nothing is ejected for it and the batch ends as the bisection ends on such a commit",
+     "class": "within",
+     "why": "The innocent change is not held out, and there is no change to eject; it follows what the bisection does already."
+    },
+    {
+     "id": "D11",
+     "summary": "A prefix that holds no change to land gets no first pass; the row stays where the record has it",
+     "class": "within",
+     "why": "The task is a red that one change of the batch brings and a later one is charged with; a prefix with no change in it holds no such earlier change."
+    },
+    {
+     "id": "D12",
+     "summary": "Sites left as they are: reds placed on several or none, a ruling's hand ejection, hand-ins made at origin, promotion",
+     "class": "within",
+     "why": "The first is charged by a run, the second by the arbiter, the third forms no batch under the present knob, and promotion is fixed already; none is the validation red the task names."
+    },
+    {
+     "id": "D13",
+     "summary": "S1500 is built in this task's landing",
+     "class": "within",
+     "why": "It is the part of this task's own cause that round 1 refused to have left out."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4365,6 +4551,95 @@
      "summary": "build-slot.sh over the line bar is not fixed here and is filed as S1501",
      "class": "within",
      "why": "The filing asks nothing of that file, and the plan says the refusal stands with or without this task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S108": {
+   "section_sha256": "4e52b03bde5a918e1d1899f6622a301cbe5a272b1ed4238714cf2aa3da3b30a2",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "After origin/main, each change about to be ejected is asked of the prefix just before it; a unit red there is taken off it, the rest ejected as before",
+     "class": "within",
+     "why": "This is the question the task says validation lacks and promotion has."
+    },
+    {
+     "id": "D2",
+     "summary": "Nothing left to eject: the bisection runs and ejects the change that brought the red; something ejected: the next attempt searches the spared unit",
+     "class": "within",
+     "why": "The red still ends on the change that brought it; only the attempt it is searched in differs."
+    },
+    {
+     "id": "D3",
+     "summary": "A crate's or suite's unit is asked by its run alone and counts on the same failing case; any other by one make done naming the same unit",
+     "class": "within",
+     "why": "How the question is put, for every kind of unit; the match is the one already used for main."
+    },
+    {
+     "id": "D4",
+     "summary": "The prefix ends at a cut, never inside a repair chain; green at an earlier cut leaves the charge as it was",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A prefix cut inside a chain lacks the repair and is red for that reason, so asking it would spare or charge wrongly and defeat the task's purpose. Unchanged since round 1."
+    },
+    {
+     "id": "D5",
+     "summary": "Not asked: a crate or file the prefix does not hold, the chain's first change, a row naming the change in no file part (as by its task)",
+     "class": "within",
+     "why": "None can have been brought by an earlier change of the batch: the thing named is not there before the change, or main alone stands before it and was asked."
+    },
+    {
+     "id": "D6",
+     "summary": "A prefix that does not merge with main is not asked; the record's charge stands",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There is no tree to run, so the question cannot be put. Unchanged since round 1."
+    },
+    {
+     "id": "D7",
+     "summary": "A review's finding is not asked of the prefix",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No run produces a review's finding, so no run of a prefix can answer for it. Unchanged since round 1."
+    },
+    {
+     "id": "D8",
+     "summary": "A first-pass refusal's rows are asked of the prefix by the first pass, or make quick for a size row, at the attempt and after an ejection; the first prefix showing them is searched for and its change ejected in the named one's place",
+     "class": "within",
+     "why": "This was the round 1 block (left to S1500). It is now built here, at both sites, and traces the row to the change that brought it."
+    },
+    {
+     "id": "D9",
+     "summary": "A row counts as standing before only where every part naming a file of the change stands there, numbers not compared",
+     "class": "within",
+     "why": "A change with a part of its own did bring a red and is rightly held out; line numbers move with the change's own edit."
+    },
+    {
+     "id": "D10",
+     "summary": "Where the commit found is a filing or a merge, nothing is ejected for it and the batch ends as the bisection ends on such a commit",
+     "class": "within",
+     "why": "The innocent change is not held out, and there is no change to eject; it follows what the bisection does already."
+    },
+    {
+     "id": "D11",
+     "summary": "A prefix that holds no change to land gets no first pass; the row stays where the record has it",
+     "class": "within",
+     "why": "The task is a red that one change of the batch brings and a later one is charged with; a prefix with no change in it holds no such earlier change."
+    },
+    {
+     "id": "D12",
+     "summary": "Sites left as they are: reds placed on several or none, a ruling's hand ejection, hand-ins made at origin, promotion",
+     "class": "within",
+     "why": "The first is charged by a run, the second by the arbiter, the third forms no batch under the present knob, and promotion is fixed already; none is the validation red the task names."
+    },
+    {
+     "id": "D13",
+     "summary": "S1500 is built in this task's landing",
+     "class": "within",
+     "why": "It is the part of this task's own cause that round 1 refused to have left out."
     }
    ],
    "verdict": "CLEAR"

@@ -96,3 +96,14 @@
   repairs it: the ejection is spent by then.
 - **Taken**: `prefix_before_asked`. The case was read in the code and not seen to happen.
 - **Reopens**: a change ejected by promotion for a red that stood just before it.
+
+## Validation asks the state just before the change too (2026-12-25, S108)
+
+- **Weighed**: a batch's placed red asked of the prefix before its change for the units a crate's or a hook suite's run answers, or for every
+  unit a gate reads.
+- **Rejected**: the crates' and suites' units alone: a check's finding in a file only the later change edited is the plainest case, and
+  only a whole gate answers it. The ejection it saves costs a repair, a builder and the batch's next gate.
+- **Rejected**: every placed red bisected with nothing asked: a bisection runs several gates where this runs one.
+- **Rejected**: a first-pass refusal's rows left to a task of their own: the cause is the same, and an innocent change is put out by either.
+- **Taken**: `prefix_before_asked`, now of validation as well, a refusal's rows with it. The case was read in the code and not seen to happen.
+- **Reopens**: a change ejected by validation for a red that stood just before it.

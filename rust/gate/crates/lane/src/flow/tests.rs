@@ -69,6 +69,7 @@ mod specs_move;
 mod standalone;
 // the world's repository, made once
 mod start;
+mod stood_before;
 // a stopped builder's task briefed again first
 mod stopped;
 mod stray;

@@ -118,6 +118,7 @@ fn an_answer_to_a_judged_run_starts_the_clock_again() {
         n: 1,
         fixed: &[],
         red: &crate::run::bare::redden(&[], &[]),
+        afresh: false,
     };
     let mut began = 0.0;
     let stop = Do::Stop {
@@ -145,13 +146,13 @@ fn the_base_is_asked_for_the_batch_s_red_afresh_and_a_prefix_for_its_gate() {
     let b = bare("lane-gate-base");
     std::fs::create_dir_all(b.tree.join("lib/two")).unwrap();
     let events = [phase("test", "lib/two")];
-    let of = |k: usize, text: &str| targets(k, &b.tree, &redden(&reds(&events, text), &[]));
+    let of = |k: usize, text: &str| targets(k == 0, &b.tree, &redden(&reds(&events, text), &[]));
     let two = "rust-test CRATE=lib/two L7R_RUST_FRESH=1";
     let suites = "hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=a-hooks.sh";
     assert_eq!(of(0, "HOOK TESTS FAILED: a-hooks.sh\n"), [two, suites]);
     assert_eq!(of(0, &gap("a.txt")), [two, DONE]);
     assert_eq!(of(1, ""), [DONE]);
-    assert_eq!(targets(0, &b.tree, &redden(&[], &[])), [DONE]);
+    assert_eq!(targets(true, &b.tree, &redden(&[], &[])), [DONE]);
 }
 
 // Every target runs though one before it is red, and the first red's exit is kept; `make done` runs only after greens.

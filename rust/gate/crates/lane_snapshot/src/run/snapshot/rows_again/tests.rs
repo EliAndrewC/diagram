@@ -39,7 +39,7 @@ fn a_row_over_the_fix_up_s_own_delta_ejects_no_change() {
         d: &fixed,
         tree: &root,
     };
-    assert_eq!(eject(&l, &s, &[&h], 1), Ok(Again::Clear));
+    assert_eq!(eject(&l, &s, &[&h], (1, None)), Ok(Again::Clear));
     let again = crate::run::bare::of(&common, ROWS_AGAIN);
     assert_eq!(again[0]["red"].as_array().unwrap().len(), 1, "{again:?}");
     assert!(crate::run::bare::of(&common, "eject").is_empty());

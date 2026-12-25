@@ -18,8 +18,10 @@ use crate::run::seam::drive;
 use crate::run::snapshot::{out, recheck, rev_list};
 use crate::run::{bring, git, land, Attempt, HandIn, Lane, Redden};
 
+pub(super) mod ahead;
 pub(in crate::run) mod chains;
 mod gate;
+pub(in crate::run) mod rows;
 pub(in crate::run) mod step;
 
 pub(super) use gate::gate;
@@ -263,11 +265,17 @@ fn brought(
     fix: Option<&str>,
     runs: &mut usize,
 ) -> Result<bool, String> {
+    let made = laid(l, s, tip, fix)?;
+    *runs += usize::from(made);
+    Ok(made)
+}
+
+// [`brought`], no run counted.
+fn laid(l: &Lane, s: &Snap, tip: &str, fix: Option<&str>) -> Result<bool, String> {
     bring(l, s.id)?;
     let made = onto_main(s.tree, tip);
     if made {
         ride(s.tree, fix);
-        *runs += 1;
     }
     Ok(made)
 }

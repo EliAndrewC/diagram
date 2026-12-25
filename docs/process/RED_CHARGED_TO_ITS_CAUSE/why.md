@@ -11,7 +11,10 @@ What a check prints says where it is red, and the record says who edited the fil
   the file or the crate next. `develop` is green there, so asking it says nothing. The run costs one crate's tests or the red checks, against
   an ejection, a repair and a second red snapshot.
   - The set's first change is not asked, since `develop` stands just before it.
-  - Validation is outside it: it asks `origin/main` alone, a gap still open.
+  - Validation asks a check's finding or a coverage gap by a whole gate, having no shorter run for one. It pays that here and not for
+    `origin/main`, since the changes before are untested together while `main` passed its gate.
+  - A refusal's row is asked by the first pass alone, or by `make quick` for a file's size, and only where the row names a file that stood before
+    the change: nothing earlier can have brought a row on a file the change made.
 - `asked_afresh`: a kept green is keyed by the files a test is built from and says nothing of the machine. A test that reads the machine can be
   red now while its green, hours old, stands. The search's own prefixes keep theirs: they rest on a `develop` just asked afresh.
 - `absence_not_charged`: a prefix is a state nobody handed in. Without what it was written on, a sound change is red for that alone.

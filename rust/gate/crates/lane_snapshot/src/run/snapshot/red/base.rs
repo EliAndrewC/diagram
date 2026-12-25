@@ -34,7 +34,7 @@ pub(super) fn brought(l: &Lane, s: &Snap) -> Result<String, String> {
 }
 
 // The red `r` read as red in `units` alone.
-fn over(r: &Redden, units: &[String]) -> Redden {
+pub(super) fn over(r: &Redden, units: &[String]) -> Redden {
     Redden {
         n: r.n,
         attempt: r.attempt.clone(),

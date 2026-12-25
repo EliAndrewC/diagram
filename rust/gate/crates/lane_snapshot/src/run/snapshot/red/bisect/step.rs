@@ -15,7 +15,7 @@
 //    a later cut too where the red's own crates and suites, run afresh, answer it whole ([`Desc::afresh`]): the green prefixes
 //    before that cut may have stood on a kept green, which says nothing of the machine.
 // 4. Otherwise the last commit of the first red cut decides. A merge files main's repair. Else the change the cut is read on
-//    ([`Replay::blamed`]) is ejected, and where the cut holds no change still to land, the batch ends.
+//    ([`blamed`]) is ejected, and where the cut holds no change still to land, the batch ends.
 //
 // The search is replayed over the outcomes at each call, so the decider keeps no state of its own.
 
@@ -116,9 +116,7 @@ impl<'a> Replay<'a> {
 
     // Whether the prefix of length `k` is green (1).
     fn green(&mut self, k: usize) -> Result<bool, Do> {
-        let last = k - 1;
-        let inside = |s: &&Span| s.0 <= last && last < s.2;
-        let spans: Vec<Span> = self.d.spans.iter().filter(inside).cloned().collect();
+        let spans = inside(&self.d.spans, k);
         let held = self.d.chain[..k].iter().filter_map(|p| p.change.clone());
         let set: Vec<String> = held.filter(|c| !self.out.landed.contains(c)).collect();
         if !self.brought(k)? {
@@ -155,27 +153,6 @@ impl<'a> Replay<'a> {
         Ok(())
     }
 
-    // The change a red cut is read on. The cut holds the places `from` to `found` past the green one before it: one commit, or the
-    // repair chains it closes, whose last commit is only where the search may stop and no sign of who laid the red. Of its changes
-    // still to land, those the red's units name ([`Desc::named`]) are read where they name any, else all. Of these it is the
-    // earliest repair's hand-in, because the last change may only have mended what the repair laid; where none is a repair, it is
-    // the last change. Where this reads wrong, the next search puts it right: an ejected repair makes no chain any more, so the
-    // cuts run through its commits.
-    // PROCESS: RED_BATCH_SEARCH.chain_red_read_on_repair
-    fn blamed(&self, from: usize, found: usize) -> Option<&'a String> {
-        let d = self.d;
-        let open = |k: usize| {
-            let change = d.chain[k].change.as_ref();
-            Some((k, change.filter(|c| !self.out.landed.contains(c))?))
-        };
-        let all: Vec<(usize, &String)> = (from..=found).filter_map(open).collect();
-        let named = |c: &&(usize, &String)| d.named.contains(c.1);
-        let of: Vec<_> = all.iter().filter(named).copied().collect();
-        let of = if of.is_empty() { all } else { of };
-        let repair = |c: &&(usize, &String)| d.chains.iter().any(|x| x.repair == c.0);
-        of.iter().find(repair).or(of.last()).map(|c| c.1)
-    }
-
     // Steps 2 to 4 of the first red cut, its places `from` to `found`; at `from` 0 it is the first cut.
     fn ends(&mut self, from: usize, found: usize) -> Result<(), Do> {
         self.said(Do::Recheck)?;
@@ -188,7 +165,7 @@ impl<'a> Replay<'a> {
             return self.said(Do::Base);
         }
         let bad = &self.d.chain[found];
-        let change = self.blamed(from, found);
+        let change = blamed(self.d, &self.out.landed, from, found);
         match (red::found(bad.merge, change.is_some()), change) {
             (red::Found::Merge, _) => self.said(Do::Merge(bad.sha.clone())),
             (red::Found::Eject, Some(c)) => {
@@ -204,6 +181,38 @@ impl<'a> Replay<'a> {
             _ => self.said(Do::Cannot(bad.sha.clone())),
         }
     }
+}
+
+// The change a red cut of `d`'s chain is read on, `landed` those already pushed. The cut holds the places `from` to `found` past the
+// green one before it: one commit, or the repair chains it closes, whose last commit is only where the search may stop and no sign of
+// who laid the red. Of its changes still to land, those the red's units name ([`Desc::named`]) are read where they name any, else all.
+// Of these it is the earliest repair's hand-in, because the last change may only have mended what the repair laid; where none is a
+// repair, it is the last change. Where this reads wrong, the next search puts it right: an ejected repair makes no chain any more, so
+// the cuts run through its commits.
+// PROCESS: RED_BATCH_SEARCH.chain_red_read_on_repair
+pub(in crate::run) fn blamed<'a>(
+    d: &'a Desc,
+    landed: &[String],
+    from: usize,
+    found: usize,
+) -> Option<&'a String> {
+    let open = |k: usize| {
+        let change = d.chain[k].change.as_ref();
+        Some((k, change.filter(|c| !landed.contains(c))?))
+    };
+    let all: Vec<(usize, &String)> = (from..=found).filter_map(open).collect();
+    let named = |c: &&(usize, &String)| d.named.contains(c.1);
+    let of: Vec<_> = all.iter().filter(named).copied().collect();
+    let of = if of.is_empty() { all } else { of };
+    let repair = |c: &&(usize, &String)| d.chains.iter().any(|x| x.repair == c.0);
+    of.iter().find(repair).or(of.last()).map(|c| c.1)
+}
+
+// Those of `spans` that the prefix of length `k` ends inside: it holds the ejected commit and lacks its revert.
+pub(in crate::run) fn inside(spans: &[Span], k: usize) -> Vec<Span> {
+    let last = k - 1;
+    let inside = |s: &&Span| s.0 <= last && last < s.2;
+    spans.iter().filter(inside).cloned().collect()
 }
 
 // THE DECIDER: the next call after `outs`, or the bisection's reading; an error over a chain of no commit.

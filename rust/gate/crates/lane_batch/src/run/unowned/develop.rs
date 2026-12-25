@@ -262,7 +262,11 @@ fn passed(code: i32, reds: &[attribute::Red], rows: &[String]) -> bool {
 }
 
 // `make land`'s first pass alone over `todo` in `tree`, into `out`: its exit code, -1 where it has none.
-fn first_pass(
+//
+// # Errors
+//
+// A set whose landing's arguments cannot be told.
+pub fn first_pass(
     tree: &Path,
     id: &str,
     todo: &[&HandIn],

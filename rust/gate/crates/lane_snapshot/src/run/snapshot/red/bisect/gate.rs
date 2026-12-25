@@ -10,6 +10,8 @@
 // (`attribute::afresh`), every one, since a base red in another test of one crate may hold the batch's red in the next. `make done`
 // follows them only where they are green and leave a unit of the red unanswered (a lint, a coverage gap, a crate the base lacks).
 //
+// A change's own prefix, asked whether a red placed on it stands there ([`super::ahead`]), is run the same way.
+//
 // The decider keeps no state of its own: it is replayed over the outcomes at each call.
 
 use std::fs::File;
@@ -102,6 +104,8 @@ pub(super) struct Prefix<'a> {
     pub n: usize,
     pub fixed: &'a [String],
     pub red: &'a Redden,
+    // whether the red's own crates and suites are run afresh, ahead of `make done` or in its place ([`targets`])
+    pub afresh: bool,
 }
 
 // A prefix gated alone (the module's doc), each span of `inside` applied: whether it was green. A prefix red only in what the
@@ -133,9 +137,15 @@ pub(in crate::run) fn gate(
         n,
         fixed,
         red,
+        afresh: k == 0,
     };
+    alone(l, &p, inside)
+}
+
+// [`gate`] of the prefix `p`.
+pub(super) fn alone(l: &Lane, p: &Prefix, inside: &[Span]) -> Result<bool, String> {
     let mut began = (l.now)();
-    let call = |a: Do| act(l, &p, &mut began, a);
+    let call = |a: Do| act(l, p, &mut began, a);
     drive(&inside, |inside, outs| next(inside, outs), call)
 }
 
@@ -173,10 +183,10 @@ fn judged(ran: &Ran) -> Judged<'_> {
 // The gate's own target.
 const DONE: &str = "done";
 
-// The `make` targets that gate the prefix of length `k`: `make done`, and for the base alone the module's doc.
-fn targets(k: usize, tree: &Path, red: &Redden) -> Vec<String> {
+// The `make` targets that gate a prefix: `make done`, and where it is asked `afresh`, as the base alone is, the module's doc.
+fn targets(afresh: bool, tree: &Path, red: &Redden) -> Vec<String> {
     let mut out = Vec::new();
-    if k == 0 {
+    if afresh {
         let afresh = red.afresh(tree).held_by(tree);
         out = afresh.targets();
         if afresh.whole {
@@ -233,7 +243,7 @@ fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, 
         ("L7R_LANE_BATCH", id),
     ];
     let t0 = now_stamp(std::time::SystemTime::now());
-    let targets = targets(p.k, tree, p.red);
+    let targets = targets(p.afresh, tree, p.red);
     let code = made(tree, &targets, &env, (&file, &err))?;
     let t1 = now_stamp(std::time::SystemTime::now());
     clean(tree);

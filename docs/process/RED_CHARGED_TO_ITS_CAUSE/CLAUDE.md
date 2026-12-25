@@ -5,8 +5,8 @@ set by running prefixes of it.
 
 - `develop_asked_first`: before a change is put out, `develop` is asked for the red. One it has is owed as one repair of `develop`.
   Validation asks `origin/main` the same of a crate's or a hook suite's red.
-- `prefix_before_asked`: promotion runs a red the record places on a change just before that change too. Red there, the change is spared
-  it, and the search finds which earlier change brought it.
+- `prefix_before_asked`: promotion and validation run a red the record places on a change just before that change too. Red there, the change
+  is spared it, and the search finds which earlier change brought it. Validation asks a refusal's row the same.
 - `asked_afresh`: a run that asks whether a red is there without the changes charged stands on no kept green.
 - `absence_not_charged`: a prefix that lacks a revert, a repair or a `[blocking]` fix of the set runs with it applied, and a red owed to
   what it lacks charges no change. Where no run tells which change brought a red, one repair is filed that names those it lies among, none is

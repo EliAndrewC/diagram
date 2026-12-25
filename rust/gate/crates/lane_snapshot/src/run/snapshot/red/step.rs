@@ -13,7 +13,9 @@
 //      now (`recheck`'s own rule);
 //    - a red placed on changes: they are ejected (`red::placed`). Where a run of crates or hook suites answers any of its units,
 //      `origin/main` alone is asked first (`red::base`), for each change apart: the units the base is red in too are taken off, the
-//      changes left with a unit are ejected, and where none is left the batch ends with main's repair, no change blamed;
+//      changes left with a unit are ejected, and where none is left the batch ends with main's repair, no change blamed. Each change
+//      about to be ejected is then asked of the prefix just before it (`red::bisect::ahead`): a unit red there too is taken off it,
+//      an earlier change having brought it, and where that leaves none to eject the bisection finds that earlier one;
 //    - a red review's changes: they are ejected first (`review::first_out`);
 //    - a red on content that no change of the batch wrote ends it, where `develop` is past its snapshot (`unowned::foreign`);
 //    - a red that names no unit (cargo could not load the workspace, a preflight refused) is never split: one repair on the whole
@@ -29,6 +31,7 @@ use super::super::super::fixup::{self, Fix};
 use super::super::super::unowned::foreign;
 use super::super::super::{flaky, Attempt, HandIn, Lane, Redden};
 use super::super::{recheck, review};
+use super::bisect::ahead;
 use super::{base, bisect, placed, reform, whole, Out, Snap};
 use crate::attribute::Verdict;
 use crate::run::seam::{drive, Action};
@@ -67,6 +70,8 @@ pub(in crate::run) enum Do {
     Base,
     // the base at `main` asked for the `units` placed on one change
     Ask { main: String, units: Vec<String> },
+    // the prefix just before the change `on` asked for the `units` left on it
+    Before { on: usize, units: Vec<String> },
     // main's repair over `units`, the base red in every placed unit
     Main { main: String, units: Vec<String> },
     Eject(On),
@@ -78,7 +83,7 @@ pub(in crate::run) enum Do {
 }
 
 // What each call returned.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(in crate::run) enum Outcome {
     // the re-run green
     Flaky(bool),
@@ -95,6 +100,8 @@ pub(in crate::run) enum Outcome {
     Base(String),
     // the units of the change asked of that the base is red in too
     Asked(Vec<String>),
+    // the units of the change asked of that the prefix before it is red in too
+    Stood(Vec<String>),
     // the batch's end line of main's repair
     Main(String),
     // the line of a red no bisection can place, its batch to re-form
@@ -133,13 +140,13 @@ pub(in crate::run) fn next(desc: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
         | Outcome::Foreign(Some(line))
         | Outcome::Main(line)
         | Outcome::Whole(line) => Action::End(Fin::Said(line.clone())),
-        Outcome::Base(_) | Outcome::Asked(_) => Action::Do(of_the_base(outs)),
+        Outcome::Base(_) | Outcome::Asked(_) | Outcome::Stood(_) => Action::Do(charged(outs)),
         // a search by halves cannot find a fault that no change holds alone, and a red that names no unit points at no change
         Outcome::Foreign(None) if desc.unnamed => Action::Do(Do::Whole),
         Outcome::Foreign(None) => Action::Do(Do::Bisect),
         // step 6's re-check, asked after the fix-up's reading
         Outcome::Recheck(None) if outs.contains(&Outcome::Unblamed(None)) => {
-            Action::Do(ejection(placement(outs)))
+            Action::Do(ejection(outs))
         }
         Outcome::Recheck(None) => Action::Do(Do::Fixup),
         Outcome::Fixup { owed: true, .. } => Action::End(Fin::Wait),
@@ -160,46 +167,62 @@ fn placement(outs: &[Outcome]) -> Placement {
 }
 
 // Step 6: the placed changes ejected; else a red review's first; else the red on no change's content asked, ahead of the bisection.
-fn ejection(at: Placement) -> Do {
+fn ejection(outs: &[Outcome]) -> Do {
+    let at = placement(outs);
     match at.placed {
         Some(_) if at.asks => Do::Base,
-        Some(on) => Do::Eject(on),
+        Some(_) => charged(outs),
         None if !at.review.is_empty() => Do::Eject(at.review),
         None => Do::Foreign,
     }
 }
 
-// The next call once the tree stands at `origin/main`: each placed change asked of in turn, then what is left of them ejected, or
-// main's repair where nothing is.
-fn of_the_base(outs: &[Outcome]) -> Do {
-    let on = placement(outs).placed.unwrap_or_default();
+// The next call over the changes the red is placed on: `origin/main` asked of each in turn where a run answers any of their units, with
+// main's repair where it is red in them all; then the prefix before each change left. What is left after that is ejected. Where
+// nothing is, an earlier change brought the whole red, and the bisection finds it.
+fn charged(outs: &[Outcome]) -> Do {
+    let at = placement(outs);
+    let mut on = at.placed.unwrap_or_default();
     let mut main = String::new();
-    let mut had: Vec<&Vec<String>> = Vec::new();
+    let (mut had, mut stood) = (Vec::new(), Vec::new());
     for o in outs {
         match o {
             Outcome::Base(tip) => main.clone_from(tip),
             Outcome::Asked(units) => had.push(units),
+            Outcome::Stood(units) => stood.push(units),
             _ => {}
         }
     }
-    if let Some((_, units)) = on.get(had.len()) {
-        let units = units.clone();
-        return Do::Ask { main, units };
+    if at.asks {
+        if let Some((_, units)) = on.get(had.len()) {
+            let units = units.clone();
+            return Do::Ask { main, units };
+        }
+        on = less(&on, &had);
+        if on.is_empty() {
+            let units = had.into_iter().flatten().cloned().collect();
+            return Do::Main { main, units };
+        }
     }
-    let left = |((i, units), base): (&(usize, Vec<String>), &&Vec<String>)| {
-        let units: Vec<String> = units
-            .iter()
-            .filter(|u| !base.contains(u))
-            .cloned()
-            .collect();
-        (!units.is_empty()).then_some((*i, units))
-    };
-    let left: On = on.iter().zip(&had).filter_map(left).collect();
+    if let Some((i, units)) = on.get(stood.len()) {
+        let (on, units) = (*i, units.clone());
+        return Do::Before { on, units };
+    }
+    let left = less(&on, &stood);
     if left.is_empty() {
-        let units = had.into_iter().flatten().cloned().collect();
-        return Do::Main { main, units };
+        return Do::Bisect;
     }
     Do::Eject(left)
+}
+
+// `on`, each change without the units taken `off` it, and no change left without a unit.
+fn less(on: &On, off: &[&Vec<String>]) -> On {
+    let left = |((i, units), off): (&(usize, Vec<String>), &&Vec<String>)| {
+        let left = units.iter().filter(|u| !off.contains(u));
+        let units: Vec<String> = left.cloned().collect();
+        (!units.is_empty()).then_some((*i, units))
+    };
+    on.iter().zip(off).filter_map(left).collect()
 }
 
 // THE READER of a red's placement (`r` as a call left it), its crates looked for in `tree`.
@@ -273,6 +296,10 @@ pub(super) fn act(
         Do::Base => Outcome::Base(base::brought(l, s)?),
         Do::Ask { main, units } => {
             Outcome::Asked(base::asked(l, s, set, r, (&main, &units), runs)?)
+        }
+        Do::Before { on, units } => {
+            let fix = fix.commit.as_deref();
+            Outcome::Stood(ahead::stands(l, s, set, r, (on, &units), fix, runs)?)
         }
         Do::Main { main, units } => Outcome::Main(base::filed(l, s, set, r, (&main, &units))?),
         Do::Eject(on) => Outcome::Out(placed(l, s, set, r, &on, "red")?),

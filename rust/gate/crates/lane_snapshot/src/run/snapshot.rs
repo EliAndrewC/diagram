@@ -466,7 +466,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     let mut tree = l.coordinator_tree();
     // the last attempt was refused, its changes ejected or held out: its rows are asked again before the next attempt
     let mut refused = false;
-    while !todo.is_empty() {
+    while !todo.is_empty() && said.is_none() {
         tree = bring(l, id)?;
         // A change that `origin/main` holds by now, main having moved by another route while the batch was open, is landed with no
         // gate. A batch whose every change is so ends at once and is never gated, so that it ejects nothing.
@@ -514,11 +514,12 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         // once the first changes are out, the refusal's rows may name more: they are asked again here until they name none, so that
         // an attempt is not spent on each
         if std::mem::take(&mut refused) {
-            match rows_again::eject(l, &s, &set, runs)? {
+            match rows_again::eject(l, &s, &set, (runs, fix.commit.as_deref()))? {
                 rows_again::Again::Clear => {}
                 rows_again::Again::Ejected(out) => {
                     drop_fixup(l, id, &mut fix, out.dropped)?;
                     todo.retain(|h| !out.gone.contains(&h.commit));
+                    said = out.end;
                     refused = true;
                     continue;
                 }
@@ -590,7 +591,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             }
             Attempt::Refused(r, named) => {
                 refused = true;
-                red::placed(l, &s, &set, &r, &named, super::REFUSAL)?
+                red::bisect::rows::refused(l, &s, &set, &r, &named, fix.commit.as_deref())?
             }
             // a row on files no change holds: the batch ends, to form again on develop's next snapshot
             Attempt::Unowned(line) => {
