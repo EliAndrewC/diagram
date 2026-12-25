@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T03 [kind: docs/map] S2+C2, queue B: fishing villages: how big and how many, the right to fish, overfishing, quarrels over the grounds, with the comparative question on Europe where it can be written, diagram#43 Q1-Q4 (D1, D3, D5-D7; FR-001 to FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. 0433 to 0436 and 0446 on staging, their checks in briefs/c2-checks.md, closed by ask:510b-round3-accepts; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [ ] T07 [kind: docs/map] The close, once all three queues have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=510 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=510` reports nothing missing
