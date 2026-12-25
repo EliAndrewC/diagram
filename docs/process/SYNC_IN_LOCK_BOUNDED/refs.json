@@ -158,8 +158,10 @@
     "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
     "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
     "docs/process/UNRELATED_HISTORY_REFUSED/refs.json",
+    "docs/process/UNRELATED_HISTORY_REFUSED/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/sync-hook-bound.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-3.md",
@@ -297,8 +299,16 @@
   ],
   "rules": [
     {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/why.md",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
       "file": "docs/process/audits/sync-hook-bound.md",
       "rule": "SYNC_IN_LOCK_BOUNDED.stale_base_synced_first"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
     },
     {
       "file": "docs/process/claims-index.json",

@@ -24788,6 +24788,37 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/land_run/src/cheap.rs::Land.delta_wide#UNRELATED_HISTORY_REFUSED": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone",
+  "code": "f3a457632b1a4d9a",
+  "note": "asked first and returned alone",
+  "pages": {
+   "UNRELATED_HISTORY_REFUSED": {
+    "blocks": [
+     "0a6b7a85e87a1ff4",
+     "19dd8c0fc3d88537",
+     "5e57bebfd3485c18",
+     "b27d1fddc97ee11a",
+     "f48c4c224513c19b",
+     "0ba0eba0dba2b5e1",
+     "ca1f1381c84b5d4b",
+     "90101cf169adc508",
+     "69e34e8194ff110f",
+     "4c1bad671232f4d6",
+     "5ce4ffd7613fb0aa",
+     "a4f27afd24ae2967",
+     "30289ff2604c56d7",
+     "aa1b858397d75c90",
+     "83c61683ee1f6f74",
+     "127a078255f07ae7"
+    ],
+    "ident": "a4f8d475b88bca30"
+   }
+  },
+  "research": "d8e23f3ef1484a28",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land_run/src/cheap.rs::Land.file_carries#RESEARCH_CLAIMS_CHECKED": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed",
@@ -24915,6 +24946,37 @@
    }
   },
   "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/cheap.rs::Land.first_pass#UNRELATED_HISTORY_REFUSED": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone",
+  "code": "1967d0ad2f4cfcbf",
+  "note": "asked first, returned alone, before the pass writes its records",
+  "pages": {
+   "UNRELATED_HISTORY_REFUSED": {
+    "blocks": [
+     "0a6b7a85e87a1ff4",
+     "19dd8c0fc3d88537",
+     "5e57bebfd3485c18",
+     "b27d1fddc97ee11a",
+     "f48c4c224513c19b",
+     "0ba0eba0dba2b5e1",
+     "ca1f1381c84b5d4b",
+     "90101cf169adc508",
+     "69e34e8194ff110f",
+     "4c1bad671232f4d6",
+     "5ce4ffd7613fb0aa",
+     "a4f27afd24ae2967",
+     "30289ff2604c56d7",
+     "aa1b858397d75c90",
+     "83c61683ee1f6f74",
+     "127a078255f07ae7"
+    ],
+    "ident": "a4f8d475b88bca30"
+   }
+  },
+  "research": "d8e23f3ef1484a28",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/cheap.rs::Land.gate_refusals#CLAIMS_REFUSAL_ROUTED_EARLY": {
@@ -25990,6 +26052,69 @@
    }
   },
   "research": "94d63b22acbdda24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/parity.rs::Land.unrelated_history#UNRELATED_HISTORY_REFUSED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused",
+  "code": "0226ee61333af952",
+  "note": "same merge-base question as the push; a missing HEAD or origin/main is not judged",
+  "pages": {
+   "UNRELATED_HISTORY_REFUSED": {
+    "blocks": [
+     "0a6b7a85e87a1ff4",
+     "19dd8c0fc3d88537",
+     "5e57bebfd3485c18",
+     "b27d1fddc97ee11a",
+     "f48c4c224513c19b",
+     "0ba0eba0dba2b5e1",
+     "ca1f1381c84b5d4b",
+     "90101cf169adc508",
+     "69e34e8194ff110f",
+     "4c1bad671232f4d6",
+     "5ce4ffd7613fb0aa",
+     "a4f27afd24ae2967",
+     "30289ff2604c56d7",
+     "aa1b858397d75c90",
+     "83c61683ee1f6f74",
+     "127a078255f07ae7"
+    ],
+    "ident": "a4f8d475b88bca30"
+   }
+  },
+  "research": "d8e23f3ef1484a28",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/parity.rs::Land.unrelated_history#UNRELATED_HISTORY_REFUSED@2": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged",
+  "code": "0226ee61333af952",
+  "note": "prints the fresh worktree, cherry-pick and retire commands, no escape; the new text now states what the printed git log lists and leaves out",
+  "pages": {
+   "UNRELATED_HISTORY_REFUSED": {
+    "blocks": [
+     "0a6b7a85e87a1ff4",
+     "19dd8c0fc3d88537",
+     "5e57bebfd3485c18",
+     "b27d1fddc97ee11a",
+     "f48c4c224513c19b",
+     "0ba0eba0dba2b5e1",
+     "ca1f1381c84b5d4b",
+     "90101cf169adc508",
+     "69e34e8194ff110f",
+     "4c1bad671232f4d6",
+     "5ce4ffd7613fb0aa",
+     "a4f27afd24ae2967",
+     "30289ff2604c56d7",
+     "aa1b858397d75c90",
+     "83c61683ee1f6f74",
+     "127a078255f07ae7"
+    ],
+    "ident": "a4f8d475b88bca30"
+   }
+  },
+  "research": "d8e23f3ef1484a28",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/ready.rs::(file)#LANDING_TAKES_FINISHED_WORK": {
@@ -86534,6 +86659,38 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "scripts/sync-with-main.sh::push_cmd() {#UNRELATED_HISTORY_REFUSED": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused",
+  "code": "d13799503701be36",
+  "note": "asked after the fetch, before the pull and push; a failed fetch stops the push further down",
+  "pages": {
+   "UNRELATED_HISTORY_REFUSED": {
+    "blocks": [
+     "0a6b7a85e87a1ff4",
+     "19dd8c0fc3d88537",
+     "5e57bebfd3485c18",
+     "b27d1fddc97ee11a",
+     "f48c4c224513c19b",
+     "0ba0eba0dba2b5e1",
+     "ca1f1381c84b5d4b",
+     "90101cf169adc508",
+     "69e34e8194ff110f",
+     "4c1bad671232f4d6",
+     "5ce4ffd7613fb0aa",
+     "a4f27afd24ae2967",
+     "30289ff2604c56d7",
+     "aa1b858397d75c90",
+     "83c61683ee1f6f74",
+     "127a078255f07ae7"
+    ],
+    "ident": "a4f8d475b88bca30"
+   }
+  },
+  "research": "d8e23f3ef1484a28",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
  "scripts/sync-with-main.sh::refuse_unrelated_history() {#BUILDER_TREES_FROM_POOL": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
@@ -86596,6 +86753,69 @@
    }
   },
   "research": "94d63b22acbdda24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::refuse_unrelated_history() {#UNRELATED_HISTORY_REFUSED": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused",
+  "code": "d42fe4a96b2e7e37",
+  "note": "no commit in common dies; a missing HEAD or origin/main passes, as the text says",
+  "pages": {
+   "UNRELATED_HISTORY_REFUSED": {
+    "blocks": [
+     "0a6b7a85e87a1ff4",
+     "19dd8c0fc3d88537",
+     "5e57bebfd3485c18",
+     "b27d1fddc97ee11a",
+     "f48c4c224513c19b",
+     "0ba0eba0dba2b5e1",
+     "ca1f1381c84b5d4b",
+     "90101cf169adc508",
+     "69e34e8194ff110f",
+     "4c1bad671232f4d6",
+     "5ce4ffd7613fb0aa",
+     "a4f27afd24ae2967",
+     "30289ff2604c56d7",
+     "aa1b858397d75c90",
+     "83c61683ee1f6f74",
+     "127a078255f07ae7"
+    ],
+    "ident": "a4f8d475b88bca30"
+   }
+  },
+  "research": "d8e23f3ef1484a28",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::refuse_unrelated_history() {#UNRELATED_HISTORY_REFUSED@2": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged",
+  "code": "d42fe4a96b2e7e37",
+  "note": "same remedy and words as parity.rs, no escape; the new text now states what the printed git log lists and leaves out",
+  "pages": {
+   "UNRELATED_HISTORY_REFUSED": {
+    "blocks": [
+     "0a6b7a85e87a1ff4",
+     "19dd8c0fc3d88537",
+     "5e57bebfd3485c18",
+     "b27d1fddc97ee11a",
+     "f48c4c224513c19b",
+     "0ba0eba0dba2b5e1",
+     "ca1f1381c84b5d4b",
+     "90101cf169adc508",
+     "69e34e8194ff110f",
+     "4c1bad671232f4d6",
+     "5ce4ffd7613fb0aa",
+     "a4f27afd24ae2967",
+     "30289ff2604c56d7",
+     "aa1b858397d75c90",
+     "83c61683ee1f6f74",
+     "127a078255f07ae7"
+    ],
+    "ident": "a4f8d475b88bca30"
+   }
+  },
+  "research": "d8e23f3ef1484a28",
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::render_sync_background() {#SYNC_IN_LOCK_BOUNDED": {
@@ -86671,9 +86891,9 @@
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::set -euo pipefail#UNLANDED_WORK_BACKED_UP+SYNC_IN_LOCK_BOUNDED+UNRELATED_HISTORY_REFUSED": {
-  "checked": "2026-12-22",
+  "checked": "2026-12-25",
   "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP, SYNC_IN_LOCK_BOUNDED, UNRELATED_HISTORY_REFUSED",
-  "code": "2fc2fd036d8424e8",
+  "code": "e638e607bec4ca76",
   "note": "the script is the mechanism all three decisions name",
   "pages": {
    "SYNC_IN_LOCK_BOUNDED": {
@@ -86681,52 +86901,86 @@
      "0dbffc7061f6c7fc",
      "aa275274f691c985",
      "d68266cac2bd6eb5",
-     "82f65007029f806b",
+     "23f8b0b8e0759ad5",
      "323c7b9cc139de11",
      "fb0e5220fc4ce798",
      "2d1311ff43d13715",
      "79f6553c3b4ffe30",
      "56412894e3ada8ec",
+     "5cc017fb7e2b2b80",
+     "bd1ce26c2b287fff",
+     "22840de1454a3ece",
      "66313ceed835f1e3",
      "39b73d54e39b5cca",
      "556f3d9750223eed",
-     "8dc3223cae025d68",
-     "e623e2db96ebbb19",
+     "3da7c766ef2ae61e",
+     "21d7043633411e65",
      "80f1c286897cf264",
      "6dc825e94b237f63",
      "2a3d48f077b19223",
-     "228d17016b1f5ecc",
+     "ed19526884de0e3c",
      "fe4fc5188162a3b4",
-     "13ab7eb9fad64205"
+     "a70ac6824308b038",
+     "3a42b2b56992a9ab",
+     "0cbe230c1c16b1c6",
+     "be6804981266d77d"
     ],
-    "ident": "793e970cb71b5060"
+    "ident": "d864173681c5c2ac"
    },
    "UNLANDED_WORK_BACKED_UP": {
     "blocks": [
-     "32a00f638880d10a",
-     "ec98463069007347",
-     "693480a8678fccf5",
-     "95d11763dd76b976",
-     "4e0cbeb134d9069f",
-     "cc81ecf58612f7a4",
-     "98c3bf4800a78792"
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "dddbf9e093021345",
+     "9af16cc79bb3fded",
+     "ccdc62598182da89",
+     "7a06fefd3236bf9a",
+     "869062d965c3155a",
+     "58824b8dfdc3ee0f",
+     "2909d4d38850ce9d",
+     "9395545cfbec405b",
+     "436f81c88f7e1d3e",
+     "885948654459d10c",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "734073af3eb4c02c",
+     "a868cc2f398c69ca",
+     "6ca935e6929a0de8"
     ],
-    "ident": "7b5ca15e62e49243"
+    "ident": "51a57a60a9b91953"
    },
    "UNRELATED_HISTORY_REFUSED": {
     "blocks": [
-     "4f768ac9870c725a",
-     "ec98463069007347",
-     "e993c202a5b57b95",
-     "4e0cbeb134d9069f",
-     "cc81ecf58612f7a4",
-     "93678960f801f344"
+     "0a6b7a85e87a1ff4",
+     "19dd8c0fc3d88537",
+     "5e57bebfd3485c18",
+     "b27d1fddc97ee11a",
+     "f48c4c224513c19b",
+     "0ba0eba0dba2b5e1",
+     "ca1f1381c84b5d4b",
+     "90101cf169adc508",
+     "69e34e8194ff110f",
+     "4c1bad671232f4d6",
+     "5ce4ffd7613fb0aa",
+     "a4f27afd24ae2967",
+     "30289ff2604c56d7",
+     "aa1b858397d75c90",
+     "83c61683ee1f6f74",
+     "127a078255f07ae7"
     ],
-    "ident": "0cfb2dc9c740df63"
+    "ident": "a4f8d475b88bca30"
    }
   },
-  "research": "8b901b2a67b3c0bb",
-  "triaged": "2026-12-22",
+  "research": "a16a3ce7cd1ad969",
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::settings_missing() {#SYNC_IN_LOCK_BOUNDED": {
@@ -86900,6 +87154,37 @@
   },
   "research": "026929fb6d6dd9a7",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::sync_in() { # [--hook]#UNRELATED_HISTORY_REFUSED": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused",
+  "code": "422f304f0e370b8c",
+  "note": "asked before the mirror refresh and any merge; the staged hook's missing fetch is as why.md states",
+  "pages": {
+   "UNRELATED_HISTORY_REFUSED": {
+    "blocks": [
+     "0a6b7a85e87a1ff4",
+     "19dd8c0fc3d88537",
+     "5e57bebfd3485c18",
+     "b27d1fddc97ee11a",
+     "f48c4c224513c19b",
+     "0ba0eba0dba2b5e1",
+     "ca1f1381c84b5d4b",
+     "90101cf169adc508",
+     "69e34e8194ff110f",
+     "4c1bad671232f4d6",
+     "5ce4ffd7613fb0aa",
+     "a4f27afd24ae2967",
+     "30289ff2604c56d7",
+     "aa1b858397d75c90",
+     "83c61683ee1f6f74",
+     "127a078255f07ae7"
+    ],
+    "ident": "a4f8d475b88bca30"
+   }
+  },
+  "research": "d8e23f3ef1484a28",
   "verdict": "IN-STEP"
  },
  "scripts/take-tip.sh::def take(root, tip):#HISTORY_NEVER_REWRITTEN": {

@@ -578,6 +578,24 @@
     "format": "/diagram/.git/l7r-close-out/526-T56-format3.md",
     "triage": "/diagram/.git/l7r-close-out/526-T56-triage2/reply.md"
    }
+  },
+  "T55": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T05:08:36Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T55-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/526-T55-triage2/reply.md"
+   }
+  },
+  "T85": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T05:08:36Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T55-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/526-T55-triage2/reply.md"
+   }
   }
  },
  "blocks": {

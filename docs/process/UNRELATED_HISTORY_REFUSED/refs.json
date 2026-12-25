@@ -41,7 +41,7 @@
   "named_by": [
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
     "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
-    "docs/process/claims-blocks.json",
+    "docs/process/audits/citation-trials/526-T55.md",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -49,6 +49,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-25/citation-trials/UNRELATED_HISTORY_REFUSED.md",
+    "docs/records/review-ledger/2026-12-134.md",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
@@ -59,11 +61,31 @@
   "names": [
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/CLAUDE.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/CLAUDE.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/CLAUDE.md",
       "name": "scripts/sync-with-main.sh"
     },
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
       "name": "docs/records/history-rewrite-301.md"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/066-T369-T413.md"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "specs/461-landing-lane/archive/plan-review/021-T123-T155.json"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "specs/516-lane-builder-followups-11/archive/plan-done/005-T01-T01.md"
     },
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
@@ -75,7 +97,15 @@
     },
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "461 T155"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
       "name": "462 T592"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "468 T209"
     },
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
@@ -84,6 +114,10 @@
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
       "name": "494 T45"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "516 T01"
     },
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
@@ -123,10 +157,26 @@
     },
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/why.md",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup/head.rs"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/why.md",
       "name": "scripts/sync-with-main.sh"
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNRELATED_HISTORY_REFUSED.remade_never_merged"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
     {
       "file": "rust/gate/crates/land_run/src/cheap.rs",
       "rule": "UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone"

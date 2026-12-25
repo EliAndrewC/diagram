@@ -11,8 +11,9 @@
 - **Weighed**: the push met this refusal only after the landing's gate had run. The landing's first pass could ask it through one
   function that the shell calls too, or through a second copy.
 - **Taken**: `first_pass_says_it_alone`, as a second copy in the shell's words.
-- **Rejected**: one shared function, since the sync runs no Rust before it asks, and the function would have to be a new command of the
-  gate.
+- **Rejected**: one shared function, since the sync ran no Rust before it asked, and a function the shell could call would have
+  been a new command of the gate (T413's plan section, `T413-D1`, in
+  `specs/451-time-retro-and-efficiency/archive/plan-done/066-T369-T413.md`).
 - **Reopens**: the two copies are found to say or ask different things.
 
 ## The hand-in asks it too (2026-11-27, 461 T06)
@@ -25,10 +26,22 @@
 ## A hand-in onto staging no longer asks (2026-11-28, 462 T592)
 
 - **Weighed**: whether each check of a hand-in's first pass should run only where the work could fail it, or none of them run there.
-- **Taken**: none, by the GM's ruling that the task's line names: they belong to the promotion of develop to main. So
-  `first_pass_says_it_alone` is asked of a hand-in only where `hand-in-base` is not `staged`.
+- **Taken**: none, by the GM's ruling that the task's line names; the reason is `why.md`'s, under `first_pass_says_it_alone`, which is
+  asked of a hand-in only where `hand-in-base` is not `staged`.
 - **Rejected**: a skip for each check by what the work touches, which was the task before the ruling restated it.
 - **Reopens**: a tree unrelated to main is handed in and found only at its landing.
+
+## The lane's own fix-up asks it (2026-12-05, 468 T209)
+
+- **Weighed**: a builder's fix-up had asked the landing's first pass at its hand-in since 461 T155, this question at its head. The lane's
+  own lint fixes asked nothing, so where they moved code outside the tooling's crates they were left as a start for a builder. The lane
+  could ask that same pass of them and take them whole where it is clear. No source weighs this question by itself: it came with the pass.
+- **Taken**: `first_pass_says_it_alone` for the lane's own fix-up, asked last, only where nothing simpler settles it; the reason is
+  `why.md`'s, under `first_pass_says_it_alone`.
+- **Rejected**: a new command or Makefile target for it, since the lane already builds on the crate that holds the pass, and one wording
+  of the pass then serves both the lane and a builder's hand-in (468 T209's commit `4135195b86`, its Decisions).
+- **Reopens**: the lane's fix-up and the landing's first pass are found to ask this question differently (this entry's own trigger, no
+  source's).
 
 ## The way out is a worktree (2026-12-06, 476 T98)
 
@@ -40,9 +53,23 @@
 
 - **Weighed**: the fetch in the hooks' sync, which had held the GM's prompts past their time limit, against what leaned on it, this
   question among them.
-- **Taken**: a hook's sync of the coordinator's tree fetches nothing, and `unrelated_tree_refused` is asked there of the `origin/main` at
-  hand, since the push and the landing ask again after a fetch of their own. How long a sync waits for GitHub is `SYNC_IN_LOCK_BOUNDED`'s.
+- **Taken**: a hook's sync of the coordinator's tree fetches nothing, and the question is asked there of the `origin/main` at hand; the
+  reason is `why.md`'s, under `unrelated_tree_refused`. How long a sync waits for GitHub is `SYNC_IN_LOCK_BOUNDED`'s.
 - **Reopens**: a tree is merged by a hook's sync with a rewritten main that the push then refuses.
+
+## A builder's fix-up no longer asks (2026-12-23, 516 T01)
+
+- **Weighed**: the first pass at a fix-up's hand-in, which 461 T155's plan review had asked for so that a fault is met in the builder's
+  tree (`specs/461-landing-lane/archive/plan-review/021-T123-T155.json`), against leaving it to the batch's next attempt, which opens
+  with the same history question before its gate. The cost, as 516 T01's plan section gives it
+  (`specs/516-lane-builder-followups-11/archive/plan-done/005-T01-T01.md`, "A batch's fix-up"): a fault only that pass finds is met
+  there, the fix-up's commit is dropped, and a change whose red it had mended may be ejected.
+- **Taken**: `first_pass_says_it_alone` is not asked of a builder's fix-up, at any `hand-in-base`, by the GM's words of 2026-12-23 that a
+  hand-in only confirms what the builder has run. The lane's own fix-up still asks it; the reason is `why.md`'s,
+  under `first_pass_says_it_alone`.
+- **Rejected**: keeping the pass at the fix-up's hand-in, as 461 T155 had it.
+- **Reopens**: a fix-up on a tree unrelated to main is handed in and found only at its batch's next attempt (this entry's own trigger, no
+  source's).
 
 ## The question misses a rewrite of part of the history (2026-12-24, 526 T55)
 
