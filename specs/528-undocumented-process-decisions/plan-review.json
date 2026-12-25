@@ -2264,6 +2264,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T47": {
+   "section_sha256": "958655f8c1672243e09a2e935a996ac82350161fa378334e4404496ec0160d2d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "The group's findings become one new ident, TESTS_WRITTEN_WITH_CODE, with five named rules",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions become a new ident or new rules; FR-003 puts each finding under an ident."
+    },
+    {
+     "id": "D2-not-check-proven-to-fire",
+     "summary": "Not placed under CHECK_PROVEN_TO_FIRE, which asks that a check be shown to fire, not when; other idents weighed are in history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for on 2026-12-24 at 11:58 PM, and its result is stated with a reason."
+    },
+    {
+     "id": "D3-rules-past-findings",
+     "summary": "Three rules carried in the builder's texts but in no finding are documented too",
+     "class": "within",
+     "why": "They are standing rules of the same decision; the GM asked to document the current state. It adds coverage and drops nothing."
+    },
+    {
+     "id": "D4-citations",
+     "summary": "Rules cited in comments in the three builder texts, rust-code.md, l7r/diagram/CLAUDE.md and builder_brief.rs, whose tests name the rule or are listed as testing other things",
+     "class": "within",
+     "why": "FR-005 and the GM's request for annotation in the code and the documentation."
+    },
+    {
+     "id": "D5-shortfall-filed",
+     "summary": "The kept case passed over in 16 of 1,098 reports is written in why.md and filed as T104, before T93, not mended here",
+     "class": "within",
+     "why": "FR-006: only documentation and comments change, and a fault found becomes a task. The fault is stated and has a task with a landing point, so it is not dropped."
+    },
+    {
+     "id": "D6-reasons",
+     "summary": "Reasons come from named sources, and why.md says so where none is recorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D7-comments-only",
+     "summary": "No tool's behavior and nothing a builder is told changes",
+     "class": "within",
+     "why": "FR-006 and SC-004; the GM called it a documentation task."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2449,6 +2499,12 @@
   },
   "### T33 Approach (checklist part A)": {
    "sha256": "c56ccd389104ee179c0c9f9360de2858157f5ea481ad05dbeb8869b6883989b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Approach (checklist part A)": {
+   "sha256": "700e71cf03be0cce64fb2277a149f8b1778551585f195270c610e95722f65d5d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4695,6 +4751,58 @@
      "summary": "Exits: the process-idents check and the first tier; on red the failure recorded and the task set down, a claim that it cannot be done ruled by the arbiter",
      "class": "within",
      "why": "Leaves nothing out silently; done still needs every line of the group file to have an outcome and every rule cited."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T47 (the survey's group TESTS_WRITTEN_WITH_CODE: no run of the new tests before the code, built by 494 T94, that no card states)",
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "The group's findings become one new ident, TESTS_WRITTEN_WITH_CODE, with five named rules",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions become a new ident or new rules; FR-003 puts each finding under an ident."
+    },
+    {
+     "id": "D2-not-check-proven-to-fire",
+     "summary": "Not placed under CHECK_PROVEN_TO_FIRE, which asks that a check be shown to fire, not when; other idents weighed are in history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for on 2026-12-24 at 11:58 PM, and its result is stated with a reason."
+    },
+    {
+     "id": "D3-rules-past-findings",
+     "summary": "Three rules carried in the builder's texts but in no finding are documented too",
+     "class": "within",
+     "why": "They are standing rules of the same decision; the GM asked to document the current state. It adds coverage and drops nothing."
+    },
+    {
+     "id": "D4-citations",
+     "summary": "Rules cited in comments in the three builder texts, rust-code.md, l7r/diagram/CLAUDE.md and builder_brief.rs, whose tests name the rule or are listed as testing other things",
+     "class": "within",
+     "why": "FR-005 and the GM's request for annotation in the code and the documentation."
+    },
+    {
+     "id": "D5-shortfall-filed",
+     "summary": "The kept case passed over in 16 of 1,098 reports is written in why.md and filed as T104, before T93, not mended here",
+     "class": "within",
+     "why": "FR-006: only documentation and comments change, and a fault found becomes a task. The fault is stated and has a task with a landing point, so it is not dropped."
+    },
+    {
+     "id": "D6-reasons",
+     "summary": "Reasons come from named sources, and why.md says so where none is recorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D7-comments-only",
+     "summary": "No tool's behavior and nothing a builder is told changes",
+     "class": "within",
+     "why": "FR-006 and SC-004; the GM called it a documentation task."
     }
    ]
   }

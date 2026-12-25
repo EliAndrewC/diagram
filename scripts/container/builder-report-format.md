@@ -31,6 +31,7 @@ names the handoff.
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held -->
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named -->
+<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->
 The file, in this FIXED FORMAT (agenda item 14, measured 2026-11-26 on 38 reports) - these fields, this order, a field with nothing to say written `none`:
  STATE: one line - the task and what it now does; `STOP POINT met` | `NOT met: <what is open>` | `stopped before building: <why>`; the tree; a `stopped before building` for any reason but `already built` holds the task off the run list (499 T73, the lane crate's `dispatch/run/early.rs`) until the time it names as `not before <YYYY-MM-DDTHH:MMZ>` or the task or lane repair it names as `until <feature> T<n> lands` or `until r<n> lands`, else for four hours - write whichever is so in this line; the hand-in's outcome if your block says HAND IN (`handed in: <the done ref> <its commit>` | `refused: <each reason, verbatim>` | `conflict: <the paths>`), else "nothing staged or committed"; the handoff file's absolute path if you wrote one.
  BUILT: at most 8 bullets of at most 400 characters - the cause as proved, the rule as built, each deviation from the brief with its reason, each defect fixed in passing. A figure the session will repeat to the GM is given; what the plan section says at length is not repeated.

@@ -58,6 +58,8 @@ fn refused(r: &l7r_gate_core::Reply, task: &str, why: &str) {
 
 #[test]
 fn a_conversion_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged() {
+    // Asserts TESTS_WRITTEN_WITH_CODE.run_with_the_code.
+    // Asserts TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first.
     let (dir, root) = world("brief-procedure");
     let mut e = env(&dir);
     e.sched = "the fixture's own order".to_owned();

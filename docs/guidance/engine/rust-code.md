@@ -36,6 +36,7 @@ The cap is 100 lines, clippy's `too_many_lines` (the GM, 2026-10-10, feature 370
 
 ## Tests
 
+<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code -->
 Tests are written with the code and both run together; the one case that runs a test first: `scripts/container/builder/common.md`.
 
 - **A test's name says the behavior, not the implementation**: `picks_a_random_name_when_no_filter_is_given`, not `pick_name_1`. The

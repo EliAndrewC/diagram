@@ -38,6 +38,8 @@
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/approach-checklist.md",
     "docs/process/feature-work/part-2.md",
     "scripts/container/builder-report-format.md",
