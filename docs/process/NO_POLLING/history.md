@@ -24,10 +24,12 @@
   R3; `no-poll` fired 32 times of the 280 refusals, each a round trip, that R1 counted in six days).
 - **Taken**: the rewrite, `patterns_bracketed`, after the refusals, for the reason why.md gives; the suite case red in first
   position (commit f8aee7d079).
-- **Weighed**: matching the shapes as substrings, against matching invocations alone, heredoc bodies and quoted strings blanked.
+- **Weighed**: matching the shapes as substrings, against matching invocations alone, heredoc bodies and quoted strings blanked,
+  the string after `-c` kept.
 - **Rejected**: substrings: the guard refused the command writing 164's own spec, which quoted the shape, the eighth false
   positive of that kind in the repository.
-- **Taken**: invocations, `every_session`'s reading of the command.
+- **Taken**: invocations, `every_session`'s reading of the command, by the blanking the make-only guard had from 2026-08-25
+  (commit c8002dd792). It kept the string after `-c` from the first, because an interpreter runs it.
 - **Reopens**: a mention refused, or a loop hidden from the guard by the blanking.
 
 ## A backgrounded wait: refused, permitted whenever backgrounded, or permitted on a file read (2026-08-30, 165 FR-002)
@@ -82,7 +84,7 @@
 - **Rejected**: the old count: a waiter that launched `setsid nohup make map GEN=pool/...` and waited on it in the same command
   counted its own launching shell, in the asking tree, as the run, and waited four hours past a roll that had finished.
 - **Taken**: `make_waits_scoped` as why.md gives it, approved by the GM that day in no feature, task or `docs/gm-rulings.md`
-  entry, the commit and `_own-make.sh`'s comment its record; a suite case of a shell that only names the run.
+  entry, the commit and `_own-make.sh`'s comment its record.
 - **Reopens**: a make run in the asking tree whose first argument is not make, missed.
 
 ## A periodic report: a backgrounded watcher, or a cron; a `sleep` anywhere, or in a loop (2026-09-30, 295 items 5 and 7)
@@ -100,10 +102,10 @@
 ## A detached make or cargo run: let through, or refused unless a `wait` covers it (2026-11-20, 451 T15)
 
 - **Weighed**: runs detached inside one call left to the session, against refusing them where no `wait` covers the job.
-- **Rejected**: leaving them: since 2026-11-12, 3 such runs had no `wait`, T225's two `make static` among them, sitting
-  untracked (451 research R4).
+- **Rejected**: leaving them: since 2026-11-12, 2 such runs had no `wait`, T225's two `make static`, sitting untracked (451
+  research R4).
 - **Taken**: `untracked_runs`, with `DETACH_OK`, plan D12; `nohup`, `setsid` and `disown` read at a command position only,
-  since one hit of the 3 was `setsid` as a word of a `for` list. Of R4's five waits re-read, three bare `wait` and one `wait
+  since R4's third hit was no run but `setsid` as a word of a `for` list. Of R4's five waits re-read, three bare `wait` and one `wait
   $!` pass as written.
 - **Rejected**: following `P=$!; ... wait $P` to its job: more parsing for one observed run; the plan review's fix named the
   three covering forms (plan D12).
@@ -145,7 +147,7 @@
 - **Rejected**: a spawned waiter: only a `run_in_background` Bash call's exit wakes the session, so it would wake nothing (477
   T397's plan section reads the waiter the task line names as the call itself, which blocks, not a process it spawns; the
   GM's redesign, RN-188).
-- **Taken**: `waiter_backgrounded`, for the reason why.md gives; 2 unit tests and 3 suite cases, written after the code.
+- **Taken**: `waiter_backgrounded`, for the reason why.md gives.
 - **Reopens**: a foreground waiter left holding the turn, or a call backgrounded that returns at once.
 
 ## A builder's wait on its plan review: a fixed sleep, a written rule, or a refusal (2026-12-12, 477 T407 and T413; documented 2026-12-25, 528 T72)
@@ -156,6 +158,8 @@
   plan section, a script over the builders' transcripts).
 - **Taken**: the wait on the reply, one of the four cuts the GM took up that day (477 T407).
 - **Weighed**: the written rule alone, as 477 T407 left it, against a guard refusing the sleep.
+- **Rejected**: the written rule alone: a builder could still improvise a fixed sleep, the rule and the brief saying it and no guard
+  holding it (477 T407's plan section, "Found and left?").
 - **Taken**: the guard, `review_waited_by_reply`, an operation of the builders' confinement guard, with `REVIEW_SLEEP_OK` (477 T413).
   Its task gives 477 T407's figures and no count of sleeps taken under the written rule.
 - **Weighed**: which ident holds it, documented late: this one, `BUILDER_STOPS_READY_TO_LAND`, `WAIT_BOUNDED_BY_PRODUCER`,
@@ -168,3 +172,15 @@
 - **Rejected**: `PLAN_REVIEWED_BEFORE_TICK`: it says when a review is owed, not how its reply is waited on.
 - **Reopens**: a builder found idle past its review's reply by a wait the reading passes, or `REVIEW_SLEEP_OK` in above 10% of the last
   50 landed tasks (the share and the window a GUESS, as this decision's first entry has them).
+
+## A pause that leaves a `tail` behind: let through, or refused (2026-12-23, commit 539975622d)
+
+- **Weighed**: the rules on `sleep` alone, which sessions got round by pausing a loop on `read -t 5 < <(tail -f /dev/null)`, against
+  refusing a `tail` that nothing ends.
+- **Rejected**: the rules on `sleep` alone: each pass left a `tail` running for good, 42 of them found that day, taking 3.3 cores and
+  the user's whole inotify allowance.
+- **Weighed**: the pause that leaves nothing, `read -t 5 <> <(:)`, let through, or read as the `sleep` it is.
+- **Rejected**: letting it through, for the reason why.md's `leaking_waits` gives.
+- **Taken**: `leaking_waits`, its escape `DETACH_OK`, and the pause read as a `sleep`, made on the GM's word in no feature or task,
+  the commit's message its one record.
+- **Reopens**: a `tail` found running after its command in a shape the rule passes. Set here, no source giving one.

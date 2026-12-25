@@ -34,7 +34,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a step is found in the builders that neither make builder-steps nor its daily telling named, or a step told of on three days running still stands as it was"
+      "case": "a step is found in the builders that neither make builder-steps nor its daily telling named"
     }
   ],
   "enforcement": [

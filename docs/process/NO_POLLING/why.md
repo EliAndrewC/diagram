@@ -20,26 +20,30 @@ polled: the work is put in the background, and the turn goes to the next thing.
   watcher; `CRON_OK` is for such a wait the reading takes for a report. `CRON_OK` passes this rule alone: the
   call goes on to the others, so a loop it covers whose body sleeps is still refused as a `busy_waits` loop unless it also
   carries `POLL_OK` or is a `file_waits` loop.
-- **`leaking_waits`: nothing ends the `tail`.** Sessions refused `sleep` in a loop paused by `read -t 5 < <(tail -f
-  /dev/null)`, and each pass left a `tail` running for good: 42 of them on 2026-12-23, taking 3.3 cores and the user's whole
-  inotify allowance. The pause that leaves nothing, `read -t 5 <> <(:)`, is held to `sleep`'s rules, or naming it would give a
-  way past them.
+- **`leaking_waits`: nothing ends the `tail`.** With no `--pid` and no `timeout` it runs on after its command, and a loop leaves
+  one more at each pass. It is judged with `untracked_runs`. Do instead: give the `tail` a `--pid` or a `timeout`, or run the wait
+  as a `file_waits` loop. The pause that leaves nothing, `read -t 5 <> <(:)`, is held to `sleep`'s rules, or naming it would give a
+  way past them. `DETACH_OK` is for a `tail` meant to stay, such as one that keeps a container up, the one case its tests give.
+  - Its limits: the case it was made from was a process substitution. Why a pipe and a background job are read too is
+    unexplained, as is why a `tail -f` of another file, or a `tail -f /dev/null` alone in the foreground, passes this rule.
 - **`busy_waits` and `disguised_sleeps`: the sleep is the poll.** A loop whose body runs `sleep` (a number or a variable)
-  checks on a clock, not on an event; a `sleep` outside every loop is no poll and passes, but one `review_waited_by_reply` refuses. A `command sleep`, `env sleep` or
-  `/bin/sleep` is the foreground `sleep` the harness blocks on purpose, so it is refused even alone. Do instead: run the work
-  as a Bash call with `run_in_background` and act on its notification. `POLL_OK="<what, two words or more>"` is for state the
-  harness cannot see, a port or a remote queue; a lone disguised sleep has no case beyond such a wait: a pause is backed
-  off with `run_in_background` instead.
+  checks on a clock, not on an event; a `sleep` outside every loop is no poll and passes, but one `review_waited_by_reply`
+  refuses. A `command sleep`, `env sleep` or `/bin/sleep` is the foreground `sleep` the harness blocks on purpose, so it is
+  refused even alone. Do instead: run the work as a Bash call with `run_in_background` and act on its notification.
+  `POLL_OK="<what, two words or more>"` is for state the harness cannot see, a port or a remote queue; a lone disguised sleep
+  has no case beyond such a wait: a pause is backed off with `run_in_background` instead.
 - **`file_waits`: a file is the one state a backgrounded wait cannot get from the harness.** A run detached with `setsid
   --fork`, or another session's, writes a file and notifies nobody. The condition is read in a closed form so the permit is no
-  general bypass. It is normalized in five steps (`l7r_base::wait::file_watching_loop`): a substitution is looked for in
-  the raw condition, so a quoted `"$(curl ...)"` still fails; the `|`, `<`, `>`, `;` and `&` inside each quoted string
-  are dropped, so a regex's alternation bar is no pipeline; `2>/dev/null` is dropped; the condition is split on `&&` and
-  `||`; and only then are the card's parts read, each part on its own; a liveness test (`! pgrep -f ...`,
-  `! kill -0 $p`) may stand beside a file read as the wait's proof of life (`WAIT_BOUNDED_BY_PRODUCER`), but alone it is no
-  file wait. A foreground loop of that shape is returned with `run_in_background` set, not refused: the wait was right, only
-  its place was not. `POLL_OK` is read before this correction, so an escaped file wait stays where it was run, a ceiling
-  added: no case for that is stated, the order alone makes it; drop `POLL_OK` to have the loop backgrounded.
+  general bypass. It is normalized in five steps (`l7r_base::wait::file_watching_loop`): a substitution is looked for in the
+  raw condition, so a quoted `"$(curl ...)"` still fails; the `|`, `<`, `>`, `;` and `&` inside each quoted string are
+  dropped, so a regex's alternation bar is no pipeline; `2>/dev/null` is dropped; the condition is split on `&&` and `||`; and
+  only then are the card's parts read, each part on its own, one that holds a pipeline or an output redirect being neither
+  kind. A liveness test (`! pgrep -f ...`, `! kill -0 $p`) may stand beside a file read as the wait's proof of life
+  (`WAIT_BOUNDED_BY_PRODUCER`), but alone it is no file wait. Its `>/dev/null` is forgiven, and a file read's is not, so
+  `until grep -q x /tmp/a.log >/dev/null` is refused. A foreground loop of that shape is returned with `run_in_background`
+  set, not refused: the wait was right, only its place was not. `POLL_OK` is read before this correction, so an escaped file
+  wait stays where it was run, a ceiling added: no case for that is stated, the order alone makes it; drop `POLL_OK` to have
+  the loop backgrounded.
 - **`waiter_backgrounded`: the waiter's exit is what wakes the session.** `make wait-for`, and `make owe` whose `WHEN=` is a
   condition, block until it holds; in the foreground they would hold the turn until the call's timeout killed them, the wake
   lost. So the call is backgrounded and told, as a foreground file wait is; a `make owe` with a date, a trigger in words
@@ -47,22 +51,25 @@ polled: the work is put in the background, and the turn goes to the next thing.
 - **`patterns_bracketed` and `make_waits_scoped`: the fix is known, so the guard makes it.** A literal `pgrep -f "make done"`
   matches the shell that searches, so its wait never ends; `[m]ake done` does not. A make target's words are the same in every
   tree, so a bracketed wait on one still finds another session's run; `own-make` counts only runs whose working directory is
-  in the asking tree and whose first argument is make, since the shell that launched a run names it too. Scoping
-  stops at make, the program of both incidents history.md records; why another program is only bracketed is
-  unexplained, as is why no wait on another tree's run is provided; `file_waits` waits on another
-  session's run by the file it writes.
-  Bracketing runs after the refusals: run first, it rewrites the busy wait it should refuse and lets it through. `pkill` is bracketed and never scoped, since a kill is not a wait.
+  in the asking tree and whose first argument is make, since the shell that launched a run names it too. Scoping stops at
+  make, the program of both incidents history.md records; why another program is only bracketed is unexplained, as is why no
+  wait on another tree's run is provided; `file_waits` waits on another session's run by the file it writes. Bracketing runs
+  after the refusals: run first, it rewrites the busy wait it should refuse and lets it through. `pkill` is bracketed and
+  never scoped, since a kill is not a wait.
 - **`escape_still_corrects`: `POLL_OK` says the wait is wanted, not that its pattern is right.** An escaped wait with a literal
-  pattern finds its own shell as surely as any other.
-- **`review_waited_by_reply`: the reply is the event, and a fixed sleep outlasts it.** A builder waits on its plan review inside its
-  own turn. A sleep of a guessed length runs on after the verdict is in, and the builder stands idle for the rest of it: 48 such
-  sleeps over 151 plan reviews, 4,636 s, a median of 116 s each. `make wait-reply` reads the reply every 2 s (a GUESS) and ends when
-  the verdict lands, or at 160 s (a GUESS) with exit 3, to be run again; the refusal gives it with the launch's own output file. The
-  review is unanswered until its notification stands in the builder's transcript, so a reply already written but not yet notified
-  still refuses the sleep, and `make wait-reply` then returns at once.
-  - It reads a call that does nothing but sleep, with or without `timeout`, `cd`, `echo`, `printf`, `true`, `:` or `date` beside it. A
-    call that does more passes, and so does `tail --pid=<n>` on a numbered pid: that waits on a process, such as a check the harness
-    moved to the background. It holds a pool builder and its plan review alone, the wait that was measured.
+  pattern finds its own shell as surely as any other. The reason's floor, two words and eight characters, is
+  `GUARD_ESCAPE_STATES_REASON`'s for every guard's escape, a ruling and not measured. A `POLL_OK`, or a backgrounded call's
+  `CRON_OK`, is held to it even where the call needs no escape; the other tokens are where their rule fires.
+- **`review_waited_by_reply`: the reply is the event, and a fixed sleep outlasts it.** A builder waits on its plan review
+  inside its own turn. A sleep of a guessed length runs on after the verdict is in, and the builder stands idle for the rest
+  of it. `make wait-reply` reads the reply every 2 s (a GUESS) and ends when the verdict lands, or at 160 s (a GUESS) with
+  exit 3, to be run again; the refusal gives it with the launch's own output file. The review is unanswered until its
+  notification stands in the builder's transcript, so a reply already written but not yet notified still refuses the sleep,
+  and `make wait-reply` then returns at once.
+  - It reads a call that does nothing but sleep (`sleep <n>`, `tail -f /dev/null`, `tail --pid=$$`), in a loop or not, with or
+    without `timeout`, `cd`, `echo`, `printf`, `true`, `:` or `date` beside it. A call that does more passes, and so does
+    `tail --pid=<n>` on a numbered pid: that waits on a process, such as a check the harness moved to the background. It holds
+    a pool builder and its plan review alone, the wait that was measured.
   - `REVIEW_SLEEP_OK="<reason>"` is for a sleep that waits on something else while the review is out, such as a lock held elsewhere.
 - **`slow_waits`: the main session's wait is on an agent, and an agent gone idle is found only at the next check.** A sleep of
   minutes between checks leaves it unseen that long; `POLL_CHECK_S`, 60 s, a GUESS to be retuned from the main session's
@@ -77,4 +84,5 @@ polled: the work is put in the background, and the turn goes to the next thing.
 - **`producer_elsewhere`: what may be waited on and how long a wait may last are separate questions.** This rule says which
   waits stand; `WAIT_BOUNDED_BY_PRODUCER` says that each one ends, with its writer or its ceiling, though the same guard does
   both. A proof of life checks the writer of the file a loop's condition reads, so only a `file_waits` wait is given one; a
-  `POLL_OK` wait on a port or a remote queue has no writer to check and is bounded by its ceiling alone.
+  `POLL_OK` wait on a port or a remote queue has no writer to check and is bounded by its ceiling alone: `WAIT_CEILING_S`,
+  90 minutes, a GUESS as that decision records it, past which the loop prints `WAIT TIMED OUT` and exits 4.
