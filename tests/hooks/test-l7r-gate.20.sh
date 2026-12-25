@@ -92,6 +92,9 @@ git -C "$B" commit -qam own; is "its commit, on neither branch" "l7r-embed debug
 # 6. none kept: a call waits for the build and runs it; where that fails it is refused, and no tree compiles one
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; built > /dev/null
 is "none kept: waited for" "l7r-embed tool2 x" "$(gate "$L" embed x)"
+settle; rm -rf "$TOOLS/side" "$TOOLS/store"; move rust/gate/src/main.rs; exec 8> "$TOOLS/lock"; flock 8; built > /dev/null
+is "none kept and the refresh still at work: not waited for" "l7r-embed tool2 x,$(tip)" "$(timeout 30 "$L/scripts/gates/l7r-gate.sh" embed x 2> "$TMP/err" < /dev/null 8>&-),$(at l7r-embed)"
+exec 8>&-; settle; refresh
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; echo l7r- > "$BREAKS"; built > /dev/null
 gate "$L" embed x > /dev/null; is "it fails: refused, saying where" "1 1" "$? $(grep -c "$TOOLS/side/l7r-embed/l7r-embed, and none is there" "$TMP/err")"
 settle; [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"

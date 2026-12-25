@@ -442,6 +442,9 @@ tools_side_owed() {
     || ! git -C "$clone" "${TOOLS_QUIET[@]}" "$TOOLS_LINE" "$sha" -- "${paths[@]}" 2>/dev/null
 }
 
+# tools_side_any <clone>: true where one of the two is owed at develop's tip, TOOLS_WANT (`tools_develop` first)
+tools_side_any() { [ -n "$TOOLS_WANT" ] && { tools_side_owed "$1" l7r-embed "$TOOLS_WANT" || tools_side_owed "$1" l7r-browser "$TOOLS_WANT"; }; }
+
 # tools_side_lib <clone>: TOOLS_LIB (`tools_lib`), but this copy where that one, an older develop's, knows no `side`
 tools_side_lib() {
   tools_lib "$1"
@@ -451,11 +454,10 @@ tools_side_lib() {
 # tools_side_start <clone>: the build of what is owed of the two started detached, where none runs. Called at the end of develop's refresh and by a
 # call of either. EVERY DESCRIPTOR BUT ITS STDIO IS CLOSED: the refresh's own lock is among them, and would be held to this build's end
 tools_side_start() {
-  local b owed= f
+  local f
   [ -z "${L7R_TOOLS_NO_SIDE:-}" ] || return 0  # a suite's, that counts another build's calls of cargo
-  tools_develop "$1"; [ -n "$TOOLS_WANT" ] || return 0
-  for b in l7r-embed l7r-browser; do ! tools_side_owed "$1" "$b" "$TOOLS_WANT" || owed=1; done
-  [ -n "$owed" ] && mkdir -p "$TOOLS/side" || return 0
+  tools_develop "$1"
+  tools_side_any "$1" && mkdir -p "$TOOLS/side" || return 0
   tools_side_lib "$1"
   ( for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
     L7R_TOOLS_DIR="$TOOLS" tools_detached setsid nice -n 10 flock -n "$TOOLS/side/lock" bash "$TOOLS_LIB" side "$1" ) < /dev/null >> "$TOOLS/side/build.log" 2>&1 &
