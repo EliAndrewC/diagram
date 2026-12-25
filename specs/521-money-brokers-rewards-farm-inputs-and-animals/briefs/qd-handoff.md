@@ -138,3 +138,4 @@ LEADS NOT FOLLOWED:
 
 ### To the next continuation (S6c)
 - The brief is queued: all of 0586's leftover sources first, then China's trick dogs and the sermon's hunting dog, Smith on lapdogs, and the three early Chinese leads.
+- S6c and what follows are in `F521/briefs/qd-handoff-2.md`.
