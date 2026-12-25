@@ -18,10 +18,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds
-- [ ] T03 [kind: docs/map] S3+S4+C3, queue C: goods that spoil, goods light for their value, a rule of reach, and the comparative question on von Thunen and value-to-weight (diagram#47 Q1, Q3, Q4) (D1, D4, D5-D7; FR-001 to FR-011) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
 - [ ] T04 [kind: docs/map] The reply on diagram#46, after queues A and B land: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, that 0278 holds no Edo-period rate for stone and 0269 the lanterns, what waited on a question of another tree named by file or answered here first (D2, D3, D6, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
       research: rendering
       verify: the reply is on diagram#46
