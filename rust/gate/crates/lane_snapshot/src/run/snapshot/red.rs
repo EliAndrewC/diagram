@@ -41,6 +41,7 @@ use l7r_lane_facts::runner::OPEN_FIELD;
 use serde_json::{json, Value};
 
 use super::super::{git, spec_of, HandIn, Lane, Redden};
+use super::out::HeldOut;
 use crate::log;
 use crate::tripwire;
 
@@ -208,19 +209,35 @@ fn eject_twice(
     };
     let stamp = l7r_gate_core::record::repo::utc_now();
     let what = eject(tree, &stamp, &ejection)?;
-    ejected_as(l, s, h, &ejection, &trips, spent, what)
+    let hold = |held: &[String]| hold_out(l, s, held, spent);
+    let ask = |subject: &str, why: &str, files: &str| {
+        crate::ask::ask_in(tree, &ejection.feature, subject, why, files, attempt)
+    };
+    let acts = Acts {
+        hold: &hold,
+        ask: &ask,
+    };
+    ejected_as(l, s, h, &ejection, &trips, what, &acts)
+}
+
+// What an ejection's reading acts by: each the caller's, so [`ejected_as`] runs on a bare directory. `hold` takes the changes
+// it is given out of the candidate ([`hold_out`]), and `ask` asks the round arbiter (`make arbiter-ask`) by its subject, why and files,
+// saying what its owed line says of it.
+struct Acts<'a> {
+    hold: &'a dyn Fn(&[String]) -> Result<HeldOut, String>,
+    ask: &'a dyn Fn(&str, &str, &str) -> String,
 }
 
 // What `h`'s `ejection` came to, by `what`: the change held out of the candidate with its `owed` line, and the round arbiter asked
-// where the tripwire (`trips`) holds it. An ejection that did revert on `staging` is an error and stops the runner.
+// where the tripwire (`trips`) holds it, each by `acts`. An ejection that did revert on `staging` is an error and stops the runner.
 fn ejected_as(
     l: &Lane,
     s: &Snap,
     h: &HandIn,
     ejection: &Ejection,
     trips: &[tripwire::Trip],
-    spent: bool,
     what: Ejected,
+    acts: &Acts,
 ) -> Result<Out, String> {
     let (feature, attempt) = (ejection.feature.as_str(), ejection.attempt.as_str());
     let cause = cause(&ejection.why, &ejection.units, attempt);
@@ -230,7 +247,7 @@ fn ejected_as(
         Ejected::Cannot { repair, stops } => {
             // a few of the stops, how many more there are, and the file that holds them all
             let stops = stop_list(l.common, ejection, &stops)?;
-            held_out(l, s, vec![h.commit.clone()], spent, |named| {
+            held_out(l, s, vec![h.commit.clone()], acts.hold, |named| {
                 format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, nothing reverted ({stops}) - filed as integrate repair {repair}, fixed on top of staging; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d))
             })
         }
@@ -242,13 +259,13 @@ fn ejected_as(
             let subject = tripwire::subject(&h.feature, trips);
             let files = tripwire::files(trips, attempt).join(" ");
             let ask = format!("{whose} was ejected red again at the develop-to-main tier, batch {}. Rule: continue, accept, or a process fault.", s.id);
-            let asked = crate::ask::ask_in(s.tree, feature, &subject, &ask, &files, attempt);
+            let asked = (acts.ask)(&subject, &ask, &files);
             l.append(
                 "stop",
                 &json!({"batch": s.id, "why": "arbiter", "trigger": trigger, "spec": feature, "tasks": h.tasks,
                         "held": [h.commit], "attempts": files, OPEN_FIELD: true}),
             )?;
-            held_out(l, s, vec![h.commit.clone()], spent, |named| {
+            held_out(l, s, vec![h.commit.clone()], acts.hold, |named| {
                 format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, nothing reverted - no repair filed: the round arbiter is owed {trigger} - {asked}; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d))
             })
         }
@@ -286,19 +303,16 @@ fn red_in(units: &[String], attempt: &str) -> String {
     crate::attribute::preflight::red_in(units, &output)
 }
 
-// The changes `held` and those built on them held out of the candidate ([`super::out::hold_out`]): nothing is reverted there, the
-// fix-up is taken again unless it is `spent`, and one `owed` line is written, which `line` makes from the names of the changes.
+// The changes `held` and those built on them held out of the candidate by `hold`: nothing is reverted there, and one `owed` line is
+// written, which `line` makes from the names of the changes.
 fn held_out(
     l: &Lane,
     s: &Snap,
     held: Vec<String>,
-    spent: bool,
+    hold: &dyn Fn(&[String]) -> Result<HeldOut, String>,
     line: impl FnOnce(&str) -> String,
 ) -> Result<Out, String> {
-    let fix = (!spent)
-        .then(|| super::super::fixup::Fix::read(l, s.id).commit)
-        .flatten();
-    let made = super::out::hold_out(l, s.id, s.tree, &held, fix.as_deref())?;
+    let made = hold(&held)?;
     let mut gone = held;
     gone.extend(made.built_on);
     let all = super::super::all_hand_ins(l.common);
@@ -312,6 +326,14 @@ fn held_out(
         dropped: made.dropped,
         ..Out::default()
     })
+}
+
+// [`held_out`]'s hold: the candidate made again without `held` (`out::hold_out`), the fix-up taken hunk by hunk unless `spent`.
+fn hold_out(l: &Lane, s: &Snap, held: &[String], spent: bool) -> Result<HeldOut, String> {
+    let fix = (!spent)
+        .then(|| super::super::fixup::Fix::read(l, s.id).commit)
+        .flatten();
+    super::out::hold_out(l, s.id, s.tree, held, fix.as_deref())
 }
 
 // The pool log's line `line`, stamped now, appended.

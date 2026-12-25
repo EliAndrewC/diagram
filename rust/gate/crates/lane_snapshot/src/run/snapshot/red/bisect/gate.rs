@@ -25,6 +25,7 @@ use super::step::{self, Judged, Span};
 use super::{another, clean, judged_as};
 use crate::log;
 use crate::place::Place;
+use crate::run::attempt::{stopped_by, Stop};
 use crate::run::seam::{drive, Action};
 use crate::run::snapshot::red::spec_named;
 use crate::run::{attempt_file, git, in_tree, HandIn, Lane, Redden};
@@ -164,7 +165,9 @@ fn act(l: &Lane, p: &Prefix, began: &mut f64, a: Do) -> Result<Outcome, String> 
         Do::Revert(e) => undone(&["revert", "--no-commit", &e]),
         Do::Run(applied) => run(l, p, *began, &applied)?,
         Do::Stop { ran, attempt } => {
-            judged_as(l, p.id, p.tree, p.n, &attempt, &judged(&ran))?;
+            judged_as(&judged(&ran), |stop: &Stop| {
+                stopped_by(l, (p.id, p.tree), p.n, stop, &attempt).map(drop)
+            })?;
             *began = (l.now)();
             Outcome::Done(true)
         }

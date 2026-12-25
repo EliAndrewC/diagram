@@ -1,5 +1,7 @@
-// The bisection's reading of a chain, and its actor on a bare directory, where every git call fails and the line written is the
-// case.
+// The bisection's reading of a chain, and its actor on a bare directory, where the line written is the case: the tree's put-back and
+// a refusal's answer are handed in, so none starts git.
+
+use serde_json::json;
 
 use super::*;
 use crate::run::bare::{bare, hand_ins, sha, Bare, ID};
@@ -27,6 +29,7 @@ fn call(b: &Bare, red: &Redden, ask: Do) -> Result<Outcome, String> {
         todo: &todo,
         r: red,
         fix: None,
+        clean: |_| {},
     };
     let mut at = Moving {
         runs: &mut 1,
@@ -87,10 +90,17 @@ fn a_red_placed_on_several_changes_names_them_for_the_search() {
     assert!(named(&todo, &Verdict::Unplaced).is_empty());
 }
 
+// A candidate whose chain git cannot list is read as a chain of no commit, and is bisected to an error with no call made.
 #[test]
 fn a_candidate_git_cannot_list_is_bisected_to_an_error() {
-    let b = bare("lane-bisect-empty");
-    let end = bisect(&b.lane(), &snap(&b), &[], &a_red(), None, &mut 0);
+    let links = chains::Links {
+        lane: &[],
+        entries: &[],
+        todo: &[],
+        mends: &|_, _| Vec::new(),
+    };
+    let d = desc((&[], &[]), ID, Vec::new(), &links);
+    let end: Result<Out, String> = drive(&d, step::next, |_| unreachable!()).unwrap();
     assert!(end.is_err(), "{end:?}");
 }
 
@@ -135,16 +145,28 @@ fn a_commit_the_tier_cannot_eject_is_said_and_a_change_not_of_the_batch_is_an_er
     assert!(b.entries().is_empty() && b.lines().is_empty());
 }
 
-// A gate the disk floor refused stops the runner where no free tree past the count is left to drop, no repair filed.
+// A gate refused before it judged anything, by the lock or by the disk floor, is answered by its wait, whose error is the runner's stop;
+// else it may run again. A gate that judged is read green or red, nothing waited.
 #[test]
-fn a_gate_the_disk_floor_refused_stops_the_runner_and_files_no_repair() {
-    let b = bare("lane-bisect-floor");
-    let read = |j: &Judged| judged_as(&b.lane(), ID, &b.tree, 2, "at", j);
-    assert_eq!(read(&Judged::Green(false)), Ok(Some(false)));
-    let err = read(&Judged::Floor("REFUSED: floor")).unwrap_err();
-    assert!(err.contains("disk floor at attempt 2"), "{err}");
-    assert_eq!(b.events(), ["owed"]);
-    assert!(b.entries().is_empty());
+fn a_gate_refused_before_it_judged_is_answered_by_its_wait() {
+    let none = |_: &Stop| -> Result<(), String> { unreachable!() };
+    assert_eq!(judged_as(&Judged::Green(false), none), Ok(Some(false)));
+    assert_eq!(judged_as(&Judged::Green(true), none), Ok(Some(true)));
+    let mut waited = Vec::new();
+    let lock = judged_as(&Judged::Lock("held by b2"), |s| {
+        waited.push(format!("{s:?}"));
+        Ok(())
+    });
+    assert_eq!(lock, Ok(None));
+    let floor = judged_as(&Judged::Floor("REFUSED: floor"), |s| {
+        waited.push(format!("{s:?}"));
+        Err("the runner stopped".to_owned())
+    });
+    assert_eq!(floor, Err("the runner stopped".to_owned()));
+    assert_eq!(
+        waited,
+        [r#"Lock("held by b2")"#, r#"Floor("REFUSED: floor")"#]
+    );
 }
 
 // The fix-up rides a prefix that lacks it, once; none rides where the prefix has it, or where the batch has none. Its ride in a

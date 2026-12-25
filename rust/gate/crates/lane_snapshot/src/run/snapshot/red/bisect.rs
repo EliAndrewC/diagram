@@ -4,8 +4,6 @@
 use std::path::Path;
 
 use l7r_gate_land_base::branches::short;
-#[cfg(test)]
-use serde_json::json;
 use serde_json::Value;
 
 use super::{
@@ -13,7 +11,7 @@ use super::{
 };
 use crate::attribute::{self, Verdict};
 use crate::log;
-use crate::run::attempt::{stopped_by, Stop};
+use crate::run::attempt::Stop;
 use crate::run::seam::drive;
 use crate::run::snapshot::{out, recheck, rev_list};
 use crate::run::{bring, git, land, Attempt, HandIn, Lane, Redden};
@@ -48,7 +46,13 @@ pub(in crate::run) fn bisect(
         afresh: r.afresh(s.tree).whole,
         ..read(l, s, todo, fix)
     };
-    let on = On { s, todo, r, fix };
+    let on = On {
+        s,
+        todo,
+        r,
+        fix,
+        clean,
+    };
     let mut at = Moving {
         runs,
         main: String::new(),
@@ -126,6 +130,8 @@ struct On<'a> {
     todo: &'a [&'a HandIn],
     r: &'a Redden,
     fix: Option<&'a str>,
+    // The tree put back before a re-check ([`clean`]): the caller's, so the actor runs on a bare directory.
+    clean: fn(&Path),
 }
 
 // What the calls change: the batch's count of runs, and `origin/main`'s tip as it was read when the base was brought.
@@ -170,7 +176,7 @@ fn act(l: &Lane, on: &On, d: &Desc, at: &mut Moving, call: Do) -> Result<Outcome
         }
         Do::Recheck => {
             // nothing is ejected or filed for a red that `staging` no longer has; the green prefixes have landed
-            clean(s.tree);
+            (on.clean)(s.tree);
             Outcome::Recheck(recheck::dropped(l, s.id, s.d, s.tree, todo, red)?)
         }
         Do::Merge(sha) => Outcome::Said(main_red(l, s, todo, &sha, red)?),
@@ -297,23 +303,19 @@ fn riding<'a>(fix: Option<&'a str>, has: &dyn Fn(&str) -> bool) -> Option<&'a st
     fix.filter(|c| !has(c))
 }
 
-// The gate of attempt `n` (its file `at`) read: whether it was green. None where it was refused before it judged anything and may
-// run again: by the lock of the tree's gate, once its holder is waited out, or by the floor of free disk space, once trees dropped
-// have given space. Where neither can be had, the runner stops.
+// The gate's `judged` read: whether it was green. None where it was refused before it judged anything and may run again: by the lock of
+// the tree's gate or by the floor of free disk space, each answered by the caller's `wait`, whose error stops the runner.
 fn judged_as(
-    l: &Lane,
-    id: &str,
-    tree: &Path,
-    n: usize,
-    at: &str,
     judged: &Judged,
+    wait: impl FnOnce(&Stop) -> Result<(), String>,
 ) -> Result<Option<bool>, String> {
     let stop = match judged {
         Judged::Green(green) => return Ok(Some(*green)),
         Judged::Lock(line) => Stop::Lock(line),
         Judged::Floor(line) => Stop::Floor(line),
     };
-    stopped_by(l, (id, tree), n, &stop, at).and(Ok(None))
+    wait(&stop)?;
+    Ok(None)
 }
 
 #[cfg(test)]

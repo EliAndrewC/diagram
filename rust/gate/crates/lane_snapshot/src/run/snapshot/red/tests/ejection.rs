@@ -1,5 +1,7 @@
-// A red's ejections on a bare directory, where every git call fails and the lines written are the case: which changes are ejected,
-// and what each end of `eject` writes.
+// A red's ejections on a bare directory, where the lines written are the case: which changes are ejected, and what each end of `eject`
+// writes. The hold-out and the round arbiter's ask are handed in, so none starts git or `make`.
+
+use std::cell::RefCell;
 
 use super::super::*;
 use crate::run::bare::strings;
@@ -54,8 +56,21 @@ fn a_merge_tree_s_first_line_is_its_tree_and_the_rest_the_conflicts() {
     assert!(conflicting("").is_empty());
 }
 
-// The ejection of T01 (the commit `a`) red in `lib/two test`, come to `what`, its earlier pin `trips`.
-fn came_to(b: &Bare, trips: &[tripwire::Trip], what: Ejected) -> Result<Out, String> {
+// What the stand-in acts were asked: the changes held out, and the round arbiter's subject, why and files.
+#[derive(Default)]
+struct Asked {
+    held: RefCell<Vec<Vec<String>>>,
+    asked: RefCell<Vec<[String; 3]>>,
+}
+
+// The ejection of T01 (the commit `a`) red in `lib/two test`, come to `what`, its earlier pin `trips`; its hold-out builds `c` on what it
+// holds out, and the round arbiter's ask is said dispatched on `m.json`.
+fn came_to(
+    b: &Bare,
+    trips: &[tripwire::Trip],
+    what: Ejected,
+    asked: &Asked,
+) -> Result<Out, String> {
     let h = &hand_ins("a")[0];
     b.handed_in(h, &[]);
     let ejection = Ejection {
@@ -72,7 +87,23 @@ fn came_to(b: &Bare, trips: &[tripwire::Trip], what: Ejected) -> Result<Out, Str
         hold: None,
         repair: None,
     };
-    ejected_as(&b.lane(), &snap(b), h, &ejection, trips, false, what)
+    let hold = |held: &[String]| {
+        asked.held.borrow_mut().push(held.to_vec());
+        Ok(HeldOut {
+            built_on: vec![sha("c")],
+            dropped: true,
+        })
+    };
+    let ask = |subject: &str, why: &str, files: &str| {
+        let words = [subject, why, files].map(str::to_owned);
+        asked.asked.borrow_mut().push(words);
+        "dispatch round-arbiter on m.json".to_owned()
+    };
+    let acts = Acts {
+        hold: &hold,
+        ask: &ask,
+    };
+    ejected_as(&b.lane(), &snap(b), h, &ejection, trips, what, &acts)
 }
 
 // A change fixed on top is held out of the candidate, the owed line naming its repair, and the batch does not end.
@@ -83,12 +114,16 @@ fn a_change_fixed_on_top_is_held_out_and_the_batch_goes_on() {
         repair: "r7".to_owned(),
         stops: strings(&["develop holds it"]),
     };
-    let out = came_to(&b, &[], what).unwrap();
-    assert_eq!((out.gone, out.end), (vec![sha("a")], None));
-    assert_eq!(b.events(), [super::super::super::out::HELD_OUT, "owed"]);
-    let lines = b.lines();
-    assert_eq!(lines[0]["held"], json!([sha("a")]));
-    let said = lines[1]["line"].as_str().unwrap();
+    let asked = Asked::default();
+    let out = came_to(&b, &[], what, &asked).unwrap();
+    // the change and what its hold-out built on it are gone, the fix-up it dropped said
+    assert_eq!(out.gone, [sha("a"), sha("c")]);
+    assert!(out.dropped && out.end.is_none());
+    assert_eq!(*asked.held.borrow(), [[sha("a")]]);
+    assert!(asked.asked.borrow().is_empty());
+    assert_eq!(b.events(), ["owed"]);
+    let said = &b.lines()[0]["line"];
+    let said = said.as_str().unwrap();
     for words in [
         "red in lib/two test on 461-x T01 (aaaaaaaaaa), nothing reverted (develop holds it)",
         "filed as integrate repair r7",
@@ -116,8 +151,17 @@ fn a_change_pinned_red_before_is_held_for_the_round_arbiter() {
         trigger: "ask:lane-461-T01".to_owned(),
         with: Vec::new(),
     };
-    let out = came_to(&b, &[trip], what).unwrap();
-    assert_eq!(out.gone, [sha("a")]);
+    let asked = Asked::default();
+    let out = came_to(&b, &[trip], what, &asked).unwrap();
+    assert_eq!(out.gone, [sha("a"), sha("c")]);
+    assert_eq!(*asked.held.borrow(), [[sha("a")]]);
+    let [subject, why, files] = asked.asked.borrow()[0].clone();
+    assert_eq!(subject, "lane-461-T01");
+    assert!(
+        why.starts_with("461-x T01 (aaaaaaaaaa) was ejected red again"),
+        "{why}"
+    );
+    assert!(files.starts_with("/a/lane-0-1.log "), "{files}");
     let lines = b.lines();
     let stop = &lines[0];
     assert_eq!(
@@ -138,10 +182,8 @@ fn a_change_pinned_red_before_is_held_for_the_round_arbiter() {
         l7r_lane::lane_log::BatchState::Stopped
     );
     let said = lines.last().unwrap()["line"].as_str().unwrap();
-    assert!(
-        said.contains("the round arbiter is owed ask:lane-461-T01"),
-        "{said}"
-    );
+    let owed = "the round arbiter is owed ask:lane-461-T01 - dispatch round-arbiter on m.json";
+    assert!(said.contains(owed), "{said}");
     assert!(b.entries().is_empty());
 }
 
@@ -157,7 +199,8 @@ fn a_landing_batch_s_change_reverted_on_staging_is_the_runner_s_error() {
             with: Vec::new(),
         },
     ] {
-        let err = came_to(&b, &[], what).unwrap_err();
+        let asked = Asked::default();
+        let err = came_to(&b, &[], what, &asked).unwrap_err();
         assert!(
             err.contains("never reverted on staging (477 T644)"),
             "{err}"
