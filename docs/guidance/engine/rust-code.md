@@ -27,6 +27,7 @@ The cap is 100 lines, clippy's `too_many_lines` (the GM, 2026-10-10, feature 370
 - **The cap is not a call for small functions.** The rule that a function should be ten lines is rejected: cutting a design too small
   damages it more than length does, and a long function that does one thing is sound. Split where the parts stand on their own; where
   the body must stay whole, say why at its definition. No check can judge this.
+<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->
 - **A function a check has refused as too long is split by its steps, not trimmed to just under the cap** (the GM, 2026-12-19, 497 T37):
   name the steps it takes and give each its own function. The builder's tree remembers the refusal, and the function, and each one split
   from it, passes again only at 70 lines or fewer (a GUESS knob, `LOWER` in `rust/gate/crates/rustc/src/rustc/fn_length/split.rs`). One

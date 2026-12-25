@@ -88,6 +88,7 @@ kind that changes source stops at the FIRST TIER's checks.
 <!-- PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named -->
 - An assertion's failure MESSAGE stays on the assertion's own line or is left out: on a line of its own it is never reached while
   the assertion holds, and the batch gate's coverage refuses it (451 T343).
+<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->
 - A FUNCTION REFUSED AS TOO LONG IS SPLIT BY ITS STEPS, not trimmed to just under the bar (497 T37, the GM 2026-12-19): name its steps,
   give each its own function. Once refused, it and each function split from it pass only at 70 lines or fewer, or under `// ONE STEP:
   <reason>` directly above it where it is truly one step; a function no check refused keeps 100.

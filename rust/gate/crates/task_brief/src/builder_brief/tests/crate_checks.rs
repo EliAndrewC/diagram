@@ -119,12 +119,14 @@ mod e2e {
         assert_eq!(checks(root, "test"), (Some(2), all[..3].to_vec()));
         assert_eq!(checks(root, "rust cover"), (Some(2), all.to_vec()));
         // a function still too long: nothing compiled
+        // Asserts FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender.
         assert_eq!(checks(root, "fn-length"), (Some(2), all[..1].to_vec()));
     }
 
     // `make lint-fix` asks of a function too long too, red where there is one, and runs clippy's machine fixes whatever it says.
     #[test]
     fn lint_fix_asks_of_a_function_too_long_and_fixes_the_rest_all_the_same() {
+        // Asserts FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender.
         let dir = with_makefile("lint-fix-fn-length");
         let both = [
             "rust fn-length --held",

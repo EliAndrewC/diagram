@@ -57,6 +57,7 @@ fn held(root: &Path) -> (i32, String) {
 
 #[test]
 fn a_refused_function_trimmed_to_just_under_the_bar_is_refused_again() {
+    // Asserts FUNCTION_SPLIT_BY_STEPS.lower_bar_once_refused.
     let (_dir, root) = world("497-t37-trimmed", "fn small() {}\n");
     hold(&root, "T37", "t1");
     put(&root, &of("bundle", 0..106));
@@ -85,6 +86,7 @@ fn a_refused_function_trimmed_to_just_under_the_bar_is_refused_again() {
 
 #[test]
 fn a_function_split_from_a_refused_one_is_held_to_the_lower_bar() {
+    // Asserts FUNCTION_SPLIT_BY_STEPS.pieces_held_too.
     let (_dir, root) = world("497-t37-piece", &of("stood", 0..80));
     put(
         &root,
@@ -113,6 +115,7 @@ fn a_function_split_from_a_refused_one_is_held_to_the_lower_bar() {
 
 #[test]
 fn a_function_no_check_refused_keeps_the_hundred_line_bar() {
+    // Asserts FUNCTION_SPLIT_BY_STEPS.lower_bar_once_refused.
     let (_dir, root) = world("497-t37-never", "fn small() {}\n");
     put(&root, &of("near", 0..100));
     let (code, said) = asked(&root);
@@ -121,6 +124,7 @@ fn a_function_no_check_refused_keeps_the_hundred_line_bar() {
 
 #[test]
 fn a_function_that_is_one_step_passes_with_its_reason_stated_above_it() {
+    // Asserts FUNCTION_SPLIT_BY_STEPS.one_step_reason.
     let (_dir, root) = world("497-t37-reason", "fn small() {}\n");
     put(&root, &of("table", 0..101));
     assert_eq!(asked(&root).0, 1);
@@ -154,6 +158,7 @@ fn a_function_that_is_one_step_passes_with_its_reason_stated_above_it() {
 
 #[test]
 fn the_memory_is_the_task_s_and_ends_with_its_hold() {
+    // Asserts FUNCTION_SPLIT_BY_STEPS.refusal_remembered.
     let (_dir, root) = world("497-t37-hold", "fn small() {}\n");
     hold(&root, "T37", "t1");
     put(&root, &of("bundle", 0..106));
@@ -169,6 +174,7 @@ fn the_memory_is_the_task_s_and_ends_with_its_hold() {
 // The lane's lint refused the function in the lane's own tree; the fix-up builder's tree stands at the batch that holds it.
 #[test]
 fn a_fix_up_s_tree_knows_what_the_lane_s_lint_refused_by_the_batch_it_stands_at() {
+    // Asserts FUNCTION_SPLIT_BY_STEPS.refusal_remembered.
     let (_dir, root) = world("497-t37-fixup", &of("bundle", 0..106));
     hold(&root, "T37", "t1");
     put(&root, &of("bundle", 0..91));
@@ -189,6 +195,7 @@ fn a_fix_up_s_tree_knows_what_the_lane_s_lint_refused_by_the_batch_it_stands_at(
 // `make lint-fix` is the lane's head start too, in a tree no builder holds: there the ask judges nothing.
 #[test]
 fn the_held_ask_is_silent_in_a_tree_no_builder_holds() {
+    // Asserts FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender.
     let (_dir, root) = world("497-t37-unheld", &of("bundle", 0..106));
     put(&root, &of("bundle", 0..105));
     assert_eq!(held(&root), (0, String::new()));
@@ -197,6 +204,7 @@ fn the_held_ask_is_silent_in_a_tree_no_builder_holds() {
 // A refusal the tree cannot write down is red all the same, and says the next check will not know of it.
 #[test]
 fn a_refusal_that_cannot_be_kept_says_so() {
+    // Asserts FUNCTION_SPLIT_BY_STEPS.refusal_remembered.
     let (_dir, root) = world("497-t37-unkept", "fn small() {}\n");
     std::fs::write(root.join(".git/rust-checks"), "a file, no directory").unwrap();
     put(&root, &of("bundle", 0..106));

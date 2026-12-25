@@ -28,6 +28,7 @@ of their time in their own checks (468 T220). Run `make lint-fix CRATE=<dir>` ov
 leaves: `make crate-checks` itself runs that step first, then the tests, then coverage, and stops at the first red (468 T230: lane-217's
 fix-up ran 11.7 min, coverage green, then red on rustfmt alone), so a lint or format red costs seconds, not a coverage build.
 
+<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender -->
 A FUNCTION TOO LONG IS SPLIT BY ITS STEPS (497 T37; the GM, 2026-12-19: "shouldn't we split it up, rather than make a small edit to put
 it just barely under the limit?"): for a `too_many_lines` red, name the function's steps and give each its own function. `make lint-fix`
 and `make crate-checks` open by asking it of your tree, with no compile: the function the batch holds past 100 lines, and each one you

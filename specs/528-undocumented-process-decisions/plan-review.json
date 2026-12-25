@@ -1810,6 +1810,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T28": {
+   "section_sha256": "94c9b936ab96d5f7e6b4f78cbd9a1b4218e3c4964ab31e5d0cc3ae293d6351fa",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T28-D1",
+     "summary": "The group's three findings become one new ident, FUNCTION_SPLIT_BY_STEPS, rather than rules on an existing card",
+     "class": "within",
+     "why": "The request names new idents as one outcome, and FR-003 documents each finding under the ident the placement checklist gives. The findings are one procedure."
+    },
+    {
+     "id": "T28-D2",
+     "summary": "FILE_LINE_CAP was considered as the home and turned down: a different reason, and either figure can change alone",
+     "class": "within",
+     "why": "This is the 'check whether this already exists in another process decision' the GM asked for at 11:58 PM, done and its reason given."
+    },
+    {
+     "id": "T28-D3",
+     "summary": "The 100-line cap itself is not made a rule here; the card says what the bar is, and open task 524 T34 settles its owner",
+     "class": "within",
+     "why": "Placement, not omission: the bar is stated on the card and its owner is a named open task. Claiming it here as well would risk the duplicate the GM warned of. The plan does not list it as a finding left without an outcome."
+    },
+    {
+     "id": "T28-D4",
+     "summary": "Two rules no finding names, refusal_remembered and asked_of_the_mender, are documented as well",
+     "class": "within",
+     "why": "The GM asked for all such decisions to be found and the current state documented; both are read from the code and 497 T37's plan section. It adds coverage and drops nothing."
+    },
+    {
+     "id": "T28-D5",
+     "summary": "Where the check is asked is stated as 516 T21 left it, not as first built",
+     "class": "within",
+     "why": "'Document the current state of it'."
+    },
+    {
+     "id": "T28-D6",
+     "summary": "The lower bar ending with the task (cli_into, split to 67, now 77) is written down as a limit, with no task opened",
+     "class": "within",
+     "why": "FR-006 makes a FAULT a task. A function at 77 lines is under the 100-line cap and 497 T37 chose the hold, so this is the behavior as decided, not a wrong outcome."
+    },
+    {
+     "id": "T28-D7",
+     "summary": "The GUESS on LOWER in the code becomes a citation, the card still saying 70 is a GUESS",
+     "class": "within",
+     "why": "FR-005's citation, a comment change alone; the figure's unsourced standing is kept on the card, as FR-004 asks."
+    },
+    {
+     "id": "T28-D8",
+     "summary": "Reasons come from 497 T37's task line, plan section and review, the GM's words in 497's request, and 516 T21's plan section",
+     "class": "within",
+     "why": "FR-004: named sources."
+    },
+    {
+     "id": "T28-D9",
+     "summary": "Comments and documents alone change; citations go in the code, Makefile, rust-code.md, the builder's documents and the tests",
+     "class": "within",
+     "why": "FR-005 and FR-006, and the GM's 'annotation in the code and in the documentation'."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1923,6 +1985,18 @@
   },
   "### T27 Approach (checklist part A)": {
    "sha256": "d2829c0c88bdf4c00ff32f873ef6c9a0d9dabb5933516799f8dcd71ae3ce04bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T28 (the survey's group FUNCTION_SPLIT_BY_STEPS: a function refused as too long comes back as its steps, built by 497 T37, that no card states)": {
+   "sha256": "3b10680ec36ac8223ed007d813b025ececc895b7d429e1fe873f65f0cc3b009c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "10ef7cd13a51033aeb25a94731e57fef4c3aeedc3057bae2831c856720c8212e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3699,6 +3773,70 @@
      "summary": "Done is: each finding has its outcome, each rule on a card, each new ident cited, builder-checks green",
      "class": "within",
      "why": "Each finding is one ident here, so this meets FR-005. The section does not waive SC-002, which still asks that each rule the list names be cited where it is carried."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T28 (the survey's group FUNCTION_SPLIT_BY_STEPS: a function refused as too long comes back as its steps, built by 497 T37, that no card states)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-D1",
+     "summary": "The group's three findings become one new ident, FUNCTION_SPLIT_BY_STEPS, rather than rules on an existing card",
+     "class": "within",
+     "why": "The request names new idents as one outcome, and FR-003 documents each finding under the ident the placement checklist gives. The findings are one procedure."
+    },
+    {
+     "id": "T28-D2",
+     "summary": "FILE_LINE_CAP was considered as the home and turned down: a different reason, and either figure can change alone",
+     "class": "within",
+     "why": "This is the 'check whether this already exists in another process decision' the GM asked for at 11:58 PM, done and its reason given."
+    },
+    {
+     "id": "T28-D3",
+     "summary": "The 100-line cap itself is not made a rule here; the card says what the bar is, and open task 524 T34 settles its owner",
+     "class": "within",
+     "why": "Placement, not omission: the bar is stated on the card and its owner is a named open task. Claiming it here as well would risk the duplicate the GM warned of. The plan does not list it as a finding left without an outcome."
+    },
+    {
+     "id": "T28-D4",
+     "summary": "Two rules no finding names, refusal_remembered and asked_of_the_mender, are documented as well",
+     "class": "within",
+     "why": "The GM asked for all such decisions to be found and the current state documented; both are read from the code and 497 T37's plan section. It adds coverage and drops nothing."
+    },
+    {
+     "id": "T28-D5",
+     "summary": "Where the check is asked is stated as 516 T21 left it, not as first built",
+     "class": "within",
+     "why": "'Document the current state of it'."
+    },
+    {
+     "id": "T28-D6",
+     "summary": "The lower bar ending with the task (cli_into, split to 67, now 77) is written down as a limit, with no task opened",
+     "class": "within",
+     "why": "FR-006 makes a FAULT a task. A function at 77 lines is under the 100-line cap and 497 T37 chose the hold, so this is the behavior as decided, not a wrong outcome."
+    },
+    {
+     "id": "T28-D7",
+     "summary": "The GUESS on LOWER in the code becomes a citation, the card still saying 70 is a GUESS",
+     "class": "within",
+     "why": "FR-005's citation, a comment change alone; the figure's unsourced standing is kept on the card, as FR-004 asks."
+    },
+    {
+     "id": "T28-D8",
+     "summary": "Reasons come from 497 T37's task line, plan section and review, the GM's words in 497's request, and 516 T21's plan section",
+     "class": "within",
+     "why": "FR-004: named sources."
+    },
+    {
+     "id": "T28-D9",
+     "summary": "Comments and documents alone change; citations go in the code, Makefile, rust-code.md, the builder's documents and the tests",
+     "class": "within",
+     "why": "FR-005 and FR-006, and the GM's 'annotation in the code and in the documentation'."
     }
    ]
   }

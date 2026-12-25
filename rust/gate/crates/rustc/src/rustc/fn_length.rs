@@ -218,6 +218,7 @@ fn in_crate(root: &Path, path: &str) -> bool {
 
 // `f` of `path` refused: past the bar, or past the lower one where `memory` holds it or the function it was split from and nothing
 // states why it is one step.
+// PROCESS: FUNCTION_SPLIT_BY_STEPS.lower_bar_once_refused
 fn refused(path: &str, f: &Fun, memory: Option<&split::Memory>) -> Option<Long> {
     let of = if f.lines > BAR {
         None
@@ -281,6 +282,7 @@ enum Ask {
 
 // The ask `args` make, or the reply that ends it here: a usage error, a base with no merge base, or `--held` in a tree no builder
 // holds, which judges nothing.
+// PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender
 fn ask_of(root: &Path, args: &[String]) -> Result<Ask, crate::Reply> {
     let usage = |why: &str| {
         crate::Reply {

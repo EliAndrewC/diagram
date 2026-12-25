@@ -7,12 +7,7 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-<!-- plan-archive: T14 to T25 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-
-### T28 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
+<!-- plan-archive: T14 to T28 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### T29 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

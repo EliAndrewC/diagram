@@ -109,6 +109,8 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",
     "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+    "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
