@@ -14,6 +14,7 @@ use fancy_regex::Regex;
 use l7r_base::html_text::unescape;
 use l7r_base::py_text::{repr, split, strip};
 use l7r_base::pyjson::py_str;
+use l7r_records::features::lookup::PATTERN;
 use serde_json::{json, Map, Value};
 
 use crate::pyre::{casefold, py};
@@ -29,14 +30,12 @@ pub const RARE_IN_AT_MOST: usize = 2;
 // The patterns are compiled side by side. Each `\b` becomes four look-arounds over Python's Unicode `\w` ([`py`]), which the regex crate
 // compiles anew each time: the seven took 35-40 ms one after another and 12 ms side by side, and a test has a tenth of a second.
 static SESSION_NOTES: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
+    let spec_path = [r"\b", PATTERN, r"\d{3}-[\w-]+"].concat();
     let patterns = [
         ("field", r"\b(?:Grounds|Evidence)\s*:"),
         ("feature number", r"\b[Ff]eature\s+\d{2,3}\b|\bF\d{3}\b"),
         ("task id", r"\bT\d{2,3}\b"),
-        (
-            "spec path",
-            r"\bspecs/(?:(?:open|closed)/features/)?\d{3}-[\w-]+",
-        ),
+        ("spec path", spec_path.as_str()),
         (
             "make target",
             r"\bmake\s+(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)+|quick|done|maps|map|audit|claim|tick|verify|soak)\b",

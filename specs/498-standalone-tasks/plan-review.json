@@ -300,6 +300,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T22 (T05's finding: eleven regular expressions of the gate write out both layouts themselves)": {
+   "sha256": "24d2e6a6910f08540c86cc8ae2fd815dc6d4649eec1248dbc3144e366d896c90",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "ae707c880878a206945ec32e309cbafbf7634cecd93e9a308c9eca2dc91cf623",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2998,6 +3010,46 @@
      "why": "Order and proof only; every reader is covered by the test."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T22 (T05's finding: eleven regular expressions of the gate write out both layouts themselves)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Each of the eleven expressions takes the where-a-feature-stands part from l7r_records::features::lookup::PATTERN, its own words joined before and after",
+     "class": "within",
+     "why": "It is the task line's own instruction and FR-006's one lookup; FR-009 has a regular expression in code rewritten to the lookup. The table covers all eleven the task line names (1+3+4+1+1+1)."
+    },
+    {
+     "id": "D2",
+     "summary": "What the eleven match does not change; a measure_session class holds its expression in parts, joined where compiled",
+     "class": "within",
+     "why": "How the join is made, with nothing asked for left out. That the text comes out the same is a consequence of the shared pattern, and no known defect is left behind it."
+    },
+    {
+     "id": "D3",
+     "summary": "Each crate whose expression no test drove in the new folders gets a case; plan and research keep the one they had",
+     "class": "within",
+     "why": "Adds tests in service of SC-003 and SC-004 and leaves no crate without one."
+    },
+    {
+     "id": "D4",
+     "summary": "The three expressions of checks/spec_paths.rs stay as they are",
+     "class": "within",
+     "why": "They are the searches SC-004 itself writes out, used to refuse references by path (FR-007), not to find a feature, so FR-006's lookup does not reach them; the task line names eleven others and the third search does not find these."
+    },
+    {
+     "id": "D5",
+     "summary": "Done is SC-004's third search finding none of the eleven; the hits left are the lookup's own code (lookup.rs, numbered.rs) and tests",
+     "class": "within",
+     "why": "SC-003 says of this same search that the rest is the lookup itself and tests; numbered.rs, which takes a path to its number, is part of what FR-006 gives the lookup. The remaining hits are listed openly, not carved out of the task's eleven."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3658,6 +3710,44 @@
      "summary": "Tests move a feature twice (flat, open, closed) with sections in plan.md, a part and a task's file, plus a tick found after a move, red on the old code first",
      "class": "within",
      "why": "Covers both moves the GM's layout makes and every form a section takes."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T22": {
+   "section_sha256": "1dc0b7d723f230852898caf8c5de91a49569b4bcf0bce755247405b0661a192c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Each of the eleven expressions takes the where-a-feature-stands part from l7r_records::features::lookup::PATTERN, its own words joined before and after",
+     "class": "within",
+     "why": "It is the task line's own instruction and FR-006's one lookup; FR-009 has a regular expression in code rewritten to the lookup. The table covers all eleven the task line names (1+3+4+1+1+1)."
+    },
+    {
+     "id": "D2",
+     "summary": "What the eleven match does not change; a measure_session class holds its expression in parts, joined where compiled",
+     "class": "within",
+     "why": "How the join is made, with nothing asked for left out. That the text comes out the same is a consequence of the shared pattern, and no known defect is left behind it."
+    },
+    {
+     "id": "D3",
+     "summary": "Each crate whose expression no test drove in the new folders gets a case; plan and research keep the one they had",
+     "class": "within",
+     "why": "Adds tests in service of SC-003 and SC-004 and leaves no crate without one."
+    },
+    {
+     "id": "D4",
+     "summary": "The three expressions of checks/spec_paths.rs stay as they are",
+     "class": "within",
+     "why": "They are the searches SC-004 itself writes out, used to refuse references by path (FR-007), not to find a feature, so FR-006's lookup does not reach them; the task line names eleven others and the third search does not find these."
+    },
+    {
+     "id": "D5",
+     "summary": "Done is SC-004's third search finding none of the eleven; the hits left are the lookup's own code (lookup.rs, numbered.rs) and tests",
+     "class": "within",
+     "why": "SC-003 says of this same search that the rest is the lookup itself and tests; numbered.rs, which takes a path to its number, is part of what FR-006 gives the lookup. The remaining hits are listed openly, not carved out of the task's eleven."
     }
    ],
    "verdict": "CLEAR"

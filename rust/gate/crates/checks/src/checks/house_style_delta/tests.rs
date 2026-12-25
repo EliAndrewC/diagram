@@ -132,12 +132,17 @@ fn what_is_exempt_by_its_path() {
         "x/.worktrees/y.md",
         "specs/412-x/measure/a_cells_by_address.txt",
         "rust/gate/crates/archive/src/mimetypes.tsv",
+        // a feature in the open and closed folders is exempt as a flat one is
+        "specs/open/features/236-x/request.md",
+        "specs/closed/features/236-x/request/01-a.md",
+        "specs/closed/features/412-x/measure/a_rows_raw.txt",
     ] {
         assert!(exempt_path(path), "{path}");
     }
     for path in [
         "docs/a.md",
         "specs/412-x/a_cells_by_address.txt",
+        "specs/open/features/412-x/a_cells_by_address.txt",
         "docs/.worktrees",
         // a directory named `.clones` holds no other tree's copy: it is any other directory
         "x/.clones/y.md",

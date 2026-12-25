@@ -139,3 +139,27 @@ fn the_command_line_refuses_a_bad_window_or_number() {
     assert_eq!(run(&[&ok[..], &["--over", "x"]].concat()).code, 2);
     assert_eq!(run(&[&ok[..], &["--top", "x"]].concat()).code, 2);
 }
+
+// Catches a class that counts a feature's file in one layout alone, or one deeper in the feature.
+#[test]
+fn a_features_files_are_classed_alike_in_either_layout() {
+    let classes = |path: &str| -> Vec<&str> {
+        CLASSES
+            .iter()
+            .filter(|(_, pattern)| re(&pattern.concat()).is_match(path).unwrap())
+            .map(|(name, _)| *name)
+            .collect()
+    };
+    for home in ["specs/", "specs/open/features/", "specs/closed/features/"] {
+        for (file, class) in [
+            ("tasks.md", "specs/*/tasks.md"),
+            ("tasks/01-a.md", "specs/*/tasks.md"),
+            ("plan.md", "specs/*/plan.md read directly"),
+            ("spec.md", "specs/*/spec.md"),
+            ("request.md", "specs/*/request.md"),
+        ] {
+            assert_eq!(classes(&format!("{home}1-x/{file}")), [class], "{home}");
+        }
+        assert!(classes(&format!("{home}1-x/deeper/plan.md")).is_empty());
+    }
+}

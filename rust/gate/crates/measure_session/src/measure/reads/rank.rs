@@ -38,6 +38,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_gate_core::record::args::Parsed;
 use l7r_gate_core::record::bundle::thousands;
+use l7r_records::features::lookup::PATTERN;
 use serde_json::Value;
 
 use super::{every_transcript, matched_by, text_of};
@@ -57,36 +58,30 @@ static PLANSEC: LazyLock<Regex> = LazyLock::new(|| re(r"\bmake\s+plan-section\b"
 pub const PLAN_SECTION: &str = "<plan.md via plan-section>";
 
 // The classes of files reported together: generated bundles, the files every feature has, folders' `CLAUDE.md` and the builders' rules.
-const CLASSES: [(&str, &str); 8] = [
+const CLASSES: [(&str, &[&str]); 8] = [
     (
         "lane tier-review bundles .git/l7r-lane/reviews/*.md",
-        r"^\.git/l7r-lane/reviews/",
+        &[r"^\.git/l7r-lane/reviews/"],
     ),
     (
         "check bundles /tmp/l7r-check/*/MANIFEST.md",
-        r"^/tmp/l7r-check/.*MANIFEST\.md$",
+        &[r"^/tmp/l7r-check/.*MANIFEST\.md$"],
     ),
     // the parts of a rolled-over tasks.md are counted with it
     (
         "specs/*/tasks.md",
-        r"^specs/(?:(?:open|closed)/features/)?[^/]+/tasks(\.md|/[^/]+\.md)$",
+        &["^", PATTERN, r"[^/]+/tasks(\.md|/[^/]+\.md)$"],
     ),
     (
         "specs/*/plan.md read directly",
-        r"^specs/(?:(?:open|closed)/features/)?[^/]+/plan\.md$",
+        &["^", PATTERN, r"[^/]+/plan\.md$"],
     ),
-    (
-        "specs/*/spec.md",
-        r"^specs/(?:(?:open|closed)/features/)?[^/]+/spec\.md$",
-    ),
-    (
-        "specs/*/request.md",
-        r"^specs/(?:(?:open|closed)/features/)?[^/]+/request\.md$",
-    ),
-    ("folder CLAUDE.md files", r"(^|/)CLAUDE\.md$"),
+    ("specs/*/spec.md", &["^", PATTERN, r"[^/]+/spec\.md$"]),
+    ("specs/*/request.md", &["^", PATTERN, r"[^/]+/request\.md$"]),
+    ("folder CLAUDE.md files", &[r"(^|/)CLAUDE\.md$"]),
     (
         "scripts/container/**.md (builder rules)",
-        r"^scripts/container/",
+        &[r"^scripts/container/"],
     ),
 ];
 
@@ -466,7 +461,7 @@ pub fn report(t: &Tally, w: &Window, root: &Path, over: usize, top: usize) -> St
     }
     out += "\nthe classes:\n\n| class | files | reads | entry tokens | carried token-calls |\n|---|---|---|---|---|\n";
     for (name, pattern) in CLASSES {
-        let rx = re(pattern);
+        let rx = re(&pattern.concat());
         let of: Vec<&File> = t
             .files
             .iter()

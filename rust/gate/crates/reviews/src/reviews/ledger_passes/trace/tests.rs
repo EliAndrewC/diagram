@@ -22,6 +22,10 @@ fn set(words: &[&str]) -> BTreeSet<String> {
 fn a_features_questions_come_from_the_sheet_and_its_own_files() {
     let (_d, mut env) = world("trace-questions", &[]);
     assert_eq!(feature_of("specs/449-x/checks.md").as_deref(), Some("449"));
+    for folder in ["open", "closed"] {
+        let moved = format!("specs/{folder}/features/449-x/checks.md");
+        assert_eq!(feature_of(&moved).as_deref(), Some("449"));
+    }
     assert_eq!(feature_of("nothing"), None);
     let repo = env.cwd.clone();
     put(&repo, "specs/449-x/briefs/.hidden.md", "SECTION=0078\n");
