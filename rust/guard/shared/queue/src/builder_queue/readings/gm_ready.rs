@@ -57,9 +57,10 @@ fn of_feature(
         .unwrap_or_default();
     let number = l7r_base::names::key_of(&name);
     let boxes = open_boxes(&l7r_records::features::tasks::open_text(dir)?);
+    let moves = l7r_records::features::moved::moves(root);
     let mut out = Vec::new();
     for (id, title) in &boxes {
-        let Some(q) = open.iter().find(|q| q.asks(&number, id)) else {
+        let Some(q) = open.iter().find(|q| q.asks_ever(&moves, &number, id)) else {
             continue;
         };
         if landing(title).is_none()

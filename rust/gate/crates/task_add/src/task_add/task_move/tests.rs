@@ -19,6 +19,8 @@ mod carried;
 
 mod e2e;
 
+mod one;
+
 fn ids(n: usize) -> Vec<String> {
     (1..=n).map(|k| format!("T{k}")).collect()
 }
@@ -249,10 +251,10 @@ fn a_queue_entry_is_rewritten() {
         "T5,T6 build crates=- files=- waits=T7,T3,GM,T6 note=after T7",
         "489",
         "477",
-        &m,
+        (&m, &Moved::new()),
     );
     assert_eq!(got, "T07,T08 build crates=- files=- waits=500:T01,GM,T08 note=after 500 T01; waits on 477 T3 dropped: done at the move");
-    let got = rewrite::queue_entry("T5 build waits=T3", "489", "477", &m);
+    let got = rewrite::queue_entry("T5 build waits=T3", "489", "477", (&m, &Moved::new()));
     assert_eq!(
         got,
         "T07 build note=waits on 477 T3 dropped: done at the move"
@@ -429,6 +431,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
         common: Some(common.clone()),
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
+        one: false,
         claim: &claim,
     };
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
@@ -517,6 +520,7 @@ fn a_refused_move_writes_nothing() {
         common: Some(common),
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
+        one: false,
         claim: &claim,
     };
     let err = run(&root, &d, &[root.join("specs/9002-y-2")], &s).unwrap_err();
@@ -612,7 +616,7 @@ fn the_edges_of_the_fill_and_the_rewrite() {
     assert_eq!(r["section_sha256"], "new");
     let m = moved(&[("T5", "489", "T07")]);
     assert_eq!(
-        rewrite::queue_entry("T5,T3 build", "489", "477", &m),
+        rewrite::queue_entry("T5,T3 build", "489", "477", (&m, &Moved::new())),
         "T07 build"
     );
     let chain = mapped(
@@ -653,6 +657,7 @@ fn a_full_successor_receives_none_and_an_oversized_entry_is_refused() {
         common: Some(common),
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
+        one: false,
         claim: &claim,
     };
     let err = run(&root, &d, &[to.clone()], &one).unwrap_err();
@@ -665,6 +670,7 @@ fn a_full_successor_receives_none_and_an_oversized_entry_is_refused() {
         common: None,
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
+        one: false,
         claim: &claim,
     };
     let out = run(&root, &d, &[to.clone()], &s).unwrap();

@@ -45,3 +45,10 @@
     147 T10, filed before any of these rules; none of the 4,854 reservations is given twice. From 2026-12-21 to 2026-12-25, 12
     filings were refused at the lock's wait, beside 152 made, so the wait of `one_filing_at_a_time` is to be weighed again (527 T85).
 - **Reopens**: a rule of the numbering found in the code that this card does not hold.
+
+## The ids of tasks moved out count (2026-12-25, S1522)
+
+- **Taken**: `id_past_every_branch` counts the ids the task map records as moved out: a task moved by itself leaves no file behind, and its
+  old id, given to a new task, would lead every old reference to the wrong one.
+- **Rejected**: leaving it to the reservations: they are one repository's file, and a task filed elsewhere or before them has none there.
+- **Reopens**: an id given twice.

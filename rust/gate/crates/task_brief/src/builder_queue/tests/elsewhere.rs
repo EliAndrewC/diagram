@@ -14,7 +14,7 @@ fn a_wait_on_another_feature_s_task_is_queued_and_one_with_no_box_refused() {
     put(
         &root,
         l7r_records::features::moved::MAP,
-        "9003 T5\t9001 T02\t2026-12-16\n9003 T6\t9002 T40\t2026-12-16\n",
+        "9003 T5\t9001 T02\t2026-12-16\n9003 T6\t9002 T40\t2026-12-16\n9003 T7\tS1\t2026-12-25\n",
     );
     let add = |t: &str, w: &str| ask("queue-add", &[t, "9001", "fix", "", "", "", "", w], &root);
     let said = add("T01", "9002:T40,9002:T39");
@@ -26,6 +26,14 @@ fn a_wait_on_another_feature_s_task_is_queued_and_one_with_no_box_refused() {
     assert!(listed.contains(why), "{listed}");
     // the line's own feature named, and a task moved since, into it or another
     let said = add("T01", "9001:T03,9003:T5,9003:T6");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    // a task moved to a standalone one
+    put(
+        &root,
+        "specs/open/standalone-tasks/S1.md",
+        "---\nid: S1\ntitle: one\n---\n",
+    );
+    let said = add("T01", "9003:T7");
     assert_eq!(said.code, 0, "{}", said.stderr);
     let at = root.join("specs/9001-x/queue.txt");
     let before = std::fs::read_to_string(&at).unwrap();

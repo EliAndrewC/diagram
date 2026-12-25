@@ -166,3 +166,31 @@ fn a_task_moved_to_a_standalone_one_is_read_as_its_id() {
     );
     assert_eq!(args("T1"), None);
 }
+
+// Catches a standalone task that went into a feature read as never moved: the map names it by its id alone, its readers by `standalone`.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
+#[test]
+fn a_standalone_task_s_old_id_is_followed_into_its_feature() {
+    let dir = TempDir::new("moved-in");
+    std::fs::create_dir_all(dir.join("specs")).unwrap();
+    std::fs::write(dir.join(MAP), "S5\t489 T7\t2026-12-25\n").unwrap();
+    for f in [
+        "standalone",
+        "standalone-tasks",
+        "specs/open/standalone-tasks/",
+    ] {
+        assert_eq!(moved_to(&dir, f, "S5"), Some(r("489", "T7")), "{f}");
+    }
+    assert_eq!(resolve(&dir, "standalone", "S5"), r("489", "T7"));
+    assert_eq!(resolve(&dir, "standalone", "S6"), r("standalone", "S6"));
+    let args = |f, tasks| resolve_args(&dir, f, tasks);
+    let pair = |f: &str, t: &str| Some((f.to_owned(), t.to_owned()));
+    assert_eq!(args("standalone", "S5"), pair("489", "T7"));
+    assert_eq!(args("standalone", "S6,S5"), pair("standalone", "S6,489:T7"));
+    assert_eq!(args("489", "S5 T1"), pair("489", "T7 T1"));
+    assert_eq!(args("standalone", "S6"), None);
+    assert_eq!(
+        feature_in(&dir, "standalone", "ask:standalone-S5-hour"),
+        "489"
+    );
+}

@@ -23,7 +23,7 @@ use l7r_records::features::{rulings, task_view};
 use l7r_records::gm_questions::is_question_row;
 use serde_json::{json, Value};
 
-use super::rewrite::{bare, qualify, Moved};
+use super::rewrite::{alone_in, bare, qualify, said, Moved};
 use super::{dir_name, number};
 use crate::re;
 use crate::write_file;
@@ -40,9 +40,11 @@ fn named(text: &str, closing: &str, slug: &str, moved: &Moved) -> Vec<(String, S
         fancy_regex::escape(slug)
     ));
     let written = |t: &str| (id_key(t), t.to_owned());
+    let lone = alone_in(text).into_iter();
     bare(text)
         .into_iter()
         .map(|(_, t)| written(t))
+        .chain(lone.map(written))
         .chain(
             qualified
                 .captures_iter(text)
@@ -126,7 +128,7 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
                 .iter()
                 .flat_map(|s| named(s, &closing, &slug, moved))
                 .collect();
-            let mut olds: Vec<String> = keys.values().map(|t| format!("{closing} {t}")).collect();
+            let mut olds: Vec<String> = keys.values().map(|t| said(&closing, t)).collect();
             let mut to: BTreeSet<String> = keys.keys().map(|k| moved[k].0.clone()).collect();
             if let Some((homes, of)) = v["fix_of"].as_str().and_then(|t| rulings.get(t)) {
                 to.extend(homes.iter().cloned());

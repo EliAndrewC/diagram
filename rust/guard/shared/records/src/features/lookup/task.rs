@@ -51,7 +51,11 @@ impl Task {
 // [`Missed`]: no reference to a task, found nowhere (its feature too), found twice or more, or the revision unreadable.
 pub fn task(at: At, reference: &str) -> Result<Task, Missed<Task>> {
     match word(reference) {
-        Some(Word::Standalone(id)) => standalone(at, &id),
+        Some(Word::Standalone(id)) => match moved_to(at, l7r_base::names::STANDALONE, &id) {
+            Some((feature, id)) if !feature.is_empty() => of_feature(at, &feature, &id),
+            Some((_, id)) => standalone(at, &id),
+            None => standalone(at, &id),
+        },
         Some(Word::Task { feature: key, id }) => match moved_to(at, &key, &id) {
             Some((feature, id)) if feature.is_empty() => standalone(at, &id),
             Some((feature, id)) => of_feature(at, &feature, &id),

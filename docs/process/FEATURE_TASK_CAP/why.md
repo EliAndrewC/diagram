@@ -23,6 +23,10 @@ can be read by mistake however the tools avoid it, so the count of tasks is held
   them; it refuses a task that is not a file of its own.
   - A held task stays so that the move does not break a builder's tree in flight. A move into a successor carries a held
     task with the rest, and why the two differ is unexplained.
+- `one_task_moved`: the GM asked on 2026-12-25 for an easy way to move a standalone task into a feature, or the reverse; many tasks
+  stand in features only because there were no standalone tasks when they were filed.
+  - The old file is taken out and not marked withdrawn, since the feature goes on and the map says where the task went.
+  - A held task is refused, because its builder's work would come back under the old id.
 - `successor_part_filled`: the 50, `TASK_FILL`, is half the cap, a GUESS. No source says why half. The most a successor is given is the
   lesser of the fill and 99, so that a larger fill cannot carry one to the cap. A queue entry's
   tasks are one handout, so they are not split between two features.

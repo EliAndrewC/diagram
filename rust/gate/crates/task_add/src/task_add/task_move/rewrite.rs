@@ -17,6 +17,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::names::STANDALONE;
+use l7r_base::py_text::is_task;
 use l7r_records::features::lookup::{same_number, task_file};
 use l7r_records::features::task_view::{MOVED_FROM, WAITS_ON};
 use l7r_records::features::tasks::id_key;
@@ -28,6 +29,26 @@ use crate::re;
 // A task reference not inside a word, not after `477:` or a plan unit's `#` (`plan:477-x#T5`), not a decision id (`T5-D1`); bare
 // where [`bare_at`] says so.
 static ID: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w:#])T\d+[a-z]?\b(?!-D\d)"));
+
+// A standalone task's id, which is the project's own wherever it stands: not in a word or a longer reference, nor a file's name.
+static ALONE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?<![\w:#./-])(?:standalone )?(S\d+)\b(?!-D\d|\.md)"));
+
+// `text`, a standalone task's, with each standalone task it names that moved by its new reference; any other stays, its id the project's.
+fn alone(text: &str, moved: &Moved) -> String {
+    let new = |c: &fancy_regex::Captures| {
+        let at = moved.get(&id_key(&c[1]));
+        at.map_or_else(|| c[0].to_owned(), |(f, n)| said(f, n))
+    };
+    ALONE.replace_all(text, new).into_owned()
+}
+
+// Each standalone task `text` names, in a trigger or a file's name too.
+pub(crate) fn alone_in(text: &str) -> Vec<&str> {
+    let ids = text.split(|c: char| !c.is_ascii_alphanumeric());
+    ids.filter(|w| l7r_base::py_text::is_standalone(w))
+        .collect()
+}
 
 // Is the reference at byte `at` of `text` bare: not after a feature number and a space or hyphen (`477 T5`, `477-T5` as an ask's
 // trigger names it), nor in a whole id (`F477.T5`)? A number that ends a word is no feature (`T4 T5`, `T05-T07`: the second bare too).
@@ -104,6 +125,9 @@ pub(crate) fn origin(line: &str, closing: &str) -> String {
 // where `from` is the closing feature and the task moved, to its new reference; else to `<from> T<n>`. `to` is the successor the text
 // goes to, in which a wait on a task that went there too stays bare ([`LEADS`]); "" for a text that keeps none.
 pub(crate) fn qualify(text: &str, from: &str, to: &str, closing: &str, moved: &Moved) -> String {
+    if from == STANDALONE {
+        return alone(text, moved);
+    }
     let mut out = String::with_capacity(text.len());
     let mut last = 0;
     for (at, id) in bare(text) {
@@ -176,25 +200,28 @@ pub(crate) fn box_line(
 
 // The words of `list`, what a task waits on by whole ids, each task of the closing feature by its new id where it moved. One left behind
 // stays, since its whole id still finds it done.
-fn waited(list: &str, closing: &str, moved: &Moved) -> Vec<String> {
+pub(crate) fn waited(list: &str, closing: &str, moved: &Moved) -> Vec<String> {
     let words = list.split([',', ' ', '\t']).filter(|w| !w.is_empty());
     let new = |word: &str| {
         let ours = task_file(word).filter(|(f, _)| same_number(f, closing));
-        let at = ours.and_then(|(_, t)| moved.get(&id_key(t)));
+        // a standalone task's whole id is its own
+        let own = ours.map(|(_, t)| t);
+        let own = own.or_else(|| (closing == STANDALONE).then_some(word));
+        let at = own.and_then(|t| moved.get(&id_key(t)));
         at.map_or_else(|| word.to_owned(), |(f, n)| whole_id(f, n))
     };
     words.map(new).collect()
 }
 
 // `ids` as a list, each once, in order.
-fn once(ids: Vec<String>) -> String {
+pub(crate) fn once(ids: Vec<String>) -> String {
     let mut seen = BTreeSet::new();
     let kept: Vec<String> = ids.into_iter().filter(|i| seen.insert(i.clone())).collect();
     kept.join(", ")
 }
 
-// The waits that the words of the open tasks `open` say ([`LEADS`]) between two that went to different successors, where bare words can
-// say them no more: each waiting task's key, with the whole ids of those it waits on. `after T5` is a wait of the task that says it, and
+// The waits that the words of the open tasks `open` say ([`LEADS`]) between two that now stand in different features, by where `moved` says
+// each stands, one that stays among them, where bare words can say them no more: each waiting task's key, with the whole ids of those it waits on. `after T5` is a wait of the task that says it, and
 // `lands before T5` one of T5's.
 pub(crate) fn crossing(
     open: &[super::gather::Box],
@@ -259,7 +286,7 @@ pub(crate) fn own_file(
         out.push((key, value));
     }
     out.push(("waits-on", once(waits)));
-    out.push((MOVED_FROM, format!("F{closing}.{old}")));
+    out.push((MOVED_FROM, whole_id(closing, old)));
     let fields: Vec<(&str, &str)> = out.iter().map(|(k, v)| (*k, v.as_str())).collect();
     let text = section(text, old, new, &from, closing, moved);
     Ok(header::written(
@@ -353,10 +380,24 @@ pub(crate) fn record(
     out
 }
 
+// Task `n` of the feature `f` as a queue line of `to` waits on it: bare where it is `to`'s own.
+pub(crate) fn waited_in(to: &str, f: &str, n: &str) -> String {
+    if f == to {
+        n.to_owned()
+    } else {
+        format!("{f}:{n}")
+    }
+}
+
 // A queue entry `line` of the closing feature carried into successor `to`: its tasks renumbered, each `waits=` task qualified
-// (`<feature>:T<n>`, bare where the same successor took it), a wait on a task done before the move dropped and said in `note=`, and the
-// note's bare references qualified.
-pub(crate) fn queue_entry(line: &str, to: &str, closing: &str, moved: &Moved) -> String {
+// (`<feature>:T<n>`, bare where the same successor took it), one on a task of `left`, still open where it was, by its feature, a wait on a
+// task done before the move dropped and said in `note=`, and the note's bare references qualified.
+pub(crate) fn queue_entry(
+    line: &str,
+    to: &str,
+    closing: &str,
+    (moved, left): (&Moved, &Moved),
+) -> String {
     let (head, note) = match line.find(" note=") {
         Some(at) => (&line[..at], Some(&line[at + " note=".len()..])),
         None => (line, None),
@@ -375,17 +416,19 @@ pub(crate) fn queue_entry(line: &str, to: &str, closing: &str, moved: &Moved) ->
             let kept: Vec<String> = waits
                 .split(',')
                 .filter_map(|t| {
-                    if !t.starts_with('T') || !t[1..].starts_with(|c: char| c.is_ascii_digit()) {
+                    let (f, id) = l7r_base::names::own(closing, t);
+                    if !is_task(id) {
                         return Some(t.to_owned());
                     }
-                    match moved.get(&id_key(t)) {
-                        Some((f, n)) if f == to => Some(n.clone()),
-                        Some((f, n)) => Some(format!("{f}:{n}")),
-                        None => {
-                            dropped.push(format!("{closing} {t}"));
-                            None
-                        }
+                    if f != closing {
+                        return Some(waited_in(to, f, id));
                     }
+                    let key = id_key(id);
+                    let at = moved.get(&key).or_else(|| left.get(&key));
+                    if at.is_none() {
+                        dropped.push(said(closing, id));
+                    }
+                    at.map(|(f, n)| waited_in(to, f, n))
                 })
                 .collect();
             if !kept.is_empty() {

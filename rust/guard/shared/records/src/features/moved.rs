@@ -138,8 +138,7 @@ fn before(moves: &[Move], at: &Reference) -> Vec<Reference> {
 // there (`493 T34`, then `477 T622`). The map names a standalone task by its id alone, a commit and every other reader by [`STANDALONE`].
 #[must_use]
 pub fn ids(moves: &[Move], number: &str, task: &str) -> Vec<Reference> {
-    let mapped = if number == STANDALONE { "" } else { number };
-    let before = before(moves, &(mapped.to_owned(), task.to_owned()));
+    let before = before(moves, &mapped(number, task));
     let spelled = before
         .into_iter()
         .map(|(f, t)| (l7r_base::names::key_for(&f, &t).to_owned(), t));
@@ -157,13 +156,24 @@ pub fn would_loop(moves: &[Move], from: &Reference, to: &Reference) -> bool {
 // Where task `task` of feature `feature` (its number, `477`) stands now, by the map under `root`: itself where it never moved.
 #[must_use]
 pub fn resolve(root: &Path, feature: &str, task: &str) -> Reference {
-    let from = (feature.to_owned(), task.to_owned());
-    follow(&moves(root), &from).unwrap_or(from)
+    follow(&moves(root), &mapped(feature, task))
+        .unwrap_or_else(|| (feature.to_owned(), task.to_owned()))
 }
 
-// The number a feature argument names: `477` of `477`, `477-slug` or `F477`; none where it opens with no digit.
+// Task `task` of the feature keyed `feature` as the map names it, a standalone one under "".
+fn mapped(feature: &str, task: &str) -> Reference {
+    let key = l7r_base::names::key_for(feature, task);
+    let key = if key == STANDALONE { "" } else { key };
+    (key.to_owned(), task.to_owned())
+}
+
+// The key a feature argument names: `477` of `477`, `477-slug` or `F477`, [`STANDALONE`] of the standalone tasks' home; none where it opens
+// with neither.
 fn number(feature: &str) -> Option<&str> {
     let name = feature.trim().trim_end_matches('/').rsplit('/').next()?;
+    if name.split('-').next() == Some(STANDALONE) {
+        return Some(STANDALONE);
+    }
     let end = name.bytes().take_while(u8::is_ascii_digit).count();
     (end > 0).then(|| &name[..end])
 }
@@ -179,8 +189,7 @@ pub fn moved_to(root: &Path, feature: &str, task: &str) -> Option<Reference> {
 // [`moved_to`] by the map `moves` as given: one a rev holds (`tasks::TextsAt::moves`), not a tree's.
 #[must_use]
 pub fn moved_in(moves: &[Move], feature: &str, task: &str) -> Option<Reference> {
-    let from = (number(feature)?.to_owned(), task.to_owned());
-    follow(moves, &from)
+    follow(moves, &mapped(number(feature)?, task))
 }
 
 // The feature number a text naming feature `number` and a task stands under now: an arbiter trigger (`ask:477-T241-...`) or a plan
@@ -193,7 +202,7 @@ pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
         .map_or("", |at| &text[at + number.len()..]);
     after
         .split(|c: char| !c.is_ascii_alphanumeric())
-        .find(|w| l7r_base::py_text::is_feature_task(w))
+        .find(|w| l7r_base::py_text::is_task(w))
         .and_then(|t| moved_to(root, number, t))
         .map_or_else(|| number.to_owned(), |(f, _)| f)
 }
@@ -229,8 +238,8 @@ pub fn resolve_args(root: &Path, feature: &str, tasks: &str) -> Option<(String, 
     let mut moved = false;
     let mut now = Vec::new();
     for w in &words {
-        let (f, t) = w.split_once(':').unwrap_or((given, w));
-        if number(f) != Some(f) || !l7r_base::py_text::is_feature_task(t) {
+        let (f, t) = l7r_base::names::own(given, w);
+        if number(f) != Some(f) || !l7r_base::py_text::is_task(t) {
             return None;
         }
         let r = resolve(root, f, t);
@@ -241,7 +250,7 @@ pub fn resolve_args(root: &Path, feature: &str, tasks: &str) -> Option<(String, 
     let joined: Vec<String> = now
         .into_iter()
         .map(|(f, t)| {
-            if f == lead || f.is_empty() {
+            if f == lead || l7r_base::py_text::is_standalone(&t) {
                 t
             } else {
                 format!("{f}:{t}")

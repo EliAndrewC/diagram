@@ -555,7 +555,8 @@ fn alone(root: &Path, open: &[PathBuf], pools: Pools, report: &mut Report) -> Re
             open_repairs: pools.holds.map_or_else(Vec::new, repairs),
             common: pools.named.map(Path::to_path_buf),
             stay,
-            claim: &|_| Err("the standalone tasks have no successor".to_owned()),
+            one: false,
+            claim: &super::unclaimed,
         };
         super::run(root, d, std::slice::from_ref(&home), &settings)?;
         shelf::settle(

@@ -504,9 +504,10 @@ fn open_where(
 // ([`l7r_records::gm_questions::Question::asks`]). Once the question is closed, the task can start.
 fn asks_the_gm(root: &Path, feature: &str, id: &str) -> bool {
     let key = l7r_base::names::key_of(feature);
+    let moves = l7r_records::features::moved::moves(root);
     l7r_records::gm_questions::open(root)
         .iter()
-        .any(|q| q.asks(&key, id))
+        .any(|q| q.asks_ever(&moves, &key, id))
 }
 
 mod day;

@@ -2,10 +2,10 @@
 
 use super::*;
 
-// A map that does not read refuses the move before anything is written, and so does a line that would close a loop.
+// A map that does not read refuses the move before anything is written; and an id that left a feature is not given in it again.
 // Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
-fn a_map_that_does_not_read_or_would_loop_refuses_the_move_before_any_write() {
+fn a_map_that_does_not_read_refuses_the_move_and_an_id_that_left_is_not_given_again() {
     let dir = unborn("task-move-map-refused");
     let (root, d, common) = world(&dir);
     let to = root.join("specs/9002-y-2");
@@ -19,6 +19,7 @@ fn a_map_that_does_not_read_or_would_loop_refuses_the_move_before_any_write() {
         common: Some(common),
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
+        one: false,
         claim: &claim,
     };
     put(&root.join(super::super::MAP), "not a map line\n");
@@ -26,22 +27,15 @@ fn a_map_that_does_not_read_or_would_loop_refuses_the_move_before_any_write() {
     let refused =
         err.starts_with("task-move: refused, nothing written - specs/task-map.tsv line 1");
     assert!(refused, "{err}");
-    // 9002's next id is T03 and 9001 T05 goes there first: a map line 9002 T03 -> 9001 T05 closes a loop
-    put(
-        &root.join(super::super::MAP),
-        "9002 T03\t9001 T05\t2026-12-01\n",
-    );
-    let err = run(&root, &d, &[to.clone()], &s).unwrap_err();
-    let looped = err.contains("9001 T05 -> 9002 T03 would close a loop");
-    assert!(looped, "{err}");
     assert_eq!(
         (read(&d.join("tasks.md")), read(&to.join("tasks.md"))),
         before
     );
-    assert_eq!(
-        read(&root.join(super::super::MAP)),
-        "9002 T03\t9001 T05\t2026-12-01\n"
-    );
+    // 9002 T03 left for 9001 T05, so 9001 T05 going back takes the id after it and closes no loop ([`the_map_refuses_a_loop`] asks the map)
+    let map = root.join(super::super::MAP);
+    put(&map, "9002 T03\t9001 T05\t2026-12-01\n");
+    let out = run(&root, &d, &[to.clone()], &s).unwrap();
+    assert!(out.contains("9001 T05 -> 9002 T04"), "{out}");
     assert!(mapped("x", &[], "d").is_err());
     assert_eq!(
         mapped("9002 T03\t9001 T05\td", &[], "d").unwrap(),
@@ -116,6 +110,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
             })
             .into(),
         stay: std::collections::BTreeSet::new(),
+        one: false,
         claim: &claim,
     };
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
@@ -202,6 +197,7 @@ fn a_fix_made_before_the_move_stands_made_in_the_successor() {
         common: None,
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
+        one: false,
         claim: &|_: &str| Err("no further successor".to_owned()),
     };
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
@@ -239,6 +235,7 @@ fn a_wait_between_two_successors_is_carried() {
         common: None,
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
+        one: false,
         claim: &claim,
     };
     // T01 and T02 to 9002 as T03 and T04; T03, T05 and T04 to 9003
@@ -304,6 +301,7 @@ fn a_task_that_is_a_file_moves_as_one() {
         common: Some(common.clone()),
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
+        one: false,
         claim: &|_: &str| Err("no further successor".to_owned()),
     };
     assert!((s.claim)("x").is_err());

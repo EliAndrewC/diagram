@@ -569,3 +569,28 @@ fn a_changed_path_names_the_directory_whose_started_tasks_hold_it() {
         assert_eq!(holder_of(path).as_deref(), want, "{path}");
     }
 }
+
+// Catches a standalone task that was moved read as found nowhere, so a wait on it by its old id never met.
+#[test]
+fn a_standalone_task_that_moved_is_found_where_it_is_now() {
+    let tree = repo(
+        "lone-moved",
+        &[
+            ("specs/open/features/498-tasks/spec.md", OPEN_SPEC),
+            ("specs/open/features/498-tasks/tasks/F498.T06.md", "---\n"),
+            ("specs/open/standalone-tasks/S9.md", "---\n"),
+            (
+                "specs/task-map.tsv",
+                "S5\t498 T06\t2026-12-25\nS6\t498 T07\t2026-12-25\n498 T07\tS9\t2026-12-25\n",
+            ),
+        ],
+    );
+    let path = |id: &str| both(&tree, |at| task(at, id).unwrap().path);
+    assert_eq!(
+        path("S5"),
+        "specs/open/features/498-tasks/tasks/F498.T06.md"
+    );
+    // out of the standalone tasks and back among them
+    assert_eq!(path("S6"), "specs/open/standalone-tasks/S9.md");
+    assert_eq!(path("S9"), "specs/open/standalone-tasks/S9.md");
+}

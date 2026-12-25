@@ -12,6 +12,10 @@ A feature holds fewer than 100 tasks: a full one stays open and takes no more, a
 - `general_to_standalone`: with `TO=standalone`, `make task-move` turns the open tasks of a general feature, one named
   `lane-builder-followups` or `task-procedures-by-kind` with or without a number after it, into standalone tasks, which no cap counts. A
   task that a builder's tree or a waiting hand-in holds stays until it is let go.
+- `one_task_moved`: `make task-move T=<task> F=<feature or standalone> TO=<feature or standalone>` moves one task and closes nothing. Its
+  file, reviews, holds and queue place go with it, and every wait that names it, and every wait of its own, still holds. Refused, with
+  nothing written: a task a builder's tree or a waiting hand-in holds, and a feature that is closed or full. Instead: move it once that
+  work has landed, or into another feature.
 - `successor_part_filled`: the move fills each successor to 50 tasks at most (a GUESS), its own among them, and never to the cap,
   whatever the fill is set to. The rest go to a further successor, which the move claims. A queue entry's tasks go together, and
   one too large for an empty successor is refused: split the entry.

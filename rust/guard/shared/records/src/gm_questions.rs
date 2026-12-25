@@ -371,6 +371,14 @@ impl Question {
         })
     }
 
+    // [`Question::asks`] of the task under each name it has had by the task map `moves` too, so that a question asked before the task moved still
+    // holds it.
+    #[must_use]
+    pub fn asks_ever(&self, moves: &[crate::features::moved::Move], key: &str, id: &str) -> bool {
+        let names = crate::features::moved::ids(moves, key, id);
+        names.iter().any(|(f, t)| self.asks(f, t))
+    }
+
     // The key of the feature it is about; "" where it is about none.
     fn feature(&self) -> &str {
         let word = self.about.split(['.', ' ', '-']).next().unwrap_or_default();

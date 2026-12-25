@@ -20,9 +20,10 @@ pub fn asked(clone: &Path, key: &str, e: &Entry) -> Option<String> {
     if !e.gm {
         return None;
     }
+    let moves = l7r_records::features::moved::moves(clone);
     let holds = |q: &gm_questions::Question| {
         if e.gm_row.is_empty() {
-            e.tasks.iter().any(|t| q.asks(key, t))
+            e.tasks.iter().any(|t| q.asks_ever(&moves, key, t))
         } else {
             q.id == e.gm_row
         }

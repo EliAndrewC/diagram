@@ -27,6 +27,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "citation": "// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
       "citation": "// PROCESS: TASK_ID_FROM_ONE_WRITER.reserved_before_written"
     },
     {
@@ -53,6 +57,14 @@
     "rust/gate/crates/task_add/src/task_add/tests/e2e.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/CLAUDE.md",
+      "name": "specs/task-map.tsv"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+      "name": "S1522"
+    },
     {
       "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
       "name": "147 T10"

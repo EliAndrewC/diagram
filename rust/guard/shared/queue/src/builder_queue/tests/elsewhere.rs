@@ -11,12 +11,12 @@ use super::*;
 fn a_qualified_wait_resolves_through_the_map_and_reads_its_own_features_box() {
     let (_dir, clone) = world(
         "elsewhere",
-        "T3 fix files=a waits=477:T5\nT8 fix files=c waits=477:T6\nT10 fix files=d waits=9:T1\nT11 fix files=e waits=477:T7\nT12 fix files=f waits=9:T2\nT13 fix files=g waits=9:T4\nT14 fix files=h waits=451:T1\n",
+        "T3 fix files=a waits=477:T5\nT8 fix files=c waits=477:T6\nT10 fix files=d waits=9:T1\nT11 fix files=e waits=477:T7\nT12 fix files=f waits=9:T2\nT13 fix files=g waits=9:T4\nT14 fix files=h waits=451:T1\nT15 fix files=i waits=477:T8\n",
         POOL,
     );
     put(
         &clone.join(l7r_records::features::moved::MAP),
-        "477 T5\t451 T1\t2026-12-16\n477 T6\t480 T2\t2026-12-16\n480 T2\t451 T3\t2027-01-04\n",
+        "477 T5\t451 T1\t2026-12-16\n477 T6\t480 T2\t2026-12-16\n480 T2\t451 T3\t2027-01-04\n477 T8\tS99\t2026-12-25\n",
     );
     put(&clone.join("specs/9-none/tasks-done.md"), "- [x] T2 done\n");
     let common = clone.join(".git");
@@ -53,6 +53,11 @@ fn a_qualified_wait_resolves_through_the_map_and_reads_its_own_features_box() {
                 "9:T1 (another feature's task: its box not yet ticked)".to_owned()
             ),
             ("9:T4".to_owned(), "9:T4 (no box of 9's)".to_owned()),
+            // now a standalone task, by the key a queue names one by
+            (
+                "standalone:S99".to_owned(),
+                "standalone:S99 (no box of standalone's)".to_owned()
+            ),
         ]
         .into()
     );

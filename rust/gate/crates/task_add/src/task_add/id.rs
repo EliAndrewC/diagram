@@ -127,6 +127,10 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
     for id in filed(&root, Some(&name)) {
         let _ = writeln!(text, "- [x] {id}");
     }
+    // ...and from the task map: a task moved alone leaves no file here, and its id given again would send its old reference to the new task
+    for id in left(&root, name.split('-').next().unwrap_or_default()) {
+        let _ = writeln!(text, "- [x] {id}");
+    }
     let digits: Vec<String> = ID
         .captures_iter(&text)
         .map_while(Result::ok)
@@ -150,11 +154,22 @@ fn filed(root: &Path, name: Option<&str>) -> Vec<String> {
     found
 }
 
-// The next standalone id: one past every one that stands, open or closed, in the tree `root` or on [`REFS`], and past those
+// The ids the task map records as moved out of the feature numbered `number`, "" for the standalone tasks.
+// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
+fn left(root: &Path, number: &str) -> Vec<String> {
+    let moves = moved::read(root).unwrap_or_default().into_iter();
+    moves
+        .filter(|m| m.from.0 == number)
+        .map(|m| m.from.1)
+        .collect()
+}
+
+// The next standalone id: one past every one that stands, open or closed, in the tree `root` or on [`REFS`], past those moved out, and past those
 // [`RESERVED`] holds for `d`, the folder they are written in.
 // PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
 pub(super) fn next_standalone(root: &Path, d: &Path) -> String {
-    let stand = filed(root, None);
+    let mut stand = filed(root, None);
+    stand.extend(left(root, ""));
     let top = stand
         .iter()
         .filter_map(|id| id[1..].parse::<u128>().ok())

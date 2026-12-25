@@ -268,3 +268,42 @@ fn a_task_moved_after_its_code_landed_closes_as_already_built() {
     let at = ["grep", "-h", "the flow's work, reviewed", &tip, "--", TO];
     assert!(!git(&w.root, &at).is_empty());
 }
+
+// One task moved each way and filed by `make file-staged`: the filing's one commit takes all of the move, the file taken out, the new one,
+// the waits renamed and the map, and the task is found on `staging` under its old id.
+// Catches a wait or the map left behind in the coordinator's tree, uncommitted.
+#[test]
+fn one_task_moved_out_and_back_is_filed_whole() {
+    use l7r_records::features::lookup::{task, At};
+    let w = World::new("flow-moved-one");
+    let c = &w.coordinator;
+    put(c, &format!("{SPEC}/tasks/F900.T07.md"), FILE);
+    let waits = "---\nid: S1\ntitle: one\nkind: local/tooling\nwaits-on: F900.T07\n---\n\nWhy.\n";
+    put(c, "specs/open/standalone-tasks/S1.md", waits);
+    git(c, &["add", "-A"]);
+    let filed = |said: Reply| {
+        assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+        git(c, &["commit", "-qm", "moved"]);
+        assert_eq!(git(c, &["status", "--porcelain", "specs"]), "");
+        let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+        assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+        task(At::Rev(&w.root, STAGING), "F900.T07").unwrap().path
+    };
+    let as_it_was = Reply {
+        stdout: String::new(),
+        stderr: String::new(),
+        code: 0,
+    };
+    assert_eq!(filed(as_it_was), format!("{SPEC}/tasks/F900.T07.md"));
+    let one = |a: &[&str]| {
+        let a: Vec<String> = a.iter().map(|w| (*w).to_owned()).collect();
+        l7r_gate_task_add::task_add::task_move::cli(&a, c)
+    };
+    let out = filed(one(&["--one", "T07", "900", "standalone"]));
+    assert_eq!(out, "specs/open/standalone-tasks/S2.md");
+    let shown = |path: &str| git(&w.root, &["show", &format!("{STAGING}:{path}")]);
+    assert!(shown("specs/open/standalone-tasks/S1.md").contains("waits-on: S2\n"));
+    let back = filed(one(&["--one", "S2", "standalone", "900"]));
+    assert_eq!(back, format!("{SPEC}/tasks/F900.T08.md"));
+    assert!(shown("specs/open/standalone-tasks/S1.md").contains("waits-on: F900.T08\n"));
+}

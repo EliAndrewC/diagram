@@ -58,3 +58,11 @@
 - **Taken**: `general_to_standalone`, its two names 498 T12's plan section's, a held task left in place by 498's
   FR-010. `moved_only_at_close` stands for a move into a successor.
 - **Reopens**: a general feature filed again after the move.
+
+## One task moved by itself (2026-12-25, S1522)
+
+- **Weighed**: a command of its own, or the closing move given one task's name.
+- **Rejected**: a command of its own: it would carry the same file, reviews, holds and queue place by a second copy of the code.
+- **Taken**: `one_task_moved`, for the reason in `why.md`. `old_reference_followed` now holds for a standalone task moved into a feature
+  too, which its readers had not followed.
+- **Reopens**: a task that must be moved while its builder works on it.

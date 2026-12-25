@@ -32,10 +32,11 @@ fn unfiled(p: &Pool, key: &str, tasks: (&str, &str), at: &str, w: &str) -> Optio
         ));
     };
     let (f, t) = l7r_records::features::moved::resolve(&p.clone, f, t);
+    let f = l7r_base::names::key_for(&f, &t);
     let (found, at) = if f == key {
         (filed(tasks, &t), at.to_owned())
     } else {
-        let dir = match dir_of(p, &f) {
+        let dir = match dir_of(p, f) {
             Ok(dir) => dir,
             Err(why) => return Some(format!("waits={w}: {why}")),
         };
