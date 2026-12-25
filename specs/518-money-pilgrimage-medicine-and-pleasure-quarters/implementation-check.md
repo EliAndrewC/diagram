@@ -1,0 +1,31 @@
+# What of feature 518 the code implements
+
+Joined from the handoffs of queues A, B and C and the follow-ups at the close (T10, 2026-12-24), every search run again that day. 0250, 0274, 0342,
+0403, 0497, 0538, 0550, 0561 and 0562 are other features' questions this one corrected or added to: all but 0342's line are written here.
+
+- 0250: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'unskilled|day.?wage|day labou?rer|hiyatoi' l7r pool (glossary text only)
+- 0274: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'hemp|amulet|talisman|ofuda' l7r pool (glossary text, and two altar pop-ups that name a talisman; none decides a price)
+- 0342: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'white sugar|ginseng|rhubarb|licorice' l7r pool (glossary text only)
+- 0403: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tegata|sekisho|toll' l7r pool (glossary text, and the river watch's pop-up, which says it takes no toll; none decides a price)
+- 0497: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'masseur|letter-writer|seamstress|umbrella' l7r pool (glossary text only)
+- 0529: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'gambl|dice' l7r pool (glossary text, and the boatmen's altar and notice-board pop-ups; none decides a stake or a price)
+- 0530: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'courtesan|pleasure quarter' l7r pool (glossary text only)
+- 0531: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pilgrim|travel cost' l7r pool (glossary text only)
+- 0532: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pilgrimage' l7r pool (glossary text only)
+- 0533: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'patent medicine|medicine price' l7r pool (no hits)
+- 0534: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ginseng|licorice' l7r pool (no hits)
+- 0538: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'geisha|banquet' l7r pool (glossary text, and the parley room's pop-up, a hall at Pusan; none decides a price)
+- 0539: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pilgrim|travel cost' l7r pool (the same as 0531)
+- 0540: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pilgrimage' l7r pool (the same as 0532)
+- 0541: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'oshi|amulet price' l7r pool (glossary text, and place, work and source names that hold the letters "oshi"; no price)
+- 0542: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pilgrimage club|confraternit' l7r pool (glossary text only)
+- 0543: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'oshi|amulet price' l7r pool (the same as 0541)
+- 0544: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'moxa|acupunct|massage' l7r pool (glossary text only)
+- 0545: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'physician|medicine course' l7r pool (no hits)
+- 0546: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'miuke|buy.?out' l7r pool (no hits)
+- 0547: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'indentur' l7r pool (glossary text only)
+- 0550: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'diviner|geomancer|fortune.?tell' l7r pool (glossary text, and the grave pop-ups, where a geomancer chooses the site; none decides a fee)
+- 0557: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ginseng|licorice' l7r pool (the same as 0534)
+- 0561: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'painter|calligraph' l7r pool (glossary text only)
+- 0562: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'hanging scroll|folding screen' l7r pool (glossary text only)
+- 0589: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'courtesan|pleasure quarter' l7r pool (the same as 0530)

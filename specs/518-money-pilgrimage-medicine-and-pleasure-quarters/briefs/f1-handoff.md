@@ -127,3 +127,12 @@ The brief allows one round and one more, and both were run. Seven units of this 
 - LEAD: 0538 could take more feast prices from the same collection.
 - PAST THE ROUND CAP, not read again by an agent but by this session against the saved source text: 0530 and 0546 (record-format); 0546's note `jpm-three-hundred` (one bracketed gloss; quote-check, translation-check); 0589's sentence on the birthday (quote-check, record-format).
 - Owed, come with develop and not this session's: translation-check on 0104, 0417, 0483, 0485, 0519, 0537 (three) and 0579.
+
+## Session T10
+
+2026-12-24, `pages2`: the close.
+
+- `implementation-check.md` joins the handoffs' lines and adds those of the older questions this feature corrected.
+- KEY=518a-2's last 40 sources: its word half was run again as KEY=518a-2-text (531 sources, all printed; the passages with a sum beside a pilgrim's word were picked out by a script and looked at). Nothing new for 0532 or 0540: the sums of travelers and clubs that bear on them are from works the pages cite, and the last 38 sources are the record's own pages. NOT run again: the half by meaning, which this session's rules leave out for memory; a source among the 40 that only meaning found is unread, and it would be among the lowest ranked. No verdict rests on it.
+- LEAD, not written in: `ehime-kenshi-tabi`'s page also has a journey from Ueno village in Iyo, a "Sanuki road diary", the 26th of the 2nd month to the 2nd of the 3rd, 1814, 26.27 monme in all, beside the ten days of 1812 that 0532 gives.
+- `make record-owed`: nine translation-check units unanswered, on 0104, 0417, 0483, 0485, 0519, 0537 (three) and 0579, none of them a page of this feature.
