@@ -182,6 +182,16 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T20-55-00Z/results.md`: 11 holds in the last week's 488 messages, 7 right; 5 in the 255 before, 4 right.
 
+## The turns the GM did not start stay unread (2026-12-25, 526 T81)
+
+- **Weighed**: `lapse_mended` read on those turns too, by a prompt of their own that asks for the session's own lapses alone, or on the
+  messages that admit a fault in set words; against leaving them unread. It was to go live only where most holds were right.
+- **Taken**: unread, as before. There such a message nearly always says what mends the lapse.
+- **Rejected**: both readings: 6 messages held of 755 read, 1 of them rightly.
+- **Reopens**: a lapse the GM meets, with nothing that mends it, in a message of a turn he did not start.
+- **Measurements**:
+  - `measurements/results/2026-12-25T11-10-00Z/results.md`: 3 held of 700 drawn at random, none right; 3 of the 87 that admit a fault, 1 right.
+
 ## A question our own documents answer (2026-08-24, 516 T72)
 
 - **Weighed**: a ruling asked for whenever a session is in doubt, against the written answer followed unless there is a specific reason not to.

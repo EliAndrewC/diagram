@@ -5,3 +5,5 @@
 - `2026-11-26/escalation-levers/` - the filter run on a cheaper model and on a narrower bundle.
 - `results/2026-12-24T20-55-00Z/` - the small model's reading of 743 messages to the GM for a lapse with nothing that mends it: what it
   held, right and wrong apart, its seconds and tokens.
+- `results/2026-12-25T11-10-00Z/` - the same reading on 755 messages of turns the GM did not start, with a prompt of their own: why those
+  turns stay unread.
