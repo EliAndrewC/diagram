@@ -35,6 +35,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T13 [kind: docs/map] The close, once T01 to T04, T05, T07, T09 and T11 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=521 reports nothing missing (D1, D8; FR-005)
       research: rendering
       verify: `make impl-check F=521` reports nothing missing
+- [ ] T14 [kind: docs/map] Correction of five standing pages by what queue C found (diagram#64, #65), each figure's source and page in qc-handoff.md, qc-handoff-2.md and c3-checks.md under FOR A CORRECTION TASK: 0174, the farmers' petition of 1789-90 gives sums (Kumazawa, pp. 61 and 68) and no price was ever ordered (p. 64); 0369, prices of a farm ox in China are found and Osaka's 250 monme is placed, both in 0582; 0260, a horse by the day in Japan was 32 monme in 1843 (shichu-gosankei-237-ndl, 2588429/17); 0372, an ox stood five or six years in Settsu in 1792, and 0582 has who hired out oxen; 0101 and 0174 point to 0581 for Edo and 0584 for Kyoto, Osaka and the castle towns
+      research: physical
+      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
 - [ ] GM review (make gm-reviewed F=521) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
