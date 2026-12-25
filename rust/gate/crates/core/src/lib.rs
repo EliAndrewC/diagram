@@ -2,6 +2,7 @@
 // of two texts, the records the gate's shell writes (`logs`), and small readers several tools share. The `testkit` feature
 // carries the test helpers the other crates' tests build on.
 
+pub mod blobs;
 pub mod build;
 pub mod change_kind;
 pub mod checks;

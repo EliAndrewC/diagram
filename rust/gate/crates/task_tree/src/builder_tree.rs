@@ -877,7 +877,7 @@ pub use env::Env;
 use env::{apply_words, knobs, land_words, sampler_words};
 use held::held;
 #[cfg(test)]
-use held::{differs, held_of};
+use held::{differing, held_of};
 #[cfg(test)]
 use standing::size_word;
 

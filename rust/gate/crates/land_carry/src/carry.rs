@@ -71,7 +71,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use l7r_gate_core::{blobs, Reply};
 use l7r_records::features::marks;
 
 use super::unfinished::{git, git_dir, lines, refusals};
@@ -405,8 +405,8 @@ pub fn missing(
         .collect();
     // asked of the commit's own files alone, by their literal paths: the no-commit form's `diff` stats only the files it is given, where
     // a `diff` of the whole tree takes a tenth of a second or more
-    let moved = if own.is_empty() {
-        Vec::new()
+    let moved: HashSet<String> = if own.is_empty() {
+        HashSet::new()
     } else {
         let ask = [
             &[
@@ -422,30 +422,29 @@ pub fn missing(
         .concat();
         let paths: Vec<&str> = own.iter().map(String::as_str).collect();
         lines(&git(root, &[ask, paths].concat())?.1)
+            .into_iter()
+            .collect()
     };
+    let ruled = |path: &str| kept.iter().any(|k| k.starts_with(&format!("{path} (")));
+    // the files neither settles, whose blobs are asked together: a git for each took 43 s of one hand-in (S1605)
+    let left: Vec<&str> = own
+        .iter()
+        .map(String::as_str)
+        .filter(|p| !moved.contains(*p) && !ruled(p))
+        .collect();
+    let held = match form {
+        Form::Commit => blobs::at(root, "HEAD", &left)?,
+        Form::NoCommit => blobs::here(root, &left)?,
+    };
+    let theirs = blobs::at(root, sha, &left)?;
     let mut lacks = Vec::new();
-    for path in &own {
-        let blob = |rev: &str| {
-            git(
-                root,
-                &["rev-parse", "-q", "--verify", &format!("{rev}:{path}")],
-            )
-        };
-        // the working tree's blob, as `rev-parse` answers a commit's: absent is `(1, "")`
-        let held = match form {
-            Form::Commit => blob("HEAD")?,
-            Form::NoCommit if root.join(path).exists() => git(root, &["hash-object", "--", path])?,
-            Form::NoCommit => (1, String::new()),
-        };
-        let ruled = kept.iter().any(|k| k.starts_with(&format!("{path} (")));
-        let stands = ruled
-            || moved.contains(path)
-            || held == blob(sha)?
+    for ((path, held), theirs) in left.into_iter().zip(held).zip(theirs) {
+        let stands = held == theirs
             || change_held(root, sha, path, form)?
-            || (held.0 != 0 && deleted::kept(root, before, sha, path)?)
+            || (held.is_none() && deleted::kept(root, before, sha, path)?)
             || generated::kept(root, before, sha, path, &standing(root, path, form)?)?;
         if !stands {
-            lacks.push(path.clone());
+            lacks.push(path.to_owned());
         }
     }
     Ok((own.len(), lacks))

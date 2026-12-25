@@ -1,5 +1,7 @@
 // The clone's tree moved to a filing's commit, its uncommitted edits kept, or stopped where a file moved under the filing.
 
+use l7r_gate_core::blobs;
+
 use super::*;
 
 // What [`under`]'s note says, which the filing's reply reads to name where the clone stands.
@@ -43,9 +45,20 @@ fn over_its_own(tree: &Path, to: &str) -> Result<(), String> {
     }
     let others = must_raw(tree, &["ls-files", "--others", "-z"])?;
     let mut cleared = false;
-    for p in others.split('\0').filter(|p| !p.is_empty()) {
-        let (rc, theirs) = git(tree, &["rev-parse", "-q", "--verify", &format!("{to}:{p}")])?;
-        if rc == 0 && must(tree, &["hash-object", "--", p])? == theirs.trim() {
+    // a name with a line end cannot be asked in the list: such a file is kept, as another writer's
+    let others: Vec<&str> = others
+        .split('\0')
+        .filter(|p| !p.is_empty() && !p.contains('\n'))
+        .collect();
+    let theirs = blobs::at(tree, to, &others)?;
+    let (others, theirs): (Vec<&str>, Vec<Option<String>>) = others
+        .into_iter()
+        .zip(theirs)
+        .filter(|(_, t)| t.is_some())
+        .unzip();
+    let ours = blobs::here(tree, &others)?;
+    for ((p, ours), theirs) in others.into_iter().zip(ours).zip(theirs) {
+        if ours == theirs {
             std::fs::remove_file(tree.join(p)).map_err(|e| format!("{p}: {e}"))?;
             cleared = true;
         }

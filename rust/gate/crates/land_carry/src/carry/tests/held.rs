@@ -2,8 +2,10 @@
 // route, among others. The union driver then merges the pick to HEAD's own text, so the carry moves nothing there, and HEAD's blob is
 // not the commit's.
 
+use std::cell::Cell;
 use std::fmt::Write as _;
 use std::path::PathBuf;
+use std::rc::Rc;
 
 use l7r_base::tempdir::TempDir;
 
@@ -252,4 +254,51 @@ fn a_moved_file_the_base_still_holds_dropped_from_the_tree_is_not_held() {
     let text = module("l7r_lane", "rust/shared/queue");
     let (_dir, root, sha) = moved_away("held-moved-standing", &text, false);
     assert_eq!(verified(&root, &sha, &[]), Ok(dropped()));
+}
+
+// The git commands the end's check asks of a commit of `files` files and one more: HEAD holds the files already, by another commit, and
+// lacks the one more. `ruled`: a rule resolved them all.
+fn asked_for(tag: &str, files: usize, form: Form, ruled: bool) -> usize {
+    let (dir, root) = repo(tag);
+    let builder = dir.join("builder");
+    let path = builder.to_string_lossy().into_owned();
+    git(&root, &["worktree", "add", "-q", "-b", "builder", &path]);
+    let names: Vec<String> = (0..files).map(|n| format!("docs/{n:02}.md")).collect();
+    let every: Vec<(&str, &str)> = names.iter().map(|n| (n.as_str(), n.as_str())).collect();
+    let more = [("docs/05-lost.md", "lost\n")];
+    commit(&builder, "T1: many", &[&every[..], &more].concat());
+    commit(&root, "the same by another route", &every);
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    let mut kept = vec!["docs/05-lost.md (a rule)".to_owned()];
+    kept.extend(names.iter().map(|n| format!("{n} (a rule)")));
+    let (kept, lost) = if ruled {
+        (kept, vec![])
+    } else {
+        (vec![], vec!["docs/05-lost.md".to_owned()])
+    };
+    // every start is counted and none answered here
+    let started = Rc::new(Cell::new(0));
+    let count = Rc::clone(&started);
+    let before = l7r_base::spawn::answering(Some(Rc::new(move |_, _| {
+        count.set(count.get() + 1);
+        None
+    })));
+    let said = missing(&root, &sha, "HEAD", &kept, form);
+    l7r_base::spawn::answering(before);
+    assert_eq!(said, Ok((files + 1, lost)));
+    started.get()
+}
+
+// A hand-in of 4,113 files started a git for each, 43 s of it (S1605). Would catch a question asked of each file again, and an answer
+// given to the file beside its own: the one file lost is named out of the middle of the list.
+#[test]
+fn the_end_asks_git_as_often_of_many_files_as_of_few() {
+    for (form, tag) in [(Form::Commit, "commit"), (Form::NoCommit, "work")] {
+        let few = asked_for(&format!("carry-few-{tag}"), 3, form, false);
+        let many = asked_for(&format!("carry-many-{tag}"), 40, form, false);
+        assert_eq!(few, many);
+        // files a rule resolved are asked nothing: the commit's own names and the one diff alone
+        let ruled = asked_for(&format!("carry-ruled-{tag}"), 40, form, true);
+        assert!(ruled < few, "{ruled} of {few}");
+    }
 }

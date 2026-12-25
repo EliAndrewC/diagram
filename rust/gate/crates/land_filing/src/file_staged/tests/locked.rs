@@ -57,9 +57,13 @@ fn the_clone_goes_back_to_its_commit_over_untracked_copies_of_its_own_files() {
     // the stopped merge's leftovers: the clone at staging's tip, the held draft on disk, untracked
     git(&w.root, &["checkout", "-q", "--detach", &tip]);
     put(&w.root, "specs/482-new/request.md", "# Request\n");
+    // beside it, a draft the commit has nothing of, and one whose name holds a line end, which git's lists cannot ask: both are left
+    let drafts = ["a-draft.md", "two\nlines.md"];
+    drafts.map(|d| put(&w.root, d, "draft\n"));
     let note = onto(&w.root, &tip, &head);
     assert_eq!(note, Ok(None));
     assert_eq!(w.rev("HEAD"), head);
+    drafts.map(|d| std::fs::remove_file(w.root.join(d)).unwrap());
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
     // a file in the way that is not the commit's own text is another writer's: kept, the checkout's refusal said
     git(&w.root, &["checkout", "-q", "--detach", &tip]);

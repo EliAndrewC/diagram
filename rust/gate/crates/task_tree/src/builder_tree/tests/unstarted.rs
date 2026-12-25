@@ -7,7 +7,8 @@ use std::path::Path;
 use std::process::{ExitStatus, Output};
 
 use super::super::base::tip_of;
-use super::super::{differs, held_of};
+use super::super::{differing, held, held_of};
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo, put};
 
 // A git start that failed, as one does with a bad address.
 fn unstarted() -> io::Result<Output> {
@@ -30,22 +31,30 @@ fn ran(code: i32, out: &str) -> io::Result<Output> {
 #[test]
 fn a_status_that_did_not_start_holds_the_tree_and_says_why() {
     // a parked tree whose status could not be read is held, or the handout would check it out over its work
-    let held = held_of(unstarted(), &|_| false);
+    let held = held_of(unstarted(), &|_| Vec::new());
     assert_eq!(
         held,
         ["(git status did not start: Bad address (os error 14) - its paths unread, so the tree is held)"]
     );
-    // a status that ran: its paths, those `differs` keeps
-    let ran = held_of(ran(0, " M a.py\0?? b.py\0"), &|p| p == "b.py");
+    // a status that ran: its paths, those `differing` keeps
+    let ran = held_of(ran(0, " M a.py\0?? b.py\0"), &|p| {
+        assert_eq!(p, ["a.py", "b.py"]);
+        vec!["b.py".to_owned()]
+    });
     assert_eq!(ran, ["b.py"]);
 }
 
 #[test]
-fn a_path_whose_blob_could_not_be_read_differs() {
-    assert!(differs(&unstarted(), &unstarted()));
-    assert!(differs(&ran(0, "abc\n"), &unstarted()));
-    assert!(!differs(&ran(0, "abc\n"), &ran(0, "abc")));
-    assert!(differs(&ran(0, "abc"), &ran(1, "")));
+fn paths_whose_blobs_could_not_be_read_all_differ() {
+    let unread = || Err("git: Bad address".to_owned());
+    let ids =
+        |a: Option<&str>, b: Option<&str>| Ok(vec![a.map(str::to_owned), b.map(str::to_owned)]);
+    let of = |here, there| differing(&["a", "b"], here, there);
+    assert_eq!(of(unread(), unread()), ["a", "b"]);
+    assert_eq!(of(ids(Some("1"), None), unread()), ["a", "b"]);
+    assert_eq!(of(ids(Some("1"), Some("2")), ids(Some("1"), None)), ["b"]);
+    // gone from both: nothing to lose
+    assert!(of(ids(Some("1"), None), ids(Some("1"), None)).is_empty());
 }
 
 #[test]
@@ -146,4 +155,31 @@ fn a_git_directory_git_could_not_start_to_name_is_said_never_guessed() {
     let _told = crate::told::repo("gate-task-elsewhere");
     let outside = super::super::tree_git_dir(dir.path()).unwrap_err();
     assert!(outside.starts_with("git could not name "), "{outside}");
+}
+
+// Would catch a git started again for each uncommitted path (S1605: thousands of them, a git each, at one hand-in), and a path told by
+// its neighbor's answer.
+#[test]
+fn a_tree_s_paths_are_asked_together_and_those_the_target_holds_are_no_loss() {
+    let asked_of = |tag: &str, paths: usize| {
+        let dir = held_repo(tag);
+        for n in 0..paths {
+            commit(&dir, &format!("f{n:02}.md"), &format!("{n}\n"));
+        }
+        // the target holds every file; HEAD holds none of them, and one stands otherwise in the tree
+        git(&dir, &["branch", "target"]);
+        for n in 0..paths {
+            std::fs::remove_file(dir.join(format!("f{n:02}.md"))).unwrap();
+        }
+        git(&dir, &["add", "-A"]);
+        git(&dir, &["commit", "-qm", "none"]);
+        for n in 0..paths {
+            put(&dir, &format!("f{n:02}.md"), &format!("{n}\n"));
+        }
+        put(&dir, "f01.md", "mine\n");
+        let before = l7r_base::testkit::git::asked();
+        assert_eq!(held(&dir, "target"), ["f01.md"]);
+        l7r_base::testkit::git::asked() - before
+    };
+    assert_eq!(asked_of("held-few", 3), asked_of("held-many", 30));
 }
