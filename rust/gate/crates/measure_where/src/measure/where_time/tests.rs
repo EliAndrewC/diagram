@@ -10,7 +10,7 @@ use super::*;
 
 fn evs(list: &[Value]) -> Vec<Event> {
     list.iter()
-        .map(|v| v.as_object().unwrap().clone())
+        .map(|v| v.as_object().unwrap().clone().into())
         .collect()
 }
 
@@ -66,7 +66,8 @@ fn categories_go_to_buckets_and_gaps_to_tasks() {
         let row = json!({"tool": "Skill", "cat": cat})
             .as_object()
             .cloned()
-            .unwrap();
+            .unwrap()
+            .into();
         assert_eq!(bucket(&pre_cat(&row, "done")), "feature step", "{cat}");
     }
 }

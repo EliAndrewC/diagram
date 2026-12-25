@@ -11,6 +11,7 @@ fn phase(make: &str, t0: &str, t1: &str) -> Event {
         .as_object()
         .unwrap()
         .clone()
+        .into()
 }
 
 fn t(hms: &str) -> f64 {
@@ -31,7 +32,8 @@ fn the_correctness_tiers_lines_are_one_category_of_minutes_their_spans_unioned_n
         json!({"ev": "Phase", "make": "check-tier"})
             .as_object()
             .unwrap()
-            .clone(),
+            .clone()
+            .into(),
     ];
     let mut l = Ledger::default();
     check_tier(&mut l, &aside, (t("06:00:00"), t("06:10:00")));
@@ -48,7 +50,7 @@ fn the_correctness_tiers_lines_are_one_category_of_minutes_their_spans_unioned_n
 
 fn wait(t0: &str, t1: &str) -> Event {
     let mut p = phase("check-tier", t0, t1);
-    p.insert("step".to_owned(), json!("slot-wait"));
+    p.insert("step", &json!("slot-wait"));
     p
 }
 

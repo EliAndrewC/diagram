@@ -126,10 +126,12 @@ pub fn attribute(
     for mut e in events {
         if on(&e, "tool") {
             if on(&e, "by") {
-                e.entry("how").or_insert_with(|| Value::from("hook"));
+                if e.get("how").is_none() {
+                    e.insert("how", &Value::from("hook"));
+                }
             } else if let Some(aid) = calls.get(&s(&e, "id")).filter(|a| !a.is_empty()) {
-                e.insert("by".into(), Value::from(aid.clone()));
-                e.insert("how".into(), Value::from("transcript"));
+                e.insert("by", &Value::from(aid.clone()));
+                e.insert("how", &Value::from("transcript"));
             } else if !is(&e, "tool", "Agent") {
                 let t = t_of(&e)?;
                 let hit = wins.get(&s(&e, "sid")).and_then(|w| {
@@ -137,8 +139,8 @@ pub fn attribute(
                         .find(|(a, b, aid)| *a <= t && t <= *b && !found.contains(aid))
                 });
                 if let Some((_, _, aid)) = hit {
-                    e.insert("by".into(), Value::from(aid.clone()));
-                    e.insert("how".into(), Value::from("window"));
+                    e.insert("by", &Value::from(aid.clone()));
+                    e.insert("how", &Value::from("window"));
                 }
             }
         }
@@ -235,7 +237,7 @@ pub fn foreground_spans(events: &[Event]) -> Result<Vec<Span>, Raised> {
                 .get(&or_s(e, "aid"))
                 .is_some_and(|st| st.iter().any(|s| t0 <= *s && *s <= t1));
             if hit {
-                out.push((t0, t1, or_text(get(a, "agent"), "subagent")));
+                out.push((t0, t1, or_text(&get(a, "agent"), "subagent")));
             }
         }
     }
@@ -454,7 +456,7 @@ impl<'a> Phases<'a> {
             let t = t_of(e)?;
             if start <= t && t <= end {
                 let ms = if on(e, "ms") {
-                    py_float_of(get(e, "ms"))?
+                    py_float_of(&get(e, "ms"))?
                 } else {
                     0.0
                 };

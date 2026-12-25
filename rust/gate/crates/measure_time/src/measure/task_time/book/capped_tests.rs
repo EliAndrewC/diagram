@@ -1,8 +1,9 @@
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use serde_json::json;
 
-use super::super::super::super::events::ts;
+use super::super::super::super::events::{or_s, ts};
 use super::super::super::SOFT_CAP;
 use super::super::tests::{at, booked_to, by_cat, line, post, pre};
 use super::windows;
@@ -38,7 +39,7 @@ fn the_time_from_the_soft_caps_stop_to_its_raise_is_waiting_on_the_soft_cap() {
         post("05:11", "Read", "r1", "", &none),
         line(&json!({"t": at("06:00"), "sid": "s", "ev": "Stop", "inflight": []})),
     ];
-    let commands = HashMap::from([("b1".to_owned(), "cargo test -p x".to_owned())]);
+    let commands = HashMap::from([("b1".into(), "cargo test -p x".into())]);
     let window = (at("00:00"), at("06:00"));
     let plain = by_cat(&booked_to(
         &stream,
@@ -58,9 +59,9 @@ fn the_time_from_the_soft_caps_stop_to_its_raise_is_waiting_on_the_soft_cap() {
         cap("03:00", "s", "cap", 80, &u),
     ]);
     stream.sort_by(|a, b| {
-        ts(a["t"].as_str().unwrap())
+        ts(&or_s(a, "t"))
             .unwrap()
-            .total_cmp(&ts(b["t"].as_str().unwrap()).unwrap())
+            .total_cmp(&ts(&or_s(b, "t")).unwrap())
     });
     let capped = by_cat(&booked_to(
         &stream,
@@ -123,18 +124,18 @@ fn a_wait_and_a_tier_piece_inside_the_window_are_booked_to_the_cap_under_no_task
     let seg = |t0: f64, t1: f64, task: &str, what: What| Seg {
         t0,
         t1,
-        key: ("471".to_owned(), task.to_owned()),
-        who: "s:s".to_owned(),
+        key: ("471".to_owned(), task.to_owned()).into(),
+        who: "s:s".into(),
         what,
     };
     let windows = vec![("s".to_owned(), 10.0, 20.0)];
     let segs = vec![
-        seg(0.0, 15.0, "T1", What::Wait(Vec::new(), "x".to_owned())),
-        seg(12.0, 18.0, "second tier: T2", What::Own("idle".to_owned())),
+        seg(0.0, 15.0, "T1", What::Wait(Rc::default(), "x".into())),
+        seg(12.0, 18.0, "second tier: T2", What::Own("idle".into())),
         seg(12.0, 18.0, "T3", What::Run(0)),
     ];
     let got = super::split(segs.clone(), "s:s", &windows);
-    let soft = |s: &Seg| matches!(&s.what, What::Wait(_, c) if c == SOFT_CAP);
+    let soft = |s: &Seg| matches!(&s.what, What::Wait(_, c) if **c == *SOFT_CAP);
     assert_eq!(got.len(), 4, "{got:?}");
     assert!(!soft(&got[0]) && got[0].t1 <= 10.0, "{got:?}");
     assert!(soft(&got[1]) && got[1].key.1 == "T1");

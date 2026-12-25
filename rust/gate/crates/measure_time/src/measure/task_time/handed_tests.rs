@@ -15,6 +15,7 @@ fn line(task: &str, step: &str, (t0, t1): (&str, &str), code: i32) -> Event {
     .as_object()
     .unwrap()
     .clone()
+    .into()
 }
 
 fn r(step: &str, n: usize, (median, lo, hi, sum): (f64, f64, f64, f64)) -> Row {
@@ -52,7 +53,7 @@ fn a_hand_ins_lines_are_one_row_a_step() {
     ];
     // a landing's line is no hand-in's
     let mut land = line("T1", "end", ("01:00:00", "01:00:30"), 0);
-    land.insert("src".to_owned(), json!("land"));
+    land.insert("src", &json!("land"));
     aside.push(land);
     let window = (ts(&at("00:30:00")).unwrap(), ts(&at("03:00:00")).unwrap());
     let h = of(&aside, window).unwrap();
@@ -98,11 +99,11 @@ fn no_hand_in_is_one_line_and_an_unnamed_step_comes_last() {
     assert_eq!(steps, ["lane-start", "later", BETWEEN, "end"]);
     // a line whose span is no time is refused, as the report's other readers refuse one
     let mut bad = line("T1", "found", ("01:00:00", "01:00:01"), 0);
-    bad.insert("t0".to_owned(), json!("no time"));
+    bad.insert("t0", &json!("no time"));
     let aside = [bad, line("T1", "end", ("01:00:00", "01:00:02"), 0)];
     assert!(of(&aside, (0.0, f64::MAX)).is_err());
     let mut bad_end = line("T1", "end", ("01:00:00", "01:00:02"), 0);
-    bad_end.insert("t".to_owned(), json!(1));
+    bad_end.insert("t", &json!(1));
     assert!(of(&[bad_end], (0.0, f64::MAX)).is_err());
 }
 

@@ -81,21 +81,23 @@ const MONITOR: usize = AGENT + 2;
 //
 // An agent line's time the reader cannot read.
 pub fn flight(runs: &Runs, agents: &[Event], stream: &[Event], end: f64) -> Result<Flight, Raised> {
-    let mine: std::collections::HashSet<String> = stream
-        .iter()
-        .flat_map(|e| [or_s(e, "aid"), or_s(e, "by")])
-        .collect();
+    // grown name by name: collected, it would make room for two names a line before it saw that they repeat
+    let mut mine = std::collections::HashSet::new();
+    for e in stream {
+        mine.insert(or_s(e, "aid"));
+        mine.insert(or_s(e, "by"));
+    }
     let mut f = Flight::default();
     for r in runs.runs.iter().filter(|r| r.bg) {
         let named = PRECEDENCE
             .iter()
             .position(|b| *b == r.bucket && *b != "other");
         f.by_id
-            .entry(r.bg_id.clone())
+            .entry(r.bg_id.to_string())
             .or_default()
             .push(f.fliers.len());
         f.fliers.push(Flier {
-            sid: r.sid.clone(),
+            sid: r.sid.to_string(),
             theirs: !r.by.is_empty(),
             t0: r.t0,
             t1: r.t1,
@@ -130,7 +132,7 @@ pub fn flight(runs: &Runs, agents: &[Event], stream: &[Event], end: f64) -> Resu
                     tasks.entry(aid.clone()).or_insert(task);
                 }
                 if let Some(tok) = (!start)
-                    .then(|| super::spent::Tok::of(get(e, "tok"), get(e, "adv")))
+                    .then(|| super::spent::Tok::of(&get(e, "tok"), &get(e, "adv")))
                     .flatten()
                 {
                     toks.insert(aid, tok);
@@ -271,8 +273,8 @@ impl Flight {
             kind: "monitor",
             ..Flier::default()
         };
-        let named = opener.and_then(|e| get(e, "inflight").as_array());
-        let cands: Vec<&Flier> = match named {
+        let named = opener.map(|e| get(e, "inflight"));
+        let cands: Vec<&Flier> = match named.as_ref().and_then(serde_json::Value::as_array) {
             Some(list) => list
                 .iter()
                 .flat_map(|x| {

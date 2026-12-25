@@ -29,6 +29,7 @@
 // mark.
 
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use super::super::super::shared::split_own;
 use super::{is_wait, ran, Cand, Ix, Key, SESSION_CHECKS};
@@ -184,26 +185,18 @@ pub enum Blocks {
     // No task: waited on, never blocking (a detached wait loop of the session's own).
     Nothing,
     // This key: a batch's, or the session's own (`-`).
-    Task(Key),
+    Task(Rc<Key>),
 }
 
 impl Ix<'_> {
-    // Sets every run's and every agent's key ([`Ix::run_booking`]). `pre_key` is, for each call, its line's key and whether the
+    // Sets every run's and every agent's key ([`Ix::run_booking`]). `pre_key` is, for each run, its call's line's key and whether the
     // mark alone named it.
-    pub(super) fn book_keys(&mut self, pre_key: &HashMap<&str, (Key, bool)>) {
-        let run_pre: Vec<(Key, bool)> = self
-            .w
-            .runs
-            .runs
-            .iter()
-            .map(|r| {
-                let (k, fb) = pre_key.get(r.id.as_str()).cloned().unwrap_or_default();
-                ((k.0, r.task.clone()), fb)
-            })
-            .collect();
-        for (i, (key, fb)) in run_pre.into_iter().enumerate() {
-            let (key, batch, blocks) = self.run_booking(i, key, fb);
-            self.run_key.push(key);
+    pub(super) fn book_keys(&mut self, pre_key: &[(Rc<Key>, bool)]) {
+        let runs = self.w.runs.runs.iter().zip(pre_key);
+        for (i, (r, (k, fb))) in runs.enumerate() {
+            let key = (k.0.clone(), r.task.to_string());
+            let (key, batch, blocks) = self.run_booking(i, key, *fb);
+            self.run_key.push(self.names.key(key));
             self.tier_run.push(batch);
             self.run_blocks.push(blocks);
         }
@@ -233,32 +226,32 @@ impl Ix<'_> {
         let has = |list: &[&str]| makes.iter().any(|m| list.contains(&m.as_str()));
         if let Some(b) = self.batch_of_run(i, &key.0, has(&["land"])) {
             let k = self.w.batches[b].key();
-            return (k.clone(), Some(b), Blocks::Task(k));
+            return (k.clone(), Some(b), Blocks::Task(k.into()));
         }
         // a carry held behind a running gate, or refused by it, is that gate's batch's (`gates.rs`)
         if let Some(k) = self.held_carry(i, &makes) {
-            return (k.clone(), None, Blocks::Task(k));
+            return (k.clone(), None, Blocks::Task(k.into()));
         }
         if let Some(k) = self
             .w
             .carried
-            .get(&r.id)
+            .get(r.id.as_str())
             // a bundle's carry is keyed to its first task, never to a task named `T324,T345`
             .and_then(|c| self.resolve(&super::super::held::first(c), None, &key.0))
         {
-            return (k.clone(), None, Blocks::Task(k));
+            return (k.clone(), None, Blocks::Task(k.into()));
         }
         let own = r.by.is_empty() && fb;
         let none = (key.0.clone(), "-".to_owned());
         if own && has(&SESSION_CHECKS) {
             let k = self.batch_at(&key.0, r.t0).unwrap_or(none);
-            return (k.clone(), None, Blocks::Task(k));
+            return (k.clone(), None, Blocks::Task(k.into()));
         }
         if own && r.bg {
             let blocks = if is_wait(&self.run_cats[i].0) {
                 Blocks::Nothing
             } else {
-                Blocks::Task(none.clone())
+                Blocks::Task(none.clone().into())
             };
             return (none, None, blocks);
         }

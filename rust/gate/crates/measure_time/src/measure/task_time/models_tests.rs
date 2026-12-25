@@ -113,7 +113,7 @@ fn the_split_sums_to_the_unsplit_figures_and_the_concurrency_is_time_weighted() 
         json!({"t": "2026-11-25T10:00:06Z", "sid": "s", "ev": "PreToolUse", "id": "u1", "feature": "451-x", "names": ["T1"]}),
     ]
     .iter()
-    .map(|v| v.as_object().unwrap().clone())
+    .map(|v| v.as_object().unwrap().clone().into())
     .collect();
     let at = ts("2026-11-25T10:00:05Z").unwrap();
     let late = ts("2026-11-25T10:00:20Z").unwrap();
@@ -126,14 +126,14 @@ fn the_split_sums_to_the_unsplit_figures_and_the_concurrency_is_time_weighted() 
             Call {
                 at,
                 tok: tok(10.0),
-                uses: vec![("u1".to_owned(), vec!["T1".to_owned()])],
-                model: "a".to_owned(),
+                uses: vec![("u1".into(), vec!["T1".to_owned()])],
+                model: "a".into(),
             },
             Call {
                 at: late,
                 tok: tok(20.0),
                 uses: Vec::new(),
-                model: "b".to_owned(),
+                model: "b".into(),
             },
         ],
     )]);

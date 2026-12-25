@@ -6,7 +6,7 @@ use super::*;
 
 fn evs(list: &[Value]) -> Vec<Event> {
     list.iter()
-        .map(|v| v.as_object().unwrap().clone())
+        .map(|v| v.as_object().unwrap().clone().into())
         .collect()
 }
 

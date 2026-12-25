@@ -13,7 +13,7 @@ use super::*;
 // The session dispatches builder B (T1), which starts a background wait loop at 00:21 (to 05:00) and stops at `b_stop`; the session
 // then dispatches builder D (T2) and from 01:00 waits with both the loop and D in flight; D stops at 02:00, the session is woken at
 // 02:05.
-fn day(b_stop: &str) -> (Vec<Event>, Vec<Event>, HashMap<String, String>) {
+fn day(b_stop: &str) -> (Vec<Event>, Vec<Event>, HashMap<Word, Word>) {
     let none = json!({});
     let t2 = json!({"task": "T2"});
     let mut stream = vec![
@@ -51,17 +51,14 @@ fn day(b_stop: &str) -> (Vec<Event>, Vec<Event>, HashMap<String, String>) {
         line(&json!({"t": at("02:10"), "sid": "s", "ev": "Stop", "inflight": []})),
     ];
     stream.sort_by(|a, b| {
-        ts(a["t"].as_str().unwrap())
+        ts(&or_s(a, "t"))
             .unwrap()
-            .total_cmp(&ts(b["t"].as_str().unwrap()).unwrap())
+            .total_cmp(&ts(&or_s(b, "t")).unwrap())
     });
     let aside = vec![line(
         &json!({"t": at("05:00"), "sid": "s", "ev": "BgEnd", "id": "b1"}),
     )];
-    let commands = HashMap::from([(
-        "b1".to_owned(),
-        "until [ -s /tmp/x ]; do sleep 5; done".to_owned(),
-    )]);
+    let commands = HashMap::from([("b1".into(), "until [ -s /tmp/x ]; do sleep 5; done".into())]);
     (stream, aside, commands)
 }
 

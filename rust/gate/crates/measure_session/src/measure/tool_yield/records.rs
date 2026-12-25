@@ -16,7 +16,7 @@ use l7r_gate_core::measure::tool_inventory::{ending, read_text};
 use l7r_records::features::splitlines;
 use serde_json::{Map, Value};
 
-use super::super::events::{or_s, py_str, re, truthy, ts, Raised};
+use super::super::events::{field as or_s, py_str, re, truthy, ts, Raised};
 use super::{entry, guard_kind, Tools, DAY};
 
 type Row = Map<String, Value>;

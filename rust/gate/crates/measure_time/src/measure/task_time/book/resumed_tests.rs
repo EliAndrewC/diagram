@@ -16,7 +16,9 @@ fn agent(ev: &str, t: &str, aid: &str, kind: &str) -> Event {
 
 fn turn(ev: &str, t: &str, extra: &serde_json::Value) -> Event {
     let mut e = line(&json!({"t": at(t), "sid": "s", "ev": ev}));
-    e.extend(extra.as_object().unwrap().clone());
+    for (k, v) in extra.as_object().unwrap() {
+        e.insert(k, v);
+    }
     e
 }
 
@@ -245,7 +247,7 @@ fn a_start_after_a_line_of_its_own_is_a_resumption() {
 fn a_builders_own_path_is_its_spans_not_its_stopped_stretches() {
     let (mut stream, aside) = builder_day();
     for e in stream.iter_mut().filter(|e| or_s(e, "id") == "e1") {
-        e.insert("task".to_owned(), json!("T9"));
+        e.insert("task", &json!("T9"));
     }
     let l = booked_to(
         &stream,

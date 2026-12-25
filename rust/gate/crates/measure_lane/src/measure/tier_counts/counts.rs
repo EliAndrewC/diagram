@@ -236,8 +236,8 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
     let mut c = Counts::default();
     let values: Vec<Value> = logs.lane.iter().map(|(_, v)| v.clone()).collect();
     let lane = Lane::new(&logs.lane, &values);
-    let pool: Vec<Value> = logs.pool.iter().map(|(_, v)| v.clone()).collect();
-    let all = hand_ins(&pool);
+    // the copy is let go once read
+    let all = hand_ins(&logs.pool.iter().map(|(_, v)| v.clone()).collect::<Vec<_>>());
     for (t, v) in logs.pool.iter().filter(|(t, _)| inside(*t)) {
         match v["event"].as_str() {
             Some("done") if v["handed_in"] == true => {

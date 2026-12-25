@@ -8,7 +8,7 @@ use serde_json::json;
 use super::super::book::Key;
 use super::super::turns::{self, Turns};
 use super::{key_at, segments, Timed, Warm};
-use crate::measure::events::{ts, Event};
+use crate::measure::events::{ts, Event, Word};
 use crate::measure::where_time::columns::spent::Tok;
 use crate::measure::where_time::columns::Agent;
 
@@ -51,9 +51,9 @@ fn agent(aid: &str, kind: &str, task: &str) -> Agent {
 // Builder A: T1, then (warm) the bundle T2,T3, then (warm) another feature's T7; builder B: T9, reported, and still calling at
 // 01:40 but after A woke for the 01:30 brief; T4's warm brief no reported builder calls after; R a review agent, never split.
 fn timed() -> Timed {
-    let calls = |xs: &[(&str, f64)]| -> Vec<(f64, Tok, String)> {
+    let calls = |xs: &[(&str, f64)]| -> Vec<(f64, Tok, Word)> {
         xs.iter()
-            .map(|(u, o)| (at(u), tok(*o), "m".to_owned()))
+            .map(|(u, o)| (at(u), tok(*o), "m".into()))
             .collect()
     };
     HashMap::from([
@@ -132,6 +132,7 @@ fn turns_books_each_warm_call_to_its_brief_and_the_window_keeps_them_all() {
                 .as_object()
                 .unwrap()
                 .clone()
+                .into()
         })
         .collect();
     let calls: HashMap<String, usize> = t.iter().map(|(a, c)| (a.clone(), c.len())).collect();
@@ -198,14 +199,8 @@ fn a_builder_with_no_first_brief_is_never_given_a_warm_one() {
     let mut a = agents().to_vec();
     // no calls: B; no feature: D; no brief names its task: C
     a.push(agent("C", "general-purpose", "T99"));
-    t.insert(
-        "C".to_owned(),
-        vec![(at("01:31:00"), tok(1.0), "m".to_owned())],
-    );
-    t.insert(
-        "D".to_owned(),
-        vec![(at("01:31:00"), tok(1.0), "m".to_owned())],
-    );
+    t.insert("C".to_owned(), vec![(at("01:31:00"), tok(1.0), "m".into())]);
+    t.insert("D".to_owned(), vec![(at("01:31:00"), tok(1.0), "m".into())]);
     a.push(agent("D", "general-purpose", "T1"));
     let w = Warm {
         pools: &pools,

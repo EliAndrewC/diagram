@@ -69,7 +69,7 @@ fn each_transcript_is_read_once_and_an_old_one_not_at_all() {
     assert_eq!(n.get("agent-old.jsonl"), None, "{n:?}");
     // the one pass reads the enqueue rows, the calls and the usage alike
     assert!(got.enqueued.contains_key("toolu_q"), "{:?}", got.enqueued);
-    assert_eq!(got.commands["toolu_b"], "make quick");
+    assert_eq!(got.commands[&Word::from("toolu_b")], "make quick");
     assert_eq!(
         got.calls,
         HashMap::from([("new".to_owned(), 1), ("old".to_owned(), 0)])
@@ -86,4 +86,23 @@ fn an_unbounded_window_reads_an_old_transcript() {
     let n = reads();
     assert_eq!(n.get("agent-old.jsonl"), Some(&1), "{n:?}");
     assert_eq!(got.calls["old"], 1);
+}
+
+// Red if a piece were cut inside a line, or a row longer than a piece dropped: a call's command or its tokens would be lost there.
+#[test]
+fn a_transcript_is_given_in_pieces_that_end_where_a_line_does() {
+    let d = crate::checks::scratch("where-pieces");
+    let p = d.join("s.jsonl");
+    std::fs::write(&p, b"ab\ncd\n0123456789\ne\xff").unwrap();
+    let of = |piece: usize, p: &std::path::Path| {
+        let mut out = Vec::new();
+        pieces(p, piece, &mut |t| out.push(t.to_owned()));
+        out
+    };
+    assert_eq!(of(5, &p), ["ab\ncd\n", "0123456789\n", "e\u{fffd}"]);
+    assert_eq!(of(100, &p), ["ab\ncd\n0123456789\ne\u{fffd}"]);
+    // an empty one is given once, so its session is named with no calls, and one that is not there is not given
+    std::fs::write(&p, "").unwrap();
+    assert_eq!(of(5, &p), [""]);
+    assert_eq!(of(5, &d.join("none")), Vec::<String>::new());
 }

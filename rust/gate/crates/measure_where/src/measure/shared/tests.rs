@@ -152,20 +152,20 @@ fn an_agent_and_a_turn_have_one_category_each() {
 // A run whose log line named no target.
 fn run_of(id: &str) -> Run {
     Run {
-        id: id.to_owned(),
+        id: id.into(),
         t0: 0.0,
         t1: 1.0,
-        sid: String::new(),
-        by: String::new(),
-        bg_id: String::new(),
+        sid: "".into(),
+        by: "".into(),
+        bg_id: "".into(),
         makes: Vec::new(),
         bucket: "other",
-        task: String::new(),
+        task: "".into(),
         bg: false,
         open: false,
         split: Split::default(),
         failed: false,
-        tree: String::new(),
+        tree: "".into(),
     }
 }
 
@@ -199,7 +199,7 @@ fn a_run_is_booked_by_the_targets_it_ran() {
             "make no-such-goal",
         ),
     ] {
-        let commands = HashMap::from([("r".to_owned(), command.to_owned())]);
+        let commands = HashMap::from([("r".into(), command.into())]);
         let got = cats::run_cat(&run_of("r"), &commands);
         assert_eq!(got, (cat.to_owned(), label.to_owned()), "{command}");
     }

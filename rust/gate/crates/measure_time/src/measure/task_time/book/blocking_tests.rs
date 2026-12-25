@@ -28,9 +28,9 @@ fn a_wait_past_the_depth_bound_is_booked_to_its_fallback() {
     let seg = Seg {
         t0: 0.0,
         t1: 4.0,
-        key: key.clone(),
-        who: String::new(),
-        what: What::Wait(Vec::new(), NOTHING.to_owned()),
+        key: key.clone().into(),
+        who: "".into(),
+        what: What::Wait(Rc::default(), NOTHING.into()),
     };
     let mut l = Ledger::default();
     ix.book_seg(&mut l, &seg, (1.0, 3.0), Some(&seg.key), 8);
@@ -43,12 +43,12 @@ fn a_command_books_what_it_runs_not_what_it_mentions() {
     // The log lines name no target here. The one whose target the guard's table knows is booked by the table, and the others are listed
     // by name.
     let cmd = HashMap::from([
-        ("y".to_owned(), "cd /c && make rust-test CRATE=x".to_owned()),
+        ("y".into(), "cd /c && make rust-test CRATE=x".into()),
         (
-            "u".to_owned(),
-            "cd /c && ap(){ make apply-edits FROM=x; }; ap a".to_owned(),
+            "u".into(),
+            "cd /c && ap(){ make apply-edits FROM=x; }; ap a".into(),
         ),
-        ("v".to_owned(), "make -s reserve KIND=registry".to_owned()),
+        ("v".into(), "make -s reserve KIND=registry".into()),
     ]);
     for (id, want) in [
         ("y", ("tests", "make rust-test")),
@@ -94,7 +94,7 @@ fn a_wait_with_nothing_in_flight_is_classed_by_what_came_before_and_after_it() {
     let class = |ev: &str, c: &str| {
         assert_eq!(
             ix.after_stop("s:s", &stop, &next(ev), 10.0),
-            What::Wait(Vec::new(), c.to_owned())
+            What::Wait(Rc::default(), c.into())
         );
     };
     class("UserPromptSubmit", NOTHING_WOKEN);
@@ -108,9 +108,9 @@ fn a_wait_with_nothing_in_flight_is_classed_by_what_came_before_and_after_it() {
     let seg = Seg {
         t0: 0.0,
         t1: 10.0,
-        key: key.clone(),
-        who: String::new(),
-        what: What::Wait(Vec::new(), NOTHING_WOKEN.to_owned()),
+        key: key.clone().into(),
+        who: "".into(),
+        what: What::Wait(Rc::default(), NOTHING_WOKEN.into()),
     };
     let mut l = Ledger::default();
     ix.book_seg(&mut l, &seg, (0.0, 10.0), Some(&seg.key), 0);
@@ -147,9 +147,9 @@ fn a_page_session_blocks_only_the_task_its_brief_names() {
     let seg = Seg {
         t0: 0.0,
         t1: 10.0,
-        key: key.clone(),
-        who: String::new(),
-        what: What::Wait(vec![Cand::Agent(0), Cand::Pages], MONITOR.to_owned()),
+        key: key.clone().into(),
+        who: "".into(),
+        what: What::Wait([Cand::Agent(0), Cand::Pages].into(), MONITOR.into()),
     };
     let booked = |pages: &[Page]| {
         let world = World {
@@ -359,9 +359,9 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
     let seg = Seg {
         t0: 0.0,
         t1: 10.0,
-        key: t5.clone(),
-        who: "s:".to_owned(),
-        what: What::Wait(all.to_vec(), MONITOR.to_owned()),
+        key: t5.clone().into(),
+        who: "s:".into(),
+        what: What::Wait(all.into(), MONITOR.into()),
     };
     ix.book_seg(&mut waited, &seg, (0.0, 10.0), Some(&t5), 0);
     assert_eq!((tasks(&waited, "T5"), tasks(&waited, "T4")), (10.0, 6.0));
@@ -370,7 +370,7 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
     // The session is in its OWN turn on T5. The turn blocks T5, and the passes in flight still block T4 for 6 s.
     let mut turn = Ledger::default();
     let own = Seg {
-        what: What::Own(tool_cat("main session", "Read")),
+        what: What::Own(tool_cat("main session", "Read").into()),
         ..seg
     };
     ix.book_seg(&mut turn, &own, (0.0, 10.0), Some(&t5), 0);

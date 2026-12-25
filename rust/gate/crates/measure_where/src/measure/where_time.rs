@@ -25,8 +25,8 @@ use l7r_gate_core::record::py_lines;
 use serde_json::Value;
 
 use super::events::{
-    cmp_f, event_logs, fixed, get, git, hhmm, is, lines_of, load_all, need, on, py_str, s,
-    spec_dir, t_of, ts, turn_lines, with_turns, Event, Raised, Tally, FOREIGN, IDLE_CAP_S,
+    cmp_f, event_logs, fixed, git, hhmm, is, lines_of, load_all, need, on, py_str, s, spec_dir,
+    t_of, ts, turn_lines, with_turns, Event, Raised, Tally, FOREIGN, IDLE_CAP_S,
 };
 use super::feature_report::tables::tool_cat;
 use super::reply;
@@ -148,7 +148,7 @@ pub fn task_at(starts: &[(f64, String)], t: f64) -> String {
 fn window_class(evs: &[&Event], i: usize) -> Result<&'static str, Raised> {
     for e in evs[i + 1..].iter().filter(|e| !on(e, FOREIGN)) {
         if need(e, "ev")? == "UserPromptSubmit" {
-            if !e.get("gm").is_none_or(super::events::truthy) {
+            if !e.get("gm").is_none_or(|v| super::events::truthy(&v)) {
                 return Ok(WAIT_WORK);
             }
             return Ok(if t_of(e)? - t_of(evs[i])? > IDLE_CAP_S {
@@ -222,7 +222,7 @@ pub fn transcript_inputs(
                 let Some(rec) = rec.as_object() else {
                     return Err("AttributeError: a transcript line is no object".to_owned());
                 };
-                let msg = get(rec, "message");
+                let msg = rec.get("message").unwrap_or(&Value::Null);
                 let content = if super::events::truthy(msg) {
                     msg.as_object()
                         .ok_or_else(|| {
@@ -244,8 +244,9 @@ pub fn transcript_inputs(
                     _ => &[],
                 };
                 for c in blocks.iter().filter_map(Value::as_object) {
-                    if is(c, "type", "tool_use") {
-                        out.insert(s(c, "id"), dumps(get(c, "input"), None, true));
+                    let of = |k: &str| c.get(k).unwrap_or(&Value::Null);
+                    if of("type") == "tool_use" {
+                        out.insert(py_str(of("id")), dumps(of("input"), None, true));
                     }
                 }
             }
@@ -596,19 +597,20 @@ fn starts(root: &Path, name: &str, since: &str) -> Result<Vec<(f64, String)>, Ra
     let mut last_before: Option<(f64, String)> = None;
     for x in py_lines(&text).into_iter().filter(|x| !strip(x).is_empty()) {
         let r: Value = serde_json::from_str(x).map_err(|e| format!("JSONDecodeError: {e}"))?;
-        let r = r
-            .as_object()
-            .ok_or_else(|| "AttributeError: a task start is no object".to_owned())?;
-        if get(r, "feature").as_str() != Some(name) {
+        let Value::Object(r) = r else {
+            return Err("AttributeError: a task start is no object".to_owned());
+        };
+        let r = Event::from(r);
+        if !is(&r, "feature", name) {
             continue;
         }
-        let utc = || match need(r, "utc")? {
-            Value::String(u) => Ok(u.as_str()),
+        let utc = || match need(&r, "utc")? {
+            Value::String(u) => Ok(u),
             _ => Err("TypeError: a task start's time is no text".to_owned()),
         };
-        let start = (ts(utc()?)?, py_str(need(r, "task")?));
+        let start = (ts(&utc()?)?, py_str(&need(&r, "task")?));
         // before SINCE by the same text comparison the events are cut by (`load_events`), so the window opens on one instant
-        if !since.is_empty() && utc()? < since {
+        if !since.is_empty() && utc()?.as_str() < since {
             if last_before
                 .as_ref()
                 .is_none_or(|b| cmp_f(start.0, b.0).is_ge())

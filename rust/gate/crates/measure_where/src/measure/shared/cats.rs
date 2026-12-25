@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use l7r_base::make::{invoked, DEFAULT_GOAL};
 use l7r_event_log::guards::event_log_hooks::{agent_category, bucket_of};
 
+use super::super::events::Word;
 use super::super::where_time::columns::{Run, PRECEDENCE};
 
 // What the names of a main session's time with nothing in flight begin with. Each class is named by what came just before and after the
@@ -111,7 +112,7 @@ pub fn review_kind(target: &str) -> &'static str {
 // The make targets that a run ran: the ones its log line names, else those its command runs, not ones it only mentions.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the map `read_subagents` makes")]
-pub fn ran(r: &Run, commands: &HashMap<String, String>) -> Vec<String> {
+pub fn ran(r: &Run, commands: &HashMap<Word, Word>) -> Vec<String> {
     if !r.makes.is_empty() {
         return r.makes.clone();
     }
@@ -126,7 +127,7 @@ pub fn ran(r: &Run, commands: &HashMap<String, String>) -> Vec<String> {
 // A run's category without its phases, and its label in the table of targets.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the map `read_subagents` makes")]
-pub fn run_cat(r: &Run, commands: &HashMap<String, String>) -> (String, String) {
+pub fn run_cat(r: &Run, commands: &HashMap<Word, Word>) -> (String, String) {
     let found = ran(r, commands);
     let (makes, bucket) = if r.makes.is_empty() {
         let buckets: Vec<&str> = found.iter().map(|m| bucket_of(m)).collect();

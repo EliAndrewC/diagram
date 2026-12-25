@@ -44,7 +44,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::super::events::{is, or_s, re, ts, Event};
+use super::super::events::{is, re, ts, Event, Word};
 use super::super::where_time::columns::Runs;
 use super::book::Batch;
 use super::held::{holder, Hold};
@@ -190,7 +190,7 @@ pub struct Records<'a> {
     // The stream's lines (a failed call's `PostToolUseFailure`).
     pub stream: &'a [Event],
     // Each call's command.
-    pub commands: &'a std::collections::HashMap<String, String>,
+    pub commands: &'a std::collections::HashMap<Word, Word>,
     // The pool's `done` rows.
     pub dones: &'a [Done],
     // The pool's handouts.
@@ -202,11 +202,11 @@ pub struct Records<'a> {
 // Each refused handout's wait, `(from, to)` (the second source above), `hi` the window's end.
 #[must_use]
 pub fn refusals(r: &Records, hi: f64) -> Vec<(f64, f64)> {
-    let failed: HashSet<String> = r
+    let failed: HashSet<Word> = r
         .stream
         .iter()
         .filter(|e| is(e, "ev", "PostToolUseFailure"))
-        .map(|e| or_s(e, "id"))
+        .map(|e| e.word("id"))
         .collect();
     let mut out = Vec::new();
     for run in r.runs.runs.iter().filter(|x| {
@@ -216,7 +216,7 @@ pub fn refusals(r: &Records, hi: f64) -> Vec<(f64, f64)> {
                 .iter()
                 .any(|m| m == "builder-tree" || m == "builder-brief")
     }) {
-        let command = r.commands.get(&run.id).map_or("", String::as_str);
+        let command = r.commands.get(&run.id).map_or("", |c| c.as_str());
         let Ok(Some(c)) = TASK.captures(command) else {
             continue;
         };

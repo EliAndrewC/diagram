@@ -26,7 +26,10 @@ pub fn listing(out: &mut String, whole: &Ledger, key: &Key) {
         return;
     };
     let mut rows: Vec<&Ran> = rans.iter().collect();
-    rows.sort_by(|a, b| a.t0.total_cmp(&b.t0).then(a.tree.cmp(&b.tree)));
+    rows.sort_by(|a, b| {
+        a.t0.total_cmp(&b.t0)
+            .then(a.tree.as_str().cmp(b.tree.as_str()))
+    });
     let _ = write!(
         out,
         "Its counted lines (451 T522), the runs behind its unit-test runs, coverage runs, compiles and link heals, by start, each one's seconds less its waits on a build slot:\n\n\

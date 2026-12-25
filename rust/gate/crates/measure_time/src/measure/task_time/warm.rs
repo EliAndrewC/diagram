@@ -22,7 +22,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use super::super::events::ts;
+use super::super::events::{ts, Word};
 use super::super::where_time::columns::spent::Tok;
 use super::super::where_time::columns::Agent;
 use super::book::{review_cat, Key};
@@ -33,7 +33,7 @@ use super::held::holder;
 pub type Segments = HashMap<String, Vec<(f64, Key)>>;
 
 // Each agent's model calls in time order: (when, tokens, model).
-pub type Timed = HashMap<String, Vec<(f64, Tok, String)>>;
+pub type Timed = HashMap<String, Vec<(f64, Tok, Word)>>;
 
 // What the split reads.
 pub struct Warm<'a> {

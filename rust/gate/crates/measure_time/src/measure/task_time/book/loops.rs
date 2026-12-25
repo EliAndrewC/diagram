@@ -48,11 +48,11 @@ impl Ix<'_> {
     // The run `i`'s listing, made at its first booking.
     fn loop_row<'l>(&self, l: &'l mut Ledger, i: usize) -> &'l mut Loop {
         let r = &self.w.runs.runs[i];
-        l.loops.entry(r.id.clone()).or_insert_with(|| Loop {
+        l.loops.entry(r.id.to_string()).or_insert_with(|| Loop {
             by: if r.by.is_empty() {
                 format!("s:{}", r.sid)
             } else {
-                r.by.clone()
+                r.by.to_string()
             },
             span: (r.t0, r.t1),
             reported: self.loop_reported(i),

@@ -18,7 +18,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::super::events::{get, is, or_s, Event};
+use super::super::events::{get, is, or_s, Event, Word};
 use super::super::where_time::columns::spent::{add_call, add_models, Call, Models, Tok};
 use super::super::where_time::columns::Agent;
 use super::book::{review_cat, Key};
@@ -131,7 +131,7 @@ pub fn of(
     let (mut split, mut window): Split = (HashMap::new(), ByModel::default());
     let mut feature: HashMap<String, String> = HashMap::new();
     // the session's own tool lines by tool-use id: (the line's feature, the tasks it names, none for a line without the field)
-    let mut own: HashMap<String, (String, Option<Vec<String>>)> = HashMap::new();
+    let mut own: HashMap<Word, (Word, Option<Vec<String>>)> = HashMap::new();
     for e in stream {
         let aid = or_s(e, "aid");
         if !aid.is_empty() {
@@ -143,7 +143,7 @@ pub fn of(
                     .filter_map(|v| v.as_str().map(str::to_owned))
                     .collect()
             });
-            own.insert(or_s(e, "id"), (or_s(e, "feature"), names));
+            own.insert(e.word("id"), (e.word("feature"), names));
         }
     }
     let segs = read
@@ -209,7 +209,7 @@ pub fn of(
             let line = own.get(id);
             let names = line.and_then(|(_, n)| n.as_ref()).unwrap_or(said);
             let task = names.first()?;
-            Some(line.map(|(f, _)| (f.clone(), task.clone())))
+            Some(line.map(|(f, _)| (f.to_string(), task.clone())))
         });
         let why = match named {
             Some(Some(k)) if ends.get(&k).is_none_or(|end| call.at <= *end) => {

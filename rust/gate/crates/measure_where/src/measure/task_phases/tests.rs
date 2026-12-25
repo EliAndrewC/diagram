@@ -8,7 +8,7 @@ use super::*;
 
 fn evs(list: &[Value]) -> Vec<Event> {
     list.iter()
-        .map(|v| v.as_object().unwrap().clone())
+        .map(|v| v.as_object().unwrap().clone().into())
         .collect()
 }
 
@@ -32,7 +32,8 @@ fn a_cohort_or_gate_run_is_measured() {
         (json!({"make": "verify-wait", "cat": "gate"}), true),
         (json!({"cat": "gate"}), false),
     ] {
-        assert_eq!(measured_run(e.as_object().unwrap()), want, "{e}");
+        let got = measured_run(&e.as_object().unwrap().clone().into());
+        assert_eq!(got, want, "{e}");
     }
 }
 

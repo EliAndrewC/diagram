@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 use serde_json::json;
 
+use super::super::super::events::Word;
 use super::super::super::where_time::columns::{Run, Runs, Split};
 use super::super::book::{Attempt, Batch};
 use super::super::held::Hold;
@@ -196,20 +197,20 @@ fn the_places_each_second_are_the_count_the_latest_handout_line_names() {
 
 fn run(id: &str, by: &str, make: &str) -> Run {
     Run {
-        id: id.to_owned(),
+        id: id.into(),
         t0: 100.0,
         t1: 101.0,
-        sid: "s".to_owned(),
-        by: by.to_owned(),
-        bg_id: String::new(),
+        sid: "s".into(),
+        by: by.into(),
+        bg_id: "".into(),
         makes: vec![make.to_owned()],
         bucket: "other",
-        task: "T9".to_owned(),
+        task: "T9".into(),
         bg: false,
         open: false,
         split: Split::default(),
         failed: false,
-        tree: String::new(),
+        tree: "".into(),
     }
 }
 
@@ -233,10 +234,10 @@ fn a_refusal_waits_from_its_failure_to_the_task_s_next_handout_or_carry() {
         .iter()
         .map(|id| {
             let v = json!({"ev": "PostToolUseFailure", "id": id});
-            serde_json::from_value(v).unwrap()
+            v.as_object().unwrap().clone().into()
         })
         .collect();
-    let commands: HashMap<String, String> = [
+    let commands: HashMap<Word, Word> = [
         ("a", "make builder-tree T=T1 F=451"),
         ("b", "make builder-brief T=\"T2\" F=451"),
         ("c", "make builder-tree F=451"),
@@ -246,7 +247,7 @@ fn a_refusal_waits_from_its_failure_to_the_task_s_next_handout_or_carry() {
         ("g", "make builder-tree T=T1 F=451"),
         ("h", "make builder-tree T=T4 F=451"),
     ]
-    .map(|(k, v)| (k.to_owned(), v.to_owned()))
+    .map(|(k, v)| (k.into(), v.into()))
     .into();
     let dones = vec![
         (50.0, vec!["T1".to_owned()]),

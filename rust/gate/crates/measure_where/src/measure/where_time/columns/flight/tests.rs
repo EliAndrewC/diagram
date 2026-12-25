@@ -7,25 +7,25 @@ use super::super::{Run, Runs, Split};
 use super::*;
 
 fn ev(v: &Value) -> Event {
-    v.as_object().unwrap().clone()
+    v.as_object().unwrap().clone().into()
 }
 
 fn run(id: &str, bg: &str, by: &str, bucket: &'static str, (t0, t1): (f64, f64)) -> Run {
     Run {
-        id: id.to_owned(),
+        id: id.into(),
         t0,
         t1,
-        sid: "s".to_owned(),
-        by: by.to_owned(),
-        bg_id: bg.to_owned(),
+        sid: "s".into(),
+        by: by.into(),
+        bg_id: bg.into(),
         makes: Vec::new(),
         bucket,
-        task: "-".to_owned(),
+        task: "-".into(),
         bg: !bg.is_empty(),
         open: false,
         split: Split::default(),
         failed: false,
-        tree: String::new(),
+        tree: "".into(),
     }
 }
 

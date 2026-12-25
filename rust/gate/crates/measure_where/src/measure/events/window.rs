@@ -2,11 +2,11 @@
 // every line only for [`super::load_cut`] to drop most of them was much of the time `make task-time` took. A line's time is read from its
 // raw text where that is safe ([`lean::raw`]), else by a serde scan that builds no value.
 
+use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::sync::LazyLock;
 
 use l7r_base::py_text::strip;
-use l7r_event_log::guards::event_log_hooks::read::universal;
 use serde_json::Value;
 
 use memchr::memmem::Finder;
@@ -15,6 +15,7 @@ use super::super::lean::{
     self,
     raw::{Key, Raw},
 };
+use super::Raised;
 
 // What [`dropped`] searches each line for. The finders are built once, because `str::contains` and `str::find` build their searcher again
 // on every call, which cost several percent of the whole command.
@@ -22,31 +23,47 @@ static T: LazyLock<Key> = LazyLock::new(|| Key::new("t"));
 static BG_END: LazyLock<Finder<'static>> = LazyLock::new(|| Finder::new(b"\"BgEnd\""));
 static PHASE: LazyLock<Finder<'static>> = LazyLock::new(|| Finder::new(b"\"Phase\""));
 
-// The lines of an event log, those [`dropped`] names left out unparsed. A line whose `t` is missing or no text is parsed all the same and
-// left to the loader, which passes over the first and raises an error for the second. A line that is no JSON is passed over.
+// The fields no report reads, dropped as a line is read: the names of the tests that a part of a crate's run was held to, `only`
+// (`rustc/only.rs`, 343 MB of the 640 MB of lines that nine days of logs held, 2026-12-25), the crates a build reached beside its own,
+// `wide`, and the files a call wrote, `writes`. The readers of the last two parse the logs themselves.
+// PROCESS: NONE
+const UNREAD: [&str; 3] = ["only", "wide", "writes"];
+
+// Each line of an event log given to `each`, those [`dropped`] names left out unparsed. The log is read a line at a time and never held
+// whole. A line whose `t` is missing or no text is parsed all the same and left to the loader, which passes over the first and raises an
+// error for the second. A line that is no JSON is passed over.
+//
+// # Errors
+//
+// The log cannot be read, or `each` raises one.
 pub fn read(
     path: &Path,
     (since, until): (&str, &str),
     stream_until: &str,
-) -> std::io::Result<Vec<Value>> {
-    Ok(text(std::fs::read(path)?)
-        .split('\n')
-        .map(strip)
-        .filter(|l| !l.is_empty() && !dropped(l, (since, until), stream_until))
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .collect())
-}
-
-// A log's text: invalid UTF-8 replaced, and each `\r\n` and `\r` made a `\n`. The text is copied only where one of these changes it: the
-// logs the hooks write need neither, and copying a whole log twice took a noticeable part of the time.
-fn text(bytes: Vec<u8>) -> String {
-    let text = String::from_utf8(bytes)
-        .unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned());
-    if text.contains('\r') {
-        universal(&text)
-    } else {
-        text
+    each: &mut dyn FnMut(Value) -> Result<(), Raised>,
+) -> Result<(), Raised> {
+    let bad = |e: std::io::Error| format!("OSError: {}: {e}", path.display());
+    let mut file = BufReader::new(std::fs::File::open(path).map_err(bad)?);
+    let mut line = Vec::new();
+    while file.read_until(b'\n', &mut line).map_err(bad)? > 0 {
+        // invalid UTF-8 is replaced, and a `\r` ends a line as a `\n` does
+        for l in String::from_utf8_lossy(&line).split('\r').map(strip) {
+            if l.is_empty() || dropped(l, (since, until), stream_until) {
+                continue;
+            }
+            let Ok(mut v) = serde_json::from_str::<Value>(l) else {
+                continue;
+            };
+            if let Some(fields) = v.as_object_mut() {
+                for key in UNREAD {
+                    fields.shift_remove(key);
+                }
+            }
+            each(v)?;
+        }
+        line.clear();
     }
+    Ok(())
 }
 
 // Whether the loader would drop `line` for its time: `t` is empty, outside [since, until], or past `stream_until` on a line that is of no

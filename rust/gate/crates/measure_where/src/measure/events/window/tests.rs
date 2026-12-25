@@ -1,7 +1,8 @@
 // What the window leaves unparsed must be exactly what the loader would have dropped, or the report changes.
 
 use super::super::{load_cut, s, Event};
-use super::{dropped, text};
+use super::{dropped, read};
+use serde_json::Value;
 
 const W: (&str, &str) = ("2026-11-01T08", "");
 
@@ -90,9 +91,36 @@ fn the_stream_is_cut_at_its_end_and_the_set_aside_lines_read_on() {
 }
 
 #[test]
-fn a_log_is_read_as_read_jsonl_reads_it_copied_only_where_that_changes_it() {
-    // Nothing to change: the bytes are taken as they are.
-    assert_eq!(text(b"{\"t\":\"a\"}\n{}".to_vec()), "{\"t\":\"a\"}\n{}");
-    assert_eq!(text(b"a\r\nb\rc".to_vec()), "a\nb\nc");
-    assert_eq!(text(b"a\xff\r\nb".to_vec()), "a\u{fffd}\nb");
+fn a_log_is_read_a_line_at_a_time_as_read_jsonl_reads_it() {
+    let d = crate::checks::scratch("measure-events-lines");
+    let p = d.join("a.jsonl");
+    // a `\r` ends a line as a `\n` does, invalid UTF-8 is replaced, a line that is no JSON is passed over, and the log's last line is read
+    // with no `\n` after it
+    std::fs::write(
+        &p,
+        b"{\"t\":\"1\"}\r\n{\"t\":\"2\"}\r{\"t\":\"3\xff\"}\n\n{cut\n[4]\n{\"t\":\"5\",\"only\":\"a b\",\"wide\":[\"c\"],\"writes\":[\"f\"],\"src\":\"rust\"}",
+    )
+    .unwrap();
+    let mut got = Vec::new();
+    let mut take = |v: Value| {
+        got.push(v.to_string());
+        Ok(())
+    };
+    read(&p, ("", ""), "", &mut take).unwrap();
+    let want = [
+        r#"{"t":"1"}"#,
+        r#"{"t":"2"}"#,
+        "{\"t\":\"3\u{fffd}\"}",
+        "[4]",
+        // the names of the tests a run was held to are left out: no report reads them
+        r#"{"t":"5","src":"rust"}"#,
+    ];
+    assert_eq!(got, want);
+    // the first error ends the reading, and a log that is not there is one
+    assert_eq!(
+        read(&p, ("", ""), "", &mut |_| Err("no".to_owned())),
+        Err("no".to_owned())
+    );
+    let gone = read(&d.join("none"), ("", ""), "", &mut |_| Ok(())).unwrap_err();
+    assert!(gone.starts_with("OSError: "), "{gone}");
 }

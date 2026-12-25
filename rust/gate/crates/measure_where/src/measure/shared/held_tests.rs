@@ -2,8 +2,8 @@
 
 use serde_json::{json, Value};
 
-use super::{first, holder, holds, of, retask, Hold};
-use crate::measure::events::{or_s, ts, Event};
+use super::{first, holder, holds, logs, of, retask, Hold};
+use crate::measure::events::{get, or_s, ts, Event};
 
 fn at(hm: &str) -> String {
     format!("2026-11-26T{hm}:00Z")
@@ -33,7 +33,7 @@ fn phase(tree: &str, hm: &str, task: &str, feature: &str) -> Event {
     if !feature.is_empty() {
         v["feature"] = json!(feature);
     }
-    v.as_object().unwrap().clone()
+    v.as_object().unwrap().clone().into()
 }
 
 #[test]
@@ -134,12 +134,14 @@ fn a_phase_line_takes_its_tree_s_holder_s_first_task_and_keeps_its_own_elsewhere
         json!({"ev": "Phase", "clone": "/c/a", "task": "T9", "feature": "451-x"})
             .as_object()
             .unwrap()
-            .clone(),
+            .clone()
+            .into(),
         // never a line that is no phase
         json!({"ev": "BgEnd", "clone": "/c/a", "t0": at("10:25"), "task": "T9", "feature": "451-x"})
             .as_object()
             .unwrap()
-            .clone(),
+            .clone()
+            .into(),
     ];
     retask(&mut lines, &held, "900-z");
     let tasks: Vec<String> = lines.iter().map(|e| or_s(e, "task")).collect();
@@ -150,9 +152,9 @@ fn a_phase_line_takes_its_tree_s_holder_s_first_task_and_keeps_its_own_elsewhere
     // `home` is the feature of a line that carries none
     let mut bare = vec![phase("a", "10:25", "T9", "")];
     retask(&mut bare, &held, "451-x");
-    assert_eq!(bare[0].get("task"), Some(&Value::String("T2".to_owned())));
+    assert_eq!(bare[0].get("task"), Some(Value::String("T2".to_owned())));
     // a held line names its holder's tasks for the tie, and one filed under no feature is the holder's
-    assert_eq!(bare[0].get("held_for"), Some(&json!(["T2", "T3"])));
+    assert_eq!(bare[0].get("held_for"), Some(json!(["T2", "T3"])));
     let mut unfiled = vec![
         phase("a", "10:25", "", "_unassigned"),
         phase("a", "10:15", "", "_unassigned"),
@@ -160,7 +162,7 @@ fn a_phase_line_takes_its_tree_s_holder_s_first_task_and_keeps_its_own_elsewhere
     retask(&mut unfiled, &held, "");
     let got: Vec<(String, bool)> = unfiled
         .iter()
-        .map(|e| (or_s(e, "task"), e.contains_key("held_for")))
+        .map(|e| (or_s(e, "task"), e.get("held_for").is_some()))
         .collect();
     assert_eq!(got, [("T2".to_owned(), true), (String::new(), false)]);
 }
@@ -213,7 +215,8 @@ fn a_task_qualified_by_its_own_feature_s_number_is_read_as_its_plain_id() {
         json!({"ev": "PreToolUse", "task": "473:T03", "feature": "473-y"})
             .as_object()
             .unwrap()
-            .clone(),
+            .clone()
+            .into(),
     );
     retask(&mut lines, &held, "_unassigned");
     let tasks: Vec<String> = lines.iter().map(|e| or_s(e, "task")).collect();
@@ -221,5 +224,23 @@ fn a_task_qualified_by_its_own_feature_s_number_is_read_as_its_plain_id() {
         tasks,
         ["T48", "T18", "T18", "T51", "461:T189", "4x:T1", "464:T51", "T03"]
     );
-    assert_eq!(lines[0]["held_for"], json!(["T48", "T18", "461:T189"]));
+    assert_eq!(
+        get(&lines[0], "held_for"),
+        json!(["T48", "T18", "461:T189"])
+    );
+}
+
+// Red if what a hand-in was built on were kept (46 MB of a pool log's 50), or any other word of the log lost.
+#[test]
+fn a_pool_log_is_read_without_what_a_hand_in_was_built_on() {
+    let d = l7r_base::tempdir::TempDir::new("held-unread");
+    let done = "{\"utc\":\"u\",\"event\":\"done\",\"built_on\":[\"a\",\"b\"],\"commit\":\"c\"}\n";
+    let take = row("10:00", "take", "/c/b1", "451 T1");
+    let base = clone_with(
+        &d,
+        "x",
+        &[done.to_owned(), take.clone(), "no JSON".to_owned()],
+    );
+    let said = format!("{{\"utc\":\"u\",\"event\":\"done\",\"commit\":\"c\"}}\n{take}no JSON");
+    assert_eq!(logs(&[base, d.join("none")]), [said, String::new()]);
 }

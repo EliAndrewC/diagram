@@ -52,7 +52,8 @@ fn time(line: &str) -> Option<f64> {
 
 // A line's phase, where it is one of a category.
 fn phase(line: &str) -> Option<Phase> {
-    let row: Event = serde_json::from_str(line).ok()?;
+    let fields: serde_json::Map<String, serde_json::Value> = serde_json::from_str(line).ok()?;
+    let row = Event::from(fields);
     let at = |k: &str| ts(&or_s(&row, k)).ok();
     let cat = category(&row).filter(|_| !scratch_wait(&row))?;
     Some(Phase {

@@ -254,7 +254,7 @@ fn a_landing_naming_no_tasks_and_a_row_naming_no_message_are_read_as_far_as_they
         v.as_object_mut()
             .unwrap()
             .extend(extra.as_object().unwrap().clone());
-        v.as_object().unwrap().clone()
+        v.as_object().unwrap().clone().into()
     };
     let aside = [
         end(json!({"task": "T07"})),
@@ -406,7 +406,7 @@ fn a_plan_re_round_is_a_later_round_of_one_review_on_one_subject() {
     let events: Vec<_> = own
         .iter()
         .filter(|v| v["t"].as_str().unwrap() <= at("08:30:00").as_str())
-        .map(|v| v.as_object().unwrap().clone())
+        .map(|v| v.as_object().unwrap().clone().into())
         .collect();
     let (_, rounds) = super::super::super::feature_report::tables::dispatches(&events).unwrap();
     let past_first = |check: &str| {

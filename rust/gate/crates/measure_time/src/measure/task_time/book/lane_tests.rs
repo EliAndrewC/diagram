@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use super::super::super::events::{ts, Event};
+use super::super::super::events::{get, or_s, ts, Event};
 use super::lane::{book, key_of, of, own_rows, read, tag, union, LaneRun, LANE_GATE, TAG};
 use super::tier::{is_tier, Attempt, Batch};
 use super::Ledger;
@@ -17,6 +17,7 @@ fn phase(tree: &str, t0: &str, t1: &str) -> Event {
     .as_object()
     .unwrap()
     .clone()
+    .into()
 }
 
 fn run(batch: &str, n: u64, t0: &str, t1: &str) -> LaneRun {
@@ -81,7 +82,7 @@ fn the_lanes_tree_is_the_layouts_and_its_lines_are_tagged() {
     assert_eq!(runs[0].tree, "land");
     let mut aside = [phase("land", "09:01:00", "09:02:00")];
     tag(&mut aside, &runs);
-    assert_eq!(aside[0][TAG], json!("lane-13 1"));
+    assert_eq!(get(&aside[0], TAG), json!("lane-13 1"));
 }
 
 #[test]
@@ -107,29 +108,28 @@ fn the_lanes_lines_are_tagged_by_tree_and_span_and_booked_as_minutes_of_their_ba
         json!({"ev": "Phase", "clone": "/c/c-land", "t0": "no time"})
             .as_object()
             .unwrap()
-            .clone(),
+            .clone()
+            .into(),
         json!({"ev": "BgEnd", "clone": "/c/c-land", "t0": "2026-11-29T09:01:00Z"})
             .as_object()
             .unwrap()
-            .clone(),
+            .clone()
+            .into(),
     ];
     tag(&mut aside, &runs);
-    let tags: Vec<Option<&str>> = aside
-        .iter()
-        .map(|e| e.get(TAG).and_then(|v| v.as_str()))
-        .collect();
+    let tags: Vec<String> = aside.iter().map(|e| or_s(e, TAG)).collect();
     assert_eq!(
         tags,
         [
-            Some("lane-13 1"),
-            Some("lane-13 1"),
-            Some("lane-13 1"),
-            Some("lane-13 2"),
-            Some("lane-21 1"),
-            None,
-            None,
-            None,
-            None
+            "lane-13 1",
+            "lane-13 1",
+            "lane-13 1",
+            "lane-13 2",
+            "lane-21 1",
+            "",
+            "",
+            "",
+            ""
         ]
     );
     let landing = batch(&["T05", "T13"], "09:20:01");
@@ -208,7 +208,7 @@ fn a_run_no_line_is_tagged_for_and_a_line_of_another_tree_book_nothing() {
         run("lane-22", 1, "11:00:00", "11:05:00"),
     ];
     let mut stray = phase("c-t269", "10:00:00", "10:04:00");
-    stray.insert(TAG.to_owned(), json!("lane-21 1"));
+    stray.insert(TAG, &json!("lane-21 1"));
     let mut l = Ledger::default();
     book(&mut l, &[stray], &runs, &[], (t("09:00:00"), t("12:00:00")));
     assert!(l.cells.is_empty());
@@ -262,9 +262,9 @@ fn a_lane_runs_slot_waits_are_booked_as_waiting_on_a_build_slot_the_rest_its_gat
         phase("c-land", "10:00:00", "10:04:00"),
         phase("c-land", "10:01:00", "10:02:00"),
     ];
-    lines[1].insert("step".to_owned(), json!("slot-wait"));
+    lines[1].insert("step", &json!("slot-wait"));
     for p in &mut lines {
-        p.insert(TAG.to_owned(), json!("lane-21 1"));
+        p.insert(TAG, &json!("lane-21 1"));
     }
     let mut l = Ledger::default();
     book(&mut l, &lines, &runs, &[], (t("09:00:00"), t("12:00:00")));

@@ -10,13 +10,13 @@ use super::listing;
 fn ran(kind: Kind, step: &str, (t0, t1): (f64, f64), task: &str) -> Ran {
     Ran {
         kind,
-        step: step.to_owned(),
+        step: step.into(),
         t0,
         t1,
-        tree: "pool-a".to_owned(),
-        make: "builder-checks".to_owned(),
-        crates: "rust/guard".to_owned(),
-        key: ("451-x".to_owned(), task.to_owned()),
+        tree: "pool-a".into(),
+        make: "builder-checks".into(),
+        crates: "rust/guard".into(),
+        key: ("451-x".into(), task.into()),
         said: None,
         waited: 0.0,
     }

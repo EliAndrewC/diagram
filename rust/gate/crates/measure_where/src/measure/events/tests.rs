@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use super::*;
 
 fn ev(v: &Value) -> Event {
-    v.as_object().unwrap().clone()
+    v.as_object().unwrap().clone().into()
 }
 
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
@@ -44,7 +44,7 @@ fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
 fn an_event_is_read_as_the_python_read_its_dict() {
     let e =
         ev(&json!({"t": "2026-11-01T08:00:00Z", "a": 0, "b": "x", "c": null, "d": true, "n": 5}));
-    assert_eq!(get(&e, "zz"), &Value::Null);
+    assert_eq!(get(&e, "zz"), Value::Null);
     assert_eq!(s(&e, "zz"), "None");
     assert_eq!(s(&e, "d"), "True");
     assert_eq!(or_s(&e, "a"), "");
@@ -225,7 +225,7 @@ fn events_load_deduplicated_and_in_time_order() {
         r#"{"type": "user", "timestamp": "2026-11-01T07:00:00Z", "message": {"content": "hi"}}"#,
     );
     let got = load_events(&[a.clone()], &[tr], "", "2026-11-01T23").unwrap();
-    let ts: Vec<&str> = got.iter().map(t_text).collect();
+    let ts: Vec<String> = got.iter().map(t_text).collect();
     assert_eq!(
         ts,
         [

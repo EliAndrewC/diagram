@@ -27,9 +27,11 @@
 // blocking adds up to a session's clock or past it. Work that blocks no task is booked to a wait only where nothing in flight blocks one,
 // and then apart ([`Ledger::free`]).
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
-use super::super::events::{get, is, or_s, Event, Raised, IDLE_CAP_S};
+use super::super::events::{get, is, or_s, Event, Raised, Word, IDLE_CAP_S};
 
 use super::super::where_time::columns::{Agent, Ran, Runs, SLOT_WAIT};
 use super::program;
@@ -107,7 +109,7 @@ pub struct World<'a> {
     // Every Bash run ([`super::super::where_time::columns::runs`]).
     pub runs: &'a Runs,
     // The command of each call, by the call's id.
-    pub commands: &'a HashMap<String, String>,
+    pub commands: &'a HashMap<Word, Word>,
     // Every agent with its spans.
     pub agents: &'a [Agent],
     // The page sessions' phases.
@@ -131,9 +133,10 @@ enum Cand {
 
 #[derive(Debug, Clone, PartialEq)]
 enum What {
-    Own(String),
+    Own(Word),
     Run(usize),
-    Wait(Vec<Cand>, String),
+    // What it waited on, one list for every wait of an actor on all it owns: a session of a week waits a thousand times on thousands
+    Wait(Rc<[Cand]>, Word),
 }
 
 // How a piece of a run is booked: as minutes of the run's own task, or as blocking a task, or none.
@@ -143,13 +146,14 @@ enum As<'k> {
     Blocking(Option<&'k Key>),
 }
 
+// Its names are shared ([`Names`]): a week holds a million segments, and a copy of its key, actor and category for each was most of them.
 #[derive(Debug, Clone, PartialEq)]
 struct Seg {
     t0: f64,
     t1: f64,
-    key: Key,
+    key: Rc<Key>,
     // The actor whose time it is. Its background work is in flight beside it.
-    who: String,
+    who: Word,
     what: What,
 }
 
@@ -171,25 +175,44 @@ fn key_of(e: &Event) -> Key {
     )
 }
 
+// The keys that segments name, each held once.
+#[derive(Default)]
+struct Names {
+    keys: RefCell<HashSet<Rc<Key>>>,
+}
+
+impl Names {
+    fn key(&self, key: Key) -> Rc<Key> {
+        let mut held = self.keys.borrow_mut();
+        if let Some(k) = held.get(&key) {
+            return k.clone();
+        }
+        let k = Rc::new(key);
+        held.insert(k.clone());
+        k
+    }
+}
+
 // What the booking looks up while it walks the time.
 struct Ix<'a> {
     w: &'a World<'a>,
-    run_of: HashMap<&'a str, usize>,
-    run_key: Vec<Key>,
-    run_cats: Vec<(String, String)>,
+    run_of: HashMap<Word, usize>,
+    run_key: Vec<Rc<Key>>,
+    run_cats: Vec<(Word, Word)>,
     agent_of: HashMap<&'a str, usize>,
     agent_key: Vec<Key>,
     // Each agent's own key, as its lines name it. A task's builder seconds and own path are counted under it, even where the agent's
     // later time is booked to a batch.
     agent_own: Vec<Key>,
     // Each run's and each agent's `Blocks:` clue, empty where none was given.
-    run_clue: Vec<String>,
+    run_clue: Vec<Word>,
     agent_clue: Vec<String>,
     // Every feature that a line names, so that a clue's `451` can be read as the feature of that number.
     features: Vec<String>,
     // For each actor, its background runs and the agents it dispatched.
-    owned: HashMap<String, Vec<Cand>>,
+    owned: HashMap<String, Rc<[Cand]>>,
     segs: HashMap<String, Vec<Seg>>,
+    names: Names,
     // The batch that each run landed, where the run is a landing.
     tier_run: Vec<Option<usize>>,
     // What each run blocks when it is waited on without a clue.
@@ -222,7 +245,16 @@ pub(super) fn actor(e: &Event) -> String {
 
 impl<'a> Ix<'a> {
     fn new(w: &'a World<'a>) -> Self {
-        let mut pre_key: HashMap<&str, (Key, bool)> = HashMap::new();
+        let names = Names::default();
+        let run_of: HashMap<Word, usize> = w
+            .runs
+            .runs
+            .iter()
+            .enumerate()
+            .map(|(i, r)| (r.id, i))
+            .collect();
+        let mut pre_key: Vec<(Rc<Key>, bool)> =
+            vec![(names.key(Key::default()), false); w.runs.runs.len()];
         let mut clue: HashMap<String, String> = HashMap::new();
         let mut features: Vec<String> = Vec::new();
         let mut agent_feature: HashMap<String, String> = HashMap::new();
@@ -234,9 +266,10 @@ impl<'a> Ix<'a> {
             .map(|(i, a)| (a.aid.as_str(), i))
             .collect();
         for e in w.stream {
-            if let Some(id) = get(e, "id").as_str() {
-                if is(e, "ev", "PreToolUse") {
-                    pre_key.insert(id, (key_of(e), fallback(e)));
+            // every run is a `Bash` call's, and no other call's key is asked
+            if is(e, "ev", "PreToolUse") && is(e, "tool", "Bash") {
+                if let Some(&i) = run_of.get(&e.word("id")) {
+                    pre_key[i] = (names.key(key_of(e)), fallback(e));
                 }
             }
             let (f, blocks) = (or_s(e, "feature"), or_s(e, "blocks"));
@@ -270,7 +303,7 @@ impl<'a> Ix<'a> {
             let who = if r.by.is_empty() {
                 format!("s:{}", r.sid)
             } else {
-                r.by.clone()
+                r.by.to_string()
             };
             owned.entry(who).or_default().push(Cand::Run(i));
         }
@@ -291,7 +324,7 @@ impl<'a> Ix<'a> {
                 .runs
                 .runs
                 .iter()
-                .map(|r| clue.get(&r.id).cloned().unwrap_or_default())
+                .map(|r| clue.get(r.id.as_str()).map_or("", String::as_str).into())
                 .collect(),
             agent_clue: w
                 .agents
@@ -299,20 +332,23 @@ impl<'a> Ix<'a> {
                 .map(|a| clue.get(&a.aid).cloned().unwrap_or_default())
                 .collect(),
             features,
-            run_of: w
+            run_of,
+            run_cats: w
                 .runs
                 .runs
                 .iter()
-                .enumerate()
-                .map(|(i, r)| (r.id.as_str(), i))
+                .map(|r| {
+                    let (cat, target) = run_cat(r, w.commands);
+                    (cat.into(), target.into())
+                })
                 .collect(),
-            run_cats: w.runs.runs.iter().map(|r| run_cat(r, w.commands)).collect(),
             run_key: Vec::new(),
             agent_of,
             agent_key: Vec::new(),
             agent_own,
-            owned,
+            owned: owned.into_iter().map(|(who, c)| (who, c.into())).collect(),
             segs: HashMap::new(),
+            names,
             tier_run: Vec::new(),
             run_blocks: Vec::new(),
             listings: tier::listings(w.batches),
@@ -399,16 +435,21 @@ impl<'a> Ix<'a> {
     fn edges(&self, c: Cand) -> Vec<f64> {
         let mut out = self.ends(c);
         if let Cand::Agent(i) = c {
-            let own = self.owned.get(&self.w.agents[i].aid).into_iter().flatten();
-            out.extend(own.flat_map(|o| self.ends(*o)));
+            let own = self.owned_by(&self.w.agents[i].aid);
+            out.extend(own.iter().flat_map(|o| self.ends(*o)));
         }
         out
     }
 
+    // An actor's background runs and the agents it dispatched.
+    fn owned_by(&self, who: &str) -> Rc<[Cand]> {
+        self.owned.get(who).cloned().unwrap_or_default()
+    }
+
     // What a `Stop` names as in flight. A line with no such list stands for everything the actor owns.
-    fn named(&self, who: &str, stop: &Event) -> Vec<Cand> {
-        let Some(list) = get(stop, "inflight").as_array() else {
-            return self.owned.get(who).cloned().unwrap_or_default();
+    fn named(&self, who: &str, stop: &Event) -> Rc<[Cand]> {
+        let serde_json::Value::Array(list) = get(stop, "inflight") else {
+            return self.owned_by(who);
         };
         let mut out = Vec::new();
         for x in list {
@@ -424,7 +465,7 @@ impl<'a> Ix<'a> {
                 out.push(Cand::Pages);
             }
         }
-        out
+        out.into()
     }
 
     // What a main session's time from its `Stop` to its next line is: the GM's where he is the one who speaks next, else a wait.
@@ -435,7 +476,7 @@ impl<'a> Ix<'a> {
             } else {
                 "the GM"
             };
-            return What::Own(cat.to_owned());
+            return What::Own(cat.into());
         }
         let monitor = get(stop, "inflight").as_array().is_some_and(|l| {
             l.iter()
@@ -450,7 +491,7 @@ impl<'a> Ix<'a> {
                 ev => format!("{NOTHING} - unexplained, then a {ev} line"),
             }
         };
-        What::Wait(self.named(who, stop), fallback)
+        What::Wait(self.named(who, stop), fallback.into())
     }
 
     // Books the piece `[x, y]` of a run: each phase to its own category and the rest to the run's.
@@ -627,7 +668,7 @@ impl<'a> Ix<'a> {
             Cand::Pages => block(l, to, (PAGES, ""), y - x, false),
             Cand::Run(i) if is_wait(&self.run_cats[i].0) => {
                 self.note_blocked(l, i, to, y - x);
-                let next: &[Cand] = if self.run_cats[i].0 == program::PAGE_WAIT {
+                let next: &[Cand] = if *self.run_cats[i].0 == *program::PAGE_WAIT {
                     &[Cand::Pages]
                 } else {
                     &[]
@@ -654,10 +695,8 @@ impl<'a> Ix<'a> {
         depth: usize,
     ) {
         let owned: Vec<Cand> = self
-            .owned
-            .get(who)
-            .into_iter()
-            .flatten()
+            .owned_by(who)
+            .iter()
             .copied()
             .filter(|c| {
                 let (a, b) = self.span(*c);
@@ -729,7 +768,7 @@ impl<'a> Ix<'a> {
                 // Some runs block a key of their own: a landing its batch, a carry the task it carried or the batch whose gate held it,
                 // and a session's check before a push the batch or the session itself. Any other run blocks what its actor does.
                 let blocked = match &self.run_blocks[*i] {
-                    Blocks::Task(k) => Some(k),
+                    Blocks::Task(k) => Some(&**k),
                     _ => blocked,
                 };
                 self.book_run(l, *i, piece, As::Blocking(blocked), true);
@@ -793,8 +832,13 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
         lines.entry(who).or_default().push(e);
     }
     for who in &order {
-        let segs = ix.segments(who, &lines[who], !who.starts_with("s:"))?;
-        ix.segs.insert(who.clone(), capped::split(segs, who, &caps));
+        // an actor's lines are let go as they are cut
+        let own = lines.remove(who).unwrap_or_default();
+        let segs = ix.segments(who, &own, !who.starts_with("s:"))?;
+        let mut segs = capped::split(segs, who, &caps);
+        // a list grown by doubling holds up to twice its length, and these are held to the end
+        segs.shrink_to_fit();
+        ix.segs.insert(who.clone(), segs);
     }
     let mut l = Ledger::default();
     let (lo, hi) = w.window;
@@ -813,15 +857,15 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
         // A run is counted only where it ran inside the window; an earlier one was read for a landed task's whole time.
         if r.t1 >= lo && r.t0 <= hi {
             *l.runs
-                .entry((ix.run_key[i].clone(), ix.run_cats[i].1.clone()))
+                .entry(((*ix.run_key[i]).clone(), ix.run_cats[i].1.to_string()))
                 .or_default() += 1;
             l.ran
-                .entry(ix.run_key[i].clone())
+                .entry((*ix.run_key[i]).clone())
                 .or_default()
                 .extend(r.split.ran.iter().cloned());
         }
         l.books_to
-            .insert(ix.run_cats[i].1.clone(), ix.run_cats[i].0.clone());
+            .insert(ix.run_cats[i].1.to_string(), ix.run_cats[i].0.to_string());
         if !review_fg && y > x {
             ix.book_run(&mut l, i, (x, y), As::Minutes, false);
         }

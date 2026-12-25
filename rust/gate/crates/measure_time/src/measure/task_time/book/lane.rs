@@ -106,7 +106,7 @@ pub fn tag(aside: &mut [Event], runs: &[LaneRun]) {
             continue;
         };
         if let Some(r) = runs.iter().find(|r| r.tree == tree && r.holds(t0)) {
-            e.insert(TAG.to_owned(), Value::String(r.id()));
+            e.insert(TAG, &Value::String(r.id()));
         }
     }
 }
@@ -141,9 +141,9 @@ pub fn book(
 ) {
     // the tagged lines by their tag, read once: a scan of every line for each run took over a quarter of `make task-time`'s
     // instructions
-    let mut tagged: HashMap<&str, Vec<&Event>> = HashMap::new();
+    let mut tagged: HashMap<String, Vec<&Event>> = HashMap::new();
     for p in aside {
-        if let Some(t) = get(p, TAG).as_str() {
+        if let Value::String(t) = get(p, TAG) {
             tagged.entry(t).or_default().push(p);
         }
     }

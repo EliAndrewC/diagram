@@ -125,7 +125,7 @@ pub fn of(aside: &[Event], (lo, hi): (f64, f64)) -> Result<HandIns, Raised> {
             continue;
         }
         runs += 1;
-        if end.get("code").and_then(serde_json::Value::as_i64) != Some(0) {
+        if end.get("code").and_then(|c| c.as_i64()) != Some(0) {
             refused += 1;
         }
         let (t0, t1) = span(end)?;

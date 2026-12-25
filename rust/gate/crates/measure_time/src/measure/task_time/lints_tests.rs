@@ -11,13 +11,14 @@ fn at(hms: &str) -> String {
 }
 
 fn lint(tree: &str, krate: &str, t1: &str, lints: Option<Value>) -> Event {
-    let mut e = json!({"t": at(t1), "ev": "Phase", "src": "rust", "step": "lint", "t0": at(t1), "t1": at(t1),
+    let mut e: Event = json!({"t": at(t1), "ev": "Phase", "src": "rust", "step": "lint", "t0": at(t1), "t1": at(t1),
         "code": i32::from(lints.is_some()) * 101, "make": "rust-lint", "clone": format!("/c/{tree}"), "crates": [krate]})
     .as_object()
     .unwrap()
-    .clone();
+    .clone()
+    .into();
     if let Some(l) = lints {
-        e.insert("lints".into(), l);
+        e.insert("lints", &l);
     }
     e
 }
@@ -47,9 +48,9 @@ fn row(lint: &str, (reds, diagnostics): (usize, usize), (share, whole): (f64, f6
 #[test]
 fn a_reds_seconds_to_its_crates_next_lint_are_shared_by_its_lints() {
     let mut before = red("a", "x", "00:59:00", &json!({"similar_names": 1}));
-    before.insert("t0".into(), json!(at("00:58:00")));
+    before.insert("t0", &json!(at("00:58:00")));
     let mut old = lint("a", "z", "01:00:40", None);
-    old.insert("code".into(), json!(101));
+    old.insert("code", &json!(101));
     let aside = vec![
         before,
         // tree a, crate x: 30 s to the next red (2 similar_names, 1 too_many_lines: 20 and 10), 60 s from it to the green
@@ -77,7 +78,8 @@ fn a_reds_seconds_to_its_crates_next_lint_are_shared_by_its_lints() {
             "clone": "/c/a", "crates": ["x"]})
         .as_object()
         .unwrap()
-        .clone(),
+        .clone()
+        .into(),
     ];
     let window = (
         super::super::super::events::ts(&at("01:00:00")).unwrap(),

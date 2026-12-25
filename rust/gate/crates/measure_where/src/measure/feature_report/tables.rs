@@ -36,7 +36,7 @@ pub const OLD_FEATURE_STEP: &str = "spec-kit step";
 // A tool call's category, an Agent call's as `dispatching: <category>`.
 #[must_use]
 pub fn tool_cat(e: &Event) -> String {
-    let cat = or_text(get(e, "cat"), "other tool");
+    let cat = or_text(&get(e, "cat"), "other tool");
     if is(e, "tool", "Agent") {
         format!("dispatching: {cat}")
     } else if cat == OLD_FEATURE_STEP {
@@ -48,9 +48,11 @@ pub fn tool_cat(e: &Event) -> String {
 
 fn waiting(nxt: &Event) -> String {
     if is(nxt, "ev", "SubagentStop") {
-        format!("waiting: {}", or_text(get(nxt, "agent"), "subagent"))
+        format!("waiting: {}", or_text(&get(nxt, "agent"), "subagent"))
     } else if is(nxt, "ev", "UserPromptSubmit")
-        && nxt.get("gm").is_none_or(super::super::events::truthy)
+        && nxt
+            .get("gm")
+            .is_none_or(|v| super::super::events::truthy(&v))
     {
         // a prompt that is a notification, its `gm` false, is no wait on the GM
         "waiting: the GM".to_owned()
@@ -167,7 +169,8 @@ pub fn tripwires(events: &[Event], gate_results: &[(String, String)]) -> Vec<(St
         .collect();
     for e in events {
         let capped = get(e, "agent").as_str().is_some_and(round_capped);
-        let cat = get(e, "cat").as_str().unwrap_or_default();
+        let cat = get(e, "cat");
+        let cat = cat.as_str().unwrap_or_default();
         if !(is(e, "ev", "PreToolUse")
             && is(e, "tool", "Agent")
             && CHECK_CATS.contains(&cat)
@@ -196,12 +199,13 @@ pub fn tripwires(events: &[Event], gate_results: &[(String, String)]) -> Vec<(St
                 ""
             };
             out.push((
-                t_text(e).to_owned(),
+                t_text(e),
                 format!("round:{}|{unit}@{n}{waiver}", s(e, "agent")),
             ));
         }
     }
-    let refs: Vec<&Map<String, Value>> = events.iter().collect();
+    let lines: Vec<Map<String, Value>> = events.iter().map(Event::object).collect();
+    let refs: Vec<&Map<String, Value>> = lines.iter().collect();
     out.extend(
         reversals(&refs)
             .into_iter()
@@ -281,7 +285,7 @@ pub fn task_rows(
     ticks: &[(String, f64)],
 ) -> Result<Vec<String>, Raised> {
     let last_t = match events.last() {
-        Some(e) => ts(&super::super::events::py_str(need(e, "t")?))?,
+        Some(e) => ts(&super::super::events::py_str(&need(e, "t")?))?,
         None => 0.0,
     };
     let mut rows = Vec::new();
@@ -295,7 +299,7 @@ pub fn task_rows(
                     .as_str()
                     .is_some_and(|a| DECISION_AGENTS.contains(&a))
             {
-                let t = ts(&super::super::events::py_str(need(e, "t")?))?;
+                let t = ts(&super::super::events::py_str(&need(e, "t")?))?;
                 if start <= t && t <= end {
                     points.push(t);
                 }

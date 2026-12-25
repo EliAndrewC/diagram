@@ -165,21 +165,26 @@ fn lines(text: &str) -> Vec<(f64, Value)> {
     out
 }
 
+// Each sample of a sampler's file: when, and its load.
+fn loads(text: &str) -> Vec<(f64, f64)> {
+    text.lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter_map(|v| Some((ts(v.get("utc")?.as_str()?).ok()?, v.get("load1")?.as_f64()?)))
+        .collect()
+}
+
 // The logs of the git common directory `common`.
 #[must_use]
 pub fn read(common: &Path) -> Logs {
     let text = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
-    let pool_text = text(&common.join("builder-pool.log"));
+    let pool_text = held::log_text(&common.join("builder-pool.log"));
     let samples = common.join(samples::DIR);
-    let load = lines(
-        &samples::files(&samples)
-            .iter()
-            .map(|p| text(p))
-            .collect::<String>(),
-    )
-    .into_iter()
-    .filter_map(|(t, v)| Some((t, v.get("load1")?.as_f64()?)))
-    .collect();
+    // a file at a time, and of each sample its load alone
+    let mut load: Vec<(f64, f64)> = samples::files(&samples)
+        .iter()
+        .flat_map(|p| loads(&text(p)))
+        .collect();
+    load.sort_by(|a, b| a.0.total_cmp(&b.0));
     Logs {
         lane: lines(&text(&common.join("l7r-lane/lane.jsonl"))),
         pool: lines(&pool_text),
@@ -439,13 +444,17 @@ pub fn cli(args: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
     });
     match window {
         Ok(w) if w.1 > w.0 => {
-            let mut logs = read(&common);
-            logs.main = reached(&common, &logs.pool, w.0);
-            let cut: Vec<(f64, f64)> = pieces(&logs.lane, w)
+            let lane = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl"));
+            let cut: Vec<(f64, f64)> = pieces(&lines(&lane.unwrap_or_default()), w)
                 .iter()
                 .map(|(_, a, b)| (*a, *b))
                 .collect();
-            match task_time::waited(root, &cut, back_h, projects) {
+            // the events are read and let go before the logs are, so that the two are never held at once
+            let waited = task_time::waited(root, &cut, back_h, projects);
+            l7r_base::arena::trim();
+            let mut logs = read(&common);
+            logs.main = reached(&common, &logs.pool, w.0);
+            match waited {
                 Ok(got) => {
                     logs.waited = cut.iter().zip(got).map(|((a, b), c)| (*a, *b, c)).collect();
                 }

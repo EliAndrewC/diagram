@@ -67,8 +67,8 @@ pub fn who(e: &Event) -> String {
 // A call open at `now`, closed there: the line its end would write, made for the booking and never written.
 pub fn closed(pre: &Event, now: f64) -> Event {
     let mut e = pre.clone();
-    e.insert("ev".to_owned(), Value::String("PostToolUse".to_owned()));
-    e.insert("t".to_owned(), Value::String(iso_of(now)));
+    e.insert("ev", &Value::from("PostToolUse"));
+    e.insert("t", &Value::String(iso_of(now)));
     e
 }
 

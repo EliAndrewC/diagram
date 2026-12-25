@@ -6,7 +6,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::super::events::ts;
+use super::super::events::{ts, Word};
 use super::beside::{group, GROUPS};
 use super::sized::{class_of, inline_tests, named, parse, renamed_to, Class};
 use super::tests::{args, world};
@@ -138,14 +138,14 @@ fn an_untasked_agent_a_page_session_and_the_unbooked_calls_tokens() {
         json!({"t": "2026-11-25T10:00:10Z", "sid": "s", "ev": "Stop"}),
     ]
     .iter()
-    .map(|v| v.as_object().unwrap().clone())
+    .map(|v| v.as_object().unwrap().clone().into())
     .collect();
     let at = ts("2026-11-25T10:00:05Z").unwrap();
     let call = |tok| spent::Call {
         at,
         tok,
         uses: Vec::new(),
-        model: String::new(),
+        model: Word::default(),
     };
     let session = HashMap::from([
         ("s".to_owned(), vec![call(tok(10.0, 1000.0))]),

@@ -23,7 +23,7 @@ use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_records::features::{rulings, splitlines};
 use serde_json::{json, Map, Value};
 
-use super::events::{git, or_s, py_str, re, truthy, Raised};
+use super::events::{field as or_s, git, py_str, re, truthy, Raised};
 use super::reply;
 use super::tool_yield::{collect_keeping, records::rows_in, Inventory, Tally, Tools};
 use super::turn_time::ts_of;

@@ -12,7 +12,7 @@ fn at(hms: &str) -> String {
 }
 
 fn ev(v: &Value) -> Event {
-    v.as_object().unwrap().clone()
+    v.as_object().unwrap().clone().into()
 }
 
 fn phase(step: &str, (t0, t1): (&str, &str), make: &str, task: &str) -> Event {
@@ -60,14 +60,14 @@ fn every_compiler_invocation_is_a_compile_and_a_coverage_run_is_apart() {
             "pool-a",
             "rust-test",
             "rust/guard rust/gate",
-            &("451-x".to_owned(), "T1".to_owned())
+            &("451-x".into(), "T1".into())
         )
     );
     // the writer's word stands over the span: a fast build that compiled, a slow one that did not
     let mut said = phase("build", ("03:00:00", "03:00:00.1"), "rust-test", "");
-    said.insert("compiled".into(), json!(2));
+    said.insert("compiled", &json!(2));
     let fast = Ran::of(&said, Kind::Compile, (0.0, 0.1));
-    said.insert("compiled".into(), json!(0));
+    said.insert("compiled", &json!(0));
     let slow = Ran::of(&said, Kind::Compile, (0.0, 9.0));
     assert_eq!(
         (fast.worked(), slow.worked(), fast.key.1.as_str()),
@@ -97,7 +97,7 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
     .concat();
     let held = |step: &str, span: (&str, &str)| {
         let mut p = phase(step, span, "rust-test", "T2");
-        p.insert("held_for".into(), json!(["T2", "T9"]));
+        p.insert("held_for", &json!(["T2", "T9"]));
         p
     };
     let aside = [
@@ -110,7 +110,7 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
         // a lane run's line, tagged before the tie, is the lane runner's, no run's, and never loose
         {
             let mut p = held("build", ("03:00:40", "03:00:45"));
-            p.insert("lane_run".into(), json!("lane-1 1"));
+            p.insert("lane_run", &json!("lane-1 1"));
             p
         },
     ];
@@ -143,7 +143,7 @@ fn a_nested_tool_build_is_compile_inside_its_holders_step_and_never_loose() {
     let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:02:00")).to_vec();
     let nested = |span: (&str, &str)| {
         let mut p = phase("tool-build", span, "rust-test", "T1");
-        p.insert("nested".into(), json!(true));
+        p.insert("nested", &json!(true));
         p
     };
     let aside = [
@@ -177,7 +177,7 @@ fn a_slot_wait_tied_to_no_run_is_its_task_s() {
     let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:02:00")).to_vec();
     let scratch = {
         let mut p = phase("slot-wait", ("03:06:00", "03:06:10"), "rust-test", "T1");
-        p.insert("scratch".into(), json!(true));
+        p.insert("scratch", &json!(true));
         p
     };
     let aside = [
@@ -217,9 +217,9 @@ fn a_slot_wait_across_calls_is_its_calls_and_its_task_s() {
     .concat();
     let wait = |span, make: &str, task: &str, held: &[&str]| {
         let mut p = phase("slot-wait", span, make, task);
-        p.insert("feature".into(), json!("494-x"));
+        p.insert("feature", &json!("494-x"));
         if !held.is_empty() {
-            p.insert("held_for".into(), json!(held));
+            p.insert("held_for", &json!(held));
         }
         p
     };
@@ -322,12 +322,12 @@ fn a_builds_seconds_are_less_its_own_checks_slot_waits() {
     let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:20:00")).to_vec();
     let by = |step: &str, span, run: u64, tree: &str| {
         let mut p = phase(step, span, "rust-test", "T1");
-        p.insert("run".into(), json!(run));
-        p.insert("clone".into(), json!(tree));
+        p.insert("run", &json!(run));
+        p.insert("clone", &json!(tree));
         p
     };
     let mut scratch = by("slot-wait", ("03:05:00", "03:06:00"), 7, "/c/pool-a");
-    scratch.insert("scratch".into(), json!(true));
+    scratch.insert("scratch", &json!(true));
     let aside = [
         by("build", ("03:01:00", "03:08:00"), 7, "/c/pool-a"),
         by("slot-wait", ("03:01:00", "03:02:00"), 7, "/c/pool-a"),
@@ -368,8 +368,8 @@ fn a_build_across_calls_is_compile_in_each_of_them_less_its_wait() {
     .concat();
     let line = |step: &str, span, make: &str| {
         let mut p = phase(step, span, make, "T1");
-        p.insert("held_for".into(), json!(["T1"]));
-        p.insert("run".into(), json!(7));
+        p.insert("held_for", &json!(["T1"]));
+        p.insert("run", &json!(7));
         p
     };
     let aside = [

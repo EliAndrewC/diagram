@@ -34,7 +34,7 @@ impl Ix<'_> {
                 let default = match &self.run_blocks[i] {
                     Blocks::Waiter => blocked,
                     Blocks::Nothing => None,
-                    Blocks::Task(k) => Some(k),
+                    Blocks::Task(k) => Some(&**k),
                 };
                 self.resolve(&self.run_clue[i], default, &self.run_key[i].0)
             }

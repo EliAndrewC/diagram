@@ -11,7 +11,7 @@ fn at(hms: &str) -> String {
 }
 
 fn ev(v: &Value) -> Event {
-    v.as_object().unwrap().clone()
+    v.as_object().unwrap().clone().into()
 }
 
 // Asserts GATE_TIME_ATTRIBUTED.time_by_piece.

@@ -12,7 +12,7 @@ use super::sized::{of_commits, Commit};
 use super::{landed, top};
 
 fn ev(v: &Value) -> Event {
-    v.as_object().unwrap().clone()
+    v.as_object().unwrap().clone().into()
 }
 
 // The tier's landing at 12:14, listing a task of 462, one of its own and one of a feature no line of the window names.

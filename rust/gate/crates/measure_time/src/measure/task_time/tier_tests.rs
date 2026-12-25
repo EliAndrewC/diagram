@@ -9,7 +9,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::super::events::ts;
+use super::super::events::{ts, Word};
 use super::cli;
 
 fn at(ms: &str) -> String {
@@ -515,27 +515,27 @@ fn a_carry_is_the_task_s_that_held_the_tree_when_it_began() {
     .unwrap();
     let takes = super::tiers::takes(&[d.join("root")]);
     let run = |id: &str| Run {
-        id: id.to_owned(),
+        id: id.into(),
         t0: ts(&at("01:40")).unwrap(),
         t1: ts(&at("01:50")).unwrap(),
-        sid: "s".to_owned(),
-        by: String::new(),
-        bg_id: String::new(),
+        sid: "s".into(),
+        by: "".into(),
+        bg_id: "".into(),
         makes: vec!["carry".to_owned()],
         bucket: "other",
-        task: "T9".to_owned(),
+        task: "T9".into(),
         bg: false,
         open: false,
         split: Split::default(),
         failed: false,
-        tree: String::new(),
+        tree: "".into(),
     };
     let runs = Runs {
         runs: vec![run("cy"), run("c2")],
         ..Runs::default()
     };
     let commands = [("cy", "/x/pool-t1"), ("c2", "/x/pool-t2")]
-        .map(|(id, tree)| (id.to_owned(), format!("make carry FROM={tree}")))
+        .map(|(id, tree)| (id.into(), format!("make carry FROM={tree}").into()))
         .into();
     assert_eq!(
         super::tiers::carries(&runs, &commands, (&takes, &[])),
@@ -571,7 +571,7 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
         super::tiers::takes_in(&pools),
         super::tiers::hand_ins_in(&pools),
     );
-    let commands: std::collections::HashMap<String, String> = [
+    let commands: std::collections::HashMap<Word, Word> = [
         ("from", "make carry FROM=/x/pool-t1"),
         ("sha", "make carry COMMIT=CCCC2222"),
         ("ref", "make carry COMMIT=refs/l7r/done/451-T7"),
@@ -582,23 +582,23 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
         ("none", "make carry COMMIT=99998888"),
         ("short", "make carry COMMIT=cccc"),
     ]
-    .map(|(id, c)| (id.to_owned(), c.to_owned()))
+    .map(|(id, c)| (id.into(), c.into()))
     .into();
     let run = |id: &str| Run {
-        id: id.to_owned(),
+        id: id.into(),
         t0: ts(&at("01:40")).unwrap(),
         t1: ts(&at("01:50")).unwrap(),
-        sid: "s".to_owned(),
-        by: String::new(),
-        bg_id: String::new(),
+        sid: "s".into(),
+        by: "".into(),
+        bg_id: "".into(),
         makes: vec!["carry".to_owned()],
         bucket: "other",
-        task: "T8".to_owned(),
+        task: "T8".into(),
         bg: false,
         open: false,
         split: Split::default(),
         failed: false,
-        tree: String::new(),
+        tree: "".into(),
     };
     let runs = Runs {
         runs: [

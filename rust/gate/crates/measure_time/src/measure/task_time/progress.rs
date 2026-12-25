@@ -411,7 +411,7 @@ fn landings(
     for r in runs.runs.iter().filter(|r| {
         r.by.is_empty()
             && ran(r, &read.subs.commands).iter().any(|m| m == "land")
-            && (synth.contains(&r.id) || live(scene, r, now))
+            && (synth.contains(r.id.as_str()) || live(scene, r, now))
     }) {
         let batch = batches.iter().find(|b| {
             b.attempts
@@ -419,7 +419,7 @@ fn landings(
                 .any(|a| a.open && (a.t0 - r.t0).abs() < 0.5)
         });
         let (feature, tasks) = batch.map_or_else(
-            || (String::new(), vec![r.task.clone()]),
+            || (String::new(), vec![r.task.to_string()]),
             |b| (b.feature.clone(), b.tasks.clone()),
         );
         let phase = read

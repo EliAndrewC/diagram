@@ -52,7 +52,7 @@ pub mod warm;
 
 use book::{is_tier, Batch, Cell, Key, Ledger, Page, CARRY};
 pub use gathered::waited;
-use gathered::{booked, gather, waited_in, Booked};
+use gathered::{booked, flown, gather, waited_in};
 
 // Every event log in the root's git common directory, each once, as (feature, path); the feature is the file's name.
 #[must_use]
@@ -128,7 +128,7 @@ pub fn load(logs: &[(String, PathBuf)], since: &str, until: &str) -> Result<Load
         // The set-aside lines are read to the end of the logs, past `until`: a run's end may be written after the window.
         let got = load_cut(std::slice::from_ref(p), &[], (since, ""), until)?;
         let tag = |mut e: Event| {
-            e.insert("feature".to_owned(), Value::String(feature.clone()));
+            e.insert("feature", &Value::String(feature.clone()));
             e
         };
         stream.extend(
@@ -155,7 +155,10 @@ pub fn load(logs: &[(String, PathBuf)], since: &str, until: &str) -> Result<Load
         keyed.push((t_of(&e)?, e));
     }
     keyed.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let stream: Vec<Event> = keyed.into_iter().map(|(_, e)| e).collect();
+    let mut stream: Vec<Event> = keyed.into_iter().map(|(_, e)| e).collect();
+    // both are held to the end, and a list grown by doubling, or made in a longer one's place, holds room it has no use for
+    stream.shrink_to_fit();
+    aside.shrink_to_fit();
     // `since` is never empty, because the command line defaults it to 24h.
     let lo = ts(since)?;
     let hi = if until.is_empty() {
@@ -714,8 +717,9 @@ pub fn figures(
     only: &str,
     projects: &Path,
 ) -> Result<compare::Figures, Raised> {
-    let g = gather(root, (since, until, back_h), projects)?;
-    let b = booked(&g)?;
+    let mut g = gather(root, (since, until, back_h), projects)?;
+    let flown = flown(&g)?;
+    let (l, _) = booked(&mut g, &flown)?;
     let cross = waited_in(&g, g.window);
     // A task ticked by another route than `make land` has landed too.
     let landed = ticked::with(
@@ -724,15 +728,15 @@ pub fn figures(
         g.window.0,
     )
     .len();
-    let all = total(&sums(&b.l, &|_| true).0);
-    let work = working(&sums(&b.l, &|_| true).0);
+    let all = total(&sums(&l, &|_| true).0);
+    let work = working(&sums(&l, &|_| true).0);
     Ok(compare::Figures {
         window: g.window,
         landed,
-        sides: sides(&b.l, cross.both),
+        sides: sides(&l, cross.both),
         gm_block: all.block - work.block,
-        tasks: top::folded(&b.l, &|k, c| !landing_side(k, c) && !is_gm(c)),
-        landings: top::folded(&b.l, &|k, c| landing_side(k, c)),
+        tasks: top::folded(&l, &|k, c| !landing_side(k, c) && !is_gm(c)),
+        landings: top::folded(&l, &|k, c| landing_side(k, c)),
         cross,
     })
 }
@@ -748,28 +752,25 @@ pub fn run(
     only: &str,
     projects: &Path,
 ) -> Result<(String, f64), Raised> {
-    let g = gather(root, (since, until, back_h), projects)?;
-    let Booked {
-        l,
-        whole,
-        agents,
-        pages,
-    } = booked(&g)?;
-    let (got, subs, batches, window) = (&g.got, &g.subs, &g.batches, g.window);
-    let runs = &g.runs;
-    let waited = waited_in(&g, window);
+    let mut g = gather(root, (since, until, back_h), projects)?;
+    let flown = flown(&g)?;
     let landed = ticked::with(
-        landed(&got.aside, window, only)?,
-        &ticked::ticks(root, (window.0 - back_h * 3600.0, window.1), only)?,
-        window.0,
+        landed(&g.got.aside, g.window, only)?,
+        &ticked::ticks(root, (g.window.0 - back_h * 3600.0, g.window.1), only)?,
+        g.window.0,
     );
+    // read of the transcripts' calls and tokens, which the booking lets go
     let mut x = extra(
         root,
-        (got, &agents, &pages),
-        subs,
-        (&landed, batches, window.0),
+        (&g.got, &flown.agents, &flown.pages),
+        &g.subs,
+        (&landed, &g.batches, g.window.0),
         (&g.holds, &g.pools),
     );
+    let (l, whole) = booked(&mut g, &flown)?;
+    let (got, batches, window) = (&g.got, &g.batches, g.window);
+    let runs = &g.runs;
+    let waited = waited_in(&g, window);
     x.trees = models::trees(&waited, window);
     x.hand_ins = handed::of(&got.aside, window)?;
     x.lint_reds = lints::of(&got.aside, window)?;
@@ -905,6 +906,8 @@ mod compare_tests;
 mod cross_tests;
 #[cfg(test)]
 mod headless_tests;
+#[cfg(test)]
+mod memory_tests;
 #[cfg(test)]
 mod models_tests;
 #[cfg(test)]

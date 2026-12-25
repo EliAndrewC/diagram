@@ -748,6 +748,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S128 (memguard ended a `make task-time` over a week that had filled the memory)": {
+   "sha256": "22da42ee0976e5afc9b862c55c5a4ed8448f2cb63b4233a7a2d981bf81a37740",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S128 Approach (checklist part A)": {
+   "sha256": "15252b756f5ff4a520554e83a62e0a151306ae69b7d5f851fedc626e2faf686c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4979,6 +4991,156 @@
      "why": "The request's own measure."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S128 (memguard ended a `make task-time` over a week that had filled the memory)",
+    "### S128 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-shared-reader",
+     "summary": "One change to the reader make task-time, measure-compare and tier-counts share",
+     "class": "within",
+     "why": "The task names these commands to be looked at for the same cause."
+    },
+    {
+     "id": "D2-packed-events",
+     "summary": "Window lines held as packed bytes rather than JSON objects, every report taking the packed event",
+     "class": "within",
+     "why": "Keeps the window's rows alone, as asked; the means is the plan's to choose."
+    },
+    {
+     "id": "D3-only-dropped",
+     "summary": "The field `only` is dropped as a line is read, and no second copy of Phase lines is kept",
+     "class": "within",
+     "why": "The plan says no report reads `only`, and a repeated line is still found; the request is to keep only what the report needs."
+    },
+    {
+     "id": "D4-transcripts-in-pieces",
+     "summary": "Logs read a line at a time, transcripts a megabyte at a time cut at a line's end",
+     "class": "within",
+     "why": "Meets read line by line in purpose: no file is held whole."
+    },
+    {
+     "id": "D5-invalid-utf8",
+     "summary": "A transcript with invalid UTF-8, passed over whole before, is now read with those bytes replaced",
+     "class": "within",
+     "why": "A fix met on the way in the same reader; it narrows nothing asked."
+    },
+    {
+     "id": "D6-bar",
+     "summary": "300 MB asked of the highest memory for 7 days with the 48 hours on the real logs, anything else past it cut in this task",
+     "class": "within",
+     "why": "The task line's own figure, on the case that failed."
+    },
+    {
+     "id": "D7-line-for-line",
+     "summary": "The new report must be the old code's over one closed window, line for line, and Green is the bar with the same report, else the task is set down",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The request asks for memory held under 300 MB, not for an identical report. Line-for-line agreement with the replaced code as an exit is the exactness standard the GM struck on 2026-11-18: a change's output may differ (wording, order of ties, format) so long as everything works, and a differential is a signal to read, never by itself a stop. It also conflicts with D5, which can rightly change the report. Fix: compare old and new, read each difference, and fail only on one that makes a figure wrong; say the same in exit 6."
+    },
+    {
+     "id": "D8-test",
+     "summary": "A made log and transcript large beside the bound, read by the command in its own process, VmHWM asked against the bound, the old code going past it",
+     "class": "within",
+     "why": "The test asked for, shown to catch the defect."
+    },
+    {
+     "id": "D9-other-commands",
+     "summary": "task-time-turns-and-tokens left as it is at 231 MB; tier-counts' other whole reads measured with the rest and cut if past the bar",
+     "class": "within",
+     "why": "The task asks to look at them for the same; the first was measured under the bar, and D6 cuts what the measurement finds past it."
+    }
+   ],
+   "tasks": [
+    "S128"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S128 (memguard ended a `make task-time` over a week that had filled the memory)",
+    "### S128 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-shared-reader",
+     "summary": "One change to the shared reader (gathered::gather) mends task-time, measure-compare and tier-counts",
+     "class": "within",
+     "why": "The task asks for task-time mended and the others looked at for the same; this does both at the cause."
+    },
+    {
+     "id": "D2-packed-event",
+     "summary": "Every line of the window is held as a packed run of bytes, any value coming back as written; every report that takes an event takes the packed one",
+     "class": "within",
+     "why": "The window's rows are kept, which the task asks; how they are held is the session's choice, and a test over every kind holds the values."
+    },
+    {
+     "id": "D3-only-dropped",
+     "summary": "The field `only` is dropped as a line is read",
+     "class": "within",
+     "why": "The plan states no report reads it; the task asks to keep the window's rows and totals alone."
+    },
+    {
+     "id": "D4-lines-streamed-no-copy",
+     "summary": "Logs are read a line at a time; a line written twice is found among those of its own time, with no second copy",
+     "class": "within",
+     "why": "It is the task's 'read line by line', and repeated lines are still found."
+    },
+    {
+     "id": "D5-transcripts-in-pieces",
+     "summary": "Transcripts are read a megabyte at a time, cut at a line's end; one with invalid UTF-8, passed over before, is now read",
+     "class": "within",
+     "why": "Nothing is held whole, as asked; the second part reads more, not less, and a figure moving for it is a fix."
+    },
+    {
+     "id": "D6-commands-cut",
+     "summary": "A command that runs a make target is kept whole; of any other the shortest command of the same class is kept",
+     "class": "within",
+     "why": "It keeps what the reports ask of a command and drops the rest, which is the request; a test holds the class, and the old and new reports are compared."
+    },
+    {
+     "id": "D7-pool-log-built-on",
+     "summary": "The pool log is read without `built_on`",
+     "class": "within",
+     "why": "The plan states no report of the times reads it; it is text held for nothing, which the task asks to find and drop."
+    },
+    {
+     "id": "D8-bar-and-comparison",
+     "summary": "300 MB asked of the 7-day report with its 48 hours on the real logs, anything else held past it cut in this task; old and new reports compared, a difference that makes a figure wrong mended, any other left",
+     "class": "within",
+     "why": "The bar is the task's own. Round 1's line-for-line standard is gone from the bar, the constraints and the Green exit; a harmless difference standing is the GM's rule."
+    },
+    {
+     "id": "D9-made-log-test",
+     "summary": "The test runs the command in its own process on a made log and transcript, each longer than the 45 MB bound; the real logs' figure is measured once by hand",
+     "class": "within",
+     "why": "The task asks for a test on a large made log; the bound is tighter than 300 MB, the old command took 310 MB on the same world, so the test fails on the defect, and the 300 MB is still asked of the real logs."
+    },
+    {
+     "id": "D10-turns-and-tokens-left",
+     "summary": "task-time-turns-and-tokens, 231 MB at its highest for 7 days, is left as it is",
+     "class": "within",
+     "why": "The task asks to look at it for the same; it was measured and is under the bar."
+    },
+    {
+     "id": "D11-tier-counts-measured",
+     "summary": "tier-counts' whole reads of the pool's log, the lane's and the samples are measured with the rest, and cut if past the bar",
+     "class": "within",
+     "why": "It is the look the task asks for, with a mend where the bar is passed."
+    },
+    {
+     "id": "D12-exits",
+     "summary": "Red: what failed is recorded and the task set down, a claim it cannot be done ruled through the arbiter",
+     "class": "within",
+     "why": "The session does not relax the bar itself; Green now asks the bar and no figure made wrong."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -7290,6 +7452,86 @@
      "summary": "Done is no open question older than a day that was not said that day, read from the said events",
      "class": "within",
      "why": "The request's own measure."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S128": {
+   "section_sha256": "6eacc67075af386f78d70be59a4aa6225a6bf7401d246b50991a302290469fdb",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-shared-reader",
+     "summary": "One change to the shared reader (gathered::gather) mends task-time, measure-compare and tier-counts",
+     "class": "within",
+     "why": "The task asks for task-time mended and the others looked at for the same; this does both at the cause."
+    },
+    {
+     "id": "D2-packed-event",
+     "summary": "Every line of the window is held as a packed run of bytes, any value coming back as written; every report that takes an event takes the packed one",
+     "class": "within",
+     "why": "The window's rows are kept, which the task asks; how they are held is the session's choice, and a test over every kind holds the values."
+    },
+    {
+     "id": "D3-only-dropped",
+     "summary": "The field `only` is dropped as a line is read",
+     "class": "within",
+     "why": "The plan states no report reads it; the task asks to keep the window's rows and totals alone."
+    },
+    {
+     "id": "D4-lines-streamed-no-copy",
+     "summary": "Logs are read a line at a time; a line written twice is found among those of its own time, with no second copy",
+     "class": "within",
+     "why": "It is the task's 'read line by line', and repeated lines are still found."
+    },
+    {
+     "id": "D5-transcripts-in-pieces",
+     "summary": "Transcripts are read a megabyte at a time, cut at a line's end; one with invalid UTF-8, passed over before, is now read",
+     "class": "within",
+     "why": "Nothing is held whole, as asked; the second part reads more, not less, and a figure moving for it is a fix."
+    },
+    {
+     "id": "D6-commands-cut",
+     "summary": "A command that runs a make target is kept whole; of any other the shortest command of the same class is kept",
+     "class": "within",
+     "why": "It keeps what the reports ask of a command and drops the rest, which is the request; a test holds the class, and the old and new reports are compared."
+    },
+    {
+     "id": "D7-pool-log-built-on",
+     "summary": "The pool log is read without `built_on`",
+     "class": "within",
+     "why": "The plan states no report of the times reads it; it is text held for nothing, which the task asks to find and drop."
+    },
+    {
+     "id": "D8-bar-and-comparison",
+     "summary": "300 MB asked of the 7-day report with its 48 hours on the real logs, anything else held past it cut in this task; old and new reports compared, a difference that makes a figure wrong mended, any other left",
+     "class": "within",
+     "why": "The bar is the task's own. Round 1's line-for-line standard is gone from the bar, the constraints and the Green exit; a harmless difference standing is the GM's rule."
+    },
+    {
+     "id": "D9-made-log-test",
+     "summary": "The test runs the command in its own process on a made log and transcript, each longer than the 45 MB bound; the real logs' figure is measured once by hand",
+     "class": "within",
+     "why": "The task asks for a test on a large made log; the bound is tighter than 300 MB, the old command took 310 MB on the same world, so the test fails on the defect, and the 300 MB is still asked of the real logs."
+    },
+    {
+     "id": "D10-turns-and-tokens-left",
+     "summary": "task-time-turns-and-tokens, 231 MB at its highest for 7 days, is left as it is",
+     "class": "within",
+     "why": "The task asks to look at it for the same; it was measured and is under the bar."
+    },
+    {
+     "id": "D11-tier-counts-measured",
+     "summary": "tier-counts' whole reads of the pool's log, the lane's and the samples are measured with the rest, and cut if past the bar",
+     "class": "within",
+     "why": "It is the look the task asks for, with a mend where the bar is passed."
+    },
+    {
+     "id": "D12-exits",
+     "summary": "Red: what failed is recorded and the task set down, a claim it cannot be done ruled through the arbiter",
+     "class": "within",
+     "why": "The session does not relax the bar itself; Green now asks the bar and no figure made wrong."
     }
    ],
    "verdict": "CLEAR"

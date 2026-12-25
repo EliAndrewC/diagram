@@ -79,7 +79,7 @@ fn a_carry_held_behind_a_running_gate_is_the_batch_s() {
     let carry = json!({"make": "carry", "task": "T5"});
     let stream = |end: &str| {
         let mut out = post("01:30", "Bash", "cy", "", &carry);
-        out.insert("ev".to_owned(), json!(end));
+        out.insert("ev", &json!(end));
         vec![
             line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T5"})),
             pre("01:00", "Bash", "cy", "", &carry),
@@ -119,7 +119,7 @@ fn a_carry_no_gate_held_stays_the_task_s() {
     let carry = json!({"make": "carry", "task": "T5"});
     let stream = |end: &str| {
         let mut out = post("01:30", "Bash", "cy", "", &carry);
-        out.insert("ev".to_owned(), json!(end));
+        out.insert("ev", &json!(end));
         vec![
             line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T5"})),
             pre("01:00", "Bash", "cy", "", &carry),
@@ -242,7 +242,7 @@ fn an_attempt_keeps_its_gate_spans() {
         for (k, x) in more.as_object().unwrap() {
             v[k] = x.clone();
         }
-        v.as_object().unwrap().clone()
+        v.as_object().unwrap().clone().into()
     };
     let aside = vec![
         phase("gate", "00:50", "01:20", &json!({"clone": "/x/c"})),

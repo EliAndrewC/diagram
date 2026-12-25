@@ -8,6 +8,8 @@
 // the cap. Lines of another account do not count where both name one. Without a raise the window ends when the week does (`resets`), as
 // the cap then lifts by itself; and if the stop names no such time, it stays open.
 
+use std::rc::Rc;
+
 use super::super::super::events::{get, is, or_s, t_of, Event, Raised};
 use super::super::{is_gm, SOFT_CAP};
 use super::{is_tier, Seg, What};
@@ -86,13 +88,13 @@ pub(super) fn split(segs: Vec<Seg>, who: &str, windows: &[Window]) -> Vec<Seg> {
                 t0: x,
                 t1: y,
                 key: s.key.clone(),
-                who: s.who.clone(),
+                who: s.who,
                 what: s.what.clone(),
             };
             if inside {
-                piece.what = What::Wait(Vec::new(), SOFT_CAP.to_owned());
+                piece.what = What::Wait(Rc::default(), SOFT_CAP.into());
                 if is_tier(&piece.key) {
-                    "-".clone_into(&mut piece.key.1);
+                    "-".clone_into(&mut Rc::make_mut(&mut piece.key).1);
                 }
             }
             out.push(piece);

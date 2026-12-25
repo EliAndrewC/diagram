@@ -600,7 +600,7 @@ fn with_no_read_back_given_the_lines_are_read_from_the_earliest_held_tree() {
 // stands stopped at. A reader that kept the first of each would show it stopped at 12:00.
 #[test]
 fn a_resumed_agent_is_read_to_its_last_stop() {
-    let line = |v: Value| v.as_object().unwrap().clone();
+    let line = |v: Value| v.as_object().unwrap().clone().into();
     let mut lines = vec![
         line(agent(
             "SubagentStart",

@@ -128,7 +128,7 @@ pub fn report(ask: &Ask) -> Result<(String, PathBuf), Stop> {
     let how = attribution(&events);
     let (own_calls, sub_calls) = call_counts(&events);
     let span = match (events.first(), events.last()) {
-        (Some(a), Some(b)) => (t_text(a).to_owned(), t_text(b).to_owned()),
+        (Some(a), Some(b)) => (t_text(a), t_text(b)),
         _ => (String::new(), String::new()),
     };
     let cs = commits(root, ask.feature, ask.since, ask.until)?;
@@ -295,7 +295,8 @@ pub fn report(ask: &Ask) -> Result<(String, PathBuf), Stop> {
     } else {
         rs
     });
-    let refs: Vec<&Event> = events.iter().collect();
+    let objects: Vec<_> = events.iter().map(Event::object).collect();
+    let refs: Vec<_> = objects.iter().collect();
     let rv = reversals(&refs);
     let wires = tripwires(&events, &gate_sequence(root, &shas, since, until)?);
     let none = |t: String| {
@@ -401,7 +402,7 @@ fn tasks(
     let ticks = task_ticks(root, name)?;
     out.extend(task_rows(events, &starts, &ticks)?);
     let last_t = match events.last() {
-        Some(e) => super::events::ts(t_text(e))?,
+        Some(e) => super::events::ts(&t_text(e))?,
         None => 0.0,
     };
     let tick = |task: &str| ticks.iter().find(|(k, _)| k == task).map(|(_, t)| *t);

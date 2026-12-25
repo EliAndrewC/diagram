@@ -14,14 +14,14 @@ fn put(dir: &Path, rel: &str, lines: &[Event]) {
     let p = dir.join(rel);
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
     let text = lines.iter().fold(String::new(), |mut t, e| {
-        let _ = writeln!(t, "{}", Value::Object(e.clone()));
+        let _ = writeln!(t, "{}", Value::Object(e.object()));
         t
     });
     std::fs::write(p, text).unwrap();
 }
 
 fn ev(v: &Value) -> Event {
-    v.as_object().unwrap().clone()
+    v.as_object().unwrap().clone().into()
 }
 
 pub(super) fn args(list: &[&str]) -> Vec<String> {

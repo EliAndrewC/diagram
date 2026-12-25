@@ -24,7 +24,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use super::super::super::events::{cmp_f, get, is, or_s, ts, Event, Raised};
+use super::super::super::events::{cmp_f, get, is, or_s, ts, Event, Raised, Word};
 use super::super::task_at;
 use super::{
     category, minus, overlap, scratch_wait, union, Parts, Run, Runs, Split, SCRATCH, SLOT_WAIT,
@@ -71,19 +71,19 @@ pub struct Ran {
     // Its kind.
     pub kind: Kind,
     // Its step (`build`, `lint`, `test` ...).
-    pub step: String,
+    pub step: Word,
     // Its span.
     pub t0: f64,
     // Its end.
     pub t1: f64,
     // The tree it ran in, its directory's name.
-    pub tree: String,
+    pub tree: Word,
     // The make target its line names.
-    pub make: String,
+    pub make: Word,
     // Its crates, by their directories, joined with spaces.
-    pub crates: String,
+    pub crates: Word,
     // (its log's feature, its own task).
-    pub key: (String, String),
+    pub key: (Word, Word),
     // The writer's word on whether cargo compiled anything, where its line carries one (`compiled`, a count of crates built).
     pub said: Option<bool>,
     // The seconds of its span its check waited on a build slot.
@@ -106,19 +106,15 @@ impl Ran {
         let task = or_s(p, "task");
         Self {
             kind,
-            step: or_s(p, "step"),
+            step: or_s(p, "step").into(),
             t0,
             t1,
-            tree: tree.rsplit('/').next().unwrap_or_default().to_owned(),
-            make: or_s(p, "make"),
-            crates,
+            tree: tree.rsplit('/').next().unwrap_or_default().into(),
+            make: or_s(p, "make").into(),
+            crates: crates.into(),
             key: (
-                or_s(p, "feature"),
-                if task.is_empty() {
-                    "-".to_owned()
-                } else {
-                    task
-                },
+                or_s(p, "feature").into(),
+                if task.is_empty() { "-" } else { &task }.into(),
             ),
             said: get(p, "compiled").as_u64().map(|n| n > 0),
             waited: 0.0,
@@ -328,7 +324,7 @@ pub(super) fn tie(
             continue;
         }
         let span = |k: &str| match get(p, k) {
-            Value::String(t) => ts(t),
+            Value::String(t) => ts(&t),
             _ => Err(format!("TypeError: a Phase line's {k} is no text")),
         };
         let (a, b) = (span("t0")?, span("t1")?);
@@ -353,8 +349,13 @@ pub(super) fn tie(
             waited: slot_waits.inside(p, (a, b)),
             ..Ran::of(p, k, (a, b))
         });
-        let holders: Option<Vec<&str>> = match get(p, "held_for") {
-            Value::Array(t) => Some(t.iter().filter_map(Value::as_str).collect()),
+        let holders: Option<Vec<String>> = match get(p, "held_for") {
+            Value::Array(t) => Some(
+                t.iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect(),
+            ),
             _ => None,
         };
         let (same_make, same_task) = (
@@ -364,7 +365,7 @@ pub(super) fn tie(
         let holder = |r: &Run| {
             holders
                 .as_ref()
-                .is_none_or(|h| h.contains(&r.task.as_str()))
+                .is_none_or(|h| h.iter().any(|t| *t == r.task))
         };
         let fits = |r: &Run| (same_make(r) || same_task(r)) && holder(r) && r.t0 <= a && b <= r.t1;
         // a run that holds the line holds its `t0` (or, a line whose `t1` is before its `t0`, meets its span): those spells' runs,

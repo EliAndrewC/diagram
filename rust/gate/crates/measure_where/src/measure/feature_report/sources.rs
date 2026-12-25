@@ -140,7 +140,7 @@ fn runs(
             return Err(format!("AttributeError: {} is no object", p.display()));
         };
         let d: &Map<String, Value> = d;
-        let utc = super::super::events::or_s(d, "utc");
+        let utc = super::super::events::field(d, "utc");
         if d.get("target").and_then(Value::as_str) != Some("done") || !inside(&utc, since, until) {
             continue;
         }
@@ -293,15 +293,14 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
         let Ok(row) = serde_json::from_str::<Value>(raw) else {
             continue;
         };
-        let Some(row) = row.as_object() else {
+        let Value::Object(row) = row else {
             return Err("AttributeError: a task start is no object".to_owned());
         };
-        if row.get("feature").and_then(Value::as_str) == Some(name)
-            && super::super::events::on(row, "task")
-        {
-            let task = s(row, "task");
+        let row = super::super::events::Event::from(row);
+        if row.is("feature", name) && super::super::events::on(&row, "task") {
+            let task = s(&row, "task");
             let t = ts(&l7r_gate_core::record::bundle::py_str(
-                super::super::events::need(row, "utc")?,
+                &super::super::events::need(&row, "utc")?,
             ))?;
             if !out.iter().any(|(k, _)| *k == task) {
                 out.push((task, t));

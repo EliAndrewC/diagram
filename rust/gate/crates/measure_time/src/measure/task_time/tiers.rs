@@ -22,9 +22,9 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::super::events::{get, is, or_s, re, t_of, ts, Event, Raised};
+use super::super::events::{get, is, or_s, re, t_of, ts, Event, Raised, Word};
 pub(super) use super::super::shared::dir_name;
-use super::super::where_time::columns::Runs;
+use super::super::where_time::columns::{Run, Runs};
 use super::book::{ran, Attempt, Batch};
 
 static FROM: LazyLock<Regex> = LazyLock::new(|| re(r#"\bFROM=["']?([^\s"']+)"#));
@@ -149,7 +149,7 @@ pub type Carry = (String, f64, String);
 #[expect(clippy::implicit_hasher, reason = "the map `read_subagents` makes")]
 pub fn carries(
     runs: &Runs,
-    commands: &HashMap<String, String>,
+    commands: &HashMap<Word, Word>,
     (takes, handed): (&[Take], &[HandIn]),
 ) -> Vec<Carry> {
     let mut out = Vec::new();
@@ -158,7 +158,7 @@ pub fn carries(
         .iter()
         .filter(|r| r.by.is_empty() && ran(r, commands).iter().any(|m| m == "carry"))
     {
-        let command = commands.get(&r.id).map_or("", String::as_str);
+        let command = commands.get(&r.id).map_or("", |c| c.as_str());
         let held = || {
             let tree = FROM
                 .captures(command)
@@ -171,7 +171,7 @@ pub fn carries(
                 .map(|t| t.2.clone())
         };
         if let Some(detail) = carried_by(command, r.t0, handed).or_else(held) {
-            out.push((r.id.clone(), r.t1, detail));
+            out.push((r.id.to_string(), r.t1, detail));
         }
     }
     out
@@ -206,7 +206,7 @@ fn named(command: &str) -> Vec<String> {
 pub fn batches(
     (stream, aside): (&[Event], &[Event]),
     runs: &Runs,
-    commands: &HashMap<String, String>,
+    commands: &HashMap<Word, Word>,
     carried: &[Carry],
 ) -> Result<Vec<Batch>, Raised> {
     let land = |step: &'static str| {
@@ -256,17 +256,18 @@ pub fn batches(
         found.push((feature, tasks, attempt));
     }
     // a landing's run that wrote no end line: in flight at the window's end, or killed
-    let feature_of: HashMap<String, String> = stream
-        .iter()
-        .filter(|e| is(e, "ev", "PreToolUse"))
-        .map(|e| (or_s(e, "id"), or_s(e, "feature")))
-        .collect();
-    for r in runs
+    let landing: Vec<&Run> = runs
         .runs
         .iter()
         .filter(|r| r.by.is_empty() && ran(r, commands).iter().any(|m| m == "land"))
-    {
-        let feature = feature_of.get(&r.id).cloned().unwrap_or_default();
+        .collect();
+    let feature_of: HashMap<String, String> = stream
+        .iter()
+        .filter(|e| is(e, "ev", "PreToolUse") && landing.iter().any(|r| is(e, "id", &r.id)))
+        .map(|e| (or_s(e, "id"), or_s(e, "feature")))
+        .collect();
+    for r in landing {
+        let feature = feature_of.get(r.id.as_str()).cloned().unwrap_or_default();
         if found
             .iter()
             .any(|(f, _, a)| *f == feature && r.t0 - 1.0 <= a.t0 && a.t0 <= r.t1)
@@ -275,7 +276,7 @@ pub fn batches(
         }
         let mut tasks = commands.get(&r.id).map_or_else(Vec::new, |c| named(c));
         if tasks.is_empty() {
-            tasks.push(r.task.clone());
+            tasks.push(r.task.to_string());
         }
         // in flight with no gate line yet (a line is written at its step's end): its whole span, a GUESS
         let mut held = spans_in(&feature, r.t0, r.t1);

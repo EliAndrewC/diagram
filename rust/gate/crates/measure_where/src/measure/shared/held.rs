@@ -18,6 +18,7 @@
 // run of one of them (`where_time::columns::ran::tie`).
 
 use std::collections::HashMap;
+use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
 use l7r_base::layout::common_git_dir;
@@ -79,9 +80,35 @@ pub fn logs(bases: &[PathBuf]) -> Vec<String> {
         let log = common_git_dir(base).join("builder-pool.log");
         let path = std::fs::canonicalize(&log).unwrap_or(log);
         if !seen.contains(&path) {
-            out.push(std::fs::read_to_string(&path).unwrap_or_default());
+            out.push(log_text(&path));
             seen.push(path);
         }
+    }
+    out
+}
+
+// A field no report of the times reads: the commits a hand-in was built on. It was 46 MB of the pool log's 50 (2026-12-25).
+// PROCESS: NONE
+const UNREAD: &str = "built_on";
+
+// The text of the pool log at `path`, read a line at a time, each line without its [`UNREAD`]; empty where it cannot be read.
+#[must_use]
+pub fn log_text(path: &Path) -> String {
+    let Ok(mut file) = std::fs::File::open(path).map(BufReader::new) else {
+        return String::new();
+    };
+    let (mut out, mut line) = (String::new(), Vec::new());
+    while file.read_until(b'\n', &mut line).unwrap_or(0) > 0 {
+        let text = String::from_utf8_lossy(&line);
+        match serde_json::from_str::<Value>(&text) {
+            Ok(Value::Object(mut row)) if row.contains_key(UNREAD) => {
+                row.shift_remove(UNREAD);
+                out.push_str(&Value::Object(row).to_string());
+                out.push('\n');
+            }
+            _ => out.push_str(&text),
+        }
+        line.clear();
     }
     out
 }
@@ -150,7 +177,7 @@ pub fn retask(aside: &mut [Event], holds: &[Hold], home: &str) {
         let feature = if tagged.is_empty() { home } else { &tagged };
         let own = plain(&written, feature).to_owned();
         if own != written {
-            e.insert("task".to_owned(), Value::String(own.clone()));
+            e.insert("task", &Value::String(own.clone()));
         }
         if !is(e, "ev", "Phase") {
             continue;
@@ -181,10 +208,10 @@ pub fn retask(aside: &mut [Event], holds: &[Hold], home: &str) {
             .map(|t| plain(t, &h.feature).to_owned())
             .collect();
         if !tasks.contains(&own) {
-            e.insert("task".to_owned(), Value::String(tasks[0].clone()));
+            e.insert("task", &Value::String(tasks[0].clone()));
         }
         let tasks = tasks.into_iter().map(Value::String).collect();
-        e.insert("held_for".to_owned(), Value::Array(tasks));
+        e.insert("held_for", &Value::Array(tasks));
     }
 }
 

@@ -14,7 +14,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::super::events::{names, or_s, s, Event};
+use super::super::events::{get, names, or_s, s, Event};
 use super::book::Key;
 
 // The field a headless builder's retagged lines carry.
@@ -74,11 +74,11 @@ pub fn retag<S: BuildHasher>(lines: &mut [Event], briefed: &HashMap<String, Key,
         let Some((feature, task)) = briefed.get(&s(e, "sid")) else {
             continue;
         };
-        e.insert("feature".to_owned(), Value::String(feature.clone()));
-        if or_s(e, "task").is_empty() || e.get("fallback").and_then(Value::as_bool) == Some(true) {
-            e.insert("task".to_owned(), Value::String(task.clone()));
+        e.insert("feature", &Value::String(feature.clone()));
+        if or_s(e, "task").is_empty() || get(e, "fallback") == Value::Bool(true) {
+            e.insert("task", &Value::String(task.clone()));
             e.remove("fallback");
         }
-        e.insert(MARK.to_owned(), Value::Bool(true));
+        e.insert(MARK, &Value::Bool(true));
     }
 }

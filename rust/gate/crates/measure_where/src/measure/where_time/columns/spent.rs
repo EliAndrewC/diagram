@@ -35,7 +35,7 @@ use std::sync::LazyLock;
 use l7r_event_log::guards::event_log_hooks::session_names;
 use serde_json::Value;
 
-use super::super::super::events::{fixed, get, hhmm, is, or_s, t_of, ts, Event, Raised};
+use super::super::super::events::{fixed, get, hhmm, is, or_s, t_of, ts, Event, Raised, Word};
 use super::super::super::feature_report::tables::round_key;
 use super::super::super::lean::{
     self,
@@ -144,7 +144,7 @@ impl Tok {
 // each row with the same usage); and a main session's own transcript's rows (`<sid>.jsonl`), each with its time.
 #[derive(Debug, Default)]
 pub struct Tokens {
-    by_aid: HashMap<String, HashMap<String, (Tok, String, f64)>>,
+    by_aid: HashMap<String, HashMap<String, (Tok, Word, f64)>>,
     by_sid: HashMap<String, HashMap<String, Call>>,
 }
 
@@ -177,13 +177,13 @@ pub struct Call {
     // Its first row's usage.
     pub tok: Tok,
     // Its tool calls, in order: (tool-use id, the tasks its input names).
-    pub uses: Vec<(String, Vec<String>)>,
+    pub uses: Vec<(Word, Vec<String>)>,
     // The model its first row names.
-    pub model: String,
+    pub model: Word,
 }
 
 // A transcript row's tool calls, from its `message.content`: (tool-use id, the tasks its input names), in order.
-fn uses_of(content: Option<&Value>) -> Vec<(String, Vec<String>)> {
+fn uses_of(content: Option<&Value>) -> Vec<(Word, Vec<String>)> {
     let blocks = content.and_then(Value::as_array);
     blocks
         .into_iter()
@@ -193,7 +193,7 @@ fn uses_of(content: Option<&Value>) -> Vec<(String, Vec<String>)> {
             let id = b.get("id").and_then(Value::as_str)?;
             let name = b.get("name").and_then(Value::as_str).unwrap_or_default();
             let input = b.get("input").cloned().unwrap_or(Value::Null);
-            Some((id.to_owned(), session_names(name, &input)))
+            Some((id.into(), session_names(name, &input)))
         })
         .collect()
 }
@@ -204,7 +204,7 @@ struct Usage {
     id: String,
     at: f64,
     tok: Tok,
-    model: String,
+    model: Word,
     content: Option<Value>,
 }
 
@@ -241,7 +241,7 @@ fn usage_rows(lines: &[(&str, u8)], (lo, hi): (f64, f64), content: bool) -> Vec<
                 id: id.to_owned(),
                 at,
                 tok: Tok::of_usage(u),
-                model: row.model.get().unwrap_or(NO_MODEL).to_owned(),
+                model: row.model.get().unwrap_or(NO_MODEL).into(),
                 content: row.content,
             });
         }
@@ -280,6 +280,8 @@ impl Tokens {
                     model: u.model,
                 });
                 call.uses.extend(uses_of(u.content.as_ref()));
+                // most calls use one tool, and a list grown for one holds room for four
+                call.uses.shrink_to_fit();
             }
         }
     }
@@ -308,15 +310,15 @@ impl Tokens {
             .collect()
     }
 
-    // session id -> its own model calls inside the window, in time order.
+    // session id -> its own model calls inside the window, in time order, taken out: a week's are too many to hold twice.
     #[must_use]
-    pub fn session(&self) -> HashMap<String, Vec<Call>> {
-        self.by_sid
-            .iter()
+    pub fn session(&mut self) -> HashMap<String, Vec<Call>> {
+        std::mem::take(&mut self.by_sid)
+            .into_iter()
             .map(|(sid, m)| {
-                let mut rows: Vec<Call> = m.values().cloned().collect();
+                let mut rows: Vec<Call> = m.into_values().collect();
                 rows.sort_by(|a, b| a.at.total_cmp(&b.at));
-                (sid.clone(), rows)
+                (sid, rows)
             })
             .collect()
     }
@@ -324,31 +326,30 @@ impl Tokens {
     // agent id -> each of its model calls inside the window, in time order: (its first row's time, its tokens, its model) - so a
     // warm builder's calls are split among its briefs (`task_time::warm`).
     #[must_use]
-    pub fn timed(&self) -> HashMap<String, Vec<(f64, Tok, String)>> {
+    pub fn timed(self) -> HashMap<String, Vec<(f64, Tok, Word)>> {
         self.by_aid
-            .iter()
+            .into_iter()
             .map(|(aid, m)| {
-                let mut rows: Vec<(f64, Tok, String)> = m
-                    .values()
-                    .map(|(t, model, at)| (*at, *t, model.clone()))
+                let mut rows: Vec<(f64, Tok, Word)> = m
+                    .into_values()
+                    .map(|(t, model, at)| (at, t, model))
                     .collect();
                 rows.sort_by(|a, b| a.0.total_cmp(&b.0));
-                (aid.clone(), rows)
+                (aid, rows)
             })
             .collect()
     }
 
     // agent id -> its tokens, an agent with no row inside the window left out.
     #[must_use]
-    pub fn sums(self) -> HashMap<String, Tok> {
+    pub fn sums(&self) -> HashMap<String, Tok> {
         self.by_aid
-            .into_iter()
+            .iter()
             .filter(|(_, m)| !m.is_empty())
             .map(|(aid, m)| {
                 (
-                    aid,
-                    m.into_values()
-                        .fold(Tok::default(), |a, (t, _, _)| a.plus(t)),
+                    aid.clone(),
+                    m.values().fold(Tok::default(), |a, (t, _, _)| a.plus(*t)),
                 )
             })
             .collect()

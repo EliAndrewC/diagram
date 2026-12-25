@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use super::*;
 
 fn ev(v: &Value) -> Event {
-    v.as_object().unwrap().clone()
+    v.as_object().unwrap().clone().into()
 }
 
 fn at(hms: &str) -> String {

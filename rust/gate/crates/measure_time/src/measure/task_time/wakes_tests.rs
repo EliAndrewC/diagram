@@ -11,6 +11,7 @@ fn wake(hms: &str, src: &str, kind: &str, turns: u64, calls: u64) -> Event {
         .as_object()
         .unwrap()
         .clone()
+        .into()
 }
 
 fn window() -> (f64, f64) {
@@ -53,7 +54,7 @@ fn a_line_with_no_counts_reads_zero_and_a_bad_stamp_is_raised() {
         }]
     );
     let mut bad = wake("10:05:00", "coordinator-wake", "gm", 1, 1);
-    bad.insert("t".into(), json!("not a time"));
+    bad.insert("t", &json!("not a time"));
     assert!(of(&[bad], window()).is_err());
 }
 

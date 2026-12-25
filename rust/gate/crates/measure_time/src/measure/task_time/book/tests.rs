@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use serde_json::{json, Value};
 
-use super::super::super::events::{ts, Event};
+use super::super::super::events::{ts, Event, Word};
 use super::super::super::where_time::columns::{self, Run, Window};
 use super::*;
 
@@ -18,7 +18,7 @@ pub(super) fn line(v: &Value) -> Event {
     let mut e = v.as_object().unwrap().clone();
     e.insert("feature".to_owned(), json!("451-x"));
     e.entry("task").or_insert(json!("T1"));
-    e
+    e.into()
 }
 
 pub(super) fn pre(t: &str, tool: &str, id: &str, by: &str, extra: &Value) -> Event {
@@ -34,13 +34,13 @@ pub(super) fn pre(t: &str, tool: &str, id: &str, by: &str, extra: &Value) -> Eve
 
 pub(super) fn post(t: &str, tool: &str, id: &str, by: &str, extra: &Value) -> Event {
     let mut e = pre(t, tool, id, by, extra);
-    e.insert("ev".to_owned(), json!("PostToolUse"));
+    e.insert("ev", &json!("PostToolUse"));
     e
 }
 
 // The day's lines, the set-aside lines, and the commands.
 #[must_use]
-pub fn day() -> (Vec<Event>, Vec<Event>, HashMap<String, String>) {
+pub fn day() -> (Vec<Event>, Vec<Event>, HashMap<Word, Word>) {
     let none = json!({});
     let stream = vec![
         line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit"})),
@@ -93,12 +93,9 @@ pub fn day() -> (Vec<Event>, Vec<Event>, HashMap<String, String>) {
         line(&json!({"t": at("04:00"), "sid": "s", "ev": "BgEnd", "id": "b2"})),
     ];
     let commands = HashMap::from([
-        ("b1".to_owned(), "make static".to_owned()),
-        (
-            "b3".to_owned(),
-            "until [ -s /tmp/x ]; do sleep 5; done".to_owned(),
-        ),
-        ("b4".to_owned(), "cargo test -p x".to_owned()),
+        ("b1".into(), "make static".into()),
+        ("b3".into(), "until [ -s /tmp/x ]; do sleep 5; done".into()),
+        ("b4".into(), "cargo test -p x".into()),
     ]);
     (stream, aside, commands)
 }
@@ -113,7 +110,7 @@ pub fn day() -> (Vec<Event>, Vec<Event>, HashMap<String, String>) {
 pub fn booked(
     stream: &[Event],
     aside: &[Event],
-    commands: &HashMap<String, String>,
+    commands: &HashMap<Word, Word>,
     pages: &[Page],
 ) -> Ledger {
     booked_to(stream, aside, commands, pages, (&at("00:00"), &at("06:50")))
@@ -123,7 +120,7 @@ pub fn booked(
 pub(super) fn booked_to(
     stream: &[Event],
     aside: &[Event],
-    commands: &HashMap<String, String>,
+    commands: &HashMap<Word, Word>,
     pages: &[Page],
     window: (&str, &str),
 ) -> Ledger {
@@ -135,7 +132,7 @@ pub(super) fn booked_beside(
     stream: &[Event],
     aside: &[Event],
     elsewhere: &[Event],
-    commands: &HashMap<String, String>,
+    commands: &HashMap<Word, Word>,
     pages: &[Page],
     (from, until): (&str, &str),
 ) -> Ledger {
@@ -262,7 +259,7 @@ fn a_monitor_wait_goes_to_the_page_session_and_the_gm_is_named() {
     let (stream, aside, commands) = day();
     // the GM answered the stop, not a notice: the wait is his
     let mut gm = stream.clone();
-    gm[22].insert("gm".to_owned(), json!(true));
+    gm[22].insert("gm", &json!(true));
     let got = by_cat(&booked(&gm, &aside, &commands, &[]));
     assert_eq!(got["the GM"], (0.0, 255.0, 0.0));
     assert!(!got.contains_key(NOTHING));
@@ -270,10 +267,7 @@ fn a_monitor_wait_goes_to_the_page_session_and_the_gm_is_named() {
     assert_eq!(got["plan review: agents"], (60.0, 0.0, 0.0));
     // the stop waited on a monitor alone: a page session running is what held it, under the page's own task
     let mut mon = stream;
-    mon[10].insert(
-        "inflight".to_owned(),
-        json!([{"id": "m", "type": "monitor"}]),
-    );
+    mon[10].insert("inflight", &json!([{"id": "m", "type": "monitor"}]));
     let page = Page {
         t0: ts(&at("01:00")).unwrap(),
         t1: ts(&at("06:20")).unwrap(),
@@ -293,9 +287,9 @@ fn a_monitor_wait_goes_to_the_page_session_and_the_gm_is_named() {
         ));
     }
     mon.sort_by(|a, b| {
-        ts(a["t"].as_str().unwrap())
+        ts(&or_s(a, "t"))
             .unwrap()
-            .total_cmp(&ts(b["t"].as_str().unwrap()).unwrap())
+            .total_cmp(&ts(&or_s(b, "t")).unwrap())
     });
     // its brief names no task: waited on, blocking nothing
     let free = booked(&mon, &aside, &commands, &[page.clone()]);
@@ -327,20 +321,20 @@ fn a_monitor_wait_goes_to_the_page_session_and_the_gm_is_named() {
 // A run of the given bucket and targets, its id `id`.
 pub(super) fn run(bucket: &'static str, makes: &[&str], id: &str) -> Run {
     Run {
-        id: id.to_owned(),
+        id: id.into(),
         t0: 0.0,
         t1: 1.0,
-        sid: "s".to_owned(),
-        by: String::new(),
-        bg_id: String::new(),
+        sid: "s".into(),
+        by: "".into(),
+        bg_id: "".into(),
         makes: makes.iter().map(|m| (*m).to_owned()).collect(),
         bucket,
-        task: "T1".to_owned(),
+        task: "T1".into(),
         bg: false,
         open: false,
         split: columns::Split::default(),
         failed: false,
-        tree: String::new(),
+        tree: "".into(),
     }
 }
 
@@ -515,12 +509,9 @@ fn the_edges_of_a_day_are_booked() {
         line(&json!({"t": at11("12:00"), "sid": "s", "ev": "BgEnd", "id": "m3"})),
     ];
     let commands = HashMap::from([
-        ("m1".to_owned(), page_wait.to_owned()),
-        ("m2".to_owned(), page_wait.to_owned()),
-        (
-            "m3".to_owned(),
-            "until [ -s /tmp/x ]; do sleep 5; done".to_owned(),
-        ),
+        ("m1".into(), page_wait.into()),
+        ("m2".into(), page_wait.into()),
+        ("m3".into(), "until [ -s /tmp/x ]; do sleep 5; done".into()),
     ]);
     let page = Page {
         t0: ts(&at("03:00")).unwrap(),

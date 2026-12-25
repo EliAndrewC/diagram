@@ -15,7 +15,9 @@ use std::collections::BTreeMap;
 
 use serde_json::{json, Map, Value};
 
+use super::super::events::Word;
 use super::super::shared::cats::{is_wait, phase_cat, review_cat, run_cat, tool_cat};
+use super::super::shared::program::kept;
 use super::super::where_time::columns::spent::NO_MODEL;
 use super::super::where_time::columns::{minus, overlap, union, Run, Split};
 use super::activity;
@@ -170,20 +172,20 @@ fn agent_cat(agent: &Agent) -> String {
 // A command as the run `make task-time` books it by.
 fn run_of(call: &Call) -> Run {
     Run {
-        id: String::new(),
+        id: Word::default(),
         t0: call.t0,
         t1: span(call).1,
-        sid: String::new(),
-        by: String::new(),
-        bg_id: String::new(),
+        sid: Word::default(),
+        by: Word::default(),
+        bg_id: Word::default(),
         makes: l7r_base::make::invoked(&call.command),
         bucket: "other",
-        task: String::new(),
+        task: Word::default(),
         bg: false,
         open: false,
         split: Split::default(),
         failed: false,
-        tree: String::new(),
+        tree: Word::default(),
     }
 }
 
@@ -192,7 +194,9 @@ fn command_cat(call: &Call) -> String {
     // asked by the command alone, so the bucket is read from its targets and not from the run's
     let mut run = run_of(call);
     run.makes.clear();
-    run_cat(&run, &[(String::new(), call.command.clone())].into()).0
+    // a word is kept to the program's end, and a command cut as the report cuts it is booked the same
+    let command = kept(&call.command).into();
+    run_cat(&run, &[(Word::default(), command)].into()).0
 }
 
 // A builder's layers, and the compiles its runs held.

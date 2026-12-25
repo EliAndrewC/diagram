@@ -3,7 +3,7 @@
 
 use std::collections::HashSet;
 
-use super::super::super::events::{is, or_s, t_of, Event, Raised, IDLE_CAP_S};
+use super::super::super::events::{is, or_s, t_of, Event, Raised, Word, IDLE_CAP_S};
 use super::{fallback, gm_own, is_wait, key_of, program, tool_cat, Cand, Ix, Seg, What, STOPPED};
 
 impl Ix<'_> {
@@ -23,19 +23,20 @@ impl Ix<'_> {
         lines: &[&Event],
         builder: bool,
     ) -> Result<Vec<Seg>, Raised> {
-        let posted: HashSet<String> = lines
+        let posted: HashSet<Word> = lines
             .iter()
             .filter(|e| is(e, "ev", "PostToolUse") || is(e, "ev", "PostToolUseFailure"))
-            .map(|e| or_s(e, "id"))
+            .map(|e| e.word("id"))
             .collect();
         let prefix = self.prefix(who, builder);
         let mut open: Vec<&Event> = Vec::new();
         let mut out = Vec::new();
+        let actor: Word = who.into();
         let mut between: Option<&Event> = None;
         for (i, a) in lines.iter().enumerate() {
             let ev = or_s(a, "ev");
             match ev.as_str() {
-                "PreToolUse" if posted.contains(&or_s(a, "id")) => open.push(a),
+                "PreToolUse" if posted.contains(&a.word("id")) => open.push(a),
                 "PostToolUse" | "PostToolUseFailure" => {
                     open.retain(|o| or_s(o, "id") != or_s(a, "id"));
                 }
@@ -56,22 +57,18 @@ impl Ix<'_> {
                 // start), and from its last line to a start whose stop no log read holds, the builder is stopped. Read as a
                 // turn, the gap would be booked to the tool of its next call; it is a wait on its own work in flight, else on
                 // being resumed.
-                What::Wait(
-                    self.owned.get(who).cloned().unwrap_or_default(),
-                    STOPPED.to_owned(),
-                )
+                What::Wait(self.owned_by(who), STOPPED.into())
             } else if let Some(o) = open.last() {
                 let tool = or_s(o, "tool");
-                match self.run_of.get(or_s(o, "id").as_str()) {
-                    Some(&r) if tool == "Bash" && is_wait(&self.run_cats[r].0) => What::Wait(
-                        self.owned.get(who).cloned().unwrap_or_default(),
-                        program::WAIT.to_owned(),
-                    ),
+                match self.run_of.get(&o.word("id")) {
+                    Some(&r) if tool == "Bash" && is_wait(&self.run_cats[r].0) => {
+                        What::Wait(self.owned_by(who), program::WAIT.into())
+                    }
                     Some(&r) if tool == "Bash" => What::Run(r),
-                    _ => What::Own(tool_cat(prefix, &tool)),
+                    _ => What::Own(tool_cat(prefix, &tool).into()),
                 }
             } else if y - x > IDLE_CAP_S {
-                What::Own("idle (over an hour)".to_owned())
+                What::Own("idle (over an hour)".into())
             } else {
                 let tool = if is(b, "ev", "PreToolUse") {
                     or_s(b, "tool")
@@ -81,10 +78,8 @@ impl Ix<'_> {
                 // where background work of a builder's own ended inside its turn, the turn up to that end is a wait on that
                 // work
                 let held: Vec<Cand> = if builder {
-                    self.owned
-                        .get(who)
-                        .into_iter()
-                        .flatten()
+                    self.owned_by(who)
+                        .iter()
                         .copied()
                         .filter(|c| {
                             let (s0, s1) = self.span(*c);
@@ -99,11 +94,11 @@ impl Ix<'_> {
                     out.push(Seg {
                         t0: x,
                         t1: w_end,
-                        key: key.clone(),
-                        who: who.to_owned(),
+                        key: self.names.key(key.clone()),
+                        who: actor,
                         what: What::Wait(
-                            held,
-                            "builders: waiting on its background work".to_owned(),
+                            held.into(),
+                            "builders: waiting on its background work".into(),
                         ),
                     });
                 }
@@ -111,9 +106,9 @@ impl Ix<'_> {
                     out.push(Seg {
                         t0: w_end,
                         t1: y,
-                        key,
-                        who: who.to_owned(),
-                        what: What::Own(tool_cat(prefix, &tool)),
+                        key: self.names.key(key),
+                        who: actor,
+                        what: What::Own(tool_cat(prefix, &tool).into()),
                     });
                 }
                 continue;
@@ -121,8 +116,8 @@ impl Ix<'_> {
             out.push(Seg {
                 t0: x,
                 t1: y,
-                key: gm_own(key, &what),
-                who: who.to_owned(),
+                key: self.names.key(gm_own(key, &what)),
+                who: actor,
                 what,
             });
         }

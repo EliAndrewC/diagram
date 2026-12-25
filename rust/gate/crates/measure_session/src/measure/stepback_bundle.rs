@@ -221,7 +221,7 @@ fn busiest(sids: &Tally<String>) -> Vec<String> {
 fn session_event(sids: &mut Tally<String>, e: &Row, since: f64, until: f64) -> Result<(), Raised> {
     // a line that marks no hook event (`events::ASIDE`: a `Phase` span, a background run's `BgEnd`) is not counted: a gate's many steps
     // would rank a session by its runs, and a `sid` found on such lines alone would add one
-    if super::events::ASIDE.contains(&super::events::or_s(e, "ev").as_str()) {
+    if super::events::ASIDE.contains(&super::events::field(e, "ev").as_str()) {
         return Ok(());
     }
     if e.get("sid").is_some_and(super::events::truthy) && e.contains_key("t") {

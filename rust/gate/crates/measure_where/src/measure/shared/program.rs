@@ -6,12 +6,15 @@
 
 use super::super::events::re;
 use fancy_regex::Regex;
+use l7r_base::make::{invoked, DEFAULT_GOAL};
 use std::sync::LazyLock;
 
 // A wait loop: it does no work; the time it holds is booked, as blocking, to what it waited on.
 pub const WAIT: &str = "wait loops (held open, no work)";
 // The main session's wait on a detached page-session queue.
 pub const PAGE_WAIT: &str = "wait loops on page sessions (held open, no work)";
+// Every command that names no program of its own class.
+const SHELL: &str = "shell reads and file edits";
 
 static WAIT_LOOP: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?:\b(?:until|while)\b[\s\S]*\bsleep\b|(?:^|[;&|(]\s*|\s)sleep\s+\d)"));
@@ -39,10 +42,7 @@ pub fn class(command: &str) -> (&'static str, String) {
         return (super::cats::MAPS, "a scratch run.sh sweep".to_owned());
     }
     let Ok(Some(c)) = WORD.captures(command) else {
-        return (
-            "shell reads and file edits",
-            "shell (grep, sed, cat, ls, ...)".to_owned(),
-        );
+        return (SHELL, "shell (grep, sed, cat, ls, ...)".to_owned());
     };
     let w = c[1].to_owned();
     let cat = match w.as_str() {
@@ -56,9 +56,66 @@ pub fn class(command: &str) -> (&'static str, String) {
     (cat, w)
 }
 
+// The make targets whose command's words a report reads, for the task, the tree or the commit they name.
+// PROCESS: NONE
+const READ: [&str; 4] = ["carry", "land", "builder-tree", "builder-brief"];
+
+// What a report keeps of `command`: the whole of one that runs a target of [`READ`]; of one that runs other targets, their names; and
+// for any other the shortest command of the same [`class`], all that is asked of it. The commands of nine days were 226 MB (2026-12-25).
+#[must_use]
+pub fn kept(command: &str) -> String {
+    let mut makes = invoked(command);
+    if makes.iter().any(|m| READ.contains(&m.as_str())) {
+        return command.to_owned();
+    }
+    // the default goal is no target of a run (`cats::ran`)
+    makes.retain(|m| m != DEFAULT_GOAL);
+    if !makes.is_empty() {
+        return format!("make {}", makes.join(" "));
+    }
+    match class(command) {
+        (WAIT, _) => "sleep 1".to_owned(),
+        (PAGE_WAIT, _) => "sleep 1 # page-sessions/run-".to_owned(),
+        (super::cats::MAPS, _) => "/tmp/t1/run.sh".to_owned(),
+        (SHELL, _) => String::new(),
+        (_, program) => program,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Red if a command cut short were booked to another class than the whole one, or a make run's words were lost.
+    #[test]
+    fn a_command_is_kept_whole_only_where_its_words_are_read() {
+        let carry = "cd /c && make docs && make carry FROM=/c/b1";
+        assert_eq!(kept(carry), carry);
+        let checks = "timeout 170 make docs; l7r-gate.sh rust test; make -C /c builder-checks CRATE='a b' 2>&1 | tail";
+        let short = kept(checks);
+        assert_eq!(short, "make docs rust-test builder-checks");
+        assert_eq!(invoked(&short), invoked(checks));
+        assert_eq!(kept("cd /c && make"), "");
+        let said = "echo 'so we make the plan land'; ";
+        for (does, short) in [
+            (
+                "until grep -q x /d/page-sessions/run-1.log; do sleep 30; done",
+                "sleep 1 # page-sessions/run-",
+            ),
+            ("sleep 400", "sleep 1"),
+            (
+                ".git/l7r-handoffs/T432-scratch/run.sh cutpad",
+                "/tmp/t1/run.sh",
+            ),
+            ("scripts/gates/l7r-gate.sh measure x", "l7r-gate.sh"),
+            ("git -C /c log -3", "git"),
+            ("grep -n x y | head", ""),
+        ] {
+            let whole = format!("{said}{does}");
+            assert_eq!(kept(&whole), short);
+            assert_eq!(class(short), class(&whole));
+        }
+    }
 
     #[test]
     fn each_measured_kind_is_named() {

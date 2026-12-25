@@ -28,6 +28,7 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
+use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -37,10 +38,11 @@ use l7r_event_log::guards::event_log_hooks::bucket_of;
 use serde_json::Value;
 
 use super::super::events::{
-    cmp_f, fixed, get, is, names, or_s, re, t_of, ts, Event, Raised, Tally,
+    cmp_f, fixed, get, is, names, or_s, re, t_of, ts, Event, Raised, Tally, Word,
 };
 use super::super::feature_report::tables::OLD_FEATURE_STEP;
 use super::super::lean;
+use super::super::shared::program;
 use super::task_at;
 
 // The runs table's buckets, in the guard's table's order, compile after tests, the hook suites and map generation after it.
@@ -167,13 +169,12 @@ fn enqueue_rows(lines: &[(&str, u8)], out: &mut HashMap<String, f64>) {
         let Ok(Value::Object(row)) = serde_json::from_str::<Value>(line) else {
             continue;
         };
-        let (Some(content), Some(at)) = (
-            get(&row, "content").as_str(),
-            get(&row, "timestamp").as_str().and_then(|t| ts(t).ok()),
-        ) else {
+        let of = |k: &str| row.get(k).and_then(Value::as_str);
+        let (Some(content), Some(at)) = (of("content"), of("timestamp").and_then(|t| ts(t).ok()))
+        else {
             continue;
         };
-        if !is(&row, "type", "queue-operation") {
+        if of("type") != Some("queue-operation") {
             continue;
         }
         if let Ok(Some(c)) = TOOL_USE.captures(content) {
@@ -211,12 +212,31 @@ fn before(path: &Path, lo: f64) -> bool {
     lo > f64::MIN && modified.is_some_and(|d| d.as_secs_f64() < lo - SLACK_S)
 }
 
-// A transcript's text, None where it cannot be read; each read counted in a test ([`READS`]).
-fn read_transcript(path: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(path).ok()?;
+// How much of a transcript is held at once. The longest are hundreds of megabytes and a row a few kilobytes; a row longer than this is
+// held whole all the same. GUESS, a knob.
+// PROCESS: NONE
+const PIECE: usize = 1 << 20;
+
+// The text of the transcript at `path` given to `each` in pieces of about `piece` bytes, each ending where a line does; an empty one is
+// given once, as an empty text. One that cannot be opened is not given at all, and one that cannot be read on ends there; invalid UTF-8
+// is replaced. Each transcript read is counted in a test ([`READS`]).
+fn pieces(path: &Path, piece: usize, each: &mut dyn FnMut(&str)) {
+    let Ok(mut file) = std::fs::File::open(path).map(BufReader::new) else {
+        return;
+    };
     #[cfg(test)]
     READS.with(|r| *r.borrow_mut().entry(path.to_path_buf()).or_default() += 1);
-    Some(text)
+    let mut held = Vec::with_capacity(piece);
+    loop {
+        let more = file.read_until(b'\n', &mut held).unwrap_or(0) > 0;
+        if !more || held.len() >= piece {
+            each(&String::from_utf8_lossy(&held));
+            held.clear();
+        }
+        if !more {
+            return;
+        }
+    }
 }
 
 // What [`read_subagents`] reads of the transcripts.
@@ -237,10 +257,40 @@ pub struct Subagents {
     // agent id -> its model calls and their tokens by model.
     pub models: HashMap<String, spent::Models>,
     // agent id -> each model call's time, tokens and model, in time order.
-    pub timed: HashMap<String, Vec<(f64, spent::Tok, String)>>,
-    // tool-use id -> a Bash call's command, the session's and its subagents': a call running no make target is listed by its
-    // program, and the event log keeps no command.
-    pub commands: HashMap<String, String>,
+    pub timed: HashMap<String, Vec<(f64, spent::Tok, Word)>>,
+    // tool-use id -> a Bash call's command, the session's and its subagents', as [`program::kept`] cuts it: a call running no make target
+    // is listed by its program, and the event log keeps no command.
+    pub commands: HashMap<Word, Word>,
+}
+
+// What one line of a transcript that names a tool says: when a background run's notice was queued, a `Bash` call's command, and the
+// background task that a `TaskStop` stopped. It is read for these fields alone, because a tool result's text is long: it is scanned, never
+// built.
+fn tool_line(
+    line: &str,
+    queued: &mut HashMap<String, f64>,
+    commands: &mut HashMap<Word, Word>,
+    stopped: &mut HashMap<String, String>,
+) {
+    let Some(row) = lean::tool_row(line) else {
+        return;
+    };
+    if let (Some("queued_command"), Some(prompt), Some(Ok(at))) =
+        (row.kind.get(), row.prompt.get(), row.at.get().map(ts))
+    {
+        if let Ok(Some(c)) = TOOL_USE.captures(prompt) {
+            queued.entry(c[1].to_owned()).or_insert(at);
+        }
+    }
+    for b in &row.blocks {
+        if let (Some("Bash"), Some(id), Some(cmd)) = (b.name.get(), b.id.get(), b.command.get()) {
+            commands.insert(id.into(), program::kept(cmd).into());
+            continue;
+        }
+        if let (Some(id), Some(task)) = (b.id.get(), b.task_id.get().or_else(|| b.shell_id.get())) {
+            stopped.insert(id.to_owned(), task.to_owned());
+        }
+    }
 }
 
 // Everything the reports read of the transcripts, in one pass, so that each is read once a report; one last written before `window`
@@ -266,41 +316,18 @@ pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> S
                     tokens.read(&path, "", window);
                     continue;
                 }
-                let Some(text) = read_transcript(&path) else {
-                    continue;
-                };
-                // each line holding a word read for, found in one pass and cut once
-                let lines = marked::lines(&text);
-                tokens.read_marked(&path, &lines, window);
-                if i == 0 {
-                    enqueue_rows(&lines, &mut enqueued);
-                }
-                for line in marked::of(&lines, marked::TOOL) {
-                    // read for these fields alone, because a tool result's text is long: it is scanned, never built
-                    let Some(row) = lean::tool_row(line) else {
-                        continue;
-                    };
-                    if let (Some("queued_command"), Some(prompt), Some(Ok(at))) =
-                        (row.kind.get(), row.prompt.get(), row.at.get().map(ts))
-                    {
-                        if let Ok(Some(c)) = TOOL_USE.captures(prompt) {
-                            queued.entry(c[1].to_owned()).or_insert(at);
-                        }
+                // a piece at a time: what one piece says of a call or a message is kept in the maps the next adds to
+                pieces(&path, PIECE, &mut |text| {
+                    // each line holding a word read for, found in one pass and cut once
+                    let lines = marked::lines(text);
+                    tokens.read_marked(&path, &lines, window);
+                    if i == 0 {
+                        enqueue_rows(&lines, &mut enqueued);
                     }
-                    for b in &row.blocks {
-                        if let (Some("Bash"), Some(id), Some(cmd)) =
-                            (b.name.get(), b.id.get(), b.command.get())
-                        {
-                            commands.insert(id.to_owned(), cmd.to_owned());
-                            continue;
-                        }
-                        if let (Some(id), Some(task)) =
-                            (b.id.get(), b.task_id.get().or_else(|| b.shell_id.get()))
-                        {
-                            out.insert(id.to_owned(), task.to_owned());
-                        }
+                    for line in marked::of(&lines, marked::TOOL) {
+                        tool_line(line, &mut queued, &mut commands, &mut out);
                     }
-                }
+                });
             }
         }
     }
@@ -311,8 +338,8 @@ pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> S
         calls: tokens.calls(),
         session: tokens.session(),
         models: tokens.models(),
-        timed: tokens.timed(),
         tokens: tokens.sums(),
+        timed: tokens.timed(),
         commands,
     }
 }
@@ -321,23 +348,23 @@ pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> S
 #[derive(Debug, Clone, PartialEq)]
 pub struct Run {
     // Its tool-use id.
-    pub id: String,
+    pub id: Word,
     // Its start: the `PreToolUse` line's time.
     pub t0: f64,
     // Its end: its `PostToolUse`, or a background run's end as the opening comment finds it, else the window's end.
     pub t1: f64,
     // Its session.
-    pub sid: String,
+    pub sid: Word,
     // The subagent whose call it is, empty for the session's own.
-    pub by: String,
+    pub by: Word,
     // Its background task id, empty for a foreground run.
-    pub bg_id: String,
+    pub bg_id: Word,
     // Its make targets, every one it runs ([`targets_of`]), the default goal for a goal-less make.
     pub makes: Vec<String>,
     // Its bucket ([`line_bucket`]).
     pub bucket: &'static str,
     // The task its line names, else the mark at its start.
-    pub task: String,
+    pub task: Word,
     // Whether it ran in the background.
     pub bg: bool,
     // Whether no end was found: booked open to the window's end.
@@ -348,7 +375,7 @@ pub struct Run {
     pub failed: bool,
     // The tree a `make carry` carried into, its directory's name, read from its own `overlap` line's `clone` ([`carry_trees`]);
     // empty for any other run, and for a carry that wrote none (refused before it carried).
-    pub tree: String,
+    pub tree: Word,
 }
 
 impl Run {
@@ -573,13 +600,16 @@ pub fn runs(
     starts: &[(f64, String)],
     w: &Window,
 ) -> Result<Runs, Raised> {
-    // id -> its end, its background task id, and whether it failed
-    let mut ends: HashMap<String, (f64, String, bool)> = HashMap::new();
+    // id, read in its line -> its end, its background task id, and whether it failed
+    let mut ends: HashMap<&str, (f64, Word, bool)> = HashMap::new();
     for e in stream {
         let failed = is(e, "ev", "PostToolUseFailure");
         if (is(e, "ev", "PostToolUse") || failed) && is(e, "tool", "Bash") {
-            ends.entry(or_s(e, "id"))
-                .or_insert((t_of(e)?, or_s(e, "bg"), failed));
+            ends.entry(e.text("id").unwrap_or_default()).or_insert((
+                t_of(e)?,
+                or_s(e, "bg").into(),
+                failed,
+            ));
         }
     }
     let mut bg_ends: HashMap<String, f64> = HashMap::new();
@@ -599,15 +629,15 @@ pub fn runs(
         }
     }
     // session -> its `Stop` and `SubagentStop` lines that list its background tasks, in time order: when, and the ids they name
-    let mut lists: HashMap<String, Vec<(f64, Vec<&str>)>> = HashMap::new();
+    let mut lists: HashMap<String, Vec<(f64, Vec<String>)>> = HashMap::new();
     for e in stream
         .iter()
         .filter(|e| is(e, "ev", "Stop") || is(e, "ev", "SubagentStop"))
     {
-        if let Some(list) = e.get("inflight").and_then(serde_json::Value::as_array) {
+        if let Value::Array(list) = get(e, "inflight") {
             let named = list
                 .iter()
-                .filter_map(|x| x.get("id").and_then(serde_json::Value::as_str))
+                .filter_map(|x| x.get("id").and_then(Value::as_str).map(str::to_owned))
                 .collect();
             lists
                 .entry(or_s(e, "sid"))
@@ -616,24 +646,26 @@ pub fn runs(
         }
     }
     let mut out = Runs::default();
+    // the runs of a week are the most it holds, and a list that grows by doubling holds up to three times its length as it does
+    out.runs.reserve_exact(ends.len());
     for e in stream {
         if !(is(e, "ev", "PreToolUse") && is(e, "tool", "Bash")) {
             continue;
         }
-        let (id, t0) = (or_s(e, "id"), t_of(e)?);
+        let (id, t0) = (e.word("id"), t_of(e)?);
         if t0 > w.end {
             continue;
         }
-        let Some((post, bg_id, post_failed)) = ends.get(&id) else {
+        let Some((post, bg_id, post_failed)) = ends.get(id.as_str()) else {
             out.refused += 1;
             continue;
         };
         let bg = !bg_id.is_empty();
         let found = if bg {
             w.enqueued
-                .get(&id)
-                .or_else(|| bg_ends.get(&id))
-                .or_else(|| w.queued.get(&id))
+                .get(id.as_str())
+                .or_else(|| bg_ends.get(id.as_str()))
+                .or_else(|| w.queued.get(id.as_str()))
                 .or_else(|| stops.get(bg_id.as_str()))
                 .copied()
                 .or_else(|| dropped(&lists, &or_s(e, "sid"), bg_id, *post))
@@ -642,28 +674,28 @@ pub fn runs(
         };
         let task = or_s(e, "task");
         let failed = if bg {
-            bg_failed.get(&id).copied().unwrap_or(false)
+            bg_failed.get(id.as_str()).copied().unwrap_or(false)
         } else {
             *post_failed
         };
         out.runs.push(Run {
             t0,
             t1: found.unwrap_or(w.end).min(w.end).max(t0),
-            sid: or_s(e, "sid"),
-            by: or_s(e, "by"),
-            bg_id: bg_id.clone(),
+            sid: or_s(e, "sid").into(),
+            by: or_s(e, "by").into(),
+            bg_id: *bg_id,
             makes: targets_of(e, w.goal),
             bucket: line_bucket(e, w.goal),
             task: if task.is_empty() {
-                task_at(starts, t0)
+                task_at(starts, t0).into()
             } else {
-                task
+                task.into()
             },
             bg,
             open: found.is_none(),
             split: Split::default(),
             failed,
-            tree: String::new(),
+            tree: Word::default(),
             id,
         });
     }
@@ -694,12 +726,8 @@ fn carry_trees(out: &mut Runs, aside: &[Event]) -> Result<(), Raised> {
                 && b <= r.t1
         }) {
             let clone = or_s(p, "clone");
-            clone
-                .trim_end_matches('/')
-                .rsplit('/')
-                .next()
-                .unwrap_or("")
-                .clone_into(&mut r.tree);
+            let name = clone.trim_end_matches('/').rsplit('/').next();
+            r.tree = name.unwrap_or("").into();
         }
     }
     Ok(())
@@ -710,7 +738,7 @@ fn carry_trees(out: &mut Runs, aside: &[Event]) -> Result<(), Raised> {
 // notice. Counted from the launch's `PostToolUse`, not its `PreToolUse`: the task id exists only once the call returns, so a list
 // written between the two cannot name it.
 fn dropped(
-    lists: &HashMap<String, Vec<(f64, Vec<&str>)>>,
+    lists: &HashMap<String, Vec<(f64, Vec<String>)>>,
     sid: &str,
     bg_id: &str,
     launched: f64,
@@ -718,7 +746,7 @@ fn dropped(
     lists
         .get(sid)?
         .iter()
-        .find(|(t, named)| *t >= launched && !named.contains(&bg_id))
+        .find(|(t, named)| *t >= launched && !named.iter().any(|n| n == bg_id))
         .map(|(t, _)| *t)
 }
 
@@ -752,7 +780,7 @@ pub fn by_task(runs: &Runs) -> Vec<(String, Tally<String>)> {
             .iter()
             .position(|(k, _)| *k == r.task)
             .unwrap_or_else(|| {
-                rows.push((r.task.clone(), Tally::default()));
+                rows.push((r.task.to_string(), Tally::default()));
                 rows.len() - 1
             });
         let row = &mut rows[i].1;
@@ -790,7 +818,7 @@ pub fn splits_by_id(runs: &Runs) -> HashMap<String, Split> {
     runs.runs
         .iter()
         .filter(|r| !r.split.parts.is_empty())
-        .map(|r| (r.id.clone(), r.split.clone()))
+        .map(|r| (r.id.to_string(), r.split.clone()))
         .collect()
 }
 

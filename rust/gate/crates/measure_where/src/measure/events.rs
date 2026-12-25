@@ -6,7 +6,6 @@
 // tables are defined. Where a report cannot do without a key or a time, a missing or unreadable one is an error and not a skipped line.
 
 use std::cmp::Ordering;
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -19,14 +18,14 @@ use serde_json::{Map, Value};
 pub use l7r_gate_core::cohort::truthy;
 pub use l7r_gate_core::record::bundle::{head, py_str};
 
-// One event: the object a log line or a transcript row became.
-pub type Event = Map<String, Value>;
+mod packed;
+pub use packed::{Event, Word};
+
 // The text of an error, worded as a Python exception: `KeyError: 'ev'`.
 pub type Raised = String;
 
 // A gap between two events longer than this means the session was left alone, and is counted apart.
 pub const IDLE_CAP_S: f64 = 3600.0;
-static NULL: Value = Value::Null;
 
 // Compiles a pattern written in this source, which therefore cannot fail.
 #[must_use]
@@ -36,20 +35,32 @@ pub fn re(pattern: &str) -> fancy_regex::Regex {
 
 // The value of `key`, [`Value::Null`] where it is missing.
 #[must_use]
-pub fn get<'a>(e: &'a Event, key: &str) -> &'a Value {
-    e.get(key).unwrap_or(&NULL)
+pub fn get(e: &Event, key: &str) -> Value {
+    e.get(key).unwrap_or_default()
 }
 
 // The value of `key` as text; a missing one reads `None`.
 #[must_use]
 pub fn s(e: &Event, key: &str) -> String {
-    py_str(get(e, key))
+    match get(e, key) {
+        Value::String(t) => t,
+        v => py_str(&v),
+    }
 }
 
 // The value of `key` as text, empty where it is missing or false.
 #[must_use]
 pub fn or_s(e: &Event, key: &str) -> String {
-    or_text(get(e, key), "")
+    match get(e, key) {
+        Value::String(t) => t,
+        v => or_text(&v, ""),
+    }
+}
+
+// [`or_s`] of a JSON object that is no event.
+#[must_use]
+pub fn field(fields: &Map<String, Value>, key: &str) -> String {
+    or_text(fields.get(key).unwrap_or(&Value::Null), "")
 }
 
 // `v` as text, or `default` where `v` is false in Python's sense: null, false, 0, or an empty text, list or object.
@@ -65,12 +76,12 @@ pub fn or_text(v: &Value, default: &str) -> String {
 // Whether the value of `key` is true in Python's sense.
 #[must_use]
 pub fn on(e: &Event, key: &str) -> bool {
-    truthy(get(e, key))
+    truthy(&get(e, key))
 }
 
 #[must_use]
 pub fn is(e: &Event, key: &str, text: &str) -> bool {
-    get(e, key).as_str() == Some(text)
+    e.is(key, text)
 }
 
 // The value of `key`, for a reader that cannot do without it.
@@ -78,7 +89,7 @@ pub fn is(e: &Event, key: &str, text: &str) -> bool {
 // # Errors
 //
 // The key is missing.
-pub fn need<'a>(e: &'a Event, key: &str) -> Result<&'a Value, Raised> {
+pub fn need(e: &Event, key: &str) -> Result<Value, Raised> {
     e.get(key).ok_or_else(|| format!("KeyError: {}", repr(key)))
 }
 
@@ -107,8 +118,11 @@ pub fn ts(text: &str) -> Result<f64, Raised> {
 //
 // The event has no `t`, or one that is no text or no ISO time.
 pub fn t_of(e: &Event) -> Result<f64, Raised> {
+    if let Some(at) = e.seconds("t") {
+        return Ok(at);
+    }
     match need(e, "t")? {
-        Value::String(t) => ts(t),
+        Value::String(t) => ts(&t),
         _ => Err("AttributeError: an event's time is no text".to_owned()),
     }
 }
@@ -140,8 +154,11 @@ pub fn iso_utc(iso: &str) -> Result<String, Raised> {
 
 // The event's time as text, empty where it has none; [`load_all`] keeps no such event.
 #[must_use]
-pub fn t_text(e: &Event) -> &str {
-    get(e, "t").as_str().unwrap_or_default()
+pub fn t_text(e: &Event) -> String {
+    match get(e, "t") {
+        Value::String(t) => t,
+        _ => String::new(),
+    }
 }
 
 // `x` with `n` decimals. The exact binary value is what is rounded, so 0.125 becomes 0.12 and 2.675 becomes 2.67.
@@ -452,6 +469,7 @@ pub fn lines_of(root: &Path, sids: &[String], kinds: &[&str]) -> Vec<Event> {
                 let Ok(Value::Object(e)) = serde_json::from_str::<Value>(l) else {
                     continue;
                 };
+                let e = Event::from(e);
                 if kinds.iter().any(|k| is(&e, "ev", k)) && sids.contains(&or_s(&e, "sid")) {
                     out.push(e);
                 }
@@ -483,7 +501,7 @@ pub fn with_turns(stream: &[Event], turns: Vec<Event>) -> Vec<Event> {
             .filter(|e| !have.contains(&key(e)))
             .map(|e| (e, false)),
     );
-    all.sort_by(|a, b| t_text(&a.0).cmp(t_text(&b.0)));
+    all.sort_by_cached_key(|(e, _)| t_text(e));
     // The session's own work: a line from `stream` that is no turn line and no subagent's.
     let work = |(e, own): &(Event, bool)| {
         *own && !TURN.iter().any(|k| is(e, "ev", k))
@@ -517,7 +535,7 @@ pub fn with_turns(stream: &[Event], turns: Vec<Event>) -> Vec<Event> {
         .zip(keep)
         .map(|((mut e, _), k)| {
             if !k {
-                e.insert(FOREIGN.to_owned(), Value::Bool(true));
+                e.insert(FOREIGN, &Value::Bool(true));
             }
             e
         })
@@ -598,25 +616,60 @@ pub fn load_cut(
     stream_until: &str,
 ) -> Result<Loaded, Raised> {
     let open = |p: &Path| read_jsonl(p).map_err(|e| format!("OSError: {}: {e}", p.display()));
-    let mut rows: Vec<Event> = Vec::new();
+    let mut kept = Kept::default();
+    let cut = ((since, until), stream_until);
     for p in logs {
-        let lines = window::read(p, (since, until), stream_until)
-            .map_err(|e| format!("OSError: {}: {e}", p.display()))?;
-        for v in lines {
-            match v {
-                Value::Object(m) => rows.push(m),
-                _ => return Err("AttributeError: an event log line is no object".to_owned()),
-            }
-        }
+        // each line is packed as it is read, so that no log is ever held whole
+        window::read(p, (since, until), stream_until, &mut |v| match v {
+            Value::Object(m) => kept.take(m.into(), cut),
+            _ => Err("AttributeError: an event log line is no object".to_owned()),
+        })?;
     }
     for p in transcripts {
-        rows.extend(from_transcript(&open(p)?)?);
+        for row in from_transcript(&open(p)?)? {
+            kept.take(row.into(), cut)?;
+        }
     }
-    let mut seen: HashMap<Key, usize> = HashMap::new();
-    let mut out: Vec<Event> = Vec::new();
-    let mut aside: Vec<Event> = Vec::new();
-    let mut aside_seen: std::collections::HashSet<String> = std::collections::HashSet::new();
-    for e in rows {
+    let Kept {
+        mut stream,
+        mut aside,
+        ..
+    } = kept;
+    stream.sort_by_cached_key(t_text);
+    aside.sort_by_cached_key(t_text);
+    // A `Phase` line has no id, and two steps of one session can end in the same second, so only a line repeated whole is dropped. The
+    // lines of one time stand together here, so a line is compared with those alone.
+    let mut once: Vec<Event> = Vec::with_capacity(aside.len());
+    let mut from = 0;
+    for e in aside {
+        if once.last().is_some_and(|last| t_text(last) != t_text(&e)) {
+            from = once.len();
+        }
+        if !once[from..].contains(&e) {
+            once.push(e);
+        }
+    }
+    Ok(Loaded {
+        stream,
+        aside: once,
+    })
+}
+
+// The lines [`load_cut`] keeps, as it reads them.
+#[derive(Default)]
+struct Kept {
+    seen: std::collections::HashSet<Key>,
+    stream: Vec<Event>,
+    aside: Vec<Event>,
+}
+
+impl Kept {
+    // `e`, where it is inside [since, until] and, a line of the stream, no later than `stream_until` and not there yet.
+    fn take(
+        &mut self,
+        e: Event,
+        ((since, until), stream_until): ((&str, &str), &str),
+    ) -> Result<(), Raised> {
         let t = or_s(&e, "t");
         // A row that names no event is passed over. Older logs hold such rows, `{"sid": "", "ev": ""}`, and together they would read as a
         // session of their own whose gaps were booked as idle.
@@ -625,39 +678,31 @@ pub fn load_cut(
             || (!since.is_empty() && t.as_str() < since)
             || (!until.is_empty() && t.as_str() > until)
         {
-            continue;
+            return Ok(());
         }
         if !get(&e, "t").is_string() {
             return Err("TypeError: an event's time is no text".to_owned());
         }
-        let is_aside = ASIDE.iter().any(|k| is(&e, "ev", k));
-        if !is_aside && !stream_until.is_empty() && t.as_str() > stream_until {
-            continue;
+        if ASIDE.iter().any(|k| is(&e, "ev", k)) {
+            self.aside.push(e);
+            return Ok(());
         }
-        if is_aside {
-            // A `Phase` line has no id, and two steps of one session can end in the same second, so only a line repeated whole is
-            // dropped.
-            if aside_seen.insert(Value::Object(e.clone()).to_string()) {
-                aside.push(e);
-            }
-            continue;
+        if !stream_until.is_empty() && t.as_str() > stream_until {
+            return Ok(());
         }
-        let ev = key_text(get(&e, "ev"));
+        let ev = key_text(&get(&e, "ev"));
         let key = if on(&e, "id") {
-            Key::Two(ev, key_text(get(&e, "id")))
+            Key::Two(ev, key_text(&get(&e, "id")))
         } else if on(&e, "aid") {
-            Key::Agent(key_text(get(&e, "aid")), ev, head(&t, 19).to_owned())
+            Key::Agent(key_text(&get(&e, "aid")), ev, head(&t, 19).to_owned())
         } else {
-            Key::Three(key_text(get(&e, "sid")), ev, head(&t, 19).to_owned())
+            Key::Three(key_text(&get(&e, "sid")), ev, head(&t, 19).to_owned())
         };
-        if let std::collections::hash_map::Entry::Vacant(v) = seen.entry(key) {
-            v.insert(out.len());
-            out.push(e);
+        if self.seen.insert(key) {
+            self.stream.push(e);
         }
+        Ok(())
     }
-    out.sort_by(|a, b| t_text(a).cmp(t_text(b)));
-    aside.sort_by(|a, b| t_text(a).cmp(t_text(b)));
-    Ok(Loaded { stream: out, aside })
 }
 
 mod window;

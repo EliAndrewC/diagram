@@ -19,6 +19,7 @@
 // carry on, under a key of its own, `second tier: <task> (carried, no landing yet)`. A task's own table ends at its carry,
 // whether or not its landing has been read.
 
+use super::super::super::events::Word;
 use super::super::super::where_time::columns::{overlap, Run, SLOT_WAIT};
 use super::super::held;
 use super::tier::TIER;
@@ -105,7 +106,7 @@ impl Ix<'_> {
                 let (f, tasks) = held::holder(detail);
                 f.split('-').next() == Some(number) && tasks.iter().any(|t| t == task)
             })
-            .filter_map(|(id, _)| self.run_of.get(id.as_str()))
+            .filter_map(|(id, _)| self.run_of.get(&Word::from(id.as_str())))
             .map(|&i| self.w.runs.runs[i].t1)
             .reduce(f64::min)
     }

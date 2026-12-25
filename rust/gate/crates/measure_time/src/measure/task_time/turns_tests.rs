@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 
 use serde_json::json;
 
-use super::super::events::Event;
+use super::super::events::{Event, Word};
 use super::super::where_time::columns::spent::{Call, Tok};
 use super::turns::{self, Unbooked};
 use super::Key;
@@ -24,14 +24,9 @@ fn call(at: f64, uses: &[(&str, &[&str])]) -> Call {
         tok: tok(1.0),
         uses: uses
             .iter()
-            .map(|(id, n)| {
-                (
-                    (*id).to_owned(),
-                    n.iter().map(|t| (*t).to_owned()).collect(),
-                )
-            })
+            .map(|(id, n)| ((*id).into(), n.iter().map(|t| (*t).to_owned()).collect()))
             .collect(),
-        model: String::new(),
+        model: Word::default(),
     }
 }
 
@@ -54,7 +49,7 @@ fn a_session_call_books_to_the_task_its_own_tool_calls_name() {
         json!({"t": "x", "sid": "s", "ev": "PreToolUse", "id": "u6", "feature": "451-x", "task": "T99", "names": ["T8"]}),
     ]
     .iter()
-    .map(|v| v.as_object().unwrap().clone())
+    .map(|v| v.as_object().unwrap().clone().into())
     .collect();
     let session = HashMap::from([(
         "s".to_owned(),
@@ -161,13 +156,13 @@ fn a_bundles_tasks_each_read_the_bundles_counts_turns_and_tokens_whole() {
     let mut whole = Ledger::default();
     let ran = |step: &str| Ran {
         kind: Kind::UnitTest,
-        step: step.to_owned(),
+        step: step.into(),
         t0: 0.0,
         t1: 60.0,
-        tree: "t".to_owned(),
-        make: "rust-test".to_owned(),
-        crates: String::new(),
-        key: key("T1"),
+        tree: "t".into(),
+        make: "rust-test".into(),
+        crates: "".into(),
+        key: ("".into(), "T1".into()),
         said: None,
         waited: 0.0,
     };
