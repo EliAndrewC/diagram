@@ -12,6 +12,9 @@ pub const TIER: &str = "check";
 // What a snapshot is red in where it puts a task id on a second task line: its `run` line's red unit and its `owed` line's `why`.
 pub const TAKEN: &str = "taken-ids";
 
+// What a snapshot is red in where it closes a feature that owes what closing owes: its `run` line's red unit and its `owed` line's `why`.
+pub const CLOSES: &str = "closing-owed";
+
 // A line of the tier's: `tier` first, then `fields`.
 pub fn line(common: &Path, event: &str, fields: &Value) -> Result<(), String> {
     let mut v = json!({ "tier": TIER });

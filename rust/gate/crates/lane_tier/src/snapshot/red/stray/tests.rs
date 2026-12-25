@@ -75,7 +75,7 @@ fn a_run_again_holds_on_a_case_twice_a_red_beyond_its_suites_or_a_taken_id_or_re
         let why = held(SUITE_1, &[ran(again, code)]).unwrap();
         assert_eq!(why, "red in more than its suites' cases: hooks-test");
     }
-    for h in ["taken-ids", crate::snapshot::REVERTS] {
+    for h in ["taken-ids", crate::snapshot::REVERTS, "closing-owed"] {
         let why = held(&format!("{SUITE_1}== {h} ==\nx\n"), &[ran("", 0)]).unwrap();
         assert_eq!(why, format!("{h} held as well"));
     }

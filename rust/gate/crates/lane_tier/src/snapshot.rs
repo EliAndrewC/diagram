@@ -29,7 +29,8 @@
 // 3a. Beside the checks, the snapshot is asked whether it puts a task id on a second task line that `develop` did not have
 //     (`l7r_gate_land_base::taken_ids`), which the landing gate would refuse. That is a red of its own ([`TAKEN`] on the `run`
 //     line) with one `owed` line naming each id. Nothing is ejected for it: an ejection's revert keeps `specs/`, so it could not
-//     take the line out. The snapshot is not run again until `staging` moves.
+//     take the line out. The snapshot is not run again until `staging` moves. A feature the snapshot closes without what closing
+//     owes is held the same way (`closes.rs`).
 //
 // 4. Green: `develop` is moved to S (`fast_track::promote`), or to a merge of S with the spec-only filings `develop` took
 //    meanwhile, and a `moved` line is written. There is no `owed` line, since a green move needs nobody. Red: `red.rs` places the
@@ -67,9 +68,10 @@ use l7r_gate_land_filing::fast_track::{promote, Unmoved};
 use serde_json::{json, Value};
 
 use crate::log;
-use crate::tier::{at, line, lines, TAKEN};
+use crate::tier::{at, line, lines, CLOSES, TAKEN};
 
 mod carry;
+mod closes;
 pub mod direct;
 mod first;
 mod kept;
@@ -374,6 +376,13 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
         red.push(REVERTS.to_owned());
         code = if code == 0 { 1 } else { code };
     }
+    // a feature closed without what closing owes, held the same way (`closes.rs`)
+    let closing = closes::owing(&tree, d, s, &changes);
+    if !closing.is_empty() {
+        closes::noted(&attempt, &closing)?;
+        red.push(CLOSES.to_owned());
+        code = if code == 0 { 1 } else { code };
+    }
     let t1 = now_stamp(SystemTime::now());
     let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
     let at = attempt.to_string_lossy().into_owned();
@@ -404,7 +413,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
         // said once a state, then hourly
         let state = reverts::state(t.common, d, &reading);
         let at = (t.now)();
-        if !reverts::quiet(&lines(t.common), &state, at) {
+        if !reverts::quiet(&lines(t.common), REVERTS, &state, at) {
             let said = reverts::said(&id, s, d, &reverting);
             line(
                 t.common,
@@ -414,7 +423,11 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
         }
         red.retain(|r| r != REVERTS);
     }
-    if (!taken.is_empty() || !reverting.is_empty()) && red.is_empty() {
+    if !closing.is_empty() {
+        closes::owe(t, (&id, s, d), &closing)?;
+        red.retain(|r| r != CLOSES);
+    }
+    if !(taken.is_empty() && reverting.is_empty() && closing.is_empty()) && red.is_empty() {
         return Ok(false);
     }
     if code != 0 {

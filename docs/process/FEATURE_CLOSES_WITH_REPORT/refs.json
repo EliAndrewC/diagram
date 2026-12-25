@@ -30,12 +30,20 @@
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/closing.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/closing_report.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
     },
     {
       "file": "rust/gate/crates/land_run/src/cheap.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/closes.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
@@ -103,6 +111,7 @@
     "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/TASK_TICK_BRANCH/why.md",
     "docs/process/audits/citation-trials/519-T95.md",
@@ -123,11 +132,16 @@
     "rust/gate/crates/cohort/src/close_check/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/cohort/src/push/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/held/closing.rs",
+    "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
     "rust/gate/crates/land_hand_in/src/closing_report.rs",
     "rust/gate/crates/land_hand_in/src/closing_report/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
+    "rust/gate/crates/lane/src/flow/tests/promotion.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/closes.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/closes.rs",
     "rust/gate/crates/reviews/src/reviews/closing.rs",
     "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
     "rust/gate/crates/reviews/src/reviews/gm_review.rs",
@@ -157,6 +171,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "docs/process/audits/landing-first-pass-push-table.md"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "docs/settings/builder-steps.json"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -196,7 +214,15 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "502 T20"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "522 T36"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "527 T03"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -216,6 +242,10 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/closing_report.rs"
     },
     {
@@ -229,6 +259,14 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/gate/crates/land_run/src/cheap/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "rust/gate/crates/lane/src/flow/tests/promotion.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/closes.rs"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
@@ -299,6 +337,10 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
       "rule": "FEATURE_CLOSES_WITH_REPORT.large_report_cut"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -373,6 +415,14 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/closing.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/closing_report.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
     },
@@ -391,6 +441,18 @@
     {
       "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.push_escape"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/promotion.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/closes.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/closes.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/closing.rs",

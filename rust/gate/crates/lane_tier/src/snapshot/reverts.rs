@@ -288,13 +288,13 @@ pub(super) fn state(common: &Path, d: &str, reading: &Reading) -> String {
     )
 }
 
-// Whether the tier's lines `own` hold a reverts line of `state` said less than [`AGAIN_S`] before `now`, read from its newest
-// reverts line's `state` and `said_at`. A line with neither is said again.
+// Whether the tier's lines `own` hold an owed line of `why` (a standing revert's, or `closes.rs`'s) and `state` said less than
+// [`AGAIN_S`] before `now`, read from its newest such line's `state` and `said_at`. A line with neither is said again.
 // PROCESS: DEVELOP_KEEPS_TICKED_WORK.said_once_a_state
-pub(super) fn quiet(own: &[serde_json::Value], state: &str, now: f64) -> bool {
+pub(super) fn quiet(own: &[serde_json::Value], why: &str, state: &str, now: f64) -> bool {
     own.iter()
         .rev()
-        .find(|l| l["event"] == "owed" && l["why"] == REVERTS)
+        .find(|l| l["event"] == "owed" && l["why"] == why)
         .is_some_and(|l| {
             l["state"] == state && l["said_at"].as_f64().is_some_and(|at| now - at < AGAIN_S)
         })

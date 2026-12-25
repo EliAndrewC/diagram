@@ -332,7 +332,7 @@ fn promoted_but_the_red_change(tag: &str, mends: bool) {
     put("notes/more.txt", "m\n", "901: a sound change");
     let base = put("notes/base.txt", "b\n", "901: what the blocking work uses");
     put("notes/bad.txt", "b\n", "901: a change red for good");
-    let tasks = "- [x] T01 [blocking] the lane is broken\n";
+    let tasks = "- [x] T01 [blocking] the lane is broken\n- [ ] T09 a later one\n";
     let blocking = put("specs/901-b/tasks.md", tasks, "901 T01: the blocking work");
     let done = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": "901 T01",
         "commit": blocking, "handed_in": true, "base": "staged", "built_on": [base]});
@@ -370,7 +370,7 @@ fn a_hand_in_before_a_blocking_one_that_waits_is_not_blamed_for_the_red_it_mends
     let sound = w.tip(STAGING);
     let bad = onto_staging(&w, &["notes/bad.txt"], "901: a change red for good");
     let lane = w.lane();
-    let tasks = "- [x] T01 [blocking] the lane is broken\n";
+    let tasks = "- [x] T01 [blocking] the lane is broken\n- [ ] T09 a later one\n";
     l7r_gate_core::ci::fixtures::put(&lane, "specs/901-b/tasks.md", tasks);
     git(&lane, &["add", "-A"]);
     git(&lane, &["commit", "-qm", "901 T01: the blocking work"]);
@@ -567,7 +567,8 @@ fn a_blocking_hand_in_with_no_audit_entry_is_promoted_and_kept_off_main() {
         git(&lane, &["checkout", "-q", "--detach", STAGING]);
         // T01's line stays beside T02's, so that the route still reads it as blocking
         let path = "specs/901-b/tasks.md";
-        let held = std::fs::read_to_string(lane.join(path)).unwrap_or_default();
+        let held = std::fs::read_to_string(lane.join(path))
+            .unwrap_or_else(|_| "- [ ] T09 a later one\n".to_owned());
         let tasks = format!("{held}- [x] {task} [blocking] the lane is broken\n");
         l7r_gate_core::ci::fixtures::put(&lane, path, &tasks);
         l7r_gate_core::ci::fixtures::put(&lane, file, text);
@@ -591,4 +592,31 @@ fn a_blocking_hand_in_with_no_audit_entry_is_promoted_and_kept_off_main() {
     let entry = "---\nkind: adopted\ntitle: t\nfor: f\nmeasured: 2026-12-18\nmeasurement: m\ncommand: c\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: never\ncadence-days: 7\ncovers: .claude/agents/new-check.md\n---\nWhy.\n";
     let why = blocking("T02", "docs/process/audits/new-check.md", entry);
     assert!(why.contains("the flow test pushes nothing"), "{why}");
+}
+
+// A HAND-IN THAT CLOSES ANOTHER FEATURE BY ITS STATUS LINE is handed in unasked, and held at the promotion, which names it: `develop` stays
+// until that feature's report is on `staging`.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
+#[test]
+fn a_hand_in_that_closes_another_feature_with_no_report_is_held_at_the_promotion_and_named() {
+    let w = World::new("flow-promotion-closes");
+    let was = w.tip(DEVELOP);
+    let (spec, report) = ("specs/901-shut/spec.md", "specs/901-shut/report.md");
+    let shut = "# Shut\n\n**Status**: Withdrawn 2026-12-22 (900 T01)\n\n**Affects**: tooling\n";
+    l7r_gate_core::ci::fixtures::put(&w.tree, spec, shut);
+    handed(&w.hand_in());
+    let hand_in = w.tip(STAGING);
+    assert!(w.promote());
+    assert_eq!(w.tip(DEVELOP), was);
+    assert_eq!(w.tip(STAGING), hand_in, "nothing ejected");
+    let lines = crate::log::read(&w.common).to_vec();
+    let owed = lines.iter().rfind(|l| l["event"] == "owed").unwrap();
+    let line = owed["line"].as_str().unwrap();
+    let by = format!("specs/901-shut closed by {} (", &hand_in[..10]);
+    for part in [by.as_str(), "901-shut has no report.md"] {
+        assert!(line.contains(part), "{part}: {line}");
+    }
+    onto_staging(&w, &[report], "901: its report");
+    assert!(w.promote());
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
 }

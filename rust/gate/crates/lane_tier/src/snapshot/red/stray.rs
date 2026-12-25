@@ -6,7 +6,7 @@
 //
 // - Held, where one of its failing cases fails again (the same case red twice), or where a check of the run again is red in
 //   anything that is not a case of the snapshot's red suites (a lint, a build, a test, another suite: no case read says it
-//   moved), or where the snapshot is held for a task id taken twice or a standing revert (`snapshot.rs`'s `TAKEN`, `REVERTS`).
+//   moved), or where the snapshot is held for a task id taken twice, a standing revert or a closing that owes (`snapshot.rs`'s `TAKEN`, `REVERTS`, `CLOSES`).
 //   One `owed` line `why` [`WHY`] is written, nothing is ejected, and `develop` stays where the bisection left it. A held
 //   snapshot is not run again until `staging` moves (`ran_red`).
 // - Not reproducing otherwise: green, or red only in other cases of its red suites. The snapshot ends as a green one does
@@ -22,7 +22,7 @@ use serde_json::json;
 use super::{line, short, Snap, Tier};
 use crate::attribute::{cases, Case};
 use crate::snapshot::{review, REVERTS};
-use crate::tier::TAKEN;
+use crate::tier::{CLOSES, TAKEN};
 
 // The `why` of a snapshot held after a stray prefix, its `owed` line's.
 pub(super) const WHY: &str = "stray";
@@ -113,7 +113,7 @@ fn holds(snap: &Snap, units: &[String], ran: &[Ran]) -> Option<String> {
         ));
     }
     let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
-    [TAKEN, REVERTS]
+    [TAKEN, REVERTS, CLOSES]
         .into_iter()
         .find(|h| output.contains(&format!("== {h} ==")))
         .map(|h| format!("{h} held as well"))

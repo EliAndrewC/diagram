@@ -10,7 +10,7 @@ The correctness tier: a snapshot of `staging` checked, and `develop` moved to it
 |  | `snapshot/waits.rs`: a snapshot cut short of a hand-in built on an ejected change; `unreverted.rs` short of a red change that could not be reverted |  |
 |  | `snapshot/carry.rs`, `tier_carry.rs`: a cut carried on past that point, by itself or by `make tier-carry` |  |
 |  | `develop_fix.rs`: `make develop-fix`, a fix of what turns promotion's batches red put onto `develop` at once |  |
-|  | `snapshot/reverts.rs`: a snapshot refused because it undoes what `develop` holds |  |
+|  | `snapshot/reverts.rs`: a snapshot refused because it undoes what `develop` holds; `closes.rs` because it closes a feature that owes its report |  |
 |  | `snapshot/promoted.rs`, `kept.rs`: the line a move writes, and a green that could not be moved to; `direct.rs` a blocking task put straight onto `main` |  |
 |  | `snapshot/review.rs`: the tier review, where `review-tier` is `staged-to-develop` |  |
 |  | `snapshot/red.rs`: a red, in the order it is judged; `red/bisect.rs` the search, `red/known.rs` the prefixes it need not run, `red/named.rs` the hook suites it runs by name, `red/bisect/base.rs` `develop` run before the first change is charged, `placed.rs` before one the record places is |  |

@@ -35,6 +35,7 @@ use super::{
 use crate::attribute::{self, cases};
 use crate::log;
 use crate::place::Place;
+use crate::snapshot::closes;
 use crate::tier::line;
 
 // Why a search stopped short of its first red change: the red mended on `staging`, or an error.
@@ -276,6 +277,11 @@ fn take(
     develop: &mut Develop,
 ) -> Result<(), String> {
     let (p, d) = (&snap.chain[k - 1], develop.tip.clone());
+    // a prefix that closes a feature without what closing owes moves nothing: a later one may hold what it owes (`closes.rs`)
+    let owing = closes::owing(tree, snap.d, p, &snap.chain[..k]);
+    if !owing.is_empty() {
+        return closes::noted(&attempt_of(snap, k, Run::Search), &owing);
+    }
     let now = branches::tip(tree, DEVELOP)?.unwrap_or_else(|| d.clone());
     let to = match promote(tree, p, &develop.base, &now)? {
         Ok(to) => to,

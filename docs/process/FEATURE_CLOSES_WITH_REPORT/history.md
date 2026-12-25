@@ -74,3 +74,15 @@
 - **Rejected**: `TASK_TICK_BRANCH`: it says where a tick is written, and would stand unchanged if no report were owed.
 - **Rejected**: `DECISION_RECORDED_WHERE_MADE`: a feature's report is an account of its work, not a decision.
 - **Reopens**: a feature closed with no report owed.
+
+## The promotion asks the closing check (2026-12-25, 527 T03)
+
+- **Weighed**: the check in every hand-in, as 522 T36 had built it, against the check at promotion. A status line turned to a closing
+  word had been asked first by the push of `develop` to main: 456, 457 and 458 reached `develop` with no report in 502 T20's hand-in
+  (2cf1bd312f).
+- **Rejected**: the hand-in: a step added for every builder, with no row in `docs/settings/builder-steps.json` and no word of the
+  GM's; taken out on 2026-12-24 (07a6d1567f).
+- **Rejected**: an ejection of the change that closed the feature: its revert keeps `specs/`, so the feature would stay closed.
+- **Taken**: `every_route_asks` at promotion, once a batch, of each feature the batch turned to closed; the batch is held and the change
+  named.
+- **Reopens**: a feature closed after this that the push to main is the first to refuse.

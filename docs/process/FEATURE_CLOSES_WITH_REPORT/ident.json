@@ -14,11 +14,14 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/reviews/src/reviews/closing.rs gives the reasons a feature may not close"},
     {"kind": "tool", "what": "rust/gate/crates/task_tick/src/tick.rs, rust/gate/crates/reviews/src/reviews/gm_review.rs and rust/gate/crates/cohort/src/push.rs refuse the last tick, the GM's box and the push with them"},
+    {"kind": "tool", "what": "rust/gate/crates/lane_tier/src/snapshot/closes.rs holds a promotion that closes a feature with them"},
     {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive/report.rs cuts a large report"},
     {"kind": "tool", "what": "rust/gate/crates/land_hand_in/src/closing_report.rs writes the report of a hand-in that closes its feature"}
   ],
   "self_assessment": [{"kind": "tool", "what": "the closed features the check asks that have no report.md, the carried keys that stand, and the closing-owes and close-ok rows of make guard-log, by the commands in a run's commands.txt"}],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs", "why": "what a filing holds back in its other cases, which are LANDING_TAKES_FINISHED_WORK.filing_holds_back's"},
+    {"tests": "rust/gate/crates/lane/src/flow/tests/promotion.rs", "why": "the promotion's other cases: the move of develop, a repair waited for, a blocking hand-in's route to main"},
     {"tests": "rust/gate/crates/cohort/src/close_check/tests.rs", "why": "the path resolver and the process form of the command"},
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push table's runner and its other rows: each gate's own delta, the passes kept, the words of a refusal"},
     {"tests": "rust/gate/crates/land_run/src/cheap/tests.rs", "why": "the landing's first pass and its other refusals"},

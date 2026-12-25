@@ -76,6 +76,7 @@
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
@@ -497,6 +498,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/CLAUDE.md",
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"

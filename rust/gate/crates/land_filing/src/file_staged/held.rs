@@ -414,6 +414,7 @@ fn checked(args: &[&str], out: std::io::Result<std::process::Output>) -> Result<
 }
 
 mod closing;
+pub use closing::{turned, Turned};
 mod rows;
 
 #[cfg(test)]

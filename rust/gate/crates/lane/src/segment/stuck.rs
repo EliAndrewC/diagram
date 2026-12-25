@@ -17,6 +17,9 @@
 //   `staging` holds that tip of main or a later tip merges clean.
 // - `task ID clash`: the snapshot puts a task id on a second task line. Nothing clears it automatically: the coordinator removes
 //   the second line and runs `make file-staged`.
+// - `closing owed`: the snapshot closes a feature that owes its report or another thing closing owes
+//   (`rust/gate/crates/lane_tier/src/snapshot/closes.rs`). Nothing clears it automatically: the coordinator pays it and runs
+//   `make file-staged`.
 // - `can't eject`: the bisection ends on an earlier ejection or on its revert (`red/stuck.rs` there). The round arbiter is asked
 //   once, and nothing clears it automatically but a fix on `staging` whose snapshot runs green.
 // - `ejected change`: a hand-in on `staging` was built on a change that has been ejected since, or is itself a red change that
@@ -197,6 +200,9 @@ impl<'a> Repairs<'a> {
     pub(super) fn cause(&mut self, x: &Value) -> Option<Held> {
         if x["why"] == crate::tier::TAKEN {
             return Some(Held::on("task ID clash", "coordinator alerted"));
+        }
+        if x["why"] == crate::tier::CLOSES {
+            return Some(Held::on("closing owed", "coordinator alerted"));
         }
         if x["stuck"].is_string() || x["sources"].is_array() {
             return Some(Held::on("can't eject", "arbiter asked"));

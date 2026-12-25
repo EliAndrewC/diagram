@@ -168,3 +168,52 @@ Decisions:
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T03 (a feature closed without its report was met first by the promotion of develop to main, with everything on develop held behind it: 456, 457 and 458 in 502 T20's hand-in, 2cf1bd312f)
+
+- **Approach**: the promotion check (`run` in `rust/gate/crates/lane_tier/src/snapshot.rs`) asks, once for each snapshot, what closing
+  owes of each feature directory the snapshot turned to closed.
+  - **The cause**: a status line turned to a closing word runs no command, so the hand-in that writes it asks nothing. A filing asks
+    (`land_filing`'s `held/closing.rs`), and so do the tick, `make gm-reviewed` and the push to main. The promotion asked nothing.
+  - **Turned to closed**: the directory reads closed at the snapshot and did not at develop, a move between the open and closed folders
+    read as the same directory. A feature closed on develop already is not this batch's; the push to main still asks it.
+  - **The judgment**: `closing_owed`, the push's own, in a standing scratch tree of the snapshot, taken only where a feature turned.
+  - **What it does**: the snapshot is held red with one `owed` line, as a task id taken twice is. The line names each feature, the change
+    that closed it (the first of the unbroken run of commits, up to the snapshot, at which it reads closed) and the push's reasons.
+    Nothing is ejected: an ejection's revert keeps `specs/`, so it would not reopen the feature. The report filed onto staging frees it.
+  - **Said again**: the line is written once for a state (develop, the features and their reasons), then hourly, as the standing-revert
+    line is, since every new tip of staging is a new snapshot.
+  - **A check that cannot answer** holds the snapshot too, with what it raised; it never clears.
+  - **The other ways develop moves**: a bisection moves develop to a green prefix with no snapshot of its own, so the prefix is asked the
+    same, and develop is not moved to one that owes. A snapshot whose red was a stray case ends green only where nothing else held it,
+    and this hold joins that list. `make file-staged` and what a filing lays onto develop ask already. `make develop-fix` puts one
+    picked fix on develop and is left: its next snapshot does not see the feature turn, and the push to main asks it as today.
+  - **Not in the hand-in**: 522 T36's code is not carried back there; its flow case is, moved to the promotion.
+  - **The status line** says why promotion is held, as it does for a task id taken twice.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the check at a snapshot | a flow case and the tier's cases: held and named, freed by the report, a feature closed on develop already not asked | n/a (no map) | none | none |
+| the check at a bisection's prefix | a tier case: a green prefix that owes does not move develop | n/a | none | none |
+
+### T03 Approach (checklist part A)
+
+1. **The goal, in the world.** A feature closes with its report, and a batch that closes one without it is stopped at promotion with the change named, not at the push to main.
+2. **The constraints.** FEATURE_CLOSES_WITH_REPORT.every_route_asks (one check, the same reasons everywhere); no new builder step (07a6d1567f); once a batch.
+3. **Where each comes from.** O: 502 T20's hand-in (2cf1bd312f) and check-3902, check-3903; the task line.
+4. **Do they describe the world here?** Yes: `git show 2cf1bd312f` and 07a6d1567f's message, read 2026-12-25; no check of `run` asks the closing today.
+5. **The order.** After 07a6d1567f, which took the check out of the hand-in; before nothing.
+6. **The exits.** Green: the cases of the table pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The flow case: a hand-in that closes a second feature is held at promotion, named, and promoted once its report is on staging.
+10. **Before moving a constant.** The wait before the line is said again is the standing-revert line's own hour; no constant moves.
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The fault: three features stood closed on develop with no report (`2cf1bd312f`).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

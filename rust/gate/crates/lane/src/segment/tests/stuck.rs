@@ -113,6 +113,9 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
     // a task id taken twice: the coordinator's to fix
     lines(root, &red5(&[owed(json!({"why": "taken-ids"}))]));
     assert!(segment(root).starts_with(&reads5("stuck - task ID clash: coordinator alerted")));
+    // a feature closed without its report: the coordinator's to pay
+    lines(root, &red5(&[owed(json!({"why": "closing-owed"}))]));
+    assert!(segment(root).starts_with(&reads5("stuck - closing owed: coordinator alerted")));
     // a bisection ending on a change it cannot eject: `stuck`, or a later snapshot's `sources`
     lines(
         root,

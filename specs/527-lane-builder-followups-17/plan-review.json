@@ -191,6 +191,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T03": {
+   "section_sha256": "8010c8422f7d7a5f2776c2ab9ef664db59b8df41ed9d29ba17d3ac95d9ec5f5b",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 asked at the snapshot",
+     "summary": "run in snapshot.rs asks closing_owed once for each snapshot, in a scratch tree taken only where a feature turned",
+     "class": "within",
+     "why": "The task line asks the promotion check to ask closing_owed once a batch."
+    },
+    {
+     "id": "D2 turned to closed",
+     "summary": "Asked only of a directory closed at the snapshot and not at develop; a folder move is the same directory; one closed on develop already is left to the push to main",
+     "class": "within",
+     "why": "The task line's own scope: each feature directory a batch turned to closed."
+    },
+    {
+     "id": "D3 held red, not ejected",
+     "summary": "The snapshot is held red with one owed line naming the feature, the closing change and the reasons; the report filed onto staging frees it",
+     "class": "within",
+     "why": "Found at promotion with the change named is the ask; the line does not ask for an ejection, and the plan says why one would not reopen the feature."
+    },
+    {
+     "id": "D4 which change is named",
+     "summary": "The first of the unbroken run of commits up to the snapshot at which the feature reads closed",
+     "class": "within",
+     "why": "Settles how the change the task line asks for is found."
+    },
+    {
+     "id": "D5 said again hourly",
+     "summary": "The owed line is written once for a state, then hourly, and the status line says why promotion is held",
+     "class": "within",
+     "why": "Reporting cadence only; the hold itself stands throughout."
+    },
+    {
+     "id": "D6 a check that cannot answer",
+     "summary": "Holds the snapshot with what it raised",
+     "class": "within",
+     "why": "Never clears unasked, so it narrows nothing."
+    },
+    {
+     "id": "D7 bisection prefix and stray case",
+     "summary": "A bisection's green prefix is asked the same and develop is not moved to one that owes; the hold joins the list that stops a stray-case green",
+     "class": "within",
+     "why": "Both are ways part of a batch reaches develop, so they complete the ask."
+    },
+    {
+     "id": "D8 develop-fix left",
+     "summary": "make develop-fix is not asked; the push to main asks it as today",
+     "class": "within",
+     "why": "The task line scopes the check to what a batch turned to closed at promotion; one picked fix put on develop is neither a batch nor a promotion, and the push still refuses it."
+    },
+    {
+     "id": "D9 not in the hand-in",
+     "summary": "522 T36's code is not put back in the hand-in; its flow case is carried over, moved to the promotion",
+     "class": "within",
+     "why": "The task line says found at promotion, not in a builder's hand-in, a step nobody approved."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -274,6 +336,18 @@
   },
   "### T01 Approach (checklist part A)": {
    "sha256": "920777e21960452ceda6173e04bc79af4862110f5486d7731a39796a159ec886",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T03 (a feature closed without its report was met first by the promotion of develop to main, with everything on develop held behind it: 456, 457 and 458 in 502 T20's hand-in, 2cf1bd312f)": {
+   "sha256": "901b061d1e6affd946c31edda4263d4be3e778829cae2a99825643ced40bcdda",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "e7c94fee8d138295fd759efbd8a9df0227533536c3e5afa0705de0893fdbcaaf",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -679,6 +753,70 @@
      "summary": "build_ends_with_run is added to the process card and hung_build_cut reworded to allow it",
      "class": "within",
      "why": "It records the behavior the line asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T03 (a feature closed without its report was met first by the promotion of develop to main, with everything on develop held behind it: 456, 457 and 458 in 502 T20's hand-in, 2cf1bd312f)",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 asked at the snapshot",
+     "summary": "run in snapshot.rs asks closing_owed once for each snapshot, in a scratch tree taken only where a feature turned",
+     "class": "within",
+     "why": "The task line asks the promotion check to ask closing_owed once a batch."
+    },
+    {
+     "id": "D2 turned to closed",
+     "summary": "Asked only of a directory closed at the snapshot and not at develop; a folder move is the same directory; one closed on develop already is left to the push to main",
+     "class": "within",
+     "why": "The task line's own scope: each feature directory a batch turned to closed."
+    },
+    {
+     "id": "D3 held red, not ejected",
+     "summary": "The snapshot is held red with one owed line naming the feature, the closing change and the reasons; the report filed onto staging frees it",
+     "class": "within",
+     "why": "Found at promotion with the change named is the ask; the line does not ask for an ejection, and the plan says why one would not reopen the feature."
+    },
+    {
+     "id": "D4 which change is named",
+     "summary": "The first of the unbroken run of commits up to the snapshot at which the feature reads closed",
+     "class": "within",
+     "why": "Settles how the change the task line asks for is found."
+    },
+    {
+     "id": "D5 said again hourly",
+     "summary": "The owed line is written once for a state, then hourly, and the status line says why promotion is held",
+     "class": "within",
+     "why": "Reporting cadence only; the hold itself stands throughout."
+    },
+    {
+     "id": "D6 a check that cannot answer",
+     "summary": "Holds the snapshot with what it raised",
+     "class": "within",
+     "why": "Never clears unasked, so it narrows nothing."
+    },
+    {
+     "id": "D7 bisection prefix and stray case",
+     "summary": "A bisection's green prefix is asked the same and develop is not moved to one that owes; the hold joins the list that stops a stray-case green",
+     "class": "within",
+     "why": "Both are ways part of a batch reaches develop, so they complete the ask."
+    },
+    {
+     "id": "D8 develop-fix left",
+     "summary": "make develop-fix is not asked; the push to main asks it as today",
+     "class": "within",
+     "why": "The task line scopes the check to what a batch turned to closed at promotion; one picked fix put on develop is neither a batch nor a promotion, and the push still refuses it."
+    },
+    {
+     "id": "D9 not in the hand-in",
+     "summary": "522 T36's code is not put back in the hand-in; its flow case is carried over, moved to the promotion",
+     "class": "within",
+     "why": "The task line says found at promotion, not in a builder's hand-in, a step nobody approved."
     }
    ]
   }
