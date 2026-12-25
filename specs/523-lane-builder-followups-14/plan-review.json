@@ -809,6 +809,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "053765e0b94ff4b258db3d3cfef5890d7cc11ebf8d5f244b267b7c2419ad9d11",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1784,6 +1790,64 @@
      "summary": "The decision GUARD_ESCAPE_STATES_REASON.used_not_mentioned and the messages are unchanged; the code comes to the text, with new cases shown failing on the old code first",
      "class": "within",
      "why": "The line says the decision's text stands and 'fix: code'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T56 (process-drift, 522 T08's close-out: two rules of GM_REVIEW_AFTER_LANDING the code does not keep)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The box is found by its command at a line's start: open stands, any ticked form is reopened, otherwise added, with a new tasks.md where none exists",
+     "class": "within",
+     "why": "Fixes both cases T56 (1) names; 375 FR-012 wants exactly one box open where rows wait."
+    },
+    {
+     "id": "D2",
+     "summary": "TO= is judged before any write and refused, with no escape, where empty, the row's own feature, or closed; a name that is no feature's is no feature for every gm-review verb",
+     "class": "within",
+     "why": "The three cases T56 (2) names; FR-012 has an overturned ruling become a row of an open feature. The shared lookup only stops wrong writes."
+    },
+    {
+     "id": "D3",
+     "summary": "The GM's box alone counts as no task: such a feature stays filed, before and after the box is ticked",
+     "class": "within",
+     "why": "FR-012's Done - GM review pending is for landed work whose only open item is the review; an unstarted feature is not done. The box is still open and the row still listed, and the feature does not read closed."
+    },
+    {
+     "id": "D4",
+     "summary": "The same reading in the approval guard, in the spec review's exemption for a filed spec with no tasks, and in gm-reviewed, which asks the closing check only where its tick closes the feature",
+     "class": "within",
+     "why": "Keeps each rule's present reach for an unstarted feature once D1 puts a box in it; no feature that closes escapes the closing check."
+    },
+    {
+     "id": "D5",
+     "summary": "A feature closed by its Status stays closed with the box in it, as today",
+     "class": "within",
+     "why": "Neither of T56's two causes is the Status rule; the row now gets its open box and make gm-review lists it, so nothing waits unseen. It leaves an existing rule as it is and carves nothing out of the box or the overturn."
+    },
+    {
+     "id": "D6",
+     "summary": "Other sites of the cause mended: carry_filed needs only the feature's directory for a GM row (a carried claims finding still its tasks.md), and task-move calls ensure_box for a row it copies",
+     "class": "within",
+     "why": "Same fault at its other sites, toward FR-012's one open box."
+    },
+    {
+     "id": "D7",
+     "summary": "The two features holding an unreviewed row with no open box, 490 and 494, are given it",
+     "class": "within",
+     "why": "Applies FR-012 to the rows already standing."
+    },
+    {
+     "id": "D8",
+     "summary": "The standalone tasks' home gets no box; its rows are listed by make gm-review",
+     "class": "within",
+     "why": "FR-012 puts the box on a feature so that it cannot read done with rows waiting; the home is no feature and never closes, and its rows are still shown."
     }
    ]
   }

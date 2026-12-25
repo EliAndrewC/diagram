@@ -12,3 +12,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/09-t76-to-t89.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
+- [ ] GM review (make gm-reviewed F=494) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)

@@ -411,6 +411,21 @@ pub fn gm_box_open(tasks: &str) -> bool {
     GM_BOX.is_match(tasks).unwrap_or(false)
 }
 
+// Is the GM-review box, open or ticked, the one box of `tasks`? It is no task: `make gm-question` and its like write it into a feature
+// that has none yet, which stays filed with it - not done while it is open, nor closed once it is ticked. The state rule and the
+// feature-approval guard's reading at a revision both ask it.
+// PROCESS: GM_REVIEW_AFTER_LANDING.pending_state
+#[must_use]
+pub fn gm_box_alone(tasks: &str) -> bool {
+    let mut boxes = splitlines(tasks)
+        .into_iter()
+        .filter(|l| BOX.is_match(l).unwrap_or(false));
+    match (boxes.next(), boxes.next()) {
+        (Some(only), None) => gm_box_open(&format!("- [ ] {}", &only["- [ ] ".len()..])),
+        _ => false,
+    }
+}
+
 // What a feature directory owes its close check: `l7r-gate close-check`'s reasons for it (none: it may close), or what the
 // check raised. The check (`reviews::closing` with the claims crate's implementation check) lives in the gate's crates, above
 // this one, so the gate hands it in once a process ([`ask_close_check`]). In a process that was handed none, such as the
@@ -476,8 +491,11 @@ fn owes(d: &Path) -> Option<String> {
     Some(format!("owes {} {asked}", parts.join(", ")))
 }
 
-// The boxes of a feature's tasks: how many are ticked, and how many there are.
+// The boxes of a feature's tasks: how many are ticked, and how many there are; none where the GM's box stands alone ([`gm_box_alone`]).
 fn ticks(tasks: &str) -> (usize, usize) {
+    if gm_box_alone(tasks) {
+        return (0, 0);
+    }
     let boxes: Vec<bool> = BOX
         .captures_iter(tasks)
         .map_while(Result::ok)

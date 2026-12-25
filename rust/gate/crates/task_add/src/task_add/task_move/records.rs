@@ -143,6 +143,10 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
                 was.push('\n');
             }
             write_file(&dir.join(file), format!("{was}{add}").as_bytes())?;
+            // PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
+            if file == "gm-review.jsonl" {
+                l7r_gate_reviews::reviews::gm_review::ensure_box(dir).map_err(|e| e.to_string())?;
+            }
         }
     }
     Ok(n)

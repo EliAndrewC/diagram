@@ -96,3 +96,12 @@
 - **Taken**: the text stands, decided before the conversion ("which brings the feature its one GM-review box"; "an overturned one becoming an open row of another feature"; "named in that turn's final message by `escalation_hooks.rs`"), and the code is to follow, filed as 523 T56, 523 T58.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a new row or question waits behind a ticked box, or with no box, so the feature can read closed while a row still waits for the GM; a wrong write passes: the overturned finding is written to the same feature, a closed one or specs/found.jsonl, and its row is marked reviewed, so no open feature carries the work; the Stop passes a turn that leaves a kept question untold when another id in the message begins with its id.
 - **Reopens**: the GM says a row added after he ticked an unmarked box, or before a feature has tasks, should stay in the queue with no open box (523 T56); the GM overturns a row and asks that the rework stay in the feature that landed it, or in a closed one, not in another open feature (523 T56); the GM says that naming one kept question, such as 432#12, is enough to tell him of another whose id it contains, such as 432#1 (523 T58).
+
+## The box and the overturned row built as decided (2026-12-24, 523 T56)
+
+- **Weighed**: a feature with no `tasks.md` given one with the box alone, against its row refused until it has tasks.
+- **Rejected**: the row refused: a question can come before a feature's tasks do, and it would be lost or filed where it does not belong.
+- **Rejected**: the box counted as a task: a feature nobody has started would read done while it is open and closed once it is ticked.
+- **Taken**: `box_follows_rows`, `pending_state` and `overturn_moves_row`: every ticked form of the box opens again, and `TO=` is refused
+  where it is empty, closed or the row's own feature.
+- **Reopens**: a feature with work filed that reads `filed`, or a row of the standalone tasks he misses for want of a box.

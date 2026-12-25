@@ -64,6 +64,34 @@ fn a_feature_staging_lacks_is_a_stop() {
     has(&err, "could not be filed onto staging (staging holds no specs/499-gone/tasks.md) - put back, not main");
 }
 
+// Catches a row for the GM refused because its feature, which staging holds, has no tasks.md yet.
+#[test]
+fn a_gm_row_of_a_feature_with_no_tasks_is_filed_with_its_box() {
+    let fx = fx("carry-filed-no-tasks");
+    put(
+        &fx.root,
+        "specs/498-new/spec.md",
+        "# new\n\n**Status**: Filed\n\n**Affects**: tooling\n",
+    );
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "a filed feature"]);
+    git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+    let row = "{\"kind\": \"known-drift\", \"claim\": \"k\"}\n";
+    let rel = "specs/498-new/gm-review.jsonl";
+    put(&fx.root, rel, row);
+    assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
+    assert_eq!(fx.said().1, "");
+    let at = format!("{STAGING}:specs/498-new/tasks.md");
+    has(
+        &git(&fx.root, &["show", &at]),
+        "- [ ] GM review (make gm-reviewed F=498) [lands-open]",
+    );
+    let gone = "specs/499-gone/gm-review.jsonl";
+    put(&fx.root, gone, row);
+    assert_eq!(fx.land.file_records(&[gone.to_owned()], "m"), Ok(()));
+    has(&fx.said().1, "(staging holds no specs/499-gone)");
+}
+
 #[test]
 fn a_writer_s_refusal_is_a_stop() {
     let fx = fx("carry-filed-writer");
@@ -148,5 +176,5 @@ fn a_row_of_the_standalone_tasks_is_filed() {
     );
     assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
     let (_, err) = fx.said();
-    assert!(!err.contains("staging holds no"), "{err}");
+    assert_eq!(err, "");
 }

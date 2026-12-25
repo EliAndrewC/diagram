@@ -116,11 +116,27 @@ impl Land {
                 .parent()
                 .map(Path::to_path_buf)
                 .unwrap_or_default();
-            if !l7r_records::features::spec_dir::has_tasks(&d) {
-                return Ok(Some(format!(
-                    "staging holds no {}",
-                    Path::new(rel).with_file_name("tasks.md").display()
-                )));
+            // the standalone tasks' home stands whether or not its folder does: git keeps no empty one
+            if l7r_records::features::lookup::is_home_dir(&d) {
+                std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
+            }
+            // a carried finding needs the tasks its box goes among; the GM's queue takes a row of a feature that has none yet
+            let (held, want) = if rel.ends_with(CARRIED) {
+                (
+                    l7r_records::features::spec_dir::has_tasks(&d),
+                    Path::new(rel).with_file_name("tasks.md"),
+                )
+            } else {
+                (
+                    d.is_dir(),
+                    Path::new(rel)
+                        .parent()
+                        .unwrap_or(Path::new(""))
+                        .to_path_buf(),
+                )
+            };
+            if !held {
+                return Ok(Some(format!("staging holds no {}", want.display())));
             }
             let wrote = if rel.ends_with(CARRIED) {
                 let keys: Vec<String> = row

@@ -799,7 +799,11 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     assert_eq!(reviews[0]["question"], "hold 9003 T03?");
     // a GM question's copy names its old row, by which a `waits=GM:<old>#<row>` finds it
     assert_eq!(reviews[0]["moved_from"]["row"], 0);
+    // the row still waits on the GM, so the successor it went to has his box, and the other none
+    let boxed = "- [ ] GM review (make gm-reviewed F=9003) [lands-open]";
+    assert_eq!(read(&further.join("tasks.md")).matches(boxed).count(), 1);
     assert!(!to.join("gm-review.jsonl").exists());
+    assert!(!read(&to.join("tasks.md")).contains("make gm-reviewed"));
     assert_eq!(read(&d.join("arbiter.jsonl")).lines().count(), 5);
     let after = rows(&common.join("l7r-lane/repairs.jsonl"));
     assert_eq!(after[0]["feature"], "9002-y-2");

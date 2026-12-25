@@ -486,6 +486,30 @@ fn the_gm_review_box_under_a_closed_status_passes_a_push() {
     assert!(run_push(&at, &tr).is_empty());
 }
 
+// Catches the GM's box, given to a feature that has no task yet, read as its finished work: the first task filed after it would be refused
+// as a feature reopened.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
+#[test]
+fn a_first_task_beside_the_gms_box_reopens_nothing() {
+    let (_dir, at, tr) = based("alone", &[]);
+    spec(&at, "308-new", "**Status**: Filed\n");
+    let file = |name: &str, text: &str| {
+        std::fs::write(format!("{at}/specs/308-new/{name}"), text).unwrap();
+    };
+    for (mark, row) in [(" ", "{\"row\": 1}\n"), ("x", "{\"reviewed\": 1}\n")] {
+        let boxed = format!("- [{mark}] GM review (make gm-reviewed F=308)\n");
+        file("tasks.md", &boxed);
+        file("gm-review.jsonl", row);
+        git(&at, &["add", "."]);
+        git(&at, &["commit", "-q", "-m", "a row"]);
+        git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+        assert_eq!(super::at_rev(&at, "HEAD", "308-new").unwrap().state, "open");
+        file("tasks.md", &format!("- [ ] T01 a\n{boxed}"));
+        commit(&at, "a task");
+        assert!(run_push(&at, &tr).is_empty());
+    }
+}
+
 // A push is read wherever the command runs the script, and a mention of it runs nothing.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 #[test]

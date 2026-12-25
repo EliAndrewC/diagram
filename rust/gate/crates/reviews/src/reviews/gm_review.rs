@@ -24,11 +24,12 @@ use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
 use fancy_regex::Regex;
-use l7r_base::names::STANDALONE;
+use l7r_base::names::{key_of, STANDALONE};
 use l7r_base::py_text::split;
 use l7r_base::pyjson::dumps;
 use l7r_gate_core::spec_dir;
 use l7r_hooks::guards::house_style_hooks::americanize_record;
+use l7r_records::features::{self, lookup};
 use serde_json::{json, Map, Value};
 
 use self::py::{get, has, py_int, py_str, read_text, text, wrote};
@@ -150,26 +151,43 @@ pub fn add_row(d: &Path, row: &Value) -> R<bool> {
     ensure_box(d)
 }
 
-// Adds the GM's review box to `tasks.md` when the feature has an open row and no box yet, or opens a ticked one again; true when it did
-// either.
+// Adds the GM's review box to `tasks.md` when the feature has an open row and no box yet, or opens a ticked one again, whatever stands
+// after its command; true when it did either. A feature with no `tasks.md` is given one that holds the box alone, which the state rule
+// counts as no task (`gm_box_alone`). The standalone tasks' home is no feature and never closes, so it has no box: `make gm-review` lists
+// its rows. `make task-move`, which copies rows whole, asks it of each successor.
+//
+// # Errors
+//
+// As [`add_row`].
 // PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
-fn ensure_box(d: &Path) -> R<bool> {
-    let tasks = d.join("tasks.md");
-    if !tasks.is_file() || !any_open(&rows(d)?)? {
+pub fn ensure_box(d: &Path) -> R<bool> {
+    if lookup::is_home_dir(d) || !any_open(&rows(d)?)? {
         return Ok(false);
     }
-    let text = read_text(&tasks)?;
-    let open = gm_box(d)?;
-    let ticked = open.replacen("- [ ] ", "- [x] ", 1);
+    let tasks = d.join("tasks.md");
+    let text = if tasks.exists() {
+        read_text(&tasks)?
+    } else {
+        "# Tasks\n\n## Tasks\n".to_owned()
+    };
+    let f = num(d)?;
+    let has = |mark: &str| {
+        re(&format!(
+            r"(?m)^- \[{mark}\] (GM review \(make gm-reviewed F={f}\))"
+        ))
+    };
+    if has(" ").is_match(&text).unwrap_or(false) {
+        return Ok(false);
+    }
     // a new row after the GM reviewed the rest opens his box again: a question carried into a closed feature must not sit behind a
     // ticked box
-    if text.contains(&ticked) {
-        wrote(&tasks, std::fs::write(&tasks, text.replace(&ticked, &open)))?;
+    let ticked = has("[xX]");
+    if ticked.is_match(&text).unwrap_or(false) {
+        let opened = ticked.replacen(&text, 1, "- [ ] $1").into_owned();
+        wrote(&tasks, std::fs::write(&tasks, opened))?;
         return Ok(true);
     }
-    if text.contains("GM review (make gm-reviewed") {
-        return Ok(false);
-    }
+    let open = gm_box(d)?;
     let body = format!(
         "{}\n{open}\n      research: rendering\n      verify: the GM reviewed every row (make gm-review lists them)\n",
         text.trim_end_matches('\n')
@@ -370,6 +388,26 @@ fn joined(parts: &[Value]) -> R<String> {
     Ok(out.join(" - "))
 }
 
+// The refusal of an overturn whose row or feature is not one it can take.
+const OVERTURN: &str = "OVERTURN=<row number> needs TO=<an open feature>";
+
+// Refuses `to` as the feature an overturned row of `d` moves to: what the GM overturns is new work, and `d` has landed, so `to` is
+// another feature, one the state rule reads as open.
+// PROCESS: GM_REVIEW_AFTER_LANDING.overturn_moves_row
+fn check_to(d: &Path, to: &Path) -> R<()> {
+    let why = if name(d) == name(to) {
+        "is the row's own feature"
+    } else if features::state_given_vocabulary(to).map_err(Raised::Trace)? == "closed" {
+        "is closed"
+    } else {
+        return Ok(());
+    };
+    Err(Raised::Refused(format!(
+        "{OVERTURN}: {} {why} - name another, open one",
+        name(to)
+    )))
+}
+
 // The GM has reviewed `d`'s rows. Each is marked reviewed, and his box is ticked, through the closing check, since that may close the
 // feature. With `overturn`, that one row becomes an open row of the feature `to` and only it is marked; the box is then ticked only
 // where no other row still waits. `words` are the GM's, where a session marks the review for him after discussing it, and are kept on
@@ -382,11 +420,10 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
     let mut msgs = Vec::new();
     let today = today();
     if let Some((o, to)) = overturn {
+        check_to(d, to)?;
         let count = i128::try_from(rs.len()).unwrap_or(i128::MAX);
         if !(0..count).contains(&o) {
-            return Err(Raised::Refused(
-                "OVERTURN=<row number> needs TO=<an open feature>".to_owned(),
-            ));
+            return Err(Raised::Refused(OVERTURN.to_owned()));
         }
         let at = usize::try_from(o).unwrap_or(usize::MAX);
         let r = &rs[at];
@@ -436,8 +473,12 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
         r"(?m)^- \[ \] GM review \(make gm-reviewed F={f}\)"
     ));
     // the open boxes counted whole, with the parts a rolled-over tasks.md continues in and the tasks that are files; the GM's box itself stays in tasks.md
-    let whole = l7r_records::features::task_view::open_tasks(d);
-    if last_box.is_match(&text).unwrap_or(false) && whole.matches("- [ ] ").count() == 1 {
+    let whole = features::task_view::open_tasks(d);
+    // a feature with no task but the GM's box is not closed by its tick, so nothing is asked of it
+    if last_box.is_match(&text).unwrap_or(false)
+        && whole.matches("- [ ] ").count() == 1
+        && !features::gm_box_alone(&features::tasks::all_text(d).map_err(Raised::Trace)?)
+    {
         let why = close_reasons(ctx, d)?;
         if !why.is_empty() {
             return Err(Raised::Refused(format!(
@@ -528,7 +569,8 @@ fn py_join(base: &Path, f: &str) -> PathBuf {
     out
 }
 
-// A feature directory by number (`NNN-*`, the first in order) or by name; an error where there is none.
+// A feature directory by number (`NNN-*`, the first in order) or by name; an error where there is none. A directory whose name opens
+// with no feature's key is none: an empty `f` would else name `specs/` itself, and a row be written there, in no feature.
 fn feature(root: &Path, f: &str) -> R<PathBuf> {
     let specs = root.join("specs");
     // a digit that is not ASCII, such as `²`, is taken for a number too, so that it is refused as a bad one
@@ -549,7 +591,7 @@ fn feature(root: &Path, f: &str) -> R<PathBuf> {
             py_join(&specs, f)
         })
     };
-    hit.filter(|d| d.is_dir())
+    hit.filter(|d| d.is_dir() && !key_of(&name(d)).is_empty())
         .ok_or_else(|| Raised::Exit(format!("gm-review: no feature {f}")))
 }
 
@@ -694,6 +736,9 @@ fn run(args: &[String], ctx: &Ctx) -> R<Reply> {
         }
         (Some("reviewed"), 2 | 4) => {
             let over = if a.len() == 4 {
+                if a[3].is_empty() {
+                    return Err(Raised::Refused(OVERTURN.to_owned()));
+                }
                 Some((py_int(a[2])?, feature(ctx.root, a[3])?))
             } else {
                 None

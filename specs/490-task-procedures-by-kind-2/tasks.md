@@ -19,3 +19,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T97 [kind: local/tooling] State the card rules of the suite cases T98's reader first reads: 1,082 (ident, case) pairs in 16 suites, 21 rows of docs/settings/tested-behaviors-baseline.jsonl (490 T98, 2026-12-19, its final reader; /diagram/.git/l7r-reports/490-T98.md), a suite or a few to a builder, split at its briefing; among them, by 490 T96's earlier count of 515: set-down 46 for BUILDER_SCHEDULING_POLICY and 46 for WAIT_BOUNDED_BY_PRODUCER, escalation 122, review-round 91 twice, static-runs 41, ledger 25, event-log 23, blocked-fetch 22, builder-stop 8 - each case's section citing its rule or listed untested_by_design with why, T98's baseline rows then taken out
       research: rendering
+- [ ] GM review (make gm-reviewed F=490) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)

@@ -87,3 +87,10 @@
 - **Rejected**: judging the rest: a gate that cannot tell refuses, and the arbiter's ruling is tied to the spec's exact text.
 - **Taken**: refused, under `unreviewed_refused`; only a `spec.md` that is not there owes nothing.
 - **Reopens**: what the entry above names for 519 T81.
+
+## The GM's box alone plans nothing (2026-12-24, 523 T56)
+
+- **Weighed**: a filed spec given a `tasks.md` for the GM's review box alone read as planned, against read as having no tasks.
+- **Rejected**: read as planned: a question put to the GM would make a spec nobody builds owe a review.
+- **Taken**: `unbuilt_exempt` holds until a task stands in the file.
+- **Reopens**: a feature with a task filed whose spec is passed as unbuilt.

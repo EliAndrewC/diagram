@@ -27,7 +27,7 @@ use l7r_base::spelled::{names, script_at};
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate_within, Said};
 use l7r_base::transcript::norm;
-use l7r_records::features::{gm_box_open, BOX, CLOSING, STATUS};
+use l7r_records::features::{gm_box_alone, gm_box_open, BOX, CLOSING, STATUS};
 
 pub mod overflow;
 
@@ -379,7 +379,9 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())
         .collect();
-    let (total, ticked) = (boxes.len(), boxes.iter().filter(|b| *b != " ").count());
+    // the GM's box alone is no task: a feature with no other is open, before it and after its tick
+    let total = if gm_box_alone(&tasks) { 0 } else { boxes.len() };
+    let ticked = boxes.iter().filter(|b| *b != " ").count();
     let open_rows = rows
         .lines()
         .filter(|l| !l.trim().is_empty() && !l.contains("\"reviewed\""))

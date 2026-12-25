@@ -3,7 +3,7 @@ queue only while it is worth reading, so it takes few kinds of row, and a questi
 
 `rows_by_tool`: an accepted finding and a known drift are rows he may read and overturn, not decisions, so neither passes
 `escalation-check`. One writer adds the row and the box together, so no row waits without its box. Two other tools touch the files: a
-task's move copies its rows to the feature it moves to, and `make tick` ticks the box where no row waits. An acceptance's reason is
+task's move copies its rows to the feature it moves to, with the box, and `make tick` ticks the box where no row waits. An acceptance's reason is
 two words or more, because the GM reads it; no source explains the number. A shorter one is refused, with no escape: write the
 reason. A hand edit of the file is not refused by this decision's code.
 
@@ -46,11 +46,12 @@ A fault of the code: an id that only begins a longer one, `432#1` in `432#12`, c
 `box_follows_rows`: the box is what shows a landed feature still has something for him. One box stands for all the rows, and a
 feature with no row for him has none. A row added after he reviewed the rest opens the box again, so that it does not sit
 behind a ticked one. `make gm-reviewed` ticks a box with or without `[lands-open]`, so no box stays open over reviewed rows. The box
-holds no landing, since waiting for him is what this decision ends. A fault of the code: a ticked box written without its
-`[lands-open]` mark is not opened again. Another: a feature with no `tasks.md` gets no box, so its row waits without one.
+holds no landing, since waiting for him is what this decision ends. A feature with no `tasks.md` is given one with the box alone. The
+standalone tasks' home is no feature and never closes, so its rows have no box.
 
 `pending_state`: it tells a feature whose work is done from one in progress. It asks for an unreviewed row, because a box with no row
-behind it has nothing for him; whether that feature is closed is `docs/process/FEATURE_CLOSES_WITH_REPORT/`'s.
+behind it has nothing for him. The box is no task of the feature's: one that has no other stays filed, or a row on a feature nobody
+has started would read as finished work. Whether that feature is closed is `docs/process/FEATURE_CLOSES_WITH_REPORT/`'s.
 
 `decisions_listed_first`: his decisions come from the kept questions alone: one source, written by the tools, so none is missed. A row
 of the research ranking held behind other work is listed apart, since it waits on that work and not on him. `F=` lists one feature's rows, and
@@ -66,5 +67,5 @@ waiting row it writes the new row and marks the old one reviewed before the clos
 reason is recorded for either.
 
 `overturn_moves_row`: the feature has landed, so what he overturns is new work, and an open feature is where work is done. The one row is
-marked reviewed; the others still wait, since he has not spoken of them. A fault of the code: it takes a closed feature as `TO=`, or
-the row's own, and an empty `TO=` writes the row to `specs/found.jsonl`, in no feature. Name an open one.
+marked reviewed; the others still wait, since he has not spoken of them. The row's own
+feature, a closed one or none as `TO=` is refused before anything is written, with no escape: name another, open one.

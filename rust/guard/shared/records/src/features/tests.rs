@@ -204,6 +204,25 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
     ));
 }
 
+// Catches the GM's box counted as a feature's task: with no other the feature would read done while the box is open and closed once it is
+// ticked, though no work was ever filed.
+// Asserts GM_REVIEW_AFTER_LANDING.pending_state.
+#[test]
+fn a_feature_with_no_task_but_the_gms_box_stays_filed() {
+    let (_d, at) = repo("gm-alone");
+    let d = at.join("specs/432-y");
+    put(&d, "gm-review.jsonl", "{\"row\": 1}\n");
+    for mark in [" ", "x", "X"] {
+        let text = format!("# Tasks\n\n- [{mark}] GM review (make gm-reviewed F=432)\n");
+        put(&d, "tasks.md", &text);
+        assert!(gm_box_alone(&text));
+        assert_eq!(state(&d).unwrap(), "filed");
+    }
+    for tasks in ["", "- [x] T01 a\n", "- [x] T01 a\n- [x] GM review\n"] {
+        assert!(!gm_box_alone(tasks), "{tasks}");
+    }
+}
+
 // The close check's stand-in for these tests: the lines of the directory's `close-owed` (none where it is absent), or a raise where
 // it says `raise`. Handed in once for the test process, as the gate's entry hands in the real one.
 fn owed_in_fixture(d: &Path) -> Result<Vec<String>, String> {

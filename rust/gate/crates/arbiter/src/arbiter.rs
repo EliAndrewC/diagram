@@ -237,7 +237,7 @@ static STATUS_UNBUILT: LazyLock<Regex> =
 // spec on `staging` stops the lane at the review gate. Every spec owes one until [`spec_verdict`] finds it, except:
 //
 // - No spec.md: the Affects check (`open-features --check`) and `make file-staged` name that themselves.
-// - A spec filed, withdrawn or superseded, with no tasks.md: it implements nothing.
+// - A spec filed, withdrawn or superseded, with no tasks.md, or one that holds the GM's review box alone: it implements nothing.
 //
 // A spec.md that is there but cannot be read (not UTF-8, no permission) owes it: what cannot be told is refused (519 T81).
 // PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
@@ -249,7 +249,9 @@ pub fn spec_owes(d: &Path) -> bool {
         Err(e) => return e.kind() != std::io::ErrorKind::NotFound,
     };
     let says = |r: &Regex| r.is_match(&body).unwrap_or(false);
-    let planned = l7r_records::features::spec_dir::has_tasks(&d);
+    let planned = l7r_records::features::spec_dir::has_tasks(&d)
+        && !l7r_records::features::tasks::all_text(d)
+            .is_ok_and(|t| l7r_records::features::gm_box_alone(&t));
     if !planned && (says(&STATUS_FILED) || says(&STATUS_UNBUILT)) {
         return false;
     }

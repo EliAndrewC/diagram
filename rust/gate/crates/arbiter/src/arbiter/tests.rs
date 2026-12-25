@@ -817,6 +817,10 @@ fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
         std::fs::write(d.join("spec.md"), format!("# t\n\n**Status**: {status}\n")).unwrap();
         assert!(!spec_owes(d), "{status}");
     }
+    // a question for the GM gives it his box alone, which plans nothing (523 T56)
+    let boxed = "# Tasks\n\n- [ ] GM review (make gm-reviewed F=1) [lands-open]\n";
+    std::fs::write(d.join("tasks.md"), boxed).unwrap();
+    assert!(!spec_owes(d));
     std::fs::write(d.join("tasks.md"), "# Tasks\n").unwrap();
     assert!(spec_owes(d));
     // a brief of the dropped trial form (502 T20) owes it as any spec does, still running
