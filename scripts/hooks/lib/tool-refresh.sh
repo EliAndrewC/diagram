@@ -70,6 +70,7 @@ tools_lane_waits() {
 
 # tools_gives_way: in tools_build's names, true where the refresh is to end at its next crate (the header), TOOLS_GAVE saying to what:
 # `lane`, or the sha of the tip that took its commit's place
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way
 tools_gives_way() {
   TOOLS_GAVE=
   if tools_lane_waits "$sha"; then TOOLS_GAVE=lane; return 0; fi
@@ -328,6 +329,7 @@ tools_build() {
 # files <from>'s programs were not compiled from). <from>'s kept build is then kept as <sha>'s too, its programs linked (`tools_lay`), so a
 # tree at <sha> finds one that holds its sources exactly (`tools_may`); its `compiled` list with it, since no line that brings a file in
 # moved. Sources that did not move at all are left to the build, whose three programs the store then serves
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change
 tools_adopt() {
   local clone=$1 from=$2 sha=$3 new="$TOOLS/new.adopt.$BASHPID" b
   tools_kept "$from" && ! git -C "$clone" diff --quiet "$from" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null \

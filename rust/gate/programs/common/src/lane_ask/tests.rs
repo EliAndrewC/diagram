@@ -33,22 +33,17 @@ fn a_step_s_input_goes_on_stdin_and_its_reply_comes_back() {
 
 #[test]
 fn a_step_that_answers_no_reply_or_cannot_start_is_refused() {
-    let d = TempDir::new("program-lane-ask-bad");
-    let launcher = d.join("l7r-gate.sh");
-    std::fs::write(
-        &launcher,
-        "cat > /dev/null; echo not-json > \"$3\"; exit 4\n",
-    )
-    .unwrap();
-    let why = ask(&launcher, "task-add", &json!({}), d.path()).unwrap_err();
+    let launcher = Path::new("/no/such/l7r-gate.sh");
+    let why = ask(launcher, "x", &json!({}), Path::new("/no/such/dir")).unwrap_err();
+    assert!(why.contains("could not be asked through"), "{why}");
+    let _asked = l7r_gate_core::lane_steps::answered(Some("not-json"));
+    let why = ask(launcher, "task-add", &json!({}), Path::new("/")).unwrap_err();
     assert_eq!(
         why,
-        "l7r-gate: the lane step task-add answered no reply (exit 4) (499 T38)\n"
+        "l7r-gate: the lane step task-add answered no reply (exit 0) (499 T38)\n"
     );
     let r = super::refused(why.clone());
     assert_eq!((r.code, r.stderr), (1, why));
-    let why = ask(&launcher, "x", &json!({}), Path::new("/no/such/dir")).unwrap_err();
-    assert!(why.contains("could not be asked through"), "{why}");
 }
 
 #[test]

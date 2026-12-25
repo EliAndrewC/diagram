@@ -4,28 +4,20 @@
 use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
+use l7r_gate_core::lane_steps::{answered, Asked};
 use l7r_gate_core::Reply;
 use l7r_gate_task::lane_door::LaneSteps as _;
 
 use super::{dispatch, dispatch_with, Remote, VERBS};
 
-// A launcher that records each step and its input under `d` and answers `{"stdout": "lane", "stderr": "", "code": 0}`.
-fn recording(d: &Path) -> Remote {
-    let launcher = d.join("l7r-gate.sh");
-    std::fs::write(
-        &launcher,
-        format!(
-            "echo \"$2 $(cat)\" >> {}\nprintf '{{\"stdout\": \"lane\", \"stderr\": \"\", \"code\": 0}}' > \"$3\"\n",
-            d.join("asked").display()
-        ),
-    )
-    .unwrap();
-    Remote { launcher }
+// The lane, each step asked of it answered with `reply` (none: left unanswered, as by a launcher that is not there), and what is asked.
+fn lane(reply: Option<&'static str>) -> (Remote, Asked) {
+    let launcher = "/no/such/l7r-gate.sh".into();
+    (Remote { launcher }, answered(reply))
 }
 
-fn asked(d: &Path) -> String {
-    std::fs::read_to_string(d.join("asked")).unwrap_or_default()
-}
+// A step's reply, the lane's word on its stdout.
+const LANE: &str = "{\"stdout\": \"lane\", \"stderr\": \"\", \"code\": 0}";
 
 fn reply(code: i32) -> Reply {
     Reply {
@@ -38,12 +30,12 @@ fn reply(code: i32) -> Reply {
 #[test]
 fn each_step_a_verb_owes_is_asked_of_the_lane() {
     let d = TempDir::new("program-task-remote");
-    let lane = recording(&d);
+    let (lane, asked) = lane(Some(LANE));
     lane.before_next(&d);
     assert_eq!(lane.task_add(&["a".to_owned()], &d).stdout, "lane");
     assert_eq!(lane.after_verb("pool-run", reply(0), &d).stdout, "lane");
     assert_eq!(
-        asked(&d),
+        *asked.borrow(),
         "before-next {}\ntask-add {\"args\":[\"a\"]}\nafter-verb {\"verb\":\"pool-run\",\"done\":{\"stdout\":\"done\",\"stderr\":\"\",\"code\":0}}\n"
     );
 }
@@ -51,18 +43,16 @@ fn each_step_a_verb_owes_is_asked_of_the_lane() {
 #[test]
 fn a_step_the_lane_would_pass_on_is_not_asked() {
     let d = TempDir::new("program-task-unasked");
-    let lane = recording(&d);
+    let (lane, asked) = lane(Some(LANE));
     assert_eq!(lane.after_verb("queue", reply(0), &d), reply(0));
     assert_eq!(lane.after_verb("pool-run", reply(1), &d), reply(1));
-    assert_eq!(asked(&d), "");
+    assert_eq!(*asked.borrow(), "");
 }
 
 #[test]
 fn a_step_unanswered_is_said() {
     let d = TempDir::new("program-task-unanswered");
-    let lane = Remote {
-        launcher: d.join("no-such-launcher.sh"),
-    };
+    let (lane, _asked) = lane(None);
     lane.before_next(&d);
     let r = lane.task_add(&[], &d);
     assert_eq!(r.code, 1);
@@ -79,8 +69,9 @@ fn a_step_unanswered_is_said() {
 
 #[test]
 fn the_task_verbs_reach_the_task_crate_and_no_other() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let d = TempDir::new("program-task-verbs");
-    let lane = recording(&d);
+    let (lane, asked) = lane(Some(LANE));
     let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     // a verb the task crate refuses for its usage, as `l7r_gate_task::cli` answers it outside a repository
     let r = dispatch_with(&words(&["queue"]), &lane, &d).unwrap();

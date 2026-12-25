@@ -18,7 +18,9 @@
 //
 // THE ARITHMETIC (the scheduler's weights, 1024 at niceness 0, 335 at 5, 110 at 10): the host's processes run at niceness 5 and their
 // autogroups at 0. At 10 a builder's group weighs 110 to a lane runner's 1024, so eight builders' groups weigh 880 against one
-// runner's. A group takes no more than its runnable threads can use, so an idle lane leaves a builder all it had.
+// runner's. A group takes no more than its runnable threads can use, so an idle lane leaves a builder all it had. MEASURED since: in the
+// container the second lever does nothing, so ten gives promotion about three times a builder's share of a core, not nine
+// (`docs/process/audits/builder-cpu-priority.md`).
 
 use std::path::Path;
 
@@ -29,7 +31,7 @@ use crate::Reply;
 
 // The niceness a builder's run takes; `0` lowers nothing.
 pub(in crate::rustc) const KNOB: &str = "L7R_BUILDER_NICE";
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.builders_yield_cpu
 // THE NICENESS (UNRESEARCHED, a knob): ten is five past the host's processes' 5, and makes a builder's group about a ninth of a lane
 // runner's by the arithmetic above. What would judge it is how long a promotion takes with the pool full, with it and without.
 pub(in crate::rustc) const DEFAULT: i32 = 10;

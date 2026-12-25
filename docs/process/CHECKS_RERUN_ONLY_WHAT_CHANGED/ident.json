@@ -5,18 +5,56 @@
     {
       "kind": "event",
       "case": "a red on main in a check that a fix-up had kept"
+    },
+    {
+      "kind": "event",
+      "case": "a test red at promotion in a changed crate that its builder's checks had not run, in more than 1 of the last 50 landed tasks (a GUESS)"
+    },
+    {
+      "kind": "event",
+      "case": "a red on main that a run of a crate's readers alone had passed over, or a kept green standing over a red a fresh run had shown"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
       "what": "the lane's batch runner tells a fix-up's attempt what it keeps (rust/gate/crates/lane_batch/src/run/fixup/across.rs)"
+    },
+    {
+      "kind": "tool",
+      "what": "make builder-checks picks each changed crate's tests (rust/gate/crates/rustc/src/rustc/reaching.rs, by the reach of kept/reach.rs)"
+    },
+    {
+      "kind": "tool",
+      "what": "the kept greens of a crate's tests: kept/part.rs a filtered run's, kept/readers.rs the tree readers' and the refusal of an unlisted one, kept/forget.rs their loss at a fresh red, all beside reaching.rs"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
       "what": "the setting and the count of fix-ups, read by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs::a_red_test_fails_the_run_and_a_bare_or_unknown_name_is_read_as_any_run_s",
+      "why": "how a run's red and a crate's name on the command line are read, as in any run"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/part.rs::the_coverage_flag_is_a_test_run_s_alone",
+      "why": "which subcommand takes the flag, a parser's corner"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/stood.rs::a_stand_names_when_its_green_was_kept_from_the_key_s_own_line",
+      "why": "how a standing green says when it was kept, not which green stands"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/stood.rs::a_stand_on_a_passed_binary_names_the_binary_s_green",
+      "why": "how a standing green says when it was kept, not which green stands"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/stood.rs::a_kept_time_s_age_reads_in_its_largest_whole_unit",
+      "why": "how a standing green says when it was kept, not which green stands"
     }
   ]
 }

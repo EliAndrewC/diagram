@@ -126,7 +126,7 @@
   ended later and not spared.
 - **Weighed**: a live `make` of the builder's holding its end with no bound, against up to a bound.
 - **Rejected**: no bound: a hung check would hold its tree for good.
-- **Taken**: finished as `why.md` says, and `CHECKING_S` 5,400 s, a GUESS.
+- **Taken**: finished as `LANE_AGENT_ENDED_BY_RUNNER` says, and `CHECKING_S` 5,400 s, a GUESS.
 - **Reopens**: a builder ended with its report a draft and its check inside the bound, or a finished one left past the grace.
 
 ## The session's walk at the builder count: quiet, or naming what passes it (2026-12-21, 495 T15)

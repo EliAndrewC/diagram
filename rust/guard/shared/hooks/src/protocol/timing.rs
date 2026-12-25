@@ -19,19 +19,23 @@ pub const FILE: &str = "stop-timing.tsv";
 
 // Past this size the file is moved to `stop-timing.1.tsv`, over the one before it, before the next rows are written. At about 100
 // bytes a row it holds some 40,000.
-// PROCESS: GUESS - a knob: enough to compare a guard over days, small to read.
+// A guess, enough to compare a guard over days and small to read.
+// PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept
 pub const ROLL_BYTES: u64 = 4 << 20;
 
 // A guard of an event other than a Stop keeps its row at or past this many seconds. The whole hook of a plain Bash call was
 // measured at 0.1 to 0.4 seconds, so a row says that a guard costs the call a wait its caller feels.
-// PROCESS: GUESS - a knob: low enough to name a guard before its wait is a long one, high enough that an ordinary call writes none.
+// The figure is a guess, low enough to name a guard before its wait is a long one and high enough that an ordinary call writes none.
+// PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept
 pub const SLOW_SECS: f64 = 1.0;
 
 // The events whose every guard keeps its row.
+// PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept
 const STOPS: [&str; 2] = ["Stop", "SubagentStop"];
 
 // The events that keep a [`TOTAL`] row on every call. A prompt is one of them although its fast guards keep no row, so that the
 // number of prompts and the time a whole one takes can be read from the file.
+// PROCESS: STOP_HOOKS_TIME_BUDGET.whole_time_kept
 const WHOLE: [&str; 3] = ["Stop", "SubagentStop", "UserPromptSubmit"];
 
 // A guard's own parts leave a row each too: a guard times the parts of its decision with [`part`], and each leaves a row named
@@ -65,14 +69,16 @@ pub fn timed() -> bool {
 }
 
 // What all the Stop work that asks no LLM may take in total: every Stop entry together, this guard's and the user-level hooks'.
-// The test of `stop_budget` holds this guard's Stop to it, run as a process of its own. A Stop check that dispatched an LLM would
-// need a budget of its own; none does.
-// PROCESS: NONE - a set figure, not a knob.
+// The test of `stop_budget` holds this guard's Stop to it, run as a process of its own and by hand alone. A Stop check that
+// dispatched an LLM would need a budget of its own; none does. It is a set figure, not a knob.
+// PROCESS: STOP_HOOKS_TIME_BUDGET.stop_under_a_second
+// PROCESS: STOP_HOOKS_TIME_BUDGET.llm_check_apart
 pub const STOP_BUDGET_SECS: f64 = 1.0;
 
 // The name of the row that ends the rows of a Stop or a prompt, its guards' seconds summed, so that the whole time is read
 // against [`STOP_BUDGET_SECS`] without adding up rows. A part's row (`<guard>/<part>`) is within its guard's and is not added
 // again.
+// PROCESS: STOP_HOOKS_TIME_BUDGET.whole_time_kept
 pub const TOTAL: &str = "(all)";
 
 // The rows of `timings` that `event` keeps: every guard of a Stop, those at or past [`SLOW_SECS`] of another event, and the

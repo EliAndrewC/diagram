@@ -1,0 +1,16 @@
+A light builder's tree compiles nothing, so it hands in documents and comments alone
+
+A light tree is a pool tree named `light<N>`, which has no build cache. Which tasks take one, and how many there are:
+`MEASURED_MAX_BUILDERS.light_counted_apart`.
+
+- `nothing_compiles_there`: in a light tree cargo, rustc, each make target that builds, every compiling step of `l7r-gate rust` and
+  a drawing program are refused. The project's own tools and a guard's suite run on develop's kept build. Instead: check with
+  `make builder-checks` and `make doc-checks`.
+- `code_turned_back`: a hand-in from a light tree takes documents and files changed in their comments alone. Any other change turns
+  the task back: its work is kept as one commit at `refs/l7r/keep/<feature>-<tasks>-light`, the tree is freed, and the task goes to a
+  Rust builder, whose tree starts with that work. Instead of writing code there, run `make builder-done` with the work as it stands; so
+  too for a measurement that needs a build.
+- `conversion_not_turned_back`: a process-decision conversion, or a bundle holding one, that changes more is refused with nothing
+  done, its tree still held. Instead: take the code change out, file it with `make task-add` as a task of its own, and hand in the rest.
+
+No escape for any rule.

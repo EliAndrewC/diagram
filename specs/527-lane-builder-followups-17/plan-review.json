@@ -71,6 +71,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T33 (the close-out refuses the make-targets page the hand-in itself wrote; found closing out 524 T58, 526 T07)": {
+   "sha256": "c5f6ac9b8635a7815595aec715fe3da087ef7459996e059a75a7cca257bb8af9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "e68a46a379e62e25ee8eb1433abb74424519925fb3c5984c59b0043849fe6e3f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -130,6 +142,46 @@
      "summary": "Tests: the settled case files; a real later conflict, no merge, and a develop commit each stop with staging unmoved; the flow test gains the first case",
      "class": "within",
      "why": "They cover the reported failure and each bound."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T33 (the close-out refuses the make-targets page the hand-in itself wrote; found closing out 524 T58, 526 T07)",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T33-1",
+     "summary": "docs/generated/make-targets.html is in a conversion's scope where the same change touches the Makefile",
+     "class": "within",
+     "why": "The task line asks for exactly this: allow the page where the same commit changes the Makefile."
+    },
+    {
+     "id": "T33-2",
+     "summary": "The page alone, and any Makefile change beyond comments, are still refused",
+     "class": "within",
+     "why": "The task line's condition is the Makefile changing in the same commit; it asks for no wider allowance, and the Makefile's own reading is left as it was."
+    },
+    {
+     "id": "T33-3",
+     "summary": "The page's text is not compared with what make docs writes; the push's make-docs row is relied on for a stale or hand-edited page",
+     "class": "within",
+     "why": "The task line sets one condition, the Makefile changing, and asks for no content comparison; the limit is stated openly and nothing asked for is dropped."
+    },
+    {
+     "id": "T33-4",
+     "summary": "No other file is added to the scope: generated.rs's refs.json lists and claims index are said to be in scope already, and the hand-in's at_hand_in is mended by the same function",
+     "class": "within",
+     "why": "The task names this page alone; the search for siblings goes past the ask and leaves none out by its own account."
+    },
+    {
+     "id": "T33-5",
+     "summary": "No rule text changes; one test covers the page beside a citation change, the page alone, and the page beside a recipe change",
+     "class": "within",
+     "why": "The plan reads reviewer_records as already putting make-written records in scope, so the code is brought to the rule; the test covers both the pass and the refusals."
     }
    ]
   }

@@ -14,6 +14,10 @@
 //    `tier`, `id`, `develop` (`to`), `main` (what it stood at), `tasks` (`<feature> <tasks>` for each blocking hand-in),
 //    `pushed`, `why` where it did not push, and `mirror` (whether the refresh ended clean) where it did.
 //
+//    Before the push the audit register's delta check is asked of what main would take ([`audited`]), since no landing asks it on
+//    this road. A refusal pushes nothing: `why` says the check's first finding, and the batch, whose push table asks again, lands
+//    the work or sends it back.
+//
 // The route ticks nothing: a hand-in's commit holds its task's tick, so main takes the tick with the work, whether it takes
 // `develop`'s tip or a pick of the hand-in.
 //
@@ -43,6 +47,7 @@ use std::process::Command;
 
 use l7r_gate_land_base::branches::{self, short, MAIN};
 use l7r_gate_land_carry::pick_copy;
+use l7r_gate_land_filing::file_staged::register;
 use l7r_queue::builder_queue::policy::on_main;
 use serde_json::{json, Value};
 
@@ -301,6 +306,24 @@ pub(super) fn pick(tree: &Path, main: &str, picks: &[&log::HandIn]) -> Result<St
     Ok(git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned())
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
+// Whether the audit register's delta check passes `commit`, what main at `main` would take: `Err` its first finding. The check reads a
+// tree's files, so `tree` is brought to `commit` first; where that or the check's own git fails, nothing has vouched for the commit
+// and it is refused too.
+pub(super) fn audited(tree: &Path, main: &str, commit: &str) -> Result<(), String> {
+    let _ = git(tree, &["reset", "-q", "--hard"]);
+    let (at, said) = git(tree, &["checkout", "-q", "--detach", commit]);
+    let found = if at {
+        register::refusals(tree, main, commit)
+    } else {
+        Err(said.trim().to_owned())
+    };
+    let found = found.map_err(|e| format!("the audit register could not be asked: {e}"))?;
+    // a finding opens the refusal only where there are several, and always closes it (`adder_named_last`); between them is the advice
+    let first = found.iter().find(|l| l.contains("REFUSED"));
+    first.or(found.last()).map_or(Ok(()), |l| Err(l.clone()))
+}
+
 // The direct route over `develop`'s move `from` -> `to` of snapshot `id` (the module's doc): true where main was pushed (to `to`, or a pick of its blocking changes).
 //
 // # Errors
@@ -329,21 +352,25 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
     }
     let tasks: Vec<&str> = found.iter().map(|(t, _)| t.as_str()).collect();
     let mut fields = json!({"id": id, "develop": to, "main": main, "tasks": tasks});
-    let refused = |e: String| format!("the push was refused or failed: {e} - left to the batch");
+    let push = |commit: &str| {
+        audited(tree, &main, commit).map_err(|e| format!("{e} - left to the batch"))?;
+        (t.push)(tree, commit)
+            .map_err(|e| format!("the push was refused or failed: {e} - left to the batch"))
+    };
     // what main took: `develop`'s tip, or a pick of its blocking changes
     let pushed = if main.is_empty() {
         Err(format!(
             "{MAIN} names no commit - nothing to fast-forward; left to the batch"
         ))
     } else if left.is_empty() && ancestor(&main, to) {
-        (t.push)(tree, to).map_err(refused)
+        push(to)
     } else {
         fields["left"] = json!(named(&left));
         pick(tree, &main, &picks)
             .map_err(|e| format!("{e} - left to the batch"))
             .and_then(|head| {
                 fields["picked"] = Value::from(head.as_str());
-                (t.push)(tree, &head).map_err(refused)
+                push(&head)
             })
     };
     fields["pushed"] = Value::from(pushed.is_ok());

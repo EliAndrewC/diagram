@@ -9,7 +9,7 @@
 
 use std::net::ToSocketAddrs;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Output};
 use std::time::Duration;
 
 use serde_json::{json, Value};
@@ -38,6 +38,8 @@ pub struct Ask<'a> {
     pub user_agent: &'a str,
     // The client run (`curl`; a test names one that is not there).
     pub program: &'a str,
+    // Runs it to its end (`Command::output`; a test may answer in its place).
+    pub run: fn(&mut Command) -> std::io::Result<Output>,
 }
 
 // One cookie as a Netscape jar line (curl's `-b` file).
@@ -194,8 +196,7 @@ pub fn get(browser: &mut Browser, ask: &Ask<'_>, out: &Path) -> Result<Got, Stri
     for (k, v) in ask.headers {
         cmd.arg("-H").arg(format!("{k}: {v}"));
     }
-    let done = cmd
-        .arg("-b")
+    cmd.arg("-b")
         .arg(&jar)
         .arg("-c")
         .arg(&jar)
@@ -206,9 +207,8 @@ pub fn get(browser: &mut Browser, ask: &Ask<'_>, out: &Path) -> Result<Got, Stri
             "%{http_code}\\n%{url_effective}\\n%{content_type}\\n%{num_redirects}",
         ])
         .arg("--")
-        .arg(&parsed.target)
-        .output()
-        .map_err(|e| failed(format!("curl: {e}")))?;
+        .arg(&parsed.target);
+    let done = (ask.run)(&mut cmd).map_err(|e| failed(format!("curl: {e}")))?;
     let after = std::fs::read_to_string(&jar).unwrap_or_default();
     let _ = std::fs::remove_file(&jar);
     let now = jar_cookies(&after);

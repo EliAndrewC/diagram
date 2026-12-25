@@ -12,6 +12,7 @@ use l7r_records::features::lookup;
 const STAGING: &str = "refs/heads/staging";
 
 // `staging`'s whole tasks.md (its rolled-over parts too) and carry record of the feature directory `d` names; "" for each it lacks.
+// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers
 pub(super) fn carried(d: &Path) -> (String, String) {
     let read = |rel: &str| {
         let text = git(d, &["show", &format!("{STAGING}:./{rel}")]);
@@ -28,6 +29,7 @@ pub(super) fn carried(d: &Path) -> (String, String) {
 
 // The text of each feature's `gm-review.jsonl` on `staging`, directly under `specs/` or under `specs/closed/features/`, in the
 // repository `root` stands in.
+// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers
 pub(super) fn gm_reviews(root: &Path) -> Vec<String> {
     git(
         root,

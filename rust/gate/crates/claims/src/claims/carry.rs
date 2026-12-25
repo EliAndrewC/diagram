@@ -58,13 +58,13 @@ pub fn touches_engine(root: &Path) -> bool {
     delta_paths(root).iter().any(|p| crate::delta::is_engine(p))
 }
 
-// Every path the working tree changes against its base, untracked ones among them: the base a hand-in names, else the merge base
+// Every path the working tree changes against its base, a moved file's old path and untracked ones among them: the base a hand-in names, else the merge base
 // with the branch work is compared with (`l7r_gate_core::delta_base`), else HEAD.
 pub fn delta_paths(root: &Path) -> Vec<String> {
     let base = Some(l7r_gate_core::delta_base::of(root))
         .filter(|b| !b.is_empty())
         .unwrap_or_else(|| "HEAD".to_owned());
-    let mut paths = git_lines(root, &["diff", "--name-only", &base]);
+    let mut paths = git_lines(root, &["diff", "--no-renames", "--name-only", &base]);
     paths.extend(l7r_base::untracked::under(root, &[]));
     paths
 }

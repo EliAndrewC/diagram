@@ -14,7 +14,7 @@ use l7r_lane_facts::knobs;
 // The knob of the record. Its default is [`TOKENS`], which a test holds equal.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record
 pub const KNOB: &str = "compiler-places";
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.one_pool
 // The compiler tokens at the full limit, where no count is set; `slot/pool.rs` says why eight; `build-slot.sh` holds the same.
 pub const TOKENS: usize = 8;
 // The file's name; `build-slot.sh` names the same.
@@ -102,6 +102,7 @@ mod tests {
     use l7r_base::tempdir::TempDir;
 
     // Only one or two digits are a count, a leading zero none; the shell's suite holds the same words (`test-l7r-gate.18.sh`).
+    // Asserts COMPILER_PLACES_SHARED.one_pool.
     #[test]
     fn a_count_is_one_or_two_digits_and_anything_else_is_none() {
         let t = TempDir::new("compiler-places-read");
@@ -126,6 +127,7 @@ mod tests {
         assert_eq!(takes("100"), Err(why.to_owned()));
     }
 
+    // Asserts COMPILER_PLACES_SHARED.one_pool.
     #[test]
     fn a_count_written_is_read_and_a_difference_from_the_record_is_said_with_its_fix() {
         let t = TempDir::new("compiler-places-write");

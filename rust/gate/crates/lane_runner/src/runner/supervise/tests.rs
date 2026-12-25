@@ -41,6 +41,7 @@ fn events(common: &Path, event: &str) -> Vec<Value> {
         .collect()
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.designed_end_stands.
 #[test]
 fn a_stop_by_design_a_hold_or_another_runner_ends_the_supervisor() {
     let work = || Some("batch lane-1 open".to_owned());
@@ -65,6 +66,7 @@ fn a_stop_by_design_a_hold_or_another_runner_ends_the_supervisor() {
     );
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
 #[test]
 fn a_death_with_work_waiting_is_restarted_and_with_none_ends_it() {
     // Killed: its start is the last line of its own, since a batch's `stop` after it is not the runner's.
@@ -143,6 +145,7 @@ fn drive(
     (done, n.get(), slept.into_inner())
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
 #[test]
 fn sc_007_a_killed_runner_is_started_again_after_the_grace_with_one_restart_line() {
     let dir = repo("supervise-restart");
@@ -182,6 +185,8 @@ fn sc_007_a_killed_runner_is_started_again_after_the_grace_with_one_restart_line
     assert!(r["utc"].is_string() && r["tier"].is_null());
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
 #[test]
 fn past_restart_max_within_the_window_it_gives_up_once_and_the_wait_says_it_once() {
     let dir = repo("supervise-cap");
@@ -210,6 +215,7 @@ fn past_restart_max_within_the_window_it_gives_up_once_and_the_wait_says_it_once
     assert_eq!(crate::runner::check::revive::killed(&common), None);
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped.
 #[test]
 fn restarts_older_than_the_window_or_another_supervisor_s_are_not_counted() {
     let mut own = vec![
@@ -263,6 +269,8 @@ fn a_child_that_cannot_be_spawned_ends_the_supervisor_with_its_error() {
     sleep(now());
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped.
 #[test]
 fn the_limits_are_the_knobs_defaults_the_grace_never_past_restart_s() {
     let dir = repo("supervise-limits");
@@ -339,6 +347,8 @@ fn which_names_its_runner_its_locks_and_its_words() {
     assert_eq!(super::supervised_by(None, Which::Lane, &bare, l, c), bare);
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work.
 #[test]
 fn the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches() {
     // Real git: `lane_work` counts `develop`'s commits by a `rev-list` that the described repository does not answer.
@@ -381,6 +391,7 @@ fn fake_runner(dir: &Path) -> PathBuf {
     exe
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
 #[test]
 fn sc_007_a_real_runner_killed_with_no_session_and_no_hand_in_is_started_again() {
     let dir = repo("supervise-real");
@@ -474,6 +485,7 @@ fn now_s_end_terms_the_supervisor_holding_its_lock_and_none_is_a_no_op() {
 
 // A restarted runner resumes the open batch that its killed predecessor left. The second child is the real loop (`runner::work`),
 // whose resume records what it was handed, and the waiting work is read by the real `lane_work`.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
 #[test]
 fn a_restarted_lane_runner_s_recovery_resumes_the_open_batch_its_killed_one_left() {
     let dir = repo("supervise-recover");
@@ -607,6 +619,7 @@ fn make_lane_shows_each_supervisor_and_its_last_restart_or_gave_up_line() {
 
 // A restart that cannot be spawned does not end the supervisor. The death is judged again after the grace and tried again, each
 // time with a `restart` line that names the spawn's error and counts toward the cap, and past the cap comes the one `gave-up` line.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped.
 #[test]
 fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() {
     let dir = repo("supervise-respawn");
@@ -655,6 +668,7 @@ fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() 
 
 // A hand-in waiting or `develop` ahead of `origin/main` is work for the lane's runner too, and a change on `staging` not promoted
 // to `develop` is work for the tier's.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
 #[test]
 fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_ahead() {
     use l7r_gate_core::ci::fixtures::git;
@@ -704,6 +718,7 @@ fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_
 }
 
 // Catches a pool that stands empty from its dispatcher's death to the next hand-in.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
 #[test]
 fn a_dead_dispatcher_is_restarted_with_nothing_on_staging() {
     use l7r_lane::{tiers::set, tiers::By, tiers::RUN_DISPATCH};
@@ -729,6 +744,7 @@ fn a_dead_dispatcher_is_restarted_with_nothing_on_staging() {
 
 // A supervisor whose lock another holds as it starts runs its child all the same. And the tier's supervisor ends when its child is
 // gone with no work on `staging`.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
 #[test]
 fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     let dir = repo("supervise-cli-held");

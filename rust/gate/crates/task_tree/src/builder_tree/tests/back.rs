@@ -52,6 +52,7 @@ fn take(root: &Path, e: &Env) -> l7r_gate_core::Reply {
     run(&words(&["take", "T01", "9001"]), root, e)
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_task_turned_back_is_handed_a_rust_tree_that_starts_with_its_work() {
     let (_dir, root, e, said) = back("pool-back");
@@ -106,6 +107,7 @@ fn a_task_turned_back_is_handed_a_rust_tree_that_starts_with_its_work() {
     assert!(!r.stderr.contains("turned back ("), "{}", r.stderr);
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_turned_back_work_in_conflict_is_left_for_the_builder_and_one_that_cannot_be_applied_refuses() {
     let (dir, root, e, _) = back("pool-back-conflict");
@@ -167,6 +169,7 @@ fn a_turned_back_work_in_conflict_is_left_for_the_builder_and_one_that_cannot_be
 }
 
 // A repair spanning features: each feature's tasks named on a line of their own, so the light reader finds each.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_spanning_repair_turned_back_names_each_feature_s_tasks() {
     let (_dir, root, e, _) = back("pool-back-spans");

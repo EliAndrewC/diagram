@@ -1,0 +1,58 @@
+# at staging 6a08987e7d; laid.tsv, by UTC day: each filing laid onto develop, from its commit
+TZ=UTC git log --date=format-local:%Y-%m-%d --format='%cd%x09%s' 6a08987e7d | grep -P "\tfile-staged: staging's .* laid onto develop" | cut -f1 | sort | uniq -c
+
+# waited.tsv, by UTC day and ground: each reply that said a filing waits, or that one was laid, in the transcripts still kept
+# each make file-staged's own line on the lay onto develop, from the transcripts under ~/.claude/projects (not versioned)
+python3 - <<'PY'
+import json, glob, os, re
+from collections import Counter
+seen = {}
+for f in glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True):
+    try:
+        rows_of = open(f, errors="replace")
+    except FileNotFoundError:
+        continue
+    for l in rows_of:
+        if "onto develop at once" not in l:
+            continue
+        try:
+            d = json.loads(l)
+        except ValueError:
+            continue
+        c = (d.get("message") or {}).get("content")
+        if d.get("type") != "user" or not isinstance(c, list):
+            continue
+        for b in c:
+            if not isinstance(b, dict) or b.get("type") != "tool_result":
+                continue
+            t = b.get("content")
+            t = t if isinstance(t, str) else "\n".join(x.get("text", "") for x in t or [] if isinstance(x, dict))
+            for s in t.split("\n"):
+                if re.match(r"file-staged: (not put onto develop at once: |spec-only, so put onto develop at once, [0-9a-f]{10} -> )", s) and "{" not in s[:70]:
+                    seen.setdefault((b.get("tool_use_id"), s), d.get("timestamp", ""))
+days, why = {}, Counter()
+kinds = [("does not hold develop", "staging lacked develop's tip"), ("between the open and the closed", "closes or reopens a feature"),
+  ("not spec-only", "carries a path that is not the record"), ("lay onto develop", "conflicts and is no addition"),
+  ("second task line", "a task id on a second line"), ("take off develop", "takes off a line staging holds"),
+  ("would tick on develop", "a tick whose review record or plan section waits"), ("first pass would refuse", "the landing would refuse develop"),
+  ("merge with", "staging would not take the commit"), ("moved meanwhile", "develop moved meanwhile"), ("was lost", "staging's swap lost")]
+puts = set()
+rows = []
+for (_, s), at in seen.items():
+    if "so put onto" in s:
+        k = s.split(" (468")[0]
+        if k in puts:
+            continue
+        puts.add(k); rows.append((at, "put", ""))
+    else:
+        rows.append((at, "waits", next((n for w, n in kinds if w in s), "other: " + s[:160])))
+print("day", "put at once", "waited", sep="\t")
+for at, k, w in rows:
+    days.setdefault(at[:10], Counter())[k] += 1
+    if w:
+        why[(at[:10] >= "2026-12-21", w)] += 1
+for d in sorted(days):
+    print(d, days[d]["put"], days[d]["waits"], sep="\t")
+for (late, w), n in sorted(why.items(), key=lambda x: (x[0][0], -x[1])):
+    print("#", "from 2026-12-21" if late else "to 2026-12-20", n, w, sep="\t")
+PY

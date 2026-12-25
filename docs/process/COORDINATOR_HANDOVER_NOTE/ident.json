@@ -1,0 +1,38 @@
+{
+  "label": "CONVENTION",
+  "summary": "The coordinating session's state is written to a file only when asked for; no size of its context stops or restarts it",
+  "values": [
+    {"name": "SECTION_LINES", "value": 150, "date": "2026-12-03", "measurement": 1, "at": "rust/gate/crates/measure_session/src/measure/handover.rs:SECTION_LINES"},
+    {"name": "GM_MESSAGES", "value": 30, "date": "2026-12-03", "measurement": null, "at": "rust/gate/crates/measure_session/src/measure/handover.rs:GM_MESSAGES"},
+    {"name": "MESSAGE_CHARS", "value": 2000, "date": "2026-12-03", "measurement": null, "at": "rust/gate/crates/measure_session/src/measure/handover.rs:MESSAGE_CHARS"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "30 days with no handover run by hand; or a session that read one after a compaction and still lacked a state or the GM's words"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/measure_session/src/measure/handover.rs writes the file for make coordinator-handover"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/builders/src/guards/pool_idle_hooks/handover.rs notes the coordinating session at each of its Stops"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the handover log's lines counted beside the coordinating sessions' compactions, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs", "why": "the guard's other rules, on the Stop, the lane's hold, the owed list and a second agent or wait (COORDINATOR_KEPT_AWAKE, LANE_HOLD_RELEASED, POOL_TREES_KEPT_BUSY, ONE_AGENT_PER_JOB); the note is asserted in handover.rs and in one test and one suite section of these files"},
+    {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests/", "why": "the guard's other rules, on the Stop, the lane's hold, the owed list and a second agent or wait (COORDINATOR_KEPT_AWAKE, LANE_HOLD_RELEASED, POOL_TREES_KEPT_BUSY, ONE_AGENT_PER_JOB); the note is asserted in handover.rs and in one test and one suite section of these files"},
+    {"tests": "tests/hooks/test-pool-idle-hooks.sh", "why": "the guard's other rules, on the Stop, the lane's hold, the owed list and a second agent or wait (COORDINATOR_KEPT_AWAKE, LANE_HOLD_RELEASED, POOL_TREES_KEPT_BUSY, ONE_AGENT_PER_JOB); the note is asserted in handover.rs and in one test and one suite section of these files"},
+    {"tests": "rust/gate/crates/measure_session/src/measure/handover/tests.rs::a_bad_ask_is_refused_with_its_usage_and_an_unwritable_record_fails", "why": "the command line's usage and a failed write; plumbing no card rule states"},
+    {"tests": "rust/guard/shared/lane/src/handover.rs::a_time_is_written_iso_utc", "why": "how a time is written; no rule of this card"}
+  ]
+}

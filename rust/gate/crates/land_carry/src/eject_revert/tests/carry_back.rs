@@ -23,6 +23,7 @@ fn carried_world(tag: &str) -> (Rc<World>, String, String) {
     (Rc::new(w), c, l)
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn a_carry_back_whose_swap_is_lost_is_carried_again_on_the_tip_that_stands() {
     let (w, c, l) = carried_world("eject-carry-lost");
@@ -46,6 +47,7 @@ fn a_carry_back_whose_swap_is_lost_is_carried_again_on_the_tip_that_stands() {
     );
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn a_carry_back_whose_swap_is_lost_every_time_is_given_up() {
     let (w, c, l) = carried_world("eject-carry-lost-all");
@@ -64,6 +66,7 @@ fn a_carry_back_whose_swap_is_lost_every_time_is_given_up() {
     assert_eq!(got, Err(said));
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn a_carry_back_the_carry_refuses_is_said_and_the_tree_put_back() {
     // A file that the change added and the hand-in changed stands untracked once the revert removed it, so the pick that would carry
@@ -103,6 +106,7 @@ fn a_carry_back_the_carry_refuses_is_said_and_the_tree_put_back() {
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), w.staging());
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn an_apply_whose_end_did_not_verify_stops_its_carry_back_as_a_conflict_does() {
     // no `-n` pick in a scratch repository reaches an end that does not verify, so its answer is handed in

@@ -23,6 +23,10 @@
     {
       "kind": "tool",
       "what": "scripts/hooks/l7r-hook runs the scripts kept with develop's good build, and main's where they are missing or break"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs opens, joins and closes the one repair of a failed build"
     }
   ],
   "self_assessment": [

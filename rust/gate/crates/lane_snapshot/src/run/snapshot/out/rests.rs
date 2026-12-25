@@ -34,6 +34,7 @@ fn dirs_of(path: &str) -> impl Iterator<Item = &str> {
 }
 
 // What `held` made in `tree`'s repository, each against its first parent.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too
 pub(super) fn made_by(tree: &Path, held: &[String]) -> Made {
     let mut made = Made::default();
     for h in held {
@@ -63,6 +64,7 @@ impl Made {
 
 // The paths of the batch's fix-up `fix` that rest on what `tree`'s HEAD lacks of the tree the fix-up was made on: a path that its
 // parent holds and HEAD does not, or one under such a directory. None where HEAD holds all its parent does.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too
 pub(in crate::run) fn lacked(tree: &Path, fix: &str) -> Vec<String> {
     let mut made = Made::default();
     made.add(tree, "HEAD", &format!("{fix}^1"));
@@ -79,6 +81,7 @@ fn changed(tree: &Path, from: &str, to: &str, filter: Option<&str>) -> Vec<Strin
 }
 
 // Whether commit `c` touches, against its first parent, a path `made` holds or one under a directory it made.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too
 pub(super) fn rests_on(tree: &Path, c: &str, made: &Made) -> bool {
     !under(tree, c, made).is_empty()
 }

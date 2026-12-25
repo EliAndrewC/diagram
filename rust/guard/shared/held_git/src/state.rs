@@ -102,9 +102,12 @@ impl<'a> Words<'a> {
     pub fn of(args: &[&'a str]) -> Self {
         let cut = args.iter().position(|a| *a == "--");
         let (before, after) = args.split_at(cut.unwrap_or(args.len()));
-        let (flags, free) = before
-            .iter()
-            .partition(|a| a.starts_with('-') && **a != "-");
+        // past `--end-of-options` a word that opens with a dash is no flag
+        let end = before.iter().position(|a| *a == "--end-of-options");
+        let (open, plain) = before.split_at(end.map_or(before.len(), |at| at + 1));
+        let (flags, mut free): (Vec<_>, Vec<_>) =
+            open.iter().partition(|a| a.starts_with('-') && **a != "-");
+        free.extend(plain);
         Self {
             flags,
             free,
@@ -464,6 +467,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "grep" => &[
             "--no-color",
             "--no-line-number",
+            "--threads=1",
             "--untracked",
             "-A1",
             "-E",
@@ -474,6 +478,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-h",
             "-l",
             "-lF",
+            "-lzF",
             "-n",
             "-o",
             "-q",
@@ -933,6 +938,10 @@ impl Repo {
         }
         if let Some(glob) = word.strip_prefix(GLOB) {
             return Some(GLOB.to_owned() + &self.spec(from, glob)?);
+        }
+        if let Some(name) = word.strip_prefix(":(literal)") {
+            assert!(!name.contains('*'), "not known here: {word:?}");
+            return self.spec(from, name);
         }
         // another pattern's magic word, taken for a file's name, would match nothing and say so to no one
         assert!(!word.starts_with(":("), "not known here: {word:?}");

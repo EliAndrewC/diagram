@@ -77,6 +77,7 @@ fn stopped(tag: &str) -> (TempDir, PathBuf, PathBuf, String, String) {
     (dir, root, tree, was, fix)
 }
 
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in.
 #[test]
 fn a_fix_up_s_hand_in_merges_it_into_staging_and_the_batch_s_ref_moves_as_before() {
     let (_dir, root, tree, was) = world("fixup-merge", &[("docs/b.md", "staging's\n")]);
@@ -93,6 +94,8 @@ fn a_fix_up_s_hand_in_merges_it_into_staging_and_the_batch_s_ref_moves_as_before
     assert!(!held(&root) && repairs::open(&root.join(".git")).is_empty());
 }
 
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.batch_never_waits.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders.
 #[test]
 fn a_fix_up_that_conflicts_with_staging_moves_the_batch_on_and_is_finished_by_the_same_command() {
     let (_dir, root, tree, was, fix) = stopped("fixup-merge-conflict");
@@ -115,6 +118,7 @@ fn a_fix_up_that_conflicts_with_staging_moves_the_batch_on_and_is_finished_by_th
 }
 
 // A resolution that is `staging`'s side whole still makes the merge.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders.
 #[test]
 fn a_fix_up_resolved_to_staging_s_side_is_merged() {
     let (_dir, root, tree, was, fix) = stopped("fixup-merge-ours");
@@ -126,6 +130,7 @@ fn a_fix_up_resolved_to_staging_s_side_is_merged() {
 }
 
 // A merge aborted by hand is made again, never read as resolved with the fix left out; a commit by hand is refused.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders.
 #[test]
 fn a_merge_undone_by_hand_is_made_again_and_a_commit_by_hand_is_refused() {
     let (_dir, root, tree, was, _fix) = stopped("fixup-merge-undone");
@@ -144,6 +149,7 @@ fn a_merge_undone_by_hand_is_made_again_and_a_commit_by_hand_is_refused() {
 }
 
 // The batch landed first and main was taken: `staging` holds the fix-up, so nothing is left to merge and the tree goes free.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.main_taken_as_backstop.
 #[test]
 fn a_stopped_merge_staging_came_to_hold_meanwhile_is_let_go() {
     let (_dir, root, tree, _was, fix) = stopped("fixup-merge-held");
@@ -156,6 +162,7 @@ fn a_stopped_merge_staging_came_to_hold_meanwhile_is_let_go() {
 }
 
 // A second fix-up of the batch is merged as the first was.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in.
 #[test]
 fn a_second_fix_up_of_the_batch_is_merged_too() {
     let (_dir, root, tree, _was) = world("fixup-merge-second", &[("docs/b.md", "staging's\n")]);
@@ -198,6 +205,7 @@ fn a_second_fix_up_of_the_batch_is_merged_too() {
 
 // Another hand-in takes the swap: the merge is made again on its tip; one that takes every swap leaves the fix-up handed in, the
 // tree free and `staging` to the taking of main.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.batch_never_waits.
 #[test]
 fn a_lost_swap_is_merged_again_and_a_merge_that_cannot_be_made_never_holds_the_hand_in() {
     for (every, tag) in [(false, "fixup-merge-lost"), (true, "fixup-merge-starved")] {
@@ -231,6 +239,7 @@ fn a_lost_swap_is_merged_again_and_a_merge_that_cannot_be_made_never_holds_the_h
 
 // A builder that ends with its merge stopped (its context cap): its tree's release puts the merge back, so nothing is left in the
 // tree to hold the next handout, and the batch went on at the hand-in.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders.
 #[test]
 fn a_released_tree_s_stopped_merge_is_put_back() {
     let (_dir, root, tree, was, fix) = stopped("fixup-merge-released");
@@ -244,6 +253,7 @@ fn a_released_tree_s_stopped_merge_is_put_back() {
 }
 
 // With no `staging` to merge into, the fix-up is the batch's all the same.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.batch_never_waits.
 #[test]
 fn a_fix_up_with_no_staging_is_handed_in_and_said_not_merged() {
     let (_dir, root, tree, base) = awaiting("fixup-merge-none");
@@ -260,6 +270,7 @@ fn a_fix_up_with_no_staging_is_handed_in_and_said_not_merged() {
 
 // A merge quit by hand with its conflict left is refused as one in progress is; the mark of a run cut short before its merge began
 // makes it from the start.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders.
 #[test]
 fn a_quit_merge_is_asked_its_conflict_and_a_run_cut_short_is_made_from_the_start() {
     let (_dir, root, tree, was, fix) = stopped("fixup-merge-quit");
@@ -278,6 +289,7 @@ fn a_quit_merge_is_asked_its_conflict_and_a_run_cut_short_is_made_from_the_start
 }
 
 // The swap lost to a taking that carried the fix-up itself: `staging` holds it, so no second merge is made.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.main_taken_as_backstop.
 #[test]
 fn a_swap_lost_to_a_tip_that_holds_the_fix_up_leaves_nothing_to_merge() {
     let (_dir, root, tree, _was) = world("fixup-merge-carried", &[("docs/b.md", "staging's\n")]);

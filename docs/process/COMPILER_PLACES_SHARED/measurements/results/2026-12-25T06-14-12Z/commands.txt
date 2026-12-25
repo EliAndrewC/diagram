@@ -1,0 +1,6 @@
+# at 0cec1cdd49, 2026-12-25T06:14Z
+A=2026-12-24T06:00 B=2026-12-25T06:00
+S=~/.cache/l7r-build-slots E=/diagram/.git/l7r-events
+cat $S/holds.1.jsonl $S/holds.jsonl | jq -r --arg a $A --arg b $B 'select(.t0>=$a and .t0<$b and .ev=="Token") | "first place taken\t"+.token' | sort | uniq -c
+cat $E/*.jsonl | jq -rR --arg a $A --arg b $B 'fromjson? | select(.ev=="Phase" and .step=="slot-wait" and .scratch!=true and .t0>=$a and .t0<$b) | [((.clone//"-")|split("/")|last|if test("^b[0-9]+$") then "builders" elif test("check|tier") then . else "others" end), ((.t1[0:19]+"Z"|fromdate)-(.t0[0:19]+"Z"|fromdate))] | @tsv' | awk -F'\t' '{n[$1]++; s[$1]+=$2; if($2>m[$1])m[$1]=$2; if($2>1800)l[$1]++} END{for(k in n) printf "waits\t%s\t%d waits\t%d min\tlongest %d s\t%d over 30 min\n",k,n[k],s[k]/60,m[k],l[k]}'
+jq -r --arg a $A --arg b $B 'select((.t//.utc//"")>=$a and (.t//.utc//"")<$b) | .rustc//empty | if type=="object" then .n else . end' $E/samples/mem-samples.jsonl | awk '{n++; if($1>9)o++; if($1>m)m=$1} END{print "samples\t" n "\tover nine rustc\t" o+0 "\tmost\t" m}'

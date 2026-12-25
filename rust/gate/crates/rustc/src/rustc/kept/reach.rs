@@ -1,3 +1,4 @@
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests
 // THE TESTS OF THE CHANGED CRATES THAT REACH THEIR CHANGE: what `test --reaching` picks (`reaching.rs`). Running every test of each changed
 // crate would find what a change breaks at a high cost; this picks the tests that can see the change ([`own`]).
 //

@@ -1,10 +1,15 @@
-// The generation cache on a fixture pool with stand-in engines: shell scripts that draw as the engines do, into the staging folder, the
-// building-map one replying with the reads a fixture file lists, so that no test builds an engine.
+// The generation cache on a fixture pool with stand-in engines: functions that draw as the engines do, into the staging folder, the
+// building-map one replying with the reads a fixture file lists, so that no test builds an engine or starts a program. That a real one is
+// started from the tree's root, with the tree named to it, is `engine/tests.rs`'s to check.
 //
 // Research: the cache's tests - NONE: fixtures and assertions, deciding nothing about a map
 
 use std::collections::BTreeMap;
+use std::ffi::OsStr;
+use std::io::Write as _;
+use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
+use std::process::{Command, ExitStatus, Output};
 
 use super::engine::{Binaries, Engine};
 use super::{is_current, run, Options, Outcome, Verdict, DIR, TABLE};
@@ -12,35 +17,91 @@ use crate::counts::Counts;
 use crate::walk::tests::{put, TYPES};
 use crate::walk::{walk, Map, DECLARATION, LIVE};
 
-// The stand-in building-map engine: `hand-sheet|compound <spec> --out <dir>`. It reads each path `engine-reads` lists, then does what
+// The stand-in building-map engine: `hand-sheet|compound <spec> --out <dir>`. It reads the paths `engine-reads` lists, then does what
 // `engine-mode` says (`refuse`, `census`, `nopng`, `touch:<path>` - append to a read while it runs - or nothing), writes the page,
 // the picture (none where `skip` exists) and, a compound, the sheet, and replies with its reads and the spec.
-const MODE_A: &str = r#"#!/bin/sh
-T=$L7R_GATE_TREE; cmd=$1; spec=$2; out=$4
-mode=$(cat "$T/engine-mode" 2>/dev/null)
-base=$(basename "$spec"); name=${base%.compound.json}; name=${name%.svg}
-if [ "$mode" = refuse ]; then echo '{"error": {"kind": "ValueError", "message": "no"}}'; echo "ValueError: no" >&2; exit 1; fi
-reads=""
-IFS='
-'
-for p in $(cat "$T/engine-reads" 2>/dev/null); do cat "$p" >/dev/null 2>&1; reads="$reads\"$(printf '%s' "$p" | sed 's/\t/\\t/g')\", "; done
-case "$mode" in touch:*) printf 'more' >> "${mode#touch:}";; esac
-echo html > "$out/$name.html"
-[ "$mode" = nopng ] || [ -e "$T/skip" ] || echo png > "$out/$name.png"
-[ "$cmd" = compound ] && echo svg > "$out/$name.svg"
-printf '%s\n' "{\"counts\": [], \"reads\": [$reads\"$spec\"]}"
-if [ "$mode" = census ]; then echo "$name.svg: untagged ink ['x']; unknown kinds []" >&2; exit 1; fi
-exit 0
-"#;
+fn mode_a(tree: &Path, mode: &str, args: &[&str]) -> Output {
+    let [cmd, spec, _, out] = args else {
+        panic!("the building-map engine is asked so: {args:?}");
+    };
+    if mode == "refuse" {
+        let why = "{\"error\": {\"kind\": \"ValueError\", \"message\": \"no\"}}\n";
+        return ended(1, why, "ValueError: no\n");
+    }
+    let file = Path::new(spec).file_name().unwrap().to_string_lossy();
+    let name = file.trim_end_matches(".compound.json");
+    let name = name.trim_end_matches(".svg");
+    let listed = std::fs::read_to_string(tree.join("engine-reads")).unwrap_or_default();
+    let mut reads: Vec<&str> = listed.lines().collect();
+    reads.push(spec);
+    if let Some(read) = mode.strip_prefix("touch:") {
+        append(Path::new(read));
+    }
+    let write = |end: &str, text: &str| {
+        std::fs::write(Path::new(out).join(format!("{name}.{end}")), text).unwrap();
+    };
+    write("html", "html\n");
+    if mode != "nopng" && !tree.join("skip").exists() {
+        write("png", "png\n");
+    }
+    if *cmd == "compound" {
+        write("svg", "svg\n");
+    }
+    let reply = format!("{}\n", serde_json::json!({"counts": [], "reads": reads}));
+    if mode == "census" {
+        let why = format!("{name}.svg: untagged ink ['x']; unknown kinds []\n");
+        return ended(1, &reply, &why);
+    }
+    ended(0, &reply, "")
+}
 
 // The stand-in hamlet driver: `<spec>`, its map and record written beside it; `engine-mode` `refuse` exits 1, `hamlet-touch:<path>`
 // appends to a file (a read of the sheets drawn around it) and waits out the clock's tick.
-const HAMLET: &str = r#"#!/bin/sh
-mode=$(cat "$L7R_GATE_TREE/engine-mode" 2>/dev/null)
-[ "$mode" = refuse ] && { echo "hamlet: no" >&2; exit 1; }
-case "$mode" in hamlet-touch:*) printf 'more' >> "${mode#hamlet-touch:}"; sleep 0.02;; esac
-d=$(dirname "$1"); echo svg > "$d/h.driver.svg"; echo json > "$d/h.driver.json"; echo "hamlet: rolled"
-"#;
+fn hamlet(tree: &Path, mode: &str, args: &[&str]) -> Output {
+    if mode == "refuse" {
+        return ended(1, "", "hamlet: no\n");
+    }
+    if let Some(read) = mode.strip_prefix("hamlet-touch:") {
+        append(Path::new(read));
+        tick(tree);
+    }
+    let dir = Path::new(args[0]).parent().unwrap();
+    std::fs::write(dir.join("h.driver.svg"), "svg\n").unwrap();
+    std::fs::write(dir.join("h.driver.json"), "json\n").unwrap();
+    ended(0, "hamlet: rolled\n", "")
+}
+
+fn append(file: &Path) {
+    let mut options = std::fs::File::options();
+    let mut file = options.append(true).create(true).open(file).unwrap();
+    file.write_all(b"more").unwrap();
+}
+
+fn ended(code: i32, stdout: &str, stderr: &str) -> Output {
+    Output {
+        status: ExitStatus::from_raw(code << 8),
+        stdout: stdout.into(),
+        stderr: stderr.into(),
+    }
+}
+
+// What a stand-in engine answers in place of the program `cmd` starts, by the fixture's tree it is given; none for any other program.
+fn engine(cmd: &Command, _: &str) -> Option<Output> {
+    let binary = Path::new(cmd.get_program());
+    let named = |(key, value): (&OsStr, Option<&OsStr>)| {
+        value.filter(|_| key == "L7R_GATE_TREE").map(PathBuf::from)
+    };
+    let tree = cmd.get_envs().find_map(named)?;
+    if binary.parent()? != tree.join("engines") {
+        return None;
+    }
+    let mode = std::fs::read_to_string(tree.join("engine-mode")).unwrap_or_default();
+    let args: Vec<&str> = cmd.get_args().filter_map(OsStr::to_str).collect();
+    match binary.file_name()?.to_str()? {
+        "hamlet" => Some(hamlet(&tree, &mode, &args)),
+        _ => Some(mode_a(&tree, &mode, &args)),
+    }
+}
 
 // The stand-in engines, by path; an engine with none cannot be named.
 pub(crate) struct Stand(pub BTreeMap<Engine, PathBuf>);
@@ -80,11 +141,10 @@ pub(crate) fn fixture(tag: &str) -> Fixture {
     ] {
         put(&root, rel, text);
     }
-    // the fake engines are written by `install`, never by this process: a script it wrote itself can fail with "Text file busy" when run
-    std::fs::create_dir_all(root.join("engines")).unwrap();
-    for (e, text) in [("mode-a", MODE_A), ("hamlet", HAMLET)] {
-        l7r_gate_core::write_executable(&root.join("engines").join(e), text);
-    }
+    // each engine's file is what its identity is read from; what it does is [`engine`]'s
+    put(&root, "engines/mode-a", "the building-map engine");
+    put(&root, "engines/hamlet", "the hamlet driver");
+    l7r_base::spawn::answering(Some(std::rc::Rc::new(engine)));
     put(
         &root,
         "engine-reads",
@@ -234,7 +294,7 @@ fn the_warm_run_holds_every_row_by_its_stat_and_hashes_nothing() {
     // rows: page.css and the font set's 3 (the root, a.ttf, the root not there)
     let rows = 4;
     let artifacts = 2 + 3 + 2 + 2;
-    // the stand-in engines are scripts with no build-id note, so each is hashed whole once a run (a real engine's id is its note: 0)
+    // the stand-in engines are files with no build-id note, so each is hashed whole once a run (a real engine's id is its note: 0)
     let script_blocks: u64 = ["engines/mode-a", "engines/hamlet"]
         .iter()
         .map(|e| {
@@ -317,11 +377,7 @@ fn a_touched_file_is_rehashed_and_served_and_a_spec_edit_regenerates() {
 fn the_engine_and_the_picture_switch_key_the_map() {
     let mut f = fixture("engine");
     f.run(&["s"], false);
-    l7r_gate_core::write_executable(
-        &f.root.join("engines/mode-a"),
-        &format!("{MODE_A}# rebuilt\n"),
-    );
-    tick(&f.root);
+    f.edit("engines/mode-a", "the building-map engine, rebuilt");
     assert!(!f.current("s"));
     assert_eq!(why(&f.verdicts(&["s"])[0]), "its engine (mode-a) changed");
     put(&f.root, "skip", "");

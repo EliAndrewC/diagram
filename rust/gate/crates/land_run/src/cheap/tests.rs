@@ -194,6 +194,8 @@ fn a_red_gate_tripwire_holds_an_engine_landing_unless_escaped() {
 
 // The landing's first pass commits no record of its own: the carries and the known drifts go onto `staging` (`carry_filed.rs`;
 // there is no `staging` here, so they are put back and said), and it writes no make-targets page and no claims rows.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back.
 #[test]
 fn the_first_pass_commits_no_record_of_its_own() {
     let fx = fx("cheap-records");
@@ -628,6 +630,8 @@ fn a_hand_in_writes_the_refs_its_work_moved_into_its_commit_and_a_landing_none()
 
 // A landing's carry and known drift go onto `staging`, the landing's HEAD and tree as they were: committed onto that HEAD, the
 // push would take them to main.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging.
 #[test]
 fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.

@@ -1,0 +1,63 @@
+{
+  "label": "RULED",
+  "summary": "A Stop's guards take under one second together, and each guard's seconds are kept where a slow one shows",
+  "values": [
+    {
+      "name": "STOP_BUDGET_SECS",
+      "value": 1.0,
+      "date": "2026-12-16",
+      "measurement": null,
+      "at": "rust/guard/shared/hooks/src/protocol/timing.rs:STOP_BUDGET_SECS"
+    },
+    {
+      "name": "SLOW_SECS",
+      "value": 1.0,
+      "date": "2026-12-09",
+      "measurement": 1,
+      "at": "rust/guard/shared/hooks/src/protocol/timing.rs:SLOW_SECS"
+    },
+    {
+      "name": "ROLL_BYTES",
+      "value": 4,
+      "date": "2026-12-09",
+      "measurement": null,
+      "at": "rust/guard/shared/hooks/src/protocol/timing.rs:ROLL_BYTES#1"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "more than one Stop in 20 has an (all) row over one second, or a guard found slow by hand has no row that names it"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/hooks/src/protocol/timing.rs keeps each guard's seconds and each Stop's and prompt's total"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/stop_budget.rs holds the Stop's guards to the second, run by hand alone"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/stop-times.sh reads the live rows: each event's totals and the share over one second, the guards past it, and how long a file of rows lasts"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/shared/base/src/transcript/backward/tests.rs",
+      "why": "which lines the reader from the end hands over, the same at any size of step; no test times it"
+    },
+    {
+      "tests": "rust/guard/shared/base/src/transcript/grown/tests.rs",
+      "why": "which bytes the kept reading folds and when it starts afresh, the same at any size of step; no test times it"
+    },
+    {
+      "tests": "rust/guard/shared/hooks/src/protocol/tests.rs",
+      "why": "how the guards' answers to one event are merged and printed; the one test of the timing rows there names its rule"
+    }
+  ]
+}

@@ -197,6 +197,7 @@ is "a call handed the shared build: the walk's roots as c-tree lines" "$(printf 
 is "a call handed a binary under no kept build: walks, and runs the kept one" "develop v9 l7r-gate x 0" \
   "$(L7R_GATE_FRESH="$TMP/elsewhere/good.x/l7r-gate" lgate x) $(owns)"
 # A BUILDER'S OWN BUILD IS THE CHEAP ONE, of a name nothing stores, adopts or shares
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap.
 is "print-fresh in a builder's tree that edited a tool source: its cheap binary" "$TMP/b1-target/cheap/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
 is "built once, asked twice; none at the tool profile's place or in the store" "$TMP/b1-target/cheap/l7r-gate 1 no 0" \
   "$(L7R_GATE_PRINT_FRESH=1 lgate) $(owns) $([ -e "$TMP/b1-target/tool/l7r-gate" ] && echo yes || echo no) $(grep -lx 'echo "cheap $\*"' "$TOOLS"/store/*/* "$TOOLS"/good.*/* 2>/dev/null | wc -l)"
@@ -243,6 +244,7 @@ git -C "$C" checkout -q -- rust; rm -f "$C/rust/gate/crates/lane/new.rs"; git -C
 
 # 9. NO BUILD OF STAGING'S TIP IS MADE AHEAD OF AN ASK (the GM, 2026-12-23): while staging holds a tool change develop lacks, a tree standing
 # there runs develop's, and nothing is built; a builder's tree runs the nearest kept build
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.none_built_ahead.
 staged_build() { cat "$OWN_CALLS.tools" 2>/dev/null | grep -cx "$1"; }
 # staging <version> [<file> <text>]: staging moved to one commit past develop, as `develop` moves it
 staging() {
@@ -589,6 +591,7 @@ is "a tree no kept build matches: no git diff but the good build's and HEAD's" "
 btree; printf '%s\n// a word\n' "$(cat "$L/rust/gate/crates/plan/lib.rs")" > "$L/rust/gate/crates/plan/lib.rs"
 is "a tree that edited comments alone: the kept build, none its own" "0" "$(lgate plan decide > /dev/null; owns)"
 # a tree that edited a tracked file no tool is compiled from, by the kept build's own list (526 T12); one on the list, and it builds or says so
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change.
 develop v39 rust/gate/crates/plan/tests.rs v39; refresh; good39=$(readlink -f "$TOOLS/good")
 quiet39() { bash -c '. "$1"; tools_quiet "$2" "$3/compiled" "$(cat "$3/commit")" "" "$2/rust/gate" && echo same || echo moved' _ "$C/scripts/hooks/lib/tool-source.sh" "$L" "$good39"; }
 btree; echo edit > "$L/rust/gate/crates/plan/tests.rs"; rm -f "$good39/compiled"

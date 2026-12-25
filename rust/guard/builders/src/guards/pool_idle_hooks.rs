@@ -104,6 +104,7 @@ fn reason(escape: &Regex, message: &str) -> Option<String> {
     Some(why.trim_matches(['"', '\'']).to_owned())
 }
 
+// PROCESS: `COORDINATOR_HANDOVER_NOTE.stop_noted`
 // The coordinator's Stop noted for `make coordinator-handover`; `here` is the session's own tree ([`decide`]'s reading).
 fn handover_stop(event: &Event, here: Option<&Path>, clone: Option<&Path>) {
     let now = l7r_base::iso::now();
@@ -226,6 +227,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 }
 
 // The `PreToolUse` rules of [`decide`]: a second make lane-wait or watchdog, a tier-cycle over the runner's, a second spec-cycle.
+// PROCESS: `ONE_AGENT_PER_JOB.one_tier_cycle_a_batch`
+// PROCESS: `ONE_AGENT_PER_JOB.one_drafter_a_feature`
 fn pre_tool(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
     let mut answers = again::decide(event, session, clone);
     answers.extend(twice::decide(event, session, clone));

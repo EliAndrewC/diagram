@@ -104,6 +104,7 @@ fn wait(poll: u64, say: &dyn Fn(&str)) -> Wait<'_> {
     }
 }
 
+// Asserts COMPILER_PLACES_SHARED.idle_critical_place_lent and COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn a_lone_long_build_grows_to_every_token_but_the_critical_paths() {
     let dir = scratch("borrow-lone");
@@ -123,6 +124,7 @@ fn a_lone_long_build_grows_to_every_token_but_the_critical_paths() {
     assert!(comes_to(&dir, 8, 0));
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_word_lends_one_of_the_critical_paths_tokens_or_both() {
     for (word, most) in [("one\n", 6), ("all\n", 7)] {
@@ -134,6 +136,7 @@ fn a_word_lends_one_of_the_critical_paths_tokens_or_both() {
 }
 
 // Catches a critical build's own growth stopped short of the token kept for the critical path.
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_critical_build_grows_by_a_token_kept_back() {
     let dir = scratch("borrow-kept-critical");
@@ -145,6 +148,7 @@ fn a_critical_build_grows_by_a_token_kept_back() {
     assert!(build.grows(7));
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_long_build_waiting_for_its_first_stops_no_growth_on_the_tokens_it_may_not_take() {
     let dir = scratch("borrow-wide-waits");
@@ -163,6 +167,7 @@ fn a_long_build_waiting_for_its_first_stops_no_growth_on_the_tokens_it_may_not_t
     });
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_critical_build_takes_the_first_token_a_borrower_gives_back() {
     let dir = scratch("borrow-critical");
@@ -187,6 +192,7 @@ fn a_critical_build_takes_the_first_token_a_borrower_gives_back() {
     });
 }
 
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn a_short_build_starts_before_a_long_one_that_waited_first() {
     let dir = scratch("borrow-short-first");
@@ -212,6 +218,7 @@ fn a_short_build_starts_before_a_long_one_that_waited_first() {
     drop((own, rest));
 }
 
+// Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
 #[test]
 fn a_build_waits_for_no_place_and_one_word_brings_the_places_back() {
     let dir = scratch("borrow-places");
@@ -265,6 +272,7 @@ fn crowd(dir: &Path) -> [Build; 3] {
 }
 
 // Catches a critical build left on its first token while the long builds beside it take each one freed.
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_critical_build_that_is_building_takes_each_token_freed_before_a_long_one_grows() {
     let dir = scratch("borrow-critical-grows");
@@ -286,6 +294,7 @@ fn a_critical_build_that_is_building_takes_each_token_freed_before_a_long_one_gr
 }
 
 // Catches a critical build with nothing more to compile keeping the others from growing.
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_critical_build_that_leaves_its_offer_unread_lets_the_long_ones_grow() {
     let dir = scratch("borrow-critical-sated");
@@ -316,6 +325,7 @@ fn gate_mark(dir: &Path, name: &str) -> File {
 
 // Catches a test or lint build growing by a token freed while a builder's `l7r-gate` build, which its builder waits on,
 // is short of one, and a critical build held back by it.
+// Asserts COMPILER_PLACES_SHARED.gate_build_first.
 #[test]
 fn a_builder_gate_build_short_of_a_token_stops_every_growth_but_a_critical_ones() {
     let dir = scratch("borrow-gate-more");
@@ -332,6 +342,7 @@ fn a_builder_gate_build_short_of_a_token_stops_every_growth_but_a_critical_ones(
 
 // Catches a long build taking its first token while a builder's `l7r-gate` build waits for its own, and a short build's held back
 // by it.
+// Asserts COMPILER_PLACES_SHARED.gate_build_first.
 #[test]
 fn a_builder_gate_build_waiting_for_its_first_holds_back_a_long_builds_first_alone() {
     let dir = scratch("borrow-gate-first");

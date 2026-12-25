@@ -13,6 +13,7 @@ use super::super::take_main::TAKE_TRIES;
 use super::{cli, file, file_from};
 use crate::held::repo;
 use l7r_gate_land_base::testkit::TASKS;
+use l7r_gate_task_base::testkit::quiet_census;
 
 pub(super) const TASKS_MD: &str = "specs/451-x/tasks.md";
 // A spec the review gate passes: its Review history records FAITHFUL.
@@ -39,6 +40,8 @@ impl World {
 
     // The clone in the repository `made`.
     fn of((dir, root): (TempDir, PathBuf), knob: &str) -> Self {
+        // a filing runs the audit register's check in this process: its refusals of a fixture stay out of the live guard log
+        quiet_census();
         put(&root, "docs/settings/switches.json", knob);
         // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing
         put(&root, "specs/451-x/spec.md", FAITHFUL_SPEC);

@@ -48,6 +48,7 @@ use crate::log;
 use crate::supervised::{lock_path, Which, GAVE_UP, RESTART};
 
 // The `why`s of a `stop` line by which a runner ends by design. Any other, such as an error or a failed `exec`, is a death.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.designed_end_stands
 pub const BY_DESIGN: [&str; 4] = ["make lane-stop", "make lane-stop NOW=1", "idle", HELD];
 
 // The supervisor's command line.
@@ -80,6 +81,7 @@ pub struct Limits {
 // # Errors
 //
 // A grace that is no number.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped
 pub fn limits(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Limits, String> {
     use l7r_lane::tiers::{seconds, whole, RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
     let grace = super::knob(env, "LANE_DEAD_GRACE_S", crate::locks::DEAD_GRACE_S)?;
@@ -111,6 +113,8 @@ pub enum Verdict {
 
 // The judgment, by the rules at the top of this file. `own` is this runner's lines of the lane's log, `hold` whether a hold stands,
 // `other` the pid of another runner that holds the lock, and `work` what waits for the runner.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.designed_end_stands
 #[must_use]
 pub fn judge(own: &[Value], hold: bool, other: Option<u32>, work: Option<String>) -> Verdict {
     if hold {
@@ -141,6 +145,7 @@ pub fn judge(own: &[Value], hold: bool, other: Option<u32>, work: Option<String>
 }
 
 // This supervisor's `restart` lines among `own` written within `window_s` before `now`.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped
 #[must_use]
 pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Value> {
     own.iter()
@@ -155,6 +160,8 @@ pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Valu
 }
 
 // What waits for the lane's runner: its open batch, hand-ins not landed, or `develop` ahead of `origin/main`.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work
 #[must_use]
 pub fn lane_work(common: &Path) -> Option<String> {
     let lane = crate::tier::lane_only(&log::read(common));
@@ -188,6 +195,7 @@ pub fn lane_work(common: &Path) -> Option<String> {
 
 // What waits for the correctness tier's runner: changes on `staging` not promoted to `develop`, else the pool's builders where this
 // runner starts them, since every free tree waits on it while it is dead.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting
 #[must_use]
 pub fn check_work(common: &Path) -> Option<String> {
     let changes = crate::waiting::ahead(common).map_or(0, |(_, c)| c.len());

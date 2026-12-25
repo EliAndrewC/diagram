@@ -20,6 +20,7 @@ mod step;
 use step::{Desc, Do, Outcome, Retake};
 
 // `h`'s code taken out of `tree`'s HEAD by `git revert`, its record put back as HEAD has it, and committed: false where it cannot be.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.record_stays
 pub(in crate::run) fn revert_alone(tree: &Path, id: &str, h: &str, why: &str) -> bool {
     if git(tree, &["revert", "--no-commit", h]).0 != Some(0) {
         return false;

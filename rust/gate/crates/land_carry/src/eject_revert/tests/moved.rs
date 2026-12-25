@@ -10,6 +10,7 @@ use super::{reverted, World, NOW, PLAN};
 const ELSEWHERE: &str = "docs/old/review-ledger.md";
 const ROWS: &str = "| row |\n| another row |\n| a third row |\n";
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.record_stays.
 #[test]
 fn a_record_file_moved_out_of_the_record_stays_at_its_new_path() {
     let w = World::new("eject-moved-out", &[(LEDGER, ROWS)]);
@@ -37,6 +38,7 @@ fn a_record_file_moved_out_of_the_record_stays_at_its_new_path() {
     );
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.record_stays.
 #[test]
 fn a_record_file_moved_into_the_record_is_not_put_back_at_its_old_path_too() {
     let w = World::new("eject-moved-in", &[(ELSEWHERE, ROWS)]);
@@ -63,6 +65,7 @@ fn a_record_file_moved_into_the_record_is_not_put_back_at_its_old_path_too() {
     );
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.record_stays.
 #[test]
 fn an_eject_that_would_leave_a_moved_record_file_at_neither_path_is_refused() {
     // the red is placed on the moved file's new path, so that path is reverted away, while the old one is kept as the tip has it: absent

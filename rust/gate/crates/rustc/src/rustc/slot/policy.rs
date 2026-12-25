@@ -15,6 +15,7 @@
 // WHY NO PLACES: a build holds its first token to its end, so the four common tokens are four wide builds at once whatever the
 // places. WHY LENT: half the pool stood idle for the lane and the critical path while long builds waited; a replay with those
 // tokens lent cut the long builds' time from asked to done by more than half (`docs/process/audits/build-slot/part-5.md`).
+// PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back
 
 use std::path::Path;
 use std::time::Duration;
@@ -30,7 +31,7 @@ const EIGHT: &str = "eight";
 // The words that keep back one of the critical path's tokens, and none.
 const ONE: &str = "one";
 const ALL: &str = "all";
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.critical_first
 // How many of the critical path's tokens no ordinary build borrows: two, MEASURED by a replay of two days
 // (`docs/process/audits/build-slot/part-6.md`). One costs ordinary builds less and may leave a critical build on it alone.
 const KEPT: usize = 2;
@@ -40,7 +41,7 @@ const KEPT: usize = 2;
 pub(in crate::rustc) const LEND: &str = "L7R_BUILD_LEND_IDLE";
 pub(in crate::rustc) const LEND_FILE: &str = "lend-idle";
 const OFF: &str = "off";
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent
 // Ten seconds (UNRESEARCHED, a knob): past the gap from one cargo call of a critical run to its next.
 pub(in crate::rustc) const LEND_DEFAULT: Duration = Duration::from_secs(10);
 

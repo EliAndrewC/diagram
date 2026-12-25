@@ -20,6 +20,7 @@ use std::path::Path;
 use l7r_gate_land_base::branches::short;
 
 // A snapshot's red where it reverts what `develop` holds: its `run` line's red unit and its `owed` line's `why`.
+// PROCESS: DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot
 pub const REVERTS: &str = "reverts-develop";
 
 // An eject's subject read: its feature, its tasks and the short sha of the hand-in it reverts.
@@ -77,6 +78,7 @@ fn runs_of<'a>(pre: &[(&'a str, bool)], runs: &mut Vec<Vec<&'a str>>) {
 
 // Whether the hand-in `sha`'s change to `path` is undone at `s`, though a later commit edited the file the eject reverted: a line
 // it added missing (blank lines aside), or a run of lines it removed standing again with its neighbors.
+// PROCESS: DEVELOP_KEEPS_TICKED_WORK.edited_file_read_by_lines
 fn undone(tree: &Path, sha: &str, s: &str, path: &str) -> bool {
     let diff =
         crate::git::git(tree, &["diff", &format!("{sha}^"), sha, "--", path]).unwrap_or_default();
@@ -123,6 +125,7 @@ fn repairs(subject: &str, key: &str, tasks: &[&str]) -> bool {
 
 // The repair that cancels an eject: the last commit of `subjects` (the chain's, oldest first, with their commits) after the eject
 // at `at` of `feature`'s `tasks` that is a repair of one of them and that no later eject reverts. None where there is none.
+// PROCESS: DEVELOP_KEEPS_TICKED_WORK.later_repair_cancels
 fn cancelled_by<'a>(
     subjects: &'a [(String, String)],
     at: usize,
@@ -160,6 +163,7 @@ pub(super) struct Reading {
 
 // Each eject of `chain` (the snapshot `s`'s commits over `develop` `d`) still reverting, at `s`, a hand-in `d` holds. One that a
 // later repair of the same task cancels is apart: the net change against `d` of its files is said as information.
+// PROCESS: DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot
 pub(super) fn standing(tree: &Path, d: &str, s: &str, chain: &[String]) -> Reading {
     let mut out = Reading::default();
     let subjects: Vec<(String, String)> = chain
@@ -234,7 +238,7 @@ pub(super) fn said(id: &str, s: &str, d: &str, standing: &[String]) -> String {
 
 // GUESS knob: how long before a standing reverts line is said again unchanged. An hour, the stall lines' own period
 // (`watchdog::stall::AGAIN_S`).
-// PROCESS: GUESS
+// PROCESS: DEVELOP_KEEPS_TICKED_WORK.said_once_a_state
 pub const AGAIN_S: f64 = 60.0 * 60.0;
 
 // The state `reading`'s held ejects stand in over `develop` `d`, under the git common directory `common`: each held line (its
@@ -286,6 +290,7 @@ pub(super) fn state(common: &Path, d: &str, reading: &Reading) -> String {
 
 // Whether the tier's lines `own` hold a reverts line of `state` said less than [`AGAIN_S`] before `now`, read from its newest
 // reverts line's `state` and `said_at`. A line with neither is said again.
+// PROCESS: DEVELOP_KEEPS_TICKED_WORK.said_once_a_state
 pub(super) fn quiet(own: &[serde_json::Value], state: &str, now: f64) -> bool {
     own.iter()
         .rev()

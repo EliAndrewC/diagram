@@ -1,0 +1,125 @@
+{
+  "label": "MEASURED",
+  "summary": "A change found red is taken off a shared branch by a commit on top, with what is built on it, or is fixed there",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a snapshot held red for a lane's revert of what develop holds, or a batch cargo refuses for a directory only a held change made"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_carry/src/eject_revert.rs makes the revert, puts the record back, carries later hand-ins back and files the repair"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_carry/src/eject_revert/develop.rs asks whether develop holds the change"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs reads what rests on a held change's paths"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/ejections.sh counts, by day, the reverts, the reds fixed on top by reason, the reverts not made and the changes held out with what is built on them, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::an_ejection_under_an_entry_already_filed_files_none_its_eject_line_naming_that_entry",
+      "why": "what a held or joined ejection writes on its lines, ROUND_ARBITER_RULES_AT_TRIPWIRE's and EJECTED_COMMITS_ONE_REPAIR's"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::a_held_change_is_reverted_with_no_repair_its_eject_line_naming_the_trigger",
+      "why": "what a held or joined ejection writes on its lines, ROUND_ARBITER_RULES_AT_TRIPWIRE's and EJECTED_COMMITS_ONE_REPAIR's"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::refusals_move_nothing",
+      "why": "a git call, a tree or a file that fails, and how the words of a stop are cut, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::a_git_call_that_fails_stops_the_ejection_with_its_words",
+      "why": "a git call, a tree or a file that fails, and how the words of a stop are cut, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::a_revert_git_will_not_start_is_refused_with_its_words",
+      "why": "a git call, a tree or a file that fails, and how the words of a stop are cut, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused",
+      "why": "a git call, a tree or a file that fails, and how the words of a stop are cut, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::a_revert_that_stops_on_many_paths_names_the_first_and_where_the_rest_are",
+      "why": "a git call, a tree or a file that fails, and how the words of a stop are cut, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::a_revert_whose_entry_cannot_be_filed_is_refused_naming_the_repairs_file",
+      "why": "a git call, a tree or a file that fails, and how the words of a stop are cut, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::a_revert_that_cannot_be_made_with_its_repairs_file_unwritable_gives_the_error_back",
+      "why": "a git call, a tree or a file that fails, and how the words of a stop are cut, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::a_fix_on_top_whose_entry_cannot_be_filed_gives_the_error_back",
+      "why": "a git call, a tree or a file that fails, and how the words of a stop are cut, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::an_eject_of_a_task_ticked_already_names_the_tick_on_its_line_and_entry",
+      "why": "the tick an ejection takes back, TASK_TICK_BRANCH.eject_unticks"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests/untick.rs",
+      "why": "the tick an ejection takes back, TASK_TICK_BRANCH.eject_unticks"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests/untick_plan.rs",
+      "why": "the tick an ejection takes back, TASK_TICK_BRANCH.eject_unticks"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests/inside.rs",
+      "why": "the tick an ejection takes back, TASK_TICK_BRANCH.eject_unticks"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests/e2e.rs",
+      "why": "a revert whose end does not verify, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests/comment_form.rs::a_stop_that_is_more_than_the_comment_form_still_stops",
+      "why": "the corners of the comment-form merge, where it does not apply"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests/comment_form.rs::a_stop_on_a_file_that_is_not_rust_or_lacks_a_side_still_stops",
+      "why": "the corners of the comment-form merge, where it does not apply"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/step/tests.rs::a_stopped_revert_is_passed_by_made_again_or_the_hold_out_s_error",
+      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs::git_reads_a_pick_as_its_commit",
+      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs::a_hold_out_makes_the_batch_s_revert_again_and_stops_where_it_cannot",
+      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs::a_second_filing_hold_in_the_same_run_holds_its_change_out_beside_the_first_s",
+      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs::a_red_after_a_hold_out_is_bisected_over_the_picked_commits_and_ejects_its_change",
+      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs::a_hold_out_keeps_the_chain_before_the_held_change_and_what_its_merges_bring",
+      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
+    }
+  ]
+}

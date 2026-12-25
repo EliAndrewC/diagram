@@ -1,0 +1,277 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry/staged.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry/staged.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/process_refs.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/page.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/carry_filed.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/carry_filed.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/pool_filed.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/pool_filed.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/rows_filed.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/ticks.rs",
+      "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing"
+    }
+  ],
+  "named_by": [
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
+    "rust/gate/crates/claims/src/claims/carry/staged.rs",
+    "rust/gate/crates/claims/src/claims/carry/staged/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+    "rust/gate/crates/land_filing/src/process_refs.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/page.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/page.rs",
+    "rust/gate/crates/land_run/src/carry_filed.rs",
+    "rust/gate/crates/land_run/src/carry_filed/tests.rs",
+    "rust/gate/crates/land_run/src/cheap.rs",
+    "rust/gate/crates/land_run/src/cheap/tests.rs",
+    "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
+    "rust/gate/crates/land_run/src/pool_filed.rs",
+    "rust/gate/crates/land_run/src/pool_filed/tests.rs",
+    "rust/gate/crates/land_run/src/rows_filed.rs",
+    "rust/gate/crates/land_run/src/rows_filed/tests.rs",
+    "rust/gate/crates/land_run/src/ticks.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
+      "name": "specs/486-one-writer-one-home/request.md"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
+      "name": "483 T09"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
+      "name": "486 T09"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
+      "name": "486 T10"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
+      "name": "486 T25"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
+      "name": "486 T26"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
+      "name": "528 T31"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/carry/staged.rs"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/plan_rows/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_filing/src/process_refs.rs"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/page.rs"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_run/src/carry_filed/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_run/src/pool_filed.rs"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_run/src/pool_filed/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
+      "name": "rust/gate/crates/land_run/src/rows_filed/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry/staged.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry/staged/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/process_refs.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/page.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/page.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/carry_filed.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/carry_filed.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/carry_filed/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/carry_filed/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/pool_filed.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/pool_filed.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/pool_filed/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/pool_filed/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/pool_filed/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/rows_filed.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/rows_filed/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/rows_filed/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/rows_filed/tests.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/ticks.rs",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing"
+    }
+  ]
+}

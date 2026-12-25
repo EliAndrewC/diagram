@@ -25,6 +25,7 @@ use super::unfinished::lines;
 // `refs.json` again where it differs, and those are committed on HEAD alone (`git commit -- <paths>`: nothing else staged or changed in the
 // tree is taken), the commit's subject naming them and `why`. An ident whose references an uncommitted or untracked change of the tree
 // would move is written from a clean checkout of HEAD ([`from_head`]). The line to say, none where nothing was written.
+// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in
 pub fn refreshed(tree: &Path, base: &str, why: &str) -> Result<Option<String>, String> {
     let range = format!("{base}...HEAD");
     let out = must(tree, &["diff", "--name-only", "--no-renames", &range])?;

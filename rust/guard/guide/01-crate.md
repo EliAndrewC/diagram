@@ -16,4 +16,4 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `messages` (`suite_tools/messages.rs`, 451 T170: every message a suite renders through `protocol::keep` held to its kind's budget and to a verdict in `docs/records/guard-messages.tsv`, `make guard-messages`); |
 |  | `src/guards/case_tables.rs` the four guards' shared case tables, run by `tests/hooks/guard-cases.sh` |
 | `src/main.rs` | the binary: prints `cli`'s reply and exits with its code |
-| `src/stop_budget.rs` | the Stop's guards together held under `timing::STOP_BUDGET_SECS` (one second, the GM 2026-12-16) in CPU, run as a process of their own over a coordinator's world in small (477 T648; test-only) |
+| `src/stop_budget.rs` | the Stop's guards together held under `timing::STOP_BUDGET_SECS` (one second, the GM 2026-12-16), computing and waiting together, by hand alone, run as a process of their own over a coordinator's world in small (477 T648; test-only) |

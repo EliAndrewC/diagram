@@ -52,6 +52,7 @@ fn free(root: &Path) -> bool {
     builder_pool::read(&root.join(".git"))[0].free()
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn documents_and_comments_are_handed_in_from_a_light_tree() {
     let (_dir, root, tree) = light("light-hand-in", "[kind: docs/tooling] a guide");
@@ -65,6 +66,7 @@ fn documents_and_comments_are_handed_in_from_a_light_tree() {
 }
 
 // The records that `make claims-triage` and the plan review write are no code, and do not turn a hand-in back.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
     let (_dir, root, tree) = light("light-records", "[kind: docs/tooling] a guide");
@@ -81,6 +83,7 @@ fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
     assert!(holds(&root, DONE));
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn code_from_a_light_tree_is_turned_back_with_its_work_kept() {
     let (_dir, root, tree) = light("light-back", "[kind: docs/tooling] a guide");
@@ -104,6 +107,7 @@ fn code_from_a_light_tree_is_turned_back_with_its_work_kept() {
     assert!(log.contains("\"light-back\""), "{log}");
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back.
 #[test]
 fn a_conversion_with_code_is_refused_and_keeps_its_tree() {
     let (_dir, root, tree) = light(
@@ -118,6 +122,7 @@ fn a_conversion_with_code_is_refused_and_keeps_its_tree() {
 }
 
 // A hand-in stopped on a conflict whose resolving brought code in: judged on the base it stopped on, once nothing is unmerged.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_resumed_hand_in_is_judged_once_its_conflict_is_resolved() {
     let (_dir, root, tree) = light("light-resume", "[kind: docs/tooling] a guide");
@@ -136,6 +141,7 @@ fn a_resumed_hand_in_is_judged_once_its_conflict_is_resolved() {
 }
 
 // Code committed by hand since the handout is in the delta too: it is measured from the base the registry records.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_commit_made_in_a_light_tree_is_judged_from_the_base_its_handout_recorded() {
     let (_dir, root, tree) = light("light-started", "[kind: docs/tooling] a guide");

@@ -22,6 +22,8 @@
     "docs/process/PERF_CALL_COUNTS_GATED/history.md",
     "docs/process/PERF_CALL_COUNTS_GATED/ident.json",
     "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
+    "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+    "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/performance-checklist.md",
     "l7r/diagram/CLAUDE.md"
   ],

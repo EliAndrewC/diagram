@@ -147,6 +147,7 @@ fn events(w: &World) -> Vec<String> {
         .collect()
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.record_stays.
 #[test]
 fn the_record_is_specs_and_the_ledger() {
     assert!(of_record(PLAN));
@@ -155,6 +156,8 @@ fn the_record_is_specs_and_the_ledger() {
     assert!(!of_record("rust/specs/x.rs"));
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.record_stays.
 #[test]
 fn one_change_among_several_is_reverted_its_record_kept() {
     let w = World::new("eject-one", &[(MONTH, "| row |\n")]);
@@ -218,6 +221,7 @@ fn an_ejection_under_an_entry_already_filed_files_none_its_eject_line_naming_tha
     );
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.record_stays.
 #[test]
 fn a_record_file_the_red_was_placed_on_is_reverted_too() {
     let w = World::new("eject-record-red", &[]);
@@ -241,6 +245,7 @@ fn a_record_file_the_red_was_placed_on_is_reverted_too() {
     assert!(git(&w.root, &["log", "-1", "--format=%B", &revert]).contains("reverted"));
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert.
 #[test]
 fn a_lost_swap_reverts_again_on_the_tip_that_stands() {
     let w = World::new("eject-lost", &[]);
@@ -267,6 +272,7 @@ fn a_lost_swap_reverts_again_on_the_tip_that_stands() {
     assert_eq!(events(&w), ["revert", "eject"], "one revert line");
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert.
 #[test]
 fn a_lost_swap_every_time_reverts_nothing() {
     let w = Rc::new(World::new("eject-lost-all", &[]));
@@ -285,6 +291,7 @@ fn a_lost_swap_every_time_reverts_nothing() {
     assert!(w.at(&w.staging(), "rust/c.rs").is_some());
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn a_later_hand_in_the_revert_meets_is_reverted_with_it_and_carried_back() {
     let w = World::new(
@@ -365,6 +372,7 @@ fn a_held_change_is_reverted_with_no_repair_its_eject_line_naming_the_trigger() 
 }
 
 // A change reverted beside the failing one that could not come back belongs to the failing one's repair.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn a_later_hand_in_that_cannot_come_back_is_ejected_under_the_same_repair() {
     let w = World::new("eject-with-stops", &[("rust/c.rs", "fn c() {}\n")]);
@@ -400,6 +408,7 @@ fn a_later_hand_in_that_cannot_come_back_is_ejected_under_the_same_repair() {
     assert_eq!(git(&w.root, &["rev-parse", "refs/l7r/done/451-T3"]), l);
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired.
 #[test]
 fn a_record_file_the_red_was_placed_on_is_no_unit_the_repair_tree_holding_it_as_the_tip_has_it() {
     // The change's own revert stops on a record file that the red was placed on. The repair's tree makes the revert with no red file
@@ -432,6 +441,7 @@ fn a_record_file_the_red_was_placed_on_is_no_unit_the_repair_tree_holding_it_as_
     assert_eq!(held, Err(vec!["rust/c.rs".to_owned()]));
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired.
 #[test]
 fn a_revert_no_later_hand_in_explains_is_an_integrate_entry() {
     let w = World::new("eject-cannot", &[("rust/m.rs", "fn m() {}\n")]);
@@ -521,6 +531,7 @@ fn a_git_call_that_fails_stops_the_ejection_with_its_words() {
     assert!(w.log().is_empty());
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.record_stays.
 #[test]
 fn a_record_file_the_change_removed_stays_removed_and_a_record_conflict_is_put_back() {
     // the change removes the plan, so its revert would bring it back: the record is kept as the tip has it, removed
@@ -562,6 +573,7 @@ fn a_revert_git_will_not_start_is_refused_with_its_words() {
 
 // A later hand-in that cannot come back beside a held change gets no repair until the round arbiter rules. Its `eject` line names the
 // same trigger as the held change's.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn a_later_hand_in_that_cannot_come_back_is_held_with_a_held_change() {
     let w = World::new("eject-held-with", &[("rust/c.rs", "fn c() {}\n")]);
@@ -579,6 +591,7 @@ fn a_later_hand_in_that_cannot_come_back_is_held_with_a_held_change() {
     assert!(line["repair"].is_null() && line["arbiter"] == "ask:lane-T2");
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn later_hand_ins_are_reverted_with_it_newest_first_passing_one_that_touches_no_stopping_path() {
     let w = World::new("eject-with-two", &[("docs/x.md", "a\n")]);
@@ -602,6 +615,7 @@ fn later_hand_ins_are_reverted_with_it_newest_first_passing_one_that_touches_no_
     assert_eq!(w.repairs().len(), 1);
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired.
 #[test]
 fn a_later_hand_in_whose_own_revert_stops_on_a_merge_is_a_revert_that_cannot_be_made() {
     let w = World::new("eject-with-merge", &[("docs/x.md", "a\n")]);
@@ -666,6 +680,7 @@ mod task_branch;
 mod untick;
 mod untick_plan;
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn a_foreign_path_no_stacked_revert_touches_is_named_against_the_change() {
     // a staged path that neither the change nor any stacked revert changed is worded as the change's own revert's

@@ -48,6 +48,7 @@ fn args() -> Vec<String> {
     ARGS.map(str::to_owned).to_vec()
 }
 
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn a_build_told_alone_that_finds_the_lane_held_takes_a_free_wide_slot_at_once() {
     let (root, a) = fixture();
@@ -72,6 +73,7 @@ fn a_build_told_alone_that_finds_the_lane_held_takes_a_free_wide_slot_at_once() 
     );
 }
 
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn with_the_lane_and_both_wide_slots_held_it_waits_and_takes_whichever_frees_first() {
     let (root, a) = fixture();
@@ -129,6 +131,7 @@ fn with_the_lane_and_both_wide_slots_held_it_waits_and_takes_whichever_frees_fir
     drop((one, two));
 }
 
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn a_wait_on_the_lane_and_the_wide_slots_names_every_holder_and_ends_at_the_lane_s_ceiling() {
     let (root, a) = fixture();

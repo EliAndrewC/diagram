@@ -40,6 +40,7 @@ fn ended(mut child: Child) {
 }
 
 // A token found taken may be another's for an instant; a holder believed too soon would let the waiter take a token that no holder had.
+// Asserts COMPILER_PLACES_SHARED.abandoned_place_taken_back.
 #[test]
 fn a_holder_stands_only_once_it_holds_the_token_itself() {
     let dir = scratch("orphan-holder");
@@ -56,6 +57,7 @@ fn a_holder_stands_only_once_it_holds_the_token_itself() {
 }
 
 // Over a `/proc` of the test's own, its pids past any the kernel gives, so no look here can end a process.
+// Asserts COMPILER_PLACES_SHARED.abandoned_place_taken_back.
 #[test]
 fn a_holder_with_its_directory_or_a_compiler_is_left_alone() {
     let (dir, proc) = (scratch("orphan-spared"), scratch("orphan-proc"));

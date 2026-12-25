@@ -176,6 +176,9 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+    "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+    "docs/process/COORDINATOR_HANDOVER_NOTE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-no-history.md",
@@ -186,6 +189,10 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/LANE_AGENT_ENDED_BY_RUNNER/CLAUDE.md",
+    "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
+    "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+    "docs/process/LANE_AGENT_ENDED_BY_RUNNER/refs.json",
     "docs/process/LANE_HOLD_RELEASED/CLAUDE.md",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LANE_HOLD_RELEASED/ident.json",
@@ -195,6 +202,8 @@
     "docs/process/MEASURED_MAX_BUILDERS/ident.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/why.md",
+    "docs/process/ONE_AGENT_PER_JOB/ident.json",
+    "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
@@ -239,7 +248,6 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/account.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/built.rs",
-    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/draft.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/early.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/launch.rs",
@@ -254,7 +262,6 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/room.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/sized.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/twice.rs",
-    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",
     "rust/gate/crates/lane_dispatch/src/offer/tests.rs",
     "rust/gate/crates/lane_dispatch/src/research/start.rs",
     "rust/gate/crates/lane_dispatch/src/research/start/tests.rs",
@@ -319,10 +326,6 @@
     "scripts/container/builder-brief.md"
   ],
   "names": [
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
-      "name": "485 T98"
-    },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "468 T146"
@@ -813,6 +816,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/draft.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/dry.rs"
     },
     {
@@ -821,11 +828,19 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/owed.rs"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -1754,6 +1769,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/CLAUDE.md",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "rule": "POOL_TREES_KEPT_BUSY.queue_file"
     },
@@ -1906,10 +1925,6 @@
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
-      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/draft.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/early.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -1963,10 +1978,6 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/twice.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {

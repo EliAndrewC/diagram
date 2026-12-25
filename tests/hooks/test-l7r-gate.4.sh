@@ -216,6 +216,7 @@ is "the refresh stamps its build with the switch home it came from" "$C" "$(cat 
 # 11. THE REFRESH TAKES THE RESERVED TOKENS (477 T689; 477 T707): develop's tool refresh is on the critical path - at ~03:31Z
 # 2026-12-17 the lane's runner waited 6+ minutes on the tools lock while it compiled at a wide slot's -j 3 - so it joins the token
 # pool (`slot/pool.rs`) as a critical run does, on the reserved token-0, with no fixed -j; `L7R_BUILD_TOKENS=0` is cargo's own
+# Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 cat > "$TMP/cargo-jobs" <<'EOS'
 #!/usr/bin/env bash
 t=held; flock -n "$L7R_BUILD_SLOT_DIR/token-0" true 2>/dev/null && t=free
@@ -240,6 +241,7 @@ is "the refresh: still built and made the good build" "develop v11 l7r-gate x" "
 # waited 780 s, then 1200 s, for one of the four wide and room slots behind builders' builds, `critical-0` free beside them. Every
 # wide and room slot held, it starts at once in `critical-0`. Four
 # places are all there are at the policy `places` alone (494 T22), so the held cases name it; at `tokens`, the default, no place is waited for.
+# Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 S12="$TMP/slots12"; HELD12=()
 hold12() { # <file>...: each held by a process of its own until release12; back once every one is
   local f; mkdir -p "$S12"

@@ -15,6 +15,7 @@ covers: SECTION_LINES
 covers: GM_MESSAGES
 covers: MESSAGE_CHARS
 ---
+<!-- PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand -->
 
 The task line (470 T59): "a handover at a context threshold - make coordinator-handover writes the state a fresh session needs (open
 owed items, builders in flight with their briefs, lane batches and repairs, the GM's standing directions) and the session restarts

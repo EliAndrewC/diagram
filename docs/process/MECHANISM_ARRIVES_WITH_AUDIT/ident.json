@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r-gate check audit-register --delta (rust/gate/crates/checks/src/checks/audit_register.rs), in make static, at the push and at make file-staged"
+      "what": "l7r-gate check audit-register --delta (rust/gate/crates/checks/src/checks/audit_register.rs), in make static, at the push, before the direct route's push (rust/gate/crates/lane_tier/src/snapshot/direct.rs) and at make file-staged"
     }
   ],
   "self_assessment": [
@@ -21,6 +21,14 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
+      "why": "which commit the direct route pushes and what it records; that it asks this check first is asserted in direct/audited.rs"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/flow/tests/promotion.rs",
+      "why": "what a promotion moves, ejects or waits for; asked_at_landing is cited where a test asserts it"
+    },
     {
       "tests": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
       "why": "the reading of git's output, the command line and the replay, or a saved measurement's entry, whose rule is DECISION_RECORDED_WHERE_MADE's"

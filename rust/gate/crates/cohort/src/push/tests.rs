@@ -110,6 +110,17 @@ fn a_records_only_delta_skips_every_gate() {
     }
 }
 
+// Code moved out of what a gate judges is still its to judge, staged on the tree or committed.
+#[test]
+fn code_moved_out_of_a_gate_s_paths_is_judged() {
+    let work = repo();
+    std::fs::create_dir_all(work.join("dev")).unwrap();
+    git(&work, &["mv", "l7r/a.py", "dev/a.py"]);
+    assert_eq!(ask(&work, "claims"), "");
+    git(&work, &["commit", "-qm", "moved"]);
+    assert_eq!(ask(&work, "claims"), "");
+}
+
 // At a hand-in the delta is read from the base it names: a staged batch's code below that base is not the work's, and the work
 // applied on it, still uncommitted, is.
 #[test]

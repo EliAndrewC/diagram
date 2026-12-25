@@ -40,7 +40,7 @@ pub(in crate::rustc) const WAIT: &str = "critical-wait";
 
 // How many critical slots there are beside the wide ones; `0` is none.
 pub(in crate::rustc) const COUNT: &str = "L7R_BUILD_SLOTS_CRITICAL";
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.critical_first
 // THE COUNT (GUESS, a knob): one, since the correctness tier and the landing seldom compile at the same instant.
 pub(in crate::rustc) const DEFAULT: usize = 1;
 // Whether the run is marked critical: `MARK` set to anything not blank.
@@ -66,6 +66,7 @@ fn awaited(tree: &Path) -> bool {
 
 // `root`'s environment as the slots of a run read it: [`MARK`] set too where the tree's held repair is one that promotion or
 // validation waits for.
+// PROCESS: COMPILER_PLACES_SHARED.awaited_is_critical
 pub(in crate::rustc) fn reader(root: &Rooted) -> impl Fn(&str) -> Option<String> + '_ {
     let env = root.reader();
     let repair = !marked(env) && awaited(root.path());

@@ -633,6 +633,7 @@ pub const ENDED_BY_RUNNER: &str = "its process outlived its report and the runne
 // `make` of the builder's own holds the end up to a bound, past which the two are ended. One whose task was withdrawn in its tree
 // since its start (a `withdrawn` line of the pool's log) and whose report is written is ended with no grace ([`WITHDRAWN`]), so
 // that the handout does not take its tree while it lives. Returns the move lines written.
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it
 #[must_use]
 pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
     let Some(clock) = l7r_base::iso::parse(now) else {

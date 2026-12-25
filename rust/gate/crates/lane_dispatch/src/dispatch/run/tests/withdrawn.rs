@@ -11,7 +11,7 @@ use crate::dispatch::reap::{REAP, REAP_S};
 use crate::dispatch::run::{outlived, DISPATCHED, WITHDRAWN};
 use crate::{log, moves};
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_run_builder_whose_task_is_withdrawn_is_reaped_once_its_report_is_written() {
     let (t, common) = repo("t693-withdrawn");
@@ -57,7 +57,7 @@ fn a_run_builder_whose_task_is_withdrawn_is_reaped_once_its_report_is_written() 
     ));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_withdrawn_builder_whose_report_is_unwritten_keeps_its_grace() {
     let (t, common) = repo("t693-unreported");

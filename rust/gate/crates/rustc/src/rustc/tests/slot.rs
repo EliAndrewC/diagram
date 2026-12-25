@@ -553,6 +553,7 @@ pub(super) fn spare(slots: &Slots) -> bool {
 // The coordinator's build waits ahead: while a waiter holds the `ahead` file - the coordinator's own tool build, waiting for a wide slot
 // (`scripts/hooks/lib/build-slot.sh`) - no other taker takes a counted wide slot, so the next one freed is its. A check's look finds
 // none free, and the small lane is not touched.
+// Asserts COMPILER_PLACES_SHARED.coordinator_waits_ahead.
 #[test]
 fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
     let dir = scratch("slot-ahead");
@@ -596,6 +597,7 @@ fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
 // A look at `ahead` is no waiter. Every taker looks at `ahead` each poll, and a child that another thread or process forks in that
 // instant holds a copy of the look's open file until its exec, so the lock a look takes can outlive the look. It is therefore a shared
 // lock, which another look passes; only a waiter's exclusive lock reads as a build waiting ahead.
+// Asserts COMPILER_PLACES_SHARED.coordinator_waits_ahead.
 #[test]
 fn a_look_at_the_ahead_file_is_no_waiter_however_long_its_lock_is_kept() {
     let dir = scratch("slot-ahead-look");

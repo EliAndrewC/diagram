@@ -1,0 +1,193 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/repeat.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check/revive.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check/revive.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check/revive.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.designed_end_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.designed_end_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
+    "rust/gate/crates/lane_batch/src/run/repeat.rs",
+    "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
+    "rust/gate/crates/lane_runner/src/runner/check/revive.rs",
+    "rust/gate/crates/lane_runner/src/runner/check/revive/tests.rs",
+    "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+    "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
+    "rust/guard/shared/lane/src/tiers.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+      "name": "470 T39"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+      "name": "477 T433"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+      "name": "486 T12"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+      "name": "499 T47"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+      "name": "528 T18"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/repeat"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/check/revive.rs"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/check/revive/tests.rs"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/supervise.rs"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers.rs"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/repeat.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check/revive.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check/revive/tests.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.designed_end_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.designed_end_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped"
+    }
+  ]
+}

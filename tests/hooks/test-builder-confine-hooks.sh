@@ -139,6 +139,7 @@ expect_allow "" Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')"
 rm -f "$T/big.txt"
 
 # --- 497 T09: a light builder's build is refused, its documents' checks pass; the registry names a light tree for the same brief
+# Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 jq -nc --arg t "$(dirname "$T")/light1" '{trees:[{tree:$t,feature:"470",tasks:["T06"],since:""}]}' > "$(git -C "$T" rev-parse --path-format=absolute --git-common-dir)/builder-pool.json"
 expect_block a1 Bash "$(b 'make rust-test CRATE=rust/guard')" 'is a light tree, where nothing does'
 expect_block a1 Bash "$(b 'cargo check')" '`cargo` compiles'

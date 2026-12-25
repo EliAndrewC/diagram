@@ -41,3 +41,12 @@
 - **Rejected**: the tree's own build where a reader is older than the data it reads (477 T72): it is a second place that compiles, and
   the line names the setting that asks for it.
 - **Reopens**: a record misread by an older copy and acted on, or `develop`'s refresh failing for long stretches.
+
+## A failed build of the tools opens a repair (2026-12-23, recorded 2026-12-25 by 528 T48)
+
+- **Weighed**: a compile check kept in the promotion, or a failed refresh after it that reaches somebody as blocking work.
+- **Taken**: `failed_build_opens_repair`, from commit `e303837123`. The GM's words stand in `docs/process/audits/tools-red-repair.md`; no feature or
+  task records them.
+- **Rejected**: an ident of its own, or `TOOL_BUILD_SHARED_BY_CONTENT`, for this rule: it is owed only because `failed_build_falls_back` lets
+  the work go on, and changing either would mean weighing the other again.
+- **Reopens**: such failures often enough to cost throughput; the compile check in the promotion is then weighed again.

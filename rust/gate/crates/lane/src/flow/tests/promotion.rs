@@ -65,6 +65,7 @@ fn validation_alone_stops(w: &World) {
 // queue line. A new task goes straight onto `develop`, but `staging` holds a queue `develop` lacks, so that filing conflicts there: the
 // task and its line are on `develop` at once all the same. `staging` then takes T04, which waits there. The promotion's merge of the
 // hand-in and the filing meets `staging` over two merge bases, and the green must not be thrown away for it: it takes both, each thing once.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition, FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_hand_in_is_promoted_over_a_task_filed_with_its_queue_line_with_staging_further_on() {
     let w = World::new("flow-promotion-filings");
@@ -519,6 +520,7 @@ fn a_hand_in_is_not_blamed_for_a_finding_develop_holds_in_a_file_it_edits() {
 
 // A PLAN STUB REPEATED ON `develop` AND `staging`: crossed filings can leave one stub several times, the same bytes, on both. A section
 // filed onto `develop` while the next snapshot runs meets the snapshot's own beside it, and the green is promoted, the stub there once.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
     let w = World::new("flow-promotion-repeated-stub");
@@ -572,6 +574,7 @@ fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
 
 // A BOX TICKED IN THE SNAPSHOT AND ARCHIVED BY THE NEXT FILING, `develop` having held neither. The filing puts the archive's part onto
 // `develop` while the snapshot runs, and the green's own tasks.md still holds the box: promoted, the task stands in the archive alone.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_box_the_snapshot_holds_and_a_filing_archived_meanwhile_is_promoted_in_the_archive_alone() {
     let w = World::new("flow-promotion-archived-box");
@@ -615,4 +618,41 @@ fn a_box_the_snapshot_holds_and_a_filing_archived_meanwhile_is_promoted_in_the_a
     assert!(!tasks.contains("T03"), "{tasks}");
     assert!(w.ticked_at(DEVELOP, "T03"));
     assert_eq!(w.tasks_at(DEVELOP).matches("T03 the flow's").count(), 1);
+}
+
+// A `[blocking]` HAND-IN WITH A MECHANISM NO AUDIT ENTRY NAMES: promoted onto `develop`, and not offered to main by the direct route, which
+// asks the audit register first; with its entry in, the route comes to its push (this world's refuses every one).
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing.
+#[test]
+fn a_blocking_hand_in_with_no_audit_entry_is_promoted_and_kept_off_main() {
+    let w = World::new("flow-direct-audit");
+    let lane = w.lane();
+    let blocking = |task: &str, file: &str, text: &str| {
+        git(&lane, &["checkout", "-q", "--detach", STAGING]);
+        // T01's line stays beside T02's, so that the route still reads it as blocking
+        let path = "specs/901-b/tasks.md";
+        let held = std::fs::read_to_string(lane.join(path)).unwrap_or_default();
+        let tasks = format!("{held}- [x] {task} [blocking] the lane is broken\n");
+        l7r_gate_core::ci::fixtures::put(&lane, path, &tasks);
+        l7r_gate_core::ci::fixtures::put(&lane, file, text);
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", &format!("901 {task}: the work")]);
+        git(&lane, &["update-ref", STAGING, "HEAD"]);
+        let done = serde_json::json!({"utc": "2026-12-25T00:00:00Z", "event": "done", "tree": "t",
+            "detail": format!("901 {task}"), "commit": git(&lane, &["rev-parse", "HEAD"]), "handed_in": true});
+        let log = w.common.join(l7r_base::names::POOL_LOG);
+        let text = std::fs::read_to_string(&log).unwrap_or_default();
+        std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+        assert!(w.promote_by(&|_, _| 0));
+        assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+        let lines = crate::log::read(&w.common).to_vec();
+        let direct = lines.iter().rfind(|l| l["event"] == "direct").unwrap();
+        assert_eq!(direct["pushed"], false);
+        direct["why"].as_str().unwrap().to_owned()
+    };
+    let why = blocking("T01", ".claude/agents/new-check.md", "a\n");
+    assert!(why.contains("new-check") && why.contains("audit"), "{why}");
+    let entry = "---\nkind: adopted\ntitle: t\nfor: f\nmeasured: 2026-12-18\nmeasurement: m\ncommand: c\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: never\ncadence-days: 7\ncovers: .claude/agents/new-check.md\n---\nWhy.\n";
+    let why = blocking("T02", "docs/process/audits/new-check.md", entry);
+    assert!(why.contains("the flow test pushes nothing"), "{why}");
 }

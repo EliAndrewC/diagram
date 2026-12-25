@@ -88,6 +88,8 @@
   ],
   "named_by": [
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/merge-stops.md",

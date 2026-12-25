@@ -71,6 +71,7 @@
 # its line whatever its target directory, and its tokens are always the machine's, a scratch `L7R_BUILD_SLOT_DIR` holding slots
 # alone. WHY: the launchers read a named target as a test's fake, and a scratch slot directory brought 8 tokens of its own, so real
 # builds could run outside the pool: 249 of 20,000 samples since 2026-12-17T20:00Z held over 8 rustc, 23 at the most.
+# PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins
 build_slot_cargo() {
   local at=$1 on uid home _
   BUILD_SLOT_REAL= BUILD_SLOT_HOME=${L7R_TOOLS_HOME:-}
@@ -138,7 +139,7 @@ build_slot_ended() { if [ "$2" -eq 0 ]; then mv -f "$1.new" "$1" 2>/dev/null; el
 # token (`_build_slot_busy`); a launcher whose directory no other build shares names none.
 build_slot_take() {
   local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} critical=${7:-} wide=${L7R_BUILD_SLOTS:-2}
-  # PROCESS: GUESS - the lane's width, `slot.rs`'s `SMALL_DEFAULT` (489 T57)
+  # PROCESS: COMPILER_PLACES_SHARED.short_builds_apart - the lane's width, `slot.rs`'s `SMALL_DEFAULT` (489 T57)
   local small=${L7R_BUILD_SLOTS_SMALL:-2}
   local room=${L7R_BUILD_SLOTS_ROOM:-} place
   local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind tokens
@@ -147,7 +148,7 @@ build_slot_take() {
   # a knob that is no number reads as its default, as `slot.rs` reads it
   case $wide in ''|*[!0-9]*) wide=2 ;; esac
   case $small in ''|*[!0-9]*) small=2 ;; esac
-  # PROCESS: GUESS - the room slots past the count, `slot/room.rs`'s `OPEN_DEFAULT`, and `EXTRA_DEFAULT` at `places` (494 T22, 489 T74)
+  # PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back - a GUESS: the room slots past the count, `slot/room.rs`'s `OPEN_DEFAULT`, and `EXTRA_DEFAULT` at `places` (494 T22, 489 T74)
   case $room in ''|*[!0-9]*) if _build_slot_lent "$dir"; then room=14; else room=2; fi ;; esac
   case $ceiling in ''|*[!0-9]*) ceiling=900 ;; esac
   [ "$wide" -eq 0 ] && return 0
@@ -166,7 +167,7 @@ build_slot_take() {
   # THE CRITICAL SLOT (477 T706): a build on the critical path - `L7R_BUILD_CRITICAL`, the correctness tier's makes, `slot/critical.rs`'s
   # mark, or develop's refresh, which says so itself (497 T11) - takes `critical-<i>` first, then a wide slot, whichever frees first
   if [ -n "$critical" ]; then
-    # PROCESS: GUESS - the critical slots' count, `slot/critical.rs`'s `DEFAULT`
+    # PROCESS: COMPILER_PLACES_SHARED.critical_first - a GUESS: the critical slots' count, `slot/critical.rs`'s `DEFAULT`
     crit=${L7R_BUILD_SLOTS_CRITICAL:-1}
     case $crit in ''|*[!0-9]*) crit=1 ;; esac
     for ((i = 0; i < crit; i++)); do files+=("critical-$i"); done
@@ -284,6 +285,7 @@ _build_slot_compiling() {
 # and its why, this the same for the shell's waiters) - one look: each process holding the lock on a token file there, its working
 # directory deleted and no compiler under it, nor under any process above it that holds a token too, is in _BUILD_SLOT_ORPHANS; one
 # that was so at the last look is ended by SIGTERM and said
+# PROCESS: COMPILER_PLACES_SHARED.abandoned_place_taken_back
 _build_slot_orphans() {
   local dir=$1 fd pid at holders=" " parent found=() last; shift
   last=" $* "
@@ -323,6 +325,7 @@ _build_slot_ahead_held() {
 
 # build_slot_ahead_of <tree>: BUILD_SLOT_AHEAD `ahead` where <tree> is the tree its registry holds under `coordinator` (the
 # coordinating session's, 477 T358), else empty - read as `tool-source.sh` reads the registry, with no process started
+# PROCESS: COMPILER_PLACES_SHARED.coordinator_waits_ahead
 build_slot_ahead_of() {
   BUILD_SLOT_AHEAD=
   declare -F tools_coordinator > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
@@ -335,6 +338,7 @@ build_slot_ahead_of() {
 # _build_slot_gate <dir> <tree> <name> <step>: true where this build is a builder's gate build that goes first (499 T57) - an
 # `l7r-gate` tool build in a builder's pool tree (`<common>/.worktrees/b<N>`), or any tool build BUILD_SLOT_FIRST marks (511 T22), unless the word `off` stands in `L7R_BUILD_GATE_FIRST`
 # or, without it, in `gate-first` beside the slots. It takes no token or slot kept for promotion
+# PROCESS: COMPILER_PLACES_SHARED.gate_build_first
 _build_slot_gate() {
   local word=${L7R_BUILD_GATE_FIRST:-}
   [ -n "${word//[[:space:]]/}" ] || { read -r word < "$1/gate-first"; } 2>/dev/null
@@ -352,6 +356,7 @@ _build_slot_gate() {
 # Off the critical path, a builder's tree's build yields the CPU (501 T37, `nice.rs`): the launcher ($$) lowered by `l7r-rust nice`,
 # its build inheriting it - asked only of a build that knows the word (its knob's name in the binary), never of an older one.
 # It sets BUILD_SLOT_FIRST too: 1 where no such mark stands and the tree is held by one of the priority's first (`first`, 511 T22).
+# PROCESS: COMPILER_PLACES_SHARED.awaited_is_critical
 build_slot_critical_of() {
   local ask=${L7R_TOOLS_DIR:-${real:-$HOME}/.cache/l7r-tools}/good/l7r-rust
   BUILD_SLOT_CRITICAL=${L7R_BUILD_CRITICAL:-} BUILD_SLOT_FIRST=
@@ -426,9 +431,9 @@ _build_slot_join() {
   local notice=${L7R_BUILD_SLOT_NOTICE:-60000000}; local next=$notice
   count=${count//[[:space:]]/} reserved=${reserved//[[:space:]]/} express=${express//[[:space:]]/}
   case $count in ''|*[!0-9]*) _build_slot_places "$dir"; count=$_BUILD_SLOT_PLACES ;; esac
-  # PROCESS: GUESS - the reserve, `slot/pool.rs`'s `RESERVED_DEFAULT`
+  # PROCESS: COMPILER_PLACES_SHARED.critical_first - a GUESS: the reserve, `slot/pool.rs`'s `RESERVED_DEFAULT`
   case $reserved in ''|*[!0-9]*) reserved=2 ;; esac
-  # PROCESS: GUESS - the lane's own tokens, `slot/pool.rs`'s `EXPRESS_DEFAULT`
+  # PROCESS: COMPILER_PLACES_SHARED.short_builds_apart - the lane's own tokens, `slot/pool.rs`'s `EXPRESS_DEFAULT`
   case $express in ''|*[!0-9]*) express=2 ;; esac
   [ "$count" -eq 0 ] && return 0
   # the ninth token is a lane build's, at the full count and no hand-set one (`pool.rs`' `ninth_free`)
@@ -529,6 +534,7 @@ _build_slot_join() {
 # token back. Only a build with a token takes it, so a short build never waits behind a long one still in line. The checks' builds look
 # at both files and take the turn too (`target_lock.rs`).
 # _build_slot_busy: true while another build holds BUILD_SLOT_TARGET, by either file; never where none is named or a file cannot be locked
+# PROCESS: COMPILER_PLACES_SHARED.no_place_held_idle
 _build_slot_busy() {
   local f
   [ -n "${BUILD_SLOT_TARGET:-}" ] || return 1
@@ -574,7 +580,7 @@ _build_slot_line_leave() {
 _build_slot_places() {
   local word=
   { read -r word < "$1/compiler-places"; } 2>/dev/null
-  # PROCESS: GUESS - the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`
+  # PROCESS: COMPILER_PLACES_SHARED.one_pool - a GUESS: the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`
   case $word in [1-9]|[1-9][0-9]) _BUILD_SLOT_PLACES=$word ;; *) _BUILD_SLOT_PLACES=8 ;; esac
 }
 
@@ -584,7 +590,7 @@ _build_slot_limit() {
   { read -r own < "${L7R_MEM_CGROUP:-/sys/fs/cgroup}/memory.max"; } 2>/dev/null
   if at=$(stat -c %Y "$1/mem-limit" 2>/dev/null); then
     printf -v now '%(%s)T' -1
-    # PROCESS: GUESS - `mem_limit.rs`' `FRESH_S`
+    # PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - a GUESS: `mem_limit.rs`' `FRESH_S`
     [ $((now - at)) -le 60 ] && { read -r sampled < "$1/mem-limit"; } 2>/dev/null
   fi
   case $own in *[!0-9]*) own= ;; esac
@@ -624,7 +630,7 @@ _build_slot_lend_idle() {
   [ -n "${word//[[:space:]]/}" ] || { [ -r "$1/lend-idle" ] && read -r word < "$1/lend-idle"; }
   word=${word//[[:space:]]/}
   [ "$word" = off ] && return 1
-  # PROCESS: GUESS - `slot/policy.rs`'s `LEND_DEFAULT`
+  # PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent - a GUESS: `slot/policy.rs`'s `LEND_DEFAULT`
   case $word in ''|*[!0-9]*) word=10 ;; esac
   _BUILD_SLOT_LEND_IDLE=$((10#$word * 1000000))
 }
@@ -654,11 +660,11 @@ _build_slot_room() {
   local used= at now
   at=$(stat -c %Y "$1/mem-used" 2>/dev/null) || return 1
   printf -v now '%(%s)T' -1
-  # PROCESS: GUESS - `mem_limit.rs`' `FRESH_S`
+  # PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - a GUESS: `mem_limit.rs`' `FRESH_S`
   [ $((now - at)) -le 60 ] && { read -r used < "$1/mem-used"; } 2>/dev/null
   _build_slot_limit "$1"
   case $used in ''|*[!0-9]*) return 1 ;; esac
-  # PROCESS: GUESS - `mem_limit.rs`' `QUICK_ROOM_MIB`
+  # PROCESS: COMPILER_PLACES_SHARED.extra_short_place - a GUESS: `mem_limit.rs`' `QUICK_ROOM_MIB`
   [ -n "$_BUILD_SLOT_LIMIT" ] && [ $((used / 1048576 + 2171)) -le "$_BUILD_SLOT_LIMIT" ]
 }
 
@@ -736,7 +742,7 @@ _build_slot_behind() {
     exec {fd}<&-
     at=$(stat -c %Y "$p" 2>/dev/null) || continue
     printf -v now '%(%s)T' -1
-    # PROCESS: GUESS - `slot/ticket.rs`'s `STALE`
+    # PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first - a GUESS: `slot/ticket.rs`'s `STALE`
     [ $((now - at)) -lt 30 ] && return 0
   done
   return 1
@@ -762,7 +768,7 @@ _build_slot_grown() {
   [ "$2" -gt 0 ] && [ -z "${6:-}" ] && _build_slot_wanted "$1" token-want-gate-more && return 1
   ! _build_slot_wanted "$1" && _build_slot_token "$1" "$5" "$3" && return 0
   ! _build_slot_wanted "$1" token-want-lane && _build_slot_token "$1" "$4" "$5" && return 0
-  # PROCESS: GUESS - the tokens never lent to an ordinary build, `slot/policy.rs`'s `KEPT`
+  # PROCESS: COMPILER_PLACES_SHARED.critical_first - the tokens never lent to an ordinary build, `slot/policy.rs`'s `KEPT`
   local kept=2; _build_slot_word "$1"
   case $_BUILD_SLOT_WORD in one) kept=1 ;; all) kept=0 ;; esac
   [ "$2" -eq 0 ] && kept=0

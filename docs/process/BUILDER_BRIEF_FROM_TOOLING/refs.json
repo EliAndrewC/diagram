@@ -176,6 +176,8 @@
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
+    "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
     "docs/process/audits/citation-trials/502-T63.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",

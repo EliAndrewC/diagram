@@ -1,3 +1,4 @@
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it
 // The reap of a headless agent that outlives its work. A Stop hook on the host can hold a `claude -p` open for hours after its
 // last turn, waiting on background work; the hook is not this repository's to change, so the runner that started the agent ends
 // it.
@@ -40,8 +41,10 @@ pub const REAP: &str = "reap";
 // process is ended. 15 minutes is long enough for a builder's report and final message after its hand-in, which is its last
 // command, and inside the runner's hour of idling (`runner::LANE_IDLE_S`), so the runner that saw the work end is still there to
 // end the agent.
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it
 pub const REAP_S: f64 = 15.0 * 60.0;
 // GUESS knob (unresearched): the seconds from the TERM to the KILL of an agent that ignores it - `claude -p` ends at once on TERM.
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.term_then_kill
 pub const KILL_S: f64 = 60.0;
 
 // The grace the runner's environment `env` names (`LANE_AGENT_REAP_S`, seconds), else [`REAP_S`]: a value that is no number, or
@@ -220,6 +223,7 @@ impl Sweep<'_> {
     // later of `at` and its output's last write, then TERM - or KILL [`KILL_S`] after a TERM it ignored, then nothing more - to its
     // group, itself and every process under it, one `reap` move logged naming it by `key` (its field and value: the lane's
     // `batch`, the tier's `repair`), by which its earlier reaps are found. The move line written; none where nothing was sent.
+    // PROCESS: LANE_AGENT_ENDED_BY_RUNNER.term_then_kill
     pub(crate) fn end(
         &self,
         pid: u32,

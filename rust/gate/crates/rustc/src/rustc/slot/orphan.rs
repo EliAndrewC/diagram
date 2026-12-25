@@ -9,6 +9,7 @@
 // a launcher's broker is its child beside the cargo, and a linker inherits the cargo's token. A holder with a live directory is
 // never touched, whatever it does: that wait is only said. `build-slot.sh`'s `_build_slot_orphans` is the same rule for the shell's
 // waiters.
+// PROCESS: COMPILER_PLACES_SHARED.abandoned_place_taken_back
 
 use std::path::Path;
 

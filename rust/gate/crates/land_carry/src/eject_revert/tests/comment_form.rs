@@ -9,6 +9,7 @@ use super::{events, World, NOW};
 
 const BEFORE: &str = "/// a\nfn a() {}\n/// b\nfn b() {}\n";
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn a_revert_stopping_on_the_comment_form_alone_takes_the_one_form_and_reverts_its_change_alone() {
     let w = World::new(

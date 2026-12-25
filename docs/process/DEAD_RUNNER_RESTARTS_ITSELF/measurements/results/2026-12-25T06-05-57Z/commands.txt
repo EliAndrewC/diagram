@@ -1,0 +1,27 @@
+# at d5f7222bcb, 2026-12-25T06-05-57Z
+# the lane's log is in the common git directory and not versioned
+G=$(git rev-parse --path-format=absolute --git-common-dir) python3 - <<'PY'
+import json, os, statistics
+from collections import Counter
+from datetime import datetime
+rows = [json.loads(l) for l in open(os.environ["G"] + "/l7r-lane/lane.jsonl") if l.startswith("{")]
+at = lambda d: datetime.fromisoformat(d["utc"].replace("Z", "+00:00"))
+tally, waits, first = Counter(), [], None
+print("when", "runner", "event", "by", "death", "n", "seconds from its stop line", sep="\t")
+for i, d in enumerate(rows):
+    if d.get("event") not in ("restart", "gave-up"):
+        continue
+    by = "supervisor" if d.get("supervisor") else "validation's runner"
+    runner = "promotion" if d.get("tier") == "check" else "validation"
+    killed = "killed" in d or "was killed" in d.get("why", "")
+    pid = d.get("died") or d.get("errored") or d.get("killed")
+    stop = next((r for r in reversed(rows[:i]) if r.get("event") == "stop" and r.get("pid") == pid and not r.get("batch")), None)
+    wait = "" if killed or not stop else round((at(d) - at(stop)).total_seconds())
+    if d["event"] == "restart" and by == "supervisor" and wait != "":
+        waits.append(wait)
+    tally[(runner, d["event"], by, "killed" if killed else "error", d.get("outcome", ""))] += 1
+    print(d["utc"], runner, d["event"], by, "killed" if killed else "error", d.get("n", ""), wait, sep="\t")
+for k, n in sorted(tally.items()):
+    print("#", n, *k)
+print("# seconds from an error's stop line to its restart: median", statistics.median(waits), "longest", max(waits), "of", len(waits))
+PY

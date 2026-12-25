@@ -86,6 +86,8 @@ fn asked(fx: &Fx) -> String {
     fx.answers.asked.borrow().join("\n")
 }
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging.
 #[test]
 fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_s_do_not() {
     let fx = owing("rows-filed");
@@ -131,6 +133,7 @@ fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_
     assert_eq!(all.count(), 2, "{asked}");
 }
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging.
 #[test]
 fn nothing_is_written_without_staging_at_a_hand_in_or_for_no_earlier_hand_in() {
     // no `staging`: nothing asked
@@ -218,6 +221,7 @@ fn staging_moved_meanwhile_is_taken_by_the_filing_s_merge() {
     has(&fx.said().0, "filed onto staging by the filing's own route");
 }
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back.
 #[test]
 fn a_filing_that_stops_is_said_and_staging_is_unmoved() {
     // a task id put on a second task line under the rows' commit: the filing's own task-id stop

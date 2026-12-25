@@ -24,6 +24,7 @@ fn put(home: &Path, name: &str, text: &str) {
     std::fs::write(dir.join(name), text).unwrap();
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end.
 #[test]
 fn the_final_message_is_read_past_a_sub_agent_s_lines_and_from_a_long_transcript_s_end() {
     let t = TempDir::new("t90-last-word");
@@ -55,6 +56,7 @@ fn the_final_message_is_read_past_a_sub_agent_s_lines_and_from_a_long_transcript
 }
 
 // The correctness tier's repair builder, its marker its line's own, ended on its final message, its move keyed by its repair.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end.
 #[test]
 fn a_tier_s_repair_builder_is_ended_on_its_final_message() {
     let t = stand::dir("t90-tier");

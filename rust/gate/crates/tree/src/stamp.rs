@@ -372,9 +372,11 @@ fn write_stamp(root: &Path, area: &Area) -> Result<(), String> {
 }
 
 // PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused
-// Refuse an area whose gated code changed since `base` with no matching stamp; the lines to print.
+// Refuse an area whose gated code changed since `base` with no matching stamp; the lines to print. Code moved out of an area is a
+// change of it.
 fn refusals(root: &Path, base: &str) -> Result<Vec<String>, String> {
-    let diff = git(root, &["diff", "--name-only", &format!("{base}...HEAD")])?;
+    let since = format!("{base}...HEAD");
+    let diff = git(root, &["diff", "--no-renames", "--name-only", &since])?;
     let text = String::from_utf8_lossy(&diff).into_owned();
     let mut bad = Vec::new();
     for area in AREAS.iter().filter(|a| !a.skip_only) {

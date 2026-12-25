@@ -20,6 +20,7 @@ fn fix_up(w: &World) -> Reply {
     l7r_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders.
 #[test]
 fn a_fix_up_s_conflict_resolved_by_its_builder_leaves_the_taking_of_main_none() {
     let w = World::new("flow-fixup-merge");

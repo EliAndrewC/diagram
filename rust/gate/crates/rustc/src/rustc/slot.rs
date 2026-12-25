@@ -68,6 +68,7 @@
 // A LOWERED MEMORY LIMIT (`l7r_gate_memory::mem_limit`): a run's wide slots are counted at each look against the live limit, so where it
 // is lowered under what two wide builds need the next take finds one, and no room slot; a build in flight keeps its place. The
 // token pool is cut the same way. `L7R_BUILD_SLOTS` set by hand stands whatever the limit.
+// PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -113,7 +114,7 @@ pub(super) const USE: &str = "slot-small";
 // build back; it does at `places`. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes
 // beside them. Any wide place past these is a room slot (`slot/room.rs`), never this count's.
 pub(super) const DEFAULT: usize = l7r_gate_memory::mem_limit::WIDE;
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.short_builds_apart
 // THE LANE'S WIDTH (a knob: `L7R_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two. At one, 18% of the lane's takers
 // found it held; a replay of their arrivals saved nine tenths of that wait at two places and little more at three. With two such
 // builds running at once the whole container peaked at 5.91 GiB, far under the memory at which memguard kills. What would move it

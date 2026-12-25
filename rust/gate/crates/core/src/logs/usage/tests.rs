@@ -10,13 +10,7 @@ fn words(list: &[&str]) -> Vec<String> {
 
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
+    crate::ci::fixtures::held(&root, &[]);
     root
 }
 

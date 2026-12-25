@@ -1,8 +1,12 @@
 // The context's plain request: curl against a loopback server of the test's own, the cookies passed through the tests' Chromium; no
 // network beyond 127.0.0.1.
 
+use std::cell::RefCell;
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
+use std::os::unix::process::ExitStatusExt as _;
+use std::process::{Command, ExitStatus, Output};
+use std::rc::Rc;
 use std::time::Duration;
 
 use l7r_base::tempdir::TempDir;
@@ -60,6 +64,7 @@ fn ask<'a>(url: &'a str, headers: &'a [(String, String)]) -> Ask<'a> {
         max_redirects: 10,
         user_agent: "UA/1",
         program: "curl",
+        run: l7r_base::spawn::output,
     }
 }
 
@@ -104,7 +109,6 @@ fn a_request_follows_redirects_and_carries_the_contexts_cookies_both_ways() {
     )
     .unwrap();
     assert_eq!((got.status, got.content_type.as_str()), (404, "text/plain"));
-    std::thread::sleep(Duration::from_millis(10));
     // a port nothing listens on: a refused connection, in Node's words
     let refused = TcpListener::bind("127.0.0.1:0")
         .unwrap()
@@ -229,36 +233,46 @@ fn a_jar_line_and_back() {
     );
 }
 
-// A server answering one request with `body`, a byte every `gap` after a `pause`, as a large PDF arrives steadily for minutes; its port.
-fn trickle(body: &'static [u8], pause: Duration, gap: Duration) -> u16 {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    std::thread::spawn(move || {
-        let (mut s, _) = listener.accept().unwrap();
-        let mut r = BufReader::new(s.try_clone().unwrap());
-        let mut h = String::new();
-        while r.read_line(&mut h).is_ok_and(|n| n > 0) && h != "\r\n" {
-            h.clear();
-        }
-        let _ = write!(
-            s,
-            "HTTP/1.1 200 OK\r\nContent-Type: application/pdf\r\nContent-Length: {}\r\n\r\n",
-            body.len()
-        );
-        let _ = s.flush();
-        std::thread::sleep(pause);
-        for b in body {
-            std::thread::sleep(gap);
-            let _ = s.write_all(&[*b]);
-            let _ = s.flush();
-        }
-    });
-    port
+// What `curl` was started with, each time, and its answers in its place: a body of ten bytes whole, then a stall in curl's own words.
+fn curl_told() -> Rc<RefCell<Vec<Vec<String>>>> {
+    let asked = Rc::new(RefCell::new(Vec::new()));
+    let kept = Rc::clone(&asked);
+    let answer = move |cmd: &Command, _: &str| {
+        let words: Vec<String> = cmd
+            .get_args()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect();
+        let out = after(&words, "-o");
+        std::fs::write(&out, "%PDF-1.4 x").unwrap();
+        let whole = kept.borrow().is_empty();
+        kept.borrow_mut().push(words);
+        let (code, said, why) = if whole {
+            (0, "200\nhttp://h/scan.pdf\napplication/pdf\n0", "")
+        } else {
+            let slow = "curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 1 seconds\n";
+            (28, "200\nhttp://h/scan.pdf\napplication/pdf\n0", slow)
+        };
+        Some(Output {
+            status: ExitStatus::from_raw(code << 8),
+            stdout: said.into(),
+            stderr: why.into(),
+        })
+    };
+    l7r_base::spawn::answering(Some(Rc::new(answer)));
+    asked
 }
 
+// The word after `flag`.
+fn after(words: &[String], flag: &str) -> String {
+    let at = words.iter().position(|w| w == flag).unwrap();
+    words[at + 1].clone()
+}
+
+// Would catch the timeout given to curl as the whole request's limit, which cuts a large body that is still arriving: it is the limit of a
+// connection and of a stall, and the whole has its own. A stall is the timeout's to the caller, with nothing left of the body.
 #[test]
 fn a_body_still_arriving_at_the_timeout_is_fetched_whole_and_a_stalled_one_is_not() {
-    let dir = TempDir::new("browser-get-trickle");
+    let dir = TempDir::new("browser-get-stall");
     let fake = fake_chrome(dir.path());
     let options = Options {
         width: 1,
@@ -268,27 +282,26 @@ fn a_body_still_arriving_at_the_timeout_is_fetched_whole_and_a_stalled_one_is_no
     };
     let mut b = Browser::open(&var_for(&fake), options).unwrap();
     let out = dir.path().join("body");
-    let mut steady = ask("", &[]);
+    let mut steady = ask("http://h/scan.pdf", &[]);
     steady.timeout = Duration::from_secs(1);
-    // ten bytes over 2.5 s: past the one-second timeout, never a second without one
-    let url = format!(
-        "http://127.0.0.1:{}/scan.pdf",
-        trickle(b"%PDF-1.4 x", Duration::ZERO, Duration::from_millis(250))
-    );
-    steady.url = &url;
+    let asked = curl_told();
     let got = get(&mut b, &steady, &out).unwrap();
     assert_eq!(
         (got.status, std::fs::read(&out).unwrap()),
         (200, b"%PDF-1.4 x".to_vec())
     );
-    // headers, then nothing for four seconds: the timeout still ends it
-    let stalled = format!(
-        "http://127.0.0.1:{}/scan.pdf",
-        trickle(b"x", Duration::from_secs(4), Duration::ZERO)
-    );
-    steady.url = &stalled;
+    let words = asked.borrow()[0].clone();
+    for (flag, word) in [
+        ("--connect-timeout", "1"),
+        ("--speed-limit", "1"),
+        ("--speed-time", "1"),
+        ("--max-time", "30"),
+    ] {
+        assert_eq!(after(&words, flag), word, "{flag}");
+    }
     assert_eq!(
         get(&mut b, &steady, &out).unwrap_err(),
         "APIRequestContext.get: Timeout 1000ms exceeded."
     );
+    assert!(!out.exists());
 }

@@ -38,6 +38,7 @@ fn git_reads_a_pick_as_its_commit() {
 
 // A held change's new paths are read from its own diff. A file added into a directory it made, or an edit to a path it added, rests
 // on it. A file of a directory that stood before does not, and nothing rests on a hold that added nothing.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too.
 #[test]
 fn a_commit_touching_what_a_held_change_made_rests_on_it() {
     use super::super::rests::{made_by, rests_on, under};

@@ -352,6 +352,7 @@ fn handed_in() -> serde_json::Value {
 
 // The tier's repair builder handed in and lingers on: the lane's sweep ends it past its grace and logs the reap, as it does the
 // lane's own agents.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
     let (t, common) = repo("t09-reap-red");
@@ -414,6 +415,7 @@ fn a_joined_ejection_rides_no_builder_that_handed_in_its_tasks() {
 
 // The reap leaves a builder still at its tasks, and one whose output was written within its grace; past it, the one that handed
 // in is sent TERM, keyed by its repair, the `sleep` under it counted - and once gone, nothing more.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
     let (t, common) = repo("t09-reap");
@@ -477,6 +479,7 @@ fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
 
 // A repair builder whose run ended with nothing handed in, held open by a hook's waiter - its output holding its final message -
 // is reaped past its grace from that write, its entry still open.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     let (t, common) = repo("477-t12-tier-ran-out");

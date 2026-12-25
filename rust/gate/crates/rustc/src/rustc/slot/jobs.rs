@@ -20,7 +20,7 @@ use crate::rustc::target_lock;
 // The variable cargo reads its -j from: a `-j` on the command line wins over it, and it reaches every cargo the call starts.
 pub(in crate::rustc) const CARGO: &str = "CARGO_BUILD_JOBS";
 // The -j of a call whose token's fifo could not be made, and of one told it has nothing to compile.
-// PROCESS: NONE
+// PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins
 pub(in crate::rustc) const ALONE: usize = 1;
 
 // The cargo about to start bounded at -j `jobs`: nothing at `0`.

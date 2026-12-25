@@ -766,6 +766,65 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T43": {
+   "section_sha256": "af2e3f59d80ca677ee036d1918b32a0c9a09b92f0161ecf20321819b476c44f4",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new by_git.rs judges each git command by the files its words name, and refuses a README of the tree it names to change",
+     "class": "within",
+     "why": "It is the first form the task line names: a README removed, renamed or put in place by git."
+    },
+    {
+     "id": "D2",
+     "summary": "The commands covered are rm, mv, clean, checkout and restore, not only the rm and mv the line shows",
+     "class": "within",
+     "why": "Wider than the line's own calls and it drops none of them; put in place by git is read to include checkout and restore."
+    },
+    {
+     "id": "D3",
+     "summary": "A dry run and restore --staged alone pass",
+     "class": "within",
+     "why": "Neither changes the README file in the work tree, so neither is a removal, a rename or a putting in place."
+    },
+    {
+     "id": "D4",
+     "summary": "Putting the committed text back over a README passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a README put in place by git, so it narrows the line's words. The rule exists to keep the README's text the GM's own; putting back the committed text undoes a session's change and writes none of its words, so refusing it would work against that purpose. Holds for the committed text only: text from another revision is a change and is not covered by this ruling. That uncommitted work is held by discard_hooks is taken from the plan, not checked."
+    },
+    {
+     "id": "D5",
+     "summary": "Where only the shell can tell the place, an mv's destination is refused and git rm $D/README.md passes, as rm does",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's calls all name their place. The plan applies the decision's existing clause unresolved_refused, which it says names destinations, and adds no new carve-out; a place that cannot be read cannot be judged a README of the tree. Rests on the plan's account of that clause, whose text is not in the bundle; parity with rm alone would not be a reason."
+    },
+    {
+     "id": "D6",
+     "summary": "tool_file reads file_path, else notebook_path",
+     "class": "within",
+     "why": "It is the second form the task line names."
+    },
+    {
+     "id": "D7",
+     "summary": "A README reached only through a named directory (git rm -r docs, rm -r docs, cp to docs/) still passes, filed as 527 T49 to land before 527 T24",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "git rm -r docs is a README removed by git, so it narrows the line's class, and it is a real defect. It is not excepted from the rule: the plan states it as a fault, it is one fault shared by every tool rather than one of the two forms the line reports, and it is filed with a landing bound. Holds while 527 T49 covers git's commands as well as the shell's. That the fix is harder is not the ground."
+    },
+    {
+     "id": "D8",
+     "summary": "The refusal's words stay; why.md loses the two faults and history.md takes the entry",
+     "class": "within",
+     "why": "The line asks for the limit in why.md to be cut with the fix."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -864,6 +923,54 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "round-arbiter"
+  },
+  "### T43 (the README guard let two forms through, shown on the built guard 2026-12-24)": {
+   "sha256": "02b04b8d7086162430f1b50f46f478f9a265d3d198ddd916cc3ed977c9cd7da5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "d6ae652aa95d45a36f957f572d95e5fb84948e8a600846e5b3af51fc0fe90a90",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T12 (524 T12: process-drift in 523 T14's close-out found the route's delta blind to a moved engine file)": {
+   "sha256": "111940d59a4768240855f46af55c61c9047a87a5e8a6bfe71ae7496aaf9a56ad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "fb40a61ad40578c83baf498ffda458b800ac730873aefaa94032f4ff09ef70bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (a refusal's guard-log row that names nothing cannot be judged false or true)": {
+   "sha256": "42304eae4a8c952561873ca7d125ed26a16f9befeb52f922e0f0724bdaa1bc13",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "391deb674197d88a1d9924d5f47c03ee65a30f7a6472befa4465c54b481cc88c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T66 (the lane's direct route pushes a blocking hand-in to main with no audit entry asked, left by 523 T09)": {
+   "sha256": "37e83f7cea6472070dec1bffec3a5ba910bf1495dcc9b6021e40b1a026d1c955",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "f6c957519203877af134107f620672715eff6f802fa26af9157ce248eae68646",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1544,6 +1651,292 @@
    ],
    "tasks": [
     "T09"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T43 (the README guard let two forms through, shown on the built guard 2026-12-24)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new by_git.rs judges each git command by the files its words name, and refuses a README of the tree it names to change",
+     "class": "within",
+     "why": "It is the first form the task line names: a README removed, renamed or put in place by git."
+    },
+    {
+     "id": "D2",
+     "summary": "The commands covered are rm, mv, clean, checkout and restore, not only the rm and mv the line shows",
+     "class": "within",
+     "why": "Wider than the line's own calls and it drops none of them; put in place by git is read to include checkout and restore."
+    },
+    {
+     "id": "D3",
+     "summary": "A dry run and restore --staged alone pass",
+     "class": "within",
+     "why": "Neither changes the README file in the work tree, so neither is a removal, a rename or a putting in place."
+    },
+    {
+     "id": "D4",
+     "summary": "Putting the committed text back over a README passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a README put in place by git, so it narrows the line's words. The rule exists to keep the README's text the GM's own; putting back the committed text undoes a session's change and writes none of its words, so refusing it would work against that purpose. Holds for the committed text only: text from another revision is a change and is not covered by this ruling. That uncommitted work is held by discard_hooks is taken from the plan, not checked."
+    },
+    {
+     "id": "D5",
+     "summary": "Where only the shell can tell the place, an mv's destination is refused and git rm $D/README.md passes, as rm does",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's calls all name their place. The plan applies the decision's existing clause unresolved_refused, which it says names destinations, and adds no new carve-out; a place that cannot be read cannot be judged a README of the tree. Rests on the plan's account of that clause, whose text is not in the bundle; parity with rm alone would not be a reason."
+    },
+    {
+     "id": "D6",
+     "summary": "tool_file reads file_path, else notebook_path",
+     "class": "within",
+     "why": "It is the second form the task line names."
+    },
+    {
+     "id": "D7",
+     "summary": "A README reached only through a named directory (git rm -r docs, rm -r docs, cp to docs/) still passes, filed as 527 T49 to land before 527 T24",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "git rm -r docs is a README removed by git, so it narrows the line's class, and it is a real defect. It is not excepted from the rule: the plan states it as a fault, it is one fault shared by every tool rather than one of the two forms the line reports, and it is filed with a landing bound. Holds while 527 T49 covers git's commands as well as the shell's. That the fix is harder is not the ground."
+    },
+    {
+     "id": "D8",
+     "summary": "The refusal's words stay; why.md loses the two faults and history.md takes the entry",
+     "class": "within",
+     "why": "The line asks for the limit in why.md to be cut with the fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T12 (524 T12: process-drift in 523 T14's close-out found the route's delta blind to a moved engine file)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-1",
+     "summary": "compute_delta's git diff takes --no-renames, so a moved engine file's old path is listed and the push is GATED",
+     "class": "within",
+     "why": "It is the task line's own fix: code at the site it names, for the effect it names; route_by_delta's text stands."
+    },
+    {
+     "id": "T12-2",
+     "summary": "The same flag at seven sibling sites that decide from a changed-path list what is owed (stamp, checks, push, land_run, carry, filings, direct)",
+     "class": "within",
+     "why": "Widens the fix to the rest of one cause and drops nothing asked; the goal, no engine change reaching main without its gate, needs those lists right too."
+    },
+    {
+     "id": "T12-3",
+     "summary": "Pathspec-limited diffs, git diff-tree, --diff-filter=U lists, present-text readers and -M sites are left as they are",
+     "class": "within",
+     "why": "The task line names compute_delta alone, and by the stated git behavior each of these either shows the old path already or has no use for it, so no wrong outcome is left."
+    },
+    {
+     "id": "T12-4",
+     "summary": "static_runs_hooks.rs delta_crates is left: it only names crates in a hint",
+     "class": "within",
+     "why": "Outside the task line; a hint that routes and gates nothing, so the named effect (an ungated landing) cannot come of it."
+    },
+    {
+     "id": "T12-5",
+     "summary": "The BEHIND MAIN notice (clone_sync_hooks.rs ENGINE_PATH lists no rust/ path, its diff lacks the flag) is not fixed here but filed as 527 T46, to land before 527 T36",
+     "class": "within",
+     "why": "A separate fault, a wrong path list in another file, which the task line does not ask for; it decides no route, so T12's effect is closed without it, and it is disclosed and filed with an order, not dropped."
+    },
+    {
+     "id": "T12-6",
+     "summary": "A move test at each fixed site, bytes unchanged, run on the old code first",
+     "class": "within",
+     "why": "Shows each fixed site catches what it is meant to catch."
+    },
+    {
+     "id": "T12-7",
+     "summary": "No card and no guard wording changes; the code comes to the decision",
+     "class": "within",
+     "why": "The task line: the decision's text stands, fix: code."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T12 (524 T12: process-drift in 523 T14's close-out found the route's delta blind to a moved engine file)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-a",
+     "summary": "compute_delta's diff takes --no-renames, so a moved engine file's old path is listed and the push is GATED",
+     "class": "within",
+     "why": "It is the task line's stated fault and its fix: code."
+    },
+    {
+     "id": "T12-b",
+     "summary": "The same flag at the seven other sites that decide from a changed-path list what is owed",
+     "class": "within",
+     "why": "Same cause, each fix only makes a check see more; nothing asked for is dropped."
+    },
+    {
+     "id": "T12-c",
+     "summary": "own_tick.rs in_commit takes the flag too, so a file the tick archives does not show its old path as the work's",
+     "class": "within",
+     "why": "Keeps the existing leave-out of the tick's own paths consistent with the list it is subtracted from; without it the flag would refuse a tooling-only [blocking] hand-in its route. It exempts no engine path the work changed."
+    },
+    {
+     "id": "T12-d",
+     "summary": "in_commit is read against the index as the work staged it, in place of HEAD",
+     "class": "within",
+     "why": "It attributes to the tick only what the tick wrote after the work was staged, so an engine file the work moved stays in the judged list. This closes a gap T12-c would open; it carves out nothing."
+    },
+    {
+     "id": "T12-e",
+     "summary": "Sites left as they are: pathspec-limited diffs, diff-tree, --diff-filter=U, present-text lists, -M sites",
+     "class": "within",
+     "why": "By the stated reasons none of them loses an old path it decides from, so the fault does not exist there."
+    },
+    {
+     "id": "T12-f",
+     "summary": "static_runs_hooks.rs delta_crates left: it only names crates in a hint",
+     "class": "within",
+     "why": "It routes and gates nothing, and the parent module's edit names the crate; no wrong outcome is left."
+    },
+    {
+     "id": "T12-g",
+     "summary": "Tests move a file out with unchanged bytes at each fixed site and are run on the old code first",
+     "class": "within",
+     "why": "Shows the fault and its fix at every site; omits none of the fixed ones."
+    },
+    {
+     "id": "T12-h",
+     "summary": "route_by_delta stands as written; no card changes",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the code is what is fixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T67 (a refusal's guard-log row that names nothing cannot be judged false or true)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-D1",
+     "summary": "A refusal's detail is its count, then each thing refused; the log cuts a detail at 200 characters, so the whole list is held in context.refused",
+     "class": "within",
+     "why": "The task asks for the items and the malformed entries as the detail. They are written there, and what the log's own cut drops from the detail is kept whole in the same row, so nothing asked for is lost."
+    },
+    {
+     "id": "T67-D2",
+     "summary": "An escaped row keeps its reason as the detail and lists the items in its context; a too-short reason's refusal names the items, with the reason in the context",
+     "class": "within",
+     "why": "The task's line speaks of refusals, and those carry the items in the detail. An escape's row names them too, in its context, so the falsifier can count both."
+    },
+    {
+     "id": "T67-D3",
+     "summary": "The row's cwd is the tree judged",
+     "class": "within",
+     "why": "Serves the task's purpose, telling a false refusal from a true one: a fixture's refusal is told from work's, and one tree's repeats from many trees'."
+    },
+    {
+     "id": "T67-D4",
+     "summary": "land_filing's tests get a guard log apart, so fixtures' refusals no longer reach the live log",
+     "class": "within",
+     "why": "Fixtures' refusals in the live log would spoil the count the task exists to make possible; GUARD_FIRINGS_LOGGED.suites_log_apart, as the block cites it, already asks for it."
+    },
+    {
+     "id": "T67-D5",
+     "summary": "The decision's measurements note says the log can be counted from now on, by thing and not by row, and that earlier rows cannot; no rule changes",
+     "class": "within",
+     "why": "The task asks for what is written from now on. Rows already written hold no detail, command, context or tree (confirmed on the live log), so they cannot be judged; the plan states that and does not claim the old count."
+    },
+    {
+     "id": "one-other-writer",
+     "summary": "measure_hooks.rs, the other writer of an empty detail, is left as it is because its row carries the command it judged",
+     "class": "within",
+     "why": "The task names the audit register's record() alone, and a row that carries its command can be judged."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T66 (the lane's direct route pushes a blocking hand-in to main with no audit entry asked, left by 523 T09)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T66-1",
+     "summary": "The direct route asks the audit register's delta check of what main would take, from origin/main as fetched, before its push",
+     "class": "within",
+     "why": "It is what the task line asks, at the place it names."
+    },
+    {
+     "id": "T66-2",
+     "summary": "A refusal pushes nothing; the direct line's why gives the first finding and the change is left to the develop-to-main batch",
+     "class": "within",
+     "why": "Asking before the push means a refusal stops it. Only refused work waits, the batch asks the same check, and the plan states that cost."
+    },
+    {
+     "id": "T66-3",
+     "summary": "Both roads are asked: develop's whole tip and the pick of the blocking changes, the tier's tree brought to the commit first",
+     "class": "within",
+     "why": "Covers every way the route reaches main; nothing is carved out."
+    },
+    {
+     "id": "T66-4",
+     "summary": "Reuses land_filing's file_staged::register::refusals, made public, which spares work staying under specs/",
+     "class": "within",
+     "why": "The check filings already use, with the scope it already has. Work wholly under specs/ adds no mechanism's code, so the task's leak is still closed."
+    },
+    {
+     "id": "T66-5",
+     "summary": "Where git fails and the check cannot be asked, nothing is pushed and why says so",
+     "class": "within",
+     "why": "The strict reading: no push goes unasked, and the batch asks again."
+    },
+    {
+     "id": "T66-6",
+     "summary": "alone.rs and filings.rs, the other callers of direct::push, are left unchanged",
+     "class": "within",
+     "why": "The task names the direct route alone, and the plan gives where each other caller is already asked; no known leak is left."
+    },
+    {
+     "id": "T66-7",
+     "summary": "The hand-in and the builder's checks go on asking nothing",
+     "class": "within",
+     "why": "Keeps 516 T01 as it stands; the task asks for the check at the route, not back in the hand-in."
+    },
+    {
+     "id": "T66-8",
+     "summary": "The decision's card, why.md and history.md are updated; COVERAGE_FLOOR_FULL.direct_route_unasked is unchanged",
+     "class": "within",
+     "why": "Records the fix where the rule lives; the coverage rule is a different subject the task does not touch."
+    },
+    {
+     "id": "T66-9",
+     "summary": "Tests: an agent file with no entry is refused by each road, red on the old code first; one with its entry goes; the lane flow test gets the refused case",
+     "class": "within",
+     "why": "Shows the check refuses bad work and passes good work, on both roads."
+    },
+    {
+     "id": "T66-10",
+     "summary": "Whether any of the past direct pushes carried a mechanism with no entry was not looked at",
+     "class": "within",
+     "why": "Said openly; the task line itself says found by reading, not seen to happen, and asks for no sweep of past pushes."
+    }
    ]
   }
  ]

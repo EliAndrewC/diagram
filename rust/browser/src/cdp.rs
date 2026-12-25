@@ -8,7 +8,7 @@
 use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::Path;
-use std::process::{Child, ChildStdin, Command, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
@@ -39,10 +39,28 @@ const REAP_STEP: Duration = Duration::from_millis(1);
 // Moves fd 0 to 3 and fd 1 to 4, then execs the browser with its arguments (`$0` and `$@`).
 const EXEC_ON_PIPES: &str = "exec 3<&0 4>&1 </dev/null >/dev/null; exec \"$0\" \"$@\"";
 
+// What a close asks of the browser at the pipe's other end: its process, or in a test the thread that stands in for one.
+pub(crate) trait Running {
+    // Whether it has ended.
+    fn gone(&mut self) -> bool;
+    // Ends it, and waits until it has.
+    fn kill(&mut self);
+}
+
+impl Running for Child {
+    fn gone(&mut self) -> bool {
+        !matches!(self.try_wait(), Ok(None))
+    }
+    fn kill(&mut self) {
+        let _ = Self::kill(self);
+        let _ = self.wait();
+    }
+}
+
 // A running browser and the pipe to it.
 pub struct Cdp {
-    child: Child,
-    to: Option<ChildStdin>,
+    child: Box<dyn Running>,
+    to: Option<Box<dyn Write>>,
     from: Receiver<Value>,
     next: u64,
     events: VecDeque<Value>,
@@ -87,6 +105,10 @@ impl Cdp {
         args: &[String],
         tmp: Option<&Path>,
     ) -> Result<Self, String> {
+        #[cfg(test)]
+        if let Some((child, to, out)) = crate::testkit::on_a_thread(exe) {
+            return Ok(Self::over(child, Some(Box::new(to)), Some(out)));
+        }
         let mut cmd = Command::new(shell);
         if let Some(t) = tmp {
             cmd.env("TMPDIR", t);
@@ -101,20 +123,29 @@ impl Cdp {
             .stderr(Stdio::null())
             .spawn()
             .map_err(|e| format!("could not start {}: {e}", exe.display()))?;
-        let to = child.stdin.take();
+        let to = child.stdin.take().map(|to| Box::new(to) as Box<dyn Write>);
         let out = child.stdout.take();
+        Ok(Self::over(Box::new(child), to, out))
+    }
+
+    // The browser `child`, its commands written to `to` and its messages read from `out`.
+    fn over(
+        child: Box<dyn Running>,
+        to: Option<Box<dyn Write>>,
+        out: Option<impl Read + Send + 'static>,
+    ) -> Self {
         let (send, from) = channel();
         if let Some(out) = out {
             std::thread::spawn(move || read_messages(out, &send));
         }
-        Ok(Self {
+        Self {
             child,
             to,
             from,
             next: 0,
             events: VecDeque::new(),
             close_wait: CLOSE_WAIT,
-        })
+        }
     }
 
     // Sends `method` with `params` (to the page `session`, or the browser) and returns its result.
@@ -228,19 +259,18 @@ impl Cdp {
             }
         }
         while Instant::now() < deadline {
-            if !matches!(self.child.try_wait(), Ok(None)) {
+            if self.child.gone() {
                 return;
             }
             std::thread::sleep(REAP_STEP);
         }
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        self.child.kill();
     }
 }
 
 impl Drop for Cdp {
     fn drop(&mut self) {
-        if matches!(self.child.try_wait(), Ok(None)) {
+        if !self.child.gone() {
             self.close();
         }
     }

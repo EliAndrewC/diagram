@@ -2,7 +2,9 @@ The guards and gate tools every call runs, and the scripts that start them, are 
 
 - `guard_from_develop`: `develop`'s refresh compiles `l7r-guard`, `l7r-gate` and `l7r-rust`, and after them, where their own sources
   moved, the search program and the browser program (`l7r-embed`, `l7r-browser`); every tree, hook, runner and target runs
-  that kept copy. Its own build is run by a builder's tree for a command only its code has, and by a call with
+  that kept copy. Its own build is run by a builder's tree (one under `.worktrees/` that
+  bears no role's name, or one on a `task/` branch) for a command, subcommand or flag only the tool's own code there has, for a suite, a
+  print-fresh call or `bench` over an edit of that code, and by a call with
   `L7R_GATE_OWN_BUILD=1` or `L7R_GUARD_OWN_BUILD=1`, which is said and logged. `tests/hooks/test-one-build.sh` lists the places that compile.
   Promotion's check tree compiles no tool: a command the kept copy does not know is not run there, is no red, and is counted on the
   check's `left` as left to validation.
@@ -13,6 +15,9 @@ The guards and gate tools every call runs, and the scripts that start them, are 
   else the last one the tree has. None is compiled for it.
   The crash goes to the guard log as `develop-crashed` and is said on stderr.
 - `failed_build_falls_back`: while `develop`'s last build of the tools stands failed, the last build that passed goes on running.
+- `failed_build_opens_repair`: a tip of `develop` whose tools do not build for its code opens one repair, handed out before other work; a
+  later failing tip joins it, and a good build closes it unless a builder holds it. A build stopped by a signal, or short of disk or
+  memory, opens none and is started again after 10 minutes (a GUESS).
 
 **Not caught**: a `develop` guard that blocks wrongly, or one that hangs. Instead: revert the change on `develop`.
 

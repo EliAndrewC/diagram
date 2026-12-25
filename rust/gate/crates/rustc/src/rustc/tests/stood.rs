@@ -93,6 +93,7 @@ fn host_cargo(c: &fakes::Call) -> Ran {
 
 // What a test depends on outside the tree changes under an unchanged crate. A kept green cannot see it and stands; a fresh run is red,
 // and drops that green, by its key and by its binary, so that the next run that is not fresh runs the tests again.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.fresh_red_drops_greens.
 #[test]
 fn a_fresh_red_over_a_standing_green_drops_it() {
     let (root, _, _) = kept_crates();

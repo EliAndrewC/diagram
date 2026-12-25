@@ -80,6 +80,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/COMPILER_PLACES_SHARED/refs.json",
+    "docs/process/COMPILER_PLACES_SHARED/why.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
@@ -245,6 +247,10 @@
     {
       "file": "Makefile",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/why.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
     },
     {
       "file": "docs/process/claims-index.json",

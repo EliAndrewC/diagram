@@ -47,6 +47,7 @@ fn stop(t: &Ticket) {
     t.file.set_modified(long_ago).unwrap();
 }
 
+// Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 #[test]
 fn the_longest_waiter_takes_the_next_token_however_seldom_it_looks() {
     let dir = scratch("ticket-order");
@@ -75,6 +76,7 @@ fn the_longest_waiter_takes_the_next_token_however_seldom_it_looks() {
     assert!(standing(&dir).is_empty(), "a ticket outlived its wait");
 }
 
+// Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 #[test]
 fn a_call_just_come_overtakes_no_waiter() {
     let dir = scratch("ticket-newcomer");
@@ -85,6 +87,7 @@ fn a_call_just_come_overtakes_no_waiter() {
     assert!(p.take_first(None).0.is_some());
 }
 
+// Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 #[test]
 fn a_dead_waiter_s_ticket_is_passed_and_removed() {
     let dir = scratch("ticket-dead");
@@ -96,6 +99,7 @@ fn a_dead_waiter_s_ticket_is_passed_and_removed() {
     assert!(!dead.exists());
 }
 
+// Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 #[test]
 fn a_stopped_waiter_is_passed_over_and_keeps_its_place() {
     let dir = scratch("ticket-stopped");
@@ -111,6 +115,7 @@ fn a_stopped_waiter_is_passed_over_and_keeps_its_place() {
     assert!(p.take_first(None).0.is_none());
 }
 
+// Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 #[test]
 fn a_waiter_holds_back_no_call_of_another_kind() {
     let dir = scratch("ticket-kinds");
@@ -136,6 +141,7 @@ fn a_waiter_holds_back_no_call_of_another_kind() {
 }
 
 // The shell's builds stand in the same line, so they name a kind in the same words: `tests/hooks/test-l7r-gate.18.sh` holds these four.
+// Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 #[test]
 fn a_kind_is_named_as_the_shell_names_it() {
     let dir = scratch("ticket-shell");

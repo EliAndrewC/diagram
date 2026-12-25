@@ -30,6 +30,7 @@ fn owed_lines(common: &std::path::Path) -> Vec<Value> {
 }
 
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
+// Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
 #[test]
 fn a_lowered_limit_steps_down_at_once_and_a_raised_one_steps_back_each_said_once() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-limit");
@@ -81,6 +82,7 @@ fn tight(at: u64, used: u64, limit: u64) -> Seen {
 }
 
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
+// Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
 #[test]
 fn a_further_step_waits_its_gap_and_the_margin_and_comes_back_on_its_own_reading() {
     let h = |used: u64| super::hist(10_000, 2000, |at| tight(at, used, 8));
@@ -114,6 +116,7 @@ fn a_further_step_waits_its_gap_and_the_margin_and_comes_back_on_its_own_reading
     assert_eq!(decide_owed(&whole, 6, 6, None, 10, Owed::default()), None);
 }
 
+// Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
 #[test]
 fn a_limit_changed_while_no_sampler_ran_is_said_by_the_next() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-limit-seed");
@@ -133,6 +136,7 @@ fn a_limit_changed_while_no_sampler_ran_is_said_by_the_next() {
     );
 }
 
+// Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
 #[test]
 fn a_change_is_told_only_where_both_limits_are_known() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-limit-tell");

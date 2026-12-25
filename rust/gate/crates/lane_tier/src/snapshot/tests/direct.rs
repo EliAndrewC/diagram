@@ -37,6 +37,18 @@ fn with_origin(w: World) -> (World, PathBuf) {
     (w, origin)
 }
 
+// The worktree the hand-ins are committed in, made at the first ask: a file left there goes into the next hand-in.
+fn hand(w: &World) -> PathBuf {
+    let side = w.root.with_file_name("hand");
+    if !side.is_dir() {
+        git(
+            &w.root,
+            &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+        );
+    }
+    side
+}
+
 // A hand-in of feature 77's `task`: a commit on `staging` holding the feature's tasks.md with `box_line`, its `done` line on the
 // pool's log.
 pub(super) fn handed_in(w: &World, task: &str, box_line: &str, extra: &str) -> String {
@@ -52,13 +64,7 @@ pub(super) fn handed_in_to(
     extra: &str,
 ) -> String {
     let feature = spec.split('-').next().unwrap_or_default();
-    let side = w.root.with_file_name("hand");
-    if !side.is_dir() {
-        git(
-            &w.root,
-            &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
-        );
-    }
+    let side = hand(w);
     git(&side, &["checkout", "-q", "--detach", STAGING]);
     let tasks = format!("specs/{spec}/tasks.md");
     let path = side.join(&tasks);
@@ -468,3 +474,6 @@ mod ticks;
 
 // A picked hand-in whose box main lacks: picked, and ticked by no one but its own hand-in.
 mod carried;
+
+// The audit register's delta check, asked of what main would take before the push.
+mod audited;

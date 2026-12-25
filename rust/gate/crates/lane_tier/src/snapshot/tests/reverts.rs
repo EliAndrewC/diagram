@@ -40,6 +40,7 @@ fn green() -> Make {
     }
 }
 
+// Asserts DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot.
 #[test]
 fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_once() {
     let w = World::new("check-reverts");
@@ -107,6 +108,8 @@ fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_o
 // An eject of a hand-in `develop` never took (the usual eject, of a red snapshot's own change) holds nothing. A reverted file a
 // later commit edits again is held while a line the hand-in added is missing, and moves once the hand-in's lines stand again beside
 // the edit.
+// Asserts DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot.
+// Asserts DEVELOP_KEEPS_TICKED_WORK.edited_file_read_by_lines.
 #[test]
 fn an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held() {
     let w = World::new("check-reverts-not");
@@ -145,6 +148,7 @@ fn an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held(
 
 // A hand-in that only removed lines, its eject putting them back and a later commit editing the file: held while the removed run
 // stands again with its neighbors, moved once it is gone.
+// Asserts DEVELOP_KEEPS_TICKED_WORK.edited_file_read_by_lines.
 #[test]
 fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
     let w = World::new("check-reverts-removed");
@@ -173,6 +177,7 @@ fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
 // An eject that a later repair of the same task in the same snapshot cancels does not refuse, though the repair mended the
 // hand-in's code and so a line it added has changed; the net change against `develop` of the eject's files is written to the
 // attempt as information. A repair a later eject reverts cancels nothing.
+// Asserts DEVELOP_KEEPS_TICKED_WORK.later_repair_cancels.
 #[test]
 fn an_eject_a_later_repair_of_its_task_cancels_does_not_refuse() {
     let w = World::new("check-reverts-repaired");
@@ -228,6 +233,7 @@ fn an_eject_a_later_repair_of_its_task_cancels_does_not_refuse() {
 // The same reverts-develop state - the same ejects still reverting the same files, `develop` where it stood, their repair's lines
 // unchanged - owes its line once, and a later snapshot of it is held red quietly, so the session is not woken at every snapshot
 // while the repair is waited for. It is said again an hour on, or at once when its repair is filed, briefed or handed in.
+// Asserts DEVELOP_KEEPS_TICKED_WORK.said_once_a_state.
 #[test]
 fn the_same_reverts_state_is_owed_once_then_hourly_or_when_its_repair_moves() {
     let w = World::new("check-reverts-quiet");

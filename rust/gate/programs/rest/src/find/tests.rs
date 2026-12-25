@@ -5,7 +5,7 @@ use std::io::{self, Read};
 use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
-use l7r_base::tool::ask;
+use l7r_gate_core::ci::fixtures::{git, held};
 
 use super::cli;
 
@@ -84,21 +84,9 @@ fn another_tree_or_a_revision_is_asked_by_its_option() {
     let at = d.display().to_string();
     let asked = |more: &[&str]| find(&here, &[&["--root", &at], more].concat(), "");
     assert_eq!(asked(&["498"]).0, "specs/498-tasks\n");
-    for words in [
-        &["init", "-q"][..],
-        &["add", "-A"],
-        &[
-            "-c",
-            "user.name=t",
-            "-c",
-            "user.email=t@t",
-            "commit",
-            "-qm",
-            "x",
-        ],
-    ] {
-        assert!(ask(&d, "git", words, "").ok());
-    }
+    held(&d, &[]);
+    git(&d, &["add", "-A"]);
+    git(&d, &["commit", "-qm", "x"]);
     std::fs::remove_dir_all(d.join("specs/498-tasks")).unwrap();
     assert_eq!(asked(&["498"]).2, 1);
     assert_eq!(asked(&["--rev", "HEAD", "498"]).0, "specs/498-tasks\n");

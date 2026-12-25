@@ -15,8 +15,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
     review's place. The tick (at every review tier), the push and the landing's first pass hold it until its close-out row is
     written (`procedure-close-owed`); once it is, its own section's blocks are owed no judgment and `make plan-delta` bundles
     none, and a push ticking two such tasks names each. The builder's stop and the hand-in ask nothing of it: the close-out's
-    process-format runs and quiz are dispatches the session makes after the hand-in, so a hold there would wait on what
-    cannot yet run. Do instead: the close-out, ended by `make procedure-close`.
+    process-format runs are dispatches the session makes after the hand-in, so a hold there would wait on what cannot yet
+    run. Do instead: the close-out, ended by `make procedure-close`.
 - **`push_held`: a box can be ticked by a hand edit of `tasks.md`, which no tick refuses.** It is asked where the spec's
   review gate is, by the push to `main` (`sync-with-main`), the moment work becomes everyone's, and by each first pass, a
   landing's and a hand-in's, over its delta. It reads, at HEAD, each feature whose `specs/` directory the delta touches, its
@@ -95,16 +95,14 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   another, so the declaration is recorded, not proven. A procedure task's row (`"as": "procedure"`) is written by `make
   procedure-close` alone, once it has checked the close-out's evidence: the process-format reply clear under the stopping
   rule (a third run passing when its findings are all new ground), or any round arbiter's ruling on the format trigger
-  (`accept`, `continue` or `process-fault`); the quiz's PASS, `unsampled` refused (the knob
-  `conversion-quiz-every`, which the procedure's plan sets at 1 while the kind is on trial, its basis unexplained, and 5 once the GM moves
-  to batches of five, a GUESS, is not yet built, so every conversion is quizzed); the claims triage's reply; and the task's
-  commits held to its opening check's scope, comment lines alone outside the ident's directory, since a code change there is
-  a guard's or a check's behavior, outside the conversion kind. The feature's records a make target writes are in scope
+  (`accept`, `continue` or `process-fault`); the claims triage's reply; and the task's commits held to its
+  opening check's scope, comment lines alone outside the ident's directory, since a code change there is a guard's or a
+  check's behavior, outside the conversion kind. The feature's records a make target writes are in scope
   whatever they change; the task's commits are those whose subject opens with its id (a `(fix round N)` among them), read
   from where its branch left the integration branches, merges aside. A refusal writes nothing, with no escape. One waiver
   stands: `RULED=<trigger>`, a round arbiter's accept naming the task, waives the scope refusals of the files its ruling
-  names by path, for a close-out refused on files the arbiter has ruled on, recorded in the row; the format, quiz and triage
-  stand, and nothing else waives the scope. Why the waiver takes an `accept` alone, where the format verdict takes any
+  names by path, for a close-out refused on files the arbiter has ruled on, recorded in the row; the format and triage stand,
+  and nothing else waives the scope. Why the waiver takes an `accept` alone, where the format verdict takes any
   ruling, is unexplained.
 - **`escape_when_held`: an escape is read by what it stood aside.** `PLAN_REVIEW_OK="<reason>"`, its reason two words and
   eight characters, the floor every escape shares (`GUARD_ESCAPE_STATES_REASON`'s floor, a ruling, not measured), is for a plan

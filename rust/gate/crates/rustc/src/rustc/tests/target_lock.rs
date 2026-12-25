@@ -73,6 +73,7 @@ fn words(w: &[&str]) -> Vec<String> {
 // A build that took its slot first would hold it with no thread running, its cargo blocked on the tree's own target lock behind
 // another cargo. The fake cargo waits on that lock as cargo does; while it is held the one slot stays free and cargo is not yet started, and
 // once it is let go the call takes the slot and runs.
+// Asserts COMPILER_PLACES_SHARED.no_place_held_idle.
 #[test]
 fn a_call_waits_for_its_tree_s_target_lock_holding_no_slot() {
     let dir = scratch("target-lock-slots");
@@ -109,6 +110,7 @@ fn a_call_waits_for_its_tree_s_target_lock_holding_no_slot() {
 }
 
 // The small lane's call waits the same way, before its lane wait begins.
+// Asserts COMPILER_PLACES_SHARED.no_place_held_idle.
 #[test]
 fn a_small_lane_call_waits_for_the_target_lock_first() {
     let dir = scratch("target-lock-small");
@@ -142,6 +144,7 @@ fn a_small_lane_call_waits_for_the_target_lock_first() {
 
 // Past the slot's ceiling the call stops waiting, says so, and takes its slot, because the slot is for throughput and never a refusal; a
 // lock let go, or one of another build directory, is no wait at all.
+// Asserts COMPILER_PLACES_SHARED.no_place_held_idle.
 #[test]
 fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
     let target = scratch("target-lock-ceiling");
@@ -187,6 +190,7 @@ fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
 // with `eprint!`, which a test cannot read back, so they are read where `around` gets them: `wait_free` over the lock the call's cargo
 // takes (`lock_of`), with the call's own slots and the lock held, says the two notices and the ceiling's line at their seconds. Then
 // `around` itself, on those slots, waits the same to the ceiling and takes the slot.
+// Asserts COMPILER_PLACES_SHARED.no_place_held_idle.
 #[test]
 fn a_wide_call_past_the_ceiling_says_so_and_takes_its_slot() {
     let (root, _, _) = two_crates();
@@ -251,6 +255,7 @@ fn the_lock_is_the_profile_s_build_directory_s() {
 // A call in line for a token waited out its build directory before it joined the line; by the time a token is freed, another build of
 // the tree may hold the directory, by cargo's lock or by the turn of a call whose cargo has not locked yet. It gives the token back, so
 // that another tree's build may start on it, stands in no line meanwhile, and joins once the directory is free, holding its turn.
+// Asserts COMPILER_PLACES_SHARED.no_place_held_idle.
 #[test]
 fn a_call_given_a_token_while_its_target_is_held_gives_it_back_and_waits() {
     // (looked at until so: a child another test forks may hold a copy of a lock just let go, as `let_go` says)

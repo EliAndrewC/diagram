@@ -52,6 +52,7 @@ fn pair(a: &str, b: &str) -> [String; 2] {
 
 // The held change is left out with those built on it, the rest picked in the chain's order; a merge that brings a held change
 // leaves with it.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too.
 #[test]
 fn the_held_change_and_those_built_on_it_leave_and_the_rest_is_picked_in_order() {
     let mut d = desc(&["a", "b", "m", "c", "d"], &["b"]);
@@ -65,6 +66,7 @@ fn the_held_change_and_those_built_on_it_leave_and_the_rest_is_picked_in_order()
 }
 
 // A copy that an earlier hold-out picked is held, and named built on, as the change it was picked from.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too.
 #[test]
 fn a_copy_is_held_and_built_on_as_its_change() {
     let mut d = desc(&["a2", "b2"], &["a"]);
@@ -77,6 +79,7 @@ fn a_copy_is_held_and_built_on_as_its_change() {
 }
 
 // A fix-up whose pick stops is taken by its hunks, dropped where none can be taken, and never read as built on.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too.
 #[test]
 fn a_stopped_fix_up_is_taken_by_hunks_or_dropped() {
     let d = desc(&["a", "f"], &["a"]);
@@ -92,6 +95,7 @@ fn a_stopped_fix_up_is_taken_by_hunks_or_dropped() {
 
 // A fix-up that touches what a held change made is not picked, since a clean pick would lay those paths. It goes straight to its
 // hunks, and the commits after it are picked as ever.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too.
 #[test]
 fn a_bare_fix_up_is_taken_by_hunks_without_a_pick() {
     let mut d = desc(&["a", "f", "z"], &["a"]);

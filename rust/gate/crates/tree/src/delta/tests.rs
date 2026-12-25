@@ -273,3 +273,19 @@ fn a_short_engine_list_names_every_path_and_no_more() {
     };
     assert_eq!(d.reason(), "1 engine path(s) in our delta: l7r/a.py");
 }
+
+// An engine file moved out of the engine's directories is in the delta by both its paths, whatever the user's `diff.renames` says:
+// listed by its new path alone, the push would take the DIRECT route and land with no gate.
+#[test]
+fn an_engine_file_moved_out_of_the_engine_takes_the_gated_route() {
+    // Asserts PAID_CI_RUN_CONDITIONS.route_by_delta.
+    let dir = repo("delta-moved");
+    git(&dir, &["config", "diff.renames", "true"]);
+    put(&dir, "specs/.keep", "");
+    git(&dir, &["mv", "rust/phases/m.rs", "specs/m.rs"]);
+    commit(&dir);
+    let moved = super::compute_delta(&dir, "base").unwrap();
+    assert_eq!(moved.engine, ["rust/phases/m.rs"]);
+    assert!(moved.files.contains(&"specs/m.rs".to_owned()));
+    assert_eq!(moved.route(), "GATED");
+}

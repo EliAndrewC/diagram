@@ -72,6 +72,8 @@ a builder's first cover is cold. Falsifier: first-attempt coverage reds in a cha
 more than 2 in a week; or the step passing a median of 3 minutes a builder (the 2026-11-26 amendment's bar); or a memguard kill
 whose holder is a builder's coverage build.
 
+<!-- PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept -->
+<!-- PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage -->
 **AMENDED 2026-12-18 (489 T61) - a crate's tests are not run twice for one builder's checks.** Of 13,179 s of checks rerun with no
 edit between (28 pairs, 2026-12-17T21:00Z to 12-18T15:16Z; from the `Phase` lines, slot waits included), 1,920 s
 was dependents' filtered tests already green. So a filtered run keeps its own green, never the crate's; and where a coverage step

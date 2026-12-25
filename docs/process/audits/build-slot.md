@@ -37,6 +37,8 @@ covers: SAID_S
 covers: LOOK_S
 covers: UNSEEN_S
 ---
+<!-- PROCESS: COMPILER_PLACES_SHARED.one_pool -->
+<!-- PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back -->
 
 451 T284 (`rust/gate/crates/rustc/src/rustc/slot.rs`; the readers' category in
 `rust/gate/crates/measure_where/src/measure/where_time/columns.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a build slot instead of a builder cap (451 T284)". Each cargo call of `l7r-gate rust` that compiles - a

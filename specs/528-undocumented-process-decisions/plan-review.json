@@ -881,6 +881,717 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T18": {
+   "section_sha256": "aa79532041f694d283f4614c61d66b10ce9e08fb891448afb92ba2beadad611b",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-ident",
+     "summary": "A new ident, DEAD_RUNNER_RESTARTS_ITSELF, with five rules, apart from COORDINATOR_KEPT_AWAKE, LANE_STOPPED_BY_COMMAND and LANE_HOLD_RELEASED",
+     "class": "within",
+     "why": "The GM asked for undocumented features to become new idents or new rules, and to check first whether another decision already holds them; the section weighs the three neighbors and says why none does (FR-003)."
+    },
+    {
+     "id": "D-merge",
+     "summary": "Findings 04.17 and 12.59 are documented as one rule read twice",
+     "class": "within",
+     "why": "Merging duplicates is what the GM's second message asks for; both findings still get an outcome (FR-002)."
+    },
+    {
+     "id": "D-02.15",
+     "summary": "Finding 02.15, named by the survey under LANE_CARRIED_PAST_A_STICK, is documented here; that group's own file is not touched",
+     "class": "within",
+     "why": "The finding stands in this group's file and is documented, once; nothing asked for is dropped."
+    },
+    {
+     "id": "D-sites",
+     "summary": "Citations go in supervise.rs, revive.rs, repeat.rs, tiers.rs and the tests that assert a rule; knobs.json takes no comment, so its keys' constants cite",
+     "class": "within",
+     "why": "FR-005 asks that the code carrying a finding cite it; a JSON file cannot hold a comment and the constants that carry the same settings do cite, so no carried rule goes uncited."
+    },
+    {
+     "id": "D-reasons",
+     "summary": "Reasons come from named task lines and plan sections; where none gives one, why.md says so",
+     "class": "within",
+     "why": "This is FR-004 as written."
+    },
+    {
+     "id": "D-limits",
+     "summary": "Two behaviors (restart-s has no effect until under the supervisor's own wait; a runner started soon after a gave-up gets no restart of its own) are stated in why.md and not changed or made tasks",
+     "class": "within",
+     "why": "The request is to document the current state and FR-006 forbids a behavior change. As the section describes them they are limits of how the wait and the cap work, not wrong outcomes, so FR-006's 'a fault found becomes a task' is not reached; they are disclosed, not left out."
+    },
+    {
+     "id": "D-measured",
+     "summary": "The first self-assessment run is recorded with its counts, date and method",
+     "class": "within",
+     "why": "Part of documenting an ident's current state; the figures carry a date and a method."
+    },
+    {
+     "id": "D-no-behavior",
+     "summary": "Comments and documents alone; the open memory-line defect stays with 493 T49",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes, and a fault is a task, which this one already is."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T20": {
+   "section_sha256": "6fc3e0992c5598e8925bf5d9b7395263eb725570f6bc9db4afb3182172d2cf0a",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Document the hold as a new ident, DEVELOP_KEEPS_TICKED_WORK, of four rules, rather than as rules of TASK_TICK_BRANCH or NO_KNOWN_REGRESSION_LANDS",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions result in a new ident or new rules, and to check whether each already exists in another decision; the plan makes that check against two neighbors and gives the distinction."
+    },
+    {
+     "id": "D2",
+     "summary": "Document two choices beyond the finding: edited_file_read_by_lines and said_once_a_state",
+     "class": "within",
+     "why": "The request is to find all of the undocumented decisions and rules and document them; these are standing choices in the same file with no card."
+    },
+    {
+     "id": "D3",
+     "summary": "Leave 'an eject reverts nothing develop holds' to RED_CHANGE_TAKEN_OFF_STAGING, T38",
+     "class": "within",
+     "why": "It stays in the feature under a named task, and documenting it here too would make the duplicate the GM warned of on 2026-12-24."
+    },
+    {
+     "id": "D4",
+     "summary": "Record that a hand-written revert is not seen by the hold, in why.md, and file nothing",
+     "class": "within",
+     "why": "The request is to document the current state and FR-006 permits documentation and comments only; the limit is stated openly and the building task asked for the lane's own ejects."
+    },
+    {
+     "id": "D5",
+     "summary": "Cite reverts.rs at each rule and its tests; name the caller snapshot.rs in ident.json without a citation",
+     "class": "within",
+     "why": "FR-005 asks for citations in the code that carries the finding. The plan places every one of the four rules in reverts.rs and cites each there; snapshot.rs only calls it and is still named in the ident's record."
+    },
+    {
+     "id": "D6",
+     "summary": "Change documents and comments alone, no tool's behavior",
+     "class": "within",
+     "why": "FR-006, and the GM's 'as a documentation task'."
+    },
+    {
+     "id": "D7",
+     "summary": "Take the rules and reasons from the code, its tests, the plan sections of the 477 tasks and the lane's log, replacing a citation that was a GUESS",
+     "class": "within",
+     "why": "FR-004: reasons come from named sources."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T30": {
+   "section_sha256": "b832a293abae15c358898049fa1191f55682e7dc5d145787eb89cc0366f064c6",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-own-ident",
+     "summary": "The findings become a new ident, STOP_HOOKS_TIME_BUDGET, after the four nearest decisions were checked and found to hold neither the rule nor its reason",
+     "class": "within",
+     "why": "The GM asked for new idents or rules, and for a check whether another process decision already holds it; FR-003 sends placement through the checklist, and the check is recorded in history.md."
+    },
+    {
+     "id": "D2-rules",
+     "summary": "Five rules: stop_under_a_second, llm_check_apart, other_hook_asked_why, guard_seconds_kept, whole_time_kept, each with a named source",
+     "class": "within",
+     "why": "The GM asked for decisions and their rules to be documented; FR-004 asks for a named source and each rule has one. How the group's findings divide into rules is authoring."
+    },
+    {
+     "id": "D3-test-stated-as-is",
+     "summary": "The card and why.md say the test of the second is ignored in ordinary runs and run by hand alone, so nothing holds the second today, although the findings call it a hold",
+     "class": "within",
+     "why": "The GM asked to document the current state of it; this corrects the finding to the code as it stands."
+    },
+    {
+     "id": "D4-citations",
+     "summary": "Cite in timing.rs, stop_budget.rs and the two transcript readers' CHUNK in place of GUESS or NONE; tests of the rows and the second name their rule; the readers' own tests listed as untested by design",
+     "class": "within",
+     "why": "The annotation in the code the GM asked for, and FR-005. The readers' tests are declared in the ident's files, not dropped silently."
+    },
+    {
+     "id": "D5-guide-corrected",
+     "summary": "rust/guard/guide/01-crate.md now says the second is computing and waiting together, not CPU alone",
+     "class": "within",
+     "why": "Documentation brought to the current state, as the GM asked; no behavior changes."
+    },
+    {
+     "id": "D6-self-assessment-script",
+     "summary": "The ident's self-assessment is a script over the guard log's rows (measurements/stop-times.sh), with a first run recorded",
+     "class": "within",
+     "why": "A read-only measurement kept with the ident's documentation; it changes no tool and takes nothing from what was asked."
+    },
+    {
+     "id": "D7-words-named-not-quoted",
+     "summary": "The GM's words are named by source and date, never quoted, in the ident's files",
+     "class": "within",
+     "why": "FR-004 asks that a reason come from a named source, which naming the request file and date does; the request asks for no quotation."
+    },
+    {
+     "id": "D8-slow-stop-guards-filed",
+     "summary": "The Stop's guards running past their second are not fixed here but filed as 527 T69, before 494 T20",
+     "class": "within",
+     "why": "The GM asked for a documentation task and FR-006 limits it to documentation and comments; a behavior fix is outside the request, and the defect is filed with an order."
+    },
+    {
+     "id": "D9-tool-events-and-rows-filed",
+     "summary": "The tool events' slow guards and the short life of the rows' file are not fixed here but filed as 527 T70",
+     "class": "within",
+     "why": "Same as D8: a behavior change is outside a documentation task, and it is filed rather than left unsaid."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T16": {
+   "section_sha256": "c767f5b6c7100fbff726444433763ed99cdb01ea895546e64e93eaa1cfbbbe19",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "ONE_AGENT_PER_JOB is a new ident with rules one_tier_cycle_a_batch and one_drafter_a_feature",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to become new idents or new rules; FR-003 documents each finding under the ident the placement checklist gives."
+    },
+    {
+     "id": "D2",
+     "summary": "Findings 01.5 and 12.48 are documented as one rule",
+     "class": "within",
+     "why": "Both findings are covered and get an outcome; the GM's second message asks that duplicates be avoided."
+    },
+    {
+     "id": "D3",
+     "summary": "Finding 01.6 goes to a second new ident, COORDINATOR_HANDOVER_NOTE, though the task line names one ident",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words; the finding is still documented, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "D4",
+     "summary": "The handover card also carries states_from_targets, gm_words_carried and three GUESS bounds, which the finding does not state",
+     "class": "within",
+     "why": "Adds undocumented rules found in the code: the GM asked to find all of them and document the current state. A bound with no recorded reason stated as a GUESS fits FR-004."
+    },
+    {
+     "id": "D5",
+     "summary": "Five standing idents are weighed and rejected, with a reason for each, 12.48's proposed WHO_MAY_WRITE_WHERE included",
+     "class": "within",
+     "why": "This is the check for an existing decision that the GM's second message asks for."
+    },
+    {
+     "id": "D6",
+     "summary": "Citations go to the guard files, handover code, tests, suite, make target and audit entries; amending.rs GUESS citations are re-pointed and the POOL_TREES_KEPT_BUSY card names the note's owner",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for, FR-005."
+    },
+    {
+     "id": "D7",
+     "summary": "Documents and comments alone; the fault behind the one concurrent spec-cycle pair is recorded as already fixed by 502 T36, so no new task",
+     "class": "within",
+     "why": "FR-006 states the same limit, and a fault already fixed owes no task."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is process-idents green, each finding with an outcome, and a code diff of comments alone; a red run is recorded and the task set down, a cannot-be-done claim going to the arbiter",
+     "class": "within",
+     "why": "Matches SC-001, SC-002 and SC-004. It does not waive SC-003, which the spec still owes."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T31": {
+   "section_sha256": "3b66e22fa6805ea21199b03ffe3e81c25f0842e0f50fc6a6a59e3cdec4f3834f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "A new ident of its own, LANDING_WRITES_NO_TRACKED_FILE, after weighing four neighbouring idents",
+     "class": "within",
+     "why": "The request asks for new idents where the work is effectively a new process decision and for a check against existing ones; the section makes that check and points to the neighbors for their own parts (FR-003)."
+    },
+    {
+     "id": "five-rules",
+     "summary": "Five rules: push_adds_nothing, compared_file_by_hand_in, rest_filed_to_staging, landing_tree_put_back, filed_claims_row_answers",
+     "class": "within",
+     "why": "Documents the current state as the code stands, which the request and FR-003 ask for; 486 D7 as quoted carries the split."
+    },
+    {
+     "id": "two-findings-one-decision",
+     "summary": "Both findings are documented as one decision, and neither is dropped",
+     "class": "within",
+     "why": "Both come from 486 D7 and each still gets its outcome (FR-002)."
+    },
+    {
+     "id": "name-not-taken",
+     "summary": "The name STATE_WRITTEN_BY_ITS_HAND_IN is not used, since part of the records is filed and not handed in",
+     "class": "within",
+     "why": "A naming choice the request leaves open."
+    },
+    {
+     "id": "rules-beyond-findings",
+     "summary": "States two rules the findings leave out: the claims gate reads the filed rows, and a filing held back is never said as filed",
+     "class": "within",
+     "why": "FR-003 asks for the current state of the decision, so rules the code already holds belong on the card."
+    },
+    {
+     "id": "citations",
+     "summary": "Cited in comments in the named files of land_run, land_hand_in, land_filing and claims, and each test names its rule",
+     "class": "within",
+     "why": "The annotation in the code the request asks for (FR-005)."
+    },
+    {
+     "id": "reasons",
+     "summary": "Reasons from 486's request, D3, D7, its tasks' plan sections and code comments; why.md says the compared/not-compared split is the plan's choice with no measurement",
+     "class": "within",
+     "why": "FR-004: a named source, and an unmeasured reason said to be so. D7 itself calls the rule the plan's choice."
+    },
+    {
+     "id": "comments-only",
+     "summary": "No tool's behavior changes; comments and documents alone",
+     "class": "within",
+     "why": "FR-006, and the request calls it a documentation task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T38": {
+   "section_sha256": "2974a37a8baf98fdf07ac48f67035c6d7c2ae9395d9ff34fa713b41915d79d98",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-two-idents",
+     "summary": "The group's 4 findings become two new idents, RED_CHANGE_TAKEN_OFF_STAGING (03.3, 03.4, 08.13) and FIXUP_MERGED_BY_ITS_BUILDER (07.20), with the ten rules named",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding needs; all 4 findings are placed and none dropped. The task line's one name is the session's build, not the GM's words, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "D-no-standing-ident",
+     "summary": "Four standing idents were considered and none taken as the home; each history.md says why",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for in his second message, recorded rather than skipped."
+    },
+    {
+     "id": "D-08.13-here",
+     "summary": "Finding 08.13 is documented as a rule here and not in RED_BATCH_SEARCH",
+     "class": "within",
+     "why": "A placement under FR-003; the finding is documented either way."
+    },
+    {
+     "id": "D-citation-sites",
+     "summary": "Citations in eject_revert.rs, develop.rs, candidate.rs, rests.rs, fixup/merge.rs and builder/fixup.md, with the tests naming the rule they assert",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry a finding cite it."
+    },
+    {
+     "id": "D-reverts-not-cited",
+     "summary": "Finding 03.4's site lane_tier/src/snapshot/reverts.rs is not cited here; left to the task of DEVELOP_KEEPS_TICKED_WORK's group (its finding 02.10)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A site the survey listed goes uncited by this task. FR-005 asks a citation of code that carries the finding; as the plan describes it, this file carries another rule (a snapshot that already reverts what develop holds), so citing it here would name the wrong decision. It is not dropped: finding 02.10 is a listed finding, and FR-005 and SC-001 bind its task to cite it and give it an outcome. Rests on the plan's description of the file, which the bundle does not show."
+    },
+    {
+     "id": "D-reasons-named",
+     "summary": "Reasons come from the named tasks and decisions of 461, 464, 477, 497 and 499; where none gives one the file says so",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D-self-assessment",
+     "summary": "Each ident gets a self-assessment script and a first run, dated 2026-12-25 with its method",
+     "class": "within",
+     "why": "Part of documenting the current state by the format; the figures carry a one-shot label."
+    },
+    {
+     "id": "D-no-behavior-change",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006 and SC-004."
+    },
+    {
+     "id": "D-found-and-left",
+     "summary": "A lint fix-up the lane commits itself is not merged early; left as the open task 497 T56, no new task filed",
+     "class": "within",
+     "why": "FR-006: a fault found becomes a task, and by the plan's account it already is one."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T48": {
+   "section_sha256": "f2b9a1a11ff9550fb105d3632d424f6d2a685a403e25534be6c2552022561df5",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The group's findings are read against the code and records and documented as one new decision and one rule of a standing one; documents and comments alone change",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as a documentation task with annotation in the code; FR-006 limits code changes to comments."
+    },
+    {
+     "id": "D1",
+     "summary": "A new ident, TOOL_BUILD_SHARED_BY_CONTENT, instead of placing the findings under HOOK_AND_GUARD_BRANCH as most of them proposed",
+     "class": "within",
+     "why": "The request allows either a new ident or a new rule. A finding's proposed ident is not binding, and the section gives a separation test (either can change with the other unchanged). Nothing is left undocumented."
+    },
+    {
+     "id": "D2",
+     "summary": "Eight rules, with three that share one reason kept apart because each has its own exception",
+     "class": "within",
+     "why": "Granularity of the rules; the overlap is weighed openly, as the GM's second message asks, and no content is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "Finding 11.12 goes to HOOK_AND_GUARD_BRANCH as failed_build_opens_repair, and that ident's guard_from_develop is brought up to the code",
+     "class": "within",
+     "why": "A new rule on an existing decision and a stale card corrected to the current state are both what was asked (FR-002, FR-003)."
+    },
+    {
+     "id": "D4",
+     "summary": "The store's three numbers are recorded as values and labeled guesses; UNBUILT, SUITE_RUN, the waits and the look's clock keep their NONE or GUESS marks",
+     "class": "within",
+     "why": "The numbers left off choose nothing about how the work is done, so they are not process decisions or rules; they keep a mark in the code. No constant moves."
+    },
+    {
+     "id": "D5",
+     "summary": "Where a reason or the GM's words are not in a request file, history.md names the audit entry or commit that holds them",
+     "class": "within",
+     "why": "This is FR-004's named source."
+    },
+    {
+     "id": "D6",
+     "summary": "Each rule is cited where it is carried and named by an existing test; no fault of the code was found",
+     "class": "within",
+     "why": "This is the annotation the GM asked for and FR-005; using tests that already ran the rule adds no behavior."
+    },
+    {
+     "id": "Exits and done",
+     "summary": "Done is process-idents passing, each rule cited and test-named, and no finding without an outcome; one hand-in",
+     "class": "within",
+     "why": "It matches SC-001 and SC-002 and leaves out no finding of the group."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T49": {
+   "section_sha256": "55133cf505f61bffe71dd607f2d4d9c32ae99bacde4afa6ee7e21e841988b90c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-T49a",
+     "summary": "Three rules, one per survey finding; what counts as a document or comment and the commit the work is read from stand in why.md as bounds of code_turned_back",
+     "class": "within",
+     "why": "All 3 findings the task line names become rules; the bounds are still documented, so nothing found is dropped (FR-003)."
+    },
+    {
+     "id": "D-T49b",
+     "summary": "An ident of its own rather than rules under MEASURED_MAX_BUILDERS, BUILDER_TREES_FROM_POOL or WHO_MAY_WRITE_WHERE",
+     "class": "within",
+     "why": "The request asks for a new ident or new rules, and for a check whether another decision already holds it; the plan makes that check against the three neighbors and says what each decides."
+    },
+    {
+     "id": "D-T49c",
+     "summary": "Cited at the guard, compiling steps' refusal, wrapper, hand-in, comments rule, turn-back and common.md, and in their tests; the rest listed in ident.json with why",
+     "class": "within",
+     "why": "The request asks for annotation in code and documentation; every carrier the plan names is cited, and the remaining sites are accounted for by name with a reason, not silently left (FR-005)."
+    },
+    {
+     "id": "D-T49d",
+     "summary": "First measurement from the pool's and guard's logs, with a trigger labeled a GUESS",
+     "class": "within",
+     "why": "Documents the current state; the figures carry dates and method, and the unsourced trigger is labeled as such rather than given a reason (FR-004)."
+    },
+    {
+     "id": "not-fixed-here",
+     "summary": "The guard's 12 refusals of commands that compile nothing are filed as 527 T72, not fixed in this task",
+     "class": "within",
+     "why": "The GM asked for this 'as a documentation task' and FR-006 allows documentation and comments alone; the fault is filed with a landing point (before T93), not dropped."
+    },
+    {
+     "id": "approach-constraints",
+     "summary": "Findings re-read in code and sources, comments and documents alone, reasons only from an opened source, the GM's words named and not quoted",
+     "class": "within",
+     "why": "Follows FR-003, FR-004 and FR-006; naming rather than quoting the GM's words takes nothing from what was asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T22": {
+   "section_sha256": "fb054624b8c274140c9b76c9d69983de6e4ade0a8d9f5830a067ec223c78f903",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The group's findings become a new ident, FILING_STRAIGHT_TO_DEVELOP, compared with three neighboring idents first",
+     "class": "within",
+     "why": "The request asks for a new ident where a feature is effectively a new process decision, and for a check that no existing decision already holds it; the block names the neighbors and why none covers this."
+    },
+    {
+     "id": "D2",
+     "summary": "Five rules; findings 01.9, 07.21 and 11.27 are written as one rule with its exceptions",
+     "class": "within",
+     "why": "Merging three readings of one rule is the GM's own duplicate check of 11:58 PM; every finding still gets an outcome (FR-002, step 9)."
+    },
+    {
+     "id": "D3",
+     "summary": "The promotion's rule (a green snapshot merged with the filings) stands in this ident",
+     "class": "within",
+     "why": "Placement of a rule under FR-003; it is documented, not dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "Citations at the four fast_track files and kept.rs, and in the tests that assert a rule",
+     "class": "within",
+     "why": "The annotation in the code the GM asked for, FR-005."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons taken from named task lines, 498's FR-014 and head comments; an unrecorded one is said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D6",
+     "summary": "The card documents the code as it stands, including that a cleanly merging change of what stands is laid at once, and history.md says the GM thought such a change probably goes through staging, which open task 498 T16 does",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; FR-006 bars a behavior change here and sends a fault to a task, which already exists. The difference is disclosed, not presented as settled."
+    },
+    {
+     "id": "D7",
+     "summary": "The first self-assessment run is a count of make file-staged replies from the transcripts, its figures kept in history.md and its run",
+     "class": "within",
+     "why": "Part of documenting the decision in the project's format; it withholds nothing asked for."
+    },
+    {
+     "id": "D8",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006 and SC-004; the GM called it a documentation task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T24": {
+   "section_sha256": "31faa977fd96d910dbb4bd342f558e0926b8d9f24b229dcbc8a6fe8b29e3c887",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The group becomes one new ident, LANE_AGENT_ENDED_BY_RUNNER, with six rules cited in the code that carries them and in its tests",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions get a new ident or new rules, documented as they stand and annotated in the code; FR-003 and FR-005 say the same."
+    },
+    {
+     "id": "D2",
+     "summary": "The ident has another name than the survey's FINISHED_BUILDER_PROCESS_ENDED, because the group also holds a silent builder",
+     "class": "within",
+     "why": "The survey's name is the session's working label, not the GM's words; FR-003 leaves the ident to the placement checklist. All of the group's findings stay covered."
+    },
+    {
+     "id": "D3",
+     "summary": "One ident for the finished and the silent builder, not two",
+     "class": "within",
+     "why": "How rules are grouped under idents is left open by the request and the spec; nothing goes undocumented by it."
+    },
+    {
+     "id": "D4",
+     "summary": "The silent builder is not placed under HEADLESS_SESSION_RESUMED, where the survey put it",
+     "class": "within",
+     "why": "This is the check against existing decisions the GM asked for on 2026-12-24, with its reason stated: resuming a session and ending one for good are different decisions. The finding is still documented."
+    },
+    {
+     "id": "D5",
+     "summary": "Two rules past the findings, done_work_ends_it and own_make_holds_end, are stated here, and their passage moves from POOL_TREES_KEPT_BUSY's why.md, leaving a pointer and its history",
+     "class": "within",
+     "why": "They are choices no card states, which is what the GM asked to have found and documented; moving the passage and leaving a pointer avoids the duplicates the GM named."
+    },
+    {
+     "id": "D6",
+     "summary": "Reasons come from named commits, task lines and plan sections; where none is given, why.md says so",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D7",
+     "summary": "Comments and documents alone change; no tool's behavior does",
+     "class": "within",
+     "why": "FR-006 and SC-004 as written; the GM called it a documentation task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T26": {
+   "section_sha256": "e12219fe5d3344d5a20442b92804808f11248a2eeb2ec0ecbaeec52ea2417a8d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "The finding becomes a new ident, FLOW_TEST_EXTENDED_WITH_LANE, after four standing idents and two survey groups are weighed in history.md",
+     "class": "within",
+     "why": "The GM asked that effectively new decisions get a new ident, and that existing decisions be checked first; FR-003 places it by the checklist."
+    },
+    {
+     "id": "three-rules",
+     "summary": "Three rules: the finding's, what the test runs for real, and red_case_names_its_fix, which the survey left out",
+     "class": "within",
+     "why": "The request is for all the decisions and rules made since the idents were assigned; a missed rule already stated in the code's head and in 486 D1 adds to the record and drops nothing."
+    },
+    {
+     "id": "untested-by-design",
+     "summary": "No flow case cites a rule; the folder is listed in untested_by_design, and the heads of flow.rs and flow/tests.rs, the builder brief and the guides carry the citations",
+     "class": "within",
+     "why": "FR-005 asks citation where a finding is carried; the cases assert other decisions' steps, and the files that state these rules cite them."
+    },
+    {
+     "id": "asked-not-refused",
+     "summary": "The card marks the extension rule as asked by a line, with no check behind it",
+     "class": "within",
+     "why": "This is the current state, which the GM asked to have documented, and 486 D1's own choice; FR-006 bars adding a check here."
+    },
+    {
+     "id": "table-corrected",
+     "summary": "The case table of lane/src/flow/CLAUDE.md gains the case files it left out",
+     "class": "within",
+     "why": "A documentation correction in a guide that carries the rule; FR-006 allows documentation changes and no behavior moves."
+    },
+    {
+     "id": "share-measured-no-fault",
+     "summary": "The share of lane commits that changed the flow test is stated (9 of 31 before, 136 of 320 after), said to be no count of cases owed, and no fault is filed",
+     "class": "within",
+     "why": "The request is to document decisions, not to audit past compliance; the figure is disclosed with its limit, and FR-006's task is owed for a fault found, which the count does not show."
+    },
+    {
+     "id": "reason-sources",
+     "summary": "The reason is sourced to 486 request.md and the choice of a line over a check to 486 D1",
+     "class": "within",
+     "why": "FR-004 asks for a named source, and both are named."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T53": {
+   "section_sha256": "cb8dcca65f883eb5d92da0dd513f8fcb17556ad88280d8c0ef942b2f613ee89d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All findings but 05.15 go under CHECKS_RERUN_ONLY_WHAT_CHANGED; its summary stays and the card is grouped in two",
+     "class": "within",
+     "why": "FR-003 places each finding by the placement checklist; the GM asked for either a new ident or a new rule, and grouping is presentation"
+    },
+    {
+     "id": "D2",
+     "summary": "Four rules added under the survey's names",
+     "class": "within",
+     "why": "This is the documentation the GM asked for (FR-003)"
+    },
+    {
+     "id": "D3",
+     "summary": "A fifth rule, whole_left_to_coverage, added past the survey",
+     "class": "within",
+     "why": "The GM asked for all such choices since the idents were made to be found and documented; this adds one no card stated and drops nothing"
+    },
+    {
+     "id": "D4",
+     "summary": "Finding 05.15 is left to CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing, with no second rule here",
+     "class": "within",
+     "why": "The finding still has a rule that documents it, as FR-002 requires, and the GM's second message asks for a check whether a rule already exists in another decision"
+    },
+    {
+     "id": "D5",
+     "summary": "builder_runs_reached_tests is recorded as the GM's request, its form chosen by measurement",
+     "class": "within",
+     "why": "FR-004: the reason comes from a named source, 489's request.md"
+    },
+    {
+     "id": "D6",
+     "summary": "Known limits of the reach and of the tree-reader scan are written in why.md, and no task is opened for them",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented and FR-006 bars a behavior change; its task duty is for a fault found, and the plan says the code already states both as known limits"
+    },
+    {
+     "id": "D7a",
+     "summary": "Rules are cited in the files that carry them, the Makefile target, the checks crate's readers and the 489 T61 amendment; other crates' readers lists are not cited one by one",
+     "class": "within",
+     "why": "FR-005 asks for a citation where a finding is carried; the code that reads the lists carries the rule and is cited, and a crate's list is its input"
+    },
+    {
+     "id": "D7b",
+     "summary": "Tests that read the command line or word a green's time stand in untested_by_design; the rest name their rule",
+     "class": "within",
+     "why": "Neither the request nor the spec asks every test to name a rule; approach item 9 still has each rule named by a test"
+    },
+    {
+     "id": "D8",
+     "summary": "The two new Reopens shares are guesses and are written as guesses",
+     "class": "within",
+     "why": "FR-004: what has no recorded source is said to have none"
+    },
+    {
+     "id": "approach",
+     "summary": "Documents and comments alone change; done when process-idents passes, each rule is cited and no finding lacks an outcome",
+     "class": "within",
+     "why": "FR-006, FR-002 and SC-002 restated"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T06": {
+   "section_sha256": "4e65f7f2ccc1595d4389915e38915c65d8f57a4719368c28539ceff7617a5c83",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "one-ident",
+     "summary": "One new ident, COMPILER_PLACES_SHARED, of sixteen rules, not three idents; standing idents weighed and the reasons kept in history.md",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules after checking whether an existing decision already holds them; FR-003 leaves the ident to the placement checklist, which the block names."
+    },
+    {
+     "id": "refresh-to-other-ident",
+     "summary": "Finding 09.9 becomes refresh_gives_way on TOOL_BUILD_SHARED_BY_CONTENT, not a rule here",
+     "class": "within",
+     "why": "The finding is still documented, once, on the card whose subject it is; this is the duplicate check the GM's second message asks for."
+    },
+    {
+     "id": "beyond-findings",
+     "summary": "one_wait_a_run, which no finding held, is written from slot/stay.rs and its audit part",
+     "class": "within",
+     "why": "It is an undocumented rule of the kind the GM asked to have found and documented; its source is named (FR-004)."
+    },
+    {
+     "id": "stale-comment",
+     "summary": "The nice.rs comment on a builder's share is corrected to what 501 T40 measured",
+     "class": "within",
+     "why": "A comment-only change stating the current state, as FR-006 allows."
+    },
+    {
+     "id": "bare-cargo-left",
+     "summary": "Bare cargo check runs outside the pool are reported in why.md and filed as 527 T75, not mended here",
+     "class": "within",
+     "why": "The request is a documentation task and FR-006 says a fault found becomes a task; the fault is stated and filed, not dropped."
+    },
+    {
+     "id": "code-falls-short-exit",
+     "summary": "Rules are written as the code carries them; where code falls short it is reported, not changed",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 and FR-006 say the same."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -916,6 +1627,66 @@
   },
   "### T19 Approach (checklist part A)": {
    "sha256": "c848cc85cad24c54670add2f548c1411f6389d3e2c272145b2362ede2aa90bc5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T18 (the survey's group DEAD_RUNNER_RESTARTS_ITSELF: how a dead lane runner is started again, built by 470 T39, 477 T433 and 486 T12, that no card states)": {
+   "sha256": "bd64d9f74f325fd67e934a685eed3e0ca67d9ce36ad0b202d67cac9c4cff58b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "62de49c03b076d3051aa561a5c26373e906d847a7d5b2bde4b897d7614919f07",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "586543f06fbe1ed51542f0a985c43364800034bd5119f797ce0aefcd9306c3a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 (the survey's group FILING_STRAIGHT_TO_DEVELOP: how a filing of the record reaches `develop`, built by 468 T192, that no card states)": {
+   "sha256": "6f4bdf30c075d8ba0caeb453b19b37db056488c9f113e06059e997b2c348a934",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "cc0cf6e71fea2ceec72dd7bbdaaa923f96120dd3972fd2dc485c74f889bd4329",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "e16332330c91d0fc09c0a75430de90c22dd355a9dceaea14475c7b0251a4e4be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T26 (the survey of 2026-12-24 found the flow test that every change to the lane extends asked of builders and held by no decision)": {
+   "sha256": "eb67d23aaf4601ddb79c9b354eeb2253e285a966639d9c049d1994a26f18add7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach": {
+   "sha256": "f95aaa535ec97952ca5264cf615b78a046883734e1d415d79e312695fe04986f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T06 (the survey's findings on the machine's shared compiler places, none on a card)": {
+   "sha256": "7c29a8b9fa2f28345ef95819c95d0aa7a2577b32c8e431c75ff618c76e954bad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach": {
+   "sha256": "43f74a6596d7de60a5779ad91a8487c01f2f71326555bba867ce963a3d9af93e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1729,6 +2500,743 @@
      "summary": "The rules are stated to hold for new-layout decisions only, and why.md says so",
      "class": "within",
      "why": "The GM asked for the current state to be documented; this describes the reach the code has and changes no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T18 (the survey's group DEAD_RUNNER_RESTARTS_ITSELF: how a dead lane runner is started again, built by 470 T39, 477 T433 and 486 T12, that no card states)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-ident",
+     "summary": "A new ident, DEAD_RUNNER_RESTARTS_ITSELF, with five rules, apart from COORDINATOR_KEPT_AWAKE, LANE_STOPPED_BY_COMMAND and LANE_HOLD_RELEASED",
+     "class": "within",
+     "why": "The GM asked for undocumented features to become new idents or new rules, and to check first whether another decision already holds them; the section weighs the three neighbors and says why none does (FR-003)."
+    },
+    {
+     "id": "D-merge",
+     "summary": "Findings 04.17 and 12.59 are documented as one rule read twice",
+     "class": "within",
+     "why": "Merging duplicates is what the GM's second message asks for; both findings still get an outcome (FR-002)."
+    },
+    {
+     "id": "D-02.15",
+     "summary": "Finding 02.15, named by the survey under LANE_CARRIED_PAST_A_STICK, is documented here; that group's own file is not touched",
+     "class": "within",
+     "why": "The finding stands in this group's file and is documented, once; nothing asked for is dropped."
+    },
+    {
+     "id": "D-sites",
+     "summary": "Citations go in supervise.rs, revive.rs, repeat.rs, tiers.rs and the tests that assert a rule; knobs.json takes no comment, so its keys' constants cite",
+     "class": "within",
+     "why": "FR-005 asks that the code carrying a finding cite it; a JSON file cannot hold a comment and the constants that carry the same settings do cite, so no carried rule goes uncited."
+    },
+    {
+     "id": "D-reasons",
+     "summary": "Reasons come from named task lines and plan sections; where none gives one, why.md says so",
+     "class": "within",
+     "why": "This is FR-004 as written."
+    },
+    {
+     "id": "D-limits",
+     "summary": "Two behaviors (restart-s has no effect until under the supervisor's own wait; a runner started soon after a gave-up gets no restart of its own) are stated in why.md and not changed or made tasks",
+     "class": "within",
+     "why": "The request is to document the current state and FR-006 forbids a behavior change. As the section describes them they are limits of how the wait and the cap work, not wrong outcomes, so FR-006's 'a fault found becomes a task' is not reached; they are disclosed, not left out."
+    },
+    {
+     "id": "D-measured",
+     "summary": "The first self-assessment run is recorded with its counts, date and method",
+     "class": "within",
+     "why": "Part of documenting an ident's current state; the figures carry a date and a method."
+    },
+    {
+     "id": "D-no-behavior",
+     "summary": "Comments and documents alone; the open memory-line defect stays with 493 T49",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes, and a fault is a task, which this one already is."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T20 (the survey's finding 02.10: promotion's hold for a reverted, promoted change is documented by no process decision)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Document the hold as a new ident, DEVELOP_KEEPS_TICKED_WORK, of four rules, rather than as rules of TASK_TICK_BRANCH or NO_KNOWN_REGRESSION_LANDS",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions result in a new ident or new rules, and to check whether each already exists in another decision; the plan makes that check against two neighbors and gives the distinction."
+    },
+    {
+     "id": "D2",
+     "summary": "Document two choices beyond the finding: edited_file_read_by_lines and said_once_a_state",
+     "class": "within",
+     "why": "The request is to find all of the undocumented decisions and rules and document them; these are standing choices in the same file with no card."
+    },
+    {
+     "id": "D3",
+     "summary": "Leave 'an eject reverts nothing develop holds' to RED_CHANGE_TAKEN_OFF_STAGING, T38",
+     "class": "within",
+     "why": "It stays in the feature under a named task, and documenting it here too would make the duplicate the GM warned of on 2026-12-24."
+    },
+    {
+     "id": "D4",
+     "summary": "Record that a hand-written revert is not seen by the hold, in why.md, and file nothing",
+     "class": "within",
+     "why": "The request is to document the current state and FR-006 permits documentation and comments only; the limit is stated openly and the building task asked for the lane's own ejects."
+    },
+    {
+     "id": "D5",
+     "summary": "Cite reverts.rs at each rule and its tests; name the caller snapshot.rs in ident.json without a citation",
+     "class": "within",
+     "why": "FR-005 asks for citations in the code that carries the finding. The plan places every one of the four rules in reverts.rs and cites each there; snapshot.rs only calls it and is still named in the ident's record."
+    },
+    {
+     "id": "D6",
+     "summary": "Change documents and comments alone, no tool's behavior",
+     "class": "within",
+     "why": "FR-006, and the GM's 'as a documentation task'."
+    },
+    {
+     "id": "D7",
+     "summary": "Take the rules and reasons from the code, its tests, the plan sections of the 477 tasks and the lane's log, replacing a citation that was a GUESS",
+     "class": "within",
+     "why": "FR-004: reasons come from named sources."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T30 (how long a hook may take was decided and cited nowhere: the findings of STOP_HOOKS_TIME_BUDGET.jsonl)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-own-ident",
+     "summary": "The findings become a new ident, STOP_HOOKS_TIME_BUDGET, after the four nearest decisions were checked and found to hold neither the rule nor its reason",
+     "class": "within",
+     "why": "The GM asked for new idents or rules, and for a check whether another process decision already holds it; FR-003 sends placement through the checklist, and the check is recorded in history.md."
+    },
+    {
+     "id": "D2-rules",
+     "summary": "Five rules: stop_under_a_second, llm_check_apart, other_hook_asked_why, guard_seconds_kept, whole_time_kept, each with a named source",
+     "class": "within",
+     "why": "The GM asked for decisions and their rules to be documented; FR-004 asks for a named source and each rule has one. How the group's findings divide into rules is authoring."
+    },
+    {
+     "id": "D3-test-stated-as-is",
+     "summary": "The card and why.md say the test of the second is ignored in ordinary runs and run by hand alone, so nothing holds the second today, although the findings call it a hold",
+     "class": "within",
+     "why": "The GM asked to document the current state of it; this corrects the finding to the code as it stands."
+    },
+    {
+     "id": "D4-citations",
+     "summary": "Cite in timing.rs, stop_budget.rs and the two transcript readers' CHUNK in place of GUESS or NONE; tests of the rows and the second name their rule; the readers' own tests listed as untested by design",
+     "class": "within",
+     "why": "The annotation in the code the GM asked for, and FR-005. The readers' tests are declared in the ident's files, not dropped silently."
+    },
+    {
+     "id": "D5-guide-corrected",
+     "summary": "rust/guard/guide/01-crate.md now says the second is computing and waiting together, not CPU alone",
+     "class": "within",
+     "why": "Documentation brought to the current state, as the GM asked; no behavior changes."
+    },
+    {
+     "id": "D6-self-assessment-script",
+     "summary": "The ident's self-assessment is a script over the guard log's rows (measurements/stop-times.sh), with a first run recorded",
+     "class": "within",
+     "why": "A read-only measurement kept with the ident's documentation; it changes no tool and takes nothing from what was asked."
+    },
+    {
+     "id": "D7-words-named-not-quoted",
+     "summary": "The GM's words are named by source and date, never quoted, in the ident's files",
+     "class": "within",
+     "why": "FR-004 asks that a reason come from a named source, which naming the request file and date does; the request asks for no quotation."
+    },
+    {
+     "id": "D8-slow-stop-guards-filed",
+     "summary": "The Stop's guards running past their second are not fixed here but filed as 527 T69, before 494 T20",
+     "class": "within",
+     "why": "The GM asked for a documentation task and FR-006 limits it to documentation and comments; a behavior fix is outside the request, and the defect is filed with an order."
+    },
+    {
+     "id": "D9-tool-events-and-rows-filed",
+     "summary": "The tool events' slow guards and the short life of the rows' file are not fixed here but filed as 527 T70",
+     "class": "within",
+     "why": "Same as D8: a behavior change is outside a documentation task, and it is filed rather than left unsaid."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T16 (the survey's findings on a second agent for one job, and on the coordinator's handover file: their rules stood in tasks and audit entries alone)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "ONE_AGENT_PER_JOB is a new ident with rules one_tier_cycle_a_batch and one_drafter_a_feature",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to become new idents or new rules; FR-003 documents each finding under the ident the placement checklist gives."
+    },
+    {
+     "id": "D2",
+     "summary": "Findings 01.5 and 12.48 are documented as one rule",
+     "class": "within",
+     "why": "Both findings are covered and get an outcome; the GM's second message asks that duplicates be avoided."
+    },
+    {
+     "id": "D3",
+     "summary": "Finding 01.6 goes to a second new ident, COORDINATOR_HANDOVER_NOTE, though the task line names one ident",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words; the finding is still documented, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "D4",
+     "summary": "The handover card also carries states_from_targets, gm_words_carried and three GUESS bounds, which the finding does not state",
+     "class": "within",
+     "why": "Adds undocumented rules found in the code: the GM asked to find all of them and document the current state. A bound with no recorded reason stated as a GUESS fits FR-004."
+    },
+    {
+     "id": "D5",
+     "summary": "Five standing idents are weighed and rejected, with a reason for each, 12.48's proposed WHO_MAY_WRITE_WHERE included",
+     "class": "within",
+     "why": "This is the check for an existing decision that the GM's second message asks for."
+    },
+    {
+     "id": "D6",
+     "summary": "Citations go to the guard files, handover code, tests, suite, make target and audit entries; amending.rs GUESS citations are re-pointed and the POOL_TREES_KEPT_BUSY card names the note's owner",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for, FR-005."
+    },
+    {
+     "id": "D7",
+     "summary": "Documents and comments alone; the fault behind the one concurrent spec-cycle pair is recorded as already fixed by 502 T36, so no new task",
+     "class": "within",
+     "why": "FR-006 states the same limit, and a fault already fixed owes no task."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is process-idents green, each finding with an outcome, and a code diff of comments alone; a red run is recorded and the task set down, a cannot-be-done claim going to the arbiter",
+     "class": "within",
+     "why": "Matches SC-001, SC-002 and SC-004. It does not waive SC-003, which the spec still owes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T31 (the survey's group LANDING_WRITES_NO_TRACKED_FILE: where a landing's records go, built by 486 T09, T10, T25 and T26, that no card states)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "A new ident of its own, LANDING_WRITES_NO_TRACKED_FILE, after weighing four neighbouring idents",
+     "class": "within",
+     "why": "The request asks for new idents where the work is effectively a new process decision and for a check against existing ones; the section makes that check and points to the neighbors for their own parts (FR-003)."
+    },
+    {
+     "id": "five-rules",
+     "summary": "Five rules: push_adds_nothing, compared_file_by_hand_in, rest_filed_to_staging, landing_tree_put_back, filed_claims_row_answers",
+     "class": "within",
+     "why": "Documents the current state as the code stands, which the request and FR-003 ask for; 486 D7 as quoted carries the split."
+    },
+    {
+     "id": "two-findings-one-decision",
+     "summary": "Both findings are documented as one decision, and neither is dropped",
+     "class": "within",
+     "why": "Both come from 486 D7 and each still gets its outcome (FR-002)."
+    },
+    {
+     "id": "name-not-taken",
+     "summary": "The name STATE_WRITTEN_BY_ITS_HAND_IN is not used, since part of the records is filed and not handed in",
+     "class": "within",
+     "why": "A naming choice the request leaves open."
+    },
+    {
+     "id": "rules-beyond-findings",
+     "summary": "States two rules the findings leave out: the claims gate reads the filed rows, and a filing held back is never said as filed",
+     "class": "within",
+     "why": "FR-003 asks for the current state of the decision, so rules the code already holds belong on the card."
+    },
+    {
+     "id": "citations",
+     "summary": "Cited in comments in the named files of land_run, land_hand_in, land_filing and claims, and each test names its rule",
+     "class": "within",
+     "why": "The annotation in the code the request asks for (FR-005)."
+    },
+    {
+     "id": "reasons",
+     "summary": "Reasons from 486's request, D3, D7, its tasks' plan sections and code comments; why.md says the compared/not-compared split is the plan's choice with no measurement",
+     "class": "within",
+     "why": "FR-004: a named source, and an unmeasured reason said to be so. D7 itself calls the rule the plan's choice."
+    },
+    {
+     "id": "comments-only",
+     "summary": "No tool's behavior changes; comments and documents alone",
+     "class": "within",
+     "why": "FR-006, and the request calls it a documentation task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T38 (the survey's group RED_CHANGE_TAKEN_OFF_STAGING: how a red change leaves a shared branch, and a fix-up merged by its writer, neither on any card)",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-two-idents",
+     "summary": "The group's 4 findings become two new idents, RED_CHANGE_TAKEN_OFF_STAGING (03.3, 03.4, 08.13) and FIXUP_MERGED_BY_ITS_BUILDER (07.20), with the ten rules named",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding needs; all 4 findings are placed and none dropped. The task line's one name is the session's build, not the GM's words, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "D-no-standing-ident",
+     "summary": "Four standing idents were considered and none taken as the home; each history.md says why",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for in his second message, recorded rather than skipped."
+    },
+    {
+     "id": "D-08.13-here",
+     "summary": "Finding 08.13 is documented as a rule here and not in RED_BATCH_SEARCH",
+     "class": "within",
+     "why": "A placement under FR-003; the finding is documented either way."
+    },
+    {
+     "id": "D-citation-sites",
+     "summary": "Citations in eject_revert.rs, develop.rs, candidate.rs, rests.rs, fixup/merge.rs and builder/fixup.md, with the tests naming the rule they assert",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry a finding cite it."
+    },
+    {
+     "id": "D-reverts-not-cited",
+     "summary": "Finding 03.4's site lane_tier/src/snapshot/reverts.rs is not cited here; left to the task of DEVELOP_KEEPS_TICKED_WORK's group (its finding 02.10)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A site the survey listed goes uncited by this task. FR-005 asks a citation of code that carries the finding; as the plan describes it, this file carries another rule (a snapshot that already reverts what develop holds), so citing it here would name the wrong decision. It is not dropped: finding 02.10 is a listed finding, and FR-005 and SC-001 bind its task to cite it and give it an outcome. Rests on the plan's description of the file, which the bundle does not show."
+    },
+    {
+     "id": "D-reasons-named",
+     "summary": "Reasons come from the named tasks and decisions of 461, 464, 477, 497 and 499; where none gives one the file says so",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D-self-assessment",
+     "summary": "Each ident gets a self-assessment script and a first run, dated 2026-12-25 with its method",
+     "class": "within",
+     "why": "Part of documenting the current state by the format; the figures carry a one-shot label."
+    },
+    {
+     "id": "D-no-behavior-change",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006 and SC-004."
+    },
+    {
+     "id": "D-found-and-left",
+     "summary": "A lint fix-up the lane commits itself is not merged early; left as the open task 497 T56, no new task filed",
+     "class": "within",
+     "why": "FR-006: a fault found becomes a task, and by the plan's account it already is one."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T48 (the survey's findings of one subject, 2026-12-24: when a tool is compiled, and who waits for it)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The group's findings are read against the code and records and documented as one new decision and one rule of a standing one; documents and comments alone change",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as a documentation task with annotation in the code; FR-006 limits code changes to comments."
+    },
+    {
+     "id": "D1",
+     "summary": "A new ident, TOOL_BUILD_SHARED_BY_CONTENT, instead of placing the findings under HOOK_AND_GUARD_BRANCH as most of them proposed",
+     "class": "within",
+     "why": "The request allows either a new ident or a new rule. A finding's proposed ident is not binding, and the section gives a separation test (either can change with the other unchanged). Nothing is left undocumented."
+    },
+    {
+     "id": "D2",
+     "summary": "Eight rules, with three that share one reason kept apart because each has its own exception",
+     "class": "within",
+     "why": "Granularity of the rules; the overlap is weighed openly, as the GM's second message asks, and no content is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "Finding 11.12 goes to HOOK_AND_GUARD_BRANCH as failed_build_opens_repair, and that ident's guard_from_develop is brought up to the code",
+     "class": "within",
+     "why": "A new rule on an existing decision and a stale card corrected to the current state are both what was asked (FR-002, FR-003)."
+    },
+    {
+     "id": "D4",
+     "summary": "The store's three numbers are recorded as values and labeled guesses; UNBUILT, SUITE_RUN, the waits and the look's clock keep their NONE or GUESS marks",
+     "class": "within",
+     "why": "The numbers left off choose nothing about how the work is done, so they are not process decisions or rules; they keep a mark in the code. No constant moves."
+    },
+    {
+     "id": "D5",
+     "summary": "Where a reason or the GM's words are not in a request file, history.md names the audit entry or commit that holds them",
+     "class": "within",
+     "why": "This is FR-004's named source."
+    },
+    {
+     "id": "D6",
+     "summary": "Each rule is cited where it is carried and named by an existing test; no fault of the code was found",
+     "class": "within",
+     "why": "This is the annotation the GM asked for and FR-005; using tests that already ran the rule adds no behavior."
+    },
+    {
+     "id": "Exits and done",
+     "summary": "Done is process-idents passing, each rule cited and test-named, and no finding without an outcome; one hand-in",
+     "class": "within",
+     "why": "It matches SC-001 and SC-002 and leaves out no finding of the group."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T49 (LIGHT_BUILDER_COMPILES_NOTHING: what a light builder's tree may run and hand in)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T49a",
+     "summary": "Three rules, one per survey finding; what counts as a document or comment and the commit the work is read from stand in why.md as bounds of code_turned_back",
+     "class": "within",
+     "why": "All 3 findings the task line names become rules; the bounds are still documented, so nothing found is dropped (FR-003)."
+    },
+    {
+     "id": "D-T49b",
+     "summary": "An ident of its own rather than rules under MEASURED_MAX_BUILDERS, BUILDER_TREES_FROM_POOL or WHO_MAY_WRITE_WHERE",
+     "class": "within",
+     "why": "The request asks for a new ident or new rules, and for a check whether another decision already holds it; the plan makes that check against the three neighbors and says what each decides."
+    },
+    {
+     "id": "D-T49c",
+     "summary": "Cited at the guard, compiling steps' refusal, wrapper, hand-in, comments rule, turn-back and common.md, and in their tests; the rest listed in ident.json with why",
+     "class": "within",
+     "why": "The request asks for annotation in code and documentation; every carrier the plan names is cited, and the remaining sites are accounted for by name with a reason, not silently left (FR-005)."
+    },
+    {
+     "id": "D-T49d",
+     "summary": "First measurement from the pool's and guard's logs, with a trigger labeled a GUESS",
+     "class": "within",
+     "why": "Documents the current state; the figures carry dates and method, and the unsourced trigger is labeled as such rather than given a reason (FR-004)."
+    },
+    {
+     "id": "not-fixed-here",
+     "summary": "The guard's 12 refusals of commands that compile nothing are filed as 527 T72, not fixed in this task",
+     "class": "within",
+     "why": "The GM asked for this 'as a documentation task' and FR-006 allows documentation and comments alone; the fault is filed with a landing point (before T93), not dropped."
+    },
+    {
+     "id": "approach-constraints",
+     "summary": "Findings re-read in code and sources, comments and documents alone, reasons only from an opened source, the GM's words named and not quoted",
+     "class": "within",
+     "why": "Follows FR-003, FR-004 and FR-006; naming rather than quoting the GM's words takes nothing from what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T22 (the survey's group FILING_STRAIGHT_TO_DEVELOP: how a filing of the record reaches `develop`, built by 468 T192, that no card states)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The group's findings become a new ident, FILING_STRAIGHT_TO_DEVELOP, compared with three neighboring idents first",
+     "class": "within",
+     "why": "The request asks for a new ident where a feature is effectively a new process decision, and for a check that no existing decision already holds it; the block names the neighbors and why none covers this."
+    },
+    {
+     "id": "D2",
+     "summary": "Five rules; findings 01.9, 07.21 and 11.27 are written as one rule with its exceptions",
+     "class": "within",
+     "why": "Merging three readings of one rule is the GM's own duplicate check of 11:58 PM; every finding still gets an outcome (FR-002, step 9)."
+    },
+    {
+     "id": "D3",
+     "summary": "The promotion's rule (a green snapshot merged with the filings) stands in this ident",
+     "class": "within",
+     "why": "Placement of a rule under FR-003; it is documented, not dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "Citations at the four fast_track files and kept.rs, and in the tests that assert a rule",
+     "class": "within",
+     "why": "The annotation in the code the GM asked for, FR-005."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons taken from named task lines, 498's FR-014 and head comments; an unrecorded one is said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D6",
+     "summary": "The card documents the code as it stands, including that a cleanly merging change of what stands is laid at once, and history.md says the GM thought such a change probably goes through staging, which open task 498 T16 does",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; FR-006 bars a behavior change here and sends a fault to a task, which already exists. The difference is disclosed, not presented as settled."
+    },
+    {
+     "id": "D7",
+     "summary": "The first self-assessment run is a count of make file-staged replies from the transcripts, its figures kept in history.md and its run",
+     "class": "within",
+     "why": "Part of documenting the decision in the project's format; it withholds nothing asked for."
+    },
+    {
+     "id": "D8",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006 and SC-004; the GM called it a documentation task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T24 (the survey's group FINISHED_BUILDER_PROCESS_ENDED: the runner's ends of a finished and of a silent builder, built by 494 T90 and 477 T515, that no card states)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The group becomes one new ident, LANE_AGENT_ENDED_BY_RUNNER, with six rules cited in the code that carries them and in its tests",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions get a new ident or new rules, documented as they stand and annotated in the code; FR-003 and FR-005 say the same."
+    },
+    {
+     "id": "D2",
+     "summary": "The ident has another name than the survey's FINISHED_BUILDER_PROCESS_ENDED, because the group also holds a silent builder",
+     "class": "within",
+     "why": "The survey's name is the session's working label, not the GM's words; FR-003 leaves the ident to the placement checklist. All of the group's findings stay covered."
+    },
+    {
+     "id": "D3",
+     "summary": "One ident for the finished and the silent builder, not two",
+     "class": "within",
+     "why": "How rules are grouped under idents is left open by the request and the spec; nothing goes undocumented by it."
+    },
+    {
+     "id": "D4",
+     "summary": "The silent builder is not placed under HEADLESS_SESSION_RESUMED, where the survey put it",
+     "class": "within",
+     "why": "This is the check against existing decisions the GM asked for on 2026-12-24, with its reason stated: resuming a session and ending one for good are different decisions. The finding is still documented."
+    },
+    {
+     "id": "D5",
+     "summary": "Two rules past the findings, done_work_ends_it and own_make_holds_end, are stated here, and their passage moves from POOL_TREES_KEPT_BUSY's why.md, leaving a pointer and its history",
+     "class": "within",
+     "why": "They are choices no card states, which is what the GM asked to have found and documented; moving the passage and leaving a pointer avoids the duplicates the GM named."
+    },
+    {
+     "id": "D6",
+     "summary": "Reasons come from named commits, task lines and plan sections; where none is given, why.md says so",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D7",
+     "summary": "Comments and documents alone change; no tool's behavior does",
+     "class": "within",
+     "why": "FR-006 and SC-004 as written; the GM called it a documentation task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T26 (the survey of 2026-12-24 found the flow test that every change to the lane extends asked of builders and held by no decision)",
+    "### T26 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "The finding becomes a new ident, FLOW_TEST_EXTENDED_WITH_LANE, after four standing idents and two survey groups are weighed in history.md",
+     "class": "within",
+     "why": "The GM asked that effectively new decisions get a new ident, and that existing decisions be checked first; FR-003 places it by the checklist."
+    },
+    {
+     "id": "three-rules",
+     "summary": "Three rules: the finding's, what the test runs for real, and red_case_names_its_fix, which the survey left out",
+     "class": "within",
+     "why": "The request is for all the decisions and rules made since the idents were assigned; a missed rule already stated in the code's head and in 486 D1 adds to the record and drops nothing."
+    },
+    {
+     "id": "untested-by-design",
+     "summary": "No flow case cites a rule; the folder is listed in untested_by_design, and the heads of flow.rs and flow/tests.rs, the builder brief and the guides carry the citations",
+     "class": "within",
+     "why": "FR-005 asks citation where a finding is carried; the cases assert other decisions' steps, and the files that state these rules cite them."
+    },
+    {
+     "id": "asked-not-refused",
+     "summary": "The card marks the extension rule as asked by a line, with no check behind it",
+     "class": "within",
+     "why": "This is the current state, which the GM asked to have documented, and 486 D1's own choice; FR-006 bars adding a check here."
+    },
+    {
+     "id": "table-corrected",
+     "summary": "The case table of lane/src/flow/CLAUDE.md gains the case files it left out",
+     "class": "within",
+     "why": "A documentation correction in a guide that carries the rule; FR-006 allows documentation changes and no behavior moves."
+    },
+    {
+     "id": "share-measured-no-fault",
+     "summary": "The share of lane commits that changed the flow test is stated (9 of 31 before, 136 of 320 after), said to be no count of cases owed, and no fault is filed",
+     "class": "within",
+     "why": "The request is to document decisions, not to audit past compliance; the figure is disclosed with its limit, and FR-006's task is owed for a fault found, which the count does not show."
+    },
+    {
+     "id": "reason-sources",
+     "summary": "The reason is sourced to 486 request.md and the choice of a line over a check to 486 D1",
+     "class": "within",
+     "why": "FR-004 asks for a named source, and both are named."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T53 (the survey's findings of one subject, 2026-12-24: a crate's tests that need not run again)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All findings but 05.15 go under CHECKS_RERUN_ONLY_WHAT_CHANGED; its summary stays and the card is grouped in two",
+     "class": "within",
+     "why": "FR-003 places each finding by the placement checklist; the GM asked for either a new ident or a new rule, and grouping is presentation"
+    },
+    {
+     "id": "D2",
+     "summary": "Four rules added under the survey's names",
+     "class": "within",
+     "why": "This is the documentation the GM asked for (FR-003)"
+    },
+    {
+     "id": "D3",
+     "summary": "A fifth rule, whole_left_to_coverage, added past the survey",
+     "class": "within",
+     "why": "The GM asked for all such choices since the idents were made to be found and documented; this adds one no card stated and drops nothing"
+    },
+    {
+     "id": "D4",
+     "summary": "Finding 05.15 is left to CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing, with no second rule here",
+     "class": "within",
+     "why": "The finding still has a rule that documents it, as FR-002 requires, and the GM's second message asks for a check whether a rule already exists in another decision"
+    },
+    {
+     "id": "D5",
+     "summary": "builder_runs_reached_tests is recorded as the GM's request, its form chosen by measurement",
+     "class": "within",
+     "why": "FR-004: the reason comes from a named source, 489's request.md"
+    },
+    {
+     "id": "D6",
+     "summary": "Known limits of the reach and of the tree-reader scan are written in why.md, and no task is opened for them",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented and FR-006 bars a behavior change; its task duty is for a fault found, and the plan says the code already states both as known limits"
+    },
+    {
+     "id": "D7a",
+     "summary": "Rules are cited in the files that carry them, the Makefile target, the checks crate's readers and the 489 T61 amendment; other crates' readers lists are not cited one by one",
+     "class": "within",
+     "why": "FR-005 asks for a citation where a finding is carried; the code that reads the lists carries the rule and is cited, and a crate's list is its input"
+    },
+    {
+     "id": "D7b",
+     "summary": "Tests that read the command line or word a green's time stand in untested_by_design; the rest name their rule",
+     "class": "within",
+     "why": "Neither the request nor the spec asks every test to name a rule; approach item 9 still has each rule named by a test"
+    },
+    {
+     "id": "D8",
+     "summary": "The two new Reopens shares are guesses and are written as guesses",
+     "class": "within",
+     "why": "FR-004: what has no recorded source is said to have none"
+    },
+    {
+     "id": "approach",
+     "summary": "Documents and comments alone change; done when process-idents passes, each rule is cited and no finding lacks an outcome",
+     "class": "within",
+     "why": "FR-006, FR-002 and SC-002 restated"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T06 (the survey's findings on the machine's shared compiler places, none on a card)",
+    "### T06 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "one-ident",
+     "summary": "One new ident, COMPILER_PLACES_SHARED, of sixteen rules, not three idents; standing idents weighed and the reasons kept in history.md",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules after checking whether an existing decision already holds them; FR-003 leaves the ident to the placement checklist, which the block names."
+    },
+    {
+     "id": "refresh-to-other-ident",
+     "summary": "Finding 09.9 becomes refresh_gives_way on TOOL_BUILD_SHARED_BY_CONTENT, not a rule here",
+     "class": "within",
+     "why": "The finding is still documented, once, on the card whose subject it is; this is the duplicate check the GM's second message asks for."
+    },
+    {
+     "id": "beyond-findings",
+     "summary": "one_wait_a_run, which no finding held, is written from slot/stay.rs and its audit part",
+     "class": "within",
+     "why": "It is an undocumented rule of the kind the GM asked to have found and documented; its source is named (FR-004)."
+    },
+    {
+     "id": "stale-comment",
+     "summary": "The nice.rs comment on a builder's share is corrected to what 501 T40 measured",
+     "class": "within",
+     "why": "A comment-only change stating the current state, as FR-006 allows."
+    },
+    {
+     "id": "bare-cargo-left",
+     "summary": "Bare cargo check runs outside the pool are reported in why.md and filed as 527 T75, not mended here",
+     "class": "within",
+     "why": "The request is a documentation task and FR-006 says a fault found becomes a task; the fault is stated and filed, not dropped."
+    },
+    {
+     "id": "code-falls-short-exit",
+     "summary": "Rules are written as the code carries them; where code falls short it is reported, not changed",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 and FR-006 say the same."
     }
    ]
   }

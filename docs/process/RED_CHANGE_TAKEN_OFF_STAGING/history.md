@@ -1,0 +1,65 @@
+## A revert, and what it leaves (2026-11-28, 461 D21, 461 T136)
+
+- **Weighed**: a revert commit on `staging`; `develop` put together from picked hand-ins, the red one left out; or `staging` holding only
+  what is about to be checked, the rest waiting.
+- **Rejected**: picked hand-ins: each is committed twice, a later one meets its conflict at promotion and not at its hand-in, and
+  `staging` needs the revert all the same.
+- **Rejected**: `staging` holding only the work about to be checked: a conflict between two waiting hand-ins is then met by the tool, late,
+  and not by the builder.
+- **Weighed**: the whole commit reverted, or its code alone.
+- **Rejected**: the whole commit: replayed at the third later change, its revert stopped in 50 of 127, against 22 with the record put back.
+- **Taken**: `ejected_by_revert`, `record_stays`, `later_work_carried_back` and `stopped_revert_repaired`.
+- **Reopens**: a ruling that a red commit must never be in the history of `develop`; or a way to take one hand-in's lines out of a shared
+  record file without a stop.
+
+## Only the change's own files (2026-11-29, 464 T77)
+
+- **Weighed**: a revert that may touch any file, or one held to the files its change touched.
+- **Rejected**: any file: one ejection from a stale batch reverted 90 files of unrelated work onto `staging`, put back by hand.
+- **Taken**: the second case of `fixed_on_top_instead`, at first as a refusal.
+- **Reopens**: an ejection that takes out work its change did not touch.
+
+## A fix on top where the revert reaches too far (2026-12-16, 477 T587)
+
+- **Weighed**: the revert refused and promotion left stopped, or the red fixed on top of `staging`.
+- **Rejected**: promotion left stopped: after a sweep of every comment's form the revert of one change would have touched 2,917 files, and
+  a second change stuck promotion the same way.
+- **Taken**: one integrate repair on top, in `fixed_on_top_instead`, and the comment-form merge its reason names.
+- **Reopens**: more than 5 of the last 20 ejections fixed on top because the revert reached past the change's files (a GUESS).
+
+## What `develop` holds is never reverted on `staging` (2026-12-16, 477 T644)
+
+- **Weighed**: the revert made and a repair waited for, or no revert and the red fixed on top.
+- **Rejected**: the revert made: it froze promotion twice on 2026-12-16. Of 136 ejections since 2026-12-01, the 61 made by validation were
+  all of changes `develop` held.
+- **Taken**: the first case of `fixed_on_top_instead`; `develop` still reverts a red of its own, since it holds every change and the rule
+  would leave it no way to take one out.
+- **Reopens**: a snapshot held red for a lane's revert of what `develop` holds.
+
+## What rests on a held change's paths (2026-12-20, 497 T92's repair r674; 2026-12-21, 499 T59)
+
+- **Weighed**: a commit read as built on the held change only where its pick stops, or also where it touches what that change made.
+- **Rejected**: the stop alone: with a crate's split held out, a later commit's one new file was laid in a directory with no
+  `Cargo.toml`, and cargo refused every call.
+- **Weighed**: the batch's fix-up picked whole, dropped, or taken without its changes on those paths.
+- **Rejected**: picked whole: a test showed it laying the same kind of file.
+- **Taken**: `built_on_leaves_too`. No source weighs dropping the fix-up.
+- **Reopens**: a batch refused by cargo for a directory only a held change made.
+
+## An ident of its own (2026-12-25, 528 T38)
+
+- **Weighed**: which decision owns how a red change is taken out, which cited none: `EJECTED_COMMITS_ONE_REPAIR`, `TASK_TICK_BRANCH`,
+  `HISTORY_NEVER_REWRITTEN`, `DEPENDENT_WAITS_FOR_REPAIR`, or an ident of its own.
+- **Rejected**: `EJECTED_COMMITS_ONE_REPAIR`: it says how many repairs and builders ejected changes get, and stands however they were
+  taken out.
+- **Rejected**: `TASK_TICK_BRANCH`: it owns the tick an ejection takes back, and nothing of the code.
+- **Rejected**: `HISTORY_NEVER_REWRITTEN`: it binds what a session does with git; the revert was chosen for the search and the promotion,
+  and a tool could keep that rule and still eject another way.
+- **Rejected**: `DEPENDENT_WAITS_FOR_REPAIR`: it is about a hand-in waiting on `staging` after an ejection, not about what the ejection
+  takes.
+- **Taken**: this ident, the held change's followers among its rules, since both say what leaves with a red change; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-10-59Z/` - from 2026-12-17 to 2026-12-24: 46 reverts, 1 with later hand-ins; 9 reds fixed on top because
+    `develop` held the change and 7 because the revert reached too far; 3 reverts not made; no snapshot held red for a lane's revert
+    of what `develop` holds, against 46 lines of it to 2026-12-16.
+- **Reopens**: a rule of how a red change is taken out found in the code that this card does not hold.

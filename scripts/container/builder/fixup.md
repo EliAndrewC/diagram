@@ -8,6 +8,8 @@ as the lane carried it (`refs/l7r/batch/<id>`); it fixes every red the entry nam
 its review, and each tier review finding (SMALL FINDINGS, below) - and nothing else, runs `make crate-checks` (coverage is its job; a fix-up whose every red is a lint or format runs `make lint-fix CRATE=` alone, its tests and coverage kept across it, 468 T19, T226), writes no plan section and starts no task, and its `make builder-done` makes its one
 commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches.
 
+<!-- PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in -->
+<!-- PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders -->
 THE MERGE INTO `staging` IS YOURS (497 T48, the GM 2026-12-19): the same `make builder-done` then merges the batch with your fix into
 `staging`, while the batch is checked again. Clean, you are done. In conflict it ends on exit 4, `HANDED IN` and the files: the
 batch goes on without you, the conflict stands in your tree. Resolve each file so that both sides' work holds, `git add` it, run the

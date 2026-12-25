@@ -1,0 +1,169 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/shared/base/src/transcript/backward.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
+    },
+    {
+      "file": "rust/guard/shared/base/src/transcript/grown.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.llm_check_apart"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.stop_under_a_second"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.whole_time_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.whole_time_kept"
+    },
+    {
+      "file": "rust/guard/src/stop_budget.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.stop_under_a_second"
+    }
+  ],
+  "named_by": [
+    "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
+    "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "rust/guard/shared/base/src/transcript/backward.rs",
+    "rust/guard/shared/base/src/transcript/grown.rs",
+    "rust/guard/shared/hooks/src/protocol/tests.rs",
+    "rust/guard/shared/hooks/src/protocol/timing.rs",
+    "rust/guard/shared/hooks/src/protocol/timing/tests.rs",
+    "rust/guard/src/stop_budget.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "477 T258"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "477 T284"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "477 T288"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "477 T648"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "477 T711"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "494 T20"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "501 T08"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "527 T69"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "527 T70"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "528 T30"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/ident.json",
+      "name": "rust/guard/shared/base/src/transcript/backward/tests.rs"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/ident.json",
+      "name": "rust/guard/shared/base/src/transcript/grown/tests.rs"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/ident.json",
+      "name": "rust/guard/shared/hooks/src/protocol/tests.rs"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/ident.json",
+      "name": "rust/guard/shared/hooks/src/protocol/timing.rs"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/ident.json",
+      "name": "rust/guard/src/stop_budget.rs"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/measurements.jsonl",
+      "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/measurements.jsonl",
+      "name": "477 T284"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/guard/shared/base/src/transcript/backward.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
+    },
+    {
+      "file": "rust/guard/shared/base/src/transcript/grown.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/tests.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.guard_seconds_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.guard_seconds_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.llm_check_apart"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.stop_under_a_second"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.whole_time_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing/tests.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.guard_seconds_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing/tests.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.whole_time_kept"
+    },
+    {
+      "file": "rust/guard/src/stop_budget.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.stop_under_a_second"
+    }
+  ]
+}

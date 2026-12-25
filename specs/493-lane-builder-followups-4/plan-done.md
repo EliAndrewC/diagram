@@ -110,3 +110,36 @@ performance-checklist answers.
 
 **Decided by a measurement?** no.
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T34 (the GM, 2026-12-16 ~15:1xZ: "what actually is making it take that long?" - the reviews crate's tests about 8.1 min in every correctness-tier snapshot since 2026-12-12, check-2921's reviews 8.12 min of 12.0, observed 2026-12-16, method: the task line's check-N.log counts)
+
+- **Approach**: FIRST timed each of the crate's 345 tests, observed 2026-12-16, method: the crate's test binary run with libtest's per-test times (`RUSTC_BOOTSTRAP=1 <binary> -Z unstable-options --format json --report-time`, from the crate's directory): 489.7 s whole, of it ONE test 480.7 s - `wait_reply::tests::a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it` (477 T390, 2026-12-12) - the next nine 5.02, 4.98, 4.10, 4.09, 4.06, 3.77, 3.75, 3.71, 3.65 s (`owed::tests::declared::*`, `owed::redrawn::tests::*`, `prereq::scoped`, `wait_reply::close_out_dry::a_resume_reruns_the_step_that_stopped`), each in parallel and none near the 60 s line. Not a serial lock: the slow test asks `cli`, which waits the real `WAIT` (160 s, 477 T407) before saying a reply is owed (exit 3), three times, once per owed stage: 3 x 160 = 480 s, observed 2026-12-16, method: wait_reply.rs read beside the per-test times. THEN the fix: the three owed stages ask `await_new_reply` with the same transcripts, the same PRIOR and a zero wait and step (as `await_reply`'s own tests at lines 108-141 already do), asserting exit 3 and no reply saved; the test's `cli` calls that return at once (exit 0, saved; exit 1, PRIOR unreadable; the no-PRIOR stale take) stay, so `cli`'s argument shape and its `Ok` mapping are still asked. No case lost: 345 tests before and after, observed 2026-12-16, method: the two runs' test result lines. Measured 2026-12-16 (the two make runs named here): `make rust-test CRATE=rust/gate/crates/reviews FRESH=1` before (finished in 481.94 s, measured 2026-12-16) and `make builder-checks CRATE="rust/gate/crates/reviews"` after (finished in 3.50 s, 345 passed).
+- **Already built, this landing the tick alone**: the fix landed 2026-12-16 as 3b43170c4a under the task's old id, 477 T622, and is on develop and staging; the task then moved here with its box open. No code changes here. The test has since moved with its module to `rust/gate/crates/wait_reply`, its three owed stages still asked with a zero wait: that crate's 85 tests finished in 8.03 s, measured 2026-12-25 (`make rust-test CRATE=rust/gate/crates/wait_reply`, a loaded machine).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the slow test's owed stages | n/a: tooling, a test's wait | n/a | none | n/a |
+
+### T34 Approach (checklist part A)
+
+1. **The goal, in the world.** The reviews crate's tests back under their old time (about 0.15 min before 2026-12-12, observed 2026-12-16, method: the task line's check-N.log counts), every case kept, and the correctness tier's green run with them.
+2. **The constraints.** The task line (keep every case, measure before and after, the 10 slowest reported first); 477 T390's resumed-agent cases; 477 T407's WAIT and STEP unchanged for real callers.
+3. **Where each comes from.** G: the GM's question 2026-12-16; O: the per-test times above.
+4. **Do they describe the world here?** Yes: timed in this tree on the crate's own binary, 2026-12-16.
+5. **The order.** No dependency; the per-crate budget after it (493 T35).
+6. **The exits.** Green: the crate under 0.15 min with 345 tests passing, measured 2026-12-16 (make builder-checks). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none: one test held 98% of the time, observed 2026-12-16, method: the per-test times above.
+8. **The budget.** One landing.
+9. **Done, measured.** 481.94 s before, 3.50 s after, 345 passed both, by the methods above, measured 2026-12-16 (the make runs of the Approach).
+10. **Before moving a constant.** n/a: `WAIT` and `STEP` unchanged.
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** Not a map defect: a test waited a real 480 s for an outcome it can ask with no wait (observed 2026-12-16, method: the per-test times); no reader of the map sees a difference.
+
+**Found and left?**
+- No tier compares a crate's test time with its past, so this 8-minute regression ran 4 days unseen (observed 2026-12-16, method: the task line's check-N.log 'finished in' counts). Not fixed here: a new report over the correctness tier's logs, the task line's THEN, beyond one test's fix. Filed as T35; lands before T52.
+
+**Performance work?** yes - a `[perf]` task (451 FR-013): the correctness tier's green run loses about 8 minutes a snapshot, observed 2026-12-16, method: the task line's check-N.log counts.
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: 477 T623 to 477 T623 moved to plan-done.md, 2026-12-17 (feature 375 FR-044) -->

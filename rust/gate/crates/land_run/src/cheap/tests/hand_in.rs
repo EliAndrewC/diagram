@@ -149,6 +149,7 @@ fn the_lane_s_checks_are_quiet_at_hand_in() {
     assert!(stops.is_empty(), "{stops:?}");
 }
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging.
 #[test]
 fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     let fx = fx("hand-in-records");

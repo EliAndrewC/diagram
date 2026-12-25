@@ -97,6 +97,7 @@ fn a_light_task_listed_beside_a_full_rust_set_is_the_runner_s_next_pick() {
 }
 
 // A light task turned back at its hand-in is the runner's next pick for a RUST tree, no longer for a light one.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
     let w = world(

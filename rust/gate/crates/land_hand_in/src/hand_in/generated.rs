@@ -29,6 +29,7 @@ const LISTS: &str = "rust/gate/crates/process_checks/src/";
 // list. The list needs them because a first pass that refuses leaves them written, and the resume's end (`verified`) holds a file
 // the work changed only where the list names it: one written back to the base's own text would read as the work's change lost. `at`
 // is the base this run last wrote them on, "" where it has not.
+// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in
 pub fn written(tree: &Path, base: &str, at: &str) -> Result<(String, Vec<String>), String> {
     let owed = owed(tree, base, at)?;
     if !owed.lists && !owed.rows {
@@ -136,6 +137,7 @@ mod tests {
 
     use super::super::tests::landing as fx;
 
+    // Asserts LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in.
     #[test]
     fn the_touched_ident_s_refs_are_written_and_said_and_none_where_nothing_is_touched() {
         let fx = fx("hand-in-generated");

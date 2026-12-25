@@ -31,6 +31,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
       "citation": "// PROCESS: README_WRITTEN_BY_GM.tree_bounds"
     },
     {
@@ -56,14 +60,24 @@
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
       "citation": "// PROCESS: `README_WRITTEN_BY_GM`"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.unresolved_refused"
     }
   ],
   "named_by": [
     "docs/gm-rulings/part-12.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/why.md",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/audits/citation-trials/523-T87.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -75,6 +89,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/README_WRITTEN_BY_GM.md",
     "docs/records/review-ledger/2026-12-120.md",
     "rust/guard/command_rules/src/guards/readme_hooks.rs",
+    "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
     "tests/hooks/test-readme-hooks.sh"
   ],
@@ -134,6 +149,10 @@
     {
       "file": "docs/process/README_WRITTEN_BY_GM/why.md",
       "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/why.md",
+      "name": "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED"
     }
   ],
   "rules": [
@@ -183,6 +202,14 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
       "rule": "README_WRITTEN_BY_GM.unresolved_refused"
     },
     {

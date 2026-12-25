@@ -1,3 +1,4 @@
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_ended
 // THE RUNNER ENDS A SILENT BUILDER AND BRIEFS ITS WORK AGAIN: a `claude -p` that cannot reach its API, as in a DNS outage,
 // retries in silence and never ends. The runner otherwise learns of a builder by its end alone, so such a builder would hold its
 // tree for hours. This runs on the runner's thread of the ends (`crate::moves::ended`).
@@ -30,7 +31,7 @@ pub const SILENT: &str = "its transcript stood silent";
 pub const ENDED_SILENT: &str = "its transcript stood silent past its bound and the runner ended it";
 // GUESS knob: how many silent ends of one batch's fix-up builders are answered with a new brief. An outage longer than three
 // bounds, half an hour, is the session's to see.
-// PROCESS: GUESS
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_work_briefed_again
 pub const RESTARTS: usize = 2;
 // The field of a fix-up builder's `dispatch` move holding the brief that started it.
 pub const BRIEF: &str = "brief";
@@ -38,7 +39,7 @@ pub const BRIEF: &str = "brief";
 // and commit write no transcript, and a builder ended in the middle of them leaves its tree half handed in. Half an hour is three
 // times the ten minutes a guard lets a builder's foreground `make` run, and it is bounded so that a hand-in hung on an outage is
 // still ended.
-// PROCESS: GUESS
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_ended
 pub const HANDING_IN_S: f64 = 1800.0;
 
 // The seconds a silent builder's bound grows by for what runs under it (`below`, processes in `proc`).
@@ -99,6 +100,7 @@ pub fn reaped_silent(lines: &[Value], out: &str) -> bool {
 // for its silence, on its `owed` line as it stands and in the tree it held (`super::builder::owe_with`), the line saying why. It
 // does so for at most [`RESTARTS`] such ends a batch, and only where the move that started the builder records its brief; the
 // rest are left to `super::builder::wake`. The `owed` lines written.
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_work_briefed_again
 #[must_use]
 pub fn restart_fixups(
     common: &Path,

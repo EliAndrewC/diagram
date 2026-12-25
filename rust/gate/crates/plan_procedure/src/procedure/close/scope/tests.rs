@@ -498,6 +498,40 @@ fn a_moved_file_s_pruned_row_passes_the_close_out_of_the_commit() {
     }
 }
 
+// The page the hand-in writes again beside a change of the Makefile passes the close-out of that commit and of no other: with the
+// Makefile left alone it is a hand edit, and the Makefile's own change is still held to comments. Would catch a conversion citing its
+// ident in the Makefile that no close-out can record.
+#[test]
+fn the_make_targets_page_is_in_scope_beside_the_makefile_alone() {
+    let root = repo();
+    let dir = feature_at(&root, None, "375-x");
+    let page = "docs/generated/make-targets.html";
+    std::fs::create_dir_all(root.join("docs/generated")).unwrap();
+    std::fs::write(root.join(page), "<p>1 documented</p>\n").unwrap();
+    std::fs::write(root.join("Makefile"), "# PROCESS: X_Y\na:\n\ttrue\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    git(&root, &["branch", "develop"]);
+    let (was, cited) = (
+        "# PROCESS: X_Y\na:\n\ttrue\n",
+        "# PROCESS: X_Y.rule\na:\n\ttrue\n",
+    );
+    for (task, makefile, refused) in [
+        ("T06", cited, None),
+        ("T07", was, Some(page)),
+        ("T08", "# PROCESS: X_Y\na:\n\tfalse\n", Some("Makefile")),
+    ] {
+        git(&root, &["checkout", "-q", "--detach", "develop"]);
+        std::fs::write(root.join("Makefile"), makefile).unwrap();
+        std::fs::write(root.join(page), "<p>2 documented</p>\n").unwrap();
+        let subject = format!("375 {task}: X_Y converted");
+        git(&root, &["commit", "-qam", &subject]);
+        let got = refusals(&root, &dir, task, "X_Y");
+        let ok = refused.map_or(got.is_empty(), |p| got.len() == 1 && got[0].starts_with(p));
+        assert!(ok, "{task}: {got:?}");
+    }
+}
+
 // The regeneration's stand-in: `<script> check process-idents --refs <IDENT> <tree>` writes what `text` gives for the ident as its
 // refs.json, as `make process-refs` writes the real one.
 fn regenerating(text: impl Fn(&str) -> String + 'static) {

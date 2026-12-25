@@ -15,6 +15,7 @@ covers: SILENT_S
 covers: MAKING_S
 covers: HANDING_IN_S
 ---
+<!-- PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_ended -->
 477 T515 (handed in by hand under the round arbiter's ask:t515-hand-in). SILENT_S (600 s) is a builder's longest quiet at work
 outside a make; MAKING_S adds a guard-held make's 600 s while one runs under it; HANDING_IN_S (1,800 s) bounds a hand-in, whose
 apply, first pass and commit write no transcript, at three times a guard-held make. All three are GUESS knobs: no measurement

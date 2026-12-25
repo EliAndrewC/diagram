@@ -174,14 +174,18 @@
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/approach-checklist.md",
+    "docs/process/audits/citation-trials/526-T52.md",
     "docs/process/audits/doc-rules-engine-and-map-steps.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",
     "docs/process/map-work-checklist.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
+    "docs/records/review-ledger/2026-12-135.md",
     "l7r/diagram/CLAUDE.md",
     "rust/gate/crates/arbiter/src/arbiter/commands.rs",
     "rust/gate/crates/cohort/src/cohort/known.rs",
@@ -238,6 +242,10 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": "385 T54"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "444 T20"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
@@ -306,6 +314,22 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": "526 T92"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "527 T68"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "527 T71"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "527 T76"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "527 T77"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
@@ -396,6 +420,62 @@
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.asked_where_written"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.beside_its_task"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.every_task_in_flight"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.map_work_questioned"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.one_checklist"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.one_section_a_gate"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.property_traced"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.set_down_waits_ruling"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_answered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
     },
     {
       "file": "docs/process/feature-work/part-3.md",

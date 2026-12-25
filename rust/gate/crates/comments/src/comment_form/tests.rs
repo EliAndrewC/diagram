@@ -100,6 +100,7 @@ fn plain_rewrites_the_marks_it_is_let_through_and_nothing_else() {
 
 // Would catch a held tree whose hand-in stopped read from its recorded start, `staging`'s later commits then taken as its own
 // work, and another task's or another tree's stop read as this one's.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_held_tree_s_work_is_read_from_its_start_or_from_head_while_its_hand_in_stands_stopped() {
     let dir = repo("497-t85-work-base");
@@ -156,6 +157,7 @@ fn each_kind_of_file_has_its_comment_opener() {
 }
 
 // Would catch a kind of file, such as `.toml`, that the scope takes a `#` comment in and a light tree's hand-in reads as code.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_hash_comment_is_a_comment_in_every_file_the_table_opens_with_one() {
     let (old, new) = ("a = 1\n", "# PROCESS: `X_Y`\na = 1\n");

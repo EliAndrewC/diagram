@@ -1,0 +1,123 @@
+{
+  "label": "GUESS",
+  "summary": "Compiles share one machine-wide pool of compiler places, and the builds most work waits on go first",
+  "values": [
+    {
+      "name": "TOKENS",
+      "value": 8,
+      "date": "2026-12-17",
+      "measurement": null,
+      "at": "rust/guard/shared/lane/src/compiler_places.rs:TOKENS"
+    },
+    {
+      "name": "RESERVED_DEFAULT",
+      "value": 2,
+      "date": "2026-12-17",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/slot/pool.rs:RESERVED_DEFAULT"
+    },
+    {
+      "name": "EXPRESS_DEFAULT",
+      "value": 2,
+      "date": "2026-12-18",
+      "measurement": 2,
+      "at": "rust/gate/crates/rustc/src/rustc/slot/pool.rs:EXPRESS_DEFAULT"
+    },
+    {
+      "name": "SMALL_DEFAULT",
+      "value": 2,
+      "date": "2026-12-18",
+      "measurement": 1,
+      "at": "rust/gate/crates/rustc/src/rustc/slot.rs:SMALL_DEFAULT"
+    },
+    {
+      "name": "KEPT",
+      "value": 2,
+      "date": "2026-12-23",
+      "measurement": 3,
+      "at": "rust/gate/crates/rustc/src/rustc/slot/policy.rs:KEPT"
+    },
+    {
+      "name": "LEND_DEFAULT",
+      "value": 10,
+      "date": "2026-12-24",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/slot/policy.rs:LEND_DEFAULT"
+    },
+    {
+      "name": "DEFAULT",
+      "value": 10,
+      "date": "2026-12-21",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/nice.rs:DEFAULT"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a kill by the memory guard with no more compilers live than the pool has places; or a critical build left on one place for many minutes"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/slot.rs and slot/, target_lock.rs, once.rs and nice.rs beside it; scripts/hooks/lib/build-slot.sh for the shell's tool builds"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/memory/src/mem_limit.rs gives the counts under a lowered limit; rust/guard/shared/lane/src/compiler_places.rs the setting, and lane_log/promotion.rs which repairs are waited for"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the first places taken, the waits by whose tree waited and the samples over nine compilers, read over a day by the commands of a run, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/alone.rs",
+      "why": "how a build is told to be of one crate alone, by its key and its files' times: what the lane's rule is handed, not the rule"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs::a_waiters_line_names_each_holder_and_its_class",
+      "why": "the words of a waiter's notice"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/nice.rs::this_process_is_named_self",
+      "why": "a seam: how a process names itself under /proc"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/overflow.rs::a_wait_on_both_names_every_holder_of_each_and_the_lane_s_knob",
+      "why": "the words of a waiter's notice"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/pool.rs",
+      "why": "a directory or a queue that cannot be made: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/room.rs",
+      "why": "the name a hold's start mark carries, for the log's readers"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/slot.rs",
+      "why": "how a slot's lock, notice, ceiling and log lines work: the older bound's plumbing, which holds no build back"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/stay.rs",
+      "why": "the log line of each build on a kept place, and a run that panics: plumbing beside the kept place itself"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/target_lock.rs",
+      "why": "where a target directory's lock file stands, and a turn whose file cannot be made"
+    },
+    {
+      "tests": "rust/gate/crates/memory/src/mem_limit.rs::a_builder_s_start_has_room_only_under_the_limit_s_margin_and_while_memory_is_not_stalled",
+      "why": "the room for a builder's start, not a build's place"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/lane_log/promotion/tests.rs::the_red_lints_of_a_held_repair_are_its_units_crates_and_an_ordinary_tree_has_none",
+      "why": "which crates a held repair's lints cover, not whether it is waited for"
+    }
+  ]
+}

@@ -1,35 +1,19 @@
-// The tests' Chromium: this test binary started again with [`MARKER`] set and run as [`ENTRY`] alone, reading the protocol on fd 3 and
-// answering on fd 4 as Chromium does, each command from the table below. Its stdout and stderr are the launch's `/dev/null`, so the test
-// harness's own lines go nowhere.
+// The tests' Chromium: a function on a thread of the test's own, reading the protocol from one pipe and answering on another as Chromium
+// does on fds 3 and 4, each command from the table below.
 //
 // What a page does is read from its URL:
 // - `neterr` fails the navigation, `samedoc` has no loader, `noload` never loads, `busy` never goes idle;
 // - `nobody` has no body, `throw` throws in the page;
 // - `noglyph` has no glyph to measure, `big` measures large at once, `small` never grows;
-// - `notready` never readies its raster, `readythrow` throws when asked for it, `lateready` readies it 50 ms after it is asked;
+// - `notready` never readies its raster, `readythrow` throws when asked for it, `lateready` readies it 5 ms after it is asked;
 // - `zoomy` reaches vector mode at the second press of the zoom key, `stuck` never does, `novb` has no viewBox.
 
 use std::io::{Read, Write};
 
 use serde_json::{json, Value};
 
-// Set in the started copy's environment: the copy is the fake.
-pub const MARKER: &str = "L7R_TEST_FAKE_CHROMIUM";
-
-// The test the started copy runs, by its path in this crate's test binary.
-pub const ENTRY: &str = "testkit::fake::the_fake_chromium";
-
-// The fake's whole run: nothing in a plain test run, the browser in the copy [`super::fake_chrome`] starts.
-#[test]
-fn the_fake_chromium() {
-    if std::env::var_os(MARKER).is_none() {
-        return;
-    }
-    let mut inp = std::fs::File::open("/dev/fd/3").unwrap();
-    let mut out = std::fs::OpenOptions::new()
-        .write(true)
-        .open("/dev/fd/4")
-        .unwrap();
+// The fake's whole run: each command of `inp` answered on `out` until the browser is closed or `inp` ends.
+pub fn run(mut inp: impl Read, mut out: impl Write) {
     let mut fake = Fake::default();
     let mut buf: Vec<u8> = Vec::new();
     let mut chunk = vec![0u8; 65536];
@@ -44,7 +28,7 @@ fn the_fake_chromium() {
                 let _ = out.write_all(&bytes);
             };
             if fake.answer(&m, &mut send) {
-                std::process::exit(0);
+                return;
             }
         }
     }
@@ -166,7 +150,7 @@ impl Fake {
             return None;
         }
         if raster && url.contains("lateready") {
-            std::thread::sleep(std::time::Duration::from_millis(50));
+            std::thread::sleep(std::time::Duration::from_millis(5));
         }
         Some(if raster && url.contains("readythrow") {
             thrown("Uncaught", Some("TypeError: no raster"), &json!({}))

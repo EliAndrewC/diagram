@@ -3,13 +3,14 @@
 use std::path::Path;
 
 use super::{cat_blobs, git, git_show, read_text, read_universal, tree_of, universal, utc_now};
-use crate::record::testkit::{record, PAGE};
+use crate::ci::fixtures;
+use crate::record::testkit::{held as record, PAGE};
 
 #[test]
 fn git_reads() {
     let root = record("repo-reads");
     assert!(git(&root, &["rev-parse", "HEAD"]).len() > 30);
-    assert_eq!(git(&root, &["no-such-command"]), "");
+    assert_eq!(git(&root, &["rev-parse", "--verify", "none"]), "");
     assert!(git_show(&root, "HEAD", PAGE).is_some());
     assert!(git_show(&root, "HEAD", "none").is_none());
     assert!(git_show(Path::new("/nonexistent/x"), "HEAD", "none").is_none());
@@ -74,44 +75,19 @@ fn a_scratch_record_is_its_own_tree() {
     assert_eq!(tree, root.to_path_buf());
 }
 
-// `cmd` run in `dir`, which must succeed.
-fn run_in(dir: &Path, cmd: &[&str]) {
-    let done = std::process::Command::new(cmd[0])
-        .args(&cmd[1..])
-        .current_dir(dir)
-        .output()
-        .unwrap();
-    let (ok, err) = (done.status.success(), String::from_utf8_lossy(&done.stderr));
-    assert!(ok, "{err}");
-}
-
 #[test]
 fn the_mirror_is_the_resolver_s_main_checkout() {
     use super::mirror_of;
     let dir = crate::checks::scratch("repo-mirror");
     let checkout = dir.join("diagram");
     std::fs::create_dir_all(&checkout).unwrap();
-    run_in(&checkout, &["git", "init", "-q"]);
-    run_in(
-        &checkout,
-        &[
-            "git",
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "user.name=t",
-            "commit",
-            "-q",
-            "--allow-empty",
-            "-m",
-            "c",
-        ],
-    );
+    fixtures::held(&checkout, &[]);
+    fixtures::git(&checkout, &["commit", "-q", "--allow-empty", "-m", "c"]);
     let checkout = std::fs::canonicalize(&checkout).unwrap();
     // a worktree, its `.git` a file: the mirror is the checkout, not the tree
-    run_in(
+    fixtures::git(
         &checkout,
-        &["git", "worktree", "add", "-q", "--detach", ".worktrees/b1"],
+        &["worktree", "add", "-q", "--detach", ".worktrees/b1"],
     );
     let tree = checkout.join(".worktrees/b1");
     assert!(tree.join(".git").is_file());

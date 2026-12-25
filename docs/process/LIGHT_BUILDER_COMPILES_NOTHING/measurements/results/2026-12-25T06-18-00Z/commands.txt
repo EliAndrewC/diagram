@@ -1,0 +1,7 @@
+# 2026-12-25T06:18Z
+L=/diagram/.git/builder-pool.log   # one line of it is no JSON and is skipped
+jq -rR 'fromjson? | select(((.tree//"")|test("/light[0-9]+$")) and .event=="take") | .detail' $L | sort -u | wc -l
+jq -rR 'fromjson? | select(.event=="light-back") | .detail' $L | sort -u | wc -l
+A=~/.claude/guard-log
+{ for f in $A/archive/*.tar.gz; do tar -xzOf "$f"; done; find $A -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat; } \
+  | jq -r 'select(.rule=="light-build")|[.utc,.detail,.command]|@tsv' | sort    # each `rustc` row's command then read by eye

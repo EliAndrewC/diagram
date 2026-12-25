@@ -179,6 +179,57 @@ fn an_entry_must_be_whole_and_its_dates_and_cadence_read() {
     );
 }
 
+// The one firing in a log of its own: what it fired on is read from its row.
+fn fired(dir: &Path, name: &str, escape: Option<&str>) -> serde_json::Value {
+    let log = dir.join(".git").join(name);
+    delta(dir, escape, &log);
+    let mut rows = std::fs::read_dir(&log).unwrap().map_while(Result::ok);
+    let row = std::fs::read_to_string(rows.next().unwrap().path()).unwrap();
+    assert!(rows.next().is_none());
+    serde_json::from_str(&row).unwrap()
+}
+
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last.
+// A refusal whose row names nothing cannot be judged false or true afterwards (524 T67).
+#[test]
+fn the_guard_log_names_what_was_refused() {
+    let dir = base("logged");
+    let agent = ".claude/agents/new-check.md";
+    let saved = "docs/records/measurements/2026-12-01/levers/";
+    put(&dir, agent, "x\n");
+    let row = fired(&dir, "one", None);
+    let detail = row["detail"].as_str().unwrap();
+    assert_eq!(detail, format!("1 refused: agent file `{agent}`"));
+    assert_eq!(row["cwd"], dir.to_string_lossy().as_ref());
+    // three kinds of finding: the count stands in the detail, each whole in the context
+    put(&dir, &format!("{saved}results.md"), "x\n");
+    let bad = ENTRY.replace("kind: adopted", "kind: maybe");
+    put(&dir, "docs/process/audits/bad.md", &bad);
+    let row = fired(&dir, "three", None);
+    let detail = row["detail"].as_str().unwrap();
+    assert!(detail.starts_with("3 refused: "), "{detail}");
+    let what = row["context"]["refused"].as_array().unwrap();
+    assert_eq!(what.len(), 3);
+    for (line, want) in what.iter().zip([
+        agent,
+        saved,
+        "malformed docs/process/audits/bad.md: `kind:`",
+    ]) {
+        assert!(line.as_str().unwrap().contains(want), "{line}");
+    }
+    // a reason too short to open it is a refusal like another, the reason beside it
+    let short = fired(&dir, "short", Some("no"));
+    assert_eq!(short["event"], "blocked");
+    assert_eq!(short["detail"], row["detail"]);
+    assert_eq!(short["context"]["reason"], "no");
+    // an escape says its reason, and what it let by
+    let reason = "a fixture agent, not a mechanism";
+    let escaped = fired(&dir, "escaped", Some(reason));
+    assert_eq!(escaped["event"], "escaped");
+    assert_eq!(escaped["detail"], reason);
+    assert_eq!(escaped["context"]["refused"], row["context"]["refused"]);
+}
+
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.agent_file.
 #[test]
 fn the_escape_passes_with_a_reason_and_is_recorded() {

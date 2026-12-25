@@ -216,18 +216,30 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-// A scan past a million steps. At `fancy_regex`'s default limit the search errs there, and a scan that skipped the error without
-// advancing would spin; built with no limit, as `pyre` builds it, it reads to the end.
+// A search past a million steps, about one a character: at `fancy_regex`'s default limit it errs there, and built with no limit, as `pyre`
+// builds it, it reads to the end. One long word, so that no step tries more than the word boundary.
 #[test]
 fn a_scan_past_a_million_steps_reads_to_the_end() {
-    let text = format!("{}x7 end", "plain words of a long text ".repeat(50_000));
+    let text = format!("{} x7 end", "a".repeat(1_000_000));
+    let got = within(move || findall(&pyre(r"\bx(\d)\b"), &text, 1));
+    assert_eq!(got, ["7"]);
+}
+
+// Would catch a scan that skips a search's error, which the library repeats without advancing: it would spin for ever.
+#[test]
+fn a_scan_whose_search_errs_ends_there() {
+    let short = |pattern: &str| {
+        let mut b = l7r_base::regex::builder(pattern);
+        b.backtrack_limit(5).build().unwrap()
+    };
+    let text = "x7 plain words x8 end";
     let got = within(move || {
         (
-            findall(&pyre(r"\bx(\d)\b"), &text, 1),
-            split_on(&pyre(r"\bx\d\b"), &text).len(),
+            findall(&short(r"\bx(\d)\b"), text, 1),
+            split_on(&short(r"\bx\d\b"), text),
         )
     });
-    assert_eq!(got, (vec!["7".to_owned()], 2));
+    assert_eq!(got, (vec!["7".to_owned()], vec!["", " plain words x8 end"]));
 }
 
 #[cfg(test)]

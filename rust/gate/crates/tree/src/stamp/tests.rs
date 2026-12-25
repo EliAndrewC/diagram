@@ -162,6 +162,20 @@ fn a_pool_only_change_owes_make_done_at_the_push() {
     );
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
+#[test]
+fn a_map_moved_out_of_the_pool_owes_make_done_at_the_push() {
+    let dir = repo("pool-moved");
+    put(&dir, "pool/t/m/m.json", "{\"a\": 1}\n");
+    put(&dir, "docs/a.md", "a\n");
+    commit(&dir);
+    git(&dir, &["branch", "base"]);
+    git(&dir, &["mv", "pool/t/m/m.json", "docs/m.json"]);
+    commit(&dir);
+    let refused = call(&dir, &["--check", "base"]).stderr;
+    assert!(refused.contains("diagram: no green gate"), "{refused}");
+}
+
 // Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
 #[test]
 fn the_hooks_area_holds_the_makefile_the_suites_drive() {

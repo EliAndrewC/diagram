@@ -81,6 +81,7 @@ fn changed(root: &Path) -> Result<Vec<String>, String> {
 // `plan`'s private `held` changed: its public caller `tick_gate` crosses to `land`, met there as `plan::tick_gate(`. The name `held`
 // itself never crosses, and `land`'s own `tick_gate`, called as `super::tick_gate(`, is not `plan`'s, so `land`'s own `held` and
 // `tick_gate` and their tests stay unreached. Catches a change taken as a change of the like-named function of every crate in the run.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_private_helper_s_change_reaches_the_dependent_test_that_calls_its_public_caller_alone() {
     let root = shape();
@@ -100,6 +101,7 @@ fn a_private_helper_s_change_reaches_the_dependent_test_that_calls_its_public_ca
 // A bare call is the function its module sees: `land`'s `side` has its own private `tick`, so its `sided`'s `tick()` is not
 // `Land::tick`, and `Other::tick()` is `Other`'s. Matched by bare names alone, a change would reach nearly every test through like-named
 // helpers (`run`, `take`, `put`, `of`). A method call, a `use` (a glob's too) and a path through `crate::` or `super::` still reach.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_bare_call_reaches_only_the_function_its_module_sees() {
     let root = shape();
@@ -130,6 +132,7 @@ fn a_bare_call_reaches_only_the_function_its_module_sees() {
 //
 // A passed function is met by a path or an import naming where it is, by a segment of its module path or its crate's name, so
 // `plan::side::tick_gate(` is not `plan`'s root `tick_gate`.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_passed_name_is_met_by_a_bare_call_only_through_its_module_s_own_import() {
     let root = shape();
@@ -165,6 +168,7 @@ fn a_passed_name_is_met_by_a_bare_call_only_through_its_module_s_own_import() {
 // generic's `<T as U>::` reach `Land::tick`, a method taking `self`; `Holder`'s own `tick`, a `Self::` of `Ticks`, `std::`, a path
 // leaving the modules, a cycle of globs or of imports reach nothing - nor a `.tick_gate()`, as `plan`'s `tick_gate` takes no
 // `self`. The gate's binary meets `Land::tick` by a method, as it takes `self`.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_call_reaches_through_modules_imports_and_blocks_and_a_method_only_a_function_taking_self() {
     let root = shape();
@@ -207,6 +211,7 @@ fn a_call_reaches_through_modules_imports_and_blocks_and_a_method_only_a_functio
     assert_eq!(got[1].1, ["the_binary_ticks"]);
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_changed_item_reaches_by_its_name_a_changed_test_no_other_and_a_use_line_nothing() {
     let root = shape();
@@ -228,6 +233,7 @@ fn a_changed_item_reaches_by_its_name_a_changed_test_no_other_and_a_use_line_not
     assert_eq!(changed(&root).unwrap(), ["WIDE", "holds"]);
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn an_attribute_s_change_is_its_item_s_and_a_new_file_is_changed_whole() {
     let root = shape();
@@ -240,6 +246,7 @@ fn an_attribute_s_change_is_its_item_s_and_a_new_file_is_changed_whole() {
     assert_eq!(changed(&root).unwrap(), ["held", "more"]);
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_changed_line_no_rule_names_makes_every_crate_whole() {
     let root = shape();
@@ -254,6 +261,7 @@ fn a_changed_line_no_rule_names_makes_every_crate_whole() {
     );
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_deleted_file_a_test_module_s_use_line_reach_nothing_and_a_last_attribute_names_nothing() {
     let root = shape();
@@ -308,6 +316,7 @@ pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
 }
 
 // A pure deletion (a hunk of no new lines) names the lines either side of it, a blank one naming nothing.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_deletion_reaches_by_the_lines_beside_it() {
     let root = shape();
@@ -332,6 +341,7 @@ fn changed_by(text: &str, from: &str, to: &str) -> Result<Vec<String>, String> {
 
 // A changed line in the middle of a `use` of several lines is common. It is read as the `use`'s own, which changes nothing: not as a
 // line that no rule can name, which would run every crate whole, nor as a change of the item above.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_line_inside_a_use_of_several_lines_changes_nothing() {
     let plain = "use std::{\n    fmt,\n    io,\n};\n";
@@ -344,6 +354,7 @@ fn a_line_inside_a_use_of_several_lines_changes_nothing() {
     assert_eq!(got, Ok(vec!["A".to_owned()]));
 }
 
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn an_attribute_above_a_use_changes_nothing() {
     for text in [
@@ -359,6 +370,7 @@ fn an_attribute_above_a_use_changes_nothing() {
 
 // An attribute above a field or a variant is the type's it lies in, however deep, never the next or the last item's; a type in the
 // field (`&'static str`, `*const u8`) is no item's opening.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn an_attribute_above_a_field_is_its_item_s() {
     let held =
@@ -390,6 +402,7 @@ fn an_attribute_above_a_field_is_its_item_s() {
 }
 
 // An attribute of several lines is the item's below it; one above an `impl`, no item's name, still names nothing, in a module too.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn an_attribute_above_an_item_is_that_item_s_and_one_above_an_impl_names_nothing() {
     let text = "pub struct Above {\n    a: u8,\n}\nimpl Above {}\npub struct Below;\n";
@@ -406,6 +419,7 @@ fn an_attribute_above_an_item_is_that_item_s_and_one_above_an_impl_names_nothing
 
 // An attribute above a macro's block is the one item's that the block declares (`thread_local!`, a common one); of a block declaring
 // several, which one changed cannot be told.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn an_attribute_above_a_macro_s_block_is_its_one_item_s() {
     let one = "std::thread_local! {\n    static ON: u8 = const { 1 };\n}\nconst A: u8 = 1;\n";

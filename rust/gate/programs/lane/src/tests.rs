@@ -8,6 +8,7 @@ fn words(w: &[&str]) -> Vec<String> {
 
 #[test]
 fn it_answers_the_lane_s_verbs_alone() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     assert_eq!(VERBS, ["lane", "lane-step"]);
     assert_eq!(dispatch(&words(&["lane"])).unwrap().code, 2);
     let step = dispatch(&words(&["lane-step"])).unwrap();

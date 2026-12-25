@@ -20,6 +20,7 @@ fn world(dir: &Path) -> PathBuf {
 }
 
 // Without the taking back, the waiter waits to its ceiling and the token is held for good.
+// Asserts COMPILER_PLACES_SHARED.abandoned_place_taken_back.
 #[test]
 fn a_waiter_takes_back_a_token_whose_holder_has_no_compiler_and_no_directory() {
     let dir = scratch("orphan-taken");

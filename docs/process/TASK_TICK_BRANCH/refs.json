@@ -131,15 +131,24 @@
     "docs/gm-rulings/part-2.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
+    "docs/process/DEVELOP_KEEPS_TICKED_WORK/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/CLAUDE.md",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/why.md",
+    "docs/process/LANDING_WRITES_NO_TRACKED_FILE/CLAUDE.md",
+    "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
+    "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/audits/citation-trials.md",
@@ -448,6 +457,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/audited.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -795,6 +808,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "524 T66"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "526 T27"
     },
     {
@@ -1068,8 +1085,20 @@
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/CLAUDE.md",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
+      "rule": "TASK_TICK_BRANCH.eject_unticks"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/why.md",
+      "rule": "TASK_TICK_BRANCH.eject_unticks"
     },
     {
       "file": "docs/process/claims-index.json",

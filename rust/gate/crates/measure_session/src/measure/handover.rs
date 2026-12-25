@@ -1,3 +1,5 @@
+// PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand
+//
 // `make coordinator-handover`: THE COORDINATING SESSION'S STATE, WRITTEN BY HAND. A compaction's summary can lose a state or the GM's
 // words, so the session or the GM runs this when a record that outlives the summary is wanted. It writes, under `<git common
 // dir>/l7r-handover/<utc>.md`:
@@ -43,13 +45,16 @@ pub const SECTIONS: [(&str, &str); 7] = [
     ("The knobs", "tiers"),
 ];
 
+// PROCESS: COORDINATOR_HANDOVER_NOTE.states_from_targets
 // A section's lines at most: a guess, above the longest section seen when it was set.
 pub const SECTION_LINES: usize = 150;
 
 // The GM's last messages kept: a guess.
+// PROCESS: COORDINATOR_HANDOVER_NOTE.gm_words_carried
 pub const GM_MESSAGES: usize = 30;
 
-// One message's characters at most.
+// One message's characters at most: a guess.
+// PROCESS: COORDINATOR_HANDOVER_NOTE.gm_words_carried
 const MESSAGE_CHARS: usize = 2000;
 
 // What the command reads, each with its default.
@@ -188,6 +193,7 @@ compaction's summary lost a state or the GM's words - each section below is its 
 // is any session's, since a session after `/clear` has a new id. They are its line's `gm`, oldest first, then, where that line is another
 // session's, the words of its transcript from the line's `utc` on: what he said between that handover and `/clear`, which no handover
 // holds. A line that names no `transcript` adds none.
+// PROCESS: COORDINATOR_HANDOVER_NOTE.gm_words_carried
 fn carried(common: &Path, session: &str) -> Vec<String> {
     let Some(last) = handover::log(common).pop() else {
         return Vec::new();
@@ -234,6 +240,7 @@ fn since_words(since: &str) -> String {
 }
 
 // The make target `target`'s output in the root, cut at [`SECTION_LINES`]; the failure to run it said in its place.
+// PROCESS: COORDINATOR_HANDOVER_NOTE.states_from_targets
 fn section(ask: &Ask, target: &str) -> String {
     let out = std::process::Command::new(&ask.make)
         .args(["--no-print-directory", "-C"])

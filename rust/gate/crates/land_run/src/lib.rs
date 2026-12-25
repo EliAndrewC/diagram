@@ -325,7 +325,7 @@ impl Land {
         Ok(strip(&self.run(&["git", "status", "--porcelain"], &[])?.1).to_owned())
     }
 
-    // Every path the delta against origin/main changes - at hand-in, those of the working tree against the hand-in base.
+    // Every path the delta against origin/main changes, a moved file's old one too - at hand-in, those of the working tree against the hand-in base.
     fn delta_names(&self) -> Result<Vec<String>, String> {
         if !self.fetched.replace(true) {
             self.run(&["git", "fetch", "-q", "origin"], &[])?;
@@ -335,7 +335,9 @@ impl Land {
             .borrow()
             .clone()
             .unwrap_or_else(|| "origin/main...HEAD".to_owned());
-        let out = self.run(&["git", "diff", "--name-only", &range], &[])?.1;
+        let out = self
+            .run(&["git", "diff", "--no-renames", "--name-only", &range], &[])?
+            .1;
         Ok(l7r_base::py_text::split(&out)
             .into_iter()
             .map(str::to_owned)

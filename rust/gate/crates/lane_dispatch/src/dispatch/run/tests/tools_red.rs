@@ -123,6 +123,7 @@ fn world(tag: &str) -> World {
     w
 }
 
+// Asserts HOOK_AND_GUARD_BRANCH.failed_build_opens_repair.
 #[test]
 fn a_compile_failure_is_owed_once_with_one_repair_ready_for_a_fresh_builder() {
     let w = world("tools-red");
@@ -157,6 +158,7 @@ fn a_compile_failure_is_owed_once_with_one_repair_ready_for_a_fresh_builder() {
     assert_eq!(ready[0].read(), read);
 }
 
+// Asserts HOOK_AND_GUARD_BRANCH.failed_build_opens_repair.
 #[test]
 fn a_second_failure_joins_the_open_repair_and_a_good_build_closes_it_but_not_under_its_builder() {
     let w = world("tools-joined");
@@ -197,6 +199,7 @@ fn a_second_failure_joins_the_open_repair_and_a_good_build_closes_it_but_not_und
     assert_eq!(take_unread_split(&w.common), [(line, true)]);
 }
 
+// Asserts HOOK_AND_GUARD_BRANCH.failed_build_opens_repair.
 #[test]
 fn a_failure_before_the_repair_s_hand_in_is_promoted_opens_no_second_one_and_one_after_it_does() {
     let w = world("tools-handed-in");
@@ -237,6 +240,7 @@ fn age(file: &Path, secs: u64) {
     f.set_modified(at).unwrap();
 }
 
+// Asserts HOOK_AND_GUARD_BRANCH.failed_build_opens_repair.
 #[test]
 fn a_killed_or_starved_build_opens_nothing_and_is_built_again_after_ten_minutes() {
     let w = world("tools-killed");
@@ -279,6 +283,7 @@ fn a_killed_or_starved_build_opens_nothing_and_is_built_again_after_ten_minutes(
     assert!(w.owed().is_empty() && w.open().is_empty());
 }
 
+// Asserts HOOK_AND_GUARD_BRANCH.failed_build_opens_repair.
 #[test]
 fn an_error_placed_in_no_file_is_the_code_s_and_another_clone_s_tools_are_not_read() {
     let w = world("tools-unplaced");
@@ -294,6 +299,7 @@ fn an_error_placed_in_no_file_is_the_code_s_and_another_clone_s_tools_are_not_re
     assert_eq!(w.open(), ["r1"]);
 }
 
+// Asserts HOOK_AND_GUARD_BRANCH.failed_build_opens_repair.
 #[test]
 fn a_link_that_fails_for_a_symbol_is_the_code_s() {
     let w = world("tools-link");

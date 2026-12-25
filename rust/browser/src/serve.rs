@@ -77,6 +77,7 @@ fn answer(b: &mut Browser, user_agent: &str, asked: &Value) -> Value {
                 max_redirects: u32::try_from(number(asked, "max_redirects", 10)).unwrap_or(10),
                 user_agent,
                 program: "curl",
+                run: std::process::Command::output,
             };
             get(b, &ask, Path::new(text(asked, "out"))).map_or_else(
                 error,

@@ -44,6 +44,7 @@ impl Limit {
 
 // A limit that changed (`was`, `now`) said to the coordinating session with what was stepped: `count` builders to `to` of the
 // recorded `ceiling`, one step up adding at most `climb` (0: all of them). Returns the line as `sampler.log` keeps it; none where the limit did not change or was not known before.
+// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places
 pub fn tell(
     common: &Path,
     at: u64,

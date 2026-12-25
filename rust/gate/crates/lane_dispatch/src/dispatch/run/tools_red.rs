@@ -31,6 +31,7 @@ use crate::tier::{self, DEVELOP_RED};
 use crate::{ask, git, log, moot};
 
 // The `owed` lines' `why`: how often this happens is their count (`docs/process/worktrees/part-4.md`).
+// PROCESS: HOOK_AND_GUARD_BRANCH.failed_build_opens_repair
 pub const WHY: &str = "tools-red";
 // What was last looked at, in the lane's directory: the times of `failed` and `good/commit`, the repair, and `again` or nothing.
 const SEEN: &str = "tools-red";

@@ -437,6 +437,7 @@ fn an_archive_index_the_rule_cannot_merge_is_said_with_its_path() {
 // The hand-in and a filing each archived a task, `staging` took both and then a third, so the promotion's merge of the two meets
 // `staging` over two merge bases. git's own base of them is a text with conflict markers, which the archive's rule cannot read as JSON,
 // and a green snapshot would not be promoted. `staging` holds both sides, so its tree stands.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_and_a_filing_staging_already_holds_both_of_go_onto_develop_with_staging_s_tree_kept() {
     let (_d, root) = tiers("fast-track-archive-held-both");

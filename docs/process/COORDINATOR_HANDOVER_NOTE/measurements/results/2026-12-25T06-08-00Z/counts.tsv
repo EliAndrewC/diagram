@@ -1,0 +1,5 @@
+what	count
+handovers written (2026-12-03T15:50Z, 2026-12-04T05:40Z)	2
+compactions of session c6fd72d1, 2026-12-12 to 2026-12-16	5
+compactions of session dee7e504, 2026-12-17 to 2026-12-25	80
+the note at 2026-12-25T06:07:45Z	session dee7e504, 116,618 tokens

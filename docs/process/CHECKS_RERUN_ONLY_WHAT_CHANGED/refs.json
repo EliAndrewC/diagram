@@ -2,6 +2,22 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests, CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
+    },
+    {
+      "file": "docs/process/process-decisions/part-2.md",
+      "citation": "<!-- PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept -->"
+    },
+    {
+      "file": "docs/process/process-decisions/part-2.md",
+      "citation": "<!-- PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/Cargo.toml",
+      "citation": "# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
+    },
+    {
       "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests"
     },
@@ -24,13 +40,40 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/forget.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.fresh_red_drops_greens"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/part.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/part.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/reach.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/reaching.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
     }
   ],
   "named_by": [
+    "Makefile",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
@@ -40,11 +83,31 @@
     "docs/process/RUST_BUILD_SETTINGS/history.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/claims-blocks.json",
+    "docs/process/process-decisions/part-2.md",
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
+    "rust/gate/crates/checks/Cargo.toml",
     "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
-    "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs"
+    "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/forget.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/part.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/reach.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
+    "rust/gate/crates/rustc/src/rustc/reaching.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/part.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/reach.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/readers.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/stood.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "docs/records/measurements/2026-12-07/477-t120-binary-key/record.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md"
+    },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-08-26.md"
@@ -56,6 +119,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-12-05/part-1.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "451 T435"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
@@ -79,11 +146,47 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "477 T122"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "489 T61"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "489 T70"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "501 T60"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "528 T53"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/fixup/across.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/reaching.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/part.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/stood.rs"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/CLAUDE.md",
@@ -95,6 +198,26 @@
     }
   ],
   "rules": [
+    {
+      "file": "Makefile",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
+      "file": "Makefile",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
+    },
+    {
+      "file": "docs/process/process-decisions/part-2.md",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept"
+    },
+    {
+      "file": "docs/process/process-decisions/part-2.md",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
+    },
+    {
+      "file": "rust/gate/crates/checks/Cargo.toml",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
+    },
     {
       "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests"
@@ -138,6 +261,54 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/forget.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.fresh_red_drops_greens"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/part.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/part.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/reach.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/reaching.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/part.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/part.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/reach.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/readers.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/stood.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.fresh_red_drops_greens"
     }
   ]
 }

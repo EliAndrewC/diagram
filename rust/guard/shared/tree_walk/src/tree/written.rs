@@ -298,7 +298,8 @@ pub fn conflict_side(args: &[String]) -> bool {
 
 // Whether a git write puts back the committed text: `checkout [HEAD] -- <paths>`, a sole `checkout <path>`, `restore` from no source or
 // HEAD - not a revision's text, a conflict's side ([`conflict_side`]) or a patch.
-fn discard(sub: &str, args: &[String]) -> bool {
+#[must_use]
+pub fn discard(sub: &str, args: &[String]) -> bool {
     match sub {
         _ if conflict_side(args) => false,
         "checkout" => {

@@ -1,0 +1,247 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/only.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/only.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/light.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/back.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/light.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "rust/guard/shared/base/src/light_builds.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there -->"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "rust/gate/crates/comments/src/comment_form/only.rs",
+    "rust/gate/crates/comments/src/comment_form/only/tests.rs",
+    "rust/gate/crates/comments/src/comment_form/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs",
+    "rust/gate/crates/lane/src/flow/tests/light.rs",
+    "rust/gate/crates/rustc/src/rustc/light.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/light.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/back.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/back.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/light.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests/light.rs",
+    "rust/guard/shared/base/src/light_builds.rs",
+    "scripts/container/builder/common.md",
+    "scripts/gates/l7r-gate.sh",
+    "tests/hooks/test-builder-confine-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "specs/497-lane-builder-followups-6/request.md"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "497 T07"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "497 T09"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "497 T73"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "497 T85"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "500 T09"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "500 T18"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "500 T35"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "527 T72"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "528 T49"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "rust/gate/crates/comments/src/comment_form/tests.rs"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/light.rs"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "rust/gate/crates/lane/src/flow/tests/light.rs"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/light.rs"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/back.rs"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/back.rs"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/light.rs"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "tests/hooks/test-builder-confine-hooks.sh"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/only.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/only/tests.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/tests.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/back.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/back.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "rust/guard/shared/base/src/light_builds.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "tests/hooks/test-builder-confine-hooks.sh",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    }
+  ]
+}

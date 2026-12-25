@@ -544,6 +544,8 @@ impl Land {
     // claims rows: a generated file that a check compares is the hand-in's, which writes it into its commit (`hand_in/page.rs`,
     // `hand_in/generated.rs`). At a hand-in the carries and the known drifts stay in the tree for its commit, and no ledger row
     // is filed.
+    // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing
+    // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging
     fn records_on_the_way(&self, groups: &[Group]) -> Result<(), String> {
         for g in groups {
             self.file_owed_rows(&g.d, &g.tasks)?;

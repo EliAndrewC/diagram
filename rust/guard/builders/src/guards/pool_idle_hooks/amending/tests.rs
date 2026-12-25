@@ -40,6 +40,7 @@ fn dispatch(transcript: &Path, kind: &str, prompt: &str, extra: &Value) -> Reply
 // dispatched on its feature would draft beside it. The second dispatch, and a spec-amend on the feature, are refused naming the running
 // agent; the escape passes with its reason and is refused bare; another feature, another type, a subagent's own dispatch and a
 // finished agent pass.
+// Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 #[test]
 fn a_session_spec_cycle_beside_a_running_one_on_its_feature_is_refused() {
     l7r_base::log::quiet();
@@ -127,6 +128,7 @@ fn a_session_spec_cycle_beside_a_running_one_on_its_feature_is_refused() {
 }
 
 // The feature is the prompt's first form of four, in order; a prompt naming none has none.
+// Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 #[test]
 fn the_feature_is_read_from_the_prompt_s_first_form() {
     assert_eq!(
@@ -152,6 +154,7 @@ fn the_feature_is_read_from_the_prompt_s_first_form() {
 }
 
 // The prompt is the first record's message, a string or a text block; an unreadable or malformed one has none.
+// Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 #[test]
 fn the_prompt_is_the_transcript_s_first_message() {
     let dir = TempDir::new("guard-pool-idle-amending-prompt");
@@ -173,6 +176,7 @@ fn the_prompt_is_the_transcript_s_first_message() {
 
 // Only a drafter of the feature, unfinished, its transcript moved within the window, runs: a stale transcript, a missing or
 // malformed meta, another type, a finished one, another feature and a missing directory are none; several are named by id.
+// Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 #[test]
 fn a_running_drafter_is_unfinished_recent_and_of_the_feature() {
     let dir = TempDir::new("guard-pool-idle-amending-running");
@@ -240,6 +244,7 @@ fn send(transcript: &Path, to: &str, message: &str) -> Reply {
 // A `SendMessage` resuming a finished drafter while another drafter of its feature runs is refused naming the running one; the escape
 // passes with its reason and is refused bare; the resumed one alone, a non-drafter, an unknown or unreadable target, a target with no
 // feature and a call with no tool input pass.
+// Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 #[test]
 fn a_resume_of_a_drafter_beside_another_running_on_its_feature_is_refused() {
     l7r_base::log::quiet();

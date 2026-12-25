@@ -1,3 +1,4 @@
+// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
 // The flow test's world: a checkout with a bare origin, `main`, `staging` and `develop` at one commit holding feature 900's spec.md,
 // tasks.md and plan.md, the coordinator's tree named in the registry with the knob `hand-in-base` at `staged`, and one pool tree held by
 // 900 T01, handed out at `staging`'s tip as a handout leaves it. What runs is real: the hand-in is `land --hand-in` itself
@@ -22,6 +23,7 @@ mod claims_owed;
 mod closing;
 mod cut_call;
 mod develop_fix;
+mod direct;
 mod dispatch;
 mod draft;
 mod eject;

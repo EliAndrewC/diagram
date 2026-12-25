@@ -146,19 +146,11 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "HOST_REPO_NO_GIT_WRITES.git_read_alike"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "HOST_REPO_NO_GIT_WRITES.git_write_refused"
     },
     {
       "file": "docs/process/claims-index.json",
       "rule": "HOST_REPO_NO_GIT_WRITES.misread_escape"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "HOST_REPO_NO_GIT_WRITES.read_only_passes"
     },
     {
       "file": "docs/process/feature-work.md",

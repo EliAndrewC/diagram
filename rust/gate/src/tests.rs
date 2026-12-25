@@ -8,6 +8,7 @@ fn words(w: &[&str]) -> Vec<String> {
 
 #[test]
 fn it_says_its_version_and_refuses_what_it_does_not_know() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     assert_eq!(cli(&words(&["--version"])).stdout, "l7r-gate 0.1.0\n");
     let unknown = cli(&words(&["no-such-verb"]));
     assert_eq!(unknown.code, 2);
@@ -27,6 +28,7 @@ fn it_says_its_version_and_refuses_what_it_does_not_know() {
 // Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 #[test]
 fn every_area_s_verbs_are_answered_here() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     assert_eq!(cli(&words(&["check"])).code, 2);
     assert_eq!(cli(&words(&["reviews"])).code, 2);
     assert_ne!(cli(&words(&["measure", "--no-such-word"])).code, 0);
@@ -46,14 +48,15 @@ fn every_area_s_verbs_are_answered_here() {
     );
 }
 
-// `lane status` reads the clone's lane from the working directory and ends 0; a verb the lane lacks is refused with its usage.
+// `lane status` reaches the lane, which asks for the repository of the working directory (its `lane: ` line on one: the lane crate's own
+// tests); a verb the lane lacks is refused with its usage.
 // Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 #[test]
 fn the_lane_is_a_subcommand() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let status = cli(&words(&["lane", "status"]));
-    assert_eq!(status.code, 0, "{}", status.stderr);
-    // its `lane: ` line, after any line put ahead of it (an open detection task's `detection:` line comes first)
-    assert!(status.stdout.lines().any(|l| l.starts_with("lane: ")));
+    assert_eq!(status.code, 1);
+    assert!(status.stderr.ends_with(" is in no git repository\n"));
     assert_eq!(cli(&words(&["lane"])).code, 2);
     // a hand-in refused for its usage starts no runner: it passes through `land`'s own reply
     let hand_in = cli(&words(&["land", "--hand-in"]));
@@ -116,6 +119,7 @@ fn the_launcher_hands_each_verb_to_its_program() {
 // Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 #[test]
 fn each_area_asked_of_another_program_answers_the_verbs_asked() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     use l7r_gate_core::program::{LAND, MEASURE};
     assert_eq!(l7r_gate_program_land::NAME, format!("l7r-gate-{LAND}"));
     assert_eq!(

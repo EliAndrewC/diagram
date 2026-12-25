@@ -4,7 +4,7 @@ use crate::ci::fixtures;
 
 #[test]
 fn the_coordinator_s_tree_is_a_worktree_kept_out_of_status_and_named_once() {
-    let dir = fixtures::repo("layout-world");
+    let dir = fixtures::held_repo("layout-world");
     let common = dir.join(".git");
     // named elsewhere first: the second naming drops it, one coordinator entry left
     name_coordinator(&common, &dir.join("one"));

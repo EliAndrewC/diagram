@@ -1,3 +1,4 @@
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end
 // A builder's final message is its end. A builder the runner started - a run-list builder, a batch's fix-up builder, the
 // correctness tier's repair builder - may live on after its final message, because a Stop hook on the host holds a `claude -p`
 // open where a turn ends with background work in flight. Once that message has stood [`FINAL_S`], `super::reap::Sweep::end` ends
@@ -29,7 +30,7 @@ pub const ENDED_FINAL: &str = "its process outlived its final message and the ru
 // GUESS knob (`LANE_FINAL_REAP_S`): the seconds a builder's final message stands before its process is ended. Half a minute is
 // three times the longest a Stop hook was seen to take to send a builder back to work (10.1 s), and leaves the rest of the minute
 // to the runner's poll.
-// PROCESS: GUESS
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end
 pub const FINAL_S: f64 = 30.0;
 // The knob's variable.
 pub const KNOB: &str = "LANE_FINAL_REAP_S";
@@ -115,6 +116,7 @@ pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, grace: f64) -> V
 
 // When the builder launched into `tree` at `since` said its final message (see the module's comment), in epoch seconds; none
 // while it works.
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end
 #[must_use]
 pub fn last_word(common: &Path, home: &Path, tree: &str, since: f64) -> Option<f64> {
     let file = session(home, tree)?;

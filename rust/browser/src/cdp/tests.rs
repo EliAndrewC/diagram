@@ -7,7 +7,7 @@ use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::Cdp;
-use crate::testkit::{fake_chrome, script};
+use crate::testkit::{fake_chrome, on_a_thread, script};
 
 #[test]
 fn a_command_gets_its_reply_and_the_events_wait_for_whoever_asks() {
@@ -86,31 +86,26 @@ fn a_browser_that_dies_or_never_starts_is_an_error() {
     assert!(err.starts_with("could not start"), "{err}");
 }
 
+// The messages are read from bytes in place of a browser's pipe: how they are taken apart is the same whoever sent them.
 #[test]
 fn a_message_that_is_not_json_is_dropped_and_the_last_needs_no_terminator() {
-    let dir = TempDir::new("browser-cdp-raw");
-    // it ends when its second message comes, not after a sleep: each bash `read -d ''` takes one NUL-ended message (dash, `script`'s
-    // shell, has no `-d`), and the stream's end then delivers the unterminated id 2
-    let talk = dir.path().join("talk");
-    crate::testkit::executable(
-        &talk,
-        r#"#!/bin/bash
-exec 0<&3; read -r -d '' _; printf '{"id":1,"result":{"a":1}}\0not json\0{"method":"E"}\0{"id":2,"result":{"b":2}}' >&4; read -r -d '' _
-"#,
-    );
-    let mut cdp = Cdp::launch(&talk, &[]).unwrap();
+    let said = || {
+        let bytes: &[u8] =
+            b"{\"id\":1,\"result\":{\"a\":1}}\0not json\0{\"method\":\"E\"}\0{\"id\":2,\"result\":{\"b\":2}}";
+        let ended = Box::new(std::thread::spawn(|| ()));
+        Cdp::over(ended, Some(Box::new(std::io::sink())), Some(bytes))
+    };
+    let far = Duration::from_secs(60);
+    let mut cdp = said();
     assert_eq!(cdp.call("One", json!({}), None).unwrap(), json!({"a": 1}));
     assert!(cdp
-        .wait_event(Instant::now() + Duration::from_secs(2), |e| e["method"]
-            == "E")
+        .wait_event(Instant::now() + far, |e| e["method"] == "E")
         .is_some());
-    let mut later = Cdp::launch(&talk, &[]).unwrap();
+    let mut later = said();
     later.call("One", json!({}), None).unwrap();
-    // id 2 arrives with no terminator after it: read when the stream ends
+    // id 2 has no terminator after it: read when the stream ends
     assert_eq!(
-        later
-            .call_within("Two", &json!({}), None, Duration::from_secs(5))
-            .unwrap(),
+        later.call_within("Two", &json!({}), None, far).unwrap(),
         json!({"b": 2})
     );
 }
@@ -164,8 +159,20 @@ fn a_browser_that_shuts_its_pipe_and_lives_on_is_killed() {
     // script's start would race the short wait below, and the machine's load would decide which lines of `close` ran
     let far = Instant::now() + Duration::from_secs(60);
     assert!(cdp.wait_event(far, |e| e["method"] == "X").is_none());
-    assert!(matches!(cdp.child.try_wait(), Ok(None)));
+    assert!(!cdp.child.gone());
     cdp.close_wait = Duration::from_millis(20);
     cdp.close();
-    assert!(cdp.child.try_wait().is_ok_and(|s| s.is_some()));
+    assert!(cdp.child.gone());
+}
+
+// Would catch a fake that outlives its test: its pipe shut, it ends with no command to close, as a browser does.
+#[test]
+fn the_fake_ends_when_its_pipe_is_shut_and_a_program_is_no_fake() {
+    let dir = TempDir::new("browser-fake-ends");
+    let (mut run, to, _from) = on_a_thread(&fake_chrome(dir.path())).unwrap();
+    assert!(!run.gone());
+    drop(to);
+    run.kill();
+    assert!(run.gone());
+    assert!(on_a_thread(Path::new("/bin/sh")).is_none());
 }

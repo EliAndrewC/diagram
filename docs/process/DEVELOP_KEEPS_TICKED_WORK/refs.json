@@ -1,0 +1,136 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+      "citation": "// PROCESS: DEVELOP_KEEPS_TICKED_WORK.edited_file_read_by_lines"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+      "citation": "// PROCESS: DEVELOP_KEEPS_TICKED_WORK.later_repair_cancels"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+      "citation": "// PROCESS: DEVELOP_KEEPS_TICKED_WORK.said_once_a_state"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+      "citation": "// PROCESS: DEVELOP_KEEPS_TICKED_WORK.said_once_a_state"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+      "citation": "// PROCESS: DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+      "citation": "// PROCESS: DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot"
+    }
+  ],
+  "named_by": [
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
+    "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/reverts.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
+      "name": "477 T481"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
+      "name": "477 T551"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
+      "name": "477 T637"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
+      "name": "477 T644"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
+      "name": "486 T12"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
+      "name": "528 T20"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/measurements/results/2026-12-25T06-15-00Z/commands.txt",
+      "name": "477 T644"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/measurements/results/2026-12-25T06-15-00Z/counts.tsv",
+      "name": "477 T450"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/measurements/results/2026-12-25T06-15-00Z/counts.tsv",
+      "name": "477 T466"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/measurements/results/2026-12-25T06-15-00Z/counts.tsv",
+      "name": "477 T620"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/measurements/results/2026-12-25T06-15-00Z/counts.tsv",
+      "name": "477 T626"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/measurements/results/2026-12-25T06-15-00Z/counts.tsv",
+      "name": "485 T18"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/measurements/results/2026-12-25T06-15-00Z/counts.tsv",
+      "name": "485 T141"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/measurements/results/2026-12-25T06-15-00Z/counts.tsv",
+      "name": "485 T176"
+    },
+    {
+      "file": "docs/process/DEVELOP_KEEPS_TICKED_WORK/measurements/results/2026-12-25T06-15-00Z/counts.tsv",
+      "name": "486 T12"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+      "rule": "DEVELOP_KEEPS_TICKED_WORK.edited_file_read_by_lines"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+      "rule": "DEVELOP_KEEPS_TICKED_WORK.later_repair_cancels"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+      "rule": "DEVELOP_KEEPS_TICKED_WORK.said_once_a_state"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
+      "rule": "DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/reverts.rs",
+      "rule": "DEVELOP_KEEPS_TICKED_WORK.edited_file_read_by_lines"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/reverts.rs",
+      "rule": "DEVELOP_KEEPS_TICKED_WORK.later_repair_cancels"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/reverts.rs",
+      "rule": "DEVELOP_KEEPS_TICKED_WORK.said_once_a_state"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/reverts.rs",
+      "rule": "DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot"
+    }
+  ]
+}

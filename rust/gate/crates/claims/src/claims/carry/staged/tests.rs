@@ -4,6 +4,7 @@ use super::{carried, gm_reviews};
 use crate::claims::tests::fixture;
 use crate::record::testkit::{git, put};
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers.
 #[test]
 fn staging_s_rows_are_read_and_none_where_it_is_absent() {
     let root = fixture("claims-staged-read");

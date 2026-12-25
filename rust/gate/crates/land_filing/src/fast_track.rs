@@ -47,6 +47,7 @@ use refs::regenerated;
 
 // Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
 // ([`l7r_paths::coordinator::kept_path`]: the review ledger).
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once
 #[must_use]
 pub fn spec_only(path: &str) -> bool {
     path.starts_with("specs/")
@@ -91,6 +92,7 @@ fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, 
 // While the tip holds them all, `staging` already has everything `c` brings, so the merge keeps the tip's own tree. A text merge there
 // goes wrong: it lays a filing's block a second time beside `staging`'s own, and a promotion's two commits are two merge bases, whose
 // own merge git hands the rules as the base with its conflict markers in it.
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone
 fn under_staging(tree: &Path, c: &str, made_of: &[&str]) -> Result<Result<String, String>, String> {
     for _ in 0..=TAKE_TRIES {
         let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
@@ -161,6 +163,7 @@ impl Track {
 }
 
 // The first feature of the paths `changed` that `from` holds in one folder and `to` in another.
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break
 fn moves_feature(tree: &Path, from: &str, to: &str, changed: &[String]) -> Option<String> {
     let names: BTreeSet<&str> = changed
         .iter()
@@ -177,6 +180,9 @@ fn moves_feature(tree: &Path, from: &str, to: &str, changed: &[String]) -> Optio
 //
 // # Errors
 // A git call that fails.
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break
 pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     let common = super::common_dir(tree)?;
     if !matches!(
@@ -345,6 +351,7 @@ pub enum Unmoved {
 //
 // # Errors
 // A git call that fails.
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings
 pub fn promote(
     tree: &Path,
     green: &str,

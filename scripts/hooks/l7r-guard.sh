@@ -381,7 +381,8 @@ elif stale || failed_builder; then
     # or a print-fresh call after an edit of that code: they are to test it. That build is the cheap one, of a name of its own
     # (`l7r-guard.cheap`), which no store keeps and no other tree runs. `bench` times this tree's guard, so it too builds.
     # L7R_GUARD_OWN_BUILD=1, which the line names, asks for it by hand.
-    # PROCESS: NONE
+    # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+    # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap
     kept=
     if [ -n "$seams" ] && [ -z "${L7R_TOOLS_DIR:-}" ]; then :
     elif [ -r "$HERE/lib/tool-source.sh" ] && . "$HERE/lib/tool-source.sh" && tools_builder_tree "$TREE"; then

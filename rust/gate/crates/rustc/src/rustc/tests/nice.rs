@@ -80,6 +80,7 @@ fn words(w: &[&str]) -> Vec<String> {
 }
 
 // Catches: a builder's run left level with the lane's, a critical one or another tree's lowered, and the knob not read or not bounded
+// Asserts COMPILER_PLACES_SHARED.builders_yield_cpu.
 #[test]
 fn a_builders_run_off_the_critical_path_is_lowered_and_no_other_is() {
     let held = pool_tree(true);
@@ -94,6 +95,7 @@ fn a_builders_run_off_the_critical_path_is_lowered_and_no_other_is() {
 }
 
 // Catches: a niceness not set, one lowered back toward 0 (refused unprivileged), and a refusal not said
+// Asserts COMPILER_PLACES_SHARED.builders_yield_cpu.
 #[test]
 fn a_run_is_made_nicer_never_less_nice_and_a_refusal_is_said() {
     let held = pool_tree(true);
@@ -124,6 +126,7 @@ fn a_run_is_made_nicer_never_less_nice_and_a_refusal_is_said() {
 
 // Catches: a shell-led session's group left at 0, where the scheduler shares the cores between sessions first; a group lowered whose
 // leader is no shell (the agent's own process, whose group holds the coordinating session); a group lowered back
+// Asserts COMPILER_PLACES_SHARED.builders_yield_cpu.
 #[test]
 fn a_shell_led_sessions_group_is_made_nicer_and_no_other_is() {
     // a new session's group starts at its creator's niceness, so each figure is read from where it starts. This is the one test that writes a
@@ -147,6 +150,7 @@ fn a_shell_led_sessions_group_is_made_nicer_and_no_other_is() {
 }
 
 // Catches: the shell's tool build of a builder's tree not lowered by the step, and a pid it cannot use taken
+// Asserts COMPILER_PLACES_SHARED.builders_yield_cpu.
 #[test]
 fn the_step_lowers_the_launcher_it_names() {
     let held = pool_tree(true);

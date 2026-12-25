@@ -21,6 +21,8 @@ use super::{must, said, scratch_ref, FILES};
 
 // The refusal of `f`'s hand-in from a light tree, its work turned back or (a conversion's) left held; none where its tree is a Rust
 // builder's, it changes documents and comments alone, or (`bring`) nothing is handed in.
+// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
+// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back
 pub fn judged(f: &Found, bring: bool) -> Result<Option<Reply>, String> {
     let tree = f.tree();
     if bring

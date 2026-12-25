@@ -61,7 +61,7 @@ fn split(text: &str) -> impl Iterator<Item = String> + '_ {
     text.split_whitespace().map(str::to_owned)
 }
 
-// (the merge base, every path the delta holds, the uncommitted ones), or None with no merge base to read a delta from. At a hand-in
+// (the merge base, every path the delta holds, a moved file's old one too, the uncommitted ones), or None with no merge base to read a delta from. At a hand-in
 // the base is the one it names (`l7r_gate_core::delta_base`), so that the work applied on it is judged and not every batch staged
 // below it.
 fn delta(root: &Path) -> Option<(String, Vec<String>, Vec<String>)> {
@@ -69,11 +69,18 @@ fn delta(root: &Path) -> Option<(String, Vec<String>, Vec<String>)> {
     if base.is_empty() {
         return None;
     }
-    let mut dirty: Vec<String> = split(&git_line(root, &["diff", "--name-only", "HEAD"])).collect();
+    let mut dirty: Vec<String> = split(&git_line(
+        root,
+        &["diff", "--no-renames", "--name-only", "HEAD"],
+    ))
+    .collect();
     dirty.extend(l7r_base::untracked::under(root, &[]));
-    let mut paths: Vec<String> = split(&git_line(root, &["diff", "--name-only", &base, "HEAD"]))
-        .chain(dirty.iter().cloned())
-        .collect();
+    let mut paths: Vec<String> = split(&git_line(
+        root,
+        &["diff", "--no-renames", "--name-only", &base, "HEAD"],
+    ))
+    .chain(dirty.iter().cloned())
+    .collect();
     paths.sort();
     paths.dedup();
     Some((base, paths, dirty))

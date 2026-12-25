@@ -46,6 +46,7 @@ guard() { echo '{}' | L7R_GUARD_BUILD_SECS=20 L7R_GUARD_TARGET="$TMP/target" L7R
 cases() { L7R_GUARD_TARGET="$TMP/target" L7R_GUARD_CARGO="$1" "$C/tests/hooks/guard-cases.sh" some > /dev/null 2>&1; }
 
 # 1. the target named (guard-shim.sh, land-tooling.sh, test-pair-hooks.sh), the cargo the account's own: pooled
+# Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
 for who in gate guard; do
   fresh; "$who" "$REAL"
   is "$who, its target named, the account's cargo: in the machine's pool" "$POOLED" "$(ran)"
@@ -58,11 +59,13 @@ fresh; mkdir -p "$TMP/bin"; cp "$TMP/fake-cargo" "$TMP/bin/cargo"
 PATH="$TMP/bin:$PATH" gate cargo
 is "gate, the cargo PATH finds: in the machine's pool" "$POOLED" "$(ran)"
 # 2. a stand-in cargo is a test's: no slot, no token
+# Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
 for who in gate guard; do
   fresh; "$who" "$TMP/fake-cargo"
   is "$who, a stand-in cargo: no slot, no token" "$BARE" "$(ran)"
 done
 # 3. a scratch slot directory holds slots, never a second pool of tokens for a real cargo
+# Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
 export L7R_BUILD_SLOT_DIR="$SCRATCH"
 for who in gate guard cases; do
   fresh; "$who" "$REAL"
@@ -74,6 +77,7 @@ is "gate, a stand-in cargo on a scratch slot directory: all of it there" "mark=1
 unset L7R_BUILD_SLOT_DIR
 
 # 4. the lane's compile check of a carry (`make rust-compiles`): one hold over its crates, its line rooted where the lane says
+# Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
 compiles() { (cd "$C" && L7R_TOOL_PHASE_GATE="$TMP/phase-gate" make -s -f "$ROOT/Makefile" rust-compiles CRATE="rust/gate rust/guard" > /dev/null 2>&1); }
 fresh; compiles; rc=$?
 is "rust-compiles: in the machine's pool" "0 $POOLED" "$rc $(ran)"

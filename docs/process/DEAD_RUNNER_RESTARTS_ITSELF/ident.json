@@ -1,0 +1,39 @@
+{
+  "label": "CONVENTION",
+  "summary": "A lane runner that dies with work waiting is started again without the session, until it has died too often",
+  "values": [
+    {"name": "restart-s", "value": 300, "date": "2026-12-13", "measurement": null, "at": "rust/guard/shared/lane/src/tiers.rs:restart-s"},
+    {"name": "restart-max", "value": 3, "date": "2026-12-13", "measurement": null, "at": "rust/guard/shared/lane/src/tiers.rs:restart-max"},
+    {"name": "restart-window-s", "value": 3600, "date": "2026-12-13", "measurement": null, "at": "rust/guard/shared/lane/src/tiers.rs:restart-window-s"},
+    {"name": "GRACE_S", "value": 30, "date": "2026-12-02", "measurement": null, "at": "rust/gate/crates/lane_runner/src/runner/check/revive.rs:GRACE_S"},
+    {"name": "ERROR_WAIT_S", "value": 120, "date": "2026-12-12", "measurement": null, "at": "rust/gate/crates/lane_runner/src/runner/check/revive.rs:ERROR_WAIT_S"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a runner found dead with work waiting and no restart or gave-up line after it, or more than 3 restarts in a row on one error in a day"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_runner/src/runner/supervise.rs judges a runner's end, starts it again and keeps the cap"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_runner/src/runner/check/revive.rs starts promotion's runner again where no supervisor watches it"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the restarts and gave-up lines of the lane's log, by runner, cause and seconds to the restart, counted by the script in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_batch/src/run/repeat/", "why": "when a batch is stopped for repeated reds and what answers it; only how the supervisor reads the stop is a rule of this card"},
+    {"tests": "rust/gate/crates/lane_runner/src/runner/check/revive/tests.rs", "why": "that the look runs before the step and through promotion's own start, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs", "why": "the supervisor's lock, command line, spawn errors, its end under NOW=1 and its line in make lane, plumbing no card rule states"},
+    {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "how settings are read, set and shown, whichever setting it is; no rule of this card"}
+  ]
+}

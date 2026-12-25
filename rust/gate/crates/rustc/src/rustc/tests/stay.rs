@@ -44,6 +44,7 @@ fn test(root: &Path, world: &World) -> (crate::Reply, Vec<String>, Vec<String>) 
 }
 
 // Catches a wait a build after a family's joined build went red, and a place held while the tests run.
+// Asserts COMPILER_PLACES_SHARED.one_wait_a_run.
 #[test]
 fn a_run_takes_one_place_for_all_its_builds_a_red_one_s_included_and_none_for_its_tests() {
     let (root, world) = two_families();
@@ -84,6 +85,7 @@ fn a_run_takes_one_place_for_all_its_builds_a_red_one_s_included_and_none_for_it
 }
 
 // Catches a few short builds sent to the common line, whose wait is several times the lane's.
+// Asserts COMPILER_PLACES_SHARED.one_wait_a_run.
 #[test]
 fn a_few_crates_told_alone_build_in_turn_on_one_lane_place() {
     let (root, world) = two_families();
@@ -111,6 +113,7 @@ fn a_few_crates_told_alone_build_in_turn_on_one_lane_place() {
 }
 
 // Catches a long row of short builds, or a long build, let into the lane.
+// Asserts COMPILER_PLACES_SHARED.one_wait_a_run.
 #[test]
 fn a_long_row_of_short_builds_and_one_told_wide_are_joined() {
     assert!(few_short(&[true; 8]));
@@ -186,6 +189,7 @@ fn a_kept_place_is_marked_for_each_build_and_let_go_with_the_stay() {
 }
 
 // Catches a run's row of builds kept ahead of a promotion's, which waits for a slot or a token.
+// Asserts COMPILER_PLACES_SHARED.one_wait_a_run.
 #[test]
 fn a_kept_place_is_let_go_where_a_critical_build_waits() {
     let (root, _) = fixture();
@@ -249,6 +253,7 @@ fn a_run_that_panics_among_its_builds_lets_its_place_go() {
 
 // Catches two runs that each wait for the other's place: both hold a lane place and want the one wide slot, on a pool with no token but
 // the two they hold.
+// Asserts COMPILER_PLACES_SHARED.one_wait_a_run.
 #[test]
 fn two_runs_that_each_keep_a_lane_place_and_want_a_wide_one_both_get_it() {
     let (root, a) = fixture();

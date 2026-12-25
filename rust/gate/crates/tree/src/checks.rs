@@ -169,7 +169,8 @@ pub fn needs(check: &str, root: &Path) -> i32 {
     if base.trim().is_empty() {
         return 0; // no base to compare with: cannot tell, so it runs
     }
-    let mut names = git_text(root, &["diff", "--name-only", base.trim()]);
+    // a file moved to where the check reads nothing still starts it, by its old path
+    let mut names = git_text(root, &["diff", "--no-renames", "--name-only", base.trim()]);
     names += &l7r_base::untracked::lines(root);
     i32::from(!names.lines().any(|p| reads(check, p)))
 }

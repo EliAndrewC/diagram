@@ -5,6 +5,7 @@ use serde_json::json;
 use super::{kept, record, rows, timed, write_rows, FILE, ROLL_BYTES, SLOW_SECS, TOTAL};
 use l7r_base::session::Session;
 
+// Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 #[test]
 fn a_row_is_one_line_a_guard_its_fields_kept_to_their_columns() {
     let s = Session::from_input(&json!({"session_id": "a\tb", "cwd": "/x\ny"}));
@@ -22,6 +23,7 @@ fn a_row_is_one_line_a_guard_its_fields_kept_to_their_columns() {
     );
 }
 
+// Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 #[test]
 fn every_event_outside_a_suite_is_timed() {
     assert!(timed());
@@ -31,6 +33,8 @@ fn every_event_outside_a_suite_is_timed() {
 }
 
 // A guard of any other event keeps its row only at or past `SLOW_SECS`, while a Stop keeps every guard's row.
+// Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
+// Asserts STOP_HOOKS_TIME_BUDGET.whole_time_kept.
 #[test]
 fn another_events_guard_keeps_its_row_only_past_the_slow_bar() {
     let timings = [("fast-hooks", SLOW_SECS - 0.001), ("slow-hooks", SLOW_SECS)];
@@ -46,6 +50,8 @@ fn another_events_guard_keeps_its_row_only_past_the_slow_bar() {
 
 // A prompt keeps its total row on every call. Its fast guards are counted in it though their own rows are not kept, and a part is
 // counted once, within its guard.
+// Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
+// Asserts STOP_HOOKS_TIME_BUDGET.whole_time_kept.
 #[test]
 fn a_prompt_keeps_its_total_beside_its_slow_guards_alone() {
     let fast = [
@@ -62,6 +68,7 @@ fn a_prompt_keeps_its_total_beside_its_slow_guards_alone() {
     assert_eq!(kept("UserPromptSubmit", &[]), []);
 }
 
+// Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 #[test]
 fn no_guard_timed_writes_nothing() {
     let d = l7r_base::tempdir::TempDir::new("timing-none");
@@ -73,6 +80,7 @@ fn no_guard_timed_writes_nothing() {
 
 // Past its size the file rolls to `stop-timing.1.tsv`, over the one before. A directory that cannot be written is passed over in
 // silence.
+// Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 #[test]
 fn the_file_rolls_past_its_size_and_an_unwritable_one_is_dropped() {
     let d = l7r_base::tempdir::TempDir::new("timing-roll");
@@ -110,6 +118,8 @@ fn quiet(_: &crate::protocol::Event, _: &Session) -> Vec<crate::protocol::Answer
 
 // The parts of a guard timed with `part` leave rows `<guard>/<part>` after the guard's own row, in the order they ended. A part
 // timed outside a run is taken by no guard.
+// Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
+// Asserts STOP_HOOKS_TIME_BUDGET.whole_time_kept.
 #[test]
 fn a_guards_parts_leave_rows_after_its_own() {
     let d = l7r_base::tempdir::TempDir::new("timing-parts");
@@ -148,6 +158,7 @@ fn a_guards_parts_leave_rows_after_its_own() {
 }
 
 // A Stop's rows end with one of its whole time, its guards' seconds summed and each part counted within its guard's alone.
+// Asserts STOP_HOOKS_TIME_BUDGET.whole_time_kept.
 #[test]
 fn a_stops_rows_end_with_its_total_its_parts_counted_once() {
     let timings = [("a-hooks", 0.25), ("a-hooks/read", 0.2), ("b-hooks", 0.5)];
