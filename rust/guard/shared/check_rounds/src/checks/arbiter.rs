@@ -922,6 +922,8 @@ mod ended;
 pub use ended::{sweep_ended, ENDED_S};
 mod ruled;
 pub use ruled::ruled_tasks;
+mod to_rule;
+pub use to_rule::to_rule;
 
 #[cfg(test)]
 mod tests;

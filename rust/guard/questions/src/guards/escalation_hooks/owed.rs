@@ -445,25 +445,17 @@ fn age(seconds: u64) -> String {
     }
 }
 
-// The owed arbiter triggers: the round arbiter's unruled triggers of `arbiter-owed.json`, oldest first - [`NOTED`], then a count
-// - each with its age, and the command that rules them; nothing while none is owed. Without this a trigger can stand unruled for
-// hours while every prompt says `none due`. A builder's own reversal (its row's `by`) is left out: it holds only that builder's
-// dispatches (`checks::arbiter::blocking_for`), so it is not the session's to rule. So is a plan review's trigger while a
-// builder's tree holds its task (`checks::arbiter::plan_tree`): that builder asks for its ruling itself. So is every round on a research
-// page ([`page_round`]): the session at work on that page rules it, and while it is unruled the page's next check is refused, so it is met
-// where it matters whether or not a queue runs. About 110 of them stood in this line at each prompt of 2026-12-24, and the session was
-// told to leave them. A pop-up's round is left out while its page queue runs (`checks::arbiter::Queues`) and named once that queue ends.
+// The owed arbiter triggers that are the session's to rule (`checks::arbiter::to_rule` says which are not), oldest first - [`NOTED`],
+// then a count - each with its age, and the command that rules them; nothing while none is owed. Without this a trigger can stand
+// unruled for hours while every prompt says `none due`.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named
 pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
-    let queues = l7r_check_rounds::checks::arbiter::Queues::of(clone, &l7r_base::env::opt);
-    let mut rows: Vec<(f64, String)> = l7r_check_rounds::checks::arbiter::owed(clone)
-        .into_iter()
-        .filter(|(_, v)| field(v, "kind") != "reversal" || field(v, "by").is_empty())
-        .filter(|(t, v)| l7r_check_rounds::checks::arbiter::plan_tree(clone, t, v).is_none())
-        .filter(|(_, v)| !page_round(v) && !queues.hold(v))
-        .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
-        .collect();
+    let mut rows: Vec<(f64, String)> =
+        l7r_check_rounds::checks::arbiter::to_rule(clone, &l7r_base::env::opt)
+            .into_iter()
+            .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
+            .collect();
     if rows.is_empty() {
         return None;
     }
@@ -493,15 +485,6 @@ pub(crate) fn arbiter(clone: &Path) -> Option<String> {
         "ARBITER OWED - rule each: make arbiter-bundle TRIGGER=\"<it>\", dispatch `round-arbiter` on its MANIFEST:\n  {}",
         named.join("; ")
     ))
-}
-
-// Whether the owed `row` is a check round on a research page (`q:NNNN`).
-// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named
-fn page_round(row: &Value) -> bool {
-    l7r_check_rounds::checks::arbiter::record_round(row)
-        && field(row, "unit")
-            .split_once('|')
-            .is_some_and(|(_, subject)| subject.starts_with("q:"))
 }
 
 fn record(guard: &str, event: &str, detail: &str, rule: &str) {

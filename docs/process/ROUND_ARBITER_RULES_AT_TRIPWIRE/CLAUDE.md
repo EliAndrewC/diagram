@@ -23,7 +23,8 @@ arbiter-ruled`.
 
 **The ruling**:
 
-- `owed_trigger_named`: every prompt names the unruled triggers that are the session's to rule, the 3 oldest and a count.
+- `owed_trigger_named`: every prompt names the unruled triggers that are the session's to rule and whose work is still open, the 3
+  oldest and a count.
 - `ruled_in_named_feature`: an ask, its ruling and the fix it orders are filed under the feature its `SUBJECT` or `F=` names, refused
   where that is no feature or the two differ; one naming none, under the active feature, refused where that is closed.
 - `ruling_binds`: one ruling a trigger, `continue`, `accept` or `process-fault`, never asked again; the round triggers owed at once

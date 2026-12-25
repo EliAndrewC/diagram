@@ -426,6 +426,30 @@ pub fn ticked_ids(text: &str) -> std::collections::BTreeSet<String> {
         .collect()
 }
 
+// Whether every one of `tasks` (a bare id of the feature `key`, its number, or `<feature>:<task>`) is ticked on the rev that `ticks`
+// reads, each feature's tasks text read once. No task is not ticked. The repair queue reads its landed entries by it, and the round
+// arbiter's list the triggers of closed tasks.
+//
+// Each task is read through that rev's task map: `make task-move` renames a closing feature's open entries alone, so an
+// answered or landed one keeps the closed key, and once the closed feature's directory is removed its ticks would read as none and
+// a landed entry would open again. A task the map moves is ticked where its successor's box is ticked; one of a closed feature (a
+// feature the map moves tasks out of) that the map leaves, its directory gone, is ticked - the move carries every open task, so one
+// it left was not open. A feature no move names whose directory the rev lacks (not landed there yet) is not closed.
+#[must_use]
+pub fn all_ticked(ticks: &mut TextsAt, tasks: &[String], key: &str) -> bool {
+    !tasks.is_empty()
+        && tasks.iter().all(|t| {
+            let (k, id) = l7r_base::names::own(key, t.as_str());
+            let moves = ticks.moves();
+            let from = (k.to_owned(), id.to_owned());
+            if let Some((k, id)) = super::moved::follow(&moves, &from) {
+                return archived(ticks.get(&k), &id);
+            }
+            let closed = moves.iter().any(|m| m.from.0 == k);
+            (closed && !ticks.holds(k)) || archived(ticks.get(k), id)
+        })
+}
+
 // Does the archived text hold `task` ticked?
 #[must_use]
 pub fn archived(done: &str, task: &str) -> bool {

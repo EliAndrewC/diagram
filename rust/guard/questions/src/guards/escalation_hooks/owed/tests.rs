@@ -521,3 +521,33 @@ fn a_file_ruling_ranks_a_task_that_is_a_file_of_its_own() {
         assert!(code != 0 && said.contains(why), "{said}");
     }
 }
+
+// A trigger of a task ticked since is dropped from the line, which the list it is read from decides (`checks::arbiter::to_rule`).
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named.
+#[test]
+fn the_prompt_leaves_out_a_trigger_whose_task_is_ticked_on_staging() {
+    use super::arbiter;
+    let d = world("arbiter-closed");
+    let git = |args: &[&str]| {
+        let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
+        let said = l7r_base::tool::ask(&d, "git", &[&who[..], args].concat(), "");
+        assert!(said.ok(), "{}", said.err);
+    };
+    let dir = d.join("specs/500-next");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("tasks.md"), "- [x] T1 a\n- [ ] T2 b\n").unwrap();
+    git(&["init", "-q"]);
+    git(&["add", "specs"]);
+    git(&["-c", "commit.gpgsign=false", "commit", "-qm", "c"]);
+    git(&["branch", "-f", "staging"]);
+    let owe = |tasks: &[&str]| {
+        let row = |t: &&str| (format!("ask:500-{t}-route"), json!({"kind": "ask"}));
+        let map: serde_json::Map<String, serde_json::Value> = tasks.iter().map(row).collect();
+        let text = serde_json::Value::Object(map).to_string();
+        std::fs::write(d.join(".git/arbiter-owed.json"), text).unwrap();
+    };
+    owe(&["T1", "T2"]);
+    assert!(arbiter(&d).unwrap().ends_with("\n  ask:500-T2-route"));
+    owe(&["T1"]);
+    assert_eq!(arbiter(&d), None);
+}

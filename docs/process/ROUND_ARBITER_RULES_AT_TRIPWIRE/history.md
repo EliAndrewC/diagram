@@ -1,3 +1,9 @@
+## A trigger whose task is closed: named, or dropped (2026-12-25, 527 T32)
+
+- **Weighed**: every unruled trigger named, against those of open tasks alone, after three of ticked tasks stood at each prompt.
+- **Taken**: `owed_trigger_named` for open work, the lane's asks not read by the box, as why.md says.
+- **Reopens**: a trigger dropped whose ruling would have changed something.
+
 ## A batch: every queue's rounds, or one queue's (2026-12-24, 516 T67 and three rulings' fix)
 
 - **Weighed**: every owed round trigger ruled together, against those of the ruled trigger's own feature and page queue, after

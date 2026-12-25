@@ -472,3 +472,28 @@ fn a_rev_s_task_map_and_spec_directories_are_the_rev_s() {
     assert!(at.holds("9") && !at.holds("10"));
     assert!(TextsAt::new(&root, "no-such-rev").moves().is_empty());
 }
+
+// A task is ticked on a rev where its own box is, or its successor's where the rev's map moved it, or where its closed feature is gone.
+#[test]
+fn every_task_is_ticked_only_where_each_box_or_its_successor_s_is() {
+    let tmp = TempDir::new("guard-speckit-all-ticked");
+    let root = tmp.path().to_path_buf();
+    git_at(&root, &["init", "-q", "-b", "main"]);
+    put(&root, "specs/9-x/tasks.md", "- [x] T1 a\n- [ ] T2 b\n");
+    let moved = "8 T1\t9 T1\t2026-12-18\n8 T2\t9 T2\t2026-12-18\n";
+    put(&root, super::super::moved::MAP, moved);
+    git_at(&root, &["add", "-A"]);
+    let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
+    let commit = ["-c", "commit.gpgsign=false", "commit", "-qm", "c"];
+    git_at(&root, &[&who[..], &commit[..]].concat());
+    let mut at = TextsAt::new(&root, "HEAD");
+    let mut ticked = |key: &str, tasks: &[&str]| {
+        let tasks: Vec<String> = tasks.iter().map(|t| (*t).to_owned()).collect();
+        all_ticked(&mut at, &tasks, key)
+    };
+    assert!(ticked("9", &["T1"]) && ticked("9", &["T1", "9:T1"]));
+    assert!(!ticked("9", &["T1", "T2"]) && !ticked("9", &[]));
+    // moved: read at its successor; left by the move, its feature's directory gone: closed; a feature the rev does not know: open
+    assert!(ticked("8", &["T1"]) && !ticked("8", &["T2"]) && ticked("8", &["T3"]));
+    assert!(!ticked("7", &["T1"]));
+}

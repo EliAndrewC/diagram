@@ -74,7 +74,10 @@ on the bath bullet's return (`specs/375-enforced-wave-process/spec.md`, its tabl
 - **`owed_trigger_named`: a trigger nobody is told of waits.** The line gives each trigger's age and the command, and holds nothing.
   It leaves out what another rules: a builder's put-back holds that builder alone, and a builder asks for its own plan review's
   ruling. A page's round is met at the page's next check by the session at work on it, and a pop-up's by its queue, so that one is
-  named once the queue ends. Naming 3 is the owed list's own count, which no source sizes.
+  named once the queue ends. Nor does it name one whose tasks are all ticked on `staging`, since no ruling could change anything. The
+  lane's own asks are about a change its hand-in ticked already, so the box says nothing there: a stuck tier's goes once `develop`
+  holds the change, and a tripwire's stays until ruled, since that change gets no repair before. Naming 3 is the owed
+  list's own count, which no source sizes.
 - **`ruled_in_named_feature`: a ruling's open fix holds the feature it is filed in.** An ask about one feature, filed in the active
   one, had every tick there refused until another feature's task made the fix; one filed in a closed feature kept its folder from
   being filed. A misspelled name is refused, since read as no name it would be ruled in the active feature. A lane batch's ask is

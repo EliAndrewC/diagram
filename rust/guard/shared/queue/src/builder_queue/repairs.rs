@@ -488,7 +488,10 @@ fn ejected_open(
     //    ticked. A later eject that JOINED the entry writes its `ticked` to its own line alone, so the lines are asked too
     let some = |v: &Value| v["ticked"].as_str().is_some_and(|t| !t.is_empty());
     let ticked_first = some(e) || ejects.iter().any(|l| some(l));
-    if e["why"] != "arbiter" && !ticked_first && landed(ticks, &tasks, &key) {
+    if e["why"] != "arbiter"
+        && !ticked_first
+        && l7r_records::features::tasks::all_ticked(ticks, &tasks, &key)
+    {
         return None;
     }
     // an entry with no feature - its change a session's hand carry that no done line names, or a `main` repair's hand-in - is held
@@ -542,28 +545,6 @@ fn superseded(
                 .is_some_and(|c| changes.iter().any(|x| x == c))
             && done_of(d).is_some_and(|(f, ts)| ts.iter().any(|t| names(tasks, key, f, t)))
     })
-}
-
-// Rule 4: whether every one of `tasks` (a bare id of the feature `key`, or `<feature>:<task>`) is ticked on `develop`, each
-// feature's tasks text read once into `ticks`. No task is not landed.
-//
-// Each task is read through that branch's task map: `make task-move` renames a closing feature's open entries alone, so an
-// answered or landed one keeps the closed key, and once the closed feature's directory is removed its ticks would read as none and
-// a landed entry would open again. A task the map moves is landed where its successor's box is ticked; one of a closed feature (a
-// feature the map moves tasks out of) that the map leaves, its directory gone, is landed - the move carries every open task, so one
-// it left was not open. A feature no move names whose directory the rev lacks (not landed there yet) is not closed.
-fn landed(ticks: &mut l7r_records::features::tasks::TextsAt, tasks: &[String], key: &str) -> bool {
-    !tasks.is_empty()
-        && tasks.iter().all(|t| {
-            let (k, id) = l7r_base::names::own(key, t.as_str());
-            let moves = ticks.moves();
-            let from = (k.to_owned(), id.to_owned());
-            if let Some((k, id)) = l7r_records::features::moved::follow(&moves, &from) {
-                return l7r_records::features::tasks::archived(ticks.get(&k), &id);
-            }
-            let closed = moves.iter().any(|m| m.from.0 == k);
-            (closed && !ticks.holds(k)) || l7r_records::features::tasks::archived(ticks.get(k), id)
-        })
 }
 
 // The open entries sorted into what a fresh builder can take and what is passed over (the module's last list), `held` the pool's

@@ -394,6 +394,70 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T32": {
+   "section_sha256": "42edb5e16ce5185a71e8d49f2d0dadf0e112248a02788d9c8fc24cd59bf23210",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One shared public reader, to_rule, holds every exclusion and the prompt's line only orders and words it; the runner's start (526 T44, not built) is named as its next caller",
+     "class": "within",
+     "why": "The task line says the runner's own start reads the same list; a shared reader is that list."
+    },
+    {
+     "id": "D2",
+     "summary": "A trigger names its plan task, or every T/S id of an ask; with several tasks it is left out only when all are ticked; with none it stays owed",
+     "class": "within",
+     "why": "Reads 'a trigger that names a task' without dropping any trigger that still has an open task."
+    },
+    {
+     "id": "D3a",
+     "summary": "A tripwire ask (ask:lane-) is never left out by the ticked-task rule",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's rule is for triggers no ruling can change. As the plan states it, the hand-in itself ticks the box and the change's repair is filed only once the ask is ruled, so the literal rule would hide a live trigger and defeat that purpose. It answers round 1's D3b: ask:lane-477-T241, ticked on develop and stuck before main, stays named."
+    },
+    {
+     "id": "D3b",
+     "summary": "A correctness-tier ask (ask:tier-) is left out once develop holds its stuck commit, not when its task is ticked on staging; an unknown commit stays named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3a. The hand-in ticks the task on staging before the tier can stick, so the literal rule would never name a live tier ask. The stuck commit reaching develop is the event that ends this ask, so a spent one is still dropped, 500 T35 of the task line included."
+    },
+    {
+     "id": "D4",
+     "summary": "A moved task is read where it went; a task of a closed feature whose directory is gone counts as closed; the repair queue's rule is moved to l7r_records unchanged",
+     "class": "within",
+     "why": "Finds the named task's own state; a closed feature's task is not open."
+    },
+    {
+     "id": "D5",
+     "summary": "A branch or feature that cannot be read ticks nothing, so its trigger stays owed",
+     "class": "within",
+     "why": "The task is not known to be closed, so the line's condition for leaving it out is not met."
+    },
+    {
+     "id": "D6",
+     "summary": "The row stays in arbiter-owed.json; only the naming changes",
+     "class": "within",
+     "why": "The task line asks about what is said at the prompt and the list read, and a task unticked again is named again."
+    },
+    {
+     "id": "D7",
+     "summary": "A hand-made ask about an already ticked task is not named at the prompt",
+     "class": "within",
+     "why": "The task line's rule as written: owed only while the task is open on staging."
+    },
+    {
+     "id": "D8",
+     "summary": "The other readers of the owed rows (aside, blocking_for, batch_triggers, bundle and ruling, fixloop) are left as they are",
+     "class": "within",
+     "why": "By the plan's account none tells anyone a ruling is owed, which is all the task line is about."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -597,6 +661,18 @@
   },
   "### T31 Approach (checklist part A)": {
    "sha256": "562188b260ddf480d5ac9b5b28fc9ea7826988ae65bff17b647f626fbfafea26",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T32 (ARBITER OWED names a trigger only while the task it names is open)": {
+   "sha256": "73f4834c1adfac980ed41f8db531eff4a91796d4ca7f6c7c13ec460e8481d8fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T32 Approach (checklist part A)": {
+   "sha256": "8fbc6f701fcec7a23a7866721e25f60d191029f32a7996c033df5ea3cc799254",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1569,6 +1645,141 @@
      "summary": "Tests: a flow test of set, file, hand checkout, knob stands; unit tests of the step's cases and each comparison line",
      "class": "within",
      "why": "The flow test reproduces the reported loss."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T32 (ARBITER OWED names a trigger only while the task it names is open)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 shared reader",
+     "summary": "One public reader, to_rule, holds every exclusion; the prompt's line calls it, and the runner's start (526 T44, not built) is named in its comment as the next caller",
+     "class": "within",
+     "why": "The task line asks for one list read by both; the second reader does not exist yet, and the list is made ready for it."
+    },
+    {
+     "id": "D2 which task",
+     "summary": "A plan round names its task; an ask names every T<n>/S<n> in it; left out only when all are ticked; no task named stays owed",
+     "class": "within",
+     "why": "Reads 'a trigger that names a task' plainly and keeps a trigger while any named task is open."
+    },
+    {
+     "id": "D3a lane ask not yet on develop",
+     "summary": "A lane's own ask (ask:tier-, ask:lane-) is read on develop, not staging, so a change stuck on the way to develop stays named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to the task line's 'open on staging'. The hand-in itself ticks the task on staging, so read there no lane ask would ever be named; that defeats the line's purpose, which is to drop triggers whose ruling can change nothing."
+    },
+    {
+     "id": "D3b lane ask stuck between develop and main",
+     "summary": "The same two prefixes are dropped once the task is ticked on develop, on the ground that the change 'has passed what it was stuck on'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "False for a change ejected at the develop-to-main tier. The ruling the section cites, ask:lane-477-T241, is that case: ejected by that tier, main holding only the change and its revert, the box ticked by the tick-at-develop rule, the trigger expressly not closed. This rule would hide that trigger, the one item 3 gives as the origin of 'a live trigger must still be named'. The section does not say an eject at that tier unticks the box on develop; the ruling describes the repair as 'unticks it or opens its repair', and the second leaves it ticked."
+    },
+    {
+     "id": "D4 moved task",
+     "summary": "A moved task is read where it went; one of a closed feature whose directory is gone counts as closed; the repair queue's rule shared from l7r_records",
+     "class": "within",
+     "why": "Settles how to tell whether the named task is open; nothing asked is dropped."
+    },
+    {
+     "id": "D5 unreadable",
+     "summary": "A branch or feature that cannot be read ticks nothing, so the trigger stays owed",
+     "class": "within",
+     "why": "Errs toward naming the trigger."
+    },
+    {
+     "id": "D6 row stays",
+     "summary": "The row stays in arbiter-owed.json; only the list told to the session leaves it out",
+     "class": "within",
+     "why": "The line is about what is said to be owed; the row still holds its unit's dispatch and is named again if the task is unticked."
+    },
+    {
+     "id": "D7 hand ask after the tick",
+     "summary": "An ask made by hand about an already ticked task is not named at the prompt",
+     "class": "within",
+     "why": "The literal effect of the task line, and its asker is handed the bundle and dispatch when asking."
+    },
+    {
+     "id": "D8 other readers stand",
+     "summary": "aside, blocking_for, batch_triggers, the bundle, the ruling and fixloop are left as they are",
+     "class": "within",
+     "why": "As the section describes them, none tells anyone a ruling is owed, which is all the line covers."
+    }
+   ],
+   "tasks": [
+    "T32"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T32 (ARBITER OWED names a trigger only while the task it names is open)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One shared public reader, to_rule, holds every exclusion and the prompt's line only orders and words it; the runner's start (526 T44, not built) is named as its next caller",
+     "class": "within",
+     "why": "The task line says the runner's own start reads the same list; a shared reader is that list."
+    },
+    {
+     "id": "D2",
+     "summary": "A trigger names its plan task, or every T/S id of an ask; with several tasks it is left out only when all are ticked; with none it stays owed",
+     "class": "within",
+     "why": "Reads 'a trigger that names a task' without dropping any trigger that still has an open task."
+    },
+    {
+     "id": "D3a",
+     "summary": "A tripwire ask (ask:lane-) is never left out by the ticked-task rule",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's rule is for triggers no ruling can change. As the plan states it, the hand-in itself ticks the box and the change's repair is filed only once the ask is ruled, so the literal rule would hide a live trigger and defeat that purpose. It answers round 1's D3b: ask:lane-477-T241, ticked on develop and stuck before main, stays named."
+    },
+    {
+     "id": "D3b",
+     "summary": "A correctness-tier ask (ask:tier-) is left out once develop holds its stuck commit, not when its task is ticked on staging; an unknown commit stays named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3a. The hand-in ticks the task on staging before the tier can stick, so the literal rule would never name a live tier ask. The stuck commit reaching develop is the event that ends this ask, so a spent one is still dropped, 500 T35 of the task line included."
+    },
+    {
+     "id": "D4",
+     "summary": "A moved task is read where it went; a task of a closed feature whose directory is gone counts as closed; the repair queue's rule is moved to l7r_records unchanged",
+     "class": "within",
+     "why": "Finds the named task's own state; a closed feature's task is not open."
+    },
+    {
+     "id": "D5",
+     "summary": "A branch or feature that cannot be read ticks nothing, so its trigger stays owed",
+     "class": "within",
+     "why": "The task is not known to be closed, so the line's condition for leaving it out is not met."
+    },
+    {
+     "id": "D6",
+     "summary": "The row stays in arbiter-owed.json; only the naming changes",
+     "class": "within",
+     "why": "The task line asks about what is said at the prompt and the list read, and a task unticked again is named again."
+    },
+    {
+     "id": "D7",
+     "summary": "A hand-made ask about an already ticked task is not named at the prompt",
+     "class": "within",
+     "why": "The task line's rule as written: owed only while the task is open on staging."
+    },
+    {
+     "id": "D8",
+     "summary": "The other readers of the owed rows (aside, blocking_for, batch_triggers, bundle and ruling, fixloop) are left as they are",
+     "class": "within",
+     "why": "By the plan's account none tells anyone a ruling is owed, which is all the task line is about."
     }
    ]
   }

@@ -122,10 +122,6 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named"
     },
     {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named"
-    },
-    {
       "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
@@ -168,6 +164,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter/to_rule.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named"
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/budget.rs",
@@ -392,6 +392,8 @@
     "rust/guard/shared/check_rounds/src/checks/arbiter/batch/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter/queues/tests.rs",
+    "rust/guard/shared/check_rounds/src/checks/arbiter/to_rule.rs",
+    "rust/guard/shared/check_rounds/src/checks/arbiter/to_rule/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/budget.rs",
     "rust/guard/shared/check_rounds/src/checks/fixloop.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
@@ -580,6 +582,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "526 T75"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "527 T32"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -1234,6 +1240,14 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/arbiter/queues/tests.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter/to_rule.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter/to_rule/tests.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named"
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/budget.rs",
