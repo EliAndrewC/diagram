@@ -19,6 +19,8 @@ use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
 
+mod background;
+mod recorded;
 pub mod runs;
 
 use runs::{Procs, Root, Starter, Status};
@@ -26,7 +28,15 @@ use runs::{Procs, Root, Starter, Status};
 pub const GUARD: Guard = Guard {
     name: "finished-run-hooks",
     // SessionStart: after a compaction the next refusal is said in full again (`once::forget`)
-    events: &["UserPromptSubmit", "Stop", "SessionStart"],
+    // the end of a call: a background make is noted at its launch, to be said once it has ended, and a call that writes over a noted
+    // run's log is marked on it
+    events: &[
+        "UserPromptSubmit",
+        "Stop",
+        "SessionStart",
+        "PostToolUse",
+        "PostToolUseFailure",
+    ],
     matcher: "*",
     decide,
 };
@@ -128,63 +138,53 @@ pub(crate) fn human(secs: i64) -> String {
     }
 }
 
-// A finished run the session has not been told of: its line, and what [`told`] writes once that line reaches the session.
+// The finished runs the session has not been told of: their lines, and what [`told`] does once those lines reach the session.
 #[derive(Debug, PartialEq)]
 pub(crate) struct Report {
     pub line: String,
-    // A finished run as a refusal over a live run says it: another run, since both may be of one target.
+    // The runs as a refusal over a live run says them: each another run, since both may be of one target.
     pub beside: String,
     pub mark: Value,
 }
 
-// Marks a report told, in the tree's own git dir.
-pub(crate) fn told(mark: &Value) {
-    let _ = std::fs::write(field(mark, "file"), field(mark, "text"));
+// One finished run, as a report says it and as a refusal does.
+struct Said {
+    line: String,
+    beside: String,
 }
 
-// The newest finished run the session has not been told about, or nothing. It marks nothing: only the caller knows whether the line
-// reaches the session, and a run marked told by a line nobody read is never said.
+// Marks a report told: each file its marks name written, or removed where a mark holds no text.
+pub(crate) fn told(mark: &Value) {
+    let one = std::slice::from_ref(mark);
+    for m in mark.as_array().map_or(one, Vec::as_slice) {
+        let file = field(m, "file");
+        let _ = m["text"].as_str().map_or_else(
+            || std::fs::remove_file(file),
+            |text| std::fs::write(file, text),
+        );
+    }
+}
+
+// The finished runs the session has not been told about, newest first, since a long list shows its first few, or nothing: the runs
+// the tree's gate recorded, then its background makes that have ended (`background`). It marks nothing: only the caller knows
+// whether the line reaches the session, and a run marked told by a line nobody read is never said. `me` is the session asking, None
+// for a mode run by hand, which asks for every session's.
 // PROCESS: FINISHED_RUN_REPORTED.told_once
 // PROCESS: FINISHED_RUN_REPORTED.own_tree_run
-pub(crate) fn report(clone: &Path, now: i64) -> Option<Report> {
-    // the tree's own last run is the one its gate named in its git dir (`last-run-record`, written by `l7r-gate log run`). The
-    // store of run records is shared by the clone's trees, so its newest is another tree's run as often as not, and a tree that
-    // names none is told of none
-    let last = std::fs::read_to_string(
-        l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("last-run-record"),
-    )
-    .ok()
-    .map(|p| PathBuf::from(p.trim()))
-    .filter(|p| p.is_file())?;
-    let name = last.file_name()?.to_string_lossy().into_owned();
-    // the mark is the tree's, kept in its own git dir, since the run it names is this tree's
-    let seen = l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("finished-run.seen");
-    if std::fs::read_to_string(&seen).is_ok_and(|s| s == name) {
-        return None;
-    }
-    let doc: Value = std::fs::read_to_string(&last)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or(Value::Null);
-    let get = |k: &str| {
-        doc.get(k).map_or_else(String::new, |v| {
-            v.as_str().map_or_else(|| v.to_string(), str::to_owned)
-        })
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
+pub(crate) fn report(clone: &Path, me: Option<&str>, c: &Ctx) -> Option<Report> {
+    let (mut said, ended, mut marks) = recorded::report(clone, c.now);
+    let (more, notes) = background::report(clone, (me, &ended), c);
+    said.extend(more);
+    marks.extend(notes);
+    let listed = |of: fn(&Said) -> &String| {
+        let lines: Vec<String> = said.iter().map(of).cloned().collect();
+        l7r_base::listed::capped_kept(&lines, "", &common_of(clone))
     };
-    let age = crate::guards::measure_hooks::parse_utc(&get("utc")).map_or(0, |at| now - at);
-    let (target, result, seconds, when) =
-        (get("target"), get("result"), get("seconds"), human(age));
-    let line = if result == "green" || result == "already-verified" {
-        format!("finished-run: `make {target}` finished {when} ago: {result} ({seconds}s). It is NOT still running.")
-    } else {
-        format!("finished-run: `make {target}` finished {when} ago and it is {result} ({seconds}s) - NOT still running. Read it before you report on it.")
-    };
-    Some(Report {
-        line,
-        beside: format!(
-            "Another run, `make {target}`, finished {when} ago: {result} ({seconds}s). Read it before you report on it."
-        ),
-        mark: json!({"file": seen, "text": name}),
+    (!said.is_empty()).then(|| Report {
+        line: listed(|s| &s.line),
+        beside: listed(|s| &s.beside),
+        mark: Value::Array(marks),
     })
 }
 
@@ -212,6 +212,10 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     let Some(clone) = clone_of(&cwd) else {
         return Vec::new();
     };
+    if event.name.starts_with("PostToolUse") {
+        background::note(&clone, &event.input, Path::new(&cwd), c);
+        return Vec::new();
+    }
     // a SessionStart reports nothing; after a compaction, a clear or a resume the next refusal is said in full, since the session
     // may no longer hold what was said
     if event.name == "SessionStart" {
@@ -224,7 +228,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     let fire = |kind: &str, detail: &str, rule: &str| {
         log::fire("finished-run", kind, detail, rule, &event.input, session);
     };
-    let finished = report(&clone, c.now);
+    let finished = report(&clone, Some(field(&event.input, "session_id")), c);
     if stop {
         let transcript = Path::new(field(&event.input, "transcript_path"));
         let me = field(&event.input, "session_id");
@@ -547,9 +551,9 @@ pub(crate) fn with(args: &[String], c: &Ctx) -> Reply {
     let arg = args.get(1).map_or("", String::as_str);
     let clone = Path::new(arg);
     match (args.first().map_or("", String::as_str), arg.is_empty()) {
-        ("check", false) => say(report(clone, c.now).map(|r| r.line).into_iter().collect()),
+        ("check", false) => say(report(clone, None, c).map(|r| r.line).into_iter().collect()),
         ("seen", false) => {
-            if let Some(r) = report(clone, c.now) {
+            if let Some(r) = report(clone, None, c) {
                 told(&r.mark);
             }
             say(Vec::new())

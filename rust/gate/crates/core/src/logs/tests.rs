@@ -358,3 +358,24 @@ fn the_json_corners_are_pythons() {
     assert_eq!(super::one_line_utf8(&json!("del\u{7f}")), "\"del\u{7f}\"");
     assert_eq!(super::one_line(&json!(u64::MAX)), "18446744073709551615");
 }
+
+// The finished-run guard says each run ended since its last report, so the tree names more than its newest.
+// Asserts FINISHED_RUN_REPORTED.told_once.
+#[test]
+fn a_tree_names_its_newest_runs_oldest_first() {
+    let root = repo("logs-run-list");
+    let list = root.join(".git/last-run-record");
+    // a list written before it held more than one name has no newline at its end
+    std::fs::write(&list, "/old.json").unwrap();
+    super::name_run(&list, "/r0.json").unwrap();
+    assert_eq!(
+        std::fs::read_to_string(&list).unwrap(),
+        "/old.json\n/r0.json"
+    );
+    for i in 1..=super::RUNS_NAMED {
+        super::name_run(&list, &format!("/r{i}.json")).unwrap();
+    }
+    let names = std::fs::read_to_string(&list).unwrap();
+    assert_eq!(names.lines().count(), super::RUNS_NAMED);
+    assert!(names.starts_with("/r1.json\n") && names.ends_with("/r20.json"));
+}

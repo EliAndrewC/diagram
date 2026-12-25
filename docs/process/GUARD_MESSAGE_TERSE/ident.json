@@ -94,6 +94,7 @@
     {"tests": "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs", "why": "the dropped-dispatch hold's own refusals; the card is cited for its list, asserted by the test below"},
     {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs", "why": "the finished-run guard's own refusals and notices, FINISHED_RUN_REPORTED's; the card is cited for its wording, which no budget test here asserts"},
     {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests/runner.rs", "why": "whose run the lane runner's make is, FINISHED_RUN_REPORTED's; no rule of this card"},
+    {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests/ended.rs", "why": "what is said of a run that has ended, FINISHED_RUN_REPORTED's; no rule of this card"},
     {"tests": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs", "why": "the ledger guard's own refusals; no rule of the card is what these assert"},
     {"tests": "rust/guard/tree_rules/src/guards/ledger_hooks/tests/e2e.rs", "why": "the ledger guard's own refusals; no rule of the card is what these assert"},
     {"tests": "rust/guard/session/src/guards/review_round_hooks/tests.rs", "why": "the review rounds' counts and rewrites; no rule of the card is what these assert"},

@@ -705,6 +705,93 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T53": {
+   "section_sha256": "c39f5b9542f006ee2df712025be962363b8791deabd7f54562681b262ef037ba",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:522-lane-builder-followups-13#T53@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T53's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "8c3d227af93b6a6e6f75be375bf19fc789f431ed428ea1a3f8915ee77dbe791f",
+    "reviewed": "2026-12-25",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "D1",
+      "summary": "log run appends to a list cut at its newest 20; every run after the mark is said, oldest first, older ones marked superseded",
+      "class": "within",
+      "why": "It delivers the task line's older of two. The cut is a bound no real interval between two reports reaches, and an unknown mark errs toward telling."
+     },
+     {
+      "id": "D2",
+      "summary": "PostToolUse notes any harness-backgrounded make; ended when no process writes its output, or no live make of its target; nothing said to have ended without a process table",
+      "class": "within",
+      "why": "It covers any target. FR-004 is about a run that HAS finished, and where that cannot be known, saying so would be a guess."
+     },
+     {
+      "id": "D2-two-sessions",
+      "summary": "the report removes the note, so with two sessions in one tree whichever reports first consumes it, and the session that started the run may never be told",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "FR-004: 'a run the session started' and 'the session is told'. If the other session's prompt consumes the note, the starter can still report the run as going, which is the incident FR-004 records. The plan names the case and gives no reason the starter cannot be told."
+     },
+     {
+      "id": "D3-exit-status",
+      "summary": "the result is make's last error line or 'no make error in its output', never green, in place of FR-004's exit status",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "On the plan's statement that no hook is given the exit code, the status is not there to report. Make's error line carries the failing recipe's status, and the wording claims no pass."
+     },
+     {
+      "id": "D3-overwritten-log",
+      "summary": "a log a later run overwrote before the report is misread, accepted because the window is short and the line says to read the log",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "A tool answering wrongly is a defect, knowingly left and not filed. A failed run whose log a later run truncated is said to have 'no make error in its output', the false state FR-004 exists to end. Reading the log does not help, since it is the overwritten one. The plan does not say the case is undetectable; saying the result is unknown when another run is known to write the same log would answer it."
+     },
+     {
+      "id": "D4",
+      "summary": "a background make done is left to its record; its note is said only where the list holds no record made since its launch",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "Saying no run twice is right, but ANY later record silences the note. Gate A killed before its record, then gate B recorded before the report: A is never said. That is the task line's own defect, the older of two that end between two reports. Only a record that is that run's own should silence its note."
+     },
+     {
+      "id": "D5",
+      "summary": "a subagent's background run is not noted",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "FR-004's own words are 'a run the session started' and 'the session is told'; a subagent's run is the subagent's, and its make done is still said from the record."
+     },
+     {
+      "id": "D6",
+      "summary": "every target is said, a job's end included, at the cost of a line beside a notice that did arrive",
+      "class": "within",
+      "why": "The task line asks for any other target; this is the unnarrowed reading."
+     },
+     {
+      "id": "left-T52",
+      "summary": "the turn-end report reaching no model is left to T52, being built in its own tree",
+      "class": "within",
+      "why": "A separate filed task with a landing order; this task changes which runs are said, not how they are delivered."
+     },
+     {
+      "id": "left-526-T99",
+      "summary": "a make detached inside a foreground call (nohup, setsid, &) is still not said; filed as 526 T99",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Deferred to a filed task with a landing order, not dropped; it has no backgroundTaskId or task output, so it needs its own detection. The stated reason is overstated: the command text is in the payload."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  },
  "blocks": {
@@ -848,6 +935,18 @@
   },
   "### T89 Approach (checklist part A)": {
    "sha256": "38a80ccd508290f9bd8e74652fd793cfcf9d7d042f902da34f2c2b0618d0f86e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  },
+  "### T53 (the finished-run report knows `make done` alone, and only its newest run)": {
+   "sha256": "5adb467ea3fafaa0996d70a85cdfe8198f0598aa9e51a767070ffc677dab85c3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T53 Approach (checklist part A)": {
+   "sha256": "483edef45ac7a350e97c2be940daf7d288c7d462f507555b53897e2be8bb2fc6",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "round-arbiter"
@@ -1814,6 +1913,258 @@
    ],
    "tasks": [
     "T89"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T53 (the finished-run report knows `make done` alone, and only its newest run)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "log run appends to a list cut at its newest 20; every run after the mark is said, oldest first, older ones marked superseded",
+     "class": "within",
+     "why": "It delivers the task line's older of two. The cut is a bound no real interval between two reports reaches, and an unknown mark errs toward telling."
+    },
+    {
+     "id": "D2",
+     "summary": "PostToolUse notes any harness-backgrounded make; ended when no process writes its output, or no live make of its target; nothing said to have ended without a process table",
+     "class": "within",
+     "why": "It covers any target. FR-004 is about a run that HAS finished, and where that cannot be known, saying so would be a guess."
+    },
+    {
+     "id": "D2-two-sessions",
+     "summary": "the report removes the note, so with two sessions in one tree whichever reports first consumes it, and the session that started the run may never be told",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-004: 'a run the session started' and 'the session is told'. If the other session's prompt consumes the note, the starter can still report the run as going, which is the incident FR-004 records. The plan names the case and gives no reason the starter cannot be told."
+    },
+    {
+     "id": "D3-exit-status",
+     "summary": "the result is make's last error line or 'no make error in its output', never green, in place of FR-004's exit status",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "On the plan's statement that no hook is given the exit code, the status is not there to report. Make's error line carries the failing recipe's status, and the wording claims no pass."
+    },
+    {
+     "id": "D3-overwritten-log",
+     "summary": "a log a later run overwrote before the report is misread, accepted because the window is short and the line says to read the log",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A tool answering wrongly is a defect, knowingly left and not filed. A failed run whose log a later run truncated is said to have 'no make error in its output', the false state FR-004 exists to end. Reading the log does not help, since it is the overwritten one. The plan does not say the case is undetectable; saying the result is unknown when another run is known to write the same log would answer it."
+    },
+    {
+     "id": "D4",
+     "summary": "a background make done is left to its record; its note is said only where the list holds no record made since its launch",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Saying no run twice is right, but ANY later record silences the note. Gate A killed before its record, then gate B recorded before the report: A is never said. That is the task line's own defect, the older of two that end between two reports. Only a record that is that run's own should silence its note."
+    },
+    {
+     "id": "D5",
+     "summary": "a subagent's background run is not noted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-004's own words are 'a run the session started' and 'the session is told'; a subagent's run is the subagent's, and its make done is still said from the record."
+    },
+    {
+     "id": "D6",
+     "summary": "every target is said, a job's end included, at the cost of a line beside a notice that did arrive",
+     "class": "within",
+     "why": "The task line asks for any other target; this is the unnarrowed reading."
+    },
+    {
+     "id": "left-T52",
+     "summary": "the turn-end report reaching no model is left to T52, being built in its own tree",
+     "class": "within",
+     "why": "A separate filed task with a landing order; this task changes which runs are said, not how they are delivered."
+    },
+    {
+     "id": "left-526-T99",
+     "summary": "a make detached inside a foreground call (nohup, setsid, &) is still not said; filed as 526 T99",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Deferred to a filed task with a landing order, not dropped; it has no backgroundTaskId or task output, so it needs its own detection. The stated reason is overstated: the command text is in the payload."
+    }
+   ],
+   "tasks": [
+    "T53"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T53 (the finished-run report knows `make done` alone, and only its newest run)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "log run appends to a list cut at its newest 20; every run after the mark is said, oldest first",
+     "class": "within",
+     "why": "This is the 'older of two' the task line asks for. The cut only bounds storage: it drops a run only past 20 gates in one tree between two reports."
+    },
+    {
+     "id": "D2-other-targets",
+     "summary": "a session's background Bash call that runs a make is noted, and said once it has ended",
+     "class": "within",
+     "why": "FR-001 has T53 worked as its line says, and the line is about runs of any other make target. A background command that runs no make is outside the line."
+    },
+    {
+     "id": "D2-end-detection",
+     "summary": "ended when no process writes the task output, or when no make of the target is live; with no process table nothing is said to have ended",
+     "class": "within",
+     "why": "FR-004 reports runs that have finished; without evidence of the end, saying nothing is the only true answer."
+    },
+    {
+     "id": "D2-two-sessions",
+     "summary": "the report removes the note, so where two sessions share a tree the first to report consumes it and the session that started the run may never be told",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-004: when a run the session started has finished, the session is told. The behavior is the one round 1 refused; only a citation is new. The notes are a new store this task designs, so telling the launching session is not shown to be impossible, and keeping an existing per-tree rule is not a ground for leaving that session untold, which is FR-004's own defect. The citation also does not settle it: D2 says own_tree_run is left unchanged, while the block's 'The decision' bullet says the card is rewritten under own_tree_run, and the bundle does not carry the card."
+    },
+    {
+     "id": "D3-exit-status",
+     "summary": "the result is make's last error line or 'no make error in its output', never green, in place of FR-004's exit status",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No hook is given the exit code, so the literal rule is impossible here; the line says what was read and claims no pass."
+    },
+    {
+     "id": "D3-overwritten-log",
+     "summary": "a log written over by a later call of the tree is not read and the result is said to be unknown, with why; a write from another tree or inside a program is not seen",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's misread is now caught for every call the tree's hooks hear, and the run is still said. What remains is a write no hook of this tree can observe."
+    },
+    {
+     "id": "D4",
+     "summary": "a background make done's note is silenced only by that very run's record, stamped between its launch and its output's last word plus 5 s",
+     "class": "within",
+     "why": "The rule as decided silences only a run that its own record already reports, and a gate killed before its record is said from its note, which answers round 1. The supporting inference from the gate lock does not cover a gate launched while another holds the lock; reported to the dispatcher as a point to check."
+    },
+    {
+     "id": "D5",
+     "summary": "a subagent's background run is not noted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-004 is about a run the session started; a subagent's run is the subagent's, and the harness wakes it. Its make done is still said from the gate's record."
+    },
+    {
+     "id": "D6",
+     "summary": "every make target is said, not verdict runs alone, even where the notice arrived",
+     "class": "within",
+     "why": "The wider reading of 'any other target'."
+    },
+    {
+     "id": "not-taken",
+     "summary": "no log run in every recipe, and the BgEnd line is not used as the source",
+     "class": "within",
+     "why": "Choices of mechanism; neither leaves a run unsaid."
+    },
+    {
+     "id": "left-T52",
+     "summary": "a turn-end report that reaches no model still marks the run told; left to T52",
+     "class": "within",
+     "why": "A separate filed task of the same feature, being built now; T53's line does not cover when a run is marked told."
+    },
+    {
+     "id": "left-526-T99",
+     "summary": "a make detached inside a foreground call is still not said; filed as 526 T99",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The payload gives neither a task id nor an output file, so this mechanism cannot see its end; it is disclosed and filed with a landing point."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T53 (the finished-run report knows `make done` alone, and only its newest run)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:522-lane-builder-followups-13#T53@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T53's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T53"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T53 (the finished-run report knows `make done` alone, and only its newest run)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the record is a list cut at its newest 20; every run after the mark is said, newest first, each older one said as \"an earlier run\" (the only text changed since the CLEAR verdict)",
+     "class": "within",
+     "why": "the older of two runs is said, as the task asks; the new wording still marks a superseded result as not the tree's state, and only the message's words differ"
+    },
+    {
+     "id": "D2",
+     "summary": "a make the harness sent to the background is noted and said once ended, to the session that launched it alone; an unclaimed note is dropped after seven days",
+     "class": "within",
+     "why": "covers any other target; the owner-only note answers the two-session finding of rounds 1 and 2"
+    },
+    {
+     "id": "D2-detached",
+     "summary": "a make detached inside a foreground call is not noted, since only calls answering with backgroundTaskId are",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "unchanged since the CLEAR verdict and ruled so in rounds 1 and 2, where it is recorded as filed as 526 T99: the work is kept as its own task, not dropped"
+    },
+    {
+     "id": "D3-exit-status",
+     "summary": "the result is make's last error line or \"no make error in its output\", never green, in place of an exit status",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "no hook is given the exit code, so stating it is impossible; the line claims no more than was read and gives the paths"
+    },
+    {
+     "id": "D3-overwritten-log",
+     "summary": "a log a later call of the tree wrote over is not read, the result said as unknown with why; a write from another tree or inside a program is not seen",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the overwritten result is gone and the run is still said; a write no hook of the tree hears cannot be marked"
+    },
+    {
+     "id": "D4",
+     "summary": "a background make done is said once to its launching session, by record or by note, a record matched only to that very run",
+     "class": "within",
+     "why": "keeps told once, and a gate killed before its record is still said"
+    },
+    {
+     "id": "D5",
+     "summary": "a subagent's background run is not noted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the run is the subagent's, which the harness wakes; the report is of the session's own runs, and a subagent's make done is still said from its record"
+    },
+    {
+     "id": "D6",
+     "summary": "every target is said, not the verdict runs alone",
+     "class": "within",
+     "why": "the wider reading, which the task line asks for"
+    },
+    {
+     "id": "not-taken",
+     "summary": "no log run in every recipe, and no use of the BgEnd line",
+     "class": "within",
+     "why": "a choice of means; neither leaves a run unsaid"
+    }
    ]
   }
  ]
