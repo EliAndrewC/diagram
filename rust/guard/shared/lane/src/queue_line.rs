@@ -45,7 +45,7 @@ pub struct Entry {
     pub files: Vec<String>,
     // The tasks that must be done first: `T<n>` of the line's own feature, or `<feature>:T<n>`.
     pub waits: Vec<String>,
-    // It waits on a decision of the GM's: the open question `gm_row` names (`<feature>#<row>`), or with none one naming its task.
+    // It waits on a decision of the GM's: the open question `gm_row` names, or with none one naming its task.
     pub gm: bool,
     pub gm_row: String,
     // It waits on the lane: each batch or repair id whose batch must land first (`builder_queue::lane`).
@@ -268,14 +268,11 @@ pub fn qualified(word: &str) -> Option<(&str, &str)> {
     (l7r_base::names::is_key(feature) && is_task(task)).then_some((feature, task))
 }
 
-// A GM wait's word: `GM`, or `GM:<feature>#<row>`.
+// A GM wait's word: `GM`, or `GM:<a question's id>`.
 fn is_gm(w: &str) -> bool {
-    let digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
-    let id = |id: &str| {
-        id.split_once('#')
-            .is_some_and(|(f, r)| digits(f) && digits(r))
-    };
-    w == "GM" || w.strip_prefix("GM:").is_some_and(id)
+    w == "GM"
+        || w.strip_prefix("GM:")
+            .is_some_and(crate::pool_hold::on::question)
 }
 
 // A line's GM wait from its `waits=` words: whether it has one, and the question id it names ("" for none).

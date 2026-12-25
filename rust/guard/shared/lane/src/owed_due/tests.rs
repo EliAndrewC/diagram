@@ -2,12 +2,12 @@
 
 use serde_json::json;
 
-use super::{due, due_open, stamp, utc_offset_hours, FILE};
+use super::{due, due_open, gm_utc_offset_hours, stamp, FILE};
 use l7r_base::tempdir::TempDir;
 
 #[test]
 fn a_date_is_the_gm_s_and_a_time_is_utc() {
-    assert_eq!(utc_offset_hours(), -5);
+    assert_eq!(gm_utc_offset_hours(), -5);
     let day = json!({"when": "1970-01-02"});
     assert!(!due(&day, 86_400 + 4 * 3600) && due(&day, 86_400 + 5 * 3600));
     let timed = json!({"when": "1970-01-02T00:30"});
@@ -20,10 +20,10 @@ fn a_date_is_the_gm_s_and_a_time_is_utc() {
 #[test]
 fn the_offset_knob_overrides_and_a_bad_value_keeps_the_convention() {
     l7r_base::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");
-    assert_eq!(utc_offset_hours(), 0);
+    assert_eq!(gm_utc_offset_hours(), 0);
     assert!(due(&json!({"when": "1970-01-02"}), 86_400));
     l7r_base::env::set("L7R_OWED_UTC_OFFSET_HOURS", "east");
-    assert_eq!(utc_offset_hours(), -5);
+    assert_eq!(gm_utc_offset_hours(), -5);
 }
 
 #[test]

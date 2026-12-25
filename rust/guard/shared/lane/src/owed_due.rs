@@ -7,23 +7,12 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use l7r_base::iso::gm_utc_offset_hours;
 use l7r_base::log::civil;
 use l7r_base::state::field;
 
 // The owed list's file, in the git common directory.
 pub const FILE: &str = "l7r-owed.jsonl";
-
-// CONVENTION knob (`L7R_OWED_UTC_OFFSET_HOURS` overrides): the GM's clock against UTC, his standard time (`America/New_York`,
-// UTC-5). A date-only `when` is his date: read as UTC it would come due the evening before by his clock. Standard time all year:
-// under daylight time an item comes due an hour late, never early.
-const UTC_OFFSET_HOURS: i64 = -5;
-
-// [`UTC_OFFSET_HOURS`], or its knob.
-#[must_use]
-pub fn utc_offset_hours() -> i64 {
-    let set = l7r_base::env::opt("L7R_OWED_UTC_OFFSET_HOURS");
-    set.and_then(|v| v.parse().ok()).unwrap_or(UTC_OFFSET_HOURS)
-}
 
 // `secs` since the epoch as the list's stamp, `YYYY-MM-DDTHH:MM:SSZ`.
 #[must_use]
@@ -33,7 +22,7 @@ pub fn stamp(secs: u64) -> String {
 }
 
 // Whether `row`'s trigger has come by `now`: its `when` opens with a date (`YYYY-MM-DD`, optionally `THH:MM` or ` HH:MM`) at or
-// before `now`'s stamp - a date alone read on the GM's clock ([`utc_offset_hours`]), a time as UTC, the clock of every stamp the
+// before `now`'s stamp - a date alone read on the GM's clock ([`l7r_base::iso::gm_utc_offset_hours`]), a time as UTC, the clock of every stamp the
 // list writes. A `when` that names an event is never due here - the hook cannot see an event come.
 #[must_use]
 pub fn due(row: &Value, now: u64) -> bool {
@@ -53,7 +42,7 @@ pub fn due(row: &Value, now: u64) -> bool {
         at.push('T');
         at.push_str(&String::from_utf8_lossy(&when[11..16]));
     } else {
-        let shifted = i64::try_from(now).unwrap_or(i64::MAX) + utc_offset_hours() * 3600;
+        let shifted = i64::try_from(now).unwrap_or(i64::MAX) + gm_utc_offset_hours() * 3600;
         clock = u64::try_from(shifted).unwrap_or(0);
     }
     let today = stamp(clock);

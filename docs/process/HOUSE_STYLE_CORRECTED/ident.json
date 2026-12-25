@@ -103,7 +103,7 @@
     },
     {"tests": "rust/gate/crates/record/src/record/apply_edits/tests/", "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"},
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "tests": "rust/gate/crates/reviews/src/reviews/gm_review/questions/tests.rs",
       "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
     },
     {

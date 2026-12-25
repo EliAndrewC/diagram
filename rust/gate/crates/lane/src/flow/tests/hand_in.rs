@@ -5,6 +5,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::folded::{FOLDED, LATE};
 use l7r_records::features::task_view::with_notes;
+use l7r_records::gm_questions::{self, Level, New, Status};
 use std::fmt::Write as _;
 
 use super::{handed, World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
@@ -110,12 +111,23 @@ fn a_hand_in_whose_feature_s_record_staging_added_too_lands_with_both_reviews() 
 }
 
 // A task a builder files in its tree with no form asked for is a file, which its hand-in carries: the feature's list is changed by the
-// tick alone, and the task stands open once promoted.
+// tick alone, and the task stands open once promoted. A question for the GM that escalation-check has not judged holds neither the filing
+// nor the hand-in (S1530): it stands in the list outside git, and in an old row of the tree's record.
 #[test]
 fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     let w = World::new("flow-hand-in-filing");
     let words = [FEATURE.to_owned()];
     let title = "a find left for later";
+    let asked = New {
+        question: "which wall is his?",
+        source: "a case",
+        level: Level::Normal,
+        about: "F900.T01",
+        waits: "F900.T01",
+    };
+    gm_questions::ask(&w.common, &asked, "2026-12-25T00:00:00Z").unwrap();
+    let old = "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"T01, his?\"}\n";
+    put(&w.tree, &format!("{SPEC}/gm-review.jsonl"), old);
     // a filing runs `make quick`'s checks, which the world has no Makefile for
     put(&w.tree, "Makefile", "quick:\n\t@true\n");
     let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&words, &w.tree, title);
@@ -133,6 +145,8 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
         assert!(!list.contains(title), "{list}");
         assert!(w.ticked_at(&tip, "T01") && !w.ticked_at(&tip, id));
     }
+    let open = gm_questions::read(&w.common);
+    assert_eq!(open[0].status, Status::Owed);
 }
 
 // The same with two notes folded into the task's file: the one its builder had goes with it to `tasks/closed/`, and the one filed late, once

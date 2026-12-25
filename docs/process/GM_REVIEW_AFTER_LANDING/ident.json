@@ -5,13 +5,17 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a question found owed escalation-check on main, a ruling that decided what was the GM's with no for_gm, or a feature whose unreviewed row sits behind a ticked box"
+      "case": "an open question older than a day that was not said to him that day, one he answered found open, a ruling that decided what was the GM's with no for_gm, or a feature whose unreviewed row sits behind a ticked box"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/reviews/src/reviews/gm_review.rs writes the rows and the box, records the verdicts and the review, and refuses a push with an owed question"
+      "what": "rust/gate/crates/reviews/src/reviews/gm_review.rs writes the rows and the box and records the review"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/reviews/src/reviews/gm_review/questions.rs asks, judges and closes a question on the one list, rust/guard/shared/records/src/gm_questions.rs"
     },
     {
       "kind": "tool",
@@ -19,17 +23,26 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/questions/src/guards/escalation_hooks.rs refuses once a final message that leaves a kept question unnamed"
+      "what": "rust/guard/questions/src/guards/escalation_hooks/questions.rs hands the session the open list on his return, records what is said to him, and refuses once a final message that leaves out a question due or one his message may answer"
     },
     {
       "kind": "tool",
       "what": "rust/guard/questions/src/guards/escalation_hooks/gm_ready.rs refuses once a final message that leaves unnamed a task now the GM's"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_watch/src/watchdog/urgent.rs wakes the session for an urgent question an hour unsaid"
+    },
+    {
+      "kind": "reviewer",
+      "what": "Each question is the GM's to answer, at its level",
+      "agent": "escalation-check"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "the rows of every gm-review.jsonl by kind, status and review, and the kept-unnamed rows of make guard-log, by the commands in a run's commands.txt"
+      "what": "the open questions of l7r-gm-questions.jsonl in the git common directory, those older than a day with no said event on that day counted (wanted: none), the rows of every gm-review.jsonl by kind and review, and the question-unsaid rows of make guard-log, by the commands in a run's commands.txt"
     }
   ],
   "untested_by_design": [
@@ -52,18 +65,6 @@
     {
       "tests": "rust/gate/crates/claims/src/claims/carry/tests.rs",
       "why": "the carry record, its switch and the claims gate's verdict on a push"
-    },
-    {
-      "tests": "rust/gate/crates/cohort/src/push/tests.rs",
-      "why": "the push table's runner and its other rows"
-    },
-    {
-      "tests": "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
-      "why": "the plan gate and the other rows a filing is held for"
-    },
-    {
-      "tests": "rust/gate/crates/lane_batch/src/run/gm_later/tests.rs",
-      "why": "the reading of a red row's name"
     },
     {
       "tests": "rust/gate/crates/reviews/src/reviews/gm_review/listing/tests.rs",

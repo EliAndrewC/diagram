@@ -4,7 +4,7 @@
 //   into the same file of each successor holding a task it names. A task is named bare (`T241`, read as the closing feature's), qualified
 //   (`477 T241`, `477:T241`, or `477-T241` as an ask's trigger writes it) or as a plan unit's (`plan:477-lane-builder-followups#T241`).
 //   The copy's bare references are qualified, and a `moved_from` names the closing feature and the old references. The old line stays as
-//   history. A RULING'S FIX ROWS GO WITH IT: the `fix_of` rows of a copied ruling, which need name no moved task, are copied beside it.
+//   history. A question to the GM is not copied: the project's one list has it (`l7r_records::gm_questions`). A RULING'S FIX ROWS GO WITH IT: the `fix_of` rows of a copied ruling, which need name no moved task, are copied beside it.
 //   A row still pending on a task that the closing feature has ticked is copied with the status done, or a fix already made would read as
 //   open in the successor and hold its every tick.
 // - THE OWED REPAIRS: each OPEN entry of the lane's `repairs.jsonl` of the closing feature that names a moved task is renamed in place.
@@ -18,6 +18,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_reviews::reviews::closing::landing;
 use l7r_records::features::tasks::id_key;
+use l7r_records::gm_questions::is_question_row;
 use serde_json::{json, Value};
 
 use super::rewrite::{bare, qualify, Moved};
@@ -88,12 +89,12 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
         let ticked = landing::ticked_by_task(d);
         // each ruling copied, to the successors it went to, which its fix rows follow
         let mut rulings: BTreeMap<String, (BTreeSet<String>, Vec<String>)> = BTreeMap::new();
-        // a line's row as `make gm-review` numbers it: each line that parses, from 0 (`builder_queue::gm`'s `rows`)
+        // an old question row stays: the one list of the GM's questions has it, wherever its task goes
         let parsed = text
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l).ok());
-        for (row, v) in parsed.enumerate() {
-            if !v.is_object() {
+        for v in parsed {
+            if !v.is_object() || is_question_row(&v) {
                 continue;
             }
             let mut all = Vec::new();
@@ -125,10 +126,6 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
                 copy["moved_from"] = json!({"feature": slug, "tasks": olds});
                 if made {
                     copy["status"] = json!("done");
-                }
-                // a GM question's copy names its old row, by which a `waits=GM:<old>#<row>` still finds it
-                if file == "gm-review.jsonl" {
-                    copy["moved_from"]["row"] = json!(row);
                 }
                 let _ = writeln!(into.entry(f.clone()).or_default(), "{copy}");
                 n += 1;

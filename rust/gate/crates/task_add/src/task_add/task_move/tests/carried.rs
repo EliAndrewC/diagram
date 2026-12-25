@@ -73,7 +73,11 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     );
     put(
         &d.join("gm-review.jsonl"),
-        &format!("{}\n", json!({"question": "hold T06?", "status": "kept"})),
+        &format!(
+            "{}\n{}\n",
+            json!({"kind": "question", "question": "ask T06?", "status": "kept"}),
+            json!({"question": "hold T06?", "status": "kept"})
+        ),
     );
     put(&to.join("arbiter.jsonl"), "{\"own\": 1}");
     let repairs = [
@@ -137,8 +141,8 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     assert_eq!(theirs[0]["trigger"], "ask:tier-9001-T03-stuck");
     let reviews = rows(&further.join("gm-review.jsonl"));
     assert_eq!(reviews[0]["question"], "hold 9003 T03?");
-    // a GM question's copy names its old row, by which a `waits=GM:<old>#<row>` finds it
-    assert_eq!(reviews[0]["moved_from"]["row"], 0);
+    // a question to the GM stands on his one list, so no row of it is copied
+    assert_eq!(reviews.len(), 1);
     // the row still waits on the GM, so the successor it went to has his box, and the other none
     let boxed = "- [ ] GM review (make gm-reviewed F=9003) [lands-open]";
     assert_eq!(read(&further.join("tasks.md")).matches(boxed).count(), 1);

@@ -387,7 +387,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     let ticked = boxes.iter().filter(|b| *b != " ").count();
     let open_rows = rows
         .lines()
-        .filter(|l| !l.trim().is_empty() && !l.contains("\"reviewed\""))
+        .filter(|l| l7r_records::features::waits_for_review(l))
         .count();
     // the rule of `make open-features`: a feature whose one open box is the GM's waits for his review while a row does, and with
     // none is closed where its close check passes or could not be asked. One whose one open box is a work task is open

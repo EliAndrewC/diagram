@@ -1422,19 +1422,34 @@ preflight:      ## [tests] the gate's first phase, in seconds: a probe test left
 	@$(call TIMED,preflight,preflight,"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" preflight --root "$$(git rev-parse --show-toplevel)")
 
 # PROCESS: GM_REVIEW_AFTER_LANDING.decisions_listed_first
-gm-review:      ## [project] what waits on the GM: the questions escalation-check KEPT (his decisions, the one source - feature 432), the questions OWED escalation-check (the session's), rows waiting on other work, and per feature the TO REVIEW rows (he may overturn) - feature 375   [F=<NNN> that feature's rows] [EXPLAIN=1 what needs the GM, or with F= each row in full] [ROW=<n>]
+gm-review:      ## [project] what waits on the GM: his questions, each with its level, when it was last said to him and how often - those escalation-check KEPT, then those OWED it (the session's) -, rows waiting on other work, and per feature the TO REVIEW rows (he may overturn) - feature 375   [F=<NNN> that feature's rows] [EXPLAIN=1 what needs the GM, or with F= each row in full] [ROW=<n>]
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review $(if $(EXPLAIN),explain $(F) $(ROW),list $(F))
 
 # PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
-gm-question:    ## [project] put a question to the GM: written OWED escalation-check, it reaches him only once kept (feature 432)   F=<NNN> Q="<the question>" SOURCE="<what raised it>"
-	@if [ -z "$(F)" ] || [ -z "$$Q" ] || [ -z "$$SOURCE" ]; then printf 'make gm-question: F=, Q= and SOURCE= are required\n' >&2; exit 2; fi
-	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review question "$(F)" "$$Q" "$$SOURCE"
+# PROCESS: GM_REVIEW_AFTER_LANDING.level_given
+gm-question:    ## [project] put a question to the GM, on the one list that stands outside git: written OWED escalation-check (S1530)   Q="<the question>" SOURCE="<what raised it>" LEVEL=urgent|normal|know (something is lost while it waits; something waits on his answer; decided already, he need only have seen it) [ABOUT=<the task, feature or subject>] [WAITS="<what waits on it>"]
+	@if [ -z "$$Q" ] || [ -z "$$SOURCE" ] || [ -z "$$LEVEL" ]; then printf 'make gm-question: Q=, SOURCE= and LEVEL= are required\n' >&2; exit 2; fi
+	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review question "$$Q" "$$SOURCE" "$$LEVEL" "$$ABOUT" "$$WAITS"
 
 # PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
-# PROCESS: GM_REVIEW_AFTER_LANDING.kept_superseded
-gm-escalated:   ## [project] record escalation-check's verdict on an owed question: KEEP holds it for the GM (name it in the turn's final message), CUT closes it with the reason (feature 432)   F=<NNN> ROW=<n> VERDICT=KEEP|CUT REASON="<escalation-check's reason>" [SUPERSEDED_BY=<a later question row>: CUT a kept question the GM has not reviewed, its premise overturned]
-	@if [ -z "$(F)" ] || [ -z "$(ROW)" ] || [ -z "$(VERDICT)" ] || [ -z "$$REASON" ]; then printf 'make gm-escalated: F=, ROW=, VERDICT= and REASON= are required\n' >&2; exit 2; fi
-	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review escalated "$(F)" "$(ROW)" "$(VERDICT)" "$$REASON" "$(SUPERSEDED_BY)"
+gm-escalated:   ## [project] record escalation-check's verdict on an owed question: KEEP holds it for the GM (name it in the turn's final message) at the level the check gives, CUT closes it with the reason (feature 432)   ID=Q<n> VERDICT=KEEP|CUT REASON="<escalation-check's reason>" [LEVEL=urgent|normal|know]
+	@if [ -z "$$ID" ] || [ -z "$$VERDICT" ] || [ -z "$$REASON" ]; then printf 'make gm-escalated: ID=, VERDICT= and REASON= are required\n' >&2; exit 2; fi
+	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review escalated "$$ID" "$$VERDICT" "$$REASON" "$$LEVEL"
+
+# PROCESS: GM_REVIEW_AFTER_LANDING.answer_closes
+gm-answered:    ## [project] the GM answered a question: closed once his words stand where they do their work (S1530)   ID=Q<n> WORDS="<his words, a cut marked [...]>" WHERE=<the task or the file that holds them>
+	@if [ -z "$$ID" ] || [ -z "$$WORDS" ] || [ -z "$$WHERE" ]; then printf 'make gm-answered: ID=, WORDS= and WHERE= are required\n' >&2; exit 2; fi
+	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review answered "$$ID" "$$WORDS" "$$WHERE"
+
+# PROCESS: GM_REVIEW_AFTER_LANDING.seen_by_his_word
+gm-seen:        ## [project] the GM said that he has seen these `know` questions: closed, and one of another level never is (S1530)   IDS="Q<n> [Q<n> ...]"|all (every one said to him) WORDS="<his words>"
+	@if [ -z "$$IDS" ] || [ -z "$$WORDS" ]; then printf 'make gm-seen: IDS= and WORDS= are required\n' >&2; exit 2; fi
+	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review seen "$$IDS" "$$WORDS"
+
+# PROCESS: GM_REVIEW_AFTER_LANDING.answer_closes
+gm-overtaken:   ## [project] events have settled a question to the GM: closed with the reason (S1530)   ID=Q<n> REASON="<what settled it>"
+	@if [ -z "$$ID" ] || [ -z "$$REASON" ]; then printf 'make gm-overtaken: ID= and REASON= are required\n' >&2; exit 2; fi
+	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review overtaken "$$ID" "$$REASON"
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 # PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed

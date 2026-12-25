@@ -5,7 +5,7 @@ use serde_json::json;
 use super::{said, world};
 
 // An open question of the GM-review queue that names a task in its text holds the task from being named next, until his answer
-// moves the row on. A cut question, or one that names a task in its source alone, holds nothing.
+// closes it. A cut question, or one that names a task in its source alone, holds nothing.
 // Asserts SESSION_SET_DOWN_CHECKED.waiting_unnamed.
 #[test]
 fn a_task_an_open_gm_question_names_is_never_the_next() {
@@ -35,18 +35,10 @@ fn a_task_an_open_gm_question_names_is_never_the_next() {
         .unwrap()
         .contains("(T05 five: make task-start F=385 T=T05)");
     assert!(still);
-    std::fs::write(c.join("specs/385-x/gm-review.jsonl"), queue("answered")).unwrap();
+    // his answer closes it on the list, whatever its old row says
+    let common = l7r_base::layout::common_dir(&c).unwrap();
+    l7r_records::gm_questions::close(&common, "385#0", "answered", &[], "").unwrap();
     let text = said(&c, &tr).unwrap();
     let fourth = text.contains("(T04 on the GM's answer: make task-start F=385 T=T04)");
     assert!(fourth, "{text}");
-    // a question the GM has reviewed (`make gm-reviewed`: his words and a date, its status left `kept`) holds nothing
-    let reviewed = queue("kept").replacen(
-        "\"status\":\"kept\"",
-        "\"gm_words\":\"Yes.\",\"reviewed\":\"2026-12-13\",\"status\":\"kept\"",
-        1,
-    );
-    std::fs::write(c.join("specs/385-x/gm-review.jsonl"), reviewed).unwrap();
-    let text = said(&c, &tr).unwrap();
-    let answered = text.contains("(T04 on the GM's answer: make task-start F=385 T=T04)");
-    assert!(answered, "{text}");
 }

@@ -22,7 +22,7 @@
 // the entry holds nothing ([`read`]) and the ranking's next look drops it, no command asked. Without it a task that can start only after a date
 // is handed out before then, and its builder takes a tree and stops.
 //
-// A HOLD ON A CONDITION ends when it is met: `ON="GM:<f>#<row> lane:<id> F<n>"` is recorded as the entry's `"on"` ([`on`]), and the
+// A HOLD ON A CONDITION ends when it is met: `ON="GM:Q<n> lane:<id> F<n>"` is recorded as the entry's `"on"` ([`on`]), and the
 // ranking lifts the hold once each is met. A feature held whole is an entry named by its number alone, `384`, and holds each of its
 // tasks. What is on hold is written here and never in a tracked file, so holding a task or letting it go commits nothing.
 //

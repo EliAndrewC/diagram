@@ -409,19 +409,16 @@ fn a_python_string_repr_chooses_its_quote() {
     assert_eq!(py_repr("a\\\n\t\r"), "'a\\\\\\n\\t\\r'");
 }
 
-// The double that a ruling's side effects meet: `.fake-answer` for the record's `answer`. A `for_gm` question needs none, since the
-// GM-review queue's own writer puts it into the scratch feature's `gm-review.jsonl`.
+// The double that a ruling's side effects meet: `.fake-answer` for the record's `answer`. A `for_gm` question needs none, since it goes on
+// the one list in the scratch repository.
 fn python_tools(root: &Path) {
     std::fs::write(root.join(".fake-answer"), "ok").unwrap();
 }
 
-// The feature's GM-review rows as written.
-pub fn gm_rows(d: &Path) -> Vec<Value> {
-    std::fs::read_to_string(d.join("gm-review.jsonl"))
-        .unwrap()
-        .lines()
-        .map(|l| serde_json::from_str(l).unwrap())
-        .collect()
+// The question last asked of the GM in the repository at `root`.
+pub fn asked(root: &Path) -> l7r_records::gm_questions::Question {
+    let common = l7r_base::layout::common_dir(root).unwrap();
+    l7r_records::gm_questions::read(&common).pop().unwrap()
 }
 
 fn run(root: &Path, args: &[&str]) -> crate::Reply {
@@ -489,10 +486,14 @@ fn the_rulings_tools_are_asked_by_path() {
     )
     .unwrap();
     assert!(!row["spec_sha"].as_str().unwrap().is_empty());
+    let q = asked(&root);
+    let (words, source) = ("is this right sir please", "round:spec-fidelity|999-x#1@6");
+    assert_eq!((q.question.as_str(), q.source.as_str()), (words, source));
     assert_eq!(
-        gm_rows(&root.join("specs/999-x")).last().unwrap(),
-        &json!({"kind": "question", "status": "owed", "question": "is this right sir please", "source": "round:spec-fidelity|999-x#1@6", "utc": "2026-01-01T00:00:00Z"})
+        (q.about.as_str(), q.asked.as_str()),
+        ("999", "2026-01-01T00:00:00Z")
     );
+    assert_eq!(q.level, l7r_records::gm_questions::Level::Normal);
     // a ruling written without its content key may be recorded again to carry it; the unit is a map new to the pool
     let before = rows(&root).len();
     let map = root.join("pool/hamlets/m");
@@ -687,8 +688,9 @@ fn a_failed_tool_leaves_the_ruling_half_recorded_and_refuses() {
         ),
         "gm-review said: a question for the GM is a sentence he can answer - four words or more",
     );
-    // the queue cannot be read: the question is refused, the fix's record kept
-    std::fs::write(root.join("specs/999-x/gm-review.jsonl"), b"\xff\n").unwrap();
+    // the list cannot be written: the question is refused, the fix's record kept
+    std::fs::remove_file(root.join(".git/l7r-gm-questions.jsonl")).unwrap();
+    std::fs::create_dir(root.join(".git/l7r-gm-questions.jsonl")).unwrap();
     std::fs::write(
         root.join("specs/999-x/arbiter.jsonl"),
         format!(
@@ -699,7 +701,7 @@ fn a_failed_tool_leaves_the_ruling_half_recorded_and_refuses() {
     .unwrap();
     refused(
         super::settle_fix(&own(&root), "ask:f", "declined", "a note here", "", None),
-        "gm-review said: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+        "Is a directory (os error 21)",
     );
 }
 

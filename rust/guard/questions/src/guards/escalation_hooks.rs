@@ -18,7 +18,6 @@
 // review the session dispatched is `out` until its `SubagentStop` (an agent the session dispatched, `spawnDepth` 1, of the armed
 // type), and a Stop while it is out passes, since its return wakes the session; then the turn is refused once for it.
 
-use std::collections::BTreeSet;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -34,6 +33,7 @@ use l7r_base::sha1;
 use l7r_base::state::field;
 use l7r_hooks::protocol::timing::part;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+use l7r_records::gm_questions::{self, Level, Status};
 use l7r_records::ledger;
 use words::said;
 
@@ -497,120 +497,26 @@ fn gm_last_at(path: &str) -> String {
     at
 }
 
-// Whether the line `raw` may be the GM's message or the session's words (an assistant record holding a block of words), by its bytes.
-fn said_or_gm(raw: &[u8]) -> bool {
-    may_be_gm(raw) || (names(raw, r#""type":"assistant""#) && names(raw, r#""type":"text""#))
-}
-
-fn said_since_gm(path: &str) -> String {
-    let mut out = Vec::new();
-    let _ = backward_where(path, &said_or_gm, &mut |rec| {
-        if is_gm_message(rec) {
-            return true;
-        }
-        if field(rec, "type") == "assistant" {
-            let blocks = rec.pointer("/message/content").and_then(Value::as_array);
-            out.extend(
-                blocks
-                    .into_iter()
-                    .flatten()
-                    .filter(|x| field(x, "type") == "text")
-                    .map(|x| field(x, "text").to_owned()),
-            );
-        }
-        false
-    });
-    out.join("\n")
-}
-
-// Each spec's `gm-review.jsonl`, with its feature number, in order.
-fn review_files(clone: &Path) -> Vec<(u64, PathBuf)> {
-    l7r_records::features::spec_dir::all(clone)
-        .into_iter()
-        .filter_map(|d| {
-            let number = l7r_records::features::spec_dir::name(&d)
-                .split('-')
-                .next()?
-                .parse()
-                .ok()?;
-            let file = d.join("gm-review.jsonl");
-            file.is_file().then_some((number, file))
-        })
-        .collect()
-}
-
-// Every open question `escalation-check` kept, as (`NNN#row`, its row).
-fn kept_rows(clone: &Path) -> Vec<(String, Value)> {
-    let mut out = Vec::new();
-    for (number, file) in review_files(clone) {
-        let text = std::fs::read_to_string(file).unwrap_or_default();
-        for (i, line) in text.lines().enumerate() {
-            let Ok(row) = serde_json::from_str::<Value>(line) else {
-                continue;
-            };
-            if field(&row, "kind") == "question"
-                && field(&row, "status") == "kept"
-                && row.get("reviewed").is_none()
-            {
-                out.push((format!("{number}#{i}"), row));
-            }
-        }
-    }
-    out
-}
-
-// The kept questions since the GM's last message that the final message, or anything said since his last, does not name.
-// PROCESS: GM_REVIEW_AFTER_LANDING.kept_named
-// PROCESS: GM_REVIEW_AFTER_LANDING
-pub(crate) fn unnamed(clone: &Path, input: &Value) -> Vec<String> {
-    let path = field(input, "transcript_path");
-    let since = gm_last_at(path);
-    if since.is_empty() {
-        return Vec::new();
-    }
-    let said = format!(
-        "{}\n{}",
-        field(input, "last_assistant_message"),
-        said_since_gm(path)
-    );
-    kept_rows(clone)
-        .into_iter()
-        .filter(|(id, row)| {
-            let kept: String = field(row, "kept").chars().take(19).collect();
-            kept >= since && !said.contains(id.as_str())
-        })
-        .map(|(id, row)| format!("{id}: {}", field(&row, "question")))
-        .collect()
-}
-
-// Does `line` name the kept id `id` (`432#0`), not a longer number that ends or starts with it (`1432#0`, `432#01`)?
-fn names_id(line: &str, id: &str) -> bool {
-    line.match_indices(id).any(|(at, _)| {
-        let before = line[..at].chars().next_back();
-        let after = line[at + id.len()..].chars().next();
-        !before.is_some_and(|c| c.is_ascii_digit()) && !after.is_some_and(|c| c.is_ascii_digit())
-    })
-}
-
 // `ask<TAB>line` or `offer<TAB>line` when the turn owes the filter, or None. An ask or an offer that names a question
-// `escalation-check` kept (`<feature>#<row>`, open in a `gm-review.jsonl`) has been filtered: its restatement in a later turn
-// owes the filter nothing.
+// `escalation-check` kept (its id on the line, open in the GM's list) has been filtered: its restatement in a later turn
+// owes the filter nothing. An urgent one is put to him first and judged after.
 // PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
 // PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
 pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, String)> {
     let (asks, offers) = sorted(field(input, "last_assistant_message"));
     let cwd_given = field(input, "cwd");
-    let kept: BTreeSet<String> = kept_rows(if cwd_given.is_empty() {
+    let kept: Vec<String> = gm_questions::open(if cwd_given.is_empty() {
         clone
     } else {
         Path::new(cwd_given)
     })
     .into_iter()
-    .map(|(id, _)| id)
+    .filter(|q| q.status == Status::Kept || q.level == Level::Urgent)
+    .map(|q| q.id)
     .collect();
     let fresh = |v: Vec<(String, String)>| -> Vec<String> {
         v.into_iter()
-            .filter(|(_, raw)| !kept.iter().any(|k| names_id(raw, k)))
+            .filter(|(_, raw)| !kept.iter().any(|k| gm_questions::holds(raw, k)))
             .map(|(s, _)| short(&s))
             .collect()
     };
@@ -778,7 +684,7 @@ fn refuse_stop(event: &Event, session: &Session, rule: &str, text: String) -> Ve
 }
 
 // The way past a restatement of what an earlier escalation-check kept: its kept id named on the line.
-const KEPT_BEFORE: &str = "An escalation-check kept it earlier? Name its id (`<feature>#<row>`) on the line; one kept ad hoc takes an id from\n`make gm-question F= Q= SOURCE=`, then `make gm-escalated F= ROW= VERDICT=KEEP REASON=\"<the check's reason>\"`.";
+const KEPT_BEFORE: &str = "An escalation-check kept it earlier? Name its id (`Q7`) on the line; one kept ad hoc takes an id from\n`make gm-question Q=\"<the question>\" SOURCE=\"<what raised it>\" LEVEL=urgent|normal|know`, then `make gm-escalated ID=<id> VERDICT=KEEP REASON=\"<the check's reason>\"`.";
 
 // A question with no review behind it is filtered too, refused once per message.
 // PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
@@ -793,22 +699,17 @@ fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer>
     }
     write_fields(clone, &[("asked_told", key)]);
     if what == "offer" {
-        return refuse_stop(event, session, "offer-unfiltered", format!("OFFER UNFILTERED: your final message offers a decision back to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt.\n{KEPT_BEFORE}\nIf the line offers him nothing, go on and say nothing of this to him."));
+        return refuse_stop(event, session, "offer-unfiltered", format!("OFFER UNFILTERED: your final message offers a decision back to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps.\n{KEPT_BEFORE}\nIf the line offers him nothing, go on and say nothing of this to him."));
     }
-    refuse_stop(event, session, "question-unfiltered", format!("QUESTION UNFILTERED: your final message puts something to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps. A question the record or the\nresearch answers is not his (root CLAUDE.md, \"Research\"); his are taste and genuine forks.\n{KEPT_BEFORE}\nIf the line puts nothing to him, go on and say nothing of this to him."))
+    refuse_stop(event, session, "question-unfiltered", format!("QUESTION UNFILTERED: your final message puts something to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps.\n{KEPT_BEFORE}\nIf the line puts nothing to him, go on and say nothing of this to him."))
 }
 
 // PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
 // PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes
 fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
-    let missing = part("kept", || unnamed(clone, &event.input));
-    if !missing.is_empty() {
-        let key = message_key(&event.input);
-        if get(&read_state(clone), "kept_told") != key {
-            write_fields(clone, &[("kept_told", key)]);
-            let listed: Vec<String> = missing.iter().map(|m| format!("  {m}")).collect();
-            return refuse_stop(event, session, "kept-unnamed", format!("QUESTION KEPT, NOT NAMED: escalation-check kept these for the GM this turn, and your final message does not name them:\n{}\nPut each to him in the final message by its id (\"<feature>#<row>\", as listed above) with the question - a kept question is his decision now.", listed.join("\n")));
-        }
+    let unsaid = part("questions", || questions::stop_now(event, session, clone));
+    if !unsaid.is_empty() {
+        return unsaid;
     }
     let state = read_state(clone);
     let armed = get(&state, "armed_by");
@@ -868,10 +769,14 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         if !mine {
             return Vec::new();
         }
+        let prompt = field(&event.input, "prompt");
+        let unasked = unasked::note(prompt, transcript);
+        let his = unasked.is_none() && !prompt.trim().is_empty() && !unasked::sent(prompt);
         let lines: Vec<String> = [
+            questions::note_now(&clone, prompt, (his, unasked.is_some())),
             owed::note(&clone, transcript),
             owed::arbiter(&clone),
-            unasked::note(field(&event.input, "prompt"), transcript),
+            unasked,
         ]
         .into_iter()
         .flatten()
@@ -960,6 +865,7 @@ mod gm_ready;
 pub mod lapse;
 pub(crate) mod owed;
 pub(crate) mod promise;
+mod questions;
 mod unasked;
 mod words;
 

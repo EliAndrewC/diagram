@@ -109,7 +109,7 @@ fn every_reader_answers_alike_wherever_the_features_stand() {
             "queue 461-landing-lane",
             "queue 462-efficiency-backlog",
             "gm Some(\"470#0\")",
-            "gm Some(\"470#1\")",
+            "gm Some(\"300#0\")",
             "held Some(\"ask:set-down-470-x\")",
         ] {
             assert!(today.iter().any(|a| a == holds), "{holds}: {today:#?}");

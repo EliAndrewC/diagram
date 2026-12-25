@@ -158,7 +158,7 @@ fn answer_units(
     }
 }
 
-// A ruling's `for_gm` question, written owed escalation-check in the feature's `gm-review.jsonl` with the ruling's own time. Where
+// A ruling's `for_gm` question, asked on the one list of the GM's questions, owed escalation-check, with the ruling's own time. Where
 // it is refused, the ruling stays recorded and the question does not.
 // PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
 fn gm_question(d: &Path, question: &str, source: &str, when: &str) -> Result<(), Stop> {

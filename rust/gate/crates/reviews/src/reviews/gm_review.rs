@@ -1,23 +1,25 @@
 // PROCESS: `GM_REVIEW_AFTER_LANDING`
 //
-// `l7r-gate gm-review`: the GM's review after landing, behind `make gm-review`, `gm-question`, `gm-escalated`, `accept`, `gm-reviewed`
-// and the push's `gm-questions` row.
+// `l7r-gate gm-review`: the GM's review after landing, behind `make gm-review`, `accept`, `gm-reviewed` and the commands on his questions
+// (`questions.rs`).
 //
-// Work lands on main without waiting for the GM, so a feature lands with his review still open. This lists what waits on him: the
-// questions escalation-check kept (his decisions), the ones still owed escalation-check (the session's to send), and the rows he may
-// read and overturn (`listing.rs`, `explain`).
+// Work lands on main without waiting for the GM, so a feature lands with his review still open. This lists what waits on him: his
+// questions, by level, and the rows he may read and overturn (`listing.rs`, `explain`).
 //
-// New rows of `specs/open/features/<f>/gm-review.jsonl`, and the GM's box in `tasks.md` with them (`ensure_box`), are written here: the round arbiter's
-// questions for the GM (`question`) and `make claims-known` (`add_row`) call it in process. Two others write there: a task's move copies
-// its rows to the successor feature, and `make tick` ticks the box where no row waits.
+// New rows of `specs/open/features/<f>/gm-review.jsonl`, and the GM's box in `tasks.md` with them (`ensure_box`), are written here; `make
+// claims-known` calls it in process (`add_row`). Two others write there: a task's move copies its rows to the successor feature, and `make
+// tick` ticks the box where no row waits. No question is a row of that file: each stands in the one list outside git
+// (`l7r_records::gm_questions`), and an old question row is passed over here.
 //
 // A refusal is `gm-review: refused - <why>`, a feature with no directory `gm-review: no specs/open/features/<f>* directory`, and any other failure (a
 // row that is no JSON object, a write that failed) a `Traceback` line; each exits 1.
 
 mod listing;
 mod py;
+mod questions;
 
 pub use self::py::{Raised, R};
+pub use self::questions::question;
 
 use std::io::Write as _;
 use std::path::{Component, Path, PathBuf};
@@ -28,16 +30,15 @@ use l7r_base::names::{key_of, STANDALONE};
 use l7r_base::py_text::split;
 use l7r_base::pyjson::dumps;
 use l7r_gate_core::spec_dir;
-use l7r_hooks::guards::house_style_hooks::americanize_record;
 use l7r_records::features::{self, lookup};
+use l7r_records::gm_questions::is_question_row;
 use serde_json::{json, Map, Value};
 
-use self::py::{get, has, py_int, py_str, read_text, text, wrote};
+use self::py::{get, has, py_int, py_str, read_text, wrote};
 use super::reply;
 use crate::Reply;
 
 const ROWS: &str = "gm-review.jsonl";
-const QUESTION: &str = "question";
 
 const USAGE: &str = "    gm_review.py list                                   the held rows, and each feature's to-review rows counted
     gm_review.py list F                                 feature F's to-review rows, one line per reason
@@ -45,8 +46,11 @@ const USAGE: &str = "    gm_review.py list                                   the
     gm_review.py accept F FINDING REASON                a finding accepted with a reason: a to-review row
     gm_review.py reviewed F [ROW G]                     the GM has reviewed F's rows (GM_WORDS= in the environment: his words)
     gm_review.py reviewed-row F ROW                     the GM has reviewed row ROW of F alone
-    gm_review.py question F TEXT SOURCE                 a question for the GM, owed escalation-check (feature 432)
-    gm_review.py escalated F ROW KEEP|CUT REASON [LATER] escalation-check's verdict on question ROW of F (LATER: a kept row superseded)
+    gm_review.py question TEXT SOURCE LEVEL ABOUT WAITS  a question for the GM, owed escalation-check
+    gm_review.py escalated ID KEEP|CUT REASON LEVEL      escalation-check's verdict on question ID (LEVEL: its own, or empty)
+    gm_review.py answered ID WORDS WHERE                 the GM answered question ID, his words now in WHERE
+    gm_review.py seen IDS WORDS                          the GM said he has seen these `know` questions (or all of them)
+    gm_review.py overtaken ID REASON                     events have settled question ID
 
 ";
 
@@ -129,10 +133,15 @@ fn write_rows(d: &Path, rs: &[Value]) -> R<()> {
     wrote(&f, done)
 }
 
-// Whether any row still waits on the GM, which is to say has no `reviewed`.
+// Whether the row `r` waits for the GM to read it: it has no `reviewed`, and is no old question, which the one list has.
+fn waits(r: &Value) -> R<bool> {
+    Ok(!has(r, "reviewed")? && !is_question_row(r))
+}
+
+// Whether any row still waits on the GM ([`waits`]).
 fn any_open(rs: &[Value]) -> R<bool> {
     for r in rs {
-        if !has(r, "reviewed")? {
+        if waits(r)? {
             return Ok(true);
         }
     }
@@ -205,29 +214,6 @@ fn today() -> String {
     utc_now()[..10].to_owned()
 }
 
-// Writes a question for the GM as owed escalation-check, and gives its row number. The round arbiter asks it in process with the
-// ruling's own time (`now`).
-//
-// # Errors
-//
-// A question under four words is refused; otherwise as [`add_row`].
-// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
-// PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
-pub fn question(d: &Path, question: &str, source: &str, now: Option<&str>) -> R<usize> {
-    if split(question).len() < 4 {
-        return Err(Raised::Refused(
-            "a question for the GM is a sentence he can answer - four words or more".to_owned(),
-        ));
-    }
-    // the question in the house style a JSON record takes, as `escalated`'s reason is
-    let row = json!({"kind": QUESTION, "status": "owed", "question": americanize_record(question), "source": source,
-                     "utc": now.map_or_else(utc_now, str::to_owned)});
-    let n = rows(d)?.len();
-    append(d, &row)?;
-    ensure_box(d)?;
-    Ok(n)
-}
-
 // The row `r` with the keys of `extra` set, a key it had keeping its place.
 fn merged(r: &Value, extra: &[(&str, Value)]) -> R<Value> {
     let Value::Object(m) = r else {
@@ -241,101 +227,6 @@ fn merged(r: &Value, extra: &[(&str, Value)]) -> R<Value> {
         m.insert((*k).to_owned(), v.clone());
     }
     Ok(Value::Object(m))
-}
-
-// `make gm-escalated`: escalation-check's verdict on an owed question. KEEP holds it for the GM; CUT closes it, the reason kept on the
-// row. A kept question the GM has not reviewed is his to answer, so it is cut only as superseded by a later question row of the same
-// feature (`superseded_by`).
-// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
-// PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
-// PROCESS: GM_REVIEW_AFTER_LANDING.kept_superseded
-fn escalated(
-    d: &Path,
-    row: i128,
-    verdict: &str,
-    reason: &str,
-    now: Option<&str>,
-    superseded_by: Option<i128>,
-) -> R<String> {
-    let mut rs = rows(d)?;
-    let n = name(d);
-    let count = i128::try_from(rs.len()).unwrap_or(i128::MAX);
-    let at = |i: i128| usize::try_from(i).unwrap_or(usize::MAX);
-    let refused = |m: String| Err(Raised::Refused(m));
-    let is_question =
-        |r: &Value| -> R<bool> { Ok(get(r, "kind")?.and_then(Value::as_str) == Some(QUESTION)) };
-    if !(0..count).contains(&row) || !is_question(&rs[at(row)])? {
-        return refused(format!(
-            "ROW={row} is no question of {n} - make gm-review lists the owed ones"
-        ));
-    }
-    // escalation-check's words in the house style a JSON record takes: the push's check reads gm-review.jsonl as no prose file, so a
-    // straight-quoted word is corrected here too
-    let mut reason = americanize_record(reason);
-    if let Some(later) = superseded_by {
-        if verdict != "CUT" {
-            return refused("SUPERSEDED_BY closes a question: VERDICT=CUT".to_owned());
-        }
-        if !(row < later && later < count && is_question(&rs[at(later)])?) {
-            return refused(format!(
-                "SUPERSEDED_BY={later} is no later question of {n} than ROW={row}"
-            ));
-        }
-        let kept = get(&rs[at(row)], "status")?.and_then(Value::as_str) == Some("kept");
-        if !kept || py::truthy(get(&rs[at(row)], "reviewed")?) {
-            return refused(format!(
-                "ROW={row} of {n} is {}: SUPERSEDED_BY closes a kept question the GM has not reviewed",
-                status_str(&rs[at(row)])?
-            ));
-        }
-        reason = format!("superseded by row {later}: {reason}");
-    } else if get(&rs[at(row)], "status")?.and_then(Value::as_str) != Some("owed") {
-        return refused(format!(
-            "ROW={row} of {n} is already {} - a kept question the record overturned is closed with SUPERSEDED_BY=<its later row>",
-            status_str(&rs[at(row)])?
-        ));
-    }
-    if !matches!(verdict, "KEEP" | "CUT") {
-        return refused("VERDICT is KEEP or CUT, escalation-check's".to_owned());
-    }
-    if split(&reason).len() < 2 {
-        return refused("REASON is escalation-check's, two words or more".to_owned());
-    }
-    let when = now.map_or_else(utc_now, str::to_owned);
-    let r = &rs[at(row)];
-    rs[at(row)] = if verdict == "KEEP" {
-        merged(
-            r,
-            &[
-                ("status", json!("kept")),
-                ("kept", json!(when)),
-                ("escalation", json!(reason)),
-            ],
-        )?
-    } else {
-        merged(
-            r,
-            &[
-                ("status", json!("cut")),
-                ("escalation", json!(reason)),
-                ("reviewed", json!(py::head(&when, 10))),
-            ],
-        )?
-    };
-    write_rows(d, &rs)?;
-    Ok(if verdict == "KEEP" {
-        format!(
-            "question {row} of {n} KEPT - it is the GM's decision now: name it in this turn's final message as \"{}#{row}\" with the question",
-            num(d)?
-        )
-    } else {
-        format!("question {row} of {n} CUT - closed, not the GM's: {reason}")
-    })
-}
-
-// The row's status for a message, `None` where the row has none.
-fn status_str(r: &Value) -> R<String> {
-    Ok(get(r, "status")?.map_or_else(|| "None".to_owned(), py_str))
 }
 
 // Records a finding as accepted with a reason: the work goes on, and the GM may overturn it after landing.
@@ -489,6 +380,10 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
     }
     let mut out = Vec::with_capacity(rs.len());
     for r in &rs {
+        if is_question_row(r) {
+            out.push(r.clone());
+            continue;
+        }
         let r = merged(r, &[])?; // a row that is no JSON object ends the command here, before any row is written
         let mut extra = vec![(
             "reviewed",
@@ -540,6 +435,9 @@ fn reviewed_row(ctx: &Ctx, d: &Path, row: i128) -> R<String> {
         )));
     }
     let at = usize::try_from(row).unwrap_or(usize::MAX);
+    if is_question_row(&rs[at]) {
+        return Err(Raised::Refused(format!("ROW={row} is a question of the one list - make gm-review gives its id, and make gm-answered ID= WORDS= WHERE= closes it")));
+    }
     let mut extra = vec![("reviewed", json!(today()))];
     if !ctx.words.is_empty() {
         extra.push(("gm_words", json!(ctx.words)));
@@ -548,7 +446,7 @@ fn reviewed_row(ctx: &Ctx, d: &Path, row: i128) -> R<String> {
     write_rows(d, &rs)?;
     let mut waiting = 0;
     for r in &rs {
-        waiting += usize::from(!has(r, "reviewed")?);
+        waiting += usize::from(waits(r)?);
     }
     Ok(format!(
         "row {row} of {} reviewed; {waiting} still wait on the GM",
@@ -595,114 +493,12 @@ fn feature(root: &Path, f: &str) -> R<PathBuf> {
         .ok_or_else(|| Raised::Exit(format!("gm-review: no feature {f}")))
 }
 
-// The refs that hold a verdict recorded after a lane batch was frozen. `make gm-escalated` files onto staging and the correctness tier
-// moves it to develop, and neither reaches a batch frozen before it, so a lane batch that carries the question as owed would be refused
-// at every restart. Asking these two refs keeps the lane from having to form the batch again, and the verdict reaches main with
-// develop's next snapshot.
-const SETTLED_ON: [&str; 2] = ["refs/heads/develop", "refs/heads/staging"];
-
-// Whether `later`, the same row of the same feature on a ref of [`SETTLED_ON`], settles `owed`: the same question, judged there.
-// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds
-fn settled(later: Option<&Value>, owed: &Value) -> bool {
-    let field = |r: &Value, k: &str| r.get(k).cloned();
-    later.is_some_and(|l| {
-        field(l, "kind") == field(owed, "kind")
-            && field(l, "question") == field(owed, "question")
-            && (l.get("status").and_then(Value::as_str) != Some("owed")
-                || l.get("reviewed").is_some())
-    })
-}
-
-// The questions still owed escalation-check in the features this push changes: a feature does not land with one unjudged. What is
-// changed is `specs/open/features/<f>/gm-review.jsonl` in the delta against the branch work is compared with, committed or not, or at a hand-in against the base it names
-// (`l7r_gate_core::delta_base`). A question since judged on develop or staging is not owed ([`SETTLED_ON`]).
-fn owed_in_delta(root: &Path) -> R<Vec<String>> {
-    owed_in(root, &delta(root), &|reff, f| queue_on(root, reff, f))
-}
-
-// Feature `f`'s queue as the ref `reff` holds it, None where it holds none.
-fn queue_on(root: &Path, reff: &str, f: &str) -> Option<String> {
-    let at = spec_dir::rel_at(root, reff, f);
-    git_out(root, &["show", &format!("{reff}:{at}/{ROWS}")])
-}
-
 // `git <args>`'s whole output in `root`, or None where it failed.
 fn git_out(root: &Path, args: &[&str]) -> Option<String> {
     l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-}
-
-// The paths the push changes, committed or not, against the base it is judged on.
-fn delta(root: &Path) -> Vec<String> {
-    let git = |args: &[&str]| git_out(root, args);
-    let base = l7r_gate_core::delta_base::of(root);
-    let mut paths: Vec<String> = Vec::new();
-    if !base.is_empty() {
-        paths.extend(
-            git(&["diff", "--name-only", &base])
-                .iter()
-                .flat_map(|o| split(o))
-                .map(str::to_owned),
-        );
-    }
-    paths.extend(l7r_base::untracked::under(root, &[]));
-    paths
-}
-
-// [`owed_in_delta`] over the `paths` changed, `on_ref` giving a feature's queue as a ref of [`SETTLED_ON`] holds it.
-fn owed_in(
-    root: &Path,
-    paths: &[String],
-    on_ref: &dyn Fn(&str, &str) -> Option<String>,
-) -> R<Vec<String>> {
-    let mut feats: Vec<String> = paths
-        .iter()
-        .filter(|p| p.ends_with(&format!("/{ROWS}")))
-        .filter_map(|p| spec_dir::feature_of(p).map(|(f, _)| f.to_owned()))
-        .collect();
-    feats.sort();
-    feats.dedup();
-    let mut out = Vec::new();
-    for f in feats {
-        out.extend(owed_of(&f, &spec_dir::dir(root, &f), on_ref)?);
-    }
-    Ok(out)
-}
-
-// The questions of feature `f` still owed escalation-check in its rows at `d`, those a ref of [`SETTLED_ON`] judges left out.
-// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds
-fn owed_of(f: &str, d: &Path, on_ref: &dyn Fn(&str, &str) -> Option<String>) -> R<Vec<String>> {
-    let later: Vec<Vec<Value>> = SETTLED_ON
-        .iter()
-        .filter_map(|reff| on_ref(reff, f))
-        .map(|t| {
-            t.lines()
-                .filter_map(|l| serde_json::from_str(l).ok())
-                .collect()
-        })
-        .collect();
-    let mut out = Vec::new();
-    for (i, r) in rows(d)?.iter().enumerate() {
-        if get(r, "kind")?.and_then(Value::as_str) == Some(QUESTION)
-            && get(r, "status")?.and_then(Value::as_str) == Some("owed")
-            && !has(r, "reviewed")?
-            && !later.iter().any(|rs| settled(rs.get(i), r))
-        {
-            out.push(format!("{}#{i}: {}", num(d)?, text(r, "question")?));
-        }
-    }
-    Ok(out)
-}
-
-// [`owed_of`] for the filing, which reads a copy of the feature directory at `d` in the clone at `root`: the push's own
-// reading of a question owed, so a filing holds back what the push's `gm-questions` row would refuse.
-//
-// # Errors
-// A row that does not read.
-pub fn questions_owed(root: &Path, d: &Path) -> Result<Vec<String>, String> {
-    owed_of(&name(d), d, &|reff, f| queue_on(root, reff, f)).map_err(|e| e.to_string())
 }
 
 // Each of `items` on its own line after `prefix`.
@@ -716,8 +512,11 @@ fn lines(prefix: &str, items: &[String]) -> String {
     out
 }
 
-// The command line: the verbs in [`USAGE`], and `owed-check`, which the push's `gm-questions` row runs.
+// The command line: the verbs in [`USAGE`]. The questions still in old rows are taken into the list first.
 fn run(args: &[String], ctx: &Ctx) -> R<Reply> {
+    if l7r_base::layout::common_dir(ctx.root).is_some() {
+        l7r_records::gm_questions::sync(ctx.root).map_err(Raised::Trace)?;
+    }
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     let said = |s: String| Ok(reply(s, String::new(), 0));
     match (a.first().copied(), a.len()) {
@@ -747,36 +546,11 @@ fn run(args: &[String], ctx: &Ctx) -> R<Reply> {
             let msgs = reviewed(ctx, &d, over.as_ref().map(|(o, to)| (*o, to.as_path())))?;
             said(lines("gm-reviewed: ", &msgs))
         }
-        (Some("question"), 4) => {
-            let d = feature(ctx.root, a[1])?;
-            let n = question(&d, a[2], a[3], None)?;
-            said(format!(
-                "gm-question: row {n} of {} - owed escalation-check before it reaches the GM (make gm-escalated F={} ROW={n})\n",
-                name(&d),
-                num(&d)?
-            ))
-        }
-        (Some("owed-check"), 1) => {
-            let owed = owed_in_delta(ctx.root)?;
-            if owed.is_empty() {
-                return said(String::new());
-            }
-            let mut err = lines("gm-review: owed escalation-check - ", &owed);
-            err += "gm-review: dispatch escalation-check on each, then make gm-escalated F=<n> ROW=<n> VERDICT=KEEP|CUT REASON=\"...\"\n";
-            Ok(reply(String::new(), err, 1))
-        }
-        (Some("escalated"), 5 | 6) => {
-            let later = match a.get(5) {
-                Some(l) if !l.is_empty() => Some(py_int(l)?),
-                _ => None,
-            };
-            let d = feature(ctx.root, a[1])?;
-            let row = py_int(a[2])?;
-            said(format!(
-                "gm-escalated: {}\n",
-                escalated(&d, row, a[3], a[4], None, later)?
-            ))
-        }
+        (Some("question"), 6) => said(questions::ask(ctx.root, [a[1], a[2], a[3], a[4], a[5]])?),
+        (Some("escalated"), 5) => said(questions::escalated(ctx.root, [a[1], a[2], a[3], a[4]])?),
+        (Some("answered"), 4) => said(questions::answered(ctx.root, [a[1], a[2], a[3]])?),
+        (Some("seen"), 3) => said(questions::seen(ctx.root, [a[1], a[2]])?),
+        (Some("overtaken"), 3) => said(questions::overtaken(ctx.root, [a[1], a[2]])?),
         (Some("reviewed-row"), 3) => {
             let d = feature(ctx.root, a[1])?;
             let row = py_int(a[2])?;

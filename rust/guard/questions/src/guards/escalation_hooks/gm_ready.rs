@@ -1,8 +1,8 @@
 // A task held for the GM whose waits have landed is named to him, once: nothing else tells him that a task has become his. The
 // session's Stop reads the tasks ready for him (`l7r_queue::builder_queue::readings::ready_for_gm`: an open GM question their one
 // hold left, their own `(waits: ...)` landed) and refuses the turn once for each one not yet told, naming it, its question and
-// the command that records his review. A task the final message names (`495 T43`) is told by it. That it was told is kept in the
-// escalation state until the task leaves the list - `make gm-reviewed` or its question's hold cleared - so it is said once, not
+// the command that records his answer. A task the final message names (`495 T43`) is told by it. That it was told is kept in the
+// escalation state until the task leaves the list - `make gm-answered` or its question's hold cleared - so it is said once, not
 // at every Stop.
 //
 // THE COORDINATOR'S TREE IS READ, wherever the shell stands: a shell in the main checkout stands at the last promotion, on 2026-12-24 at a `main` days behind, where a question
@@ -38,11 +38,18 @@ fn named(said: &str, r: &Ready) -> bool {
 
 // One ready task as the refusal lists it.
 fn line(r: &Ready) -> String {
-    let row = r.question.split_once('#').map_or("", |(_, row)| row);
     format!(
-        "  {} {} ({}): {}\n    his review recorded: make gm-reviewed F={} ROW={row} WORDS=\"<his words>\"",
-        r.feature, r.id, r.question, r.words, r.feature
+        "  {} {} ({}): {}\n    his answer recorded: make gm-answered ID={} WORDS=\"<his words>\" WHERE={}",
+        r.feature, r.id, r.question, r.words, r.question, task(r)
     )
+}
+
+// The task as `WHERE=` takes it: `S1530`, or `F495.T43`.
+fn task(r: &Ready) -> String {
+    if r.id.starts_with('S') {
+        return r.id.clone();
+    }
+    format!("F{}.{}", r.feature, r.id)
 }
 
 // The Stop's reading: refused once, naming the ready tasks neither told before nor named by the final message. A list that cannot be
@@ -69,7 +76,7 @@ pub(super) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
     if untold.is_empty() {
         return Vec::new();
     }
-    refuse_stop(event, session, "gm-ready", format!("READY FOR THE GM: these tasks are held for him and their waits have landed, the open question naming each its one hold left:\n{}\nTell him in your final message that each is his now, by its id; this is said once a task.", untold.join("\n")))
+    refuse_stop(event, session, "gm-ready", format!("READY FOR THE GM: these tasks' waits have landed and only his answer holds them:\n{}\nTell him in your final message that each is his now, by its id.", untold.join("\n")))
 }
 
 #[cfg(test)]

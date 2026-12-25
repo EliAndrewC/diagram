@@ -670,8 +670,17 @@ pub fn gm_rows(d: &Path) -> Result<usize, String> {
     let text = text_if_file(&d.join("gm-review.jsonl"))?;
     Ok(splitlines(&text)
         .into_iter()
-        .filter(|l| !strip(l).is_empty() && !l.contains("\"reviewed\""))
+        .filter(|l| waits_for_review(l))
         .count())
+}
+
+// Whether the line `l` of a `gm-review.jsonl` is a row that the GM has yet to review. An old question row is none: his questions stand in one
+// list of their own ([`crate::gm_questions`]), and a feature may close with one still asked.
+#[must_use]
+pub fn waits_for_review(l: &str) -> bool {
+    let question =
+        || serde_json::from_str(l).is_ok_and(|r| crate::gm_questions::is_question_row(&r));
+    !strip(l).is_empty() && !l.contains("\"reviewed\"") && !question()
 }
 
 // The open boxes that hold the landing (this file's opening gives the rule): each started task of this feature that is open and

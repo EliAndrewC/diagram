@@ -4,7 +4,8 @@ use super::{feature, parse, read, Cond};
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn each_condition_is_read_by_its_form_and_any_other_word_is_none() {
-    assert_eq!(read("GM:449#8"), Some(Cond::Gm("449".to_owned(), 8)));
+    assert_eq!(read("GM:449#8"), Some(Cond::Gm("449#8".to_owned())));
+    assert_eq!(read("GM:Q12"), Some(Cond::Gm("Q12".to_owned())));
     assert_eq!(read("lane:r472"), Some(Cond::Lane("r472".to_owned())));
     assert_eq!(read("F417"), Some(Cond::Feature("417".to_owned())));
     assert_eq!(read("session"), Some(Cond::Session));
@@ -12,7 +13,7 @@ fn each_condition_is_read_by_its_form_and_any_other_word_is_none() {
     assert_eq!(read("pause"), Some(Cond::Pause));
     assert_eq!(read("filings"), Some(Cond::Filings));
     for w in [
-        "GM", "GM:449", "GM:x#1", "GM:449#x", "lane:", "T4", "417", "Fx",
+        "GM", "GM:449", "GM:Q", "GM:12", "GM:x#1", "GM:449#x", "lane:", "T4", "417", "Fx",
     ] {
         assert_eq!(read(w), None, "{w}");
     }

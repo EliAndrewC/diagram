@@ -70,7 +70,8 @@
 - **Rejected**: no check at a filing: a filing that trips a row of the landing's first pass puts it on `develop`, where it refuses
   every batch.
 - **Rejected**: the stop: lane-125's part held a question that a later change of the same batch had settled.
-- **Taken**: the named base, the verdict on `develop` or `staging`, the batch's later change, and the filing asked too, `owed_question_holds`.
+- **Taken**: the named base, the verdict on `develop` or `staging`, the batch's later change, and the filing asked too,
+  `owed_question_holds`.
 - **Reopens**: a batch refused twice for one question.
 
 ## The box with no row behind it (2026-12-06, 477 T08)
@@ -94,7 +95,10 @@
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `ensure_box` in `gm_review.rs` (523 T56): decided: "which brings the feature its one GM-review box". `reviewed` in `gm_review.rs` (523 T56): decided: "an overturned one becoming an open row of another feature". `unnamed` in `escalation_hooks.rs` (523 T58): decided: "named in that turn's final message by `escalation_hooks.rs`".
 - **Taken**: the text stands, decided before the conversion ("which brings the feature its one GM-review box"; "an overturned one becoming an open row of another feature"; "named in that turn's final message by `escalation_hooks.rs`"), and the code is to follow, filed as 523 T56, 523 T58.
-- **Rejected**: the text brought to the code: it would accept what the faults do: a new row or question waits behind a ticked box, or with no box, so the feature can read closed while a row still waits for the GM; a wrong write passes: the overturned finding is written to the same feature, a closed one or specs/found.jsonl, and its row is marked reviewed, so no open feature carries the work; the Stop passes a turn that leaves a kept question untold when another id in the message begins with its id.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a new row or question waits behind a ticked box, or with
+  no box, so the feature can read closed while a row still waits for the GM; a wrong write passes: the overturned finding is written to
+  the same feature, a closed one or specs/found.jsonl, and its row is marked reviewed, so no open feature carries the work; the Stop
+  passes a turn that leaves a kept question untold when another id in the message begins with its id.
 - **Reopens**: the GM says a row added after he ticked an unmarked box, or before a feature has tasks, should stay in the queue with no open box (523 T56); the GM overturns a row and asks that the rework stay in the feature that landed it, or in a closed one, not in another open feature (523 T56); the GM says that naming one kept question, such as 432#12, is enough to tell him of another whose id it contains, such as 432#1 (523 T58).
 
 ## The box and the overturned row built as decided (2026-12-24, 523 T56)
@@ -132,3 +136,26 @@
 - **Rejected**: `COORDINATOR_KEPT_AWAKE`: it shares the Stop alone.
 - **Rejected**: `DECISION_RECORDED_WHERE_MADE`: a task becoming his is no decision.
 - **Reopens**: a change to `kept_named` that leaves this rule standing for another reason.
+
+## A question said once was forgotten, and an answer closed nothing (2026-12-25, S1530)
+
+- **Weighed**: a further attempt at what `kept_named` and `ready_task_named` were for, that nothing asked of him is forgotten: a question named once and kept in its feature's rows, as it stood, against one list, said again until he answers; one level
+  or three; and what holds a landing.
+- **Rejected**: `kept_named`, a question named in the turn it was kept and not again: a message he missed was the end of it. 13 questions
+  and 26 held tasks were forgotten so, the oldest question of 2026-11-07. `ready_task_named` failed alike, telling him once, but stays: it
+  says a new thing.
+- **Rejected**: an answer left for the session to record unasked: nothing tied his message to the question, so 11 he had answered stood
+  open.
+- **Rejected**: a list for each feature, folder or worktree, and any tracked file: "that should probably just be one list that's not in
+  version control" (the GM, 2026-12-25).
+- **Rejected**: `owed_question_holds`, a landing that waits on an unjudged question: "one that hasn't been through that independent check
+  shouldn't stop a builder from handing in" (the GM, 2026-12-25).
+- **Rejected**: `kept_superseded`, a kept question closed only by a later one of its feature: no source explained the limit, and most of
+  the open ones were overtaken by events and not by a question.
+- **Taken**: `one_list_outside_git`, `level_given`, `decided_then_told`, `whole_list_on_return`, `said_until_answered`, `answer_closes`
+  and `seen_by_his_word`; `rows_by_tool`, `question_judged`, `review_recorded` and `decisions_listed_first` changed with them. Three
+  hours, one hour and five words are GUESSES.
+- **Measurements**: before it, 19 kept questions open, of which one was still his (449#8), 11 he had answered and the rest were overtaken
+  or the session's; observed 2026-12-25, each open row read against what he said and what was built.
+- **Reopens**: an open question older than a day that was not said to him on that day, which the self-assessment counts and wants none of;
+  or his word that the list is said too often.

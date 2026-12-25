@@ -8,7 +8,8 @@ Findings, questions and offers reach the GM only after an independent check has 
   names no finding, or its verdict is clean). One left for the GM still owes the filter.
 - `question_filtered`: a final message that puts a question or a decision to the GM, no filter dispatched since his last message,
   is refused, once a message. Dispatch `escalation-check` on it and send what it keeps; no escape. A table's cell or a list's label that
-  only describes a kind of question (`Something needs your answer`) passes.
+  only describes a kind of question (`Something needs your answer`) passes, and so does a line
+  that names an `urgent` question by its id: it is said first and judged after.
 - `offer_significant`: an offer to change a decision already made is no question. A final message carrying only offers, no filter
   dispatched since his last message, is refused, once a message, with the significance test: the filter keeps an offer only where
   the decision might otherwise have been put to him as a question. No escape.

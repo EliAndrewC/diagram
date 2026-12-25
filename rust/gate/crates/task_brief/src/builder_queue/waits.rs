@@ -64,7 +64,7 @@ pub fn refused(
     }
     // a GM wait holds only while an open GM question names it: refused here, flagged and not held where a plain edit wrote it
     if entry.gm && queue::gm::asked(&p.clone, key, entry).is_none() {
-        return Some(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question F={key} Q=\"<the question, naming the task>\" SOURCE=\"<what raised it>\") and write WAITS=\"GM:<feature>#<the row it prints>\"; a lane condition is no GM wait: WAITS=\"lane:lane-<n>\" or WAITS=\"lane:r<n>\", ended when that batch lands; a task wait WAITS=\"T<n>\"", entry.name()));
+        return Some(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question ABOUT=<the task> Q=\"<the question>\" SOURCE=\"<what raised it>\" LEVEL=urgent|normal) and write WAITS=\"GM:<the id it prints>\"; a lane condition is no GM wait: WAITS=\"lane:lane-<n>\" or WAITS=\"lane:r<n>\", ended when that batch lands; a task wait WAITS=\"T<n>\"", entry.name()));
     }
     // a lane wait holds only while the lane's log forms its batch: refused here, flagged and not held where a plain edit wrote it
     let batches = l7r_lane::lane_log::batches(&l7r_lane::lane_log::lines_of(

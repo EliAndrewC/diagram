@@ -147,23 +147,17 @@ fn a_taking_whose_commit_fails_takes_nothing_and_one_made_writes_its_line() {
     assert_eq!(line["paths"], json!(t.paths));
 }
 
-// A prefix's refusal is no red of it only where the candidate fixed every row: a part the row names is otherwise there, or the
-// gm-questions row's questions are settled there. A row that names no part is never fixed.
+// A prefix's refusal is no red of it only where the candidate fixed every row: a part the row names is otherwise there. A row that names no part is never fixed.
 #[test]
 fn a_prefix_s_rows_are_fixed_later_only_where_every_one_is() {
     let part =
         format!("first-pass push-checks: /{PART}:3: task id T01 is taken (030-T01-T01.md:3)");
-    let gm = "a question for the GM in this push is still owed escalation-check";
-    let later = |rows: &[&str], differs: bool, settled: bool| {
-        every_later(&strings(rows), &|p| differs && p == PART, &|| settled)
-    };
-    assert!(later(&[&part], true, false));
-    assert!(!later(&[&part], false, true));
-    assert!(later(&[gm], false, true));
-    assert!(!later(&[gm], true, false));
-    assert!(later(&[&part, gm], true, true));
-    assert!(!later(&[&part, "the clone's lock is held"], true, true));
-    assert!(!later(&[], true, true));
+    let later =
+        |rows: &[&str], differs: bool| every_later(&strings(rows), &|p| differs && p == PART);
+    assert!(later(&[&part], true));
+    assert!(!later(&[&part], false));
+    assert!(!later(&[&part, "the clone's lock is held"], true));
+    assert!(!later(&[], true));
 }
 
 // Catches a path outside every feature taken as a spec file: only a feature's tasks, its parts and its archive are.

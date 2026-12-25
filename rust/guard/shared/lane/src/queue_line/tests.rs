@@ -139,11 +139,11 @@ fn a_qualified_wait_is_read_and_written_back() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_gm_wait_names_its_question_by_id_or_by_none() {
-    let q = parse("T3 fix files=a waits=GM:468#2,T1\nT4 fix files=b waits=GM\n").unwrap();
-    assert_eq!(q[0].text(), "T3 fix crates=- files=a waits=T1,GM:468#2");
+    let q = parse("T3 fix files=a waits=GM:Q2,T1\nT4 fix files=b waits=GM\n").unwrap();
+    assert_eq!(q[0].text(), "T3 fix crates=- files=a waits=T1,GM:Q2");
     assert!(q[0].gm && q[1].gm);
     assert_eq!(q[1].text(), "T4 fix crates=- files=b waits=GM");
-    for bad in ["GM:468", "GM:#2", "GM:x#2", "GM:468#"] {
+    for bad in ["GM:468", "GM:Qx", "GM:#2", "GM:x#2", "GM:468#"] {
         let why = parse(&format!("T3 fix files=a waits={bad}\n")).unwrap_err();
         assert!(why.contains("is no field of an entry"), "{bad}: {why}");
     }

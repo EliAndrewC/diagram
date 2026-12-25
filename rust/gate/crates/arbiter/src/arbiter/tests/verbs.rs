@@ -5,7 +5,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::super::{cli, open_fixes};
-use super::{clone_at, gm_rows, owe, python_tools, rows, run};
+use super::{asked, clone_at, owe, python_tools, rows, run};
 
 #[test]
 fn every_verb_answers_on_a_clone() {
@@ -227,10 +227,7 @@ fn fixes_are_settled_and_nits_answered() {
         "{}",
         declined_fix.stderr
     );
-    assert!(gm_rows(&d).last().unwrap()["question"]
-        .as_str()
-        .unwrap()
-        .contains("Declined because"));
+    assert!(asked(&root).question.contains("Declined because"));
     let nofeature = clone_at("no-active");
     std::fs::remove_file(nofeature.join(".tooling/feature.json")).unwrap();
     assert!(run(&nofeature, &["fix", "done", "ask:none", "a note here"])

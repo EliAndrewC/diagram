@@ -1,25 +1,24 @@
 // A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS READY FOR HIM: an open box of an open feature that an open GM question names
 // (`asks_the_gm`) and whose own `(waits: ...)` clause names tasks that have all landed, so that question is the one thing left
 // holding it ([`super::waits`] says so and nothing else). The session's Stop names each one to the GM (`l7r_guard_questions`'
-// `escalation_hooks::gm_ready`), since nothing else would tell him that his part has come; `make gm-reviewed` or the question's
+// `escalation_hooks::gm_ready`), since nothing else would tell him that his part has come; `make gm-answered` or the question's
 // hold cleared takes it off this list. A box with no wait clause is not listed: it was the GM's from the turn its question was
 // kept, and the kept-question rule names it that turn.
 
 use std::path::Path;
 
-use serde_json::Value;
+use l7r_records::gm_questions::Question;
 
 use super::{closed_by_status, landing, open_boxes, waits, Lands, GM_ANSWER};
-use l7r_base::state::field;
 
-// A task ready for the GM: its feature's number, its id, the question that holds it (`<feature>#<row>`) and that question's words.
+// A task ready for the GM: its feature's number, its id, the question that holds it and that question's words.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ready {
     // The feature's number (`495`).
     pub feature: String,
     // The task's id (`T43`).
     pub id: String,
-    // The open question naming it, as `make gm-review` lists it (`495#0`).
+    // The open question naming it, as `make gm-review` lists it (`Q7`).
     pub question: String,
     // The question's words.
     pub words: String,
@@ -32,39 +31,26 @@ pub struct Ready {
 // PROCESS: GM_REVIEW_AFTER_LANDING.ready_task_named
 pub fn ready_for_gm(root: &Path) -> Result<Vec<Ready>, String> {
     let mut dirs = l7r_records::features::spec_dir::all(root);
-    dirs.retain(|d| d.join("gm-review.jsonl").is_file());
+    let open = l7r_records::gm_questions::open(root);
+    if open.is_empty() {
+        return Ok(Vec::new());
+    }
+    dirs.retain(|d| !closed_by_status(d));
     let mut lands = Lands::new();
     let mut out = Vec::new();
     for dir in dirs {
-        out.extend(of_feature(root, &dir, &mut lands)?);
+        out.extend(of_feature(root, &dir, &open, &mut lands)?);
     }
     Ok(out)
 }
 
-// The open questions of `dir`'s GM-review log, each with its row (the line's place, from 0, as `make gm-review` numbers it).
-fn open_questions(dir: &Path) -> Vec<(usize, Value)> {
-    let text = std::fs::read_to_string(dir.join("gm-review.jsonl")).unwrap_or_default();
-    text.lines()
-        .enumerate()
-        .filter_map(|(i, l)| Some((i, serde_json::from_str::<Value>(l).ok()?)))
-        .filter(|(_, r)| crate::builder_queue::gm::open(r))
-        .collect()
-}
-
-// Whether `text` names `id` as a whole word (`T4`, not `T43`).
-fn names(text: &str, id: &str) -> bool {
-    let word = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric());
-    text.match_indices(id).any(|(i, _)| {
-        !word(text[..i].chars().next_back()) && !word(text[i + id.len()..].chars().next())
-    })
-}
-
 // The tasks of feature directory `dir` ready for the GM.
-fn of_feature(root: &Path, dir: &Path, lands: &mut Lands) -> Result<Vec<Ready>, String> {
-    let questions = open_questions(dir);
-    if questions.is_empty() || closed_by_status(dir) {
-        return Ok(Vec::new());
-    }
+fn of_feature(
+    root: &Path,
+    dir: &Path,
+    open: &[Question],
+    lands: &mut Lands,
+) -> Result<Vec<Ready>, String> {
     let name = dir
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -73,10 +59,7 @@ fn of_feature(root: &Path, dir: &Path, lands: &mut Lands) -> Result<Vec<Ready>, 
     let boxes = open_boxes(&l7r_records::features::tasks::open_text(dir)?);
     let mut out = Vec::new();
     for (id, title) in &boxes {
-        let Some((row, q)) = questions
-            .iter()
-            .find(|(_, q)| names(field(q, "question"), id))
-        else {
+        let Some(q) = open.iter().find(|q| q.asks(&number, id)) else {
             continue;
         };
         if landing(title).is_none()
@@ -88,8 +71,8 @@ fn of_feature(root: &Path, dir: &Path, lands: &mut Lands) -> Result<Vec<Ready>, 
         out.push(Ready {
             feature: number.clone(),
             id: id.clone(),
-            question: format!("{number}#{row}"),
-            words: field(q, "question").to_owned(),
+            question: q.id.clone(),
+            words: q.question.clone(),
         });
     }
     Ok(out)

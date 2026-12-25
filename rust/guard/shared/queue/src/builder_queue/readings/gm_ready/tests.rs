@@ -7,7 +7,7 @@ use l7r_base::state::field;
 
 // A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS READY FOR HIM. The list names it once its landing clause is met, the open
 // question holding it alone; not while its wait is open, not a named task with no clause, not one no question names, not after
-// `make gm-reviewed`, and nothing of a closed feature.
+// `make gm-answered`, and nothing of a closed feature.
 // Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
 #[test]
 fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
@@ -16,6 +16,7 @@ fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
     let f = d.join("specs/385-x");
     std::fs::create_dir_all(&f).unwrap();
     std::fs::create_dir_all(d.join("specs/386-none")).unwrap();
+    std::fs::create_dir_all(d.join(".git")).unwrap();
     let tasks = |t42: &str| {
         format!("- [{t42}] T42 lists\n- [ ] T43 [kind: docs/tooling] (waits: T42 lands) HELD FOR THE GM: his review\n- [ ] T44 (waits: T43 lands) after his sign-off\n- [ ] T45 no wait\n- [ ] T46 (waits: T42 lands) no question names it\n")
     };
@@ -33,14 +34,12 @@ fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
         words: field(&question, "question").to_owned(),
     };
     assert_eq!(ready_for_gm(&d).unwrap(), vec![want]);
-    let reviewed = json!({"kind": "question", "status": "kept", "reviewed": "2026-12-21", "question": question["question"]});
-    std::fs::write(
-        f.join("gm-review.jsonl"),
-        format!("{decision}\n{reviewed}\n"),
-    )
-    .unwrap();
+    let spec = f.join("spec.md");
+    std::fs::write(&spec, "# F\n\n**Status**: Done (2026-12-21)\n").unwrap();
     assert_eq!(ready_for_gm(&d).unwrap(), Vec::new());
-    std::fs::write(f.join("gm-review.jsonl"), &log).unwrap();
-    std::fs::write(f.join("spec.md"), "# F\n\n**Status**: Done (2026-12-21)\n").unwrap();
+    std::fs::remove_file(&spec).unwrap();
+    assert_eq!(ready_for_gm(&d).unwrap().len(), 1);
+    let common = d.join(".git");
+    l7r_records::gm_questions::close(&common, "385#1", "answered", &[], "t").unwrap();
     assert_eq!(ready_for_gm(&d).unwrap(), Vec::new());
 }

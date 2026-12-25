@@ -28,7 +28,7 @@ The modules of `run/`, by what went wrong:
   briefed, `across.rs` checks that stay passed over it, `fixed.rs` and `fold.rs` its reds, `head.rs` the lint
   the lane mends itself first, `late.rs` a review's reply after it;
   `snapshot_base/hunks.rs` one laid hunk by hunk on a set other than the one it was made on.
-- a refusal that names no change: `unowned.rs` and `unowned/`, `spec_taken.rs` (a spec fixed on `staging`), `gm_later.rs`, `again.rs` (the
+- a refusal that names no change: `unowned.rs` and `unowned/`, `spec_taken.rs` (a spec fixed on `staging`), `again.rs` (the
   review ledger's row).
 - what the run reads of a snapshot batch: `snapshot_base.rs`; under `snapshot_base/`, `onto.rs` a tip brought onto main, `step.rs` what an
   attempt asks of its tier review.

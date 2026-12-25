@@ -158,6 +158,7 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     // a waits=GM holds only while an open GM question names its task
     let asked = "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"T05?\"}\n";
     put(&root, "specs/9002-y/gm-review.jsonl", asked);
+    l7r_records::gm_questions::sync(&root).unwrap();
     let no = brief("T01", "9001").stderr;
     assert!(no.contains("its pick is 9002 T05"), "{no}");
     put(

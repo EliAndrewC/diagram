@@ -5,6 +5,7 @@
 pub mod attempts;
 pub mod consulted;
 pub mod features;
+pub mod gm_questions;
 pub mod ledger;
 pub mod procedure;
 pub mod records;

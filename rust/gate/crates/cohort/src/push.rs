@@ -221,7 +221,7 @@ struct Row(
     &'static str,
 );
 
-const CHECKS: [Row; 31] = [
+const CHECKS: [Row; 30] = [
     Row("file-scale selftest", Tool::Gate, &["check", "file-scale", "--selftest"], "check-file-scale selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/ before pushing", true, ""),
     // PROCESS: FILE_LINE_CAP.over_bar_refused
     Row("file-scale", Tool::Gate, &["check", "file-scale", "{root}"], "a source file is past the ~1,000-line bar (above) - docs/process/FILE_LINE_CAP/, gated since feature 173", false, ""),
@@ -265,8 +265,6 @@ const CHECKS: [Row; 31] = [
     Row("gate-stamp selftest", Tool::Gate, &["stamp", "--selftest"], "gate-stamp selftest failed - the guard itself is broken; fix rust/gate/crates/tree/src/stamp.rs before pushing", true, ""),
     // PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused
     Row("gate-stamp", Tool::Gate, &["stamp", "--check", "origin/main"], "push refused by the green-gate guard (above)", false, ""),
-    // PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds
-    Row("gm-questions", Tool::Gate, &["gm-review", "owed-check"], "a question for the GM in this push is still owed escalation-check (above) - the one door to him (feature 432, FR-002)", false, "specs"),
     // PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
     // PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
     Row("closing", Tool::Gate, &["close-check", "--push"], "REFUSED: a feature this push closes owes what closing owes (feature 375) - the reasons above; a case that is genuinely exempt: CLOSE_OK=\"<reason>\" (recorded)", false, ""),

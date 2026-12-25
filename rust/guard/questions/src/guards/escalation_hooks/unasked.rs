@@ -46,9 +46,14 @@ fn unasked(rec: &Value, sent: bool) -> Option<bool> {
     }
 }
 
+// Whether `prompt` is a notice or another session's message, by how it opens.
+pub(crate) fn sent(prompt: &str) -> bool {
+    SENT.iter().any(|s| prompt.trim_start().starts_with(s))
+}
+
 // The line, where `prompt` opens a turn of the session at `transcript` that the GM did not start.
 pub(crate) fn note(prompt: &str, transcript: &str) -> Option<String> {
-    let sent = SENT.iter().any(|s| prompt.trim_start().starts_with(s));
+    let sent = sent(prompt);
     let mut found = false;
     let _ = backward(transcript, &mut |rec| {
         let said = unasked(rec, sent);

@@ -528,13 +528,10 @@ fn an_unlisted_task_that_cannot_start_is_never_the_pick() {
         "{\"trigger\": \"ask:set-down-461-y\", \"ruling\": \"accept\", \"utc\": \"2026-11-28T00:00:00Z\", \"what\": \"461 starts no new task\"}\n",
     );
     assert!(unlisted(&ranked(&clone, "")).is_empty());
-    // a GM-review log that cannot be read names the task rather than hide it
+    // its question answered, the task can start
     std::fs::remove_file(clone.join("specs/461-landing-lane/arbiter.jsonl")).unwrap();
-    std::fs::write(
-        clone.join("specs/461-landing-lane/gm-review.jsonl"),
-        b"\xff\n",
-    )
-    .unwrap();
+    let common = clone.join(".git");
+    l7r_records::gm_questions::close(&common, "461#0", "answered", &[], "t").unwrap();
     assert!(unlisted(&ranked(&clone, "")).contains(&"461 T88".to_owned()));
 }
 

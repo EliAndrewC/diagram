@@ -5,9 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{
-    classify, cli, decide, filtered_since_gm, judge, judge_ask, read_state, run_cli, unnamed,
-};
+use super::{classify, cli, decide, filtered_since_gm, judge, judge_ask, read_state, run_cli};
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 
@@ -420,39 +418,31 @@ fn a_question_owes_the_filter_once_and_a_dispatch_since_the_gm_answers_it() {
     assert!(judge_ask(&json!({"last_assistant_message": "All done."}), &d).is_none());
 }
 
-// Asserts GM_REVIEW_AFTER_LANDING.kept_named.
+// Asserts GM_REVIEW_AFTER_LANDING.said_until_answered.
 // Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 #[test]
-fn a_kept_question_is_named_and_a_named_one_is_no_new_ask() {
+fn a_kept_question_is_put_to_him_and_its_restatement_is_no_new_ask() {
     let d = world("kept");
     ledger(&d, "");
     let row = json!({"kind": "question", "status": "kept", "kept": "2026-11-08T02:00:00Z", "question": "which road?"});
-    let older = json!({"kind": "question", "status": "kept", "kept": "2026-11-08T00:00:00Z", "question": "old?"});
-    let lines = format!(
-        "{row}\nnot json\n{older}\n{}",
-        json!({"kind": "question", "status": "kept", "reviewed": true})
-    );
-    std::fs::write(d.join("specs/432-x/gm-review.jsonl"), lines).unwrap();
-    std::fs::write(d.join("specs/notes"), "x").unwrap();
-    let tr = transcript(
-        &d,
-        &[
-            gm("2026-11-08T01:00:00Z"),
-            json!({"type": "assistant", "message": {"content": [{"type": "text", "text": "named 432#9"}]}}),
-        ],
-    );
-    let input = json!({"transcript_path": tr, "last_assistant_message": "done", "cwd": d});
-    assert_eq!(unnamed(&d, &input), ["432#0: which road?"]);
-    // the feature moved under `specs/open/features/`
-    std::fs::create_dir_all(d.join("specs/open/features")).unwrap();
-    std::fs::rename(d.join("specs/432-x"), d.join("specs/open/features/432-x")).unwrap();
-    assert_eq!(unnamed(&d, &input), ["432#0: which road?"]);
-    assert!(refused(&stop_with(&input, &d), "QUESTION KEPT, NOT NAMED"));
-    assert!(stop_with(&input, &d).is_empty());
-    let named = json!({"transcript_path": tr, "last_assistant_message": "Should I take 432#0, which road?", "cwd": d});
-    assert!(unnamed(&d, &named).is_empty());
+    let owed = json!({"kind": "question", "status": "owed", "question": "old?"});
+    std::fs::write(
+        d.join("specs/432-x/gm-review.jsonl"),
+        format!("{row}\nnot json\n{owed}\n"),
+    )
+    .unwrap();
+    let tr = transcript(&d, &[gm("2026-11-08T01:00:00Z")]);
+    let input =
+        |said: &str| json!({"transcript_path": tr, "last_assistant_message": said, "cwd": d});
+    let got = stop_with(&input("done"), &d);
+    assert!(refused(&got, "432#0 (normal): which road?"), "{got:?}");
+    assert!(!refused(&got, "old?"));
+    assert!(stop_with(&input("done"), &d).is_empty());
+    let named = input("Should I take 432#0, which road do you want?");
     assert!(judge_ask(&named, &d).is_none());
-    assert!(unnamed(&d, &json!({"transcript_path": "/no/such"})).is_empty());
+    assert!(stop_with(&named, &d).is_empty());
+    // one still owed the check has been filtered by nobody
+    assert!(judge_ask(&input("Should I take 432#1, the old one?"), &d).is_some());
 }
 
 // An offer the escalation-check kept, restated in a later turn of the session, names its kept id and is not owed the filter again; a
@@ -640,9 +630,8 @@ fn a_tool_result_is_not_parsed_on_the_way_back_to_the_gm() {
     super::PARSED.with(|n| n.set(0));
     assert!(!filtered_since_gm(&tr));
     assert_eq!(super::gm_last_at(&tr), "2026-11-08T01:00:00");
-    assert_eq!(super::said_since_gm(&tr), "Done.");
-    // the GM's message read by each of the three, and the session's words by the last
-    assert_eq!(super::PARSED.with(std::cell::Cell::get), 4);
+    // the GM's message read by each of the two
+    assert_eq!(super::PARSED.with(std::cell::Cell::get), 2);
 }
 
 // A line that is not UTF-8 is still asked for its words, read lossily.
@@ -656,8 +645,8 @@ fn a_line_not_utf8_is_read_for_its_words() {
 }
 
 // A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS NAMED, ONCE: it becomes his the moment its last wait lands, and nothing else would
-// tell him. The Stop is refused once naming it, its question and `make gm-reviewed`; never again while it stays ready; a final message
-// that names it counts as telling him; `make gm-reviewed` takes it off, and a task ready afresh is named afresh.
+// tell him. The Stop is refused once naming it, its question and `make gm-answered`; never again while it stays ready; a final message
+// that names it counts as telling him; its question answered takes it off.
 // Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
 #[test]
 fn a_gm_held_task_whose_waits_landed_is_named_once() {
@@ -677,7 +666,7 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
     let got = stop_with(&input, &d);
     assert!(refused(&got, "READY FOR THE GM"), "{got:?}");
     let listed = refused(&got, "432 T43 (432#0): the lists are ready");
-    let command = refused(&got, "make gm-reviewed F=432 ROW=0 WORDS=");
+    let command = refused(&got, "make gm-answered ID=432#0 WORDS=");
     assert!(listed && command, "{got:?}");
     assert!(stop_with(&input, &d).is_empty());
     // a second task ready: named by the final message, it is told without a refusal
@@ -686,7 +675,7 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
         json!({"session_id": "t", "last_assistant_message": "432 T44 is yours now", "cwd": d});
     assert!(stop_with(&named, &d).is_empty());
     assert!(stop_with(&input, &d).is_empty());
-    // reviewed: off the list; open again: named again
+    // answered: off the list, and an older tree that shows it open brings it back to nobody
     let reviewed = json!({"kind": "question", "status": "kept", "reviewed": "2026-12-21", "question": q["question"]});
     std::fs::write(
         d.join("specs/432-x/gm-review.jsonl"),
@@ -695,7 +684,7 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
     .unwrap();
     assert!(stop_with(&input, &d).is_empty());
     std::fs::write(d.join("specs/432-x/gm-review.jsonl"), format!("{q}\n")).unwrap();
-    assert!(refused(&stop_with(&input, &d), "432 T43 (432#0)"));
+    assert!(stop_with(&input, &d).is_empty());
 }
 
 // The shell in the main checkout, whose files are behind, reads the coordinator's tree: a question he has answered there is not said,

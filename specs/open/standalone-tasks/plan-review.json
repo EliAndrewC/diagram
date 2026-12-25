@@ -730,6 +730,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1530 (the questions waiting on the GM stand outside git and are asked again (the GM, 2026-12-25: 'I don't think that that should be in source control in the first place [...] if you ask me something and then I don't notice or I forget to respond, then we probably have some rules around what causes you to ask again so it doesn't get forgotten forever'): GM_REVIEW_AFTER_LANDING and GM_ESCALATIONS_FILTERED rule what may be asked and that a kept question is named once, and no rule of either says it again; 13 questions of open features stood unanswered on 2026-12-25, the oldest of 2026-11-07; (1) a question is a row of one store in the git common directory, beside the holds, with the task or subject it is about, and no gm-review.jsonl is written; (2) his answer goes, in his words, into git where it does its work: the task's own file, or the process decision it changes, and the question is closed naming that place; (3) an open question is said again, with what waits on it, in the first answer to him of a later day (a GUESS, a knob), several as one list, and one overtaken by events is closed by the session with its reason; (4) a task never stops for him where the arbiter, a checklist or the session's judgment can settle it: the session decides, goes on, and tells him afterwards where it was close; (5) a question holds no hand-in and no filing, so owed_question_holds goes; the rows of gm-review.jsonl that are no questions, about 510 of 592 (accepted findings, known drifts, rulings and their fixes), are lasting records and go where S1526 puts rulings)": {
+   "sha256": "8e4e98811eaa7a1c2842296ca70d532ecb35824b2aca742f84ed1de9a522ea32",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1530 (a question named once was forgotten, and an answer closed nothing)": {
+   "sha256": "1788ddd6253691063935a14e4e9e5ec60b28068810ea164d1784b860dd9bb105",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1530 Approach (checklist part A)": {
+   "sha256": "92d22bb6097bcef0ea185a9be021d2638a5676e642da873456de4abb29d782e9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4859,6 +4877,108 @@
    "tasks": [
     "S1532"
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1530 (a question named once was forgotten, and an answer closed nothing)",
+    "### S1530 (the questions waiting on the GM stand outside git and are asked again (the GM, 2026-12-25: 'I don't think that that should be in source control in the first place [...] if you ask me something and then I don't notice or I forget to respond, then we probably have some rules around what causes you to ask again so it doesn't get forgotten forever'): GM_REVIEW_AFTER_LANDING and GM_ESCALATIONS_FILTERED rule what may be asked and that a kept question is named once, and no rule of either says it again; 13 questions of open features stood unanswered on 2026-12-25, the oldest of 2026-11-07; (1) a question is a row of one store in the git common directory, beside the holds, with the task or subject it is about, and no gm-review.jsonl is written; (2) his answer goes, in his words, into git where it does its work: the task's own file, or the process decision it changes, and the question is closed naming that place; (3) an open question is said again, with what waits on it, in the first answer to him of a later day (a GUESS, a knob), several as one list, and one overtaken by events is closed by the session with its reason; (4) a task never stops for him where the arbiter, a checklist or the session's judgment can settle it: the session decides, goes on, and tells him afterwards where it was close; (5) a question holds no hand-in and no filing, so owed_question_holds goes; the rows of gm-review.jsonl that are no questions, about 510 of 592 (accepted findings, known drifts, rulings and their fixes), are lasting records and go where S1526 puts rulings)",
+    "### S1530 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "THE CAUSE",
+     "summary": "Record each saying and each closing, and name to the session what his message may answer",
+     "class": "within",
+     "why": "Both faults are the request's own: a question named once, and an answer that closes nothing."
+    },
+    {
+     "id": "THE LIST",
+     "summary": "One append-only event log in the git common directory beside the holds, ids Q<n> for the whole project, with ABOUT and WAITS; state-sync may keep a copy off the container",
+     "class": "within",
+     "why": "Part 1 and 'One list': one store outside git beside the holds, with the task or subject and what waits on it. The form of the log is the plan's to choose."
+    },
+    {
+     "id": "THE OLD OPEN ONES",
+     "summary": "Open question rows of the coordinator's tree are added at each reading under their old ids, and closed when that tree shows them reviewed",
+     "class": "within",
+     "why": "Brings the open questions into the one list and keeps the holds that name one; nothing asked for is dropped."
+    },
+    {
+     "id": "OTHER ROWS STAY",
+     "summary": "Only question rows stop being written to gm-review.jsonl; the other rows stay there until S1526 moves them, though part 1 says no gm-review.jsonl is written",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request itself sends those rows 'where S1526 puts rulings', so their place is S1526's to make, and the exception is in its own words. The GM's objection to source control was about what he is asked, and every question does leave the file here. The purpose, that no question is forgotten, is untouched."
+    },
+    {
+     "id": "THE LEVELS",
+     "summary": "LEVEL asked with no default; a ruling's for_gm and a declined fix are normal; escalation-check's level replaces the filer's; an urgent one is said first and judged after",
+     "class": "within",
+     "why": "The three levels, given by the filer and judged by escalation-check, as asked. The two rows filed by a tool get a starting level that the judge can replace."
+    },
+    {
+     "id": "HE IS BACK",
+     "summary": "The prompt hook hands over the whole open list, urgent first, after three hours (a knob) or on his words",
+     "class": "within",
+     "why": "The request's definition as written, with 'what's up' added from his own words."
+    },
+    {
+     "id": "HIS MESSAGE MAY ANSWER",
+     "summary": "The hook names open questions by id, task or subject; the Stop refuses the turn once while one so named is open and unmentioned",
+     "class": "within",
+     "why": "The request's rule, with a guard to make the session close it or say why not."
+    },
+    {
+     "id": "SAID AGAIN",
+     "summary": "The coordinator's Stop records a saying by the id in the final message and refuses, once a message, one that leaves out a question that is due",
+     "class": "within",
+     "why": "Covers the return, the daily floor and the urgent one in the next answer. A question passed over after the one refusal is not recorded as said, so it stays due. A saying left unrecorded elsewhere leads to a repeat, not a loss."
+    },
+    {
+     "id": "THE WAKE",
+     "summary": "The watchdog wakes for an urgent question an hour unsaid, once an hour, until his last message is as old as the return knob",
+     "class": "within",
+     "why": "The request asks for a wake each hour 'he is about'; the plan gives that a measure, and the return list takes over where it ends."
+    },
+    {
+     "id": "CLOSED",
+     "summary": "gm-answered needs his words standing at WHERE; gm-seen closes know ones alone; gm-overtaken needs a reason and replaces SUPERSEDED_BY",
+     "class": "within",
+     "why": "Parts 2 and 3 and 'nothing counts as seen because it was sent'. A level that waits on an answer is not closed by his having seen it."
+    },
+    {
+     "id": "NO HOLD",
+     "summary": "owed_question_holds goes from the push, the hand-in, the filing and the batch",
+     "class": "within",
+     "why": "Part 5, and his words that an unchecked question should not stop a builder from handing in."
+    },
+    {
+     "id": "THE OTHER READERS",
+     "summary": "Every reader takes the list; the GM's box and the state rule count only non-question rows, so a feature may close with a question open; task-move copies no question row",
+     "class": "within",
+     "why": "Follows from a question holding nothing and from one project-wide list, on which the question stays and is still said again after the feature closes."
+    },
+    {
+     "id": "A TASK DOES NOT STOP",
+     "summary": "escalation-check cuts a question the session can settle; a close call is filed know; no guard",
+     "class": "within",
+     "why": "Part 4, with telling him afterwards listed as he asked. How it is enforced was left open."
+    },
+    {
+     "id": "THE RULES",
+     "summary": "Which rules go, change and are new, and a history that says this is a further attempt",
+     "class": "within",
+     "why": "The request named its rules to be confirmed at the start; kept_named and kept_superseded are taken over by said_until_answered and the overtaken closing, and the history is as asked."
+    },
+    {
+     "id": "EXITS AND MEASURE",
+     "summary": "Done is no open question older than a day that was not said that day, read from the said events",
+     "class": "within",
+     "why": "The request's own measure."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -7074,6 +7194,105 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "S1530": {
+   "section_sha256": "6ed4b664ba76a15ae2c2abeb3cd6a5fe05c7609f03e1b6a4a432c86776137bcd",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "THE CAUSE",
+     "summary": "Record each saying and each closing, and name to the session what his message may answer",
+     "class": "within",
+     "why": "Both faults are the request's own: a question named once, and an answer that closes nothing."
+    },
+    {
+     "id": "THE LIST",
+     "summary": "One append-only event log in the git common directory beside the holds, ids Q<n> for the whole project, with ABOUT and WAITS; state-sync may keep a copy off the container",
+     "class": "within",
+     "why": "Part 1 and 'One list': one store outside git beside the holds, with the task or subject and what waits on it. The form of the log is the plan's to choose."
+    },
+    {
+     "id": "THE OLD OPEN ONES",
+     "summary": "Open question rows of the coordinator's tree are added at each reading under their old ids, and closed when that tree shows them reviewed",
+     "class": "within",
+     "why": "Brings the open questions into the one list and keeps the holds that name one; nothing asked for is dropped."
+    },
+    {
+     "id": "OTHER ROWS STAY",
+     "summary": "Only question rows stop being written to gm-review.jsonl; the other rows stay there until S1526 moves them, though part 1 says no gm-review.jsonl is written",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request itself sends those rows 'where S1526 puts rulings', so their place is S1526's to make, and the exception is in its own words. The GM's objection to source control was about what he is asked, and every question does leave the file here. The purpose, that no question is forgotten, is untouched."
+    },
+    {
+     "id": "THE LEVELS",
+     "summary": "LEVEL asked with no default; a ruling's for_gm and a declined fix are normal; escalation-check's level replaces the filer's; an urgent one is said first and judged after",
+     "class": "within",
+     "why": "The three levels, given by the filer and judged by escalation-check, as asked. The two rows filed by a tool get a starting level that the judge can replace."
+    },
+    {
+     "id": "HE IS BACK",
+     "summary": "The prompt hook hands over the whole open list, urgent first, after three hours (a knob) or on his words",
+     "class": "within",
+     "why": "The request's definition as written, with 'what's up' added from his own words."
+    },
+    {
+     "id": "HIS MESSAGE MAY ANSWER",
+     "summary": "The hook names open questions by id, task or subject; the Stop refuses the turn once while one so named is open and unmentioned",
+     "class": "within",
+     "why": "The request's rule, with a guard to make the session close it or say why not."
+    },
+    {
+     "id": "SAID AGAIN",
+     "summary": "The coordinator's Stop records a saying by the id in the final message and refuses, once a message, one that leaves out a question that is due",
+     "class": "within",
+     "why": "Covers the return, the daily floor and the urgent one in the next answer. A question passed over after the one refusal is not recorded as said, so it stays due. A saying left unrecorded elsewhere leads to a repeat, not a loss."
+    },
+    {
+     "id": "THE WAKE",
+     "summary": "The watchdog wakes for an urgent question an hour unsaid, once an hour, until his last message is as old as the return knob",
+     "class": "within",
+     "why": "The request asks for a wake each hour 'he is about'; the plan gives that a measure, and the return list takes over where it ends."
+    },
+    {
+     "id": "CLOSED",
+     "summary": "gm-answered needs his words standing at WHERE; gm-seen closes know ones alone; gm-overtaken needs a reason and replaces SUPERSEDED_BY",
+     "class": "within",
+     "why": "Parts 2 and 3 and 'nothing counts as seen because it was sent'. A level that waits on an answer is not closed by his having seen it."
+    },
+    {
+     "id": "NO HOLD",
+     "summary": "owed_question_holds goes from the push, the hand-in, the filing and the batch",
+     "class": "within",
+     "why": "Part 5, and his words that an unchecked question should not stop a builder from handing in."
+    },
+    {
+     "id": "THE OTHER READERS",
+     "summary": "Every reader takes the list; the GM's box and the state rule count only non-question rows, so a feature may close with a question open; task-move copies no question row",
+     "class": "within",
+     "why": "Follows from a question holding nothing and from one project-wide list, on which the question stays and is still said again after the feature closes."
+    },
+    {
+     "id": "A TASK DOES NOT STOP",
+     "summary": "escalation-check cuts a question the session can settle; a close call is filed know; no guard",
+     "class": "within",
+     "why": "Part 4, with telling him afterwards listed as he asked. How it is enforced was left open."
+    },
+    {
+     "id": "THE RULES",
+     "summary": "Which rules go, change and are new, and a history that says this is a further attempt",
+     "class": "within",
+     "why": "The request named its rules to be confirmed at the start; kept_named and kept_superseded are taken over by said_until_answered and the overtaken closing, and the history is as asked."
+    },
+    {
+     "id": "EXITS AND MEASURE",
+     "summary": "Done is no open question older than a day that was not said that day, read from the said events",
+     "class": "within",
+     "why": "The request's own measure."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

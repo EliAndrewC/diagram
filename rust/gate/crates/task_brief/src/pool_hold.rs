@@ -1,5 +1,5 @@
 // `l7r-gate pool-hold`: the picks the session holds for the GM's go. `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]"
-// REASON="<why>" [UNTIL=<UTC time>]` sets a hold, which lifts itself at that time where one is given; `ON="GM:<f>#<row> lane:<id> F<n> session"` in place of `UNTIL=` ends it once each is met ([`on`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts it and a bare `make pool-hold` lists it.
+// REASON="<why>" [UNTIL=<UTC time>]` sets a hold, which lifts itself at that time where one is given; `ON="GM:<question id> lane:<id> F<n> session"` in place of `UNTIL=` ends it once each is met ([`on`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts it and a bare `make pool-hold` lists it.
 //
 // A hold is recorded once, in the git common directory (`l7r_lane::pool_hold`), so that the pool-idle Stop does not ask about the same
 // waiting task at every freed tree. The scheduling policy passes a held task over, for `make builder-next` and the pool-idle Stop

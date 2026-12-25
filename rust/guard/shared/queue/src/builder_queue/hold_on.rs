@@ -22,13 +22,13 @@ pub fn unmet(clone: &Path, common: &Path, word: &str) -> Option<String> {
             .filter(|on| *on)
             .map(|_| word.to_owned()),
         Cond::Session => Some(SESSION.to_owned()),
-        Cond::Gm(f, row) => {
+        Cond::Gm(id) => {
             let e = Entry {
                 gm: true,
-                gm_row: format!("{f}#{row}"),
+                gm_row: id,
                 ..Entry::default()
             };
-            gm::asked(clone, &f, &e).map(|q| format!("the GM (question {q})"))
+            gm::asked(clone, "", &e).map(|q| format!("the GM (question {q})"))
         }
         Cond::Lane(id) => {
             let batches = lane_log::batches(&lane_log::lines_of(&lane_log::write::path(common)));

@@ -18,6 +18,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
     let clone: &Path = &dir;
     let common = clone.join(".git");
     let on = |w: &str| unmet(clone, &common, w);
+    std::fs::create_dir_all(&common).unwrap();
     let ask = clone.join("specs/449-a/gm-review.jsonl");
     put(&ask, ASKED);
     put(&clone.join("specs/449-a/spec.md"), "**Status**: Open\n");
@@ -29,7 +30,6 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
     assert_eq!(on("session").as_deref(), Some("session"));
     // what a filing is held under
     assert_eq!((on("run"), on("pause"), on("filings")), (None, None, None));
-    std::fs::create_dir_all(&common).unwrap();
     l7r_lane::pool_hold::pause(&common, "the GM stopped it", "t").unwrap();
     assert_eq!(on("pause").as_deref(), Some("pause"));
     // no batch of the lane's log has that name
@@ -44,7 +44,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
     };
     assert!(stands(clone, &common, &h));
     // answered: the feature still holds it; closed too: nothing does
-    put(&ask, &ASKED.replace("kept", "done"));
+    l7r_records::gm_questions::close(&common, "449#0", "answered", &[], "t").unwrap();
     assert!(on("GM:449#0").is_none() && stands(clone, &common, &h));
     std::fs::create_dir_all(clone.join("specs/closed/features")).unwrap();
     std::fs::rename(

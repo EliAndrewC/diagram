@@ -11,10 +11,11 @@ use fancy_regex::Regex;
 use l7r_base::layout;
 use l7r_base::names::STANDALONE;
 use l7r_base::py_text::{strip, SPACE_CLASS};
+use l7r_records::gm_questions::{Level, Question, Status};
 use serde_json::{Map, Value};
 
 use super::py::{get, has, head, len, py_str, read_text, rstrip, text, truthy, wrap, Raised, R};
-use super::{feature, name, num, re, rows, Ctx, QUESTION};
+use super::{feature, name, num, re, rows, Ctx};
 
 // The ranking whose rows may be held behind another. A held row waits on other work, never on the GM.
 const HELD: &str = "F328/audit/overrides.json";
@@ -168,7 +169,7 @@ pub(super) fn open_rows(root: &Path) -> R<Open> {
     for d in spec_dirs(root) {
         let mut o = Vec::new();
         for (i, r) in rows(&d)?.into_iter().enumerate() {
-            if !has(&r, "reviewed")? {
+            if super::waits(&r)? {
                 o.push((i, r));
             }
         }
@@ -179,17 +180,19 @@ pub(super) fn open_rows(root: &Path) -> R<Open> {
     Ok(out)
 }
 
-// Every open question of `status` (owed or kept), by feature and row.
-fn questions(root: &Path, status: &str) -> R<Vec<(PathBuf, usize, Value)>> {
-    let mut out = Vec::new();
-    for (d, o) in open_rows(root)? {
-        for (i, r) in o {
-            if is(&r, "kind", QUESTION)? && is(&r, "status", status)? {
-                out.push((d.clone(), i, r));
-            }
-        }
+// The open questions, urgent first: the kept ones, and those still owed escalation-check.
+fn questions(root: &Path) -> (Vec<Question>, Vec<Question>) {
+    let open = l7r_records::gm_questions::open(root).into_iter();
+    open.partition(|q| q.status == Status::Kept)
+}
+
+// How often a question was said to the GM, and when last.
+fn said(q: &Question) -> String {
+    if q.times == 0 {
+        return "never said".to_owned();
     }
-    Ok(out)
+    let at = head(&q.said, 16).replace('T', " ");
+    format!("said {} time(s), last {at} UTC", q.times)
 }
 
 // Whether a row's `key` holds the string `want`.
@@ -401,19 +404,8 @@ pub(super) fn listing(ctx: &Ctx, feat: &str) -> R<String> {
         return Ok(out.join("\n") + "\n");
     }
     let hs = held(ctx.root, false)?;
-    let (kept, owed) = (questions(ctx.root, "kept")?, questions(ctx.root, "owed")?);
-    let mut rest: Open = Vec::new();
-    for (d, o) in features {
-        let mut keep = Vec::new();
-        for (i, r) in o {
-            if !is(&r, "kind", QUESTION)? {
-                keep.push((i, r));
-            }
-        }
-        if !keep.is_empty() {
-            rest.push((d, keep));
-        }
-    }
+    let rest = features;
+    let (kept, owed) = questions(ctx.root);
     if hs.is_empty() && rest.is_empty() && kept.is_empty() && owed.is_empty() {
         return Ok("gm-review: nothing waits on the GM\n".to_owned());
     }
@@ -430,14 +422,14 @@ pub(super) fn listing(ctx: &Ctx, feat: &str) -> R<String> {
     ];
     for (title, group) in [
         ("NEEDS YOUR DECISION - the questions escalation-check kept (feature 432)", &kept),
-        ("OWED ESCALATION-CHECK - the session's, not the GM's: judge each, then make gm-escalated F=<n> ROW=<n> VERDICT=KEEP|CUT REASON=\"...\"", &owed),
+        ("OWED ESCALATION-CHECK - the session's, not the GM's: judge each, then make gm-escalated ID=<id> VERDICT=KEEP|CUT REASON=\"...\"", &owed),
     ] {
         if group.is_empty() {
             continue;
         }
         out.push(title.to_owned());
-        for (d, i, r) in group {
-            out.push(fit(&format!("  * {}#{i}: {}", num(d)?, text(r, "question")?), width));
+        for q in group {
+            out.push(fit(&format!("  * {} [{}, {}]: {}", q.id, q.level.word(), said(q), q.question), width));
         }
         out.push(String::new());
     }
@@ -615,53 +607,6 @@ fn minute(r: &Value) -> R<String> {
     }
 }
 
-// A question row in full: its question, its status and how it is answered. It offers no overturn, since a question is no ruling. A
-// kept question is the GM's, answered with his words; an owed one is the session's to put to escalation-check first, though the GM
-// may answer it now.
-fn question_row(f: &str, i: usize, r: &Value, width: i128) -> R<Vec<String>> {
-    let kept = is(r, "status", "kept")?;
-    let state = if kept {
-        "kept for the GM".to_owned()
-    } else {
-        format!("{} escalation-check", text(r, "status")?)
-    };
-    let utc = minute(r)?;
-    let when = if utc.is_empty() {
-        String::new()
-    } else {
-        format!(" - {utc} UTC")
-    };
-    let mut out = vec![fit(&format!("[{i}] QUESTION - {state}{when}"), width)];
-    out.extend(para("The question: ", &text(r, "question")?, width));
-    out.extend(para_of("Its source: ", get(r, "source")?, width));
-    let answer = format!("make gm-reviewed F={f} ROW={i} WORDS=\"<your answer>\"");
-    if kept {
-        out.extend(para(
-            "Status: ",
-            &format!(
-                "kept for the GM - escalation-check judged it his: {}",
-                text(r, "escalation")?
-            ),
-            width,
-        ));
-        out.extend(para("To answer: ", &answer, width));
-    } else {
-        out.extend(para(
-            "Status: ",
-            &format!("{state} - the session's to judge, not yet yours"),
-            width,
-        ));
-        out.extend(para(
-            "The session's step: ",
-            &format!("make gm-escalated F={f} ROW={i} VERDICT=KEEP|CUT REASON=\"...\""),
-            width,
-        ));
-        out.extend(para("To answer it now anyway: ", &answer, width));
-    }
-    out.push(String::new());
-    Ok(out)
-}
-
 fn explain_row(
     root: &Path,
     f: &str,
@@ -670,9 +615,6 @@ fn explain_row(
     fixes: &[(usize, Value)],
     width: i128,
 ) -> R<Vec<String>> {
-    if is(r, "kind", QUESTION)? {
-        return question_row(f, i, r, width);
-    }
     let (check, subj) = subject(r)?;
     let utc = minute(r)?;
     let mut out = vec![fit(
@@ -870,7 +812,7 @@ pub(super) fn explain(ctx: &Ctx, feat: &str, row: &str) -> R<String> {
 // The questions kept for the GM, the fixes declined to the GM, then what waits on other work.
 fn needs_you(root: &Path, width: i128) -> R<String> {
     let waits = held(root, true)?;
-    let asks = questions(root, "kept")?;
+    let (asks, _) = questions(root);
     let open = open_rows(root)?;
     let mut declined = Vec::new();
     for (d, o) in &open {
@@ -886,23 +828,28 @@ fn needs_you(root: &Path, width: i128) -> R<String> {
         ""
     };
     let mut out = vec![format!("WHAT NEEDS YOUR DECISION{none}"), String::new()];
-    for (n, (d, i, r)) in asks.iter().enumerate() {
-        let f = num(d)?;
-        out.push(fit(
-            &format!("{}. QUESTION {f}#{i} ({})", n + 1, name(d)),
-            width,
-        ));
-        out.extend(para("", &text(r, "question")?, width));
+    for (n, q) in asks.iter().enumerate() {
+        let head = format!(
+            "{}. QUESTION {} [{}, {}]",
+            n + 1,
+            q.id,
+            q.level.word(),
+            said(q)
+        );
+        out.push(fit(&head, width));
+        out.extend(para("", &q.question, width));
+        out.extend(para("About: ", &q.about, width));
+        out.extend(para("Waits on it: ", &q.waits, width));
+        out.extend(para("Its source: ", &q.source, width));
         out.extend(para(
             "Why it is yours (escalation-check): ",
-            &text(r, "escalation")?,
+            &q.escalation,
             width,
         ));
-        out.extend(para(
-            "Answered: ",
-            &format!("make gm-reviewed F={f} ROW={i} WORDS=\"<your answer>\""),
-            width,
-        ));
+        out.extend(match q.level {
+            Level::Know => para("Seen: ", &format!("make gm-seen IDS={} WORDS=\"<your words>\"", q.id), width),
+            _ => para("Answered: ", &format!("make gm-answered ID={} WORDS=\"<your answer>\" WHERE=<the task or file that holds it>", q.id), width),
+        });
         out.push(String::new());
     }
     for (n, (d, i, r)) in declined.iter().enumerate() {
@@ -941,9 +888,7 @@ fn needs_you(root: &Path, width: i128) -> R<String> {
         }
     }
     let total: usize = open.iter().map(|(_, o)| o.len()).sum();
-    let owed = questions(root, "owed")?.len();
-    let rest = i128::try_from(total).unwrap_or(0)
-        - i128::try_from(declined.len() + asks.len() + owed).unwrap_or(0);
+    let rest = total - declined.len();
     out.extend(wrap(
         &format!("The other {rest} row(s) are decisions already made that you may overturn; nothing waits on them. Each in full: make gm-review F=NNN EXPLAIN=1 [ROW=n]."),
         width,

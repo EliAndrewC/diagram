@@ -44,7 +44,7 @@ a pop-up's checks are triaged against the blocks that moved; a procedure claim i
 stopping**: a tripwire (a third round, a block that comes back, two red gates, checks out of proportion to the change) owes the
 `round-arbiter` one binding ruling - continue, accept or process fault - in place of the GM's waiver. A ruling stays in the
 arbiter's log; it reaches the GM only as a `for_gm` question that escalation-check keeps, the one door to him (feature 432,
-the GM 2026-10-26) - `make gm-review` lists his kept questions, `make gm-reviewed` records his answer. The full record: `F375`.
+the GM 2026-10-26) - `make gm-review` lists his kept questions, `make gm-answered` closes one he answered. The full record: `F375`.
 A ruling's `tooling_fix` is made, not lost (feature 379, the GM 2026-10-10, `F379/request.md`, "Feature 379 - the GM's request"): it is an open item that holds every `make tick` and the closing check until `make
 arbiter-fix-done` (what was built, its test), which stays in the arbiter's log, or, for an overhaul of a process, `make
 arbiter-fix-declined`, a question for the GM owed escalation-check (feature 432) - never a feature filed. A fix built in `rust/`

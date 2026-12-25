@@ -75,11 +75,9 @@ fn a_tick_with_no_plan_review_is_held_and_a_withdrawal_is_not() {
 }
 
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
-// Asserts GM_REVIEW_AFTER_LANDING.owed_question_holds.
 #[test]
-fn a_spec_lint_finding_a_pointer_and_an_owed_question_are_held_each_named() {
+fn a_spec_lint_finding_and_a_pointer_are_held_each_named() {
     let (root, tip) = world("held-rows-each");
-    let rows = "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"which wall?\"}\n";
     let plan = format!("# Plan\n\n{PAGES}/0001-here.html\n{PAGES}/0002-gone.html\n");
     let to = on(
         &root,
@@ -89,31 +87,19 @@ fn a_spec_lint_finding_a_pointer_and_an_owed_question_are_held_each_named() {
                 &format!("{DIR}/tasks.md"),
                 &format!("{TASKS}- [ ] T9 again\n"),
             ),
-            (&format!("{DIR}/gm-review.jsonl"), rows),
         ],
     );
     let said = why(&root, &tip, &to);
     for part in [
         "specs/451-x/tasks.md:5: task id T9 is taken",
         &format!("specs/451-x/plan.md:4: `{PAGES}/0002-gone.html` - no such question file"),
-        "a question for the GM is owed escalation-check, 451#0: which wall?: dispatch it, then make gm-escalated F=451",
     ] {
         assert!(said.contains(part), "{part}\n{said}");
     }
     assert!(!said.contains("0001-here"), "{said}");
-    // all three stood before the next filing, which is held for none
+    // both stood before the next filing, which is held for none
     let next = on(&root, &[(&format!("{DIR}/note.md"), "a note\n")]);
     assert_eq!(held(&root, &to, &next).unwrap(), []);
-    // the question judged on `staging`: settled for the push, and for a filing
-    let judged = on(
-        &root,
-        &[(
-            &format!("{DIR}/gm-review.jsonl"),
-            &rows.replace("\"owed\"", "\"kept\""),
-        )],
-    );
-    git(&root, &["update-ref", "refs/heads/staging", &judged]);
-    assert!(!why(&root, &tip, &to).contains("escalation-check"));
 }
 
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.

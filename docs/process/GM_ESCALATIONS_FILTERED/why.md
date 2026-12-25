@@ -34,8 +34,10 @@ both. Where the refused line puts nothing to him, the session goes on and says n
 here: while a review is armed, out or already refused for, no question or offer is read.
 
 `question_filtered` and `offer_significant` ask a filter again for a question or an offer kept before his last message. The code goes past
-the card here: a line that names the id of a kept row (`<feature>#<row>`) passes with no new filter, a question's or an offer's, and the
-refusals say so. No ruling was found that allows the pass, so it is no rule of the card until one does.
+the card here: a line that names the id of a kept question (`Q7`) passes with no new filter, a question's or an offer's, and the
+refusals say so. No ruling was found that allows that pass, so it is no rule of the card until one does. The id of an `urgent` question passes
+before it is judged, because the GM asked that such a one reach him while it matters
+(`docs/process/GM_REVIEW_AFTER_LANDING/`, `question_judged`).
 
 `offer_significant` is refused in words of its own because the filter judges it otherwise: a question by its five tests, an offer
 by whether it changes what ships or what he will see and he could want it the other way. An offer of every decision made is

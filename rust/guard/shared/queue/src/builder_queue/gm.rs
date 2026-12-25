@@ -1,94 +1,34 @@
 // A `waits=GM` HOLDS ONLY WHILE AN OPEN GM QUESTION NAMES IT: otherwise a wait written for something the GM was never asked holds its
-// task for good. An open question is what `make gm-review` lists open: a `question` row of a feature's `gm-review.jsonl` that
-// [`open`] reads so. The line names it `waits=GM:<feature>#<row>` (the row as `make gm-question` prints it, from 0, an unparsed line
-// no row); a bare `waits=GM` is held by an open question of its own feature whose text names one of its tasks. With none, the word
-// holds NOTHING - the entry is READY and flagged ([`flag`]), so `make builder-next` and the pool-idle Stop guard hand it out - and
-// `make queue-add` refuses it. A lane condition is no GM wait: it waits on the lane batch or repair whose landing ends it
-// (`waits=lane:<batch|repair>`), which the flag and the refusal both name.
+// task for good. An open question is one of the GM's list (`l7r_records::gm_questions`). The line names it `waits=GM:Q<n>`, the id `make
+// gm-question` prints, or `GM:<feature>#<row>` for one asked before the list stood; a bare `waits=GM` is held by an open question that names
+// one of its tasks. With none, the word holds NOTHING - the entry is READY and flagged ([`flag`]), so `make builder-next` and the pool-idle
+// Stop guard hand it out - and `make queue-add` refuses it. A lane condition is no GM wait: it waits on the lane batch or repair whose
+// landing ends it (`waits=lane:<batch|repair>`), which the flag and the refusal both name.
 
 use std::path::Path;
 
-use serde_json::Value;
-
 use std::collections::{BTreeMap, BTreeSet};
+
+use l7r_records::gm_questions;
 
 use super::{Entry, Facts};
 
-// The rows of the feature keyed `key` in `clone`, each line that parses (`make gm-review`'s numbering); none where it has none.
-fn rows(clone: &Path, key: &str) -> Vec<Value> {
-    let file = l7r_records::features::spec_dir::matching(clone, key)
-        .into_iter()
-        .map(|d| d.join("gm-review.jsonl"))
-        .find(|f| f.is_file());
-    let text = file
-        .and_then(|f| std::fs::read_to_string(f).ok())
-        .unwrap_or_default();
-    text.lines()
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .collect()
-}
-
-// AN OPEN GM QUESTION, the one reading that both holds use (this module's GM waits and `builder_queue/readings.rs`' `asks_the_gm`): a
-// `question` row `owed` or `kept` the GM has not reviewed. WHY `reviewed` IS READ: `make gm-reviewed` records his words and a
-// `reviewed` date but leaves the row's status `kept`, so by the status alone a question he has answered would go on holding its
-// tasks; `make gm-review` reads a row the same way (`gm_review.rs`).
-#[must_use]
-pub fn open(r: &Value) -> bool {
-    r["kind"] == "question"
-        && matches!(r["status"].as_str(), Some("owed" | "kept"))
-        && r["reviewed"].as_str().is_none_or(str::is_empty)
-}
-
-// Whether `text` names `id` as a whole word (`T3`, not `T30`).
-fn names(text: &str, id: &str) -> bool {
-    let word = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric());
-    text.match_indices(id).any(|(i, _)| {
-        !word(text[..i].chars().next_back()) && !word(text[i + id.len()..].chars().next())
-    })
-}
-
-// The open question that holds entry `e` of the feature keyed `key`, as `<feature>#<row>`; none for an entry with no GM wait, or
-// one no open question holds.
+// The open question that holds entry `e` of the feature keyed `key`, by its id; none for an entry with no GM wait, or one no open
+// question holds.
 #[must_use]
 pub fn asked(clone: &Path, key: &str, e: &Entry) -> Option<String> {
     if !e.gm {
         return None;
     }
-    if let Some((f, row)) = e.gm_row.split_once('#') {
-        let rs = rows(clone, f);
-        let at = row.parse::<usize>().ok()?;
-        if rs.is_empty() {
-            return moved_row(clone, f, at);
+    let holds = |q: &gm_questions::Question| {
+        if e.gm_row.is_empty() {
+            e.tasks.iter().any(|t| q.asks(key, t))
+        } else {
+            q.id == e.gm_row
         }
-        return rs.get(at).filter(|r| open(r)).map(|_| e.gm_row.clone());
-    }
-    let named = |r: &Value| {
-        e.tasks
-            .iter()
-            .any(|t| names(r["question"].as_str().unwrap_or(""), t))
     };
-    let i = rows(clone, key).iter().position(|r| open(r) && named(r))?;
-    Some(format!("{key}#{i}"))
-}
-
-// A WAIT ON A MOVED QUESTION: `GM:<feature>#<row>` whose feature has no rows here - its directory removed once closed - is held by
-// the open copy `make task-move` made of that row in a successor (`moved_from` naming the old feature and row), named by the copy's
-// own `<feature>#<row>`; none where no copy is open.
-fn moved_row(clone: &Path, feature: &str, at: usize) -> Option<String> {
-    let mut found: Vec<(String, usize)> = Vec::new();
-    for d in l7r_records::features::spec_dir::all(clone) {
-        let key = super::key_of(&d);
-        for (i, r) in rows(clone, &key).iter().enumerate() {
-            let from = &r["moved_from"];
-            let old = from["feature"].as_str().unwrap_or_default();
-            let named = old.split('-').next() == Some(feature);
-            if named && from["row"].as_u64() == u64::try_from(at).ok() && open(r) {
-                found.push((key.clone(), i));
-            }
-        }
-    }
-    found.sort();
-    found.first().map(|(k, i)| format!("{k}#{i}"))
+    let mut open = gm_questions::open(clone).into_iter();
+    open.find(holds).map(|q| q.id)
 }
 
 // [`asked`] for each GM wait of `entries`, by its line: what [`super::board`] fills [`Facts::gm_asked`] with.
@@ -131,5 +71,5 @@ pub fn flag(e: &Entry, unasked: bool, pad: &str) -> String {
     if !e.gm || !unasked {
         return String::new();
     }
-    format!("{pad}FLAG: {} waits=GM but no open GM question names it. Ask one (make gm-question F=<feature> Q=<question> SOURCE=<source>, which prints its row) and hold the task on it (make pool-hold TASKS= ON=GM:<feature>#<row> REASON=); drop the word from the line either way. A task wait is waits=T<n>; a lane wait is ON=lane:lane-<n> or ON=lane:r<n>\n", e.name())
+    format!("{pad}FLAG: {} waits=GM but no open GM question names it. Ask one (make gm-question ABOUT=<task> Q=<question> SOURCE=<source> LEVEL=, which prints its id) and hold the task on it (make pool-hold TASKS= ON=GM:<its id> REASON=); drop the word from the line either way. A task wait is waits=T<n>; a lane wait is ON=lane:lane-<n> or ON=lane:r<n>\n", e.name())
 }

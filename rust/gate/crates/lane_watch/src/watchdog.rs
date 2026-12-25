@@ -53,6 +53,7 @@ pub mod restart;
 pub mod stall;
 pub mod still;
 pub mod stray;
+pub mod urgent;
 
 pub use find::Finding;
 // The log and its lines, which the guards read too.
@@ -529,6 +530,7 @@ fn watched(
                     let mut found = find::find(readers);
                     let active = find::last_write(live.transcript);
                     found.extend(guard::gone(common, &guarded, now(), active));
+                    found.extend(urgent::found(common, env, &lines(common), now()));
                     found
                 };
                 // it finds nothing: the counts it keeps are the status line's

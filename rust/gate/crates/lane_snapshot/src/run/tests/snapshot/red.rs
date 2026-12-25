@@ -240,22 +240,17 @@ fn level(w: &World) {
 }
 
 // A bisection end to end: a red no change is placed on searched by prefix. A prefix whose first pass refuses a spec row that a
-// later commit of the chain fixed, and a GM question that a later one settled, is brought again and gated alone, never pushed. That
+// later commit of the chain fixed is brought again and gated alone, never pushed. That
 // gate refused by the tree's lock, no live gate holding it, stops the runner with the batch open and nothing ejected, and its next
 // start goes on. The green prefix past it is pushed at once; the bad change is ejected as a placed one is.
 fn a_prefix_refused_is_gated_alone_and_the_red_past_it_ejected(w: &World, l: &Lane) {
     const PART: &str = "specs/461-x/archive/refuse.md";
-    const ROWS: &str = "specs/461-x/gm-review.jsonl";
-    let rows = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3)\n  push-checks: sync-with-main: a question for the GM in this push is still owed escalation-check (above)\n";
-    let question = |status: &str| {
-        let q = json!({"kind": "question", "question": "Talk first?", "status": status});
-        format!("{q}\n")
-    };
+    let rows = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3)\n";
     level(w);
-    let four = w.on_develop_all("T04", &[("p.txt", "p\n"), (ROWS, &question("owed"))]);
+    let four = w.on_develop("T04", "p.txt", "p\n");
     w.filing(PART, rows);
     w.removed_on_develop(PART);
-    w.filing(ROWS, &question("kept"));
+    w.filing("specs/461-x/note.md", "a note\n");
     let five = w.on_develop("T05", "q.txt", "q\n");
     std::fs::write(w.common.join("bad"), "q.txt\n").unwrap();
     let refused = format!("{}\n", l7r_gate_lane_batch::run::gate_lock::GATE_REFUSED);

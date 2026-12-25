@@ -2,7 +2,7 @@
 // (`l7r_queue::builder_queue::hold_on`), which reads the questions, the lane's log and the features.
 //
 // ```text
-// GM:<f>#<row>   until the GM answers that question (make gm-question prints its row)
+// GM:Q<n>   until the GM answers that question (make gm-question prints its row)
 // lane:<id>      until that lane batch, or that repair's batch, lands
 // F<n>           until feature <n> closes
 // run            until no run list stands (make pool-run)
@@ -24,8 +24,8 @@ pub const SESSION: &str = "session";
 // One word of `ON=`, read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cond {
-    // The GM's open question, by its feature and row.
-    Gm(String, usize),
+    // The GM's open question, by its id.
+    Gm(String),
     // A lane batch or repair.
     Lane(String),
     // A feature, by its number.
@@ -34,6 +34,16 @@ pub enum Cond {
     Pause,
     Filings,
     Session,
+}
+
+// Whether `id` is the id of a question of the GM's list: `Q7`, or `449#8` of one asked before the list stood.
+#[must_use]
+pub fn question(id: &str) -> bool {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    id.strip_prefix('Q').is_some_and(digits)
+        || id
+            .split_once('#')
+            .is_some_and(|(f, r)| l7r_base::names::is_key(f) && digits(r))
 }
 
 // The condition `word` names; none for any other word.
@@ -46,8 +56,8 @@ pub fn read(word: &str) -> Option<Cond> {
         FILINGS => return Some(Cond::Filings),
         _ => {}
     }
-    if let Some((f, row)) = word.strip_prefix("GM:").and_then(|r| r.split_once('#')) {
-        return Some(Cond::Gm(feature(f)?, row.parse().ok()?));
+    if let Some(id) = word.strip_prefix("GM:") {
+        return question(id).then(|| Cond::Gm(id.to_owned()));
     }
     if let Some(id) = word.strip_prefix("lane:") {
         return (!id.is_empty()).then(|| Cond::Lane(id.to_owned()));
@@ -63,7 +73,7 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
     let mut out: Vec<String> = Vec::new();
     for w in words.split([' ', ',']).filter(|w| !w.is_empty()) {
         if read(w).is_none() {
-            return Err(format!("ON={w} is no condition - give GM:<f>#<row>, lane:<batch|repair>, F<n> (until that feature closes), run, pause or filings (until the run list, the pause or FILINGS=on ends) or session"));
+            return Err(format!("ON={w} is no condition - give GM:Q<n>, lane:<batch|repair>, F<n> (until that feature closes), run, pause or filings (until the run list, the pause or FILINGS=on ends) or session"));
         }
         if !out.iter().any(|o| o == w) {
             out.push(w.to_owned());

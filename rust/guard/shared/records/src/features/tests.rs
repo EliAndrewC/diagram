@@ -699,6 +699,11 @@ fn every_feature_directory_is_read_in_name_order() {
     assert_eq!(names, ["1-a", "2-b"]);
     assert_eq!(feature_dirs(&at.join("specs")).len(), 2);
     assert_eq!(gm_rows(&at.join("specs/1-a")).unwrap(), 0);
+    // an old question row waits on no review of the feature's, which may close with one asked
+    let rows =
+        "{\"kind\": \"accepted\"}\n{\"kind\": \"question\", \"status\": \"kept\"}\nno json\n";
+    std::fs::write(at.join("specs/1-a/gm-review.jsonl"), rows).unwrap();
+    assert_eq!(gm_rows(&at.join("specs/1-a")).unwrap(), 2);
     assert_eq!(number_of("12-ab-c"), "12");
 }
 

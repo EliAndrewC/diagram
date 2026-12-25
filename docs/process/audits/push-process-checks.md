@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: the push's checks on the process
-for: nothing reaches main with stale make docs, a review pass with no ledger row, a spec-lint finding, an open feature with no Affects line, a conflict marker, an ungated tree, an unfiltered question for the GM or a feature closed short
+for: nothing reaches main with stale make docs, a review pass with no ledger row, a spec-lint finding, an open feature with no Affects line, a conflict marker, an ungated tree or a feature closed short
 measured: unmeasured
 first-audit: each row's refusals over thirty days, counted from the push's logs, against correct work refused
 measurement: none per check: each is a row of the push's table, run at every push; sync-with-main's closing-owes refused 660 times (make audit, 2026-12-02) and is the closing row's
@@ -20,8 +20,7 @@ covers: push check conflict selftest
 covers: push check conflict
 covers: push check gate-stamp selftest
 covers: push check gate-stamp
-covers: push check gm-questions
 covers: push check closing
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. gate-stamp is the green-gate guard: a push without a green make done stamp for its tree is refused. closing is feature 375's; gm-questions feature 432's.
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. gate-stamp is the green-gate guard: a push without a green make done stamp for its tree is refused. closing is feature 375's. The row gm-questions (feature 432) went with S1530: the questions are kept outside git, so no push carries one.

@@ -18,7 +18,7 @@
 // algorithmically easier route.
 //
 // A bisection's prefix, whose tree does not stand at the batch's ref, is read against the batch's own candidate instead
-// ([`fixed_later`]). Where the candidate holds some part of every row otherwise, or settles the questions of a gm-questions row, a
+// ([`fixed_later`]). Where the candidate holds some part of every row otherwise, a
 // later commit of the chain fixed them, and the refusal is no red of the prefix. The prefix is then gated alone and never pushed,
 // and nothing is committed onto it.
 
@@ -107,7 +107,7 @@ fn alike(tree: &Path, a: &str, b: &str, p: &str) -> bool {
 
 // Whether the refusal's `rows` are no red of a bisection's prefix, because a later commit of the chain fixed each: batch `id` is a
 // snapshot's, `tree` stands off its ref, and for every row the candidate at the ref holds some part it names otherwise than `tree`
-// does, or settles every question that the gm-questions row refused on ([`super::gm_later`]).
+// does.
 #[must_use]
 pub fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> bool {
     if frozen(&log::read(l.common), id).is_none() {
@@ -128,19 +128,12 @@ pub fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> bool {
         return false;
     }
     let differs = |p: &str| !alike(tree, "HEAD", at, p);
-    every_later(rows, &differs, &|| super::gm_later::settled_later(tree, at))
+    every_later(rows, &differs)
 }
 
-// Whether `rows` holds a row and the candidate fixed every one: a part it names `differs` there, or it is the gm-questions row and
-// its questions are `settled` there.
-fn every_later(
-    rows: &[String],
-    differs: &dyn Fn(&str) -> bool,
-    settled: &dyn Fn() -> bool,
-) -> bool {
-    let fixed = |r: &String| {
-        named(r).iter().any(|p| differs(p)) || (super::gm_later::is_row(r) && settled())
-    };
+// Whether `rows` holds a row and the candidate fixed every one: a part it names `differs` there.
+fn every_later(rows: &[String], differs: &dyn Fn(&str) -> bool) -> bool {
+    let fixed = |r: &String| named(r).iter().any(|p| differs(p));
     !rows.is_empty() && rows.iter().all(fixed)
 }
 

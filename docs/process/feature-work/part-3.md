@@ -46,7 +46,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
 - Every feature ends with `make feature-report F=NNN WRITE=1` - where its time and dispatches went, from the hooks' event
   log; its last `make tick`, a closing status line and `make gm-reviewed` refuse without it, and without any measurement
   another spec carried to it (`Carried: SC-nnn -> NNN <key>`). A feature lands with the GM's review open when it has a row
-  for him (a kept question, `make accept`); `make gm-review` lists them, his decisions first (feature 432). (Feature 375.) A row the GM discussed in the session and
+  for him (`make accept`); `make gm-review` lists them, his questions first (feature 432), which stand on one list outside git and hold nothing. (Feature 375.) A row the GM discussed in the session and
   agreed needs no more action IS his review: run `make gm-reviewed F=NNN WORDS="<his words, verbatim>"` in that turn (GM 2026-10-10).
 <!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first -->
 - Decide first, then check (feature 375): a task's decisions carry a verdict before its checks run - the plan-stage review,

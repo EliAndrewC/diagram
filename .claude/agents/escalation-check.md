@@ -159,6 +159,18 @@ forward then why should I **ever** need to approve it?!"*): CUT an item whose on
 arbiter's `process-fault` or `continue` ruling or to fix a red the lane needs fixed, naming which. Its cost and any earlier
 instruction of his shape how, never whether (`GM_ESCALATIONS_FILTERED`).
 
+<!-- PROCESS: GM_REVIEW_AFTER_LANDING.decided_then_told -->
+**WORK DOES NOT STOP FOR WHAT THE SESSION CAN SETTLE** (the GM, 2026-12-25). A question that the round arbiter, a checklist or the
+session's own judgment can settle is CUT, with "decide it, go on" and who decides. Where the choice is a close call, say so: the session
+files what it decided at `LEVEL=know`, which asks him only to have seen it. An item filed `know` is no question, so judge it as an offer is
+judged, by its significance, and not by the five tests.
+
+<!-- PROCESS: GM_REVIEW_AFTER_LANDING.level_given -->
+**JUDGE THE LEVEL OF EACH QUESTION YOU KEEP**, and name it in your verdict (`KEEP, LEVEL=normal`): it decides how often he is asked again.
+`urgent`: something is being lost while it waits - tokens, a stall, work going the wrong way - and it is said to him in every answer and by a
+wake each hour. `normal`: something waits on his answer; once a day. `know`: decided already. An `urgent` question may reach you after it was said to him; judge it
+all the same.
+
 **What genuinely IS the GM's**, and you should protect these from over-zealous cutting: a fork the record cannot settle, where the choice is taste or canon (but NOT a choice between two forms the
 record supports - that is a knob rolled per settlement, never theirs, and a DEGREE along a continuum is calibrated
 liberty, also not theirs); a cost only they can price (money,

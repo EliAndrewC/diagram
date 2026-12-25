@@ -837,6 +837,7 @@ fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
     assert!(!root.join("specs/9001-x/queue.txt").exists());
     // by id: the row must be an open question
     put(&root, "specs/9001-x/gm-review.jsonl", ASKED);
+    l7r_records::gm_questions::sync(&root).unwrap();
     let by_id = ["T01", "9001", "fix", "", "", "", "", "GM:9001#1", ""];
     assert_eq!(ask("queue-add", &by_id, &root).code, 2);
     let by_id = ["T01", "9001", "fix", "", "", "", "", "GM:9001#0", ""];

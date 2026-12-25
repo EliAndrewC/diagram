@@ -154,7 +154,7 @@ fn waits(
     if let Some(at) = until_waits(title) {
         return Ok(Some(format!("the time its line gives, {at}")));
     }
-    if asks_the_gm(root, feature, id)? {
+    if asks_the_gm(root, feature, id) {
         return Ok(Some(GM_ANSWER.to_owned()));
     }
     match clause {
@@ -500,21 +500,13 @@ fn open_where(
     Ok(out)
 }
 
-// Whether a task waits on the GM's answer, so that it is not named as the next to start: an open question of the feature's
-// GM-review queue (`gm-review.jsonl`, as [`crate::builder_queue::gm::open`] reads it) names it in its text. The GM's answer or a
-// `reviewed` date closes the row, and the task can start. The question's text alone is read, not its `source`, which names the task
-// that asked it.
-fn asks_the_gm(root: &Path, feature: &str, id: &str) -> Result<bool, String> {
-    let named = re(&format!(r"\b{}\b", fancy_regex::escape(id)));
-    Ok(rows(&l7r_records::features::spec_dir::file(
-        root,
-        feature,
-        "gm-review.jsonl",
-    ))?
-    .iter()
-    .any(|r| {
-        crate::builder_queue::gm::open(r) && named.is_match(field(r, "question")).unwrap_or(false)
-    }))
+// Whether a task waits on the GM's answer, so that it is not named as the next to start: an open question of his list names it
+// ([`l7r_records::gm_questions::Question::asks`]). Once the question is closed, the task can start.
+fn asks_the_gm(root: &Path, feature: &str, id: &str) -> bool {
+    let key = l7r_base::names::key_of(feature);
+    l7r_records::gm_questions::open(root)
+        .iter()
+        .any(|q| q.asks(&key, id))
 }
 
 mod day;

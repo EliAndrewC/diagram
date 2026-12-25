@@ -4,11 +4,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::super::tests::{commit, dir, put, real_repo};
+use super::super::tests::{dir, put};
 use super::py::Raised;
-use super::{
-    add_row, cli, cli_in, ensure_box, escalated, feature, name, num, question, rows, Ctx, USAGE,
-};
+use super::{add_row, cli, cli_in, ensure_box, feature, name, num, rows, Ctx, USAGE};
 use crate::reviews::closing::ImplCheck;
 use crate::Reply;
 
@@ -226,190 +224,19 @@ fn every_feature_with_a_new_row_has_an_open_box() {
     assert!(!home.join("tasks.md").exists());
 }
 
-// Asserts GM_REVIEW_AFTER_LANDING.question_judged.
-#[test]
-fn a_question_is_written_owed_and_its_number_said() {
-    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
-    let d = dir("gm-question");
-    put(&d, "specs/510-q/tasks.md", "- [x] T01\n");
-    let got = run(&d, &["question", "510", "three words only", "s"]);
-    assert_eq!(got.stderr, "gm-review: refused - a question for the GM is a sentence he can answer - four words or more\n");
-    put(
-        &d,
-        "specs/510-q/gm-review.jsonl",
-        "not json\n{\"kind\": \"accepted\"}\n",
-    );
-    let got = run(
-        &d,
-        &["question", "510", "Is this a question here?", "the source"],
-    );
-    assert_eq!(got.stdout, "gm-question: row 1 of 510-q - owed escalation-check before it reaches the GM (make gm-escalated F=510 ROW=1)\n");
-    let rs = rows(&d.join("specs/510-q")).unwrap();
-    assert_eq!(rs[1]["status"], json!("owed"));
-    assert!(
-        question(
-            &d.join("specs/510-q"),
-            &format!("a b c \u{2013} \"behavio{}\"", "ur"),
-            "src",
-            Some("2026-01-01T00:00:00Z")
-        )
-        .unwrap()
-            == 2
-    );
-    assert_eq!(
-        rows(&d.join("specs/510-q")).unwrap()[2]["utc"],
-        json!("2026-01-01T00:00:00Z")
-    );
-    // the question in the house style, a straight-quoted word too: gm-review.jsonl is a JSON record, not prose
-    assert_eq!(
-        rows(&d.join("specs/510-q")).unwrap()[2]["question"],
-        json!("a b c - \"behavior\"")
-    );
-    put(&d, "specs/511-bad/gm-review.jsonl", "");
-    std::fs::write(d.join("specs/511-bad/gm-review.jsonl"), b"{}\n\xff").unwrap();
-    let got = run(&d, &["question", "511", "a b c d", "s"]);
-    assert_eq!(got.stderr, "gm-review: refused - 'utf-8' codec can't decode byte 0xff in position 3: invalid start byte\n");
-    put(&d, "specs/512-int/gm-review.jsonl", "3\n");
-    put(&d, "specs/512-int/tasks.md", "x\n");
-    let got = run(&d, &["question", "512", "a b c d", "s"]);
-    assert!(
-        got.stderr.contains("TypeError: argument of type 'int'"),
-        "{}",
-        got.stderr
-    );
-    put(&d, "specs/abc/tasks.md", "x\n");
-    let got = run(&d, &["question", "abc", "a b c d", "s"]);
-    assert_eq!(got.stderr, "gm-review: no feature abc\n");
-}
-
-fn questions(d: &Path) {
-    put(
-        d,
-        "specs/520-q/gm-review.jsonl",
-        &jl(&[
-            json!({"kind": "question", "status": "owed", "question": "q0 a b c"}),
-            json!({"kind": "question", "status": "kept", "question": "q1 a b c"}),
-            json!({"kind": "question", "status": "cut", "reviewed": "x"}),
-            json!({"kind": "question", "status": "kept", "reviewed": "x"}),
-            json!({"kind": "question", "status": "owed"}),
-            json!({"kind": "question"}),
-            json!({"kind": "accepted"}),
-        ]),
-    );
-}
-
-// Asserts GM_REVIEW_AFTER_LANDING.question_judged.
-// Asserts GM_REVIEW_AFTER_LANDING.kept_superseded.
-#[test]
-fn escalation_checks_verdict_on_each_kind_of_row() {
-    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
-    let d = dir("gm-escalated");
-    questions(&d);
-    let refused = |words: &[&str], why: &str| {
-        let got = run(&d, words);
-        let want = format!("gm-review: refused - {why}\n");
-        assert!(got.code == 1 && got.stderr == want, "{words:?}");
-    };
-    refused(
-        &["escalated", "520", "9", "KEEP", "a b"],
-        "ROW=9 is no question of 520-q - make gm-review lists the owed ones",
-    );
-    refused(
-        &["escalated", "520", "-1", "KEEP", "a b"],
-        "ROW=-1 is no question of 520-q - make gm-review lists the owed ones",
-    );
-    refused(
-        &["escalated", "520", "6", "KEEP", "a b"],
-        "ROW=6 is no question of 520-q - make gm-review lists the owed ones",
-    );
-    refused(
-        &["escalated", "520", "x", "KEEP", "a b"],
-        "invalid literal for int() with base 10: 'x'",
-    );
-    refused(
-        &["escalated", "520", "0", "KEEP", "a b", "z"],
-        "invalid literal for int() with base 10: 'z'",
-    );
-    refused(
-        &["escalated", "520", "1", "KEEP", "a b", "4"],
-        "SUPERSEDED_BY closes a question: VERDICT=CUT",
-    );
-    refused(
-        &["escalated", "520", "1", "CUT", "a b", "0"],
-        "SUPERSEDED_BY=0 is no later question of 520-q than ROW=1",
-    );
-    refused(
-        &["escalated", "520", "1", "CUT", "a b", "6"],
-        "SUPERSEDED_BY=6 is no later question of 520-q than ROW=1",
-    );
-    refused(
-        &["escalated", "520", "1", "CUT", "a b", "9"],
-        "SUPERSEDED_BY=9 is no later question of 520-q than ROW=1",
-    );
-    refused(
-        &["escalated", "520", "0", "CUT", "a b", "4"],
-        "ROW=0 of 520-q is owed: SUPERSEDED_BY closes a kept question the GM has not reviewed",
-    );
-    refused(
-        &["escalated", "520", "3", "CUT", "a b", "4"],
-        "ROW=3 of 520-q is kept: SUPERSEDED_BY closes a kept question the GM has not reviewed",
-    );
-    refused(&["escalated", "520", "1", "KEEP", "a b"], "ROW=1 of 520-q is already kept - a kept question the record overturned is closed with SUPERSEDED_BY=<its later row>");
-    refused(&["escalated", "520", "5", "KEEP", "a b"], "ROW=5 of 520-q is already None - a kept question the record overturned is closed with SUPERSEDED_BY=<its later row>");
-    refused(
-        &["escalated", "520", "0", "MAYBE", "a b"],
-        "VERDICT is KEEP or CUT, escalation-check's",
-    );
-    refused(
-        &["escalated", "520", "0", "KEEP", "one"],
-        "REASON is escalation-check's, two words or more",
-    );
-    let got = run(&d, &["escalated", "520", "1", "CUT", "", "4"]);
-    assert_eq!(
-        got.stdout,
-        "gm-escalated: question 1 of 520-q CUT - closed, not the GM's: superseded by row 4: \n"
-    );
-    let got = run(&d, &["escalated", "520", "0", "KEEP", "his to make", ""]);
-    assert_eq!(got.stdout, "gm-escalated: question 0 of 520-q KEPT - it is the GM's decision now: name it in this turn's final message as \"520#0\" with the question\n");
-    let rs = written(&d, "specs/520-q/gm-review.jsonl");
-    assert_eq!(rs[0]["escalation"], json!("his to make"));
-    assert_eq!(rs[1]["status"], json!("cut"));
-    assert_eq!(rs.len(), 7);
-    // escalation-check's reason in the house style, a straight-quoted word too: gm-review.jsonl is a JSON record, not prose
-    let brit = format!("behavio{}", "ur");
-    let kept = escalated(
-        &d.join("specs/520-q"),
-        4,
-        "CUT",
-        &format!("not his \u{2013} the \"{brit}\" is ours"),
-        Some("2026-01-02T03:04:05Z"),
-        None,
-    )
-    .unwrap();
-    assert!(kept.contains("CUT"));
-    assert_eq!(
-        written(&d, "specs/520-q/gm-review.jsonl")[4]["reviewed"],
-        json!("2026-01-02")
-    );
-    assert_eq!(
-        written(&d, "specs/520-q/gm-review.jsonl")[4]["escalation"],
-        json!("not his - the \"behavior\" is ours")
-    );
-    put(&d, "specs/521-list/gm-review.jsonl", "[\"kind\"]\n");
-    let got = run(&d, &["escalated", "521", "0", "KEEP", "a b"]);
-    assert!(
-        got.stderr
-            .contains("AttributeError: 'list' object has no attribute 'get'"),
-        "{}",
-        got.stderr
-    );
+// Seven rows, two reviewed.
+fn seven(d: &Path) {
+    let row = json!({"kind": "accepted", "finding": "f"});
+    let read = json!({"kind": "accepted", "reviewed": "x"});
+    let all = [&row, &row, &read, &read, &row, &row, &row].map(Clone::clone);
+    put(d, "specs/520-q/gm-review.jsonl", &jl(&all));
 }
 
 // Asserts GM_REVIEW_AFTER_LANDING.review_recorded.
 #[test]
 fn a_rows_review_alone() {
     let d = dir("gm-reviewed-row");
-    questions(&d);
+    seven(&d);
     let got = run_with(&d, &["reviewed-row", "520", "0"], "one", 100, nothing);
     assert_eq!(
         got.stderr,
@@ -625,83 +452,6 @@ fn the_closing_check_stands_before_the_gms_last_box() {
     assert_eq!(got.stdout, "gm-reviewed: row 1 overturned - an open row of 531-to\ngm-reviewed: 2 row(s) of 534-one reviewed\n");
 }
 
-// The questions owed over the queues of these features changed, `on_ref` a ref's queue of 540-a. No git repository is read here;
-// the test on the real program below reads one.
-fn owed_of(root: &Path, feats: &[&str], on_ref: &dyn Fn(&str) -> Option<String>) -> Vec<String> {
-    let paths: Vec<String> = feats
-        .iter()
-        .map(|f| format!("specs/{f}/gm-review.jsonl"))
-        .collect();
-    super::owed_in(root, &paths, &|reff, f| {
-        on_ref(reff).filter(|_| f == "540-a")
-    })
-    .unwrap()
-}
-
-// Asserts GM_REVIEW_AFTER_LANDING.owed_question_holds.
-#[test]
-fn the_push_refuses_a_question_still_owed() {
-    let d = dir("gm-owed");
-    put(
-        &d,
-        "specs/540-a/gm-review.jsonl",
-        &jl(&[
-            json!({"kind": "question", "status": "owed", "question": "owed one here"}),
-            json!({"kind": "question", "status": "owed", "reviewed": "x"}),
-            json!({"kind": "question", "status": "kept"}),
-        ]),
-    );
-    put(
-        &d,
-        "specs/541-b/gm-review.jsonl",
-        &jl(&[json!({"kind": "question", "status": "owed"})]),
-    );
-    let none = |_: &str| None;
-    assert!(owed_of(&d, &[], &none).is_empty());
-    // one named twice is read once, and only a feature's own queue is read
-    let feats = ["541-b", "540-a", "540-a", "542-c/sub"];
-    assert_eq!(
-        owed_of(&d, &feats, &none),
-        ["540#0: owed one here", "541#0: "]
-    );
-    put(
-        &d,
-        "specs/zz/gm-review.jsonl",
-        &jl(&[json!({"kind": "question", "status": "owed"})]),
-    );
-    let zz = ["specs/zz/gm-review.jsonl".to_owned()];
-    let bad = super::owed_in(&d, &zz, &|_, _| None);
-    let said = bad.map_err(|e| e.to_string()).unwrap_err();
-    let named = said.contains("invalid literal for int() with base 10: 'zz'");
-    assert!(named, "{said}");
-}
-
-// A lane batch frozen with a question owed is settled by a verdict recorded after it on develop or staging: the same row of the
-// same feature asking the same question, no longer owed. Without that the lane's first pass would refuse the batch on every
-// restart. A verdict on another question, or none, still refuses.
-// Asserts GM_REVIEW_AFTER_LANDING.owed_question_holds.
-#[test]
-fn a_verdict_recorded_on_develop_or_staging_after_the_snapshot_settles_the_question() {
-    let d = dir("gm-owed-settled");
-    let row = |q: &str, status: &str| json!({"kind": "question", "status": status, "question": q});
-    let queue = "specs/540-a/gm-review.jsonl";
-    put(&d, queue, &jl(&[row("asked", "owed")]));
-    // what is owed where `reff` holds these rows and the other ref none
-    let later = |reff: &str, rows: &[Value]| {
-        let text = jl(rows);
-        owed_of(&d, &["540-a"], &|r| (r == reff).then(|| text.clone()))
-    };
-    let (develop, staging) = ("refs/heads/develop", "refs/heads/staging");
-    let asked = ["540#0: asked"];
-    assert_eq!(later(develop, &[]), asked);
-    assert_eq!(later(develop, &[row("another question", "kept")]), asked);
-    assert_eq!(later(develop, &[row("asked", "owed")]), asked);
-    assert!(later(staging, &[row("asked", "kept")]).is_empty());
-    assert!(later(develop, &[row("asked", "cut")]).is_empty());
-    put(&d, queue, &jl(&[row("asked", "owed"), row("new", "owed")]));
-    assert_eq!(later(develop, &[row("asked", "cut")]), ["540#1: new"]);
-}
-
 #[test]
 fn a_broken_queue_or_ranking_fails_where_the_python_raised() {
     let d = dir("gm-broken");
@@ -833,49 +583,6 @@ fn a_feature_path_joins_as_pathlib_joins_it() {
         super::py_join(base, "/abs/470-x"),
         PathBuf::from("/abs/470-x")
     );
-}
-
-// The tests kept on the real program, each saying why no value stands in for it.
-mod e2e {
-    use super::*;
-
-    // Kept on real `git`, for the push's own readings, once each. A hand-in's push asks the features its work changes on the base
-    // it names: a question that a staged batch below that base left owed is not the work's, and one the work adds, uncommitted on
-    // the base, is. A ref's queue settles its row.
-    // Asserts GM_REVIEW_AFTER_LANDING.owed_question_holds.
-    #[test]
-    fn the_push_reads_its_delta_the_base_named_and_a_refs_queue() {
-        let d = real_repo("gm-owed-hand-in");
-        let owed = |q: &str| jl(&[json!({"kind": "question", "status": "owed", "question": q})]);
-        put(&d, "specs/540-a/gm-review.jsonl", &owed("staged"));
-        commit(&d, "another task's staged batch");
-        let base = l7r_gate_core::record::repo::git(&d, &["rev-parse", "HEAD"]);
-        let at = || l7r_gate_core::delta_base::with(base.trim(), || run(&d, &["owed-check"]));
-        let got = run(&d, &["owed-check"]);
-        assert_eq!(got.code, 1);
-        assert_eq!(got.stderr, "gm-review: owed escalation-check - 540#0: staged\ngm-review: dispatch escalation-check on each, then make gm-escalated F=<n> ROW=<n> VERDICT=KEEP|CUT REASON=\"...\"\n");
-        assert_eq!((at().code, at().stderr), (0, String::new()));
-        put(&d, "specs/541-b/gm-review.jsonl", &owed("the work's"));
-        let got = at();
-        assert_eq!(got.code, 1);
-        assert!(got.stderr.contains("541#0: the work's") && !got.stderr.contains("staged"));
-        // the verdict recorded on staging after the snapshot
-        std::fs::remove_file(d.join("specs/541-b/gm-review.jsonl")).unwrap();
-        put(
-            &d,
-            "specs/540-a/gm-review.jsonl",
-            &owed("staged").replace("owed", "kept"),
-        );
-        commit(&d, "the verdict");
-        let later = l7r_gate_core::record::repo::git(&d, &["rev-parse", "HEAD"]);
-        put(&d, ".git/refs/heads/staging", &later);
-        put(&d, "specs/540-a/gm-review.jsonl", &owed("staged"));
-        assert_eq!(run(&d, &["owed-check"]).code, 0);
-        // in no repository there is no delta
-        let bare = dir("gm-owed-bare");
-        put(&bare, "specs/540-a/gm-review.jsonl", &owed("x"));
-        assert_eq!(run(&bare, &["owed-check"]).code, 0);
-    }
 }
 
 // Catches a row in the standalone tasks' home that the GM's queue does not show, or that its lack of a number makes a failure.
