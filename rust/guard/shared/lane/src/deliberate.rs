@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use crate::lane_hold::Standing;
-use crate::lane_log::lines_with;
+use crate::lane_log::follow::Mark;
 use crate::lane_wake::{CHECK_LOCK, SUPERVISE_CHECK_LOCK};
 use l7r_base::names::{lane_dir, LANE_LOG};
 use l7r_lane_facts::runner::lock_held;
@@ -72,12 +72,25 @@ pub fn held(common: &Path, tier: Tier) -> bool {
     let Some(placed) = l7r_base::iso::parse(&hold.utc) else {
         return true;
     };
-    let log = lane_dir(common).join(LANE_LOG);
-    !lines_with(&log, &["\"start\"", "\"snapshot\"", "\"batch\""])
-        .iter()
-        .filter(|l| tier.begins(l))
-        .filter_map(|l| l7r_base::iso::parse(l["utc"].as_str()?))
-        .any(|t| t > placed)
+    !begun_since(&lane_dir(common).join(LANE_LOG), tier, placed)
+}
+
+// Whether the lane's log at `log` shows `tier` begin work after `placed`. The log is read a line at a time and no line is kept: the
+// coordinator's watchdog, which lives for days, asks this at each check under a hold, and the lines kept took 27 MB (2026-12-24).
+fn begun_since(log: &Path, tier: Tier, placed: f64) -> bool {
+    let mut begun = false;
+    let mut take = |line: &str| {
+        let may = ["\"start\"", "\"snapshot\"", "\"batch\""];
+        if begun || !may.iter().any(|t| line.contains(t)) {
+            return;
+        }
+        let line: Value = serde_json::from_str(line).unwrap_or_default();
+        let at = line["utc"].as_str().and_then(l7r_base::iso::parse);
+        begun = tier.begins(&line) && at.is_some_and(|t| t > placed);
+    };
+    let last = Mark::default().follow(log, &mut |l| take(l.unwrap_or_default()));
+    take(&last.unwrap_or_default());
+    begun
 }
 
 // The ONE line a passing Stop prints while the hold `s` stands, its release command under `clone`.
