@@ -1,0 +1,71 @@
+@@ builder's context is
+BLOCKED: 311612 tokens, past this builder's cap of 300000: no new code (BUILDER_CONTEXT_CAP.handoff_exit). Until 340000, finish the stop point only:
+make decide, plan-delta, wait-reply, plan-verdict, task-add, task-withdraw, builder-checks, builder-done; git status/diff; Read, Grep, a read command that writes no file (head, tail, grep, cut, ls, wc, sort, sed, awk); cd, export; an Edit of its own plan section; the one plan review those commands print (its prompt opening MODE 4: PLAN REVIEW).
+Code still owed goes in the handoff, the one Write let through past 340000:
+  /diagram/.git/l7r-handoffs/T92-c8edfd66-720c-4f4c-a55d-e5120a7bce12.md
+Escape: CONTEXT_OK="<reason>" in a Bash command.
+@@ read your plan sections
+BLOCKED (builder-confine): read plan sections with `make plan-section T=T46 F=526` (T=D<n> a decision, CITED=1 those it names), not specs/526*/*.md. One it cannot print: PLAN_READ_OK="<reason>" in the command, or `PLAN_READ_OK: <reason>` in the brief.
+@@ GUARD FILE written
+BLOCKED: a guard file written from a shell command (EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write). Either:
+  make guard-edit FILE=<the guard file> WHY="<reason>", then the Edit tool
+  <the same command>  # GUARD_EDIT_OK: <reason>   (a trailing comment, not inside the text written)
+docs/settings/work-budget.json takes only: make budget-change PHASE=<stage> TO=<ops> WORDS="<the GM's words>" (a first budget: make budget-set)
+@@ builder writes o
+BLOCKED (builder-confine): 500 T46's builder writes only in /diagram/.worktrees/b3, `/tmp/500-t46-*`, the scratchpad and its handoff and report directories. Outside:
+  /tmp
+The shell resets each call: `cd /diagram/.worktrees/b3 && <command>`; for git, `git -C <dir>`; a new directory, `mkdir -p <dir> && cd <dir> || exit 1`.
+Truly outside: BUILDER_CONFINE_OK="<reason>" in the command, or `BUILDER_CONFINE_OK: <reason>` in the brief for Edit and Write.
+@@ busy-wait loop
+BLOCKED (no-poll): a busy-wait loop. Run the work with run_in_background: true; its completion notice wakes you.
+State the harness cannot see (a port, a remote queue): POLL_OK="<what you wait for>" in the command.
+@@ over the lane's logs
+BLOCKED: a script over the lane's logs (.git/l7r-events, .git/builder-pool.log, .git/l7r-lane) is a measurement's (COORDINATOR_ONLY_ORCHESTRATES.log_scripts).
+Brief one: make builder-brief T=<task> F=<feature> KIND=measurement   or   Agent(model: "sonnet", run_in_background: true, prompt: "<the log, what to report>")
+Free: tail -n 50 <log>   or   grep <word> <log> | tail -5
+Truly yours: COORDINATOR_EDIT_OK="<why>" before the command
+@@ dispatch(es) a guard
+BLOCKED: 1 refused dispatch(es) neither sent again nor dropped:
+    spec-fidelity on /tmp/l7r-check/plan-491-fast-tests-T46-a00c02e1/MANIFEST.md - refused: round 3 of T46's plan review.
+Send each again once its refusal is met, or drop it:
+    make dispatch-dropped TYPE=spec-fidelity BUNDLE="/tmp/l7r-check/plan-491-fast-tests-T46-a00c02e1/MANIFEST.md" WHY="<why it is not owed>"
+@@ job is put in the
+BLOCKED (no-poll): a make or cargo job backgrounded with a lone `&`, so nothing tracks its end (NO_POLLING.untracked_runs).
+Run it as the Bash call itself with run_in_background: true; its completion notice wakes you.
+Kept in the call, it needs a bare, unconditional `wait` after it in the same shell: `wait $!` with no other `&` between, or `wait %N`.
+Escape: DETACH_OK="<reason>" in the command.
+@@ MAKE RUN THIS
+STILL RUNNING, and nothing will wake you for it:
+  pid 3578459 `make rust-test`: in the background, until grep -qE "gate green|GATE NOT GREEN|GATE FAILED" /diagram/.git/worktrees/b5/last-run/live/b7740de202930472262ddd3948827248.3576346.1798140391/part; do sleep 20; done
+Then report what it said. (One started with run_in_background needs no loop.) Ending on purpose: end the turn again.
+@@ newline inside
+BLOCKED: a newline inside a -m message is committed as the wrong message (SHELL_COMMAND_CHECKED_FIRST.commit_dash_m). Use a quoted heredoc:
+
+    git commit -F - <<'EOF'
+    <your message>
+    EOF
+
+Fired on correct work: <your command>  # SHELL_CHECK_OK: <why>
+@@ would throw away
+BLOCKED (discard): this would destroy uncommitted work, of which git keeps no copy, in:
+  specs/491-fast-tests/plan-review.json
+Meant: commit first, or DISCARD_OK="<why>" in the command. Not meant: the shell read text as an instruction; rewrite the command without the checkout.
+@@ path inside the mirror
+BLOCKED: this command writes inside the mirror, main's tree, where no session works (SESSION_WRITES_IN_OWN_TREE).
+Named: /diagram/.git/page-sessions/fd737416-3cf8-4fd5-907a-457db7e8d571/continue.md
+Do it in your clone: <your clone under .clones/>. Reading main is fine: `git -C /diagram <read>`.
+It must write in main: MAIN_TREE_OK with the reason in the command.
+@@ stage or commit a file
+BLOCKED: this would stage or commit a file that still carries a merge conflict:
+  /diagram/.worktrees/b1/specs/526-lane-builder-followups-16/plan.md
+Resolve, add and commit in three separate commands (files are read before the command runs).
+Markers meant: `CONFLICT_MARKERS_OK: <reason>` opening one of the file's first 40 lines; in a scratch repository, CONFLICT_MARKERS_OK="<reason>" in the command, which the push does not honor.
+@@ your own background work
+builder-stop: your background work still runs: bg6iqinef (pid 495937). Wait for it: `timeout 170 tail --pid=495937 -f /dev/null` as a foreground Bash call (timeout 600000), repeated until it returns before 170 s; read its result and finish. Hung or not needed: `kill 631041 611252 610273 603339 595091 565285 565279 564950 496025 495937`.
+Must stop with it running: end your final message with BACKGROUND_STOP_OK="<reason>".
+@@ QUESTION UNFILTERED
+QUESTION UNFILTERED: no escalation-check has read what your final message puts to the GM:
+  **I'd like your OK to end one leftover process.** It's blocking promotions, and I didn't start it, so I'm leaving it alone until you say yes.
+Dispatch `escalation-check` with the draft as its prompt and send what it keeps (GM_ESCALATIONS_FILTERED.review_filtered).
+Kept earlier: name its id (`<feature>#<row>`) on the line; kept ad hoc: `make gm-question F= Q= SOURCE=`, then `make gm-escalated F= ROW= VERDICT=KEEP REASON="<the check's reason>"`.
+Nothing put to him: go on, and say nothing of this to him.

@@ -1,0 +1,106 @@
+window 2026-12-15 2026-12-25 10 days; firings/day | median tok | msg ktok/day | carried ktok/day | forced turns/day | forced ktok/day | total ktok/day | weighted ktok/day | after
+ALL {'n': 3199.1, 'med': 206.0, 'tok': 701163.8, 'carry': 24266214.4, 'forced': 485.8, 'fr': 85506314.0, 'total': 86207477.8, 'we': 14538165.9, 'c': {'changed': 9302, 'no call': 537, 'escape': 1683, 'same again': 448}, 'last': '12-24', 'r3': 7407.7}
+context-cap | refusal | BLOCKED: this builder's context is N tokens, past th | 66.2 | 429 | 29.3 | 218 | 27.8 | 8680 | 8710 | 1189 | 145 | 12-24 | {'changed': 543, 'escape': 79, 'no call': 31}
+builder-confine | refusal | BLOCKED (builder-confine): read your plan sections w | 153.8 | 169 | 26.1 | 815 | 73.7 | 8338 | 8364 | 1227 | 191 | 12-24 | {'changed': 1288, 'escape': 222, 'same again': 7}
+make-only | refusal | BLOCKED: a GUARD FILE written from a shell command.  | 64.6 | 257 | 16.6 | 651 | 44.4 | 6973 | 6989 | 1423 | 104 | 12-24 | {'changed': 425, 'escape': 182, 'same again': 29}
+builder-confine | refusal | BLOCKED (builder-confine): <task>'s builder writes o | 86.7 | 229 | 21.9 | 799 | 46.8 | 5248 | 5269 | 921 | 8 | 12-24 | {'changed': 739, 'escape': 31, 'same again': 6}
+no-poll | refusal | BLOCKED (no-poll): this is a busy-wait loop (a loop  | 52.9 | 152 | 8.0 | 193 | 33.6 | 5252 | 5260 | 666 | 156 | 12-24 | {'no call': 20, 'escape': 37, 'changed': 471, 'same again': 1}
+pool-idle | stop | pool-idle: the lane has stalled, and no runner's lin | 19.0 | 561 | 10.4 | 536 | 18.3 | 4565 | 4575 | 585 | 0 | 12-21 | {'changed': 74, 'no call': 109}
+coordinator | refusal | BLOCKED: a script over the lane's logs <p> <p> <p> - | 30.8 | 244 | 7.5 | 785 | 16.6 | 3520 | 3527 | 492 | 30 | 12-24 | {'changed': 281, 'no call': 9, 'escape': 14}
+pair | stop | BLOCKED: N dispatch(es) a guard refused this turn we | 10.5 | 252 | 3.0 | 39 | 10.5 | 2915 | 2918 | 324 | 27 | 12-24 | {'changed': 105}
+no-poll | refusal | BLOCKED (no-poll): a make or cargo job is put in the | 24.5 | 297 | 7.3 | 257 | 18.7 | 2752 | 2759 | 397 | 27 | 12-24 | {'changed': 233, 'same again': 8, 'escape': 4}
+finished-run | stop | A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NO | 9.5 | 203 | 2.0 | 72 | 9.0 | 2452 | 2454 | 281 | 21 | 12-24 | {'changed': 37, 'no call': 53}
+pool-idle | stop | pool-idle: batch lane-N is open on the lane, and no  | 11.1 | 157 | 1.7 | 149 | 11.0 | 2246 | 2248 | 265 | 0 | 12-21 | {'no call': 86, 'changed': 24}
+shell-check | refusal | BLOCKED: a newline inside a -m message.  Use the her | 14.3 | 415 | 5.9 | 151 | 10.0 | 1930 | 1936 | 290 | 39 | 12-24 | {'changed': 134, 'same again': 4}
+discard | refusal | BLOCKED (discard): this command would throw away UNC | 14.3 | 224 | 3.3 | 125 | 11.2 | 1757 | 1760 | 236 | 18 | 12-24 | {'escape': 87, 'changed': 55}
+main-tree | refusal | BLOCKED: this command names a path inside the mirror | 13.1 | 379 | 4.9 | 143 | 9.9 | 1584 | 1589 | 251 | 18 | 12-24 | {'escape': 10, 'changed': 116, 'no call': 2, 'same again': 1}
+conflict-marker | refusal | BLOCKED: this would stage or commit a file that stil | 11.9 | 252 | 3.2 | 74 | 7.7 | 1573 | 1576 | 207 | 36 | 12-24 | {'changed': 110, 'same again': 3, 'escape': 2}
+builder-stop | stop | builder-stop: your own background work still runs: b | 9.3 | 243 | 2.3 | 33 | 9.3 | 1427 | 1429 | 171 | 29 | 12-24 | {'changed': 93}
+escalation | stop | QUESTION UNFILTERED: your final message puts somethi | 4.6 | 368 | 1.7 | 265 | 4.6 | 1415 | 1417 | 186 | 3 | 12-24 | {'no call': 23, 'changed': 23}
+shell-check | refusal | BLOCKED: a `..` piped into `..` can hide its CONFLIC | 10.8 | 141 | 1.5 | 51 | 6.3 | 1245 | 1246 | 152 | 33 | 12-24 | {'changed': 106}
+pool-idle | stop | pool-idle: <p> is free. <task> has no queue line and | 2.4 | 222 | 0.6 | 332 | 2.4 | 1013 | 1013 | 150 | 0 | 12-17 | {'no call': 10, 'changed': 14}
+builder-confine | refusal | BLOCKED (builder-confine): a builder's call reads at | 157.2 | 255 | 42.0 | 1357 | 6.0 | 867 | 909 | 311 | 524 | 12-24 | {'changed': 897, 'escape': 670, 'same again': 3}
+conflict-marker | refusal | BLOCKED: this would stage a file that still carries  | 5.2 | 388 | 2.1 | 147 | 4.6 | 899 | 901 | 125 | 0 | 12-19 | {'changed': 47, 'escape': 2}
+promise | stop | STANDING PROMISE, NOT RULED: you promised a change i | 2.2 | 305 | 0.7 | 139 | 2.2 | 604 | 605 | 81 | 2 | 12-24 | {'no call': 12, 'changed': 10}
+no-poll | refusal | BLOCKED (no-poll): the process pattern <p> matches t | 4.6 | 261 | 1.2 | 52 | 2.7 | 586 | 587 | 75 | 13 | 12-24 | {'changed': 44, 'escape': 2}
+escalation | stop | READY FOR THE GM: these tasks are held for him and t | 2.3 | 186 | 0.4 | 26 | 2.3 | 560 | 560 | 64 | 8 | 12-24 | {'changed': 7, 'no call': 16}
+no-poll | refusal | BLOCKED (no-poll): a make or cargo run is started un | 5.7 | 278 | 1.6 | 59 | 3.7 | 524 | 526 | 71 | 7 | 12-24 | {'changed': 54, 'escape': 3}
+unfiled | stop | FILINGS NOT FILED: the coordinator's tree holds work | 2.8 | 172 | 0.5 | 20 | 2.8 | 521 | 521 | 61 | 1 | 12-24 | {'no call': 14, 'changed': 14}
+builder-confine | refusal | BLOCKED (builder-confine): no pool tree is held for  | 3.2 | 320 | 1.0 | 3 | 3.0 | 496 | 497 | 64 | 8 | 12-24 | {'changed': 30, 'escape': 2}
+escalation | stop | OFFER UNFILTERED: your final message offers a decisi | 1.6 | 303 | 0.5 | 59 | 1.6 | 449 | 449 | 56 | 2 | 12-24 | {'changed': 5, 'no call': 11}
+review-round | refusal | BLOCKED: round N of TN's plan review. Nothing was di | 5.2 | 305 | 1.6 | 33 | 2.1 | 442 | 444 | 55 | 7 | 12-24 | {'changed': 50, 'escape': 2}
+archive-first | refusal | The source archive already holds this page (captured | 167.1 | 207 | 34.6 | 140 | 4.9 | 400 | 435 | 118 | 557 | 12-24 | {'changed': 1268, 'same again': 350, 'no call': 53}
+make-only | refusal | BLOCKED: a Rust binary run directly rather than thro | 4.8 | 196 | 0.9 | 39 | 2.8 | 422 | 423 | 58 | 6 | 12-24 | {'changed': 43, 'escape': 3}
+review-round | refusal | BLOCKED: a block of this reply for q:N is not one it | 5.3 | 83 | 0.4 | 10 | 1.6 | 418 | 419 | 50 | 18 | 12-24 | {'changed': 44, 'same again': 1, 'escape': 7}
+shell-check | refusal | BLOCKED: a heredoc body holding `..` makes Claude Co | 4.8 | 147 | 0.7 | 21 | 1.9 | 403 | 404 | 84 | 13 | 12-24 | {'escape': 6, 'changed': 21}
+make-only | refusal | BLOCKED: cargo run outside make. The Rust phases are | 3.9 | 205 | 0.8 | 37 | 2.5 | 400 | 401 | 57 | 5 | 12-24 | {'changed': 29, 'escape': 7}
+(laptop issue-watch) | stop | Issue watch - new activity on an issue this session  | 1.1 | 536 | 0.7 | 49 | 1.1 | 396 | 397 | 50 | 3 | 12-24 | {'no call': 7, 'changed': 4}
+promise | stop | PROMISED FOR LATER, NOT OWED: this turn puts N one-o | 1.4 | 236 | 0.4 | 42 | 1.4 | 382 | 382 | 46 | 1 | 12-23 | {'changed': 9, 'no call': 5}
+shell-check | refusal | BLOCKED: N separate -m messages.  Use the heredoc fo | 3.0 | 412 | 1.2 | 37 | 2.7 | 358 | 359 | 59 | 5 | 12-23 | {'changed': 27, 'same again': 2}
+coordinator | refusal | BLOCKED: <p> - the coordinating session writes only  | 1.4 | 366 | 0.5 | 87 | 0.8 | 310 | 311 | 43 | 0 | 12-23 | {'changed': 6, 'escape': 7}
+? | stop | <p> N: Syntax error: redirection unexpected | 3.6 | 46 | 0.2 | 1 | 3.2 | 308 | 308 | 36 | 12 | 12-24 | {'no call': 32}
+make-only | refusal | BLOCKED: rustfmt run outside make. A format goes thr | 4.2 | 230 | 1.0 | 25 | 1.6 | 307 | 308 | 61 | 12 | 12-24 | {'changed': 32, 'same again': 3, 'escape': 3}
+guard-file | refusal | BLOCKED: <p> is a GUARD, not ordinary source.  The g | 9.4 | 524 | 4.9 | 280 | 2.2 | 289 | 293 | 70 | 1 | 12-22 | {'changed': 78, 'escape': 10, 'same again': 5}
+shell-check | refusal | BLOCKED: the command does not parse:  bash: -c: line | 2.2 | 578 | 1.3 | 45 | 1.1 | 287 | 288 | 38 | 5 | 12-24 | {'changed': 19, 'escape': 1}
+pool-idle | stop | pool-idle: <p> is free and <task> (repair rN), a FRE | 0.4 | 219 | 0.1 | 32 | 0.4 | 261 | 261 | 30 | 0 | 12-16 | {'no call': 2, 'changed': 2}
+pool-idle | stop | pool-idle: hand-in <task> (NaeNaNf) waiting on the l | 0.3 | 163 | 0.0 | 8 | 0.3 | 252 | 252 | 27 | 0 | 12-15 | {'changed': 3}
+? | refusal | BLOCKED: N of the last N turns EACH made a single qu | 1.5 | 575 | 0.9 | 30 | 1.4 | 212 | 213 | 48 | 5 | 12-24 | {'changed': 10, 'escape': 3, 'no call': 1, 'same again': 1}
+builder-confine | refusal | BLOCKED (builder-confine): `..` compiles, and <p> is | 2.2 | 203 | 0.4 | 8 | 1.1 | 209 | 209 | 29 | 7 | 12-24 | {'changed': 21, 'escape': 1}
+builder-confine | refusal | BLOCKED (builder-confine): a builder reads a file ov | 29.6 | 189 | 5.8 | 227 | 3.4 | 189 | 195 | 54 | 79 | 12-22 | {'changed': 164, 'escape': 132}
+? | refusal | BLOCKED: git merge in the coordinating session's clo | 1.0 | 153 | 0.2 | 31 | 0.8 | 186 | 186 | 26 | 0 | 12-23 | {'changed': 7, 'escape': 3}
+escalation | stop | QUESTION KEPT, NOT NAMED: escalation-check kept thes | 0.7 | 257 | 0.2 | 7 | 0.7 | 147 | 147 | 17 | 0 | 12-21 | {'no call': 7}
+static-runs | refusal | BLOCKED (static-runs, the closing step's order - fea | 2.0 | 393 | 0.8 | 24 | 1.1 | 146 | 147 | 21 | 3 | 12-24 | {'changed': 15, 'escape': 2}
+? | refusal | BLOCKED: a backtick span that bash will EXECUTE: `.. | 1.0 | 468 | 0.5 | 14 | 0.7 | 146 | 146 | 28 | 2 | 12-24 | {'escape': 1, 'changed': 8}
+? | refusal | BLOCKED: an agent() call with no agentType: agent()  | 0.4 | 140 | 0.1 | 39 | 0.4 | 138 | 138 | 19 | 0 | 12-16 | {'escape': 2, 'changed': 2}
+? | refusal | BLOCKED: round N of `..` on q:N passes its cap of N  | 28.6 | 278 | 7.9 | 200 | 0.4 | 128 | 135 | 45 | 95 | 12-24 | {'changed': 261, 'escape': 17, 'no call': 2}
+? | refusal | BLOCKED: this `..` walks the whole container, which  | 3.0 | 227 | 0.7 | 24 | 1.3 | 128 | 129 | 20 | 10 | 12-24 | {'changed': 29}
+(laptop memwatch) | context | Memory watch (automatic notice from the laptop's mem | 348.4 | 278 | 123.9 | 1579 | 0.0 | 0 | 124 | 313 | 1116 | 12-24 | {}
+? | refusal | BLOCKED: . - the coordinating session's own code cha | 0.2 | 163 | 0.0 | 13 | 0.2 | 119 | 119 | 14 | 0 | 12-16 | {'changed': 2}
+conflict-marker | refusal | BLOCKED: <p> still carries the OLD value of somethin | 2.5 | 536 | 1.3 | 22 | 1.7 | 111 | 113 | 23 | 2 | 12-23 | {'escape': 13, 'changed': 10, 'no call': 1}
+? | refusal | BLOCKED: `..` runs through the check-wave workflow,  | 1.6 | 254 | 0.4 | 76 | 0.5 | 104 | 104 | 21 | 2 | 12-24 | {'changed': 15, 'escape': 1}
+no-branch | refusal | BLOCKED (no-branch): `..` writes `..`. staging and d | 1.0 | 185 | 0.2 | 26 | 0.6 | 104 | 104 | 18 | 2 | 12-24 | {'changed': 8, 'same again': 1, 'escape': 1}
+? | refusal | BLOCKED: the review ledger's measured table has a ro | 0.6 | 265 | 0.2 | 3 | 0.4 | 97 | 97 | 12 | 2 | 12-23 | {'changed': 5, 'escape': 1}
+--- by guard
+builder-confine | 444.1 | 212 | 99.7 | 3285 | 136.9 | 15539 | 15639 | 2645 | 819 | 12-24 | {'changed': 3180, 'escape': 1058, 'same again': 16}
+no-poll | 368.4 | 59 | 45.1 | 1640 | 79.4 | 12967 | 13012 | 1802 | 947 | 12-24 | {'no call': 23, 'escape': 61, 'changed': 1167, 'same again': 10}
+pool-idle | 35.2 | 350 | 13.1 | 1118 | 34.2 | 8814 | 8827 | 1115 | 0 | 12-21 | {'no call': 217, 'changed': 126, 'escape': 1}
+context-cap | 66.2 | 429 | 29.3 | 218 | 27.8 | 8680 | 8710 | 1189 | 145 | 12-24 | {'changed': 543, 'escape': 79, 'no call': 31}
+make-only | 77.5 | 257 | 19.3 | 753 | 51.3 | 8102 | 8121 | 1599 | 128 | 12-24 | {'changed': 529, 'escape': 195, 'same again': 32}
+shell-check | 46.2 | 147 | 11.2 | 308 | 22.0 | 4222 | 4234 | 625 | 121 | 12-24 | {'changed': 307, 'escape': 7, 'same again': 6}
+coordinator | 32.3 | 244 | 8.1 | 878 | 17.4 | 3830 | 3838 | 535 | 31 | 12-24 | {'changed': 288, 'no call': 9, 'escape': 21}
+? | 154.4 | 167 | 30.6 | 1587 | 17.7 | 3169 | 3199 | 623 | 391 | 12-24 | {'changed': 975, 'same again': 8, 'escape': 100, 'no call': 38}
+pair | 10.5 | 252 | 3.0 | 39 | 10.5 | 2915 | 2918 | 324 | 27 | 12-24 | {'changed': 105}
+conflict-marker | 19.6 | 291 | 6.6 | 243 | 14.0 | 2583 | 2590 | 355 | 39 | 12-24 | {'changed': 167, 'escape': 17, 'same again': 3, 'no call': 1}
+escalation | 9.2 | 310 | 2.8 | 357 | 9.2 | 2571 | 2573 | 323 | 13 | 12-24 | {'no call': 57, 'changed': 35}
+finished-run | 9.5 | 203 | 2.0 | 72 | 9.0 | 2452 | 2454 | 281 | 21 | 12-24 | {'changed': 37, 'no call': 53}
+discard | 14.5 | 224 | 3.4 | 128 | 11.4 | 1801 | 1805 | 242 | 19 | 12-24 | {'escape': 88, 'changed': 56}
+main-tree | 22.6 | 365 | 7.3 | 319 | 10.0 | 1599 | 1607 | 273 | 44 | 12-24 | {'escape': 10, 'changed': 119, 'no call': 2, 'same again': 1}
+builder-stop | 9.6 | 240 | 2.4 | 33 | 9.6 | 1469 | 1471 | 176 | 29 | 12-24 | {'changed': 94, 'no call': 2}
+promise | 3.6 | 288 | 1.0 | 181 | 3.6 | 986 | 987 | 127 | 3 | 12-24 | {'no call': 17, 'changed': 19}
+review-round | 18.5 | 239 | 3.9 | 73 | 3.7 | 860 | 864 | 110 | 34 | 12-24 | {'changed': 94, 'escape': 9, 'same again': 1}
+unfiled | 3.0 | 172 | 0.6 | 21 | 3.0 | 573 | 574 | 67 | 2 | 12-24 | {'no call': 15, 'changed': 15}
+owed | 307.7 | 17 | 19.8 | 1612 | 1.7 | 450 | 470 | 236 | 402 | 12-24 | {'no call': 3, 'changed': 14}
+archive-first | 167.1 | 207 | 34.6 | 140 | 4.9 | 400 | 435 | 118 | 557 | 12-24 | {'changed': 1268, 'same again': 350, 'no call': 53}
+(laptop issue-watch) | 5.7 | 301 | 3.1 | 212 | 1.1 | 396 | 400 | 69 | 18 | 12-24 | {'no call': 7, 'changed': 4}
+guard-file | 47.0 | 143 | 10.8 | 478 | 2.3 | 311 | 321 | 100 | 58 | 12-24 | {'changed': 80, 'escape': 12, 'same again': 6}
+no-branch | 2.4 | 193 | 0.5 | 60 | 1.4 | 236 | 237 | 38 | 5 | 12-24 | {'changed': 20, 'escape': 2, 'same again': 1}
+static-runs | 2.0 | 393 | 0.8 | 24 | 1.1 | 146 | 147 | 21 | 3 | 12-24 | {'changed': 15, 'escape': 2}
+(laptop memwatch) | 348.4 | 278 | 123.9 | 1579 | 0.0 | 0 | 124 | 313 | 1116 | 12-24 | {}
+builder-brief | 1.5 | 179 | 0.3 | 97 | 0.4 | 116 | 116 | 24 | 2 | 12-23 | {'escape': 1, 'changed': 8, 'no call': 3}
+blocked-fetch | 367.0 | 219 | 81.2 | 788 | 0.0 | 0 | 81 | 180 | 1222 | 12-24 | {}
+gate-write | 0.4 | 156 | 0.1 | 1 | 0.3 | 77 | 77 | 9 | 1 | 12-23 | {'changed': 4}
+watchdog | 0.6 | 128 | 0.1 | 1 | 0.4 | 75 | 75 | 9 | 0 | 12-21 | {'changed': 3, 'no call': 1}
+builder-pool | 2.4 | 177 | 0.4 | 20 | 0.6 | 66 | 66 | 22 | 7 | 12-24 | {'escape': 18, 'changed': 6}
+ledger | 131.4 | 473 | 62.8 | 3009 | 0.0 | 0 | 63 | 379 | 318 | 12-24 | {}
+batching | 87.6 | 114 | 10.5 | 271 | 0.7 | 46 | 57 | 49 | 214 | 12-24 | {'changed': 23, 'same again': 14, 'no call': 5, 'escape': 1}
+low-memory | 0.2 | 377 | 0.1 | 1 | 0.2 | 54 | 54 | 7 | 1 | 12-23 | {'escape': 1, 'changed': 1}
+last-run | 179.1 | 164 | 30.0 | 687 | 0.0 | 0 | 30 | 106 | 448 | 12-24 | {}
+lane | 59.3 | 263 | 18.8 | 2859 | 0.0 | 0 | 19 | 309 | 61 | 12-24 | {}
+wake-calls | 68.2 | 72 | 5.1 | 723 | 0.0 | 0 | 5 | 79 | 62 | 12-24 | {}
+(laptop) | 34.1 | 133 | 4.7 | 151 | 0.0 | 0 | 5 | 21 | 86 | 12-24 | {}
+clone-sync | 39.0 | 51 | 3.9 | 274 | 0.0 | 0 | 4 | 32 | 10 | 12-22 | {}
+agent-stall | 0.6 | 235 | 0.2 | 16 | 0.0 | 0 | 0 | 2 | 2 | 12-23 | {}
+foreground | 1.2 | 57 | 0.1 | 7 | 0.0 | 0 | 0 | 1 | 4 | 12-24 | {}
+archive | 0.5 | 75 | 0.0 | 1 | 0.0 | 0 | 0 | 0 | 2 | 12-24 | {}
+setup-dev-env | 0.6 | 59 | 0.0 | 3 | 0.0 | 0 | 0 | 0 | 0 | 12-24 | {}
+voice-corrections | 0.2 | 116 | 0.0 | 1 | 0.0 | 0 | 0 | 0 | 0 | 12-21 | {}

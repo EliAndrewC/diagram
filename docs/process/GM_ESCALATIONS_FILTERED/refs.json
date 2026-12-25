@@ -205,6 +205,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
+    "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
     "docs/records/review-ledger/2026-12-107.md",
     "docs/records/review-ledger/2026-12-108.md",
     "docs/records/review-ledger/2026-12-148.md",
@@ -547,6 +548,10 @@
     {
       "file": "docs/process/reviews/escalation-check-promise.md",
       "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
+      "rule": "GM_ESCALATIONS_FILTERED.review_filtered"
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks.rs",

@@ -216,6 +216,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
     "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
     "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+    "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
     "docs/records/review-ledger/2026-12-147.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-21.md",
@@ -535,6 +536,10 @@
     {
       "file": "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
       "rule": "NO_POLLING.producer_elsewhere"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
+      "rule": "NO_POLLING.untracked_runs"
     },
     {
       "file": "rust/gate/crates/pages/src/runner.rs",

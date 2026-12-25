@@ -1,0 +1,8 @@
+ledger-owed:  fired 1108 acted next turn 16 1.4% said nothing of yours 0 distinct texts 330
+arbiter owed fired 1396 acted next turn 59 4.2% said nothing of yours 0 distinct texts 421
+batching fired 839 acted next turn 434 51.7% said nothing of yours 0 distinct texts 20
+wake-calls fired 733 acted next turn 136 18.6% said nothing of yours 0 distinct texts 665
+last-run fired 1791 acted next turn 136 7.6% said nothing of yours 0 distinct texts 1577
+memwatch fired 2709 acted next turn 0 0.0% said nothing of yours 2709 distinct texts 51
+blocked-fetch attempts fired 3684 acted next turn 0 0.0% said nothing of yours 0 distinct texts 3450
+other PreToolUse notices, next turn with 2+ calls [3598, 1285] 0.35714285714285715

@@ -1,0 +1,17 @@
+| # | message | firings/day (last 3 days) | alone in the turn | next turn kTok/day | total kTok/day | chars before | after | cut | words saved, weighted Tok/day | after it |
+| 1 | builder's context is | 66.2 (145) | 27.8 | 8680 | 8710 | 1156 | 693 | 40% | 23365 | {'changed': 543, 'escape': 79, 'no call': 31} |
+| 2 | read your plan sections | 153.8 (191) | 73.7 | 8338 | 8364 | 341 | 251 | 26% | 30106 | {'changed': 1288, 'escape': 222, 'same again': 7} |
+| 3 | GUARD FILE written | 64.6 (104) | 44.4 | 6973 | 6989 | 560 | 427 | 24% | 20397 | {'changed': 425, 'escape': 182, 'same again': 29} |
+| 4 | builder writes o | 86.8 (8) | 46.9 | 5255 | 5277 | 756 | 452 | 40% | 43161 | {'changed': 740, 'escape': 31, 'same again': 6} |
+| 5 | busy-wait loop | 52.9 (156) | 33.6 | 5252 | 5260 | 331 | 213 | 36% | 10453 | {'no call': 20, 'escape': 37, 'changed': 471, 'same again': 1} |
+| 6 | over the lane's logs | 30.8 (30) | 16.6 | 3520 | 3527 | 532 | 436 | 18% | 15857 | {'changed': 281, 'no call': 9, 'escape': 14} |
+| 7 | dispatch(es) a guard | 10.5 (27) | 10.5 | 2915 | 2918 | 454 | 379 | 17% | 1265 | {'changed': 105} |
+| 8 | job is put in the | 24.5 (27) | 18.7 | 2752 | 2759 | 648 | 397 | 39% | 13492 | {'changed': 233, 'same again': 8, 'escape': 4} |
+| 9 | MAKE RUN THIS | 9.5 (21) | 9.0 | 2452 | 2454 | 444 | 388 | 13% | 1232 | {'changed': 37, 'no call': 53} |
+| 10 | newline inside | 14.3 (39) | 10.0 | 1930 | 1936 | 905 | 259 | 71% | 16054 | {'changed': 134, 'same again': 4} |
+| 11 | would throw away | 14.3 (18) | 11.2 | 1757 | 1760 | 474 | 278 | 41% | 6913 | {'escape': 87, 'changed': 55} |
+| 12 | path inside the mirror | 13.1 (18) | 9.9 | 1584 | 1589 | 841 | 363 | 57% | 11636 | {'escape': 10, 'changed': 116, 'no call': 2, 'same again': 1} |
+| 13 | stage or commit a file | 11.9 (36) | 7.7 | 1573 | 1576 | 538 | 433 | 20% | 2206 | {'changed': 110, 'same again': 3, 'escape': 2} |
+| 14 | your own background work | 9.3 (29) | 9.3 | 1427 | 1429 | 558 | 424 | 24% | 1499 | {'changed': 93} |
+| 15 | QUESTION UNFILTERED | 4.6 (3) | 4.6 | 1415 | 1417 | 743 | 598 | 20% | 5578 | {'no call': 23, 'changed': 23} |
+words/day weighted 640884.743119266 saved 203213.88128536104 of total weighted 8262359.468119269

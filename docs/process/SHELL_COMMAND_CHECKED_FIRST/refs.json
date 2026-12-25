@@ -132,6 +132,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
     "docs/records/measurements/2026-12-25/citation-trials/SHELL_COMMAND_CHECKED_FIRST.md",
     "docs/records/review-ledger/2026-12-130.md",
     "rust/gate/crates/core/src/word_origin.rs",
@@ -336,6 +337,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.commit_dash_m"
     },
     {
       "file": "rust/gate/crates/core/src/word_origin.rs",

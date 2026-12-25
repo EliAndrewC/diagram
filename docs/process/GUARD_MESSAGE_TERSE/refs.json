@@ -18,6 +18,10 @@
       "citation": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
+      "file": "docs/process/audits/hook-output-cost.md",
+      "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->"
+    },
+    {
       "file": "rust/gate/crates/record/src/record/stale_terms.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
@@ -164,6 +168,7 @@
     "docs/process/STALE_TERMS_SEARCHED/why.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/hook-output-cost.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/process-format.md",
@@ -588,6 +593,10 @@
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "docs/process/audits/hook-output-cost.md",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
       "file": "docs/process/claims-blocks.json",

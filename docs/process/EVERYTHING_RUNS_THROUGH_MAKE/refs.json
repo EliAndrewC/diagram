@@ -108,6 +108,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/EVERYTHING_RUNS_THROUGH_MAKE.md",
+    "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
     "docs/records/review-ledger/2026-12-102.md",
     "l7r/diagram/CLAUDE.md",
     "rust/CLAUDE.md",
@@ -317,6 +318,10 @@
     {
       "file": "docs/process/efficiency-tooling/part-4.md",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
     },
     {
       "file": "l7r/diagram/CLAUDE.md",
