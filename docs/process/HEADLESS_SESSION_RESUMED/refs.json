@@ -135,6 +135,8 @@
     "docs/process/LATER_ROUND_READS_DIFF/history.md",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/NO_POLLING/refs.json",
+    "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
+    "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/refs.json",
     "docs/process/STALLED_SESSION_MARKED/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/audits/citation-trials/522-T61.md",

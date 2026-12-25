@@ -1,0 +1,220 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door"
+    },
+    {
+      "file": "rust/gate/crates/core/src/page_queue.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/core/src/page_queue.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.synced_for_next_queue"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.current_build_at_end"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
+    "rust/gate/crates/core/src/page_queue.rs",
+    "rust/gate/crates/core/src/page_queue/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged.rs",
+    "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
+    "rust/gate/crates/pages/src/runner.rs",
+    "rust/gate/crates/pages/src/runner/work.rs",
+    "rust/gate/crates/pages/src/runner/work/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
+      "name": "477 T88"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
+      "name": "477 T147"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
+      "name": "477 T154"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
+      "name": "501 T97"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
+      "name": "511 T15"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
+      "name": "528 T90"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
+      "name": "rust/gate/crates/core/src/page_queue/tests.rs"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/pages.rs"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests.rs"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/tests.rs"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/work.rs"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/work/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.own_door"
+    },
+    {
+      "file": "rust/gate/crates/core/src/page_queue.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/core/src/page_queue/tests.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.own_door"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.own_door"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.synced_for_next_queue"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.own_door"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.synced_for_next_queue"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.current_build_at_end"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.current_build_at_end"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    }
+  ]
+}

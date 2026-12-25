@@ -350,6 +350,8 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/ONE_AGENT_PER_JOB/history.md",
     "docs/process/ONE_AGENT_PER_JOB/refs.json",
+    "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
+    "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/why.md",
     "docs/process/README_WRITTEN_BY_GM/history.md",

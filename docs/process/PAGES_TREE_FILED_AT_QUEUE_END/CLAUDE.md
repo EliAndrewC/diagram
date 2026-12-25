@@ -1,0 +1,18 @@
+A page-session queue files its own tree onto `staging` when its last session ends, and nobody files that tree under it
+
+A page-session queue is the headless sessions one `make page-session` starts, one after another, in a pages tree (`pages`, `pages2`
+and so on). The sessions commit their own work; these rules say how those commits reach `staging`.
+
+- `queue_files_at_end`: once the queue's last session has ended, a queue stopped early included, its runner files the tree's HEAD onto
+  `staging`. It commits nothing: what a session left uncommitted is named and stays. A queue whose runner fails files nothing.
+- `current_build_at_end`: that filing runs on the tools' build that stands then, not on the one the queue started with.
+- `outcome_in_last_line`: the run log ends `ALL DONE`, or `ALL DONE - NOT FILED: ` and the first 200 characters (a GUESS) of what the
+  filing said. The queue ends either way.
+- `synced_for_next_queue`: a tree whose commits `staging` holds is then moved to `staging`'s tip, its uncommitted edits carried.
+- `running_queue_held`: any other filing of the tree is refused, nothing done, while its queue runs. Instead: wait for the run log's
+  `ALL DONE`, then run `make file-pages`. A mark left by a runner that was killed holds nothing.
+- `own_door`: `make file-staged` in a pages tree is refused, its queue running or not. Instead: `make file-pages`, which files each pages
+  tree with no queue running, wherever it is run. It is for an end that did not file: settle what the filing named in that tree, then
+  run it. It takes no tree but a pages tree.
+
+No escape opens any of these. How a filing lays its commits on `staging`: `FILING_REPLAYED_NEVER_MERGED`.

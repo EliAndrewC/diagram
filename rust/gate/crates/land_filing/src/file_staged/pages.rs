@@ -1,3 +1,4 @@
+// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end
 // The pages tree filed at its queue's end: `l7r-gate land --file-pages`, run by the page-session runner in the pages role's tree once
 // its queue's last session has ended (`l7r_gate_pages`' `runner/work.rs`'s `filed`). The page sessions commit their own work, so this
 // files the tree's HEAD and commits nothing, as `make file-staged COMMITTED=1` does ([`super::file_committed`]): steps 3 to 5 of
@@ -74,6 +75,7 @@ pub(super) fn file_pages_at(
     {
         return reply;
     }
+    // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door
     // A stopped filing, merged by hand, is run again by its own door: `make file-staged` refuses that tree, so every
     // `make file-staged` a reply names becomes `make file-pages`, which takes no MSG=.
     let ours = |s: String| {
@@ -98,6 +100,7 @@ fn run(
     if let Some(why) = ground(tree, Door::Pages)? {
         return Ok(refused(&why));
     }
+    // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held
     // a running queue's tree is filed only by the queue's own filing at its end, which names its pid
     let top = must(tree, &["rev-parse", "--show-toplevel"])?;
     if let Some(q) =
@@ -120,6 +123,7 @@ fn run(
     Ok(reply)
 }
 
+// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.synced_for_next_queue
 // The sync: the tree moved to `staging`'s tip where `staging` holds its HEAD and has moved past it. Returns what is said of it, empty
 // where nothing moved.
 pub(super) fn synced(tree: &Path) -> Result<String, String> {

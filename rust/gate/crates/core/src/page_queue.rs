@@ -1,3 +1,4 @@
+// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held
 // A RUNNING PAGE-SESSION QUEUE'S MARK. A page-session queue files its tree's pages itself at its end, and a `make file-pages`
 // run by hand under it could move the checkout it works in. So `page-queue.running` stands in the tree's own git directory
 // while the queue runs - one line, its pid and its run log - and is taken down as the queue ends, finished or raised
@@ -30,6 +31,7 @@ pub struct Running {
     pub run_log: String,
 }
 
+// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held
 // The queue running in `tree`, where its mark names a process of `proc` (`/proc`) whose argv holds its run log; none otherwise.
 #[must_use]
 pub fn running(tree: &Path, proc: &Path) -> Option<Running> {

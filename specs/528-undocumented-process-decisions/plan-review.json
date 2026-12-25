@@ -3895,6 +3895,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T90": {
+   "section_sha256": "5100225dfc42805c666356aac131b7232f9b7913a71d64d6c6f53314d37a335b",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The finding becomes one new ident with six rules, stated as the code holds them today; two of them (the build the filing runs on, the outcome in the log's last line) go beyond the survey's line",
+     "class": "within",
+     "why": "The GM asked for new idents or rules and to 'document the current state of it'; FR-003 says the current state of the decision. Covering two more rules found at the same sites widens the record, and leaves out nothing the finding gave."
+    },
+    {
+     "id": "A2",
+     "summary": "Each rule is cited where it is carried and in its tests; the GUESS citation of WHY_CHARS becomes the rule's, its number still called a guess",
+     "class": "within",
+     "why": "FR-005 and the GM's 'do the annotation in the code and in the documentation'. The comment still says the number is a guess, so nothing recorded is lost."
+    },
+    {
+     "id": "A3",
+     "summary": "The label is CONVENTION, and why.md says so where no source gives a reason",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, or the files say it is not recorded. Crediting the tasks and not the GM is that rule applied."
+    },
+    {
+     "id": "A4",
+     "summary": "No standing ident takes the finding; history.md weighs four",
+     "class": "within",
+     "why": "The GM's second message asks for a check whether it already exists in another process decision; FR-003 leaves the ident to the placement checklist. The weighing is done and recorded."
+    },
+    {
+     "id": "N1",
+     "summary": "The queue ends that stop on a conflict with staging are not mended here and are filed as F527.T99",
+     "class": "within",
+     "why": "FR-006 settles it: no tool's behavior changes and a fault found becomes a task. The GM asked for a documentation task, and the fault is stated, measured and filed."
+    },
+    {
+     "id": "M1",
+     "summary": "The conflict rate is measured by a script kept in the ident's measurements folder",
+     "class": "within",
+     "why": "It supports the record and changes no tool; the figures carry their date and method."
+    },
+    {
+     "id": "C1",
+     "summary": "Done is check process-idents passing and the group's finding having its outcome; the exits are make builder-checks, or the task set down with what failed recorded",
+     "class": "within",
+     "why": "These are SC-001 and SC-002 for this group. SC-003's process-format verdict is a criterion of the feature that this section does not waive."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -8333,6 +8383,58 @@
      "summary": "One landing, nothing waits on it, T93 (the contradictions) may touch the same cards after it; a red is recorded and set down, and a claim that it cannot be done goes to the arbiter",
      "class": "within",
      "why": "Order and exits only; no pair and no part of the request is left out by them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T90 (the survey of 2026-12-24 found the pages tree's own filing in no process decision)",
+    "### T90 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The finding becomes one new ident with six rules, stated as the code holds them today; two of them (the build the filing runs on, the outcome in the log's last line) go beyond the survey's line",
+     "class": "within",
+     "why": "The GM asked for new idents or rules and to 'document the current state of it'; FR-003 says the current state of the decision. Covering two more rules found at the same sites widens the record, and leaves out nothing the finding gave."
+    },
+    {
+     "id": "A2",
+     "summary": "Each rule is cited where it is carried and in its tests; the GUESS citation of WHY_CHARS becomes the rule's, its number still called a guess",
+     "class": "within",
+     "why": "FR-005 and the GM's 'do the annotation in the code and in the documentation'. The comment still says the number is a guess, so nothing recorded is lost."
+    },
+    {
+     "id": "A3",
+     "summary": "The label is CONVENTION, and why.md says so where no source gives a reason",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, or the files say it is not recorded. Crediting the tasks and not the GM is that rule applied."
+    },
+    {
+     "id": "A4",
+     "summary": "No standing ident takes the finding; history.md weighs four",
+     "class": "within",
+     "why": "The GM's second message asks for a check whether it already exists in another process decision; FR-003 leaves the ident to the placement checklist. The weighing is done and recorded."
+    },
+    {
+     "id": "N1",
+     "summary": "The queue ends that stop on a conflict with staging are not mended here and are filed as F527.T99",
+     "class": "within",
+     "why": "FR-006 settles it: no tool's behavior changes and a fault found becomes a task. The GM asked for a documentation task, and the fault is stated, measured and filed."
+    },
+    {
+     "id": "M1",
+     "summary": "The conflict rate is measured by a script kept in the ident's measurements folder",
+     "class": "within",
+     "why": "It supports the record and changes no tool; the figures carry their date and method."
+    },
+    {
+     "id": "C1",
+     "summary": "Done is check process-idents passing and the group's finding having its outcome; the exits are make builder-checks, or the task set down with what failed recorded",
+     "class": "within",
+     "why": "These are SC-001 and SC-002 for this group. SC-003's process-format verdict is a criterion of the feature that this section does not waive."
     }
    ]
   }

@@ -1,0 +1,60 @@
+## The queue's end files the tree (2026-12-07, 477 T88)
+
+- **Weighed**: the queue's end filing its tree, or `make file-staged` taking the pages tree by hand.
+- **Rejected**: the filing by hand: it could move the checkout under a running session, and somebody has to remember it. 34 research
+  commits of feature 454 had waited in the tree until the coordinating session carried them.
+- **Taken**: `queue_files_at_end` and `synced_for_next_queue`, with the refusal of `make file-staged` that `own_door` keeps.
+- **Reopens**: page sessions given a hand-in of their own.
+
+## A door to run again (2026-12-07, 477 T147)
+
+- **Weighed**: what follows an end whose filing stopped on a merge: the gate's command typed by hand, or a make target.
+- **Rejected**: the typed command: the stop had named `make file-staged`, which refuses that tree, so no way was given.
+- **Taken**: `make file-pages`, in `own_door`, and every stop from a pages tree names it.
+- **Reopens**: a stop that names a command which refuses the tree.
+
+## Refused under a running queue (2026-12-07, 477 T154)
+
+- **Weighed**: `make file-pages` with no check that the queue has ended, or a mark the runner keeps while its queue runs.
+- **Weighed**: the queue's own filing let through by taking the mark down first, or by the runner's pid.
+- **Rejected**: no check: the runner kept no lock or pid, so a run by hand could move a session's checkout.
+- **Rejected**: the mark taken down first: a run by hand could then race the queue's own filing.
+- **Taken**: `running_queue_held`, by the mark and the pid.
+- **Reopens**: a checkout moved under a session, a queue's or one started by hand.
+
+## A tree for each queue (2026-12-22, 501 T97)
+
+- **Weighed**: several queues at once, each in a tree of its own: the documents builders' light trees, or a numbered set of pages trees.
+- **Rejected**: the light trees: one is held and handed in by a task, which a queue does not have, and its guard refuses the tool builds
+  a queue's checks make.
+- **Taken**: the numbered set. Each queue's end files its own tree, the mark holds that tree alone, and `make file-pages` files every
+  idle one.
+- **Reopens**: a queue that is given a task to hold its tree by.
+
+## The end's build and its last line (2026-12-23, 511 T15)
+
+- **Weighed**: the end run on the binary the queue started with, or on the tools' build that stands then.
+- **Weighed**: a failed filing said on the log's `filed` line alone, or on its last line too.
+- **Rejected**: the starting binary: 7 ends found it removed, and 3 more were refused as no pages tree, which the task put down to an
+  older build.
+- **Rejected**: the `filed` line alone: the finished queue's log said only `ALL DONE`.
+- **Taken**: `current_build_at_end` and `outcome_in_last_line`; the 200 characters of `WHY_CHARS` are a GUESS.
+- **Reopens**: an end that cannot run its filing at all.
+
+## An ident of its own (2026-12-25, 528 T90)
+
+- **Weighed**: which decision owns these rules: `FILING_REPLAYED_NEVER_MERGED`, `BUILDER_TREES_FROM_POOL`, `HEADLESS_SESSION_RESUMED`,
+  `COORDINATOR_ONLY_ORCHESTRATES`, or an ident of its own.
+- **Rejected**: `FILING_REPLAYED_NEVER_MERGED`: it says how a filing's commits are laid on `staging`, whoever files and whenever.
+- **Rejected**: `BUILDER_TREES_FROM_POOL`: it keeps a builder's build cache warm, and no builder takes a pages tree.
+- **Rejected**: `HEADLESS_SESSION_RESUMED`: it carries one session past a stall or a failure, and could change with the queue's end
+  unchanged.
+- **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says which files the coordinating session's own filing commits; this filing commits
+  none.
+- **Taken**: this ident, each rule as the code and its sources have it; no behavior changed. No rule was the GM's: each was its task's.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T07-52-50Z/` - 31 of the 89 ends from 2026-12-07 that tried their filing filed their tree: 30 stopped on a
+    conflict, 10 were refused by a check, 15 had a build that could not run it and 3 were refused as no pages tree. Of the 51 on
+    2026-12-24 and 2026-12-25, after 511 T15, 27 filed, 23 stopped on a conflict, 1 was refused by a check and none failed for its
+    build.
+- **Reopens**: a rule of the queue's end found in the code that this card does not hold.

@@ -401,6 +401,7 @@ fn launch(args: &[String], exe: &Path, escape: &escape_log::Env, launcher: &str)
         Ok(pid) => pid,
         Err(why) => return raised("page-session", out, &why),
     };
+    // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held
     // THE TREE IS THE QUEUE'S BEFORE THIS RETURNS: marked here with the queue's pid, so the next start, let in as this one's lock goes,
     // never reads the tree as free. The queue marks it again as it starts and leaves an equal mark as it stands. A failure here is
     // ignored, since the queue's own marking would fail too and end it.
