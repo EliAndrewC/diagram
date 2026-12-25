@@ -99,6 +99,7 @@ fn missing(repo: &Path, rows: &[Vec<String>]) -> Vec<String> {
 fn bare(rows: &[Vec<String>]) -> Vec<String> {
     let path = re(PATH);
     let mut out = Vec::new();
+    // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
     if rows.len() < 60 {
         out.push(format!("{DOC}'s inventory has {} numbered rows, fewer than 60 - the table's rows were lost or reformatted", rows.len()));
     }
@@ -149,6 +150,7 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
 mod tests {
     use super::*;
 
+    // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
     #[test]
     fn a_seeded_inventory_is_caught() {
         let dir = crate::checks::scratch("citation-inventory");
@@ -176,6 +178,7 @@ mod tests {
         assert_eq!(tool_cell(&["1".to_owned()]), "");
     }
 
+    // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
     #[test]
     fn a_split_inventorys_parts_are_read_in_number_order_to_the_first_absent() {
         let dir = crate::checks::scratch("citation-inventory-parts");

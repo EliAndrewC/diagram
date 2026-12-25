@@ -48,6 +48,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S34 (528 SC-003: the process-format verdicts of four idents left findings open)": {
+   "sha256": "24442f91c7cf801b6ff022337bea024d13968ab515d959784ef756f84e0caee1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S34 Approach (checklist part A)": {
+   "sha256": "6ef1f202fb8916deb787b997d2b694b945498d2a9aa74e809b83c196ae3082c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -461,6 +473,126 @@
      "why": "The task is to apply the verdicts and the approach applies each finding; the measure does not reduce that"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S34 (528 SC-003: the process-format verdicts of four idents left findings open)",
+    "### S34 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 every finding answered",
+     "summary": "All findings of the four verdicts are answered in the ident's own files; each reason or figure gets a named source or is said to have none",
+     "class": "within",
+     "why": "The task's own words and 528 FR-004."
+    },
+    {
+     "id": "D2 other idents left",
+     "summary": "Other idents with the same cause are 528's other groups",
+     "class": "within",
+     "why": "The task names four idents."
+    },
+    {
+     "id": "D3 text follows the code",
+     "summary": "The conflict-marker declaration is described as asking two words, as the function reads it and the old rule said",
+     "class": "within",
+     "why": "The code is a named source under FR-004; no behavior changes."
+    },
+    {
+     "id": "D4 seventh floor",
+     "summary": "citation_inventory.rs's 60-row floor is added to the CHECK_PROVEN_TO_FIRE card, with two Asserts comments",
+     "class": "within",
+     "why": "Completes the entry's account of its figures from the code; comments alone, nothing asked is dropped."
+    },
+    {
+     "id": "D5 no ruling found",
+     "summary": "Two changes to the conflict guard's old rule (477 T578, 490 T93) are recorded as having no ruling found and put to the GM",
+     "class": "within",
+     "why": "FR-004: where no source records a reason, the files say so. The plan does not settle either change itself."
+    },
+    {
+     "id": "D6 no behavior change",
+     "summary": "The Rust change is comments alone",
+     "class": "within",
+     "why": "The task asks for the verdicts applied to the idents' files, not for a rule to change."
+    },
+    {
+     "id": "D7 found and left, S58 and S61",
+     "summary": "The hand-in not ticking a cleared host's task, and the tick's dead --landing form, are filed as their own tasks",
+     "class": "within",
+     "why": "Neither is among what this task asks, which is sourcing the four entries' text; both are filed, not dropped."
+    },
+    {
+     "id": "D8 format run over a sample",
+     "summary": "Checklist item 5: the process-format run after this work covers a sample; item 9 calls the task done on the findings answered and builder-checks alone",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "528 SC-003 is met by the process-format agent's verdict on EACH ident written or changed. This task changes four, whose last verdicts are the ones with findings open, so a sample can leave a changed ident with no verdict on its new text. The section gives no reason and cites no ruling for a sample, and nothing in the bundle makes a run on each impossible. Remedy: say the run covers each of these four idents, or cite the ruling that allows a sample."
+    }
+   ],
+   "tasks": [
+    "S34"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S34 (528 SC-003: the process-format verdicts of four idents left findings open)",
+    "### S34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every finding of the four verdicts (21, 7, 7, 3) is answered in the named ident's own files, each reason or figure sourced or said to have none",
+     "class": "within",
+     "why": "This is the task's title as filed, for all four idents and with no finding set aside; it is also FR-004's rule."
+    },
+    {
+     "id": "D2",
+     "summary": "Other idents with the same cause are left to 528's other groups",
+     "class": "within",
+     "why": "The task names four idents and no others."
+    },
+    {
+     "id": "D3",
+     "summary": "Where text and code disagreed on the conflict-marker declaration, the text is corrected to the two words the code asks",
+     "class": "within",
+     "why": "The documents are what the task corrects, and the function read is the named source; no rule is relaxed."
+    },
+    {
+     "id": "D4",
+     "summary": "A seventh floor is added to CHECK_PROVEN_TO_FIRE's card and cited at the 60 rows of citation_inventory.rs, with two Asserts comments",
+     "class": "within",
+     "why": "Gives a stated figure its source in the code; it adds to the card and takes nothing away."
+    },
+    {
+     "id": "D5",
+     "summary": "Two changes to the conflict guard's old rule have no ruling found: each entry says so and the report puts both to the session for the GM",
+     "class": "within",
+     "why": "The task and FR-004 ask exactly this where no source records a reason: say that there is none."
+    },
+    {
+     "id": "D6",
+     "summary": "No rule's behavior changes; the Rust change is comments alone",
+     "class": "within",
+     "why": "The task asks for verdicts applied to the idents' files, not for behavior to change."
+    },
+    {
+     "id": "D7",
+     "summary": "Two tooling defects found on the way are filed as S58 and S61, not fixed here",
+     "class": "within",
+     "why": "Both need code outside the task, which is four idents' documents; each is named and filed, and no finding of the four verdicts is left unanswered by it."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is every finding answered and builder-checks green; SC-003 is left open for 528, the task does not run the later format review, and the report says the job file's sample is less than SC-003's each ident",
+     "class": "within",
+     "why": "Answers round 1's block. The task asks that the existing verdicts be applied, which is what done measures. The section no longer lets a sample stand for SC-003: it says SC-003 stays unmet by this task, owed by 528 on each ident, and reports the shortfall."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -473,6 +605,62 @@
      "id": "round:spec-fidelity|plan:standalone-tasks#S5@3",
      "class": "within",
      "summary": "the round arbiter accepted S5's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S34": {
+   "section_sha256": "01a69e898dc972a541031392aa76b30282a9cf29698c2b72ad244e557c26f98d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every finding of the four verdicts (21, 7, 7, 3) is answered in the named ident's own files, each reason or figure sourced or said to have none",
+     "class": "within",
+     "why": "This is the task's title as filed, for all four idents and with no finding set aside; it is also FR-004's rule."
+    },
+    {
+     "id": "D2",
+     "summary": "Other idents with the same cause are left to 528's other groups",
+     "class": "within",
+     "why": "The task names four idents and no others."
+    },
+    {
+     "id": "D3",
+     "summary": "Where text and code disagreed on the conflict-marker declaration, the text is corrected to the two words the code asks",
+     "class": "within",
+     "why": "The documents are what the task corrects, and the function read is the named source; no rule is relaxed."
+    },
+    {
+     "id": "D4",
+     "summary": "A seventh floor is added to CHECK_PROVEN_TO_FIRE's card and cited at the 60 rows of citation_inventory.rs, with two Asserts comments",
+     "class": "within",
+     "why": "Gives a stated figure its source in the code; it adds to the card and takes nothing away."
+    },
+    {
+     "id": "D5",
+     "summary": "Two changes to the conflict guard's old rule have no ruling found: each entry says so and the report puts both to the session for the GM",
+     "class": "within",
+     "why": "The task and FR-004 ask exactly this where no source records a reason: say that there is none."
+    },
+    {
+     "id": "D6",
+     "summary": "No rule's behavior changes; the Rust change is comments alone",
+     "class": "within",
+     "why": "The task asks for verdicts applied to the idents' files, not for behavior to change."
+    },
+    {
+     "id": "D7",
+     "summary": "Two tooling defects found on the way are filed as S58 and S61, not fixed here",
+     "class": "within",
+     "why": "Both need code outside the task, which is four idents' documents; each is named and filed, and no finding of the four verdicts is left unanswered by it."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is every finding answered and builder-checks green; SC-003 is left open for 528, the task does not run the later format review, and the report says the job file's sample is less than SC-003's each ident",
+     "class": "within",
+     "why": "Answers round 1's block. The task asks that the existing verdicts be applied, which is what done measures. The section no longer lets a sample stand for SC-003: it says SC-003 stays unmet by this task, owed by 528 on each ident, and reports the shortfall."
     }
    ],
    "verdict": "CLEAR"

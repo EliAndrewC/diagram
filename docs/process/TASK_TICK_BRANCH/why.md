@@ -18,11 +18,14 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   yet. A refused tick refuses the hand-in, the tree put back as a refused apply leaves it, so `staging` never holds work
   without its tick: answer the refusal the hand-in prints and run `make builder-done` again. A task built inside another is
   read from the plan section as well as from `ALSO=`, since under a builder's own plan review the section is where the builder
-  says it and the reviewer rules on it: read from the message alone, such a task stayed open until a session noticed. A
-  section with no CLEAR verdict adds none, since nobody has ruled on its line, and a task the message leaves open adds none,
+  says it and the reviewer rules on it. A section with no CLEAR verdict adds none, since nobody has ruled on its line. The code falls
+  short for a host whose filing checklist stands in place of the review: it was to answer as a CLEAR one does, and it adds none; the
+  mend is filed. And a task the message leaves open adds none,
   since its own tick waits. A box already ticked is passed over, not refused: a lost swap's carry and a resume apply a commit
   that already holds its tick, and a filing may have ticked it. A build half ticks nothing, since its commit stays off
-  `staging` and its closing half's hand-in carries the tick. Where the ticks close their feature, its report is written into
+  `staging` and its closing half's hand-in carries the tick. A close-out task's hand-in ticks the conversion it closes, read off the
+  close-out's task line so that no
+  builder can leave it out; a close-out run elsewhere ticks by `make tick`. Where the ticks close their feature, its report is written into
   the same commit (`FEATURE_CLOSES_WITH_REPORT`'s). Two hand-ins ticking one `tasks.md` meet at the carry's rules as two edits
   of one file do, the pointer line a feature's first tick writes laid on each side so they differ in their boxes alone.
 - **`hand_in_accounts_for_tasks`: a tick must not close work that was only filed.** A hand-in ticks every task it carries, so a task
@@ -41,20 +44,25 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   bases the hand-ins land in the coordinator's tree or on `main`, there is no `staging` route for the tick to take, and it runs alone as
   those bases' hand-ins expect. The first pass's question and the resolve write no tracked file, so they too run alone. The
   landing's form (`--landing`, for a task `L7R_LAND_TICKS` names) ticks past the refusal on `main` and runs alone, but no
-  landing calls it: `make land` ticks nothing (`landing_ticks_nothing`). A `make tick` is refused, nothing ticked, where a
+  landing calls it: `make land` ticks nothing (`landing_ticks_nothing`). No case is left for it: it is dead code, its removal
+  filed. A `make tick` is refused, nothing ticked, where a
   change is staged or a merge is in progress (the filing's "unfinished work", which it would not file): finish it, then tick;
   an unstaged tracked change is left uncommitted and named, as above. It is refused too in a tree with
-  `main` checked out under the tiers, naming the filing onto `staging`, since a tick reaches `main` only inside its work. In a builder's pool tree it is
+  `main` checked out under the tiers, naming the filing onto `staging`, since a tick reaches `main` only inside its work. In a builder's
+  pool tree it is
   refused before anything is read: a builder's tick is its hand-in's, so hand in with `make builder-done`, naming a task built
   inside with `ALSO=`.
 - **`promotion_ticks_nothing` and `landing_ticks_nothing`: no second writer.** With the tick in the hand-in's commit, `develop`
-  and `main` hold the tick wherever they hold the work, so a tick of their own could only write the record twice. A lane batch's
+  and `main` hold the tick wherever they hold the work, so a tick of their own could only write the record twice. The promotion makes no
+  commit of its own: it writes one
+  `promoted` line, the hand-in's `id` and `develop`'s tip. A lane batch's
   first pass asks no tick check, since the batch writes no tick for them to guard and each of its tasks was asked them at its
   own hand-in. A hand landing still asks them of its open boxes and is refused by them (an open round-arbiter fix, no open
-  task, the closing check): it lands what no hand-in may have carried, so no first pass of a hand-in asked them for it. A box still open at a landing is one handed in before the hand-in carried its
+  task, the closing check): it lands what no hand-in may have carried, so no first pass of a hand-in asked them for it. A box still open
+  at a landing is one handed in before the hand-in carried its
   tick; it is said once, and the session ticks it with `make tick F= T= NOTE=`.
-- **`waits_read_develop`: a wait is met when the work is promoted, not when it is handed in.** Once a hand-in ticks on
-  `staging`, a wait read there would be met before the correctness tier passed the work, earlier than the ruling's moment.
+- **`waits_read_develop`: a wait is met when the work is promoted, not when it is handed in.** A met wait means the
+  correctness tier has passed the work, which its box on `develop` shows.
   Only the wait's read moves: the open boxes the queue offers stay `staging`'s, so a task handed in is not offered again. A
   `develop` the read cannot reach holds no box, so every wait stays unmet, the safe side. A wait unmet is waited out; the
   promotion meets it. A wait is also met by the waited-on task's done commit in the tree the entry's handout starts from:
@@ -69,6 +77,7 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   entry, which keeps the repair open in the queue until its own hand-in: the session does nothing by hand. An untick that
   cannot write stops the whole eject, the revert included, nothing moved and the tree back at the tip, so no revert lands
   with its task's box half written. The change stays on `staging` and the correctness tier's runner stops on the
-  write's error, said with its path; it restarts itself 120 s on (`lane_runner/src/runner/check/revive.rs`'s `ERROR_WAIT_S`, a GUESS knob), runs that red
+  write's error, said with its path; it restarts itself 120 s on (`lane_runner/src/runner/check/revive.rs`'s `ERROR_WAIT_S`, a GUESS
+  knob), runs that red
   snapshot no more, and waits for `staging` to move, the next snapshot's red ejecting the change then. Answer the write's
   error meanwhile, so that eject can write.

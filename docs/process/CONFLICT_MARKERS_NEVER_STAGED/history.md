@@ -70,14 +70,15 @@
 - **Rejected**: all three: neither the add, the commit nor the push could see that file, as 477 T578's plan found, correcting
   its task line, which has the add refused: the file held no closer, and the guard counted only all three.
 - **Taken**: any two in order in `conflict_refused`, and the staged copies in `asked_of_git` (commits c313ee0f7f and 1f050df5ec). A
-  `git commit -i` was left out, beyond the task's three cases, and filed: 493 T21.
+  `git commit -i` was left out, beyond the task's three cases, and filed: 493 T21. No ruling allowed the change from all three to two:
+  it rests on the task and its plan section, reviewed CLEAR.
 - **Reopens**: a tracked file rightly holding two markers in order at column 0 and no declaration.
 
 ## What the guard's refusals are of (2026-12-19, 490 T92)
 
 - **Weighed**: the guard changed in the decision's rewrite, for what its log and a trial of it showed, against the rules written
   as the code stands and each fault filed.
-- **Rejected**: the change here: a rewrite of the text changes no guard's behavior.
+- **Rejected**: the change here. No source gives a reason for leaving the two faults out of the rewrite.
 - **Taken**: the faults filed: 490 T93, the refusal of a command that resolves a file and then adds it, and 490 T94, the forms of
   `git add` that pass.
 - **Reopens**: 490 T93's fix or 490 T94's.
@@ -115,9 +116,10 @@
 - **Rejected**: the message alone: the refused work is correct, and each refusal costs a turn with the resolution not run.
 - **Rejected**: the add passed with a commit beside it: a resolution that failed would be committed with nothing reading it.
 - **Taken**: the add passed where the command changes the file and commits nothing, in `conflict_refused`. Of 202 logged refusals run
-  through the new reading, 126 pass, 40 also commit and 36 write by a way the guard does not read.
-- **Taken**: a merge's `--continue`, and its kin's, read as a commit in `asked_of_git`, since it commits a staged copy unread;
-  and an option's value, `HEAD` in `git commit -C HEAD`, no longer read as a path, which left the staged copies unread.
+  through the new reading, 126 pass, 40 also commit and 36 write by a way the guard does not read. No ruling allowed the add
+  that passes: it rests on the task, which asked for the two to be weighed, and its plan section.
+- **Taken**: a merge's `--continue`, and its kin's, read as a commit in `asked_of_git`, as that rule says; and an
+  option's value, `HEAD` in `git commit -C HEAD`, no longer read as a path.
 - **Taken**: the message names `file_declares` for a tracked file and gives the command's escape to a scratch repository (490 T99).
 - **Reopens**: a conflict committed after an add this passed.
 

@@ -12,9 +12,10 @@ recorded beyond that.
   gives it as a standing rule, with no reason.
 - `spent_key_passed_over`: room is kept back because builders already running go on spending after a start is decided. The $30 is a GUESS,
   never sized from what the builders running at once spend.
-  - Each budget is a month's dollars, `L7R_BUDGET_<ACCOUNT>`, written by hand in the keys' file; no source gives a figure or what it is set from.
-- `refused_not_login`: a key account that cannot be used never becomes the login in silence. A refused run-list start is logged with its
-  reason; a refused fix-up or repair is left to the session.
+  - Each budget is a month's dollars, `L7R_BUDGET_<ACCOUNT>`, written by hand in the keys' file; no source gives a figure or what it is
+    set from.
+- `refused_not_login`: why a start is refused, and not put on the login, is unexplained: the task asked for it and gave no reason. A refused
+  run-list start is logged with its reason; a refused fix-up or repair is left to the session.
   - The account named and lacking a line refuses even where the other key could be used. The other, lacking one, is not the account named,
     so it is passed over and told in the refusal.
 - `spend_from_transcripts`: the count agreed with the Anthropic Console on the day it was checked, before sub-agents were counted. They

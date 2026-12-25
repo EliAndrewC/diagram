@@ -5,7 +5,8 @@
 - **Rejected**: the hand-made launcher: it worked only where the runner had been started with it.
 - **Rejected**: stopping at one key's margin: the GM named the other key as the better course.
 - **Rejected**: the login with no key usable: the task asked for a refused start, and gives no reason.
-- **Taken**: `account_by_knob`, `key_replaces_login`, `spent_key_passed_over`, `refused_not_login` and `spend_from_transcripts`. The margin and
+- **Taken**: `account_by_knob`, `key_replaces_login`, `spent_key_passed_over`, `refused_not_login` and `spend_from_transcripts`. The
+  margin and
   `WITHIN_S` were kept from the launcher; the sub-agents' transcripts, which it left out, are counted. The keys' file was put in the git
   directory.
 - **Reopens**: a key's counted spending more than 10% under the Console's, or a builder started on a key past its budget less the margin;
@@ -27,8 +28,10 @@
 
 ## An ident of its own (2026-12-25, 528 T02)
 
-- **Weighed**: which decision owns the account: `POOL_TREES_KEPT_BUSY`, `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, or an ident of its
-  own; and which owns `soft_cap_not_for_keys`, this one or `POOL_TREES_KEPT_BUSY`.
+- **Weighed**: which decision owns the account: `POOL_TREES_KEPT_BUSY`, `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, or an
+  ident of its
+  own; and which owns `soft_cap_not_for_keys`, this one or `POOL_TREES_KEPT_BUSY`. The three reasons below were judged as this entry was
+  written: 528 T02's line and its findings file give none.
 - **Rejected**: `POOL_TREES_KEPT_BUSY`: it says when a free tree is filled and by what task, and neither that nor who pays is weighed again
   when the other changes. The pause itself is its subject; that a key's builders are outside it follows from the account.
 - **Rejected**: `MEASURED_MAX_BUILDERS`: its count is set by what the machine carries, whatever the account.

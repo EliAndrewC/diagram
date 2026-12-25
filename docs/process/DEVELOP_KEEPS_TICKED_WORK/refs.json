@@ -30,6 +30,7 @@
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane_tier/src/snapshot/reverts.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/reverts.rs"
   ],

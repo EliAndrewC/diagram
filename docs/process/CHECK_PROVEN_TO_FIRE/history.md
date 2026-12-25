@@ -1,13 +1,26 @@
 ## The floors of the scans of the repository (2026-12-25, 528 T68)
 
-- **Weighed**: where the six floors belong: this decision, or one of the scans' own.
-- **Taken**: `subjects_counted`, the same rule: a scan that finds too few has judged too little to be believed.
-- **Rejected**: an ident of their own: a floor would be weighed again only with the rule that a check counts its subjects.
+- **Weighed**: where the floors belong: this decision, or one of the scans' own; and a floor above one, against failing only where a scan
+  finds none. The floors stood in the code before this entry, most of them put into the scans by 491 T30 (b85462f60b); no source
+  weighs them against failing at none, or gives a basis for a figure, so all are guesses.
+- **Taken**: `subjects_counted`, floors and all, for the reason why.md gives there.
+- **Rejected**: an ident of their own: a floor would be weighed again only with the rule that a check counts its subjects. This was
+  judged as the
+  entry was written; neither 528 T68's line nor its findings file says it.
 - **Reopens**: a floor that refuses a tree with nothing lost from it.
+
+## The question asked of a new check (2026-12-23, 503 T44)
+
+- **Weighed**: in no source found: 503 T44 (4bbab36038) wrote question 9 with the map work checklist, and neither its line nor its commit
+  sets asking against refusing.
+- **Taken**: `new_check_questioned`, asked of map work alone.
+- **Reopens**: a new check of the maps found to have judged nothing, or everything alike, whose plan section left question 9
+  unanswered. Set here, no source giving a trigger.
 
 ## A check that said it read the live maps (2026-08-30, 162)
 
-- **Weighed**: the test read again, against a count of the files it judged.
+- **Weighed**: in no source found: 162's record names no alternative to having a check count what it judged. The fault came out by
+  counting the test's files, after reading the test had not shown it.
 - **Taken**: `subjects_counted`.
 - **Reopens**: a check that may rightly find nothing to judge.
 

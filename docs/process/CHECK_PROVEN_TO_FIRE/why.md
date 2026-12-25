@@ -10,5 +10,9 @@ A check that never ran looks just like one that passed, and so does one that ref
   folders would have ended it without a word.
   A floor above one catches the scan that still finds a few: a pattern that no longer matches how most quotes are written, a listing
   that lost pages, a root resolved wrong. Each floor stands under what the repository holds, so that ordinary deletions pass;
-  why each has its figure is not recorded, so all six are guesses. A scan that fails under its floor is mended where it reads, and
+  why each has its figure is not recorded, so all seven are guesses. Why these scans have a floor and the others fail only at none, or not
+  at all, is unexplained too. A scan that fails under its floor is mended where it reads, and
   the floor is lowered only where the things themselves are gone. No token passes a scan under its floor.
+- **`new_check_questioned`: the question stands where a check for the maps is planned**, in the checklist its author answers in the
+  task's plan section. Why it is asked and not refused, and why it stops at new checks and at map work, is unexplained: no source gives a
+  reason.

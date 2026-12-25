@@ -63,6 +63,7 @@
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/claims/src/claims/carry/staged.rs",
     "rust/gate/crates/claims/src/claims/carry/staged/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",

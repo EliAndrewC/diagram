@@ -33,7 +33,8 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
   - A file that is not text, or is gone, is skipped rather than guessed at. A command git cannot answer
     passes too, its empty answer read as no files; no source gives a reason for passing it rather than refusing it.
   - It reads a command's `git add` and `git commit` alone. The `--continue` of a merge, cherry-pick, revert, rebase or
-    `git am` commits the index and is read as a commit is. Those commands without it are not read, and no source gives a reason for stopping at the two; a marker one of them
+    `git am` commits the index and is read as a commit is. Those commands without it are not read, and no source gives a reason for
+    stopping at the two; a marker one of them
     commits is left to `tracked_scanned`. A git call in a script file, in backquotes, or behind a program other than a
     shell that runs a string, such as `ssh` or `su -c`, is not read, and `--git-dir` and `--work-tree` are passed over and not
     followed: accepted limits, left to `tracked_scanned`.
@@ -45,8 +46,9 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
   well as in `make static` because what lands a marker is a merge, whose files may be notes and records alone, and such a
   landing runs no static checks. Each place runs the detector's self-test too, so a detector that has stopped firing fails
   there. It has no escape but `file_declares`.
-- **`file_declares`: the exemption is argued in the file and can be listed.** It must open its line with a real reason, not
-  the `<reason>` a document writes as a placeholder, so a file that only mentions the token is still checked. The whole file
+- **`file_declares`: the exemption is argued in the file and can be listed.** It must open its line with a real reason, two
+  words or more and not the `<reason>` a document writes as a placeholder, so a file that only mentions the token is still checked. The
+  whole file
   is then unseen by every check here, a real conflict in it included, which is why `make audit` lists each one. The first 40
   lines are the place `FILE_SIZE_OK` is read in, taken for likeness and not measured.
 - **The escape from `conflict_refused` and `asked_of_git`** is for the one command that must stage a file with its markers in,

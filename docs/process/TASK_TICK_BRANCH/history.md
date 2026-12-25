@@ -38,8 +38,8 @@
 ## An ejected task's box: left ticked, or unticked with its work (2026-12-10, 477 T354)
 
 - **Weighed**: the box left ticked, as it was, against unticked in the ejection's revert - by a text revert of the tick
-  commit, or by its block and the archive's take-out - from 477 T354's finding: lane-382 ejected 477 T151's 034e01d555 as its
-  repair, and T151 stayed ticked and `ask:t151-hold-three-occurrences` recorded done.
+  commit, or by its block and the archive's take-out - from 477 T354's finding: lane-382 ejected 477 T151's change
+  034e01d555, opening repair r443, and T151 stayed ticked and `ask:t151-hold-three-occurrences` recorded done.
 - **Rejected**: the box left ticked: T151's work was reverted under a ticked box, the task read done and the round arbiter's
   fix its tick settled still recorded done, so nothing offered the repair the work it reopened.
 - **Rejected**: a text revert of the tick commit: `tasks.md` moves between the tick and the eject, and fe913f3c0f's hunk did not
@@ -47,7 +47,7 @@
 - **Taken**: the box reopened by its block and the archive's take-out in the one revert commit, for the reason why.md's
   `eject_unticks` gives.
 - **Reopens**: any ejection, of those in the span of the last 50 task hand-ins on `develop`, whose revert's tip leaves its
-  task ticked (each ejection taken as a task, so a bound).
+  task ticked (each ejection taken as a task, so a bound; the window a GUESS).
 
 ## Who writes the tick: the promotion, or the hand-in that carries the work (2026-12-13, 486 T05, T08, T15)
 
@@ -60,7 +60,8 @@
   task's line twice: in 8d1f7e9c28 (2026-12-13), lane-448's landing archived T472 on `main`
   (`archive/tasks-done/284-T472-T472.md`), and the merge of `main` back kept its open line in `tasks/05`, so check-2565
   refused T472's second line (486 `spec.md`; 486 T07's plan section).
-- **Taken**: the hand-in's tick (486 T05), a refused tick refusing the hand-in (486 plan D2, spec FR-002), for the reasons
+- **Taken**: the hand-in's tick (486 T05), a refused tick refusing the hand-in and the landed check alone left out (486 plan D2, spec
+  FR-002), for the reasons
   why.md's `tick_in_hand_in` gives; the ejection's untick widened to a tick inside the ejected commit, built first (486 T08,
   plan D11), for the reason why.md's `eject_unticks` gives.
 - **Reopens**: a hand-in completing its task whose commit does not tick it, in the last 50 task hand-ins on `develop`
@@ -75,6 +76,17 @@
 - **Reopens**: a wait met before its task's promotion: any of the last 50 task hand-ins on `develop` that a waiting entry was
   handed out on before `develop` held its tick, but for an entry started at `staging`'s tip that holds its done commit (1 of the
   last 50, the window a GUESS).
+
+## A wait met on `staging` for an entry that starts there (2026-12-07, 477 T61)
+
+- **Weighed**: an entry whose handout starts at `staging`'s tip held till its waited-on work reaches `develop`, as every other entry
+  is, against its wait met by the done commit in the tree it starts from; from finding f329 of lane-259's review.
+- **Rejected**: held till `develop`: `make builder-brief` hands such an entry out on that tree, so the queue and the brief would
+  answer differently (b18b86da73).
+- **Taken**: the done commit in the start tree, for the reason why.md's `waits_read_develop` gives. No ruling is recorded for it: it
+  rests on that finding and its repair, r309, and 486 T04 kept it beside the box.
+- **Reopens**: a task handed out on such a wait whose waited-on work was then ejected: any of the last 50 task hand-ins on `develop`
+  (1 of the last 50, the window a GUESS).
 
 ## The routes that ticked on `main`: filed onto `staging`, or removed (2026-12-13, 486 T06, T07)
 
@@ -94,10 +106,13 @@
   words of 2026-12-13 that a tick should go onto `staging` through the normal tooling that handles merges (486 `request.md`).
 - **Rejected**: the uncommitted write: the tick wrote `tasks.md` and the archive in the coordinator's tree and reached
   `staging` only when the session remembered a `make file-staged`, the box written apart from where the queue reads it.
-- **Taken**: filed onto `staging`, and refused in a pool tree (the plan's choice: a builder's tick is its hand-in's), for the
-  reasons why.md's `tick_filed_to_staging` gives.
+- **Taken**: filed onto `staging`, and refused in a pool tree (486 plan D5), for the reasons why.md's `tick_filed_to_staging` gives.
+- **Taken**: the filing at `hand-in-base` `staged` alone, and the `--landing` form left to run alone, both as 486 T03 built them
+  (97434161b1; the form, which no landing calls, is to be removed by S61); D5 names neither, and no ruling is recorded for them.
+- **Taken**: the refusal on `main` kept from 464 T69 (2026-11-30, 9af5c0db39), whose line asks for it but by a landing or a
+  filing and records no option against it.
 - **Reopens**: a `make tick` commit left off `staging`: any in the span of the last 50 task hand-ins on `develop` that
-  `staging` does not hold by the next promotion.
+  `staging` does not hold by the next promotion (each tick commit taken as a task, so a bound; the window a GUESS).
 
 ## The ident: renamed, or kept and rewritten (2026-12-13, 486 T14)
 
@@ -123,31 +138,46 @@
 ## A task built inside another: ticked by the session, or by the hand-in that carries it (2026-12-19, 494 T79)
 
 - **Weighed**: the hand-in reading `Built here:` lines from its message alone, the session ticking a task only the plan section
-  names, against the hand-in reading the CLEAR section too (494 T79's line, from the GM's words there).
+  names, against the hand-in reading the CLEAR section too (494 T79's line, from the GM's words there);
+  and a host cleared by the filing checklist adding none, or answering as a CLEAR one does, as that line's part (4) asks.
 - **Rejected**: the session's step: 496 T25, built inside T31 (0f8776f15a, 2026-12-19 07:38Z), stood open until a session ticked it
   at 13:04Z, and 490 T99, built inside T93 (51c4afc42a, 11:50Z), was left too.
 - **Rejected**: the builder told to add `ALSO=` as well: the section already says it and the review has ruled on it, so a second
   telling could only be forgotten or disagree.
 - **Taken**: the hand-in adds each task its CLEAR section names to its message, its done refs and its ticks, as `ALSO=` does, and
   `make owed` names one left open under its ticked host, for the reasons why.md's `tick_in_hand_in` and `done_on_develop` give.
+- **Taken**: the checklist's host to answer as a CLEAR one does, since 495 T24, built in T25, was refused its tick for want of a
+  verdict. The hand-in's reading was built without it: S58.
 - **Reopens**: a task left open on `develop` under the ticked host whose section names it, for any of the last 50 task hand-ins on
   `develop` (1 of the last 50, the window a GUESS).
 
 ## A conversion's tick at its close-out: the session's, or its close-out task's hand-in (2026-12-22, 500 T62)
 
-- **Weighed**: a close-out run in a tree of its own that ticks by `make tick` and files by `make file-staged`, against a close-out
-  task of its own whose hand-in ticks the conversion with itself.
-- **Rejected**: the tree of its own: both commands refuse a builder's pool tree, so no builder could close out, and a coordinator's
-  script had to start each one outside the scheduler's count.
-- **Taken**: `tick_in_hand_in` reads the conversion off the close-out's task line, so no builder can leave it
-  out; a close-out run elsewhere still ticks by `make tick`, which ticks its open close-out task after it.
-- **Reopens**: a conversion open on `develop` under its ticked close-out task, once.
+- **Weighed**: a close-out run by a coordinator's script in the coordinator's tree, ticking by `make tick` and filing by `make
+  file-staged`, against a close-out task in a light tree of its own whose hand-in ticks the conversion with itself.
+- **Rejected**: the coordinator's script: it started each close-out outside the scheduler's count, and no builder could take the work
+  over as it stood, since a builder's tree refuses both commands.
+- **Taken**: the close-out task's hand-in, for the reason why.md's `tick_in_hand_in` gives.
+- **Reopens**: any of the last 50 landed close-out tasks whose conversion stands open on `develop` under it (1 of the last 50, the
+  window a GUESS).
 
 ## A task whose rest was only filed: ticked with its hand-in, or accounted for (2026-11-30, 464 T69; 2026-12-08, 477 T217)
 
-- **Weighed**: 461 T83 and T148 were ticked by measurements that completed neither (464 T69); then 484 T05, a fix whose rest was
-  filed as T32 to T39, was ticked with it (477 T217). 464 T69 had asked measurements alone, since a fix's message had no reason to carry
-  the lines.
-- **Taken**: `hand_in_accounts_for_tasks`, asked of a measurement, and since 477 T217 of any kind whose message says work was filed.
-- **Rejected**: a warning, which would be read past (477 T217).
+- **Weighed**: a hand-in's tick left to close every task it carries, against its message made to account for each; and the account
+  asked of measurements alone, or of any kind whose message says work was filed. Raised by 461 T83 and T148, ticked by measurements that
+  completed neither (464 T69), and by 484 T05, a fix ticked with its rest filed as T32 to T39 (477 T217).
+- **Rejected**: measurements alone, as 464 T69 first built it, holding that a fix's message has no reason to carry the lines
+  (9af5c0db39): 484 T05 was ticked under it. Its line named record hand-ins too; no kind of brief is one, so none is asked.
+- **Rejected**: a warning, which would be read past (477 T217's commit, 1b6e54eeff; its line left the choice open).
+- **Taken**: the account, asked of a measurement and, since 477 T217, of any kind whose message says work was filed, for the reason
+  why.md's `hand_in_accounts_for_tasks` gives.
 - **Reopens**: of the last 50 task hand-ins on `develop`, any that ticks a task whose rest stands filed and open (the window a GUESS).
+
+## A task its procedure closes out: asked for the account, or not (2026-12-23, 500 T47)
+
+- **Weighed**: such a task asked as any other whose message says work was filed, against left out; and left out only once its close-out is
+  recorded, or whether it is or not (afcd822225).
+- **Rejected**: both others; the commit names the choice and gives no reason against either.
+- **Taken**: left out, its close-out recorded or not, for the reason why.md's `hand_in_accounts_for_tasks` gives.
+- **Reopens**: of the last 50 landed tasks whose procedure closes them out, any ticked with its rest filed and open (1 of the last 50, the
+  window a GUESS).
