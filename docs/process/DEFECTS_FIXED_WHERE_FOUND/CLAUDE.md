@@ -1,7 +1,8 @@
 A defect found on the way is fixed there and then, or filed as a task in the same turn
 
 - `fixed_here`: a defect in the code being worked on is fixed there, with its test, whoever caused it and however old it is. No one is
-  asked first.
+  asked first. One exception: a check's finding on text the change did not write is not fixed there, but filed or kept as
+  `DEFECT_IS_WRONG_OUTCOME.outside_note_filed` says.
 - `filed_same_turn`: a defect that needs other files or another review round, or that is an edge case, is filed as a task in the turn
   that found it. None is left unsaid.
 - `known_first`: the known defects of a step are fixed before the next step's new code is begun.

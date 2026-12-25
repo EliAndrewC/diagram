@@ -47,6 +47,7 @@
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/guard/shared/base/src/transcript/backward.rs",
     "rust/guard/shared/base/src/transcript/grown.rs",
     "rust/guard/shared/hooks/src/protocol/tests.rs",

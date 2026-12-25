@@ -5,7 +5,7 @@ A red change on a branch everyone works from has to go without costing the work 
   and main, so whatever asks whether a change has landed asks first whether it was ejected.
 - `record_stays`: every hand-in writes in the same few record files, so a revert of the whole commit stops far more often, and each stop
   takes out a hand-in that failed nothing. The plan section, the reviews and the tasks filed are also still true of the work. A task's
-  tick is no part of what stays: `TASK_TICK_BRANCH.eject_unticks` takes it back.
+  tick is not, once its work is gone, nor is a row saying that work made the arbiter's fix.
 - `later_work_carried_back`: a hand-in after the red one is at fault only if it truly rests on the red lines, and laying it on the tip
   again shows which. Its repair is the failing change's, since it has nothing to build on until that one is back.
 - `fixed_on_top_instead`: the two cases have one answer and two reasons.

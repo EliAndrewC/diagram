@@ -71,6 +71,7 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/STATUS_SEGMENT_KEPT/refs.json",
     "docs/process/audits/status-builders-active.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "docs/settings/CLAUDE.md",
     "rust/gate/crates/lane/src/lane.rs",
     "rust/gate/crates/lane/src/segment.rs",

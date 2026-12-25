@@ -61,9 +61,9 @@
   "named_by": [
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
-    "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/SECRET_NEVER_COMMITTED/CLAUDE.md",
     "docs/process/SECRET_NEVER_COMMITTED/history.md",
     "docs/process/SECRET_NEVER_COMMITTED/refs.json",
@@ -127,6 +127,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
+    },
     {
       "file": "docs/process/SECRET_NEVER_COMMITTED/CLAUDE.md",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file"

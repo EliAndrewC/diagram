@@ -32,6 +32,7 @@
   ],
   "named_by": [
     ".claude/agents/impl-drift.md",
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/CLAUDE.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
@@ -123,6 +124,10 @@
     {
       "file": ".claude/agents/impl-drift.md",
       "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/CLAUDE.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",

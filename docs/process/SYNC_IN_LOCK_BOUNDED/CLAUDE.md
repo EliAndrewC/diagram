@@ -22,8 +22,8 @@ rule has an escape token.
 - `hook_fetch_bounded`: the edit hook's sync (`sync-in --hook`) asks GitHub nothing in the coordinator's tree under the staged
   tiers; in any other it asks once, for at most `SYNC_FETCH_SECS` (10 s, a GUESS), then goes on with the `origin/main` it has and
   says so. A `sync-in` by hand waits for GitHub in full and stops where the fetch fails.
-- `hook_builds_no_gate`: the edit hook and its sync run the gate binary there is, however old, and never build one; with none built
-  the sync stops. A `sync-in` by hand builds a stale gate first.
+- `hook_builds_no_gate`: the edit hook and its sync ask the gate as `TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles` says, but with
+  no gate built the sync stops. A `sync-in` by hand builds a stale gate first.
 - `staged_tree_takes_develop`: under the staged tiers (`hand-in-base` `staged`) the coordinator's tree takes `develop`'s tip and
   never GitHub's main; at any other setting it takes main, then `develop`. Every other tree takes main alone. The edit hook judges
   a tree stale against the same base.

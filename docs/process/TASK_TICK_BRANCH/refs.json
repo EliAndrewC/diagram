@@ -157,10 +157,10 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/CLAUDE.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
-    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -173,6 +173,7 @@
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
     "docs/records/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/land/src/verbs.rs",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
@@ -1138,11 +1139,11 @@
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/CLAUDE.md",
       "rule": "TASK_TICK_BRANCH.eject_unticks"
     },
     {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/why.md",
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
       "rule": "TASK_TICK_BRANCH.eject_unticks"
     },
     {

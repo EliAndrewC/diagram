@@ -20,8 +20,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   it may not file are named with the command that files them.
 - `pause_silences`: under `make pool-pause` no pick is offered and each filing is held. What it does to the Stop's lane rules is
   `COORDINATOR_KEPT_AWAKE.pause_holds_wake`'s, to a lane hold's reminder `LANE_HOLD_RELEASED.stale_bound`'s.
-- `soft_cap_starts_nothing`: at the weekly soft cap the runner writes the pool's pause itself and briefs no new task; builders at work,
-  their resumes, repairs, fix-ups and batches go on.
+- `soft_cap_starts_nothing`: at the login's weekly soft cap the runner writes the pool's pause itself and briefs no new task; builders at
+  work, their resumes, repairs, fix-ups and batches go on. Builders on an API key are `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`'s.
 - `run_list`: under `make pool-run` only its tasks, in order, and any owed lane repair are picks; filings are held, a
   close-out's fix round for its own brief, but the session's other tooling or bug filings and `FOLLOW`'s joins.
 - `refused_task_carried`: a run list set over another takes onto its end each open task whose brief the runner was refused under the old
@@ -39,7 +39,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `runner_dispatches`: at `run-dispatch` = `runner` promotion's runner (validation's where hand-ins skip `staging`) briefs, while memory
   has room, promotion's red repairs, stopped tasks, then the run list, else the ranking; and starts a session in each free research place
   (`research-trees`, 3, a GUESS) that has work. It restarts a builder twice, then only on the `restart-review` agent's CONTINUE or `make
-  restart-override`; never one held or stopped by `make run-stop`.
+  restart-override`; never one held or stopped by `make run-stop`. A restart goes on in the tree its
+  task holds, so it is no pick of the ranking.
 - `wake_elsewhere`: a free tree's pick wakes the session by the watchdog alone, `COORDINATOR_KEPT_AWAKE`'s.
 
 **Escape**: none - no turn is held. Instead: brief the pick, or record a decision of `decision_clears` or `pause_silences`;

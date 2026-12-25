@@ -72,6 +72,5 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   no rule can choose between two edits. It covers the merge under `staging` of what goes onto `develop`, a filing's lay onto
   `develop` and the promotion's merge with the filings `develop` took meanwhile. A few other record files have a rule there (the
   archive's index and parts, a `refs.json`, words or lines one side only added); code has none, and no source weighs one for it. An id that
-  a side already held twice is not this merge's doing and is left standing. There is no escape. The refusal names the path. A filing
-  that only adds is laid as an addition all the same, and one that waits needs nothing done. A promotion that reports a conflict is
-  tried again once `develop` moves, or passed by the next snapshot, which holds the filings.
+  a side already held twice is not this merge's doing and is left standing. There is no escape, and nothing needs
+  doing: the refusal names the path, and the work is taken up again without anyone's step.

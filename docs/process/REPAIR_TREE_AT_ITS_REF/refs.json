@@ -27,6 +27,7 @@
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/task_brief/src/builder_brief/taking.rs",
     "rust/gate/crates/task_tree/src/builder_tree/keep.rs",
     "rust/gate/crates/task_tree/src/builder_tree/rehand.rs",

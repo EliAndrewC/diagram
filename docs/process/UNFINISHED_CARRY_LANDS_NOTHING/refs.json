@@ -107,6 +107,7 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",

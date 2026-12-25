@@ -24,4 +24,5 @@ a new task would wait for `staging` to run green, and a red `staging` makes that
   - What the landing would refuse is asked again of the commit laid, since `staging` may hold a review that `develop` lacks.
 - `green_promoted_over_filings`: filings reach `develop` all day, so a promotion that gave way to each would throw away minutes of green
   checks for a change they do not read. The merged tree itself was run by no check; that is accepted because all it adds to the green one
-  is the record. A move by code is no such case: that code has not been checked with the snapshot's.
+  is the record. A move by code is no such case: that code has not been checked with the snapshot's. A green kept over a conflict may
+  also be passed by the next snapshot, which holds the filings.

@@ -83,6 +83,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/wait_reply/src/wait_reply.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",

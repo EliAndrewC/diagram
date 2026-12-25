@@ -21,5 +21,5 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   and the edit goes into its archive part; the merge does not stop for it.
 - `branch_merges_ruled_alike`: a tool's merge of `staging` and `develop` merges `specs/*/tasks.md` by task block and `specs/*/plan.md` by
   section, and lays a task block both sides hold once, also where git reports no conflict. Where the two copies of a block differ, or
-  no rule covers a conflicted path, the merge is not made: a filing that does more than add waits
-  for the promotion, a promotion reports the conflict.
+  no rule covers a conflicted path, the merge is not made. What follows is `FILING_STRAIGHT_TO_DEVELOP`'s: `conflict_laid_as_addition`
+  for a filing, `green_promoted_over_filings` for a promotion.

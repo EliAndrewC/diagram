@@ -271,6 +271,8 @@
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/CLAUDE.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/audits/build-slot.md",
     "docs/process/audits/builder-cpu-priority.md",

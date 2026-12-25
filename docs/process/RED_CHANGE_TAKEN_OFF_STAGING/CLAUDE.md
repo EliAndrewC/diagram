@@ -5,8 +5,9 @@ The branch is `staging`, or `develop` for a red of its own; a validation batch's
 
 - `ejected_by_revert`: the change is taken out by one revert commit on the branch's tip, and the branch moves forward onto it. No branch
   is rewritten. A change whose code is out already is not reverted again.
-- `record_stays`: the revert takes back code alone. Everything under `specs/` and the review ledger stay as the tip has them, but for a
-  record file the red was placed on, which is reverted too.
+- `record_stays`: the revert takes back code alone. Everything under `specs/` and the review ledger stay as the tip has them, but for two
+  things: a record file the red was placed on, which is reverted too, and a task's tick with the arbiter's fix rows it wrote, which
+  `TASK_TICK_BRANCH.eject_unticks` takes back.
 - `later_work_carried_back`: where the revert stops on lines a later hand-in changed, that hand-in is reverted with it, newest first,
   then carried back onto the new tip. One that does not come back clean is ejected under the same repair.
 - `fixed_on_top_instead`: nothing is reverted where `develop` holds the change, or where the revert would touch a file the change never

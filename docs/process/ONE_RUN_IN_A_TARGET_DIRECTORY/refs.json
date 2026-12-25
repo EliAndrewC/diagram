@@ -36,6 +36,7 @@
     "docs/process/COMPILER_PLACES_SHARED/history.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/rustc/src/rustc/runlock.rs",
     "rust/gate/crates/rustc/src/rustc/tests/runlock.rs"
   ],

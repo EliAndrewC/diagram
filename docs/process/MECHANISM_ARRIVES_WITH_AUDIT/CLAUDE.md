@@ -24,7 +24,8 @@ check misreads as a mechanism; recorded in the guard log. It opens `entry_whole`
 - `delta_alone`: only what the work adds to its base is judged; a rename, or a constant or call moved, adds nothing.
 - `asked_at_landing`: `make static` and the push ask it, and the lane's direct route to main before its push. A builder's checks and the
   hand-in do not.
-- `filing_asked`: `make file-staged` asks it before `staging` moves, unless the filing stays under `specs/`.
+- `filing_asked`: `make file-staged` asks it before `staging` moves, unless the filing stays under `specs/`. A refusal, which the
+  escape above passes here too, does to the filing what `LANDING_TAKES_FINISHED_WORK.filing_holds_back` says.
 - `adder_named_last`: a refusal opens with what it found and ends with the last of it, the entry to write between: each thing's name and
   the file adding it (for a landing script, the script's own path alone, not its caller), each entry malformed, each measurement unnamed.
 - `prose_by_hand`: a rule written in prose is not detected; its entry is written when the rule is, or when someone finds it missing.

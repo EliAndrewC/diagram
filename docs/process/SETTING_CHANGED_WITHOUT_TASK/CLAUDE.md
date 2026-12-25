@@ -11,7 +11,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   reader names it as text. It has a row in the compiled `built_in.json` too only where the shared crates' own code names it.
 
 **Refused** by `make tiers SET=`, nothing written: no reason, a tree other than the coordinator's, a name not on the list, a value the
-setting does not take or already has, and `start-base` `develop` together with `hand-in-base` `origin`. No escape: give what the
+setting does not take or already has, and a pair of values another decision bars (`WORK_COMPARED_WITH_DEVELOP.starts_at_develop`). No escape: give what the
 refusal names. That a task was filed for a mere change of number is refused by no tool.
 
 Which value a setting should hold, and on whose word it moves, is the decision it belongs to: `MEASURED_MAX_BUILDERS` for the builders.

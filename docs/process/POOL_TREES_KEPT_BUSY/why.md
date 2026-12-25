@@ -76,7 +76,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   the GM's own pause never lifts itself (unexplained: the source names only the soft cap's pause).
 - **`soft_cap_starts_nothing`: the runner's builders are headless and read no usage of their own**, so nothing else holds them to the cap.
   The GM set what goes on under it. The newest live reading of any session counts, the machine having one login. The pause is
-  written once a list, account and cap, so one the session lifted is not written again; on an API key, `BUILDER_ACCOUNT_BY_KNOB`'s.
+  written once a list, account and cap, so one the session lifted is not written again.
 - **`run_list`: a chosen set is worked in the GM's order without pausing the pool and briefing each task by hand.** While
   `make pool-run` stands, only its tasks are picks, in its order, a listed task's own lane repairs with them: a READY entry off
   the list is offered by no wake, and a listed task with no queue line is named. An owed lane repair is offered first whatever the list,

@@ -87,10 +87,14 @@
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
     "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
     "docs/process/PAID_CI_RUN_CONDITIONS/why.md",
     "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
@@ -301,6 +305,14 @@
   "rules": [
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/CLAUDE.md",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {

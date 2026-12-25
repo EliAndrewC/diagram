@@ -111,6 +111,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
     "docs/records/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
     "docs/records/review-ledger/2026-12-100.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-99.md",
     "rust/gate/crates/land_hand_in/src/hand_in/kept_work.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/kept_work/tests.rs",

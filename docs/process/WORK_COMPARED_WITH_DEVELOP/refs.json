@@ -88,8 +88,11 @@
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_CALIBRATION/history.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/audits/start-base.md",
     "docs/process/hand-edit-checklist.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/checks/src/checks/main_refs.rs",
     "rust/gate/crates/checks/src/checks/main_refs/tests.rs",
     "rust/gate/crates/core/src/delta_base.rs",
@@ -232,6 +235,10 @@
     {
       "file": "Makefile",
       "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
       "file": "docs/process/audits/start-base.md",

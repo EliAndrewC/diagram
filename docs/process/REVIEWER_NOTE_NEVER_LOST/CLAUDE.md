@@ -9,8 +9,8 @@ named idents, or `DECLINED` with its reason.
 - `coverage_lost_with_reason`: an item goes back to `UNCOVERED` only with a dated reason added to its row's `returns`. One split into
   an `UNCOVERED` part needs that, or a recorded ruling that it was covered only in part.
 - `row_never_removed`: a row is never taken out, nor a return once recorded. An item no longer wanted is `DECLINED` with its reason.
-- `asked_at_filing`: `make file-staged` asks the same check where a filing touches the notes, the ledger or what they point at. A
-  refusal stops the filing and `staging` does not move.
+- `asked_at_filing`: `make file-staged` asks the same check where a filing touches the notes, the ledger or what they point at.
+  What a refusal does to the filing is `LANDING_TAKES_FINISHED_WORK.filing_holds_back`'s.
 - `one_place_for_notes`: a new note is written in `docs/process/reviewer-notes.md` or its parts alone, and other files point at it. No
   tool holds this.
 - `coverage_judged_when_asked`: whether a decision speaks to the note it is said to cover is judged by the `coverage-check` agent, 8

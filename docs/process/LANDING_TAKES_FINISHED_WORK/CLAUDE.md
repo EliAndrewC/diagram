@@ -18,5 +18,5 @@ A push lands only a feature's finished work, and a filing puts on `staging` only
   brings it, a refusal of the plan gate, spec-lint, the research pointers or the conflict markers, or a GM question owed
   escalation-check - nor a reviewer note pointing into one; the held directory stays in the filing tree. A filing that would
   turn red a check of the whole tree - process idents, process coverage, GM attributions, money, the audit register - stops
-  with `staging` unmoved. What it would lay onto `develop` is asked the same, and waits for the promotion where refused. No escape: do the step its line names,
-  and a later filing takes it.
+  with `staging` unmoved. What waits on its way to `develop` is `FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break`'s. No
+  escape but the audit register's own (`MECHANISM_ARRIVES_WITH_AUDIT`): do the step its line names, and a later filing takes it.
