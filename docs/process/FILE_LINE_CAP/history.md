@@ -58,3 +58,12 @@
 - **Taken**: the text stands, decided before the conversion ("code in any language the tree holds, by its extension or its `#!` line"), and the code is to follow, filed as 522 T85.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a script over 1,000 lines named with an unlisted extension clears `make quick`, the gate and the push unread.
 - **Reopens**: a file with an unlisted extension and a `#!` first line turns out to be data or a document, not code, and is refused for its length (522 T85).
+
+## The `#!` line is read whatever the extension (2026-12-24, 522 T85)
+
+- **Weighed**: `every_language_read`: the `#!` line read of every file but a document or data, against more
+  extensions on the list of languages.
+- **Taken**: the `#!` line, for a name with any extension the list lacks. Ten extensions of documents and data are left out by
+  name, and `#![`, which opens a Rust file's attribute, is not a `#!` line. No file in the tree is newly refused.
+- **Rejected**: `.pl` and `.bash` added to the list alone: the next unlisted language would pass unread again.
+- **Reopens**: a file that is data or a document, with an extension not among the ten, is refused for its length.

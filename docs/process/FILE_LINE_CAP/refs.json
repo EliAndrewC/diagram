@@ -35,6 +35,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.every_language_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
       "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
     {

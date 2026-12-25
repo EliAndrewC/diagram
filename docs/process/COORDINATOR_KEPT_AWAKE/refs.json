@@ -420,6 +420,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+    "docs/records/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
     "docs/records/review-ledger/2026-12-33.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs",
@@ -1310,6 +1311,10 @@
     {
       "file": "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs",

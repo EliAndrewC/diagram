@@ -184,6 +184,12 @@ done on a busy day, 5 to 22% on another. Back-outs, for every build started afte
 Falsifier: over a day with this in the trees' tools, promotion's waits by `waits.py` (502 T51's record) not under 4,143 s, against 10,284
 in the day before; or builders' waits for a place, minutes an hour, more than a quarter up on that day's: then the word `one`.
 
+Measured over 2026-12-23T13:00Z to 12-24T13:00Z (511 T60, `docs/records/measurements/2026-12-24/511-t60-lent-places-after/results.md`): neither fired,
+so both places stay kept back. `waits.py` gives 568 s, but it misses the waits of joined builds; with every wait counted promotion waited
+4,320 s, against 11,156 s on the busy day and 4,488 s on the quiet one. Ordinary builds waited 91 minutes an hour, against 143 and 61. The builder
+count and the number of compiler places moved in that day too, so the falls are not all this rule's. Count promotion's waits by that record's
+`outside.py` from now on.
+
 ## The lane takes develop's refresh over (502 T38)
 
 Adopted 2026-12-22. Promotion's runner stood 981.9 s in one wait for the shared tools' lock (its `rebuild` and `rebuilt` lines,

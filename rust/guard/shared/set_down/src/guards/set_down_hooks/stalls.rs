@@ -222,7 +222,7 @@ fn numbered(root: &Path, number: &str) -> Vec<Feature> {
 // work by `live` (the ids of the Stop's `background_tasks`) and whose own transcript has been silent past `bound`, in the order
 // of their ids; and how soon the next such builder still within the bound crosses it. An id with no transcript of its own, as a
 // shell, is never one. A read error names none, which errs toward silence as the idle check's other readers do.
-// PROCESS: SESSION_SET_DOWN_CHECKED
+// PROCESS: GUESS - no process decision owns this naming yet.
 pub(super) fn stalled(
     transcript: &Path,
     root: &Path,

@@ -29,6 +29,7 @@
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
     "docs/process/TASK_APPROACH_ANSWERED/history.md",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/claims-blocks.json",
     "docs/process/feature-work/part-1.md",
     "rust/gate/crates/task_tick/src/set_down.rs",
     "rust/gate/crates/task_tick/src/set_down/tests.rs"
@@ -66,6 +67,10 @@
   "rules": [
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "rule": "FEATURE_RUN_UNATTENDED.set_down_held"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
       "rule": "FEATURE_RUN_UNATTENDED.set_down_held"
     },
     {

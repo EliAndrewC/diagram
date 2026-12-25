@@ -9,9 +9,10 @@ is a check with the remedy in its message, and the remedy is a shape that lets a
 - `every_language_read`: reading a whole file for one part costs the same in any language. A document and data stop outside it:
   pages and Markdown have size checks of their own; for data no source gives a reason. `specs/` is a record of past work, which no
   session loads as code; the hand-made maps under `legacy-hand-authored-pool/` are frozen and must stay untouched; another
-  worktree's files are for that tree to answer for. A language is recognized from a fixed list of extensions, so a new one passes
-  unread until it is added. The check reads the `#!` line only of a file whose name has no extension, so a script with an unlisted
-  extension passes unread; this falls short of the rule.
+  worktree's files are for that tree to answer for. A language is recognized from a fixed list of extensions, and a
+  script with any other extension, or none, by its `#!` line. So a file in a language not on the list passes unread only where it
+  has no `#!` line, until its extension is added. A document or data that opens with `#!` is still not read: a script saved as
+  `.txt` among measurements is a record of what was run.
 - `split_into_directory`: a split without an index only moves the cost, since a reader would open every part to find the right
   one. The shape was already the project's own, in eighteen packages, when the bar was made. A shell suite keeps its runner and
   sources its cases from files beside it, and a Makefile other than the root one includes `.mk` files. The refusal falls short
