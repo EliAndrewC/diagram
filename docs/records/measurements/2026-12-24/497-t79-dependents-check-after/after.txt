@@ -1,0 +1,27 @@
+all             steps 215 crates 3232 wall  20817 s  waiting  7267 (223 over 0.5 s)  cargo  13274  between  276  units 6243
+1 to 1 crates   steps  32 crates   32 wall   1621 s  waiting   865 (22 over 0.5 s)  cargo    756  between    0  units 365
+2 to 4 crates   steps  47 crates  132 wall   2410 s  waiting   944 (36 over 0.5 s)  cargo   1441  between   25  units 1021
+5 to 9 crates   steps  40 crates  301 wall   2885 s  waiting   642 (28 over 0.5 s)  cargo   2218  between   26  units 1213
+10 to 19 crates steps  35 crates  526 wall   2869 s  waiting   974 (31 over 0.5 s)  cargo   1860  between   35  units 1084
+20 to 99 crates steps  61 crates 2241 wall  11032 s  waiting  3842 (106 over 0.5 s)  cargo   7000  between  190  units 2560
+step wall median 56 s, p90 224, max 916
+  b7 T20 2026-12-20T10:38:27.896Z n 21 wall 916 wait 589 cargo 326 between 0 units 53 red 0
+  b1 T81 2026-12-20T10:38:46.077Z n 28 wall 777 wait 512 cargo 264 between 1 units 76 red 0
+  b5 T83 2026-12-21T07:07:43.553Z n 48 wall 563 wait 300 cargo 260 between 4 units 136 red 0
+  b1 T93 2026-12-21T06:48:45.078Z n 33 wall 555 wait 227 cargo 321 between 7 units 61 red 0
+  b3 T38 2026-12-21T05:43:22.371Z n 66 wall 476 wait 275 cargo 195 between 6 units 73 red 0
+  b3 T91 2026-12-20T12:15:51.361Z n 8 wall 470 wait 351 cargo 118 between 1 units 42 red 0
+  b5 T73 2026-12-20T11:04:28.882Z n 34 wall 447 wait 184 cargo 262 between 1 units 75 red 0
+  b3 T80 2026-12-20T11:11:55.888Z n 18 wall 400 wait 306 cargo 93 between 1 units 50 red 0
+  b6 T20 2026-12-20T17:23:48.025Z n 32 wall 379 wait 251 cargo 125 between 3 units 36 red 0
+  b2 T91 2026-12-20T15:50:42.112Z n 21 wall 363 wait 160 cargo 201 between 2 units 50 red 0
+build     lines' seconds, all builder-checks: 54121
+test      lines' seconds, all builder-checks: 35467
+check     lines' seconds, all builder-checks: 15933
+lint      lines' seconds, all builder-checks: 0
+format    lines' seconds, all builder-checks: 1265
+slot-wait lines' seconds, all builder-checks: 28840
+5 and over      steps 136 crates 3068 wall  16786 s  waiting  5458 (165 over 0.5 s)  cargo  11077  between  251  units 4857
+a joined call   steps 123 crates 2862 wall  14606 s  waiting  4172 (135 over 0.5 s)  cargo  10186  between  248  units 4653
+none joined     steps  13 crates  206 wall   2180 s  waiting  1285 (30 over 0.5 s)  cargo    891  between    4  units 204
+none, 0 units   steps  10 crates  123 wall     40 s  waiting     0 (0 over 0.5 s)  cargo     38  between    2  units 0

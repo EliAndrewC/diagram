@@ -10,8 +10,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/06-t75-to-t77.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T79 [kind: docs/tooling] 497 T76's falsifier: a day after it is on develop, the dependents' compile step of make builder-checks (check --dependents) read over every check with five or more dependents, waits counted, by steps.py in docs/records/measurements/2026-12-20/497-t76-dependents-check, beside its before (178 steps of five or more, 61,604 s, 37,595 of them waiting, over the day to 2026-12-20T09:50Z); not lower a step: back to one call a crate. One reading with T75's, the same checks' next step
-      research: rendering
 - [ ] T88 [kind: local/tooling] a light tree's hand-in is turned back by a row taken out of docs/settings/md-size-baseline.jsonl: 496 T14, two .md files and that one removed row, was turned back on 2026-12-20 at 07:38Z (refs/l7r/keep/496-T14-light, dc83de6c83), as a document shortened under the size bar drops its row. comments_only in rust/gate/crates/core/src/comment_form/only.rs reads rows only taken out as a document for docs/settings/process-citation-baseline.jsonl alone (BASELINE, pruned); it takes the size baseline by the same rule, a row added or changed still code
       research: rendering
 - [ ] T97 [kind: docs/tooling] read develop's refreshes again two days after T91 is live: whether a critical build still waits for tokens others borrowed, which a cargo keeps while it has crates ready (docs/process/audits/build-slot/part-3.md, 'A critical build grows first'; rust/gate/crates/rustc/src/rustc/slot/pool.rs). One past 5.9 min beside other builds: stop lending the critical path's two tokens
