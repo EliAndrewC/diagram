@@ -80,8 +80,8 @@ one, never a path, since closing moves the file. In a header a bare number or a 
 - A filing that only adds files goes onto `develop` at once, waiting for no promotion: a new feature, a new standalone task, a new task of a
   feature that stands.
 - Any other change of a feature goes through `staging` and reaches `develop` at the next promotion: its spec, its plan, a task that stands,
-  words added to its `request.md`. Until F498.T16 lands, such a change is laid on `develop` at once too where it touches the record alone
-  and merges cleanly (`docs/process/FILING_STRAIGHT_TO_DEVELOP/`).
+  words added to its `request.md`. One filing that does both waits whole, so file a new task apart from such a change
+  (`docs/process/FILING_STRAIGHT_TO_DEVELOP/`).
 
 ## The trial form, dropped (438; dropped by 502 T20)
 

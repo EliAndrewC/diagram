@@ -43,6 +43,7 @@ mod light;
 mod lock_wait;
 mod merge_back;
 mod moved;
+mod new_files;
 mod onto_staging;
 mod owed_pass;
 mod own_home;

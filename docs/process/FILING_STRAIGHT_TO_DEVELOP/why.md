@@ -1,27 +1,22 @@
 A builder's tree starts at `develop`, and a task whose line `develop` lacks is passed over when work is handed out. Left to the promotion,
 a new task would wait for `staging` to run green, and a red `staging` makes that wait unbounded, for a file no check of code reads.
 
-- `record_laid_at_once`: the line is drawn at the record because the promotion's checks are there for code, and a filing of the record
-  holds no engine code and no Rust. What the filing owes was asked on its way to `staging`.
-  - One other path holds the whole filing back, not its part: no source gives a reason for not splitting it.
-  - A decision's `refs.json` is made from the whole tree. Were it a ground to wait, no line naming a decision could be filed at once; were
+- `new_files_laid_at_once`: the line is drawn at new files because no other writer changes them: laid at once they conflict with nothing,
+  then or at the promotion. A changed line has two versions, and only the merge on `staging` can say which holds. The GM drew it there: a new
+  feature or task is "entirely about new files", and a change of a feature that stands "probably does need to" go through `staging`.
+  - A file that stands holds the whole filing back, not its part: a new task filed with a change of its feature may rest on that change.
+  - The review ledger and the audits change no feature, and wait too: one question is asked of every filing, with no exception.
+  - A decision's `refs.json` is made from the whole tree. Were it a ground to wait, no task naming a decision could be filed at once; were
     `staging`'s copy laid, it would be wrong on `develop`, and a landing of `develop` would be refused for it.
   - With `start-base` at `origin` trees do not start at `develop`, so nothing is laid and nothing said.
 - `own_change_alone`: a hand-in's line belongs with its code: on `develop` alone it would say a thing is built that is not there.
   `staging` takes the commit first because the promotion moves `develop` along `staging`; a `develop` that `staging` lacked would stop it.
-- `conflict_laid_as_addition`: tasks of one feature share files, so two filings that have nothing to do with each other conflict at the
-  end of the same `tasks.md`, `plan.md` or `queue.txt`. A new task is new whichever text stands beside it. A changed line has two versions, and
-  only the merge on `staging` can say which holds.
-  - A change of what stands that merges without a conflict is laid too: the ground to wait is the conflict,
-    not the change. That is what the code does, not a ruling; an open task is to send such a change through `staging`.
-  - The rule is a stopgap. Once every task is a file of its own no two filings share one, and the code of this rule goes.
 - `waits_where_it_would_break`: each ground is a `develop` that would then be wrong, or would turn a later batch red.
-  - A close or a reopening moves a feature's files, where the lay is made for files added or edited.
-  - git's merge can read a doubled task line taken out of `staging` as the removal of the one copy `develop` holds, which would take the
-    task from both.
-  - The plan check judges a ticked task by its review record and its plan section, so a tick laid without them makes the next snapshot
-    red. The missing record is not laid beside it, since the filing it came in was held off `develop` for a reason.
+  - A task laid where its feature does not stand would make a second directory of the feature. A new feature's path is right in one layout of
+    `specs/` alone; a standalone task has one path in both, so it is not held.
+  - The plan check judges a ticked task by its review record, which may be on `staging` alone, so a task finished as it is filed waits.
   - What the landing would refuse is asked again of the commit laid, since `staging` may hold a review that `develop` lacks.
+  - `staging` lacks `develop`'s tip only after a move of `develop` by hand; the merge would carry in work that is no filing's.
 - `green_promoted_over_filings`: filings reach `develop` all day, so a promotion that gave way to each would throw away minutes of green
   checks for a change they do not read. The merged tree itself was run by no check; that is accepted because all it adds to the green one
   is the record. A move by code is no such case: that code has not been checked with the snapshot's. A green kept over a conflict may

@@ -1,4 +1,4 @@
-// Where `start-base` is `develop`, a spec-only filing goes onto `develop` at once, `staging` holding it, so its task is offered while
+// Where `start-base` is `develop`, a filing that only adds files goes onto `develop` at once, `staging` holding it, so its task is offered while
 // `staging` stands ahead of `develop` and red. Were it to wait for the correctness tier to promote `staging`, a red `staging` would make
 // that wait unbounded. A filing carrying code still waits for the promotion.
 
@@ -12,6 +12,14 @@ use super::{with_task, World, TASKS_MD};
 
 const AT_DEVELOP: &str =
     "{\"hand-in-base\": {\"state\": \"staged\"}, \"start-base\": {\"state\": \"develop\"}}\n";
+
+// A new task's file, its path and its text.
+fn new_task(w: &World, id: &str) -> [String; 1] {
+    let path = format!("specs/451-x/tasks/F451.{id}.md");
+    let text = format!("---\nid: F451.{id}\ntitle: filed\nkind: local/tooling\n---\n\nWhy.\n");
+    put(&w.root, &path, &text);
+    [path]
+}
 
 // A clone at `start-base` `develop`, `develop` at `staging`'s tip, then a hand-in of code on `staging` the tier has not promoted -
 // `staging` ahead of `develop`, as it stands while its snapshot is red.
@@ -29,12 +37,12 @@ fn holds(w: &World, a: &str, b: &str) -> bool {
         .success()
 }
 
-// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
 #[test]
-fn a_spec_only_filing_is_on_develop_at_once_while_staging_stands_ahead_and_red() {
+fn a_new_task_is_on_develop_at_once_while_staging_stands_ahead_and_red() {
     let (w, d) = ahead("file-staged-develop");
-    put(&w.root, TASKS_MD, &with_task("T10"));
-    let said = file(&w.root, "451: T10 filed", &[], None);
+    let own = new_task(&w, "T10");
+    let said = file(&w.root, "451: T10 filed", &own, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     // offered at once: develop, where the task's tree starts, holds its line
     let out = said.stdout;
@@ -55,12 +63,8 @@ fn a_spec_only_filing_is_on_develop_at_once_while_staging_stands_ahead_and_red()
     assert_eq!(w.rev("HEAD"), w.rev(STAGING));
     assert!(git(&w.root, &["log", "-3", "--format=%s"]).contains("451: T10 filed"));
     // a second filing goes the same way, onto develop's new tip
-    put(
-        &w.root,
-        TASKS_MD,
-        &with_task("T10").replace("T10 filed\n", "T10 filed\n- [ ] T11 filed\n"),
-    );
-    let said = file(&w.root, "451: T11 filed", &[], None);
+    let own = new_task(&w, "T11");
+    let said = file(&w.root, "451: T11 filed", &own, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let (out, on) = (
         said.stdout,
@@ -70,22 +74,22 @@ fn a_spec_only_filing_is_on_develop_at_once_while_staging_stands_ahead_and_red()
     assert!(holds(&w, DEVELOP, STAGING));
 }
 
-// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once.
 #[test]
 fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_nothing_moves() {
     let (w, d) = ahead("file-staged-develop-code");
-    put(&w.root, TASKS_MD, &with_task("T10"));
+    new_task(&w, "T10");
     put(&w.root, "rust/lib.rs", "fn a() { 1; }\n");
     let said = file(
         &w.root,
         "451: T10 filed with code",
-        &["rust/lib.rs".to_owned()],
+        &["rust/lib.rs", "specs/451-x/tasks/F451.T10.md"].map(str::to_owned),
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(w.rev(DEVELOP), d);
     let out = said.stdout;
-    let waits = out.contains("not put onto develop at once: it carries rust/lib.rs, not spec-only");
+    let waits = out.contains("not put onto develop at once: it changes rust/lib.rs, which stands");
     assert!(waits, "{out}");
     // at start-base origin the tree starts at the clone's HEAD: a filing leaves develop as it stands, and says nothing of it
     let (w, d) = ahead("file-staged-develop-origin");

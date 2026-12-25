@@ -1,44 +1,36 @@
-// A spec-only filing goes onto `develop` at once. Where `start-base` is `develop`, a handout's tree starts at `develop` and a task
-// whose line `develop` lacks is passed over. Without this, such a task would wait until the correctness tier promotes `staging`, and a
-// red `staging` makes that wait unbounded.
+// A filing that only adds files goes onto `develop` at once: a new feature, a new standalone task, a new task of a feature that stands
+// (498 FR-014). Where `start-base` is `develop`, a handout's tree starts at `develop` and a task `develop` lacks is passed over. Without
+// this, such a task would wait until the correctness tier promotes `staging`, and a red `staging` makes that wait unbounded.
 //
-// [`filed`] runs once `make file-staged` has moved `staging` from `tip` to `to`. Where every path that move changed is spec-only
-// ([`spec_only`]: the record of the work, no engine code and no Rust), it lays the move's change onto `develop`'s tip as a commit of
-// its own. That is a three-way merge with `tip` as base, so a line a hand-in wrote on `staging` stays off `develop`; a conflicted
-// `specs/*/tasks.md` or `plan.md` is settled by `spec_files.rs`'s rules. `staging` takes the commit by a merge first, so that
-// `staging` always holds `develop`, and then `develop` is moved onto it by the swap.
+// [`filed`] runs once `make file-staged` has moved `staging` from `tip` to `to`. Where that move only adds files (`new_files.rs` says which
+// do), they are put on `develop`'s tip as they stand, a commit of its own. No text is merged, since `develop` holds none of them.
+// `staging` takes the commit by a merge first, so that `staging` always holds `develop`, and then `develop` is moved onto it by the swap.
 //
 // `develop` stays as it stood, and one line says that the filing waits for the promotion, where:
-// - the filing changes any path that is not spec-only;
-// - it closes or reopens a feature, which moves the feature's directory (`file_staged/settled.rs`);
-// - `staging`'s tip before the filing does not hold `develop`, or `staging` cannot take the laid commit;
-// - its change does not lay onto `develop`, unless it only adds: tasks, their plan sections, queue lines or words at the end of
-//   request.md are then put into `develop`'s own copies (`additions.rs`);
-// - it would put a second task line there for one id, or take off a task line `staging` still holds;
-// - it ticks a task whose record or plan section waits on `staging` (`record.rs`);
+// - the filing changes a file that stands, takes one away, or adds one of another kind;
+// - `develop` cannot take a file it adds as the file of the same task or feature (`new_files.rs`);
+// - `staging` does not hold `develop`, which a move of it by hand leaves so, or cannot take the laid commit;
+// - it would put a second task line there for one id;
 // - the landing's first pass would refuse `develop` for it (`file_staged::refused_on_develop`);
-// - the swap was lost to another writer.
+// - the swap was lost past [`TAKE_TRIES`]. Lost to another filing made at the same moment, it is asked again on the tip that stands.
 //
-// A task line that a hand-in wrote is no part of a filing: it reaches `develop` with its code, at the promotion.
 // `make file-staged` commits, beside a change, the `refs.json` of each ident the change touched. Such a file ([`regenerated`]) does not
-// hold the filing back, or no line naming an ident could be filed at once. It is not laid either: it is made from the whole tree, so
+// hold the filing back, or no task naming an ident could be filed at once. It is not laid either: it is made from the whole tree, so
 // `staging`'s copy would be wrong on `develop`. `develop` takes a copy written from its own tree with the filing laid (`refs.rs`), or a
-// file the filing adds or removes would leave the list of an ident that names it stale there, and a landing of `develop` would be
-// refused. Where two copies meet in a merge, the list is written again from the merged tree.
+// file the filing adds would be missing from the list of an ident that names it there, and a landing of `develop` would be refused. Where
+// two copies meet in a merge, the list is written again from the merged tree.
 //
 // [`promote`] is the move of the correctness tier, `develop`'s other writer, to a snapshot it ran green. Where filings moved
-// `develop` meanwhile, by spec-only commits alone, the snapshot and `develop`'s tip are merged, `staging` takes the merge and `develop`
-// moves onto it. A move by anything else is the caller's to report ([`Unmoved::Moved`]), and so is a merge that stops, with what
-// conflicts ([`Unmoved::Conflict`]). The merge is made wherever the green commit lacks `develop`'s tip, not only where `develop` moved
-// during the run: the first prefix of a bisection can lack a filing taken before the snapshot.
+// `develop` meanwhile, by spec-only commits alone ([`spec_only`]: the record of the work, no engine code and no Rust), the snapshot and
+// `develop`'s tip are merged, `staging` takes the merge and `develop` moves onto it. A move by anything else is the caller's to report
+// ([`Unmoved::Moved`]), and so is a merge that stops, with what conflicts ([`Unmoved::Conflict`]). The merge is made wherever the green
+// commit lacks `develop`'s tip, not only where `develop` moved during the run: the first prefix of a bisection can lack a filing taken
+// before the snapshot.
 //
-// Where the two copies of a task's block differ, no rule chooses between them (`carry/once.rs`). A filing that meets such a block waits
-// for the promotion, unless it lays as an addition; a promotion that meets one is an [`Unmoved::Conflict`].
+// Where the two copies of a task's block differ, no rule chooses between them (`carry/once.rs`), and a promotion that meets one is an
+// [`Unmoved::Conflict`].
 
-use std::collections::BTreeSet;
 use std::path::Path;
-
-use l7r_records::features::{lookup, spec_dir};
 
 use super::branches::{self, short, Swap, DEVELOP, STAGING};
 use super::take_main::TAKE_TRIES;
@@ -47,7 +39,7 @@ use refs::regenerated;
 
 // Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
 // ([`l7r_paths::coordinator::kept_path`]: the review ledger).
-// PROCESS: FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings
 #[must_use]
 pub fn spec_only(path: &str) -> bool {
     path.starts_with("specs/")
@@ -157,30 +149,16 @@ impl Track {
         match self {
             Self::Silent => String::new(),
             Self::Waits(why) => format!("file-staged: not put onto develop at once: {why} - its tasks wait for the correctness tier to promote {STAGING} (468 T186)\n"),
-            Self::Moved { from, to, .. } => format!("file-staged: spec-only, so put onto develop at once, {} -> {} (468 T192): its tasks are offered now\n", short(from), short(to)),
+            Self::Moved { from, to, .. } => format!("file-staged: it only adds files, so put onto develop at once, {} -> {} (498 T16): its tasks are offered now\n", short(from), short(to)),
         }
     }
-}
-
-// The first feature of the paths `changed` that `from` holds in one folder and `to` in another.
-// PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break
-fn moves_feature(tree: &Path, from: &str, to: &str, changed: &[String]) -> Option<String> {
-    let names: BTreeSet<&str> = changed
-        .iter()
-        .filter_map(|p| spec_dir::feature_of(p).map(|(name, _)| name))
-        .collect();
-    let at = |rev: &str, name: &str| lookup::feature(lookup::At::Rev(tree, rev), name).ok();
-    let found = names.into_iter().find(|name| {
-        at(from, name).is_some_and(|was| at(to, name).is_some_and(|now| was.path != now.path))
-    });
-    found.map(str::to_owned)
 }
 
 // The fast track of a filing that moved `staging` from `tip` to `to` (the file's opening comment), in `tree`, a tree of the clone.
 //
 // # Errors
 // A git call that fails.
-// PROCESS: FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break
 pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
@@ -191,109 +169,77 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     ) {
         return Ok(Track::Silent);
     }
-    let Some(d) = branches::tip(tree, DEVELOP)? else {
-        return Ok(Track::Silent);
-    };
-    if !holds(tree, &d, tip)? {
-        return Ok(Track::Waits(format!(
+    for _ in 0..=TAKE_TRIES {
+        let Some(d) = branches::tip(tree, DEVELOP)? else {
+            return Ok(Track::Silent);
+        };
+        if let Some(track) = tried(tree, [tip, &d, to])? {
+            return Ok(track);
+        }
+    }
+    Ok(Track::Waits(format!(
+        "the swap of {DEVELOP} was lost {} times running",
+        TAKE_TRIES + 1
+    )))
+}
+
+// [`filed`] tried on `develop`'s tip `d`: none where another writer moved `develop` as its swap was made.
+fn tried(tree: &Path, [tip, d, to]: [&str; 3]) -> Result<Option<Track>, String> {
+    let waits = |why: String| Ok(Some(Track::Waits(why)));
+    // read after `develop`: another filing moves `staging` first, so what stands now holds the `develop` it moved
+    let now = branches::tip(tree, STAGING)?.unwrap_or_default();
+    if !holds(tree, d, &now)? {
+        return waits(format!(
             "{STAGING} {} does not hold develop {}",
-            short(tip),
-            short(&d)
-        )));
+            short(&now),
+            short(d)
+        ));
     }
-    let names = must(tree, &["diff", "--no-renames", "--name-only", tip, to])?;
-    let (lists, rest): (Vec<String>, Vec<String>) =
-        lines(&names).into_iter().partition(|p| regenerated(p));
-    // a close or a reopening moves files, where a filing put onto `develop` at once only adds or edits them (498 FR-014)
-    if let Some(name) = moves_feature(tree, tip, to, &rest) {
-        return Ok(Track::Waits(format!(
-            "it moves feature {name} between the open and the closed ones"
-        )));
-    }
-    if let Some(p) = rest.iter().find(|p| !spec_only(p)) {
-        return Ok(Track::Waits(format!("it carries {p}, not spec-only")));
-    }
-    // the filing without the refs its door regenerated: a commit no branch holds, made only to be one side of the merge
-    let laid = if lists.is_empty() {
-        to.to_owned()
-    } else {
-        let of = spec_files::as_at(tree, to, tip, &lists)?;
-        commit(
-            tree,
-            &of,
-            &[tip],
-            "file-staged: the filing without the refs its door regenerated (490 T72)",
-        )?
+    let files = match new_files::alone(tree, [tip, d, to])? {
+        Ok(files) => files,
+        Err(why) => return waits(why),
     };
-    let of = match spec_files::merged(tree, Some(tip), &d, &laid)? {
-        Ok(of) => of,
-        // a filing that only adds is put into develop's own copies
-        Err(why) => match additions::laid(tree, tip, &d, &laid) {
-            Ok(of) => of,
-            Err(more) => {
-                return Ok(Track::Waits(format!(
-                    "its change does not lay onto develop {} cleanly: {why}; not laid as an addition: {more}",
-                    short(&d)
-                )))
-            }
-        },
-    };
-    if of == must(tree, &["rev-parse", &format!("{d}^{{tree}}")])? {
-        return Ok(Track::Silent);
+    if files.is_empty() {
+        return Ok(Some(Track::Silent));
     }
-    let of = refs::fresh(tree, &d, &of)?;
-    let msg = format!(
-        "file-staged: staging's {} laid onto develop {}, spec-only (468 T192)",
-        short(to),
-        short(&d)
-    );
-    let f = commit(tree, &of, &[&d], &msg)?;
-    let taken = super::taken_ids::introduced(tree, &d, &f)?;
+    let f = laid(tree, d, to, &files)?;
+    let taken = super::taken_ids::introduced(tree, d, &f)?;
     if !taken.is_empty() {
-        return Ok(Track::Waits(format!(
+        return waits(format!(
             "it would put a task id on a second task line on develop: {}",
             taken.join("; ")
-        )));
-    }
-    // git's merge can read a duplicate line taken out of `staging` as the removal of develop's one copy of it
-    let lost = super::taken_ids::lost(tree, &d, to, &f)?;
-    if !lost.is_empty() {
-        return Ok(Track::Waits(format!(
-            "it would take off develop the task line of {}, which staging still holds",
-            lost.join(", ")
-        )));
-    }
-    // a tick whose task's record or plan section waits on `staging` waits with it
-    let awaited = record::awaited(tree, &d, to, &f)?;
-    if !awaited.is_empty() {
-        return Ok(Track::Waits(format!(
-            "it would tick on develop {}",
-            awaited.join("; ")
-        )));
+        ));
     }
     // what the landing's first pass would refuse of `develop` for this move, asked of the commit laid there, which `staging`'s
     // own judgment of the filing (`file_staged/held.rs`) does not read: a review or a verdict it leaned on may stand on `staging` alone
-    let refused = super::file_staged::refused_on_develop(tree, &d, &f)?;
+    let refused = super::file_staged::refused_on_develop(tree, d, &f)?;
     if !refused.is_empty() {
-        return Ok(Track::Waits(format!(
+        return waits(format!(
             "the landing's first pass would refuse develop for it: {refused}"
-        )));
+        ));
     }
     let staging = match under_staging(tree, &f, &[to])? {
         Ok(s) => s,
-        Err(why) => return Ok(Track::Waits(why)),
+        Err(why) => return waits(why),
     };
-    Ok(match branches::advance(tree, DEVELOP, &f, &d)? {
-        Swap::Moved => Track::Moved {
-            from: d,
-            to: f,
-            staging,
-        },
-        Swap::Lost(stands) => Track::Waits(format!(
-            "develop was moved meanwhile (to {})",
-            short(&stands)
-        )),
-    })
+    let moved = branches::advance(tree, DEVELOP, &f, d)? == Swap::Moved;
+    Ok(moved.then(|| Track::Moved {
+        from: d.to_owned(),
+        to: f,
+        staging,
+    }))
+}
+
+// The commit on `d` that holds the new `files` as `to` has them, and the idents' lists written with them there.
+fn laid(tree: &Path, d: &str, to: &str, files: &[String]) -> Result<String, String> {
+    let of = spec_files::with_files(tree, d, to, files)?;
+    let of = refs::fresh(tree, d, &of)?;
+    let msg = format!(
+        "file-staged: staging's {} laid onto develop {}, new files alone (498 T16)",
+        short(to),
+        short(d)
+    );
+    commit(tree, &of, &[d], &msg)
 }
 
 // Puts onto `develop` a commit `c` of spec-only paths that was made on its tip `d`: the tick of a task that took the direct route, its
@@ -393,8 +339,7 @@ pub fn promote(
     Ok(Err(Unmoved::Moved(now)))
 }
 
-mod additions;
-mod record;
+mod new_files;
 mod refs;
 mod spec_files;
 

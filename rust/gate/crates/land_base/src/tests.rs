@@ -116,22 +116,6 @@ fn a_standing_tree_let_go_is_free_whatever_child_holds_a_copy_of_its_lock() {
     drop(copy);
 }
 
-// Catches a filing's lay that takes off a task line both `develop` and the held filing hold unnamed, or one named that stays.
-#[test]
-fn a_task_line_both_sides_hold_and_the_lay_drops_is_named() {
-    let (_dir, root) = repo("base-lost");
-    let from = git(&root, &["rev-parse", "HEAD"]);
-    put(&root, TASKS_MD, &TASKS.replace("- [ ] T9 nine\n", ""));
-    git(&root, &["commit", "-qam", "T9 gone"]);
-    let to = git(&root, &["rev-parse", "HEAD"]);
-    let lost = crate::taken_ids::lost(&root, &from, &from, &to).unwrap();
-    assert_eq!(lost, ["451 T9"]);
-    // the held side lacking it, it is no loss
-    assert!(crate::taken_ids::lost(&root, &from, &to, &to)
-        .unwrap()
-        .is_empty());
-}
-
 // Catches a spared staged path still counted as a commit somebody began, or every git a step asks not recorded.
 #[test]
 fn a_spared_staged_path_is_no_begun_commit_and_every_git_is_recorded() {

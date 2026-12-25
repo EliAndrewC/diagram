@@ -1,6 +1,6 @@
 // The push table's rows that a feature directory alone can trip, asked of a copy of it: spec-lint, the research pointers and the
 // conflict markers, each by the check's own reading, for the filing that holds back what the landing would refuse
-// (`land_filing`'s `file_staged/held/rows.rs`). A spec-only filing reaches `develop` with no gate run, so without this the lane first
+// (`land_filing`'s `file_staged/held/rows.rs`). A new task or feature reaches `develop` with no gate run, so without this the lane first
 // meets the finding on a whole batch.
 
 use std::path::Path;

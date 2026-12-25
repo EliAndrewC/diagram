@@ -11,7 +11,7 @@
 //    idle, and an `owed` line [`HELD`] for D is written again each time [`HOLD_WAIT_S`] has passed since the last, so that the hold
 //    is neither silent nor said at each poll.
 // 3. D is not fast-forwarded where no `moved` line of the correctness tier names it as a tip the tier ran green ([`ran`]). A filing
-//    that touches only specs goes onto `develop` at once with no tier run (`l7r_gate_land_filing::fast_track`), so no check has
+//    that only adds a task or a feature goes onto `develop` at once with no tier run (`l7r_gate_land_filing::fast_track`), so no check has
 //    read it. Nothing is written: that filing's merge put `staging` ahead of `develop`, so the tier's next snapshot holds D. The
 //    step answers true until the tier has moved `develop` to a tip of its own.
 // 4. Else a filings batch: a `batch` line (`mode` `snapshot`, `changes` empty, [`super::FILINGS`] the number of commits), main

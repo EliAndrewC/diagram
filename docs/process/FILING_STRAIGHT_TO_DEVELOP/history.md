@@ -58,3 +58,16 @@
   - `measurements/results/2026-12-25T06-31-39Z/` - 2,151 filings laid onto `develop` from 2026-12-05 to 2026-12-25; of 496 replies kept that
     say a filing waits, 424 carried a path that is not the record, 59 conflicted and were no addition, and 13 had another ground.
 - **Reopens**: a ground on which a filing waits found in the code that this card does not hold.
+
+## New files alone, and every other change through `staging` (2026-12-25, 498 T16)
+
+- **Weighed**: a filing laid at once by what it touches (the record of the work) with its additions put into `develop`'s own copies of the
+  shared files, or by whether it only adds files, now that a task is a file of its own.
+- **Rejected**: by what it touches: it needed a merge of text for tasks and plans that several writers change, and it laid a change of a
+  standing feature unpromoted, which the GM thought has to go through `staging` (`F498/request.md`; F498 FR-014).
+- **Rejected**: a wait where another filing wins the swap of `develop`: two sessions that file at once would then not both be there.
+- **Rejected**: an exception for the review ledger and the audits, which belong to no feature: F498's plan D3 asks one question of all.
+- **Taken**: `new_files_laid_at_once`, in place of `record_laid_at_once` and `conflict_laid_as_addition`, both gone with their code;
+  `waits_where_it_would_break` with the grounds new files have, those of a tick, a line taken off and a closed feature gone. Accepted with it: of the
+  696 filings laid at once from 2026-12-22 to 2026-12-25, only 47 added files alone (F498.T16's plan section); the rest would have waited.
+- **Reopens**: work held up because a change of a standing task or plan is not yet on `develop`.

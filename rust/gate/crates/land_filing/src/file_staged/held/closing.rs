@@ -1,7 +1,7 @@
 // A closing held where it is filed: a feature directory the filing would put on `staging` reading closed (its tasks all ticked, or a
 // closing status word) while it owes what closing owes (its report, a carried measurement, its implementation check, an open arbiter
-// tooling fix). A closing report is spec-only, so it would reach `develop` unasked, and the closing check would first be asked by the
-// lane's push, which refuses the whole batch with nothing to eject.
+// tooling fix). No check of the promotion asks this, so unasked here the closing check would first be asked by the lane's push, which
+// refuses the whole batch with nothing to eject.
 //
 // The judgment is the push's own: `cohort`'s [`closing_owed`], the state and reasons `close-check --push` asks, with the claims crate's
 // implementation check. It is asked only of a touched directory that reads closed in the filing's scratch copy. One that reads closed

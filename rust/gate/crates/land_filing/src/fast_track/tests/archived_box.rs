@@ -71,7 +71,7 @@ fn merge(root: &Path, ours: &[Files], theirs: &[Files]) -> Result<String, String
     let start = git(root, &["rev-parse", DEVELOP]);
     let base = commit(root, &start, &[tasks("")]);
     let (ours, theirs) = (commit(root, &base, ours), commit(root, &base, theirs));
-    super::super::spec_files::merged(root, None, &ours, &theirs).unwrap()
+    super::super::spec_files::merged(root, &ours, &theirs).unwrap()
 }
 
 // T8 once in the merged tree, in the archive, T9 kept.
@@ -119,7 +119,7 @@ fn its_plan_section_goes_with_the_archive_too() {
     )];
     let ours = commit(&root, &base, &[tasks(&format!("{T8}{T9}")), plan(SECTION)]);
     let theirs = commit(&root, &base, &[archived(T8), done, plan(marker)]);
-    let of = super::super::spec_files::merged(&root, None, &ours, &theirs)
+    let of = super::super::spec_files::merged(&root, &ours, &theirs)
         .unwrap()
         .unwrap();
     in_the_archive_alone(&root, &of);

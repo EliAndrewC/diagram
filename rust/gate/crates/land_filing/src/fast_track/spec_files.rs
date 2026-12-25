@@ -12,15 +12,12 @@
 //   archive's parts are settled (`carry/sections/archived.rs`).
 // - A `specs/*/tasks.md` that git merged without a conflict, its text neither side's, can hold a task block twice that both sides hold
 //   once. No conflict means that the union never ran on it, so such a block is laid once afterward (`carry/once.rs`).
-// - Outside a filing's lay, a queue.txt, request.md or tasks.md that one side only added to is tried first by putting the additions into
-//   the other side's text (`additions.rs`).
 // - A feature's archive index, note and parts go by the archive's own rule (`archive_index.rs`).
 // - A box that the merge lays in tasks.md beside the same task in the merged archive is left out, last (`archived_box.rs`).
 // - An ident's `refs.json` is no one's words: the first side's copy is taken, and [`super::refs`] writes the list from the merged tree.
 //
-// The same rules serve [`super::under_staging`], a filing's lay onto `develop` and `promote`'s merge of a snapshot with `develop`'s tip.
-// For a filing's lay the base is given, `staging`'s tip before the filing. `develop`'s side then reads as the hand-ins' change taken
-// back, so a rule lays the filing's lines alone, and a hand-in's lines, its archived box and its plan section all stay off `develop`.
+// The same rules serve [`super::under_staging`] and `promote`'s merge of a snapshot with `develop`'s tip. A filing's lay onto `develop` is
+// no merge: it adds files alone ([`with_files`]).
 //
 // Any other conflicted path, a side missing, or a rule's stop leaves the merge undone, said with the path and why. The tick is not made
 // again on `staging`'s tip instead: that would run every check of the tick twice, on a tip whose own state can refuse it, and a retry
@@ -31,7 +28,6 @@ use std::process::Command;
 
 use super::super::carry::{once, plan_file, rolled, sections, tasks_md, tasks_union};
 use super::super::unfinished::{git, lines, merge_tree};
-use super::additions;
 
 // `git -C tree args` against the scratch index `index`: its stdout, or why not.
 fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
@@ -58,21 +54,20 @@ fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
 type Ruled = (String, Vec<sections::Carried>, Vec<rolled::Moved>);
 
 // One conflicted path's text merged by its file's rule, or why it is left. `blobs` are its three stages: the base, ours and theirs.
-// Ours is the tip the commit is laid on: `staging`'s in [`super::under_staging`], `develop`'s for a filing's lay (`lay`), the green
-// snapshot for a promotion. `sides_at` is the commits ours and theirs, asked which of them archived a plan section or rolled a box over.
+// Ours is the tip the commit is laid on: `staging`'s in [`super::under_staging`], the green snapshot
+// for a promotion. `sides_at` is the commits ours and theirs, asked which of them archived a plan section or rolled a box over.
 fn ruled(
     tree: &Path,
     path: &str,
     blobs: [Option<&str>; 3],
     sides_at: (&str, &str),
-    lay: bool,
 ) -> Result<Ruled, String> {
     let text = |blob: &str| git(tree, &["cat-file", "blob", blob]).map(|(_, text)| text);
     let read = |blob: Option<&str>| blob.map(text).transpose();
     let [was, ours, theirs] = [read(blobs[0])?, read(blobs[1])?, read(blobs[2])?];
-    // a plan's base is read against every real merge base and each side's other plan files, but not for a filing's lay
+    // a plan's base is read against every real merge base and each side's other plan files
     let was = match (&was, &ours, &theirs) {
-        (Some(was), Some(o), Some(t)) if !lay && plan_file(path) => Some(known::base(
+        (Some(was), Some(o), Some(t)) if plan_file(path) => Some(known::base(
             tree,
             path,
             was,
@@ -80,13 +75,6 @@ fn ruled(
         )?),
         _ => was,
     };
-    // what one side only added is put into the other's; a filing's lay asks `additions.rs` itself
-    if let (Some(o), Some(t), false) = (&ours, &theirs, lay) {
-        let base = was.as_deref().unwrap_or_default();
-        if let Some(text) = additions::both(path, [base, o, t]) {
-            return Ok((text, Vec::new(), Vec::new()));
-        }
-    }
     // tasks.md or a rolled-over part of it
     let tasks = tasks_md(path);
     // plan.md or a rolled-over part of it
@@ -100,7 +88,7 @@ fn ruled(
         // a box one side rolled over into a part is no removal: the other side's edit goes to the part
         let parts = rolled_parts::joined(tree, sides_at, path)?;
         let (sides, moved) = rolled::unrolled([&was, &ours, &theirs], [&parts[0], &parts[1]]);
-        let text = union(tree, path, sides_at, lay, [&sides[0], &sides[1], &sides[2]])?;
+        let text = union(tree, path, sides_at, [&sides[0], &sides[1], &sides[2]])?;
         Ok((text, Vec::new(), moved))
     } else {
         // the commit taken in stands as the rule's clone
@@ -111,8 +99,7 @@ fn ruled(
     }
 }
 
-// A tasks.md's union (`carry`'s `tasks_union`), asked of each real merge base where the two commits have more than one and this is no
-// filing's lay. git's own base is then a merge of those bases that holds their conflict as lines, markers included, which the union
+// A tasks.md's union (`carry`'s `tasks_union`), asked of each real merge base where the two commits have more than one. git's own base is then a merge of those bases that holds their conflict as lines, markers included, which the union
 // would read as added lines. A real base on which the union refuses is passed over, since another can show the same block as one side's
 // change alone. Where all the unions that resolve agree, that one is taken; else git's base is asked. A plan's sections are read against
 // the real bases too, by another rule (`carry/sections/known.rs`).
@@ -120,14 +107,9 @@ fn union(
     tree: &Path,
     path: &str,
     sides_at: (&str, &str),
-    lay: bool,
     [was, ours, theirs]: [&str; 3],
 ) -> Result<String, String> {
-    let bases = if lay {
-        Vec::new()
-    } else {
-        known::real_bases(tree, path, [sides_at.0, sides_at.1])?
-    };
+    let bases = known::real_bases(tree, path, [sides_at.0, sides_at.1])?;
     // a base that refuses gives no answer: it lacks what another shows one side alone changed
     let mut answers = bases
         .iter()
@@ -138,24 +120,26 @@ fn union(
     }
 }
 
-// The tree of `ours` (the side laid on, as [`ruled`] says) and `theirs` merged (`base` their merge base where given), a conflicted path
+// The tree of `ours` (the side laid on, as [`ruled`] says) and `theirs` merged, a conflicted path
 // merged by its rule (the file's opening comment): `Ok(Err)` naming the path left and why, or what failed.
 //
 // # Errors
 // A git call that cannot be started.
 pub(super) fn merged(
     tree: &Path,
-    base: Option<&str>,
     ours: &str,
     theirs: &str,
 ) -> Result<Result<String, String>, String> {
-    let merge = merge_tree(tree, &[], base, [ours, theirs])?;
+    let merge = merge_tree(tree, &[], None, [ours, theirs])?;
     let written = merge.tree;
     if merge.rc == 0 {
         // a box one side rolled into a part and the other edited: git's text merge lays the edit under another box
-        return Ok(rolled_parts::clean(tree, base, [ours, theirs], &written)
-            .and_then(|of| laid_once(tree, [ours, theirs], &of))
-            .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)));
+        let (_, base) = git(tree, &["merge-base", ours, theirs])?;
+        return Ok(
+            rolled_parts::clean(tree, base.trim(), [ours, theirs], &written)
+                .and_then(|of| laid_once(tree, [ours, theirs], &of))
+                .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)),
+        );
     }
     // a path's stages stand together
     let mut paths: Vec<Conflicted> = Vec::new();
@@ -177,11 +161,9 @@ pub(super) fn merged(
         let at = paths.len() - 1;
         paths[at].blobs[stage - 1] = f.get(1).map(|b| (*b).to_owned());
     }
-    Ok(
-        settled(tree, &written, &paths, (ours, theirs), base.is_some())
-            .and_then(|of| laid_once(tree, [ours, theirs], &of))
-            .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)),
-    )
+    Ok(settled(tree, &written, &paths, (ours, theirs))
+        .and_then(|of| laid_once(tree, [ours, theirs], &of))
+        .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)))
 }
 
 // The `specs/*/tasks.md` paths whose text in the tree `of` is neither of `sides`' - the ones git merged.
@@ -266,16 +248,28 @@ pub fn written(
     indexed(tree, &index, &["write-tree"])
 }
 
-// The tree of `of` with each of `paths` as `at` has it, absent where `at` has none.
-pub(super) fn as_at(tree: &Path, of: &str, at: &str, paths: &[String]) -> Result<String, String> {
-    let (mut files, mut gone) = (Vec::new(), Vec::new());
+// The tree of `of` with each of `paths` put in as `at` has it, its bytes and its mode, by a scratch index.
+pub(super) fn with_files(
+    tree: &Path,
+    of: &str,
+    at: &str,
+    paths: &[String],
+) -> Result<String, String> {
+    let dir = l7r_base::tempdir::TempDir::new("l7r-land-under-staging");
+    let index = dir.path().join("index");
+    indexed(tree, &index, &["read-tree", of])?;
     for path in paths {
-        match file(tree, at, path) {
-            Ok((mode, text)) => files.push((mode, path.clone(), text)),
-            Err(_) => gone.push(path.clone()),
-        }
+        // `<mode> blob <oid>\t<path>`
+        let entry = indexed(tree, &index, &["ls-tree", at, "--", path])?;
+        let f: Vec<&str> = entry.split_whitespace().collect();
+        let info = format!("{},{},{path}", f[0], f[2]);
+        indexed(
+            tree,
+            &index,
+            &["update-index", "--add", "--cacheinfo", &info],
+        )?;
     }
-    written(tree, of, &files, &gone)
+    indexed(tree, &index, &["write-tree"])
 }
 
 // One conflicted path of a merge-tree: its mode and its stages' blobs.
@@ -287,14 +281,12 @@ struct Conflicted {
 
 // The merge-tree's `written` tree with each of `paths` merged by its rule, written by a scratch index - or the path left and why.
 // A feature's archive index or note goes by the archive's rule after the others (`archive_index.rs`).
-// `sides_at` is the side laid on and the commit taken in, asked which of them archived a plan section; `lay` whether this is a filing's
-// lay, its base given.
+// `sides_at` is the side laid on and the commit taken in, asked which of them archived a plan section.
 fn settled(
     tree: &Path,
     of: &str,
     paths: &[Conflicted],
     sides_at: (&str, &str),
-    lay: bool,
 ) -> Result<String, String> {
     let (mut files, mut gone) = (Vec::new(), Vec::new());
     let mut features: Vec<&str> = Vec::new();
@@ -316,7 +308,7 @@ fn settled(
         }
         let blobs = [0, 1, 2].map(|i| blobs[i].as_deref());
         let (text, carried, boxes) =
-            ruled(tree, path, blobs, sides_at, lay).map_err(|why| format!("{path} ({why})"))?;
+            ruled(tree, path, blobs, sides_at).map_err(|why| format!("{path} ({why})"))?;
         files.push((mode.clone(), path.clone(), text));
         archived.push((path, carried));
         moved.extend(boxes.into_iter().map(|m| (path.clone(), m)));

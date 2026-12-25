@@ -15,4 +15,4 @@ covers: push check process-coverage
 
 479 T03, written 2026-12-07. Plan D5 places the check at the push, in make quick and at make file-staged. The filing matters because
 the notes reach main through the session's spec-only filings, which the fast track lays onto develop with no gate of the lane's
-(468 T192). A check at the push alone would never see a note added without an id.
+(468 T192). A check at the push alone would never see a note added without an id. Since 498 T16 (2026-12-25) such a filing waits for the promotion instead.

@@ -109,7 +109,7 @@ fn two_ticks_parts_go_under_staging_by_the_archive_s_merge_rule() {
             "the note, the tick's\n",
         ),
     );
-    let tree = super::super::spec_files::merged(&root, None, &ours, &theirs)
+    let tree = super::super::spec_files::merged(&root, &ours, &theirs)
         .unwrap()
         .unwrap();
     let merged: serde_json::Value =
@@ -145,7 +145,7 @@ fn a_note_alone_in_conflict_is_written_again_from_the_index() {
     let base = commit(&root, &start, &archive(&[one], "the note\n"));
     let ours = commit(&root, &base, &archive(&[one], "the note, staging's\n"));
     let theirs = commit(&root, &base, &archive(&two, "the note, the tick's\n"));
-    let tree = super::super::spec_files::merged(&root, None, &ours, &theirs)
+    let tree = super::super::spec_files::merged(&root, &ours, &theirs)
         .unwrap()
         .unwrap();
     assert_eq!(show(&root, &tree, "index.json"), index(&two).trim_end());
@@ -174,7 +174,7 @@ fn both(
         commit(&root, &base, &holding(&all, &format!("the note{by}\n"), by))
     };
     let (ours, theirs) = (side(ours, " on staging"), side(theirs, " on the tick"));
-    let tree = super::super::spec_files::merged(&root, None, &ours, &theirs)
+    let tree = super::super::spec_files::merged(&root, &ours, &theirs)
         .unwrap()
         .unwrap();
     let index = serde_json::from_str(&show(&root, &tree, "index.json")).unwrap();
@@ -274,7 +274,7 @@ fn a_twice_archived_task_in_a_part_not_renamed_is_cut_in_place() {
             "",
         ),
     );
-    let tree = super::super::spec_files::merged(&root, None, &ours, &theirs)
+    let tree = super::super::spec_files::merged(&root, &ours, &theirs)
         .unwrap()
         .unwrap();
     let index: serde_json::Value = serde_json::from_str(&show(&root, &tree, "index.json")).unwrap();
@@ -365,7 +365,7 @@ fn a_part_of_one_name_alone_in_conflict_keeps_the_tick_s_copy() {
     let base = commit(&root, &start, &holding(&[one], "the note\n", ""));
     let ours = commit(&root, &base, &holding(&two, "the note\n", " on staging"));
     let theirs = commit(&root, &base, &holding(&two, "the note\n", " on the tick"));
-    let tree = super::super::spec_files::merged(&root, None, &ours, &theirs)
+    let tree = super::super::spec_files::merged(&root, &ours, &theirs)
         .unwrap()
         .unwrap();
     let kept = show(&root, &tree, "tasks-done/002-T5-T5.md");
@@ -384,7 +384,7 @@ fn an_archive_index_the_rule_cannot_merge_is_said_with_its_path() {
     let one = ("tasks-done/001-T2-T2.md", "T2");
     let base = commit(&root, &start, &archive(&[one], "the note\n"));
     let merged = |a: &str, b: &str| {
-        super::super::spec_files::merged(&root, None, a, b)
+        super::super::spec_files::merged(&root, a, b)
             .unwrap()
             .unwrap_err()
     };
@@ -450,7 +450,7 @@ fn a_green_and_a_filing_staging_already_holds_both_of_go_onto_develop_with_stagi
     let base = commit(&root, &start, &archive(&[one], "the note, one part\n"));
     let green = commit(&root, &base, &archive(&[one, two], "the hand-in's\n"));
     let now = commit(&root, &base, &archive(&[one, filed], "the filing's\n"));
-    let both = super::super::spec_files::merged(&root, None, &green, &now)
+    let both = super::super::spec_files::merged(&root, &green, &now)
         .unwrap()
         .unwrap();
     let took = super::super::commit(&root, &both, &[&green, &now], "staging takes it").unwrap();

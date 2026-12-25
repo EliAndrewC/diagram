@@ -53,7 +53,6 @@ before the move are still read after it.
 
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
 - `plan/05-t13-to-t15.md`
-- `plan/06-t16.md`
 - `plan/08-t20-to-t22.md`
 - `plan/10-t36.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->

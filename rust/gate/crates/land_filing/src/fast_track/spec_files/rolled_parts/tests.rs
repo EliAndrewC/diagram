@@ -75,10 +75,10 @@ fn a_tasks_md_the_base_lacks_is_passed_over_and_a_union_refused_names_its_path()
         &base,
         &[(TASKS, &format!("# Tasks\n\ntheirs\n\n{}", edited("T83")))],
     );
-    let why = clean(&root, Some(&base), [&ours, &theirs], &base).unwrap_err();
+    let why = clean(&root, &base, [&ours, &theirs], &base).unwrap_err();
     assert!(why.starts_with(&format!("{TASKS} (")), "{why}");
     // asked against a base with no tasks.md (git's empty tree), nothing is merged
     let empty = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
-    let kept = clean(&root, Some(empty), [&ours, &theirs], &base).unwrap();
+    let kept = clean(&root, empty, [&ours, &theirs], &base).unwrap();
     assert_eq!(kept, base);
 }

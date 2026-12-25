@@ -68,7 +68,7 @@ fn a_criss_cross_s_section_unchanged_at_a_real_base_or_in_the_other_side_s_part_
             out
         });
     let now = on(&root, &two, &[(PLAN, &rolled), (PART, &parted)]);
-    let merged = super::super::spec_files::merged(&root, None, &green, &now)
+    let merged = super::super::spec_files::merged(&root, &green, &now)
         .unwrap()
         .unwrap();
     let at = |path: &str| git(&root, &["show", &format!("{merged}:{path}")]);
@@ -106,7 +106,7 @@ fn a_criss_cross_s_tasks_md_is_merged_by_the_real_bases_that_resolve() {
         &two,
         &[(tasks, &edited(&["T7", "T9", "T10", "T11"]))],
     );
-    let merged = super::super::spec_files::merged(&root, None, &green, &now)
+    let merged = super::super::spec_files::merged(&root, &green, &now)
         .unwrap()
         .unwrap();
     let got = git(&root, &["show", &format!("{merged}:{tasks}")]);
@@ -141,7 +141,7 @@ fn a_criss_cross_s_tasks_md_both_real_bases_resolve_alike_is_merged_by_them() {
         &two,
         &[(tasks, &edited(&["T7", "T9", "T10", "T11"]))],
     );
-    let merged = super::super::spec_files::merged(&root, None, &green, &now)
+    let merged = super::super::spec_files::merged(&root, &green, &now)
         .unwrap()
         .unwrap();
     let got = git(&root, &["show", &format!("{merged}:{tasks}")]);

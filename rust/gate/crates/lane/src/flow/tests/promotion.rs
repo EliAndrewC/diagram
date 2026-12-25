@@ -61,68 +61,6 @@ fn validation_alone_stops(w: &World) {
     assert!(l7r_gate_lane_base::check_lock::holder(&w.common).is_some());
 }
 
-// FILINGS WHILE THE SNAPSHOT RAN, `staging` MOVED ON SINCE: the hand-in archives T01, and T03 is filed where T01's box stood, with its
-// queue line. A new task goes straight onto `develop`, but `staging` holds a queue `develop` lacks, so that filing conflicts there: the
-// task and its line are on `develop` at once all the same. `staging` then takes T04, which waits there. The promotion's merge of the
-// hand-in and the filing meets `staging` over two merge bases, and the green must not be thrown away for it: it takes both, each thing once.
-// Asserts FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition, FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
-#[test]
-fn a_green_hand_in_is_promoted_over_a_task_filed_with_its_queue_line_with_staging_further_on() {
-    let w = World::new("flow-promotion-filings");
-    let by = l7r_lane::tiers::By {
-        why: "the flow test files onto develop at once",
-        who: "t",
-        utc: "2026-12-18T00:00:00Z",
-    };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
-    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
-    handed(&w.hand_in());
-    let hand_in = w.tip(STAGING);
-    let path = format!("{SPEC}/queue.txt");
-    let queued = |lines: &str| {
-        git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-        l7r_gate_core::ci::fixtures::put(&w.tree, &path, lines);
-        git(&w.tree, &["add", &path]);
-        git(&w.tree, &["commit", "-qm", "900: a queue line"]);
-        let to = git(&w.tree, &["rev-parse", "HEAD"]);
-        git(&w.root, &["update-ref", STAGING, &to]);
-    };
-    let file = |id: &str| {
-        let boxed = format!("- [ ] {id} filed\n      research: rendering\n- [ ] T02");
-        w.file_tasks(&|text| text.replacen("- [ ] T02", &boxed, 1));
-    };
-    queued("# the queue\nT02 fix\n");
-    let queue = || git(&w.root, &["show", &format!("{DEVELOP}:{path}")]);
-    assert!(w.promote_during(&|| {
-        let tip = w.tip(STAGING);
-        file("T03");
-        queued("# the queue\nT02 fix\nT03 fix\n");
-        let to = w.tip(STAGING);
-        let track = l7r_gate_land_filing::fast_track::filed(&w.root, &tip, &to).unwrap();
-        assert!(
-            track.said().contains("put onto develop at once"),
-            "{track:?}"
-        );
-        // on develop while the hand-in is still under check
-        assert_eq!(queue(), "# the queue\nT03 fix");
-        assert!(!w.ticked_at(DEVELOP, "T01"));
-        assert!(w.tasks_at(DEVELOP).contains("T03 filed"));
-        file("T04");
-    }));
-    let develop = w.tip(DEVELOP);
-    git(
-        &w.root,
-        &["merge-base", "--is-ancestor", &hand_in, &develop],
-    );
-    assert_eq!(queue(), "# the queue\nT02 fix\nT03 fix");
-    assert!(w.ticked_at(&develop, "T01"), "{}", w.tasks_at(&develop));
-    let held = |rev: &str| {
-        let tasks = w.tasks_at(rev);
-        ["T03", "T04"].map(|id| tasks.matches(&format!("{id} filed")).count())
-    };
-    assert_eq!([held(&develop), held(STAGING)], [[1, 0], [1, 1]]);
-}
-
 // HAND-INS BUILT ON AN EJECTED CHANGE: T01 is ejected and its repair not yet in. Documents alone, their tree's base holding T01 and not the
 // revert, are promoted at the next step and hold nothing after them. Code so built waits for the repair and holds `develop`, so the builder
 // that holds the repair is on the critical path - its tree's builds take the critical slot - and a builder that holds another task is not.
@@ -518,45 +456,38 @@ fn a_hand_in_is_not_blamed_for_a_finding_develop_holds_in_a_file_it_edits() {
     git(&w.root, &["merge-base", "--is-ancestor", &sound, DEVELOP]);
 }
 
-// A PLAN STUB REPEATED ON `develop` AND `staging`: crossed filings can leave one stub several times, the same bytes, on both. A section
-// filed onto `develop` while the next snapshot runs meets the snapshot's own beside it, and the green is promoted, the stub there once.
+// A PLAN STUB REPEATED ON `develop` AND `staging`: crossed changes can leave one stub several times, the same bytes, on both. A section put
+// onto `develop` by `make develop-fix` while the next snapshot runs meets the snapshot's own beside it, and the green is promoted, the stub
+// there once.
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
     let w = World::new("flow-promotion-repeated-stub");
-    let by = l7r_lane::tiers::By {
-        why: "the flow test files onto develop at once",
-        who: "t",
-        utc: "2026-12-22T00:00:00Z",
-    };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
-    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     let path = format!("{SPEC}/plan.md");
     let stub = "\n### T02 (<why>)\n\n- fill me\n";
-    let planned = |more: &str| {
-        git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    let planned = |on: &str, more: &str| {
+        git(&w.tree, &["checkout", "-q", "--detach", on]);
         let text = format!("{}{}{more}", super::PLAN, stub.repeat(3));
         l7r_gate_core::ci::fixtures::put(&w.tree, &path, &text);
         git(&w.tree, &["add", &path]);
         git(&w.tree, &["commit", "-qm", "900: a plan section"]);
-        let to = git(&w.tree, &["rev-parse", "HEAD"]);
-        git(&w.root, &["update-ref", STAGING, &to]);
+        git(&w.tree, &["rev-parse", "HEAD"])
     };
-    planned("");
+    let staged = |more: &str| {
+        let to = planned(STAGING, more);
+        git(&w.root, &["update-ref", STAGING, &to]);
+        to
+    };
+    staged("");
     assert!(w.promote());
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING), "the repeats on both");
     let three = "\n### T03 (three)\n\n- the snapshot's\n";
-    planned(three);
-    let snapshot = w.tip(STAGING);
+    let snapshot = staged(three);
     assert!(w.promote_during(&|| {
-        planned(&format!("{three}\n### T04 (four)\n\n- filed\n"));
-        let to = w.tip(STAGING);
-        let track = l7r_gate_land_filing::fast_track::filed(&w.root, &snapshot, &to).unwrap();
-        assert!(
-            track.said().contains("put onto develop at once"),
-            "{track:?}"
-        );
+        let four = "\n### T04 (four)\n\n- put there\n";
+        let fix = staged(&format!("{three}{four}"));
+        put_on_develop(&w, &fix, &planned(DEVELOP, four));
     }));
     let develop = w.tip(DEVELOP);
     git(
@@ -572,25 +503,29 @@ fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
     );
 }
 
-// A BOX TICKED IN THE SNAPSHOT AND ARCHIVED BY THE NEXT FILING, `develop` having held neither. The filing puts the archive's part onto
-// `develop` while the snapshot runs, and the green's own tasks.md still holds the box: promoted, the task stands in the archive alone.
+// `c`, the change `fix` of `staging` on `develop`'s tip, put onto `develop` as `make develop-fix` puts it.
+fn put_on_develop(w: &World, fix: &str, c: &str) {
+    let d = w.tip(DEVELOP);
+    let (swap, _) = l7r_gate_land_filing::fast_track::put(&w.root, &d, fix, c).unwrap();
+    assert!(matches!(swap, l7r_gate_land_base::branches::Swap::Moved));
+}
+
+// A BOX TICKED IN THE SNAPSHOT AND ARCHIVED BY THE CHANGE AFTER IT, `develop` having held neither. `make develop-fix` puts the archive's
+// part onto `develop` while the snapshot runs, and the green's own tasks.md still holds the box: promoted, the task stands in the archive
+// alone.
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
-fn a_box_the_snapshot_holds_and_a_filing_archived_meanwhile_is_promoted_in_the_archive_alone() {
+fn a_box_the_snapshot_holds_and_a_change_archived_meanwhile_is_promoted_in_the_archive_alone() {
     let w = World::new("flow-promotion-archived-box");
-    let by = l7r_lane::tiers::By {
-        why: "the flow test files onto develop at once",
-        who: "t",
-        utc: "2026-12-24T00:00:00Z",
-    };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
-    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     assert!(w.promote());
-    let staged = || {
+    let committed = || {
         git(&w.tree, &["add", "-A"]);
         git(&w.tree, &["commit", "-qm", "900: a filing"]);
-        let to = git(&w.tree, &["rev-parse", "HEAD"]);
+        git(&w.tree, &["rev-parse", "HEAD"])
+    };
+    let staged = || {
+        let to = committed();
         git(&w.root, &["update-ref", STAGING, &to]);
         to
     };
@@ -600,19 +535,20 @@ fn a_box_the_snapshot_holds_and_a_filing_archived_meanwhile_is_promoted_in_the_a
     let open = git(&w.root, &["show", &format!("{STAGING}:{path}")]) + "\n";
     let done = "- [x] T03 the flow's third task\n      research: rendering\n";
     put(&path, &format!("{open}{done}"));
-    let snapshot = staged();
-    assert!(w.promote_during(&|| {
+    staged();
+    let archive = || {
         put(&path, &open);
         let dir = w.tree.join(SPEC);
         let was = std::fs::read_to_string(dir.join("tasks-done.md")).unwrap_or_default();
         std::fs::write(dir.join("tasks-done.md"), was + done).unwrap();
         l7r_records::features::archive::fold(&dir, true).unwrap();
-        let to = staged();
-        let track = l7r_gate_land_filing::fast_track::filed(&w.root, &snapshot, &to).unwrap();
-        assert!(
-            track.said().contains("put onto develop at once"),
-            "{track:?}"
-        );
+    };
+    assert!(w.promote_during(&|| {
+        archive();
+        let fix = staged();
+        git(&w.tree, &["checkout", "-q", "--detach", DEVELOP]);
+        archive();
+        put_on_develop(&w, &fix, &committed());
     }));
     let tasks = git(&w.root, &["show", &format!("{DEVELOP}:{path}")]);
     assert!(!tasks.contains("T03"), "{tasks}");

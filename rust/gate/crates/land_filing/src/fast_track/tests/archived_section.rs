@@ -49,7 +49,7 @@ fn a_section_one_side_archived_and_the_other_edited_is_archived_by_the_merge_tre
             (T2, &part(two)),
         ],
     );
-    let merged = super::super::spec_files::merged(&root, None, &ours, &theirs)
+    let merged = super::super::spec_files::merged(&root, &ours, &theirs)
         .unwrap()
         .unwrap();
     let at = |path: &str| git(&root, &["show", &format!("{merged}:{path}")]);
@@ -74,7 +74,7 @@ fn a_part_holding_the_archived_heading_twice_is_said_with_the_plan_s_path() {
     );
     let twice = part("### T2 (b)\n\ntwo\n\n### T2 (b)\n\nagain\n");
     let theirs = on(&root, &base, &[(PLAN, HEAD), (T2, &twice)]);
-    let said = super::super::spec_files::merged(&root, None, &ours, &theirs).unwrap();
+    let said = super::super::spec_files::merged(&root, &ours, &theirs).unwrap();
     let why = said.unwrap_err();
     assert!(
         why.starts_with(PLAN) && why.contains("holds the heading `### T2 (b)` twice"),

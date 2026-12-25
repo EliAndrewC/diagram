@@ -1,9 +1,9 @@
 // The process reviewer notes and their ledger, checked where they are filed. A filing whose commit changes
 // `docs/process/reviewer-notes.md`, one of its parts (`docs/process/reviewer-notes/`) or `docs/process/coverage.jsonl` is asked
 // `l7r-gate check process-coverage`'s judgment over the commit `staging` would move to, and stopped, `staging` unmoved, on any refusal.
-// The ratchet is read against `staging`'s tip, so it judges what this filing changes. The check stands here because the coordinating
-// session's spec-only filings are laid onto `develop` with no gate of the lane's ([`super::super::fast_track`]): one at the push alone
-// would never see a note added without an id.
+// The ratchet is read against `staging`'s tip, so it judges what this filing changes. The check stands here because no check of the
+// promotion asks it: at the push alone, a note added without an id would first be seen with a whole batch behind it. It is asked again of
+// a filing laid onto `develop` ([`super::super::fast_track`]).
 //
 // The commit judged is the one after the hold-back ([`super::held`]). Judged before it, a note pointing into a held directory would
 // pass and then stand on a `staging` that lacks the directory, turning the next promotion red. A refusal that comes only of a held

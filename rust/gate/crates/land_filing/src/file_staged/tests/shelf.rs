@@ -90,7 +90,7 @@ fn a_status_line_that_closes_moves_the_feature_and_waits_for_the_promotion() {
     let said = filed(&w, OPEN, "spec.md", &spec);
     stands(&w, CLOSED);
     assert_eq!(w.rev(DEVELOP), was);
-    let waits = "it moves feature 451-x between the open and the closed ones";
+    let waits = "not put onto develop at once: it changes ";
     assert!(said.contains(waits), "{said}");
 }
 

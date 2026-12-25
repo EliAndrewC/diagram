@@ -10,14 +10,14 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_records::features::tasks::{all_text_at, id_key, line_id, taken};
+use l7r_records::features::tasks::{all_text_at, id_key, taken};
 
 use super::branches::short;
 use super::unfinished::git;
 
 // Each feature directory under `specs/` whose tasks (`tasks.md` and its parts in `tasks/`, `tasks-done.md`, `archive/`)
 // `from`..`to` changes.
-pub fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, String> {
+fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, String> {
     let (rc, out) = git(tree, &["diff", "--name-only", from, to, "--", "specs/"])?;
     if rc != 0 {
         return Err(format!(
@@ -42,8 +42,7 @@ pub fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, S
 }
 
 // The number of the feature whose directory is named `dir`, as a message says it: `498` of `498-x`.
-#[must_use]
-pub fn number(dir: &str) -> &str {
+fn number(dir: &str) -> &str {
     dir.split_once('-').map_or(dir, |(n, _)| n)
 }
 
@@ -71,32 +70,6 @@ pub fn introduced(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, Stri
                     short(to),
                     short(from)
                 ));
-            }
-        }
-    }
-    Ok(out)
-}
-
-// The ids on a task line of `text`, keyed by [`id_key`].
-fn ids(text: &str) -> BTreeSet<String> {
-    text.lines().filter_map(line_id).map(id_key).collect()
-}
-
-// Each task id `develop` (at `from`) and `held` both hold on a task line that `to`, a commit laid on `from`, holds on none. A filing
-// that takes a duplicate block out of `staging` would, laid onto `develop`, take away the one copy there. Asked of the features
-// `from`..`to` changes; empty where it takes no such line.
-//
-// # Errors
-//
-// A diff git cannot make (a commit missing).
-pub fn lost(tree: &Path, from: &str, held: &str, to: &str) -> Result<Vec<String>, String> {
-    let mut out = Vec::new();
-    for dir in features(tree, from, to)? {
-        let kept = ids(&all_text_at(tree, held, &dir));
-        let after = ids(&all_text_at(tree, to, &dir));
-        for id in ids(&all_text_at(tree, from, &dir)) {
-            if kept.contains(&id) && !after.contains(&id) {
-                out.push(format!("{} {id}", number(&dir)));
             }
         }
     }

@@ -12,6 +12,13 @@ use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
 use super::{World, DEVELOP, SPEC, STAGING};
 
+// The file of the open task `id`, titled `title`.
+fn task(id: &str, title: &str) -> String {
+    format!(
+        "---\nid: {id}\ntitle: {title}\nkind: local/tooling\nresearch: rendering\n---\n\nWhy.\n"
+    )
+}
+
 const STUB: &str = "### T09 (<why: the finding>)\n\nits stub, long as a real one is\n";
 
 #[test]
@@ -78,8 +85,8 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     assert!(filed.contains("### T09 (<why: the finding>)"), "{filed}");
 }
 
-// A CLOSE-OUT'S FIX ROUND FILED, THEN BRIEFED AT `develop`. It adds a file an ident's own files name, so the filing's door commits that
-// ident's `refs.json` regenerated beside it. The line stands on `develop` all the same, where the round's tree starts: on `staging` alone,
+// A CLOSE-OUT'S FIX ROUND FILED, THEN BRIEFED AT `develop`. Its task's file is one an ident's own files name, so the filing's door commits
+// that ident's `refs.json` regenerated beside it. The task stands on `develop` all the same, where the round's tree starts: on `staging` alone,
 // its brief would be refused.
 #[test]
 fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
@@ -93,8 +100,8 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     put(c, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
-    // its why.md names the spec file the filing adds, which moves its `names`; the line naming it moves nothing
-    let words = format!("{SPEC}/said.md");
+    // its why.md names the task's file, which moves its `names`
+    let words = format!("{SPEC}/tasks/F900.T09.md");
     let why = format!("His words: {words}.\n");
     put(c, "docs/process/HELD_RULE/why.md", &why);
     git(c, &["add", "-A"]);
@@ -102,14 +109,7 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     for r in [STAGING, DEVELOP] {
         git(&w.root, &["update-ref", r, &git(c, &["rev-parse", "HEAD"])]);
     }
-    let rel = format!("{SPEC}/tasks.md");
-    let tasks = std::fs::read_to_string(c.join(&rel)).unwrap();
-    put(
-        c,
-        &rel,
-        &format!("{tasks}- [ ] T09 HELD_RULE fix round of T01\n"),
-    );
-    put(c, &words, "his words\n");
+    put(c, &words, &task("F900.T09", "HELD_RULE fix round of T01"));
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "T09 filed"]);
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
@@ -119,8 +119,8 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
         "{}",
         said.stdout
     );
-    let on = git(&w.root, &["show", &format!("{DEVELOP}:{rel}")]);
-    assert!(on.contains("T09 HELD_RULE fix round of T01"), "{on}");
+    let on = w.tasks_at(DEVELOP);
+    assert!(on.contains("HELD_RULE fix round of T01"), "{on}");
     // and develop's own list names the file filed, or a landing of develop would be refused for it
     let list = format!("{DEVELOP}:docs/process/HELD_RULE/refs.json");
     let list = git(&w.root, &["show", &list]);
@@ -128,7 +128,7 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
 }
 
 // A CLOSE-OUT'S RECORD FILED BESIDE CODE'S OWN FILES, THEN ITS TICK ALONE. The record waits on `staging` for the promotion, so the tick
-// waits with it: `develop` never holds a ticked task whose record it lacks, which the plan gate would refuse in a snapshot.
+// goes the same way: `develop` never holds a ticked task whose record it lacks, which the plan gate would refuse in a snapshot.
 #[test]
 fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     let w = World::new("flow-filing-record");
@@ -161,10 +161,13 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     let row = "{\"tasks\": {\"T09\": {\"verdict\": \"CLEAR\", \"as\": \"procedure\"}}}\n";
     let record = format!("{SPEC}/plan-review.json");
     let said = file(&[(&record, row), ("docs/process/claims-index.json", "{}\n")]);
-    assert!(said.contains("not spec-only"), "{said}");
+    assert!(said.contains("not put onto develop at once"), "{said}");
     let ticked = format!("{tasks}- [x] T09 a close-out\n");
     let said = file(&[(&rel, &ticked)]);
-    assert!(said.contains("it would tick on develop"), "{said}");
+    assert!(
+        said.contains(&format!("it changes {rel}, which stands")),
+        "{said}"
+    );
     // open lines and archived ones: the filing archives the tick
     assert!(w.tasks_at(STAGING).contains("- [x] T09 a close-out"));
     let tasks = w.tasks_at(DEVELOP);
@@ -223,16 +226,13 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
         (w.ticked_at(rev, "T09"), plan.contains("### T09"))
     };
     assert_eq!(held(DEVELOP), (false, true), "{}", said.stdout);
-    // the filing after it ticks nothing: its line stands on `develop` at once, the box and its stub there as they were
-    let open = std::fs::read_to_string(c.join(&tasks_md)).unwrap();
-    commit(
-        &[(&tasks_md, &format!("{open}- [ ] T11 filed\n"))],
-        "T11 filed",
-    );
+    // the filing after it only adds a task's file, which stands on `develop` at once, the box and its stub there as they were
+    let own = format!("{SPEC}/tasks/F900.T11.md");
+    commit(&[(&own, &task("F900.T11", "eleven"))], "T11 filed");
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let on = w.tasks_at(DEVELOP);
-    assert!(on.contains("- [ ] T11 filed"), "{}\n{on}", said.stdout);
+    assert!(on.contains("eleven"), "{}\n{on}", said.stdout);
     assert_eq!(held(DEVELOP), (false, true), "{}", said.stdout);
     assert!(w.promote());
     assert_eq!(held(DEVELOP), (true, false));
@@ -289,11 +289,12 @@ const LIBS: [(&str, &str); 5] = [
     ),
 ];
 
-// A FILING WHOSE TWO SIDES BOTH CHANGE plan-review.json STARTS NO CARGO. git runs the record's merge driver, the launcher, in the filing's
-// scratch tree, which has no build: asked for one there, cargo would build the whole gate, so the build that started the filing merges it.
+// A MERGE UNDER `staging` WHOSE TWO SIDES BOTH CHANGE plan-review.json STARTS NO CARGO. git runs the record's merge driver, the launcher,
+// in a scratch tree, which has no build: asked for one there, cargo would build the whole gate, so the build that started the merge does it. The merge
+// is that of a change put onto `develop` (`make develop-fix`) with a `staging` further on.
 // The launcher stands beside the world's stand-in, under a name of its own, and its cargo is a fake that says it was called.
 #[test]
-fn a_filing_s_merge_of_plan_review_json_compiles_nothing() {
+fn a_merge_under_staging_of_plan_review_json_compiles_nothing() {
     let w = World::new("flow-filing-merge");
     let c = &w.coordinator;
     let by = l7r_lane::tiers::By {
@@ -345,22 +346,26 @@ fn a_filing_s_merge_of_plan_review_json_compiles_nothing() {
         git(c, &["rev-parse", "HEAD"])
     };
     let base = commit("");
-    // `staging` holds a row `develop` lacks and the filing adds one, so its lay onto `develop` merges two sides of the record
+    // `staging` holds a row the change lacks, and the change adds one, so the merge has two sides of the record
     let staged = commit("\"T08\": {\"verdict\": \"CLEAR\"}");
     git(&w.root, &["update-ref", STAGING, &staged]);
     git(&w.root, &["update-ref", DEVELOP, &base]);
-    commit("\"T08\": {\"verdict\": \"CLEAR\"}, \"T09\": {\"verdict\": \"CLEAR\"}");
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
-    assert!(!out.join("called").exists(), "{}", said.stderr);
-    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    git(c, &["checkout", "-q", "--detach", &base]);
+    let change = commit("\"T09\": {\"verdict\": \"CLEAR\"}");
+    let aside = l7r_gate_land_base::scratch_tree::standing(c, &change).unwrap();
+    let put = l7r_gate_land_filing::fast_track::put(aside.at(), &base, &change, &change);
+    assert!(!out.join("called").exists(), "{put:?}");
+    assert!(put.is_ok(), "{put:?}");
     let merged = std::fs::read_to_string(out.join("merged")).unwrap_or_default();
-    assert!(merged.contains("merge-record"), "{}", said.stdout);
+    assert!(merged.contains("merge-record"), "{put:?}");
 }
 
 // A TASK TICKED IN A FEATURE WITH NO PLAN REVIEW, FILED: `staging` holds the feature back and `develop` never takes the tick, where the
-// plan gate would refuse every batch after it. The same task withdrawn, which decides nothing, reaches both at once.
+// plan gate would refuse every batch after it. The same task withdrawn, which decides nothing, reaches
+// `staging` at once and `develop` by the promotion.
 #[test]
-fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_both() {
+fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_both_by_the_promotion(
+) {
     let w = World::new("flow-filing-no-review");
     let c = &w.coordinator;
     let by = || l7r_lane::tiers::By {
@@ -394,6 +399,8 @@ fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_bo
     file(&format!(
         "{ticked} Withdrawn 2026-12-23: measured elsewhere"
     ));
+    assert!(w.tasks_at(DEVELOP).contains(open));
+    assert!(w.promote());
     for branch in [STAGING, DEVELOP] {
         assert!(
             w.tasks_at(branch).contains("Withdrawn 2026-12-23"),

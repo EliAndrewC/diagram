@@ -90,20 +90,12 @@
       "why": "what a filing may put onto develop, when it waits and how the refs are swapped; the merge of the two branches is stated where it is asserted"
     },
     {
-      "tests": "rust/gate/crates/land_filing/src/fast_track/tests/additions.rs",
-      "why": "how a filing that only adds is laid beside a conflict, which this decision leaves to the filing; the wait of one that changes more is stated where it is asserted"
-    },
-    {
       "tests": "rust/gate/crates/land_filing/src/fast_track/tests/archive.rs",
       "why": "the archive index, note and parts merged by the archive's own rule"
     },
     {
       "tests": "rust/gate/crates/land_filing/src/fast_track/tests/archived_box.rs",
       "why": "a box left out beside its archived copy, the archive's own rule; the stop on two copies that differ is stated where it is asserted"
-    },
-    {
-      "tests": "rust/gate/crates/land_filing/src/fast_track/tests/record.rs",
-      "why": "when a filed tick waits for its record, which this decision does not rule"
     },
     {
       "tests": "rust/gate/crates/land_filing/src/fast_track/tests/refs.rs",

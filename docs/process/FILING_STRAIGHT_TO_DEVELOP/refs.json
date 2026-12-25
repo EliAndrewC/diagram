@@ -7,7 +7,11 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
-      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
+      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track.rs",
+      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
@@ -15,31 +19,23 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
-      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/fast_track.rs",
-      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once"
+      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
       "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
     },
     {
-      "file": "rust/gate/crates/land_filing/src/fast_track.rs",
-      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
+      "file": "rust/gate/crates/land_filing/src/fast_track/new_files.rs",
+      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once"
     },
     {
-      "file": "rust/gate/crates/land_filing/src/fast_track/additions.rs",
-      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/fast_track/record.rs",
+      "file": "rust/gate/crates/land_filing/src/fast_track/new_files.rs",
       "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/refs.rs",
-      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once"
+      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/kept.rs",
@@ -58,15 +54,13 @@
     "docs/process/feature-work/part-1.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_filing/src/fast_track.rs",
-    "rust/gate/crates/land_filing/src/fast_track/additions.rs",
-    "rust/gate/crates/land_filing/src/fast_track/record.rs",
+    "rust/gate/crates/land_filing/src/fast_track/new_files.rs",
     "rust/gate/crates/land_filing/src/fast_track/refs.rs",
     "rust/gate/crates/land_filing/src/fast_track/tests.rs",
-    "rust/gate/crates/land_filing/src/fast_track/tests/additions.rs",
     "rust/gate/crates/land_filing/src/fast_track/tests/archive.rs",
-    "rust/gate/crates/land_filing/src/fast_track/tests/record.rs",
     "rust/gate/crates/land_filing/src/fast_track/tests/refs.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/develop.rs",
+    "rust/gate/crates/lane/src/flow/tests/new_files.rs",
     "rust/gate/crates/lane/src/flow/tests/promotion.rs",
     "rust/gate/crates/lane_tier/src/snapshot/kept.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs"
@@ -160,27 +154,27 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
-      "rule": "FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/fast_track.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
     },
     {
-      "file": "rust/gate/crates/land_filing/src/fast_track/additions.rs",
-      "rule": "FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition"
+      "file": "rust/gate/crates/land_filing/src/fast_track/new_files.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once"
     },
     {
-      "file": "rust/gate/crates/land_filing/src/fast_track/record.rs",
+      "file": "rust/gate/crates/land_filing/src/fast_track/new_files.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/refs.rs",
-      "rule": "FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once"
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/tests.rs",
@@ -188,51 +182,43 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/tests.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track/tests.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/tests.rs",
-      "rule": "FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/fast_track/tests.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/fast_track/tests/additions.rs",
-      "rule": "FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/tests/archive.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
     },
     {
-      "file": "rust/gate/crates/land_filing/src/fast_track/tests/record.rs",
-      "rule": "FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/fast_track/tests/record.rs",
-      "rule": "FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
-    },
-    {
       "file": "rust/gate/crates/land_filing/src/fast_track/tests/refs.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/tests/refs.rs",
-      "rule": "FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once"
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/develop.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/develop.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
     },
     {
-      "file": "rust/gate/crates/land_filing/src/file_staged/tests/develop.rs",
-      "rule": "FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once"
+      "file": "rust/gate/crates/lane/src/flow/tests/new_files.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/promotion.rs",
-      "rule": "FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition"
+      "file": "rust/gate/crates/lane/src/flow/tests/new_files.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/promotion.rs",

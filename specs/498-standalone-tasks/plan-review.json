@@ -420,6 +420,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T16 (FR-014 and SC-010: a filing that only adds files goes onto develop at once, the 497 T45 stopgap out)": {
+   "sha256": "52427e5c9644a95aeaf10a3cc62f2a8e9ebf1c00bbf1f56d1ea84aa28a9148bb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "97777b419b73bdb7f96066095ee4c65e241323e477610990611bf150152fb3f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4165,6 +4177,208 @@
      "why": "Matches the task line's order and tests the landing it exists for."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T16 (FR-014 and SC-010: a filing that only adds files goes onto develop at once, the 497 T45 stopgap out)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D-a one question",
+     "summary": "A filing goes onto develop at once when every path it changes (refs.json aside) is a new open task's file or in the directory of a feature neither develop nor staging holds; staging takes it by a merge",
+     "class": "within",
+     "why": "FR-014 and D3 as written, on the GM's 'entirely about new files'; leaving refs.json out of the question lets more through, not less."
+    },
+    {
+     "id": "D-b what now waits",
+     "summary": "Spec, plan, standing-task and request.md changes, line-form tasks, ticks, and ledger or audit filings alone go through staging, the reply naming the path",
+     "class": "within",
+     "why": "The GM: updating a feature other than by a new task 'probably does need to go through staging'. A line-form task changes a shared file, so it is not his 'entirely about new files'. Ledger and audit filings are none of his three kinds, and D3 answers No for them."
+    },
+    {
+     "id": "D-c feature not on develop",
+     "summary": "A new task waits when develop does not hold its feature at the same path",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "He asked for a new task 'on an existing feature'; on develop that feature does not exist there, so the file would stand in a feature with no spec, or make a second directory of one that is closed there."
+    },
+    {
+     "id": "D-d1 layout ground, features",
+     "summary": "New features and features' tasks wait while develop and staging have different layouts of specs/ (T13's move to its promotion)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A feature's directory has a different path in each layout, so no one path is right on both branches; laying it would put a feature in the wrong layout on one of them. It ends with the move's promotion."
+    },
+    {
+     "id": "D-d2 layout ground, standalone tasks",
+     "summary": "New standalone tasks wait too while the layouts differ",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The stated reason, that the laid commit would be wrong on develop, does not hold here on the section's own evidence: develop already holds specs/open/standalone-tasks/S24.md and S25.md before the move, the same path as after it. A new standalone task is one of the GM's three named kinds. Limit the ground to features and their tasks, or state what concretely breaks for a standalone task."
+    },
+    {
+     "id": "D-e path held on develop",
+     "summary": "A filing waits when develop already holds a file of that path",
+     "class": "within",
+     "why": "The path is then not new, which is the condition FR-014 and D3 set."
+    },
+    {
+     "id": "D-f finished task",
+     "summary": "A new task's file whose header says it is finished waits",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tick is judged by its review record, and a filing of that record changes a standing file, so it goes through staging; laid at once, develop could hold a tick its own checks refuse."
+    },
+    {
+     "id": "D-g1 kept grounds: id twice, refused commit",
+     "summary": "A task id taken twice, or a commit the landing would refuse, still waits",
+     "class": "within",
+     "why": "FR-014 keeps the filing's checks as today, and FR-001 makes the id the file's one unchanging name."
+    },
+    {
+     "id": "D-g2 kept ground: staging lacks develop's tip",
+     "summary": "A filing waits when staging lacks develop's tip, as after a fix put on develop by hand",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "staging must take the laid commit by a merge; without develop's tip that merge would carry develop's other commits in with the filing and could conflict, which D3 promises cannot happen. This covers commits that are not filings; a tip moved by another filing in flight falls under D-g3."
+    },
+    {
+     "id": "D-g3 kept ground: a swap lost",
+     "summary": "A filing that loses the swap of the branch, because another moved it first, waits for the promotion",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Kept only because it is there today. It guts the purpose: the GM expects new files to go straight onto develop with no conflict, and the section's own goal is two sessions filing at the same moment, both on develop when their commands return. The files are still new after a lost swap, so the question can be asked again on the new tip. Try again on the new tip, or state what already keeps two filings from racing so that this ground never meets one."
+    },
+    {
+     "id": "D-h taken out",
+     "summary": "497 T45's code, the lay argument, moves_feature, record.rs and taken_ids::lost are removed",
+     "class": "within",
+     "why": "FR-014 and SC-010 require 497 T45 gone; the others served filings that now go through staging by D3."
+    },
+    {
+     "id": "D-i kept merge rules",
+     "summary": "spec_files.rs's rules for two copies of tasks.md, plan.md and the archive stay for the promotion and develop-fix",
+     "class": "within",
+     "why": "The section keeps them for merges of develop into staging, not as part of 497 T45; the spec does not ask for their removal."
+    },
+    {
+     "id": "D-j card and test",
+     "summary": "FILING_STRAIGHT_TO_DEVELOP is restated, and the flow test files the six pairs of the three kinds and the three staging cases",
+     "class": "within",
+     "why": "It records the new rule and carries out SC-010."
+    }
+   ],
+   "tasks": [
+    "T16"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T16 (FR-014 and SC-010: a filing that only adds files goes onto develop at once, the 497 T45 stopgap out)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-a the one question",
+     "summary": "A filing goes onto develop at once when every path it changes, refs.json aside, is new and is a new open task's file or in the directory of a feature neither develop nor staging holds",
+     "class": "within",
+     "why": "FR-014 and D3 in the same terms, and the GM's three cases that are 'all entirely about new files'. Leaving refs.json out of the question widens what goes at once."
+    },
+    {
+     "id": "D-b what now waits",
+     "summary": "Changes of a spec, plan, standing task or request.md, a tick, a task filed as a line, and a filing of the ledger or audits alone go through staging",
+     "class": "within",
+     "why": "The GM: updating an existing feature other than by a new task 'probably does need to go through staging'; FR-014 names these. A line changes a shared file, so it is not 'entirely about new files'. The ledger and audits are none of his three cases, and D3 asks its question of every filing."
+    },
+    {
+     "id": "D-c feature not on develop",
+     "summary": "A new task waits when develop does not hold its feature at the same path",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "His case is a new task 'on an existing feature'; on develop the feature does not exist at that path, so the file would stand in a directory with no feature and split it from its spec."
+    },
+    {
+     "id": "D-d layout ground, new features only",
+     "summary": "A new feature's directory waits while develop and staging have different layouts of specs/, between T13's move and its promotion; a standalone task goes on",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No single path is right on both branches in that window, so laying it literally misplaces the feature on one of them. It ends with one promotion. Round 1's D-d2 is met: a standalone task has one path in both layouts and no longer waits."
+    },
+    {
+     "id": "D-e path held already",
+     "summary": "A filing waits when develop already holds a file at the path",
+     "class": "within",
+     "why": "The path is not new there, so the filing does not only add files (FR-014)."
+    },
+    {
+     "id": "D-f finished task",
+     "summary": "A new task's file whose header says it is finished waits",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It records work done, judged by a review record that may stand on staging alone, so develop would call finished what it has no record of. His request is about filing new tasks to be worked, and none of those is held."
+    },
+    {
+     "id": "D-g staging lacks develop's tip",
+     "summary": "A filing waits when staging lacks develop's tip, which only a move of develop by hand leaves",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Staging takes the filing by a merge, which would here carry in a hand-made fix that is no filing's and may conflict, against his purpose of no merge conflicts. It is asked of staging as it stands now, so another filing in flight does not trigger it."
+    },
+    {
+     "id": "D-h swap lost",
+     "summary": "A filing that loses the swap asks again on the new tip and lays its files there, giving up only after TAKE_TRIES losses, and then says so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's D-g3 is met: a lost swap no longer waits for the promotion. What is left is that a command must end: each loss means another filing went on, the bound is the one every such swap has, and the stop is reported. Two filings at one moment both land, and a test holds it."
+    },
+    {
+     "id": "D-i ids and the landing's refusals",
+     "summary": "A filing waits when a task id would be taken twice or the landing would refuse the commit",
+     "class": "within",
+     "why": "FR-014: its checks run as today."
+    },
+    {
+     "id": "D-j 497 T45 out",
+     "summary": "additions.rs, its two calls, its tests, its flow case and the lay argument are removed",
+     "class": "within",
+     "why": "FR-014 and SC-010 require it gone."
+    },
+    {
+     "id": "D-k dead code out",
+     "summary": "moves_feature, record.rs and taken_ids::lost are removed",
+     "class": "within",
+     "why": "They served ticks, closes and text merges laid at once, which FR-014 sends through staging."
+    },
+    {
+     "id": "D-l merge rules kept",
+     "summary": "spec_files.rs's rules for two copies of tasks.md, plan.md and the archive stay for the promotion and make develop-fix",
+     "class": "within",
+     "why": "They are not 497 T45's, and the promotion still merges develop into staging."
+    },
+    {
+     "id": "D-m card and document",
+     "summary": "FILING_STRAIGHT_TO_DEVELOP is restated to the new rule and its grounds, and part-1.md loses its 'Until F498.T16 lands' sentence",
+     "class": "within",
+     "why": "It records the behavior the request asks for."
+    },
+    {
+     "id": "D-n done, measured",
+     "summary": "All six pairs of the three kinds filed from one develop commit, a changed spec, plan and task through staging, a case for each ground and for a lost swap",
+     "class": "within",
+     "why": "SC-010 whole, with more tests beside it."
+    },
+    {
+     "id": "D-o order",
+     "summary": "Worked after T07, T08, T23 and T24, before T13",
+     "class": "within",
+     "why": "The task's own waits; before the move fits his 'high-priority change'."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5049,6 +5263,98 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T16": {
+   "section_sha256": "99c99e16151c4eabe3489b071119e971c67e2ab698662198f3c1395f56ea1852",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-a one question",
+     "summary": "A filing goes onto develop at once when every path it changes (refs.json aside) is a new open task's file or in the directory of a feature neither develop nor staging holds; staging takes it by a merge",
+     "class": "within",
+     "why": "FR-014 and D3 as written, on the GM's 'entirely about new files'; leaving refs.json out of the question lets more through, not less."
+    },
+    {
+     "id": "D-b what now waits",
+     "summary": "Spec, plan, standing-task and request.md changes, line-form tasks, ticks, and ledger or audit filings alone go through staging, the reply naming the path",
+     "class": "within",
+     "why": "The GM: updating a feature other than by a new task 'probably does need to go through staging'. A line-form task changes a shared file, so it is not his 'entirely about new files'. Ledger and audit filings are none of his three kinds, and D3 answers No for them."
+    },
+    {
+     "id": "D-c feature not on develop",
+     "summary": "A new task waits when develop does not hold its feature at the same path",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "He asked for a new task 'on an existing feature'; on develop that feature does not exist there, so the file would stand in a feature with no spec, or make a second directory of one that is closed there."
+    },
+    {
+     "id": "D-d1 layout ground, features",
+     "summary": "New features and features' tasks wait while develop and staging have different layouts of specs/ (T13's move to its promotion)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A feature's directory has a different path in each layout, so no one path is right on both branches; laying it would put a feature in the wrong layout on one of them. It ends with the move's promotion."
+    },
+    {
+     "id": "D-d2 layout ground, standalone tasks",
+     "summary": "New standalone tasks wait too while the layouts differ",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The stated reason, that the laid commit would be wrong on develop, does not hold here on the section's own evidence: develop already holds specs/open/standalone-tasks/S24.md and S25.md before the move, the same path as after it. A new standalone task is one of the GM's three named kinds. Limit the ground to features and their tasks, or state what concretely breaks for a standalone task."
+    },
+    {
+     "id": "D-e path held on develop",
+     "summary": "A filing waits when develop already holds a file of that path",
+     "class": "within",
+     "why": "The path is then not new, which is the condition FR-014 and D3 set."
+    },
+    {
+     "id": "D-f finished task",
+     "summary": "A new task's file whose header says it is finished waits",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tick is judged by its review record, and a filing of that record changes a standing file, so it goes through staging; laid at once, develop could hold a tick its own checks refuse."
+    },
+    {
+     "id": "D-g1 kept grounds: id twice, refused commit",
+     "summary": "A task id taken twice, or a commit the landing would refuse, still waits",
+     "class": "within",
+     "why": "FR-014 keeps the filing's checks as today, and FR-001 makes the id the file's one unchanging name."
+    },
+    {
+     "id": "D-g2 kept ground: staging lacks develop's tip",
+     "summary": "A filing waits when staging lacks develop's tip, as after a fix put on develop by hand",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "staging must take the laid commit by a merge; without develop's tip that merge would carry develop's other commits in with the filing and could conflict, which D3 promises cannot happen. This covers commits that are not filings; a tip moved by another filing in flight falls under D-g3."
+    },
+    {
+     "id": "D-g3 kept ground: a swap lost",
+     "summary": "A filing that loses the swap of the branch, because another moved it first, waits for the promotion",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Kept only because it is there today. It guts the purpose: the GM expects new files to go straight onto develop with no conflict, and the section's own goal is two sessions filing at the same moment, both on develop when their commands return. The files are still new after a lost swap, so the question can be asked again on the new tip. Try again on the new tip, or state what already keeps two filings from racing so that this ground never meets one."
+    },
+    {
+     "id": "D-h taken out",
+     "summary": "497 T45's code, the lay argument, moves_feature, record.rs and taken_ids::lost are removed",
+     "class": "within",
+     "why": "FR-014 and SC-010 require 497 T45 gone; the others served filings that now go through staging by D3."
+    },
+    {
+     "id": "D-i kept merge rules",
+     "summary": "spec_files.rs's rules for two copies of tasks.md, plan.md and the archive stay for the promotion and develop-fix",
+     "class": "within",
+     "why": "The section keeps them for merges of develop into staging, not as part of 497 T45; the spec does not ask for their removal."
+    },
+    {
+     "id": "D-j card and test",
+     "summary": "FILING_STRAIGHT_TO_DEVELOP is restated, and the flow test files the six pairs of the three kinds and the three staging cases",
+     "class": "within",
+     "why": "It records the new rule and carries out SC-010."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  }
 }
