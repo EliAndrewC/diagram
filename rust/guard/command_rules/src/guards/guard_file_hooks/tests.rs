@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{decide, judge, now_from, permit_reason, read_context, recipe_hazards};
+use super::{decide, judge, now_from, permit_reason, read_context};
 use l7r_base::session::Session;
 use l7r_base::testkit::git;
 use l7r_hooks::protocol::{Answer, Event};
@@ -33,6 +33,11 @@ fn edit(file: &str, new: &str) -> Vec<Answer> {
         input: json!({"tool_name": "Edit", "tool_input": {"file_path": file, "new_string": new, "old_string": ""}}),
     };
     judge(&e, &Session::from_input(&e.input), 1000.0)
+}
+
+// The hazards of a text as a refusal shows them.
+fn recipe_hazards(text: &str) -> Vec<String> {
+    super::shown(super::recipe_hazards(text))
 }
 
 fn refused(got: &[Answer], words: &str) -> bool {
@@ -308,6 +313,72 @@ fn the_scan_lists_every_makefile_the_guard_reads() {
     );
 }
 
+// Catches an Edit judged by its new text alone: a fragment inside a comment holds no `: "` of its own.
+#[test]
+fn an_edit_inside_a_recipe_comment_is_judged_by_the_file_it_leaves() {
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing.
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.no_escape.
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass.
+    let d = world("fragment");
+    let file = p(&d, "specs/x/a.mk");
+    let made = |disk: &str, old: &str, new: &str, all: bool| {
+        std::fs::write(&file, disk).unwrap();
+        let input =
+            json!({"file_path": file, "old_string": old, "new_string": new, "replace_all": all});
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": "Edit", "tool_input": input}),
+        };
+        judge(&e, &Session::from_input(&e.input), 1000.0)
+    };
+    let one = "x:\n\t: \"see test-full\"\n\techo test-full\n";
+    let bad = "x:\n\t: \"see `a`\"\n\techo b\n";
+    let later = "x:\n\ttrue; \\\n\t: \"`a`\"; \\\n\techo\n";
+    let fires = [
+        (one, "test-full", "`make test-full`", false, "2: "),
+        // GUARD_EDIT_OK opens nothing.
+        (
+            one,
+            "see",
+            "GUARD_EDIT_OK: a good reason $$(git)",
+            false,
+            "2: ",
+        ),
+        ("x:\n\t: \"a \\\n\tb\"\n", "b", "`b`", false, "2: "),
+        // The mark that made the comment safe is taken away.
+        ("x:\n\t: \"a \\`b\\`\"\n", "\\`", "`", true, "2: "),
+        ("x:\n\t: 'a `b`'\n", "'", "\"", true, "2: "),
+        // One added after another that stood already, and a second copy of that one.
+        (bad, "echo b", ": \"`c`\"", false, "3: "),
+        (bad, "echo b", ": \"see `a`\"", false, "3: "),
+        // The same beside it on its own line, a continued one too.
+        (bad, "`a`\"", "`a`\"; : \"see `a`\"", false, "2: "),
+        (later, "echo", "echo; : \"`a`\"", false, "4: "),
+        // A fragment in a comment that does not open its line.
+        ("x:\n\ttrue; : \"a b\"\n", "b", "`b`", false, "2: "),
+        // A comment that would run already, given other words and still running.
+        (bad, "see", "read", false, "2: "),
+        // The tool would find nothing to replace, so the new text is judged alone.
+        (one, "absent", "\t: \"`c`\"", false, "1: "),
+    ];
+    for (disk, old, new, all, line) in fires {
+        assert!(refused(&made(disk, old, new, all), &format!("\n\n{line}")));
+    }
+    let safe = [
+        (one, "see test-full", "see \\`make test-full\\`", false),
+        // The same kind of fragment outside any recipe comment.
+        (one, "echo test-full", "echo `date`", false),
+        ("x:\n\t: 'see a'\n", "a", "`a`", false),
+        // A comment that would run and stood already: mended, or moved by an edit elsewhere.
+        (bad, "`a`", "a", false),
+        (bad, "x:\n", "y:\n\techo\nx:\n", false),
+        (later, "true", "false", false),
+    ];
+    for (disk, old, new, all) in safe {
+        assert!(made(disk, old, new, all).is_empty(), "{old} -> {new}");
+    }
+}
+
 #[test]
 fn a_recipe_comment_is_read_to_whichever_line_its_string_closes_on() {
     // Asserts RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing.
@@ -454,9 +525,7 @@ fn no_recipe_comment_in_the_repository_would_run() {
     assert!(names.iter().any(|n| n == "Makefile"));
     let bad: Vec<String> = names
         .iter()
-        .flat_map(|n| {
-            super::recipe_hazards(&std::fs::read_to_string(format!("{root}/{n}")).unwrap())
-        })
+        .flat_map(|n| recipe_hazards(&std::fs::read_to_string(format!("{root}/{n}")).unwrap()))
         .collect();
     assert_eq!(bad, Vec::<String>::new());
     // The scan reaches the Makefile's comments that stand after a `;`: given a backtick, each line holding one is told.
@@ -487,10 +556,10 @@ fn the_recipe_detector_fires_on_each_hazard_and_passes_each_safe_form() {
         "\t@echo \"$$(date) runs on purpose - a command, not a comment\"",
         "\t: \"a make-level $(VAR) is expanded by make, not the shell\"",
     ];
-    assert!(fires.iter().all(|l| super::recipe_hazards(l).len() == 1));
-    assert!(safe.iter().all(|l| super::recipe_hazards(l).is_empty()));
+    assert!(fires.iter().all(|l| recipe_hazards(l).len() == 1));
+    assert!(safe.iter().all(|l| recipe_hazards(l).is_empty()));
     let text = format!("target:\n{}\n{}\n{}\n", safe[0], fires[0], fires[2]);
-    let lines: Vec<String> = super::recipe_hazards(&text)
+    let lines: Vec<String> = recipe_hazards(&text)
         .iter()
         .filter_map(|h| h.split(':').next().map(str::to_owned))
         .collect();

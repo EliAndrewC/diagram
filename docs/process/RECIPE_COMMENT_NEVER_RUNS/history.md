@@ -66,3 +66,14 @@
   line, and on each line of a `define`, tabbed or not, since a recipe can use one whole. Both rules stand as decided; the code now follows them.
 - **Rejected**: the pattern: it cannot tell a comment from `; : "` inside quotes or after a `#`, which `safe_forms_pass` lets through.
 - **Reopens**: a quoted `: "` refused as a comment, or a comment that runs a command from a place the walk passes over.
+
+## 2026-12-25: an Edit is judged by the file it leaves (524 T87)
+
+- **Weighed**: how to judge an Edit whose new text is a fragment inside a comment: by the new text alone, by any backtick it adds to a
+  recipe line, or by the file with the Edit made in it. And whether a comment that would run before the Edit refuses it.
+- **Taken**: `comment_runs_nothing` makes the Edit on the file's text and reads the result, as the Edit tool would make it. A comment
+  that stood word for word before the Edit is passed over; one the Edit changes and leaves running is refused, and so is a
+  second copy of one that stood. The rule stands as decided; the code now follows it.
+- **Rejected**: any backtick on a recipe line: it would refuse a command that is meant to run one. Refusing for a comment the Edit does
+  not touch: no edit elsewhere in the file could then be made until that comment was mended.
+- **Reopens**: an Edit refused for a comment it left as it was, or one let through though its comment then ran.

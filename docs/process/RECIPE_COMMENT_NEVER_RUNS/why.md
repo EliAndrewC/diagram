@@ -6,8 +6,8 @@ place with a comment left behind, so the rule is held by a guard and not by a no
 `comment_runs_nothing` refuses at the edit, because that is the one place that sees a Makefile's new text before it can run. It
 reads any Makefile, since the shell treats each alike. It stops at these places:
 
-- A fault of the code: an Edit whose new text is a fragment inside an existing comment, holding no `: "` line, passes the guard,
-  though the rule covers it; `tree_scanned` sees it only when the test next runs.
+- An Edit is judged by the file it leaves, since its new text can be a fragment inside a comment that opens outside it. A comment
+  that would run already, and that the Edit does not change, does not refuse it: the way to mend the file stays open.
 - A write from a shell is not read here: the rule reads the Edit and Write tools alone, and no source explains why.
   `GUARD_EDIT_STATES_REASON` and `EVERYTHING_RUNS_THROUGH_MAKE` say which of those writes are refused.
 - A comment in a make variable's value (`X = true; : "..."`) is not read, though a recipe that uses the variable runs it: the line

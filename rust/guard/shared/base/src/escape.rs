@@ -13,8 +13,10 @@ use super::py_text::{is_space, strip};
 use super::shape::{blank_heredocs, blank_quotes, strip_heredocs, strip_quotes};
 
 mod edit;
+mod made;
 mod search;
 pub use edit::{edit_reason, edit_texts};
+pub use made::edited_file;
 use search::drop_mentions;
 pub use search::drop_search_segments;
 

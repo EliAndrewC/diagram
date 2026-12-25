@@ -15,7 +15,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::escape::{edit_reason, enough, escape_or_refuse, Escape};
+use l7r_base::escape::{edit_reason, edited_file, enough, escape_or_refuse, Escape};
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
@@ -130,26 +130,6 @@ fn lost(disk: &str, result: &str) -> usize {
         .count()
 }
 
-// `text` as the Edit tool reads it where an anchor is not in the file as written: curly quotes straight, line ends `\n`.
-fn plain(text: &str) -> String {
-    text.replace("\r\n", "\n")
-        .replace(['\u{2018}', '\u{2019}'], "'")
-        .replace(['\u{201c}', '\u{201d}'], "\"")
-}
-
-// How many blocks of `disk` an Edit of `old` to `new` changes; none where the tool would find no `old`.
-fn edited(disk: &str, old: &str, new: &str, all: bool) -> usize {
-    if old.is_empty() {
-        return 0;
-    }
-    let count = if all { usize::MAX } else { 1 };
-    if disk.contains(old) {
-        return lost(disk, &disk.replacen(old, new, count));
-    }
-    let (disk, old) = (plain(disk), plain(old));
-    lost(&disk, &disk.replacen(&old, &plain(new), count))
-}
-
 fn name_of(path: &str) -> String {
     Path::new(path)
         .file_name()
@@ -162,10 +142,15 @@ fn name_of(path: &str) -> String {
 pub(crate) fn report(input: &Value) -> Option<String> {
     let path = field(input, "file_path");
     let disk = text_of(path)?;
-    let (old, new) = (field(input, "old_string"), field(input, "new_string"));
-    let all = input.get("replace_all").and_then(Value::as_bool) == Some(true);
     let (what, n) = input.get("content").and_then(Value::as_str).map_or_else(
-        || ("an Edit", edited(&disk, old, new, all)),
+        || {
+            // None is changed where the tool would find nothing to replace.
+            let made = edited_file(input, &disk);
+            (
+                "an Edit",
+                made.map_or(0, |(before, after)| lost(&before, &after)),
+            )
+        },
         |content| ("a Write", lost(&disk, content)),
     );
     let name = name_of(path);

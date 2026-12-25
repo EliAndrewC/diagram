@@ -882,6 +882,80 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T87": {
+   "section_sha256": "297308eab21b8f0d670fc28c11ae81221b01e4b211f4810b3ee400143cb58b9f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-edit-made-on-file",
+     "summary": "An Edit is made on the file's text, as the Edit tool would, and the result is given to the detector",
+     "class": "within",
+     "why": "The fix the task line asks for: a fragment inside an existing comment is judged as part of it."
+    },
+    {
+     "id": "D2-standing-comment-passes",
+     "summary": "A comment that already ran before the Edit and is left word for word does not refuse it",
+     "class": "within",
+     "why": "The decision as the task line quotes it refuses an edit ADDING one; this Edit adds none. The tree scan is what reads the ones already standing."
+    },
+    {
+     "id": "D3-changed-comment-refused",
+     "summary": "A comment the Edit changes and leaves running is refused, so two substitutions in one comment are mended in one Edit",
+     "class": "within",
+     "why": "Holds the rule in full on the comment the Edit touches; it lets nothing more through."
+    },
+    {
+     "id": "D4-counted-by-text",
+     "summary": "A comment is the same one by its string's text, counted: a move passes, a second copy is refused",
+     "class": "within",
+     "why": "A move adds no running comment and a second copy adds one, which is the line the decision draws."
+    },
+    {
+     "id": "D5-no-file-fallback",
+     "summary": "Where the file cannot be read or the old text is not in it, the new text is judged alone, as before",
+     "class": "within",
+     "why": "There is no resulting file to read, and an Edit whose old text is absent does not apply. The earlier judgment is kept, not dropped."
+    },
+    {
+     "id": "D6-write-whole",
+     "summary": "A Write is judged whole, as before",
+     "class": "within",
+     "why": "A Write's content is the file it leaves; the fault was in Edits only."
+    },
+    {
+     "id": "D7-shared-edited-file",
+     "summary": "The source-block guard's reading of an Edit is moved to edited_file for both guards, what that guard refuses unchanged",
+     "class": "within",
+     "why": "Where the code stands; no rule is changed."
+    },
+    {
+     "id": "D8-refusal-lines",
+     "summary": "The refusal's wording is unchanged, its line number is the file's, each line told once",
+     "class": "within",
+     "why": "Reporting only; nothing passes that was refused."
+    },
+    {
+     "id": "D9-decision-text",
+     "summary": "No rule changes in meaning; why.md drops the recorded fault and says how an Edit is judged, history.md has the entry",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the code is fixed; why.md's limit was the fault it names."
+    },
+    {
+     "id": "D10-no-escape",
+     "summary": "GUARD_EDIT_OK in the text opens nothing for these refusals",
+     "class": "within",
+     "why": "The decision refuses such an edit before the marker escape."
+    },
+    {
+     "id": "D11-passing-cases",
+     "summary": "An escaped fragment, one in a command meant to run, a mend, a move and an edit elsewhere pass",
+     "class": "within",
+     "why": "None leaves a running comment the Edit added; refusing them would refuse good work."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1073,6 +1147,18 @@
   },
   "### T88 Approach (checklist part A)": {
    "sha256": "b9e682f3cf441a10ef30c490d8cc7352008ac4a5ac4d93abc6432c4f2ed9e6b0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T87 (process-drift in the close-out of 523 T88: an Edit inside a recipe comment is judged by its new text alone)": {
+   "sha256": "7279c8b28475f8591120fa1856e74a0a4eca1d5fa2b91541085865bae9de9fff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "0ad95bdeb5229bdc23c255d2fba7d4fc1d36c729663488505a8fc9842bfb0f0e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2349,6 +2435,82 @@
      "summary": "Every call the line names is a test case run on the old code first, harmless neighbors pass, why.md and history.md updated, one landing",
      "class": "within",
      "why": "Covers all four faults; nothing the line asks is put off."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T87 (process-drift in the close-out of 523 T88: an Edit inside a recipe comment is judged by its new text alone)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-edit-made-on-file",
+     "summary": "An Edit is made on the file's text, as the Edit tool would, and the result is given to the detector",
+     "class": "within",
+     "why": "The fix the task line asks for: a fragment inside an existing comment is judged as part of it."
+    },
+    {
+     "id": "D2-standing-comment-passes",
+     "summary": "A comment that already ran before the Edit and is left word for word does not refuse it",
+     "class": "within",
+     "why": "The decision as the task line quotes it refuses an edit ADDING one; this Edit adds none. The tree scan is what reads the ones already standing."
+    },
+    {
+     "id": "D3-changed-comment-refused",
+     "summary": "A comment the Edit changes and leaves running is refused, so two substitutions in one comment are mended in one Edit",
+     "class": "within",
+     "why": "Holds the rule in full on the comment the Edit touches; it lets nothing more through."
+    },
+    {
+     "id": "D4-counted-by-text",
+     "summary": "A comment is the same one by its string's text, counted: a move passes, a second copy is refused",
+     "class": "within",
+     "why": "A move adds no running comment and a second copy adds one, which is the line the decision draws."
+    },
+    {
+     "id": "D5-no-file-fallback",
+     "summary": "Where the file cannot be read or the old text is not in it, the new text is judged alone, as before",
+     "class": "within",
+     "why": "There is no resulting file to read, and an Edit whose old text is absent does not apply. The earlier judgment is kept, not dropped."
+    },
+    {
+     "id": "D6-write-whole",
+     "summary": "A Write is judged whole, as before",
+     "class": "within",
+     "why": "A Write's content is the file it leaves; the fault was in Edits only."
+    },
+    {
+     "id": "D7-shared-edited-file",
+     "summary": "The source-block guard's reading of an Edit is moved to edited_file for both guards, what that guard refuses unchanged",
+     "class": "within",
+     "why": "Where the code stands; no rule is changed."
+    },
+    {
+     "id": "D8-refusal-lines",
+     "summary": "The refusal's wording is unchanged, its line number is the file's, each line told once",
+     "class": "within",
+     "why": "Reporting only; nothing passes that was refused."
+    },
+    {
+     "id": "D9-decision-text",
+     "summary": "No rule changes in meaning; why.md drops the recorded fault and says how an Edit is judged, history.md has the entry",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the code is fixed; why.md's limit was the fault it names."
+    },
+    {
+     "id": "D10-no-escape",
+     "summary": "GUARD_EDIT_OK in the text opens nothing for these refusals",
+     "class": "within",
+     "why": "The decision refuses such an edit before the marker escape."
+    },
+    {
+     "id": "D11-passing-cases",
+     "summary": "An escaped fragment, one in a command meant to run, a mend, a move and an edit elsewhere pass",
+     "class": "within",
+     "why": "None leaves a running comment the Edit added; refusing them would refuse good work."
     }
    ]
   }

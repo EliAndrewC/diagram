@@ -6,6 +6,10 @@
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape"
     },
     {
+      "file": "rust/guard/shared/base/src/escape/made.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/written.rs",
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
@@ -98,6 +102,7 @@
     "docs/records/review-ledger/2026-12-108.md",
     "docs/records/review-ledger/2026-12-139.md",
     "rust/guard/shared/base/src/escape/edit.rs",
+    "rust/guard/shared/base/src/escape/made.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",
     "rust/guard/shared/tree_walk/src/tree/written/git_writes.rs",
     "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
@@ -207,6 +212,10 @@
     {
       "file": "rust/guard/shared/base/src/escape/edit.rs",
       "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape/made.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/written.rs",

@@ -5,7 +5,7 @@
 // before an edit is written, which costs less than a refused edit. A recipe comment that would run a command is refused
 // in any Makefile, with no escape: that it runs is a fact of the shell, not a policy.
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -13,7 +13,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::escape::{edit_reason, edit_texts, enough};
+use l7r_base::escape::{edit_reason, edit_texts, edited_file, enough};
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::shape::executing_backticks;
@@ -261,15 +261,14 @@ fn continues(line: &str) -> bool {
     line.bytes().rev().take_while(|b| *b == b'\\').count() % 2 == 1
 }
 
-// Whether the comment opening at `at`, its `:`, has a string that would run something.
-fn runs(command: &Command, at: usize) -> bool {
-    let Ok(Some(m)) = RECIPE_COMMENT.captures(&command.text[at..]) else {
-        return false;
-    };
+// The string of the comment opening at `at`, its `:`, where the string would run something.
+fn run_by(command: &Command, at: usize) -> Option<String> {
+    let m = RECIPE_COMMENT.captures(&command.text[at..]).ok()??;
     let body = m.get(1).map_or("", |g| g.as_str());
     let closed = m.get(2).is_some_and(|g| !g.as_str().is_empty());
-    (closed || command.to_the_end)
-        && (!executing_backticks(body, true).is_empty() || hit(&UNESCAPED_SUBST, body))
+    let runs = (closed || command.to_the_end)
+        && (!executing_backticks(body, true).is_empty() || hit(&UNESCAPED_SUBST, body));
+    runs.then(|| body.to_owned())
 }
 
 // Where the commands of `lines[n]` begin in it, if a recipe's command opens there: past its tab, or past the `;` of a rule
@@ -306,38 +305,79 @@ fn in_a_define(lines: &[&str]) -> Vec<bool> {
     lines.iter().map(stands).collect()
 }
 
+// A recipe comment that would run something: the line it opens on as a refusal shows it (`<1-based line>: <the line>`),
+// and its string's text, by which the same comment is known before and after an edit that moves it.
+struct Hazard {
+    shown: String,
+    body: String,
+}
+
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.tree_scanned
-// (1-based line, the line) of every `: "..."` recipe comment whose string would RUN something, wherever in its recipe it
-// stands and whichever line the string closes on; the line given is the one the comment opens on, once however many it
-// holds. A comment that opens its line is judged whatever the walk makes of the lines before it. A string the text ends inside is read as far as it
-// goes, since an Edit's new text can stop before the closing quote. One its finished command leaves open is a syntax
-// error to the shell, which runs none of it.
-pub(crate) fn recipe_hazards(text: &str) -> Vec<String> {
+// Every `: "..."` recipe comment whose string would RUN something, wherever in its recipe it stands and whichever line
+// the string closes on, in the order they stand, each once. A comment that opens its line is judged whatever the walk
+// makes of the lines before it. A string the text ends inside is read as far as it goes, since an Edit's new text, judged
+// alone where its file cannot be read, can stop before the closing quote. One its finished command leaves open is a
+// syntax error to the shell, which runs none of it.
+fn recipe_hazards(text: &str) -> Vec<Hazard> {
     let lines: Vec<&str> = text.split('\n').collect();
     let one_shell = hit(&ONE_SHELL, text);
     let defined = in_a_define(&lines);
-    let mut found = BTreeSet::new();
+    // Each string by the line and the column of its `:`, since both readings below can find one comment.
+    let mut found = BTreeMap::new();
     for (n, line) in lines.iter().enumerate() {
         if let Ok(Some(opening)) = RECIPE_COMMENT_OPENS.find(line) {
-            let command = shell_command(&lines[n..], one_shell);
-            if runs(&command, opening.end() - 1) {
-                found.insert(n);
+            let at = opening.end() - 1;
+            if let Some(body) = run_by(&shell_command(&lines[n..], one_shell), at) {
+                found.insert((n, at), body);
             }
         }
         if let Some(from) = opens_a_command(&lines, n, one_shell, &defined) {
             let command = shell_command(&lines[n..], one_shell);
             let from = from.min(command.text.len());
             for at in recipe::colons(&command.text[from..]) {
-                if runs(&command, from + at) {
-                    found.insert(n + command.begins.partition_point(|b| *b <= from + at) - 1);
+                if let Some(body) = run_by(&command, from + at) {
+                    let on = command.begins.partition_point(|b| *b <= from + at) - 1;
+                    // The command holds each line after its first without the tab.
+                    let tab = usize::from(on > 0 && lines[n + on].starts_with('\t'));
+                    found.insert((n + on, from + at - command.begins[on] + tab), body);
                 }
             }
         }
     }
-    let told = |n: usize| format!("{}: {}", n + 1, lines[n].trim());
+    let told = |((n, _), body): ((usize, usize), String)| Hazard {
+        shown: format!("{}: {}", n + 1, lines[n].trim()),
+        body,
+    };
     found.into_iter().map(told).collect()
+}
+
+// The lines a refusal shows for `hazards`, each once however many comments it holds.
+fn shown(hazards: Vec<Hazard>) -> Vec<String> {
+    let mut lines: Vec<String> = hazards.into_iter().map(|h| h.shown).collect();
+    lines.dedup();
+    lines
+}
+
+// PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
+// The recipe comments an Edit or a Write would leave to run something, as a refusal shows them. An Edit is made on the
+// file's text first, since its new text can be a fragment inside a comment that opens outside it, and a comment that
+// stood there word for word before the Edit is not its doing. Where the file cannot be read, or holds nothing the Edit
+// replaces, its new text is judged alone.
+fn hazards_left(input: &Value) -> Vec<String> {
+    let made = std::fs::read_to_string(field(input, "file_path"))
+        .ok()
+        .filter(|_| input.get("content").is_none())
+        .and_then(|disk| edited_file(input, &disk));
+    let (before, after) = made.unwrap_or_else(|| (String::new(), edit_texts(input).1));
+    let mut stood = recipe_hazards(&before);
+    let mut left = recipe_hazards(&after);
+    left.retain(|h| {
+        let at = stood.iter().position(|s| s.body == h.body);
+        at.map(|i| stood.swap_remove(i)).is_none()
+    });
+    shown(left)
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held
@@ -542,7 +582,6 @@ pub(crate) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
             vec![Answer::Notice(context.to_owned())]
         });
     }
-    let body = format!("{}{}", field(input, "new_string"), field(input, "content"));
     let record = |what: &str, detail: &str, rule: &str| {
         log::fire("guard-file", what, detail, rule, &event.input, session);
     };
@@ -553,7 +592,7 @@ pub(crate) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
     // PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
     // PROCESS: RECIPE_COMMENT_NEVER_RUNS.no_escape
     if file.ends_with("/Makefile") || Path::new(file).extension().is_some_and(|e| e == "mk") {
-        let found = recipe_hazards(&body);
+        let found = hazards_left(input);
         if !found.is_empty() {
             return refuse("recipe-comment-substitution", hazard_text(file, &found));
         }
