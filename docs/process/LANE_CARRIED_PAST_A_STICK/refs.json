@@ -47,6 +47,7 @@
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane_batch/src/run/declines.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled/tests.rs",

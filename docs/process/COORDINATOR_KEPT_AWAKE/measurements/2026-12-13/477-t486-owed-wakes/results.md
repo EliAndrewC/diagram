@@ -1,4 +1,4 @@
-# 477 T486: the lane wait's owed lines replayed under the new rules (the "before" for the after-reading)
+477 T486: the lane wait's owed lines replayed under the new rules (the "before" for the after-reading).
 
 Measured 2026-12-13 by 477 T486's builder, read-only, over `/diagram/.git/l7r-lane/lane.jsonl` from 06:09:37Z (477 T421's
 `run-dispatch`, the window T459 called clean) to 14:43:37Z (the log's last line as read).

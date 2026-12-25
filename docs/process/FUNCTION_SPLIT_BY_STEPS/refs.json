@@ -60,6 +60,7 @@
     "docs/process/FILE_LINE_CAP/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/rustc/src/rustc/fn_length.rs",
     "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
     "rust/gate/crates/rustc/src/rustc/lint.rs",

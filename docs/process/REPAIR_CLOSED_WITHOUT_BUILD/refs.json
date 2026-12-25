@@ -19,6 +19,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.main_repairs_apart"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
       "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed"
     },
     {
@@ -201,6 +205,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.main_repairs_apart"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
       "rule": "REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed"
     },
     {
@@ -250,6 +258,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/moot/tests.rs",
       "rule": "REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.main_repairs_apart"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/moot/tests.rs",

@@ -111,7 +111,6 @@
     }
   ],
   "named_by": [
-    "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
@@ -248,10 +247,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
-      "rule": "STALLED_SESSION_MARKED.lane_watchdog_watched"
-    },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
       "rule": "STALLED_SESSION_MARKED.lane_watchdog_watched"

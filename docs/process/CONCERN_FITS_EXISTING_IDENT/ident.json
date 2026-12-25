@@ -2,7 +2,7 @@
   "label": "UNMEASURED",
   "summary": "A concern that falls under a process decision already standing is recorded there, and its tooling cites that ident",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a concern the checklist placed is moved to another ident"}],
+  "triggers": [{"kind": "event", "case": "of the last ten tasks that placed a concern by the checklist, two whose concern was moved afterwards, or that found neither question settled it (a GUESS)"}],
   "enforcement": [{"kind": "checklist", "what": "docs/process/placement-checklist.md"}],
   "self_assessment": [{"kind": "tool", "what": "the history entries that record a placement, listed by the search in a run's commands.txt, each read for whether the checklist's two questions give the ident that was taken, and whether the concern was moved afterwards"}]
 }

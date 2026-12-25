@@ -2,7 +2,8 @@
 
 - **Weighed**: evidence by the change's patch alone, by applying the change again, or by the patch and the share of its lines standing.
 - **Rejected**: the patch alone: each of the seven live ejected changes passed it, reverted or not.
-- **Rejected**: applying it again: all seven conflicted with later work, even where restored.
+- **Rejected**: applying it again: all seven conflicted with later work, even where restored (the opening comment of `moot.rs` in 464 T97's
+  commit, 12cc71dafa).
 - **Taken**: `change_stands`, its share 0.75.
 - **Reopens**: a repair closed as standing whose change is ejected again, or one refused though its change stands whole.
 
@@ -12,7 +13,8 @@
   as missing each line not found word for word.
 - **Rejected**: both passes: a repair of main could be closed the moment it was filed, and a reverted deletion too.
 - **Rejected**: the word-for-word count: 34 of one change's 51 lines were found though all stood, 17 of them reworded.
-- **Taken**: the reworded, record and deletion halves of `change_stands`.
+- **Taken**: the reworded, record and deletion halves of `change_stands`; and for a repair of main `main_repairs_apart`, or for a red merge
+  a green run since the filing, now `red_since_passed` (464 T114).
 - **Reopens**: as the entry above.
 
 ## A ruling that asks only the resubmission (2026-12-01, 468 T52)

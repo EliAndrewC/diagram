@@ -444,7 +444,7 @@ fn a_develop_red_with_no_snapshot_run_is_refused() {
 }
 
 // The taking of main names main's own tip, an ancestor of every later main: refused whatever the runs say.
-// Asserts REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.main_repairs_apart.
 #[test]
 fn a_taking_s_entry_is_refused_as_answered_by_its_hand_in() {
     let w = world("moot-main-take", true);
@@ -469,7 +469,7 @@ fn a_taking_s_entry_is_refused_as_answered_by_its_hand_in() {
 
 // Develop's snapshot that did not merge clean with main is moot once main holds the snapshot, never where the snapshot end is main's
 // own (or under it), which main held from the filing.
-// Asserts REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.main_repairs_apart.
 #[test]
 fn an_unmerged_entry_is_moot_once_main_holds_a_snapshot_it_lacked() {
     let w = world("moot-main-unmerged", true);

@@ -110,6 +110,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
     "docs/records/review-ledger/2026-12-133.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/task_tick/src/task_start/bundle.rs",
     "rust/gate/crates/task_tick/src/task_start/bundle/tests.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
@@ -240,10 +241,6 @@
     {
       "file": "docs/process/STATIC_RUNS_PER_TASK/ident.json",
       "name": "tests/hooks/test-event-log-hooks.sh"
-    },
-    {
-      "file": "docs/process/STATIC_RUNS_PER_TASK/why.md",
-      "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
     }
   ],
   "rules": [

@@ -392,6 +392,7 @@ fn green_since(dir: &Path, lane: &[Value], filed: &str, merge: &str) -> Option<S
 }
 
 // PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.main_repairs_apart
 // The evidence that a `why` `main` entry `r`, filed at `filed`, is answered, or what is missing. The file's opening comment gives the
 // rule for each writer of such an entry.
 fn main_evidence(

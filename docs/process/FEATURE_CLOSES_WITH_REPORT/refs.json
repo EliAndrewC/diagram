@@ -117,6 +117,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_EVENTS_LOGGED.md",
     "docs/records/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
     "docs/records/review-ledger/2026-12-102.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/cohort/src/close_check.rs",
     "rust/gate/crates/cohort/src/close_check/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",

@@ -36,6 +36,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S35 (528 SC-003: process-format verdicts given on process decisions, unapplied)": {
+   "sha256": "8355761a34a0569d80e2888aee07ef616178fe73a0ecd74e6ab82ad0fb2cbdae",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S35 Approach (checklist part A)": {
+   "sha256": "05b1890baf8fde62cbca1191d1f87658b3fe31389c7b3ed614429d4bc82a3058",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -370,6 +382,83 @@
      "summary": "Goal, constraints, order after 526 T03, exits and one-landing budget",
      "class": "within",
      "why": "It restates the task's aim (kept tests run on the fixed code by the next gate, the lane's own attempt landing with no rerun) and defers nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S35 (528 SC-003: process-format verdicts given on process decisions, unapplied)",
+    "### S35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "scope-four",
+     "summary": "Only the four named decisions' directories change, plus citation comment lines in moot.rs and its tests; the other 528 SC-003 idents are left to the other groups' jobs",
+     "class": "within",
+     "why": "The task names exactly these four decisions"
+    },
+    {
+     "id": "item-11",
+     "summary": "Older sentences of COORDINATOR_KEPT_AWAKE/why.md are shortened and its two oldest history entries move to history/04.md to stay under the file-size bar",
+     "class": "within",
+     "why": "Relocation and shortening to make room for the sources asked for; no reason or figure is said to be dropped"
+    },
+    {
+     "id": "D1",
+     "summary": "The COORDINATOR_KEPT_AWAKE card keeps each rule, main bound and escape, finer conditions move to why.md, and the card stays over the format's size",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Leaves the format's card size unmet. Meeting it with 21 rules would mean dropping rules, which defeats the stated purpose that a reader finds each rule on the card; the request itself is about sourcing reasons and figures, which this does not reduce"
+    },
+    {
+     "id": "D2",
+     "summary": "The text on a hold silencing unheld_repair_said is corrected to only while the hold stops promotion",
+     "class": "within",
+     "why": "Corrects a too-wide sentence from the code it cites; no behavior changes"
+    },
+    {
+     "id": "D3",
+     "summary": "The heartbeat's change from origin/main to develop gets its own history entry from 477 T744 and 497 T01",
+     "class": "within",
+     "why": "Supplies a missing reason from named sources"
+    },
+    {
+     "id": "D4",
+     "summary": "Reopening thresholds become shares of the last 50 landed tasks, 10% for escapes and 20% for wrong slow-run lines, each marked a GUESS",
+     "class": "within",
+     "why": "The request allows a figure to be said to have no source; each is marked so, and the analogy to ident.json's trigger is stated"
+    },
+    {
+     "id": "D5",
+     "summary": "New card rule main_repairs_apart names what main_evidence already does",
+     "class": "within",
+     "why": "Documents and cites existing behavior; no code changes and nothing asked for is reduced"
+    },
+    {
+     "id": "D6",
+     "summary": "The card says an arbiter's ruling closes a running batch's fix-up too",
+     "class": "within",
+     "why": "States what the cited code does"
+    },
+    {
+     "id": "D7",
+     "summary": "CONCERN_FITS_EXISTING_IDENT's trigger takes the history's condition, two of the last ten placements",
+     "class": "within",
+     "why": "Resolves a disagreement between two files in favor of the one with a recorded weighing"
+    },
+    {
+     "id": "D8",
+     "summary": "Where no source gives a reason or a count's basis, the text says so",
+     "class": "within",
+     "why": "Exactly what the request asks: given its source or said to have none"
+    },
+    {
+     "id": "item-9",
+     "summary": "Done is measured by process-refs for the four decisions and builder-checks clean, with the figures in the report",
+     "class": "within",
+     "why": "The task is to apply the verdicts and the approach applies each finding; the measure does not reduce that"
     }
    ]
   }
