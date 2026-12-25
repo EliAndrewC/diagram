@@ -5,6 +5,9 @@ use std::process::{Command, Stdio};
 
 const CHILD: &str = "L7R_LANE_ARENA_CHILD";
 const TEST: &str = "arena::tests::the_runner_s_threads_share_at_most_its_capped_arenas";
+// Set in the run a test makes of itself alone, so that the run makes no other.
+const ALONE: &str = "L7R_ARENA_TEST_ALONE";
+const GIVES_BACK: &str = "arena::tests::a_wait_on_a_child_gives_freed_memory_back_first";
 // Threads allocating at once, each in an arena of its own where nothing caps them (glibc's default cap is 8 a core).
 const THREADS: usize = 8;
 
@@ -89,10 +92,23 @@ fn a_trim_gives_freed_memory_back() {
 }
 
 // A child started through the shared spawn finds its parent's freed memory already given back: 64 MB is allocated and freed below
-// a live block, then the child reads the parent's own `RssAnon`.
+// a live block, then the child reads the parent's own `RssAnon`. The figure is the whole process's, and so is what the last trim left
+// (`LEFT`), so tests running beside this one move both: it is measured in a run of this test alone.
 // Asserts MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back.
 #[test]
 fn a_wait_on_a_child_gives_freed_memory_back_first() {
+    if std::env::var_os(ALONE).is_none() {
+        let ran = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", GIVES_BACK, "--test-threads=1"])
+            .env(ALONE, "1")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&ran.stdout);
+        // a name that matches no test passes too, with none run
+        let passed = ran.status.success() && said.contains("ok. 1 passed");
+        assert!(passed, "{said}");
+        return;
+    }
     let held: Vec<Vec<u8>> = (0..65_536).map(|_| vec![1; 1000]).collect();
     let pin = std::hint::black_box(vec![1_u8; 1000]);
     let before = super::anonymous(&std::fs::read_to_string("/proc/self/statm").unwrap());

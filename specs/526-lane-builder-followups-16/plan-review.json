@@ -1189,6 +1189,38 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T25": {
+   "section_sha256": "1e28f74c8e4d79bde19f98c093ee91fd002ebb4cd74ca1d9d200c4a8e011a380",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "arena/tests.rs's memory test runs itself again alone in a child process and measures there; the outer run also asks that a test did pass; the bound is unchanged",
+     "class": "within",
+     "why": "It is what the task line asks (the second runs in a child process of its own), and the added check keeps the test from passing with nothing run."
+    },
+    {
+     "id": "2",
+     "summary": "tool.rs's test does not take its time from the test, as the line proposed: the chance red is treated as mended by 9114173568 in within_by, which past its deadline answers by a look at the lock",
+     "class": "within",
+     "why": "The line's outcome is that the test stops failing by chance, and the section keeps that outcome whole: the answer is said to be the same wherever the clock falls. The method in the line is the session's build, not the GM's words, none of which is departed from, and FR-001 has the task worked as its line and plan section say. The departure is stated openly with its cause. That the commit does this is the plan's statement, not checked here: the bundle alone was read."
+    },
+    {
+     "id": "3",
+     "summary": "Every other test reading RssAnon or statm was listed; the two more that compared the shared process, in measure_sampler and pages, are mended through l7r_gate_core::given_back",
+     "class": "within",
+     "why": "It carries the same fix to every site of the cause, as the GM's words of 2026-12-24 ask of a rule agreed on; nothing is left out."
+    },
+    {
+     "id": "4",
+     "summary": "The work is handed in with standalone task S159, and no code outside tests changes in this hand-in",
+     "class": "within",
+     "why": "How the work is landed; the function's mend is said to be on develop already, so no part of the task is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1596,6 +1628,18 @@
   },
   "### T20 Approach (checklist part A)": {
    "sha256": "57d2e673c95c38df52de132e227d7820a8f14b4f94e455cf161cdd9747abda9a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T25 (tests of rust/guard/shared/base went red by chance and stopped a promotion batch)": {
+   "sha256": "92d7ddcdff7f76398ba49137d1b0c106af0c58ffc0ca5fc68f1d3b277d1a3e2c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "3289ea89895eef2243684a621af7c212503bbdf74d27dcb225235b7ac5596757",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4522,6 +4566,40 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The harness wakes at every background end and has no switch, so the literal rule cannot hold for an ordinary background run, and only the session knows at launch whether it will need the end. Neither the GM nor the task line asks for a guard, and RN-261, where the GM names a background command's end as his example, asks for the daily sample the plan relies on to show misuse. The gap is stated in the plan, not hidden."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T25 (tests of rust/guard/shared/base went red by chance and stopped a promotion batch)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "arena/tests.rs's memory test runs itself again alone in a child process and measures there; the outer run also asks that a test did pass; the bound is unchanged",
+     "class": "within",
+     "why": "It is what the task line asks (the second runs in a child process of its own), and the added check keeps the test from passing with nothing run."
+    },
+    {
+     "id": "2",
+     "summary": "tool.rs's test does not take its time from the test, as the line proposed: the chance red is treated as mended by 9114173568 in within_by, which past its deadline answers by a look at the lock",
+     "class": "within",
+     "why": "The line's outcome is that the test stops failing by chance, and the section keeps that outcome whole: the answer is said to be the same wherever the clock falls. The method in the line is the session's build, not the GM's words, none of which is departed from, and FR-001 has the task worked as its line and plan section say. The departure is stated openly with its cause. That the commit does this is the plan's statement, not checked here: the bundle alone was read."
+    },
+    {
+     "id": "3",
+     "summary": "Every other test reading RssAnon or statm was listed; the two more that compared the shared process, in measure_sampler and pages, are mended through l7r_gate_core::given_back",
+     "class": "within",
+     "why": "It carries the same fix to every site of the cause, as the GM's words of 2026-12-24 ask of a rule agreed on; nothing is left out."
+    },
+    {
+     "id": "4",
+     "summary": "The work is handed in with standalone task S159, and no code outside tests changes in this hand-in",
+     "class": "within",
+     "why": "How the work is landed; the function's mend is said to be on develop already, so no part of the task is dropped."
     }
    ]
   }

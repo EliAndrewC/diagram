@@ -324,6 +324,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S159 repair r717 (a memory test in rust/guard/shared/base failed by chance)": {
+   "sha256": "5c5695af5b14d6aa99f7e8be28d4981ed7055a8efdf93d9c99bc5f68349add4c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S159 repair r717 Approach (checklist part A)": {
+   "sha256": "f5a93beb74775f3dfa42a0cac7c8d6436268387e48908751e534e480637d6514",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2388,6 +2400,72 @@
      "why": "The title's 'time each' is met by the landed lines and the plan's own table and report."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S159 (the no-poll suite is red at staging aaacdfa53a)",
+    "### S159 Approach (checklist part A)",
+    "### S159 repair r717 (a memory test in rust/guard/shared/base failed by chance)",
+    "### S159 repair r717 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S159-1",
+     "summary": "R7 case: the guard is right (a bracketed single letter still matches itself); the case's patterns become names",
+     "class": "within",
+     "why": "The task asks to settle whether guard or case is right; settled with a probe, and the case keeps what it pins. Unchanged since the CLEAR round."
+    },
+    {
+     "id": "S159-2",
+     "summary": "Case 4b, both checks: the guard is right; the escape is written POLL_OK=\"...\"",
+     "class": "within",
+     "why": "The same settlement, on the rule the task itself names (523 T54); the case still pins an escaped wait corrected and recorded twice. Unchanged."
+    },
+    {
+     "id": "S159-3",
+     "summary": "Two guard-log cases with the same cause are rewritten; three tokens in trailing comments stay",
+     "class": "within",
+     "why": "Reaches the cause's other sites; the three left are still read as reasons, so no defect is left. Unchanged."
+    },
+    {
+     "id": "S159-4",
+     "summary": "No guard source, message or rule changes; done is both suites green with no wording owed",
+     "class": "within",
+     "why": "Follows from the settlement and includes the asked guard-messages run. Unchanged."
+    },
+    {
+     "id": "r717-1",
+     "summary": "The memory test that ejected S159 re-runs itself alone in a child and measures there; the bound stays and the outer run asks that exactly one test passed",
+     "class": "within",
+     "why": "Mends the cause of the red that stopped the asked work landing. The assertion and bound are kept and an empty run cannot pass, so the check still does its job."
+    },
+    {
+     "id": "r717-2",
+     "summary": "Two sibling tests comparing the shared process's memory go through the existing given_back helper; those already run alone stay",
+     "class": "within",
+     "why": "Same defect at its other sites; what stays is stated to be free of the cause."
+    },
+    {
+     "id": "r717-3",
+     "summary": "l7r_base has its own few lines, as it is below l7r_gate_core and cannot call the helper",
+     "class": "within",
+     "why": "A build choice that takes nothing from what was asked."
+    },
+    {
+     "id": "r717-4",
+     "summary": "526 T25 is handed in with S159: one named test is mended here, the other stated as already mended by 9114173568",
+     "class": "within",
+     "why": "Takes nothing from S159's request. T25's own line is not in this bundle, so this judges S159 only and does not confirm that T25 is met in full."
+    },
+    {
+     "id": "r717-5",
+     "summary": "No code outside tests changes in the repair",
+     "class": "within",
+     "why": "The cause given is in how the tests measure, not in the product code; no defect is left by it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2849,45 +2927,63 @@
    "verdict": "CLEAR"
   },
   "S159": {
-   "section_sha256": "b5596c86c5aa5db365218340c204578478bc712144a65ba1f6507d08c1d9bc11",
+   "section_sha256": "adc6671959f8933249e00946bab15a8059cfad65cb2092e2490f96bb33214526",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "1-R7",
-     "summary": "The guard's refusal of the one-letter kill pattern stands; the R7 case's one-letter patterns become names, and it still pins that a sleep before a for loop is no busy-wait.",
+     "id": "S159-1",
+     "summary": "R7 case: the guard is right (a bracketed single letter still matches itself); the case's patterns become names",
      "class": "within",
-     "why": "The task asks to settle whether the guard or the case is right. A bracketed single letter still contains the letter it matches, so the refusal is right by the regex itself, and the case keeps its subject."
+     "why": "The task asks to settle whether guard or case is right; settled with a probe, and the case keeps what it pins. Unchanged since the CLEAR round."
     },
     {
-     "id": "1-R7-unit",
-     "summary": "A unit test in wait/tests.rs pins that a bracketed single letter is found as self-matching.",
+     "id": "S159-2",
+     "summary": "Case 4b, both checks: the guard is right; the escape is written POLL_OK=\"...\"",
      "class": "within",
-     "why": "Records the settled behavior; removes nothing asked."
+     "why": "The same settlement, on the rule the task itself names (523 T54); the case still pins an escaped wait corrected and recorded twice. Unchanged."
     },
     {
-     "id": "2-4b",
-     "summary": "Case 4b's escape is written with = and a quoted reason in place of a blank after the token; the guard's reading since 523 T54 stands.",
+     "id": "S159-3",
+     "summary": "Two guard-log cases with the same cause are rewritten; three tokens in trailing comments stay",
      "class": "within",
-     "why": "The task leaves guard or case open and names the 523 T54 rule; the case still pins an escaped wait corrected and recorded twice."
+     "why": "Reaches the cause's other sites; the three left are still read as reasons, so no defect is left. Unchanged."
     },
     {
-     "id": "3-other-sites",
-     "summary": "Two commands in test-guard-log.sh with the same cause are rewritten the same way; three escapes in a trailing comment stay.",
+     "id": "S159-4",
+     "summary": "No guard source, message or rule changes; done is both suites green with no wording owed",
      "class": "within",
-     "why": "Extends the fix to the same cause; the plan states the three left are read as reasons still, so no defect is left."
+     "why": "Follows from the settlement and includes the asked guard-messages run. Unchanged."
     },
     {
-     "id": "4-no-guard-change",
-     "summary": "No guard source, message or rule changes.",
+     "id": "r717-1",
+     "summary": "The memory test that ejected S159 re-runs itself alone in a child and measures there; the bound stays and the outer run asks that exactly one test passed",
      "class": "within",
-     "why": "Follows from settling all three for the guard, an outcome the task leaves open."
+     "why": "Mends the cause of the red that stopped the asked work landing. The assertion and bound are kept and an empty run cannot pass, so the check still does its job."
     },
     {
-     "id": "5-done",
-     "summary": "Done is make guard-messages SUITE=no-poll-hooks and the guard-log suite green, with no wording owed.",
+     "id": "r717-2",
+     "summary": "Two sibling tests comparing the shared process's memory go through the existing given_back helper; those already run alone stay",
      "class": "within",
-     "why": "Carries the task's ask that the suite's wordings are judged again."
+     "why": "Same defect at its other sites; what stays is stated to be free of the cause."
+    },
+    {
+     "id": "r717-3",
+     "summary": "l7r_base has its own few lines, as it is below l7r_gate_core and cannot call the helper",
+     "class": "within",
+     "why": "A build choice that takes nothing from what was asked."
+    },
+    {
+     "id": "r717-4",
+     "summary": "526 T25 is handed in with S159: one named test is mended here, the other stated as already mended by 9114173568",
+     "class": "within",
+     "why": "Takes nothing from S159's request. T25's own line is not in this bundle, so this judges S159 only and does not confirm that T25 is met in full."
+    },
+    {
+     "id": "r717-5",
+     "summary": "No code outside tests changes in the repair",
+     "class": "within",
+     "why": "The cause given is in how the tests measure, not in the product code; no defect is left by it."
     }
    ],
    "verdict": "CLEAR"

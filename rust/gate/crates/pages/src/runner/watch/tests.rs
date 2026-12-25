@@ -224,29 +224,14 @@ fn a_started_watch_ends_a_stall_and_stops_when_halted() {
     assert_eq!(working.stop(), (false, 0));
 }
 
-// The resident anonymous memory of this process, in MB.
-fn resident_mb() -> usize {
-    let text = std::fs::read_to_string("/proc/self/status").unwrap();
-    let line = text.lines().find(|l| l.starts_with("RssAnon")).unwrap();
-    let kb: usize = line.split_whitespace().nth(1).unwrap().parse().unwrap();
-    kb / 1024
-}
-
 // What the watch and its queue freed is given back before the wait.
 #[test]
 fn a_check_s_wait_gives_back_what_was_freed() {
-    // past the 32 MiB under which `l7r_base::arena::settle` does nothing
-    let held: Vec<Vec<u8>> = (0..640).map(|_| vec![1; 100_000]).collect();
-    // a block above them, so that the freed run is no arena top, which a free gives back itself; as large as they are, or it would go into a
-    // gap below them
-    let pin = std::hint::black_box(vec![1_u8; 100_000]);
-    let before = resident_mb();
-    drop(held);
     let (halt, wait) = std::sync::mpsc::channel();
-    assert!(waited(&wait, Duration::ZERO));
-    let after = resident_mb();
-    drop(pin);
-    assert!(after + 40 < before, "{after} of {before}");
+    assert!(l7r_gate_core::given_back(|_| {
+        assert!(waited(&wait, Duration::ZERO));
+        std::fs::read_to_string("/proc/self/status").unwrap()
+    }));
     // a halt ends the wait at once
     halt.send(()).unwrap();
     assert!(!waited(&wait, Duration::from_secs(60)));
