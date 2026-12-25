@@ -32,6 +32,7 @@ fn names(out: &Outcome, says: &str, rule: &str) {
 }
 
 // The standards file names each checked rule once, and the check holds every one: written once, refused where it is testable.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another.
 #[test]
 fn the_standards_file_s_checked_rules_are_each_held_by_the_check() {
     let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

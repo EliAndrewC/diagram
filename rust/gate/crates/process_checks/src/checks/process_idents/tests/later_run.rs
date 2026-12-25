@@ -35,6 +35,7 @@ fn written(out: &crate::checks::Outcome) -> String {
 
 const VERDICT: &str = "process-format: NEW_RULE - 1 finding(s)\nterse_card: BROKEN\nAT: why.md, Why.\nWORDS: \"Why.\"\nWHY: bare.\nFIX: say why.\n";
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change.
 #[test]
 fn a_later_run_carries_the_verdict_and_the_diff_and_the_changed_entries_sources_alone() {
     let root = repo("pf-later");
@@ -288,6 +289,7 @@ fn a_bundle_ending_on_a_file_s_heading_carries_that_file_no_text() {
 // A third run is diffed from the ident's files as the second read them, kept beside the second's bundle. That bundle carries a changed
 // file in its diff alone and an unchanged one by name alone, so a third run reading the bundle itself would mark every line of every
 // file added.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change.
 #[test]
 fn a_run_after_a_later_run_carries_only_what_changed_since_it() {
     let root = repo("pf-later-third");

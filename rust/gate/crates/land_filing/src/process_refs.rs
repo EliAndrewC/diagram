@@ -20,6 +20,7 @@ use l7r_gate_process_checks::checks::process_idents::{
 use super::must;
 use super::unfinished::lines;
 
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone
 // What changed between `base` and `tree`'s HEAD (`base...HEAD`, a rename as its two paths): each new-layout ident it touches is given its
 // `refs.json` again where it differs, and those are committed on HEAD alone (`git commit -- <paths>`: nothing else staged or changed in the
 // tree is taken), the commit's subject naming them and `why`. An ident whose references an uncommitted or untracked change of the tree
@@ -134,6 +135,7 @@ mod tests {
 
     // Catches a hand-in's refs written from the commit alone: the work against the base and its untracked files are read, and
     // a change touching no ident writes nothing; a base git cannot read is the error.
+    // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
     #[test]
     fn a_hand_in_touching_no_ident_writes_no_refs() {
         use l7r_gate_core::ci::fixtures::{commit, put};

@@ -341,6 +341,7 @@ fn a_file_of_its_own_that_is_no_text_names_nothing() {
 
 // A file under `specs/` naming an ident or citing a rule of it adds nothing to its refs.json, and a
 // rule it names that the card lacks is no refusal; a path under `specs/` the ident's own file names stays in `names`.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.specs_left_out.
 #[test]
 fn a_spec_file_s_references_are_left_out_and_a_decision_s_own_to_one_stays() {
     let root = repo("pi-refs-specs");

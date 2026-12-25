@@ -137,6 +137,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
     enforces a decision does not answer for its self-assessment.
   - The checker refuses either one missing, a `none` with an empty why, an empty list, an entry without its `what`, or a kind
     outside the three. A fourth kind is added when one is needed (FR-019's named exception).
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule -->
 - `untested_by_design`, optional (485 T131): `[{"tests": "<file>" | "<file>::<test>" | "<directory>/", "why": "..."}]`, the tests of the code
   citing the ident that name no card rule on purpose. `check process-idents` holds each such test to name a rule as
   `<IDENT>.<rule>` in its comments (`tested_behaviors_stated`), be listed here, or be counted by

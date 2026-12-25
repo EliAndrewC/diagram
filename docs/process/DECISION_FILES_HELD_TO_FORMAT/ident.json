@@ -1,0 +1,25 @@
+{
+  "label": "RULED",
+  "summary": "A process decision's files keep to one written format, held by a check and by a reader who did not write them",
+  "values": [],
+  "triggers": [
+    {"kind": "event", "case": "over half of the last 10 third-run asks ruled continue; or, of the last 30 reviews, fewer than 1 in 10 with a finding acted on"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "l7r-gate check process-idents refuses a breach of a checked standard, a test that states no rule and a stale refs.json"},
+    {"kind": "tool", "what": "make builder-brief refuses a first conversion brief on a decision whose format review has not passed"},
+    {"kind": "tool", "what": "make process-format-owed names the decisions owed a review, and make process-format-bundle writes what the process-format agent rules on"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the kept process-format replies, the arbiter's rulings on a third run and the tests baseline counted by grep and jq, recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/land_filing/src/process_refs.rs", "why": "a copy that fails is said, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/format.rs", "why": "each holds one standard of docs/process/process-format.md, which names it; the card states that the check holds them"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/later_run.rs", "why": "how a verdict and its bundle are read, and the bundle of a close-out's closing run, which this card leaves to the close-out"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs", "why": "a failed write, the read that writes nothing and how an ident's name is told from another's, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/refs.rs", "why": "what each list of refs.json holds and how it is compared, which docs/process/process-format.md's refs_generated and the module's header state"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/tested.rs", "why": "how a guard suite's cases are found and read, and a decision no code cites, a reader's corners no card rule states"},
+    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs", "why": "the rest of a procedure's opening check and what its brief carries, not the format review asked before it"}
+  ]
+}

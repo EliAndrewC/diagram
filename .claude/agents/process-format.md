@@ -15,6 +15,7 @@ decisions in the future, something will be checking whether we did things correc
 pilot ident is one named rule of `docs/process/process-format.md`. The rules marked `checked` are refused by `l7r-gate check
 process-idents`; the rules marked `judged` are this agent's.
 
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another -->
 <!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->
 Dispatch on each new-layout ident (`docs/process/<IDENT>/` holding `CLAUDE.md` and `why.md`) a delta adds or changes - `make
 process-format-owed` lists them: one agent an ident. A conversion's runs are dispatched by the saved `close-out` workflow
@@ -26,6 +27,8 @@ session or builder that wrote the ident: the author reads what it meant, not wha
 the verdict is kept nowhere under the ident's `measurements/results/` and never in its `history.md` (a review done is no decision
 weighed).
 
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.two_fix_rounds -->
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change -->
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first -->
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->
 An ident is run at most three times, its third run's findings on text an earlier run saw going to the round arbiter

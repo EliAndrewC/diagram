@@ -26,6 +26,7 @@ fn greps(f: impl FnOnce()) -> usize {
     ASKED.with(|a| a.borrow().iter().filter(|w| **w == "grep").count())
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_file_that_begins_or_stops_naming_an_ident_writes_its_refs_and_no_other_s() {
     let root = repo("pi-refresh-named");
@@ -56,6 +57,7 @@ fn a_file_that_begins_or_stops_naming_an_ident_writes_its_refs_and_no_other_s() 
     assert!(!refs(&root, "NEW_RULE").contains("\"docs/a.md\""));
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn its_own_files_and_a_path_they_name_touch_an_ident() {
     let root = repo("pi-refresh-own");
@@ -93,6 +95,7 @@ fn its_own_files_and_a_path_they_name_touch_an_ident() {
     assert!(refs(&root, "SECOND_RULE").contains("461 T129"));
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn nothing_touched_asks_no_grep_and_an_old_layout_ident_is_never_written() {
     let root = repo("pi-refresh-none");
@@ -144,6 +147,7 @@ fn a_refs_json_that_cannot_be_written_is_said() {
 }
 
 // A file a stored citation or rule reference lists touches its ident when changed, gone or not: here a citer deleted.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_file_a_stored_citation_lists_touches_its_ident() {
     let root = repo("pi-refresh-cited");
@@ -163,6 +167,7 @@ fn a_file_a_stored_citation_lists_touches_its_ident() {
 
 // The refs are written from the working tree and committed on HEAD alone, so a touched ident whose `names` an uncommitted
 // or untracked change would move is held, never written - and one whose references that change leaves alone is written.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn an_ident_whose_names_an_uncommitted_change_would_move_is_held() {
     let root = repo("pi-refresh-held");
@@ -238,6 +243,7 @@ fn settled(root: &std::path::Path) {
 
 // A new ident's `refs.json` names two others, whose lists were written before that file stood, so each is one line short until
 // written again. The lists it names are written again until none moves, by one grep.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn the_lists_a_new_refs_json_names_are_written_again_until_none_moves() {
     let root = a_new_list_naming_two("pi-refresh-settled");
@@ -251,6 +257,7 @@ fn the_lists_a_new_refs_json_names_are_written_again_until_none_moves() {
 }
 
 // `make process-refs IDENT=` settles the lists it names too, saying each other list it wrote.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn make_process_refs_writes_the_lists_its_ident_s_names_too() {
     let root = a_new_list_naming_two("pi-refs-settled");
@@ -269,6 +276,7 @@ fn make_process_refs_writes_the_lists_its_ident_s_names_too() {
 }
 
 // Two lists out of step settle, never trading places: one naming the other, which does not name it.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn two_lists_out_of_step_with_each_other_settle() {
     let root = repo("pi-refresh-trading");
@@ -286,6 +294,7 @@ fn two_lists_out_of_step_with_each_other_settle() {
 }
 
 // A list moved by one just written is held where the tree's uncommitted change would enter it, and returned held.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_list_a_written_one_moves_is_held_for_a_draft() {
     let root = a_new_list_naming_two("pi-refresh-settled-held");
@@ -305,6 +314,7 @@ fn a_list_a_written_one_moves_is_held_for_a_draft() {
 
 // A change under `specs/` alone that names an ident touches none, so no tree is read; a path there an ident's own files
 // name, added, still moves its `names`.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.specs_left_out.
 #[test]
 fn a_change_under_specs_touches_an_ident_only_by_a_path_its_own_files_name() {
     let root = repo("pi-refresh-specs");
@@ -351,6 +361,7 @@ fn a_list_stands_only_as_its_generator_writes_it_and_the_read_writes_nothing() {
 
 // `--refresh-work BASE` writes the lists the tree's change against BASE moves - its untracked files read too - and says each
 // written, so a hand-in can ask it of the tree's own build; a base git cannot read is a refusal, never an empty list.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn refresh_work_writes_the_lists_the_tree_moves_against_its_base_and_says_each() {
     use super::super::WRITTEN;
@@ -384,6 +395,7 @@ fn refresh_work_writes_the_lists_the_tree_moves_against_its_base_and_says_each()
 // Catches a carry skipping a list the move changed: a hand-in carried onto a moved `staging` writes its lists again only where an
 // ident is touched by its work and by the move, told with no grep. A move of a spec file alone, one naming an ident the work does
 // not touch, and a named path only modified leave them; a file naming the work's own ident, and a path its files name added, do not.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_move_shares_an_ident_with_the_work_only_where_it_touches_one_the_work_does() {
     let root = repo("pi-refresh-shared");

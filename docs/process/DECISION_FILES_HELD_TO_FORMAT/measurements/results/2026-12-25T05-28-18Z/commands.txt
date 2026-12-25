@@ -1,0 +1,6 @@
+# at 459d1f23a2, 2026-12-25T05:29Z
+C=<git common dir>/l7r-close-out; P=<git common dir>/l7r-process-format
+for f in $C/*format*.md $P/*/*-verdict*.md; do l=$(grep -m1 -E '^process-format: [A-Z_]+ - [0-9]+ finding' "$f") && b=$(grep -m1 '^BUNDLE:' "$f") && echo "$b|$l"; done | sort -u    # a line a reply; the counts read from it
+# each third run's ask, its last ruling
+cat specs/*/arbiter.jsonl | jq -r 'select((.trigger//"")|test("^ask:([A-Z_]+|[a-z0-9-]+)-format(-run3)?$"))|[.utc,.trigger,.ruling]|@tsv' | sort | awk -F'\t' '{l[$2]=$0} END {for (k in l) print l[k]}' | sort
+jq -s 'length, (map(.unstated)|add)' docs/settings/tested-behaviors-baseline.jsonl

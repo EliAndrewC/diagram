@@ -410,6 +410,7 @@ fn the_brief_reads_the_tag_and_the_file_by_the_shared_reader() {
 // passing process-format verdict is saved beside one of its bundles, or its close-out would judge the earlier conversion's text
 // beside the citations. A first conversion (the old layout), a later brief of the same task (its source notes written) and a lane
 // repair are not held to it.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.format_before_citations.
 #[test]
 fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused() {
     let (dir, root) = world("brief-procedure-format-first");
@@ -511,6 +512,7 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
 // The close-out cycle saves each process-format run's verdict under `l7r-close-out/`, not beside the bundle, so the format-first
 // check must find a passing one there. A passing reply there for the ident passes; one counting a finding, one ruling a rule
 // BROKEN, one on another ident, and a round arbiter's ruling (saved there naming no ident) are no pass.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.format_before_citations.
 #[test]
 fn a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check() {
     let (dir, root) = world("brief-procedure-format-close-out");
@@ -572,6 +574,7 @@ fn a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check
 // further run (`new_ground_fixed`), so no 0-finding reply is ever written for it. Such a verdict, saved beside its bundle or by the
 // close-out, passes once each finding's file has a commit written after the bundle; a fix uncommitted or on another file, a finding
 // on text an earlier run saw, a second run's and one not on the newest bundle do not.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.format_before_citations.
 #[test]
 fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
     let (dir, root) = world("brief-procedure-format-new-ground");

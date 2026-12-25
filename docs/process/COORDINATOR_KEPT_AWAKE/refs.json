@@ -416,6 +416,8 @@
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/why.md",

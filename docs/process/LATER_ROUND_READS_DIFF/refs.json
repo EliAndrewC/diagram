@@ -82,6 +82,8 @@
     ".claude/agents/spec-cycle.md",
     ".claude/agents/spec-fidelity-verify.md",
     ".claude/agents/spec-fidelity.md",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",

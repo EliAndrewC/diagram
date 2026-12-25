@@ -359,6 +359,7 @@ fn once_held(clone: &Path, base: &str, id: &str, file: &str) -> Result<bool, Str
 // `close.rs`).
 const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.format_before_citations
 // THE FORMAT FIRST (the procedure's "Before the brief"): a first brief of a task on an ident already converted - its directory at
 // the tree's base holding `CLAUDE.md` and `why.md` and no `decision.md`, so a citation run or a re-conversion - whose ident has no
 // passing process-format verdict, why it is refused. Without a passed run, its close-out would judge the earlier conversion's text

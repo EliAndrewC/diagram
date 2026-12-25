@@ -1,0 +1,106 @@
+## Standards checked, then judged by another (2026-12-11, 483 T14)
+
+- **Weighed**: who holds a decision's files to the standards the GM set on the pilot: the check, `record-format`, or an agent of its own;
+  and where its verdicts are kept.
+- **Rejected**: `record-format`: it reads research pages for a casual reader, not a decision against these standards.
+- **Rejected**: the verdicts kept in the decision's own directory: a review done is no decision weighed.
+- **Taken**: `reviewed_by_another`, the agent at Opus and medium effort, a GUESS. The GM asked for the review
+  (`specs/483-process-ident-format/request/03-the-gm-s-second-review-of-the-pilot-2026.md`).
+- **Reopens**: of the last 30 reviews, fewer than 1 in 10 with a finding acted on, or over half of the findings dismissed (GUESSES).
+
+## The runs stopped at three (2026-12-12, 483 T31)
+
+- **Weighed**: running the review until it finds nothing, or a fixed number of rounds.
+- **Rejected**: until nothing: the pilot's four runs found 13, 16, 5 and 10, not falling run by run.
+- **Taken**: `two_fix_rounds`, from those four runs (`docs/records/measurements/2026-12-12/483-t31/`).
+- **Reopens**: over half of the last 10 third-run asks ruled `continue` (a GUESS).
+
+## The lists stored, and written for touched decisions alone (2026-12-12, 483 T09, 483 T32)
+
+- **Weighed**: the list of citers no longer stored; a stale one refused, naming the file that moved it; all of them written at each landing;
+  or only those a change touches.
+- **Rejected**: all at each landing, about 1.5 to 2 s for 106 decisions: the GM would not have validation time made worse.
+- **Taken**: `touched_lists_alone`, his choice, at the landing and at `make file-staged`.
+- **Reopens**: a touched decision found left with a stale list.
+
+## A draft in a shared tree kept out of a list (2026-12-13, 483 T35)
+
+- **Weighed**: the list written from the working tree as it stands, a decision with a draft in it skipped, or its list written from a clean
+  checkout.
+- **Rejected**: the working tree: another agent's draft entered the committed list, and the check then refused it as stale.
+- **Rejected**: skipping it: it would be filed stale where the commit had moved it.
+- **Taken**: the clean checkout, in `touched_lists_alone`.
+- **Reopens**: none given by the source.
+
+## Written by the hand-in, not the landing (2026-12-14, 486 T10)
+
+- **Weighed**: the lists written at the landing, or by the change that moves them.
+- **Rejected**: at the landing: the GM's words of 2026-12-13 superseded his answer to 483 T09, by the session's ruling there.
+- **Taken**: `touched_lists_alone` as it stands, in the hand-in's or the filing's own commit.
+- **Reopens**: none given by the source.
+
+## The format before the citations (2026-12-15, 485 T32, 485 T44)
+
+- **Weighed**: a citation task briefed on any converted decision, the review asked for in the procedure's words, or a refusal.
+- **Rejected**: the words alone: `COORDINATOR_KEPT_AWAKE`'s task was briefed with no review ever run on it (485 T39).
+- **Taken**: `format_before_citations`, a passing reply saved by a close-out taken too (485 T128).
+- **Reopens**: a first brief refused on a decision whose review had passed.
+
+## Later runs narrowed, the tests given to the check (2026-12-16, 483 T44, 485 T131)
+
+- **Weighed**: each run judging the whole bundle, tests with it, as 483 T44 had made the agent do; the tests cut down to the behaviors the card
+  states; or the tests' rule made a check.
+- **Rejected**: the tests left to the agent: they drew 131 of 520 findings.
+- **Taken**: `later_run_reads_change` and `tests_name_their_rule`, the GM agreeing to the session's proposals
+  (`specs/485-task-procedures-by-kind/request.md`, 2026-12-16), one of them that `two_fix_rounds` stay as it was and be measured again.
+- **Reopens**: a rule's behavior found tested, unstated and passed by the check.
+
+## New ground passes once its fix is committed (2026-12-18, 490 T51)
+
+- **Weighed**: the brief taking a reply with no finding or an arbiter's ruling alone, or a third run ended by its fixes as well.
+- **Rejected**: the first two alone: a review ended by `two_fix_rounds` leaves no such reply, so each needed an arbiter's ask.
+- **Taken**: the third way of passing `format_before_citations`.
+- **Reopens**: a decision passed so whose fix did not answer its finding.
+
+## One reason said once for a file of tests (2026-12-19, 495 T29)
+
+- **Weighed**: an `untested_by_design` entry for each test, or one for a file or a directory.
+- **Rejected**: one a test: citing two functions put 75 entries of one reason into a single decision.
+- **Taken**: an entry of `tests_name_their_rule` covers every test under what it names.
+- **Reopens**: a test that states a rule's behavior found hidden under a directory's entry.
+
+## Specs left out of the lists (2026-12-19, 495 T45)
+
+- **Weighed**: every reference from `specs/` kept or left out, and the decision's own paths into it with them.
+- **Rejected**: leaving the decision's own paths out too: readers follow them.
+- **Taken**: `specs_left_out`, the GM's ruling (`specs/495-task-procedures-by-kind-3/request.md`, 2026-12-19).
+- **Reopens**: the GM's word.
+
+## Lists a written list moves (2026-12-19, 495 T50)
+
+- **Weighed**: the lists written once, or again until none moves; or the hand-in refusing and naming the command.
+- **Rejected**: once: a conversion handed in two other decisions' lists a line short, and its close-out stopped on them.
+- **Taken**: `touched_lists_alone` goes on until none moves.
+- **Reopens**: a hand-in found a line short again.
+
+## One comment form in a test (2026-12-20, 495 T80)
+
+- **Weighed**: the bare name of a rule passing in a test, or the `Asserts` line alone.
+- **Rejected**: the bare name: the check passed it and the hand-in then refused the file as out of scope.
+- **Taken**: the one form of `tests_name_their_rule`.
+- **Reopens**: none given by the source.
+
+## An ident of its own (2026-12-25, 528 T13)
+
+- **Weighed**: `DECISION_RECORDED_WHERE_MADE`, `LATER_ROUND_READS_DIFF`, `ROUND_ARBITER_RULES_AT_TRIPWIRE`, or one ident for the format, its
+  review and the generated list; and that list in an ident of its own.
+- **Rejected**: `DECISION_RECORDED_WHERE_MADE`: it says when a decision is written down, not what its files must be.
+- **Rejected**: `LATER_ROUND_READS_DIFF`: it is a guard's rewrite of a spec review's prompt, to save reading time; changing it would not
+  mean weighing this review's rounds again.
+- **Rejected**: `ROUND_ARBITER_RULES_AT_TRIPWIRE`: it rules once asked, and says nothing of when this review stops.
+- **Rejected**: the list apart: it is one of the files the format sets, and its freshness one of the checked standards.
+- **Taken**: this ident, each rule as the code and its sources have it; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T05-28-18Z/` - 393 replies on 106 decisions, 294 with a finding, 1798 findings; of 19 third runs put to the
+    arbiter, 8 of the first 10 ruled `continue` and 3 of the last 10.
+- **Reopens**: a rule of the format's review or of the list found in the code that this card does not hold.

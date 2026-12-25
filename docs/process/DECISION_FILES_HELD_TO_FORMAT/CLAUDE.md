@@ -1,0 +1,22 @@
+A process decision's files keep to one written format, held by a check and by a reader who did not write them
+
+The format is `docs/process/process-format.md`, each standard named once there and marked `checked` or `judged`.
+
+- `reviewed_by_another`: `check process-idents` refuses a breach of a `checked` standard in any new-layout decision. The `judged` ones
+  are ruled on by the `process-format` agent, one fresh agent a decision, for each decision a change adds or alters, and never by
+  the session or builder that wrote it. Instead of a refused text: mend it as the refusal or the finding says.
+- `two_fix_rounds`: a decision's review is run and fixed at most twice, and its third run is the last. That run's findings on text a
+  fix wrote, or on a file new to it, are fixed with no further run; those on text an earlier run saw go to the round arbiter in one
+  ask, and only its ruling opens a fourth run.
+- `later_run_reads_change`: the first run judges the files whole. A later one is given the last verdict and what changed since, and
+  judges that change and the last verdict's broken items alone.
+- `format_before_citations`: `make builder-brief` refuses the first brief of a conversion task on a decision already in the new
+  layout until a format review of it has passed. Instead: run the review, fix it, save the passing reply where the refusal says.
+- `tests_name_their_rule`: each test of the code citing a decision names the rule it tests on a comment line, `Asserts
+  <IDENT>.<rule>.`, or is listed in that decision's `untested_by_design` with why, or is counted by a baseline that only shrinks.
+  `check process-idents` refuses any other, and a rule named in a test on any other line.
+- `touched_lists_alone`: `refs.json`, a decision's generated list of what cites it, is written again by the hand-in and the filings
+  only for the decisions their change touches, and for those whose lists that moves in turn.
+- `specs_left_out`: that list takes nothing from a file under `specs/`. A path there that the decision itself names stays.
+
+No rule here has an escape.

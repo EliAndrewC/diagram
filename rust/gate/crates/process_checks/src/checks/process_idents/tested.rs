@@ -33,6 +33,7 @@ use super::place;
 
 mod suite;
 
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
 // The baseline: the tests that stood unstated when the rule first reached them.
 pub(super) const BASELINE: &str = "docs/settings/tested-behaviors-baseline.jsonl";
 // The ident.json key listing tests untested by design.
@@ -165,6 +166,7 @@ fn bare(name: &str, card: &[(String, usize)], tests: &[Listed], problems: &mut V
     }
 }
 
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
 // `tested_behaviors_stated` of the new-layout ident `name`, cited by the files `code`, its `ident.json` `v`.
 pub(super) fn check(
     root: &Path,

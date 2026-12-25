@@ -54,6 +54,7 @@ fn tested_problems(root: &Path) -> Vec<String> {
         .collect()
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
 #[test]
 fn a_test_naming_no_rule_of_the_card_is_refused_at_its_file_and_one_citing_a_rule_passes() {
     let root = repo("pf-tested-refused");
@@ -79,6 +80,7 @@ fn a_test_naming_no_rule_of_the_card_is_refused_at_its_file_and_one_citing_a_rul
     assert_eq!(out.code, 0, "{}", out.stderr);
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
 #[test]
 fn a_suite_case_is_stated_by_its_section_s_comment_and_a_case_of_another_section_is_not() {
     let root = repo("pf-tested-suite");
@@ -242,6 +244,7 @@ torn() {
     );
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
 #[test]
 fn an_untested_by_design_entry_passes_its_tests_and_one_with_no_why_or_matching_none_is_refused() {
     let root = repo("pf-tested-design");
@@ -289,6 +292,7 @@ fn an_untested_by_design_entry_passes_its_tests_and_one_with_no_why_or_matching_
     );
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
 #[test]
 fn the_baseline_counts_a_file_s_unstated_tests_and_only_shrinks() {
     let root = repo("pf-tested-baseline");
@@ -331,6 +335,7 @@ fn an_ident_citing_no_code_owes_nothing() {
     assert_eq!(out.code, 0, "{}", out.stderr);
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
 #[test]
 fn the_tests_are_found_from_each_citing_file() {
     let root = repo("pf-tested-found");
@@ -401,6 +406,7 @@ fn the_tests_are_found_from_each_citing_file() {
 
 // An entry naming a directory covers every test under it, at any depth, a file added there later asking no second
 // entry; one beside the directory, whose name opens with the directory's, is not under it.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
 #[test]
 fn an_entry_naming_a_directory_covers_every_test_under_it_and_none_beside_it() {
     let root = repo("pf-tested-directory");
@@ -436,6 +442,7 @@ fn an_entry_naming_a_directory_covers_every_test_under_it_and_none_beside_it() {
 // A rule named on no line opening `Asserts` is refused here, the line to write given for each test in its file's own comment form,
 // whatever `untested_by_design` entry covers the test - the hand-in reads that form alone, and would refuse the file later. The
 // lines written as told pass.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
 #[test]
 fn a_rule_named_bare_is_refused_with_the_line_to_write_even_under_an_entry() {
     let root = repo("pf-tested-bare");

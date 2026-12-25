@@ -14,6 +14,8 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
 
 ## The rules
 
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another -->
+
 - `no_title` (checked): no file of the directory opens a line with a `# ` title; the path names the file (US5 scenario 3).
 - `no_file_index` (checked): no "Files here" line and no list of the standard files (`CLAUDE.md`, `ident.json`, `why.md`,
   `history.md`, `refs.json`, `measurements/`), two list lines or more each opening with one; the set is the format's (US5 scenario 2).
@@ -78,6 +80,8 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
 
 ## The stopping rule
 
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.two_fix_rounds -->
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change -->
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first -->
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->
 483 T31 (spec US8 scenario 6, FR-033, SC-020; plan D17), from the pilot's four runs (`docs/records/measurements/2026-12-12/483-t31/`:
@@ -163,6 +167,7 @@ each says what breaks it.
   make and cargo alone because the census found only those left untracked) - not the rule's reason restated; where no source
   gives one, `why.md` says the boundary is unexplained rather than supplying one. Scenario: a rule refuses a read "of a scratchpad file" and nowhere says whether another session's scratchpad
   is one, nor why; or an agent "only drafts" with no reason given (US8 scenario 5; the pilot's Q10 and Q7).
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule -->
 - `tested_behaviors_stated` (checked): each test of the code citing the ident - a Rust `#[test]` of the files found from
   its citing code as the tree stands, never the stored `refs.json` (the file's own tests, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, a guard's
   suite `tests/hooks/test-<guard>.sh`, the guard in the guard crate or a shared one) or a suite's case - names the rule of the card it asserts on a comment line opening `Asserts`: a Rust

@@ -36,6 +36,7 @@ the check would then refuse (485 T155, `builder_brief/procedure.rs`); `make proc
 - Before the first edit the builder reads `docs/process/process-format.md` whole: its checked rules, judged rules, stopping
   rule, source notes and capture rules.
 
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.format_before_citations -->
 Before the brief, the session's (485 T32): a citation run (the working checklist's site list and citations, 485 T23) on a
 decision that has passed no `process-format` run since its conversion first runs `process-format` once on its directory, as the
 close-out does, its BROKEN findings fixed by a fix round (`verdict-apply.md`'s), and the
@@ -90,6 +91,7 @@ with no bundle ever written for it, so its close-out judged the old text with th
   `make word-origin WORD="<its words>"`, never `git log -S` over the tree.
   - Pitfall: the pilot's quiz answered its Q9 confidently wrong from a reason restated from memory (process-format.md, "The
     capture rules").
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule -->
 - List every SITE of the decision's rules in the source notes, each with its path and line, the rule it carries and whether it
   was cited before, and cite each in a comment, the bare `PROCESS: <IDENT>[.<rule>]`, as step 2 above reaches it (485 T23). A TEST names its rule
   as `// Asserts <IDENT>.<rule>.` (`#` in a guard suite), a comment line of its own: no other form passes (495 T80). READ
@@ -131,6 +133,7 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->
 
+<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.two_fix_rounds -->
 - process-format under its stopping rule: `make process-format-bundle IDENTS=<IDENT>` (later runs `PREVIOUS=`), one `process-format` dispatch on it,
   each BROKEN finding applied by the verdict-apply step (`verdict-apply.md` here, 485 T132), a finding it
   sets aside completed from the code by `fix-reader`, its rest a fix-round builder's (490 T68). At most two fix

@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::difflib::unified_diff;
 
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change
 // The previous run: its verdict file, its text and the ident's files as that run's bundle was built from them, by path.
 pub(super) struct Previous {
     pub path: PathBuf,

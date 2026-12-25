@@ -825,6 +825,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T13": {
+   "section_sha256": "2f94d35d34e2020cb05f377a3d805a58eab03cceb55268ea40c3b114302b584d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, DECISION_FILES_HELD_TO_FORMAT, holds the group's findings as named rules; findings that state one rule become one rule",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding calls for, and on 11:58 PM asked for duplicates to be avoided; merging same-rule findings does that and step 9 still gives every finding an outcome."
+    },
+    {
+     "id": "D2",
+     "summary": "history.md weighs the standing idents and rejects each; the generated list of citers is kept with the format rather than given its own decision",
+     "class": "within",
+     "why": "This is the GM's 'check whether this already exists in another process decision', written down. Placement of the list drops no finding."
+    },
+    {
+     "id": "D3",
+     "summary": "Citations go in comments alone, in the check, refresh, later run's bundle, opening check, format agent, standards file and conversion documents",
+     "class": "within",
+     "why": "The GM's annotation in the code and the documentation, by FR-005 and FR-006."
+    },
+    {
+     "id": "D4",
+     "summary": "The Makefile's help text is not cited",
+     "class": "within",
+     "why": "FR-005 asks citations of what carries a finding; the help text describes a rule that another file carries, and that file is cited."
+    },
+    {
+     "id": "D5",
+     "summary": "The closing run of a close-out (finding 06.15) stays in the group CLOSE_OUT_RUN_BY_SCRIPT",
+     "class": "within",
+     "why": "It is documented there rather than dropped, and stating it here too would make the duplicate the GM warned of."
+    },
+    {
+     "id": "D6",
+     "summary": "No fault is filed; the rate of continue rulings on third-run asks is recorded with the GM's having kept the limit",
+     "class": "within",
+     "why": "FR-006 turns a fault found into a task; the block says none was found and discloses the one candidate with the GM's ruling on it."
+    },
+    {
+     "id": "D7",
+     "summary": "Reasons are split into the GM's, each named by its request file, and ours, the fix-round limit and audit thresholds said to be a GUESS",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, or the files say there is none."
+    },
+    {
+     "id": "D8",
+     "summary": "The rules are stated to hold for new-layout decisions only, and why.md says so",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; this describes the reach the code has and changes no behavior."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1615,6 +1671,64 @@
      "summary": "T07 waits on nothing; T57 may come before or after",
      "class": "within",
      "why": "Ordering only; both tasks are still owed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T13 (the format of a decision's files, its review and its list of citers, stated on no card)",
+    "### T13 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, DECISION_FILES_HELD_TO_FORMAT, holds the group's findings as named rules; findings that state one rule become one rule",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding calls for, and on 11:58 PM asked for duplicates to be avoided; merging same-rule findings does that and step 9 still gives every finding an outcome."
+    },
+    {
+     "id": "D2",
+     "summary": "history.md weighs the standing idents and rejects each; the generated list of citers is kept with the format rather than given its own decision",
+     "class": "within",
+     "why": "This is the GM's 'check whether this already exists in another process decision', written down. Placement of the list drops no finding."
+    },
+    {
+     "id": "D3",
+     "summary": "Citations go in comments alone, in the check, refresh, later run's bundle, opening check, format agent, standards file and conversion documents",
+     "class": "within",
+     "why": "The GM's annotation in the code and the documentation, by FR-005 and FR-006."
+    },
+    {
+     "id": "D4",
+     "summary": "The Makefile's help text is not cited",
+     "class": "within",
+     "why": "FR-005 asks citations of what carries a finding; the help text describes a rule that another file carries, and that file is cited."
+    },
+    {
+     "id": "D5",
+     "summary": "The closing run of a close-out (finding 06.15) stays in the group CLOSE_OUT_RUN_BY_SCRIPT",
+     "class": "within",
+     "why": "It is documented there rather than dropped, and stating it here too would make the duplicate the GM warned of."
+    },
+    {
+     "id": "D6",
+     "summary": "No fault is filed; the rate of continue rulings on third-run asks is recorded with the GM's having kept the limit",
+     "class": "within",
+     "why": "FR-006 turns a fault found into a task; the block says none was found and discloses the one candidate with the GM's ruling on it."
+    },
+    {
+     "id": "D7",
+     "summary": "Reasons are split into the GM's, each named by its request file, and ours, the fix-round limit and audit thresholds said to be a GUESS",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, or the files say there is none."
+    },
+    {
+     "id": "D8",
+     "summary": "The rules are stated to hold for new-layout decisions only, and why.md says so",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; this describes the reach the code has and changes no behavior."
     }
    ]
   }

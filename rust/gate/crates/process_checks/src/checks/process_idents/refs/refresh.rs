@@ -106,6 +106,8 @@ pub(in super::super) fn shared(
     !theirs.is_empty() && touched(root, work, work).iter().any(|n| theirs.contains(n))
 }
 
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.specs_left_out
 // The new-layout idents `changed` touches (the module's four ways), by name; `placed`, those of its paths whose standing it may move,
 // is what the fourth way reads.
 fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {

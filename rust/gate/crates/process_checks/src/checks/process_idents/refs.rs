@@ -43,6 +43,7 @@ pub(super) use refresh::{placed_named, refresh, regenerate, shared, stands};
 // The generated file's name in an ident's directory.
 pub(super) const FILE: &str = "refs.json";
 
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.specs_left_out
 // The features' directory at the tree's top, whose files' references to an ident are not collected.
 pub(super) const SPECS: &str = "specs/";
 

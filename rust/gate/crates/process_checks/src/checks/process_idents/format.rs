@@ -81,6 +81,7 @@ pub(super) fn name(ident: &str, problems: &mut Vec<String>) {
     }
 }
 
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another
 // The checked rules of a new-layout ident's files.
 pub(super) fn check(ident: &str, dir: &Path, v: &Value, problems: &mut Vec<String>) {
     if v.get("summary").is_none() {
