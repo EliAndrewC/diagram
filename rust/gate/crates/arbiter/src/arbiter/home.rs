@@ -170,6 +170,7 @@ pub(super) fn named_given(
 // The feature a ruling on `trigger` is filed in, resolved once: the one its words name ([`named`]), else the one its owed row names
 // (its `feature`, else a red gate's `home`, the landing that tripped it), else the active one; `Err` where none resolves or its words
 // name one that is not there.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature
 pub(super) fn resolve(root: &Rooted, trigger: &str) -> Result<PathBuf, String> {
     let review = owed_review(root, trigger);
     let home = home_of(root, trigger, &review);
@@ -218,6 +219,7 @@ fn owed_in(root: &Path, trigger: &str) -> Option<PathBuf> {
 
 // The feature directory `make arbiter-ask F=` names, by its directory name or its number, under `specs/` of `home`, else of `root`;
 // refused where not exactly one has it.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature
 pub(super) fn given(root: &Path, home: &Path, f: &str) -> Result<PathBuf, String> {
     if let Some(d) = feature(root, home, f) {
         return Ok(d);

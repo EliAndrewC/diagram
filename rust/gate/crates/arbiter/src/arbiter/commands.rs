@@ -207,6 +207,7 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
         return fail(format!("arbiter-ask: refused - no feature to file {trigger} under: none is active (.tooling/feature.json) and its SUBJECT names none (`<NNN>-...`)\n"), 2);
     };
     // an ask filed under a closed active feature leaves its open fix there, which holds that feature's folder back from filing
+    // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature
     if !by_words && l7r_records::features::closed_by_status(&d).unwrap_or(false) {
         return fail(format!("arbiter-ask: refused - the active feature {} is closed (its spec's Status), so {trigger} would be filed in a closed feature's arbiter.jsonl: name the open feature it belongs to in SUBJECT, `ask:<NNN>-<slug>` (ask:<NNN>-{subject}), or by F=<NNN>, or point .tooling/feature.json at it\n", home::name_of(&d)), 2);
     }

@@ -32,10 +32,10 @@ use crate::left::same;
 
 // The red attempts a batch runs before the round arbiter is asked. A guess: in the batch that showed the need the first refusal
 // came at the fourth attempt, and every later attempt repeated an earlier one.
-// PROCESS: GUESS
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped
 pub const RUNS: usize = 6;
 // The minutes from a batch's first red attempt until the round arbiter is asked, a guess.
-// PROCESS: GUESS
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped
 pub const MINUTES: f64 = 90.0;
 // The field of a stop's `owed` line that names the attempt a refusal stopped the runner at. It is a field and not an event of its
 // own, because the events the lane's log takes are listed in `rust/guard/shared/lane/src/lane_log/write.rs`.

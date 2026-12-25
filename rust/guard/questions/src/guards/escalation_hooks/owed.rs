@@ -453,6 +453,7 @@ fn age(seconds: u64) -> String {
 // page ([`page_round`]): the session at work on that page rules it, and while it is unruled the page's next check is refused, so it is met
 // where it matters whether or not a queue runs. About 110 of them stood in this line at each prompt of 2026-12-24, and the session was
 // told to leave them. A pop-up's round is left out while its page queue runs (`checks::arbiter::Queues`) and named once that queue ends.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named
 pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
     let queues = l7r_check_rounds::checks::arbiter::Queues::of(clone, &l7r_base::env::opt);
@@ -495,6 +496,7 @@ pub(crate) fn arbiter(clone: &Path) -> Option<String> {
 }
 
 // Whether the owed `row` is a check round on a research page (`q:NNNN`).
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named
 fn page_round(row: &Value) -> bool {
     l7r_check_rounds::checks::arbiter::record_round(row)
         && field(row, "unit")

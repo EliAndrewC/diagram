@@ -9,6 +9,7 @@ use super::passed::Passed;
 
 // Each piece of `out` but a lane repair (its own wait is the offer's) whose hand-in its feature's open tooling fix would refuse,
 // dropped and said in `passed`.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits
 pub(super) fn held_back(out: &mut Vec<super::Work>, g: &super::Ground, passed: &mut Vec<Passed>) {
     let common = super::super::common_of(g.clone);
     let mut aside = super::super::repairs::Aside::new(&common);

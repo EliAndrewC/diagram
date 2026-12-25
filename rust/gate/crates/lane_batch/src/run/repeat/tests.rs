@@ -93,6 +93,7 @@ fn a_set_moved_content_unknown_content_or_another_batch_runs() {
 
 // The bar counts from the batch's start, whatever it pushes, ejects, holds out or fixes up, and again only from the first `eject`
 // after a stop at the bar, which is the round arbiter's ruling acted on.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped.
 #[test]
 fn only_an_ejection_after_a_bar_s_stop_starts_the_count_again() {
     for event in ["push", "eject", "held-out", "fixed", crate::lines::EVENT] {
@@ -156,6 +157,7 @@ fn a_refusal_the_session_answers_stands_until_a_runner_started_by_hand() {
     );
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped.
 #[test]
 fn a_batch_past_its_runs_or_its_minutes_meets_its_bar() {
     let mut lines = vec![json!({"event": "batch", "batch": "lane-1"})];
@@ -192,6 +194,7 @@ fn a_batch_past_its_runs_or_its_minutes_meets_its_bar() {
 
 // A run that judged nothing (refused by the lock or the disk floor, or a prefix gated alone) is not counted, nor an earlier batch
 // of the same id.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped.
 #[test]
 fn only_this_batch_s_red_runs_count_toward_its_bar() {
     let mut lines = vec![json!({"event": "batch", "batch": "lane-1"})];
@@ -251,6 +254,7 @@ fn a_repeat_stops_the_runner_saying_so_once() {
     );
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped.
 #[test]
 fn a_batch_past_its_bar_asks_the_arbiter_once_naming_its_attempts() {
     let b = bare("lane-repeat-bar");
@@ -337,6 +341,7 @@ fn a_start_after_another_supervisor_s_restart_is_by_hand_and_a_batch_line_betwee
 // A batch whose last line is the guard's stop, at the bar or at a repeat that no start by hand has answered, stands stopped, so
 // the lane runner's supervisor reads it as no work. A line of the batch after it, or a refusal answered by hand, is work again.
 // Asserts DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped.
 #[test]
 fn a_batch_stopped_at_its_repeat_or_its_bar_stands_until_a_line_of_it_or_a_hand_start() {
     let mut lines = lane_628();

@@ -2805,6 +2805,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T52": {
+   "section_sha256": "315d132d797a3fcb58dd2ebf36b59c8ab829a828dd05dcf2ad58b91c736a7f0f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T52-1",
+     "summary": "Six rules join the card, covering eight of the nine findings; 08.15 with the bar of 12.60, and 01.16 with 02.21, are each stated as one rule",
+     "class": "within",
+     "why": "The GM asked for undocumented rules to be found and documented without duplicates; every finding is accounted for and merging two statements of one rule drops none."
+    },
+    {
+     "id": "T52-2",
+     "summary": "03.22 adds no rule; its outcome names reversal_tripped, which already says it",
+     "class": "within",
+     "why": "The GM's second message asks for a check whether a rule already exists elsewhere; the finding still gets an outcome (FR-002, SC-001)."
+    },
+    {
+     "id": "T52-3",
+     "summary": "12.60's other half, a refused set not run again on the same content, is left to EXPENSIVE_RUN_NOT_REPEATED (finding 08.14, task T57)",
+     "class": "within",
+     "why": "It is still documented, under the ident that owns it, by a named task, and the outcome says so. Stating it on both cards would be the duplicate the GM warned of."
+    },
+    {
+     "id": "T52-4",
+     "summary": "The rules are placed on this card rather than a new ident, BUILDER_SCHEDULING_POLICY or COORDINATOR_KEPT_AWAKE, by the placement checklist",
+     "class": "within",
+     "why": "The request allows a new ident or a new rule on an existing one, and FR-003 gives the choice to the checklist."
+    },
+    {
+     "id": "T52-5",
+     "summary": "Each rule states what today's code does, with its limits (what the bar counts and when it reopens, which asks a closed feature refuses)",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'."
+    },
+    {
+     "id": "T52-6",
+     "summary": "RUNS, MINUTES and DISPUTE_CAP cite their rule in place of PROCESS: GUESS and join ident.json's values, the card and why.md still calling them guesses",
+     "class": "within",
+     "why": "It is the annotation asked for, in comments alone (FR-006); the values do not move and their unmeasured status stays stated (FR-004)."
+    },
+    {
+     "id": "T52-7",
+     "summary": "Reasons come from named task lines and plan sections; where none is given why.md says so",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "T52-8",
+     "summary": "The trigger wording moves from round_capped's paragraph to the new rule's, and the oldest history entries move whole to history/01.md",
+     "class": "within",
+     "why": "Nothing is dropped: the words are said once and the history is kept whole."
+    },
+    {
+     "id": "T52-9",
+     "summary": "Tests that assert a new rule cite it; the other newly cited files are listed in ident.json with why",
+     "class": "within",
+     "why": "This is the citation FR-005 asks for, and no carrying site is excluded."
+    },
+    {
+     "id": "T52-10",
+     "summary": "Comments and documents alone change, and T52 does not wait on T57",
+     "class": "within",
+     "why": "FR-006 as written; the order leaves nothing out."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5901,6 +5969,76 @@
      "summary": "Reasons are taken from 477 T389, T390, T435 and T508's task lines and plan sections and the review-cycle-agents audit",
      "class": "within",
      "why": "FR-004 asks for a named source for each reason."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T52 (the round arbiter's card brought up to date with six rules its code carries and it did not state)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T52-1",
+     "summary": "Six rules join the card, covering eight of the nine findings; 08.15 with the bar of 12.60, and 01.16 with 02.21, are each stated as one rule",
+     "class": "within",
+     "why": "The GM asked for undocumented rules to be found and documented without duplicates; every finding is accounted for and merging two statements of one rule drops none."
+    },
+    {
+     "id": "T52-2",
+     "summary": "03.22 adds no rule; its outcome names reversal_tripped, which already says it",
+     "class": "within",
+     "why": "The GM's second message asks for a check whether a rule already exists elsewhere; the finding still gets an outcome (FR-002, SC-001)."
+    },
+    {
+     "id": "T52-3",
+     "summary": "12.60's other half, a refused set not run again on the same content, is left to EXPENSIVE_RUN_NOT_REPEATED (finding 08.14, task T57)",
+     "class": "within",
+     "why": "It is still documented, under the ident that owns it, by a named task, and the outcome says so. Stating it on both cards would be the duplicate the GM warned of."
+    },
+    {
+     "id": "T52-4",
+     "summary": "The rules are placed on this card rather than a new ident, BUILDER_SCHEDULING_POLICY or COORDINATOR_KEPT_AWAKE, by the placement checklist",
+     "class": "within",
+     "why": "The request allows a new ident or a new rule on an existing one, and FR-003 gives the choice to the checklist."
+    },
+    {
+     "id": "T52-5",
+     "summary": "Each rule states what today's code does, with its limits (what the bar counts and when it reopens, which asks a closed feature refuses)",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'."
+    },
+    {
+     "id": "T52-6",
+     "summary": "RUNS, MINUTES and DISPUTE_CAP cite their rule in place of PROCESS: GUESS and join ident.json's values, the card and why.md still calling them guesses",
+     "class": "within",
+     "why": "It is the annotation asked for, in comments alone (FR-006); the values do not move and their unmeasured status stays stated (FR-004)."
+    },
+    {
+     "id": "T52-7",
+     "summary": "Reasons come from named task lines and plan sections; where none is given why.md says so",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "T52-8",
+     "summary": "The trigger wording moves from round_capped's paragraph to the new rule's, and the oldest history entries move whole to history/01.md",
+     "class": "within",
+     "why": "Nothing is dropped: the words are said once and the history is kept whole."
+    },
+    {
+     "id": "T52-9",
+     "summary": "Tests that assert a new rule cite it; the other newly cited files are listed in ident.json with why",
+     "class": "within",
+     "why": "This is the citation FR-005 asks for, and no carrying site is excluded."
+    },
+    {
+     "id": "T52-10",
+     "summary": "Comments and documents alone change, and T52 does not wait on T57",
+     "class": "within",
+     "why": "FR-006 as written; the order leaves nothing out."
     }
    ]
   }

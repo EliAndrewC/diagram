@@ -165,6 +165,7 @@ fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
 // repair's own does, since that fix refuses the hand-ins of the builders holding the trees; any other task of the feature is refused.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 // Asserts MEASURED_MAX_BUILDERS.refused_at_count.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits.
 #[test]
 fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
     let dir = TempDir::new("handout-fix-task");

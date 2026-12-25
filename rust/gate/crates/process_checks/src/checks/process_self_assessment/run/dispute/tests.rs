@@ -91,6 +91,7 @@ fn to_cap(root: l7r_base::tempdir::TempDir) -> l7r_base::tempdir::TempDir {
     root
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.assessment_dispute_capped.
 #[test]
 fn the_rounds_go_author_then_assessor_and_an_agreeing_answer_settles_the_dispute() {
     let root = closed("psd-settle");
@@ -128,6 +129,7 @@ fn the_rounds_go_author_then_assessor_and_an_agreeing_answer_settles_the_dispute
     assert_eq!(got[5]["round"], 2);
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.assessment_dispute_capped.
 #[test]
 fn a_dispute_at_round_3_asks_the_round_arbiter_and_records_its_ruling() {
     let root = at_cap("psd-arbiter");
@@ -215,6 +217,7 @@ fn an_ask_the_arbiter_refuses_records_nothing() {
     assert_eq!(lines(&root).len(), n);
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.assessment_dispute_capped.
 #[test]
 fn the_ruling_says_which_verdict_stands() {
     let (author, assessor) = (Some("MET"), Some("NOT MET"));
@@ -227,6 +230,7 @@ fn the_ruling_says_which_verdict_stands() {
     assert_eq!(stands("accept", None, assessor), None);
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.assessment_dispute_capped.
 #[test]
 fn an_accept_records_the_author_s_verdict_and_a_process_fault_none() {
     for (ruling, said, kept) in [

@@ -79,6 +79,7 @@ pub fn own<'a>(owed: &'a [Repair], feature: &str, tasks: &[String]) -> Option<&'
 // Whether a handout of `tasks` of `feature` passes the builder count: it is an owed repair's own ([`own`], over `owed`), or one of
 // its tasks builds its feature's open round-arbiter tooling fix (`repairs::builds_fix`). Every other hand-in of the feature waits on that
 // fix, so at the count, with the trees held by builders waiting to hand in, none would ever come free for it.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits
 pub fn passes(
     common: &Path,
     owed: impl FnOnce() -> Vec<Repair>,

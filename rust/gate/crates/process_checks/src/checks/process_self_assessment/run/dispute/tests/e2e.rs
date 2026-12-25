@@ -92,6 +92,7 @@ fn make(root: &Path, args: &[&str]) -> (bool, String, String) {
 // arbiter-ask` (its `--check-ask`, the ask filed in the active feature, the bundle built), not a stand-in; the question reaches the
 // bundle as written, a `$` in an answer's why whole; and the ruling recorded through the real `make arbiter-ruled` is the one the
 // dispute reads back.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.assessment_dispute_capped.
 #[test]
 fn a_dispute_past_the_cap_is_asked_through_the_real_make_arbiter_ask_and_its_real_ruling_read_back()
 {

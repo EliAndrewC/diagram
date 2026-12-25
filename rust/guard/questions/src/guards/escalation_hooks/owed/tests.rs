@@ -341,6 +341,7 @@ fn the_reminder_passes_an_item_a_running_agent_holds() {
 // An owed round-arbiter trigger is named on the session's prompt, oldest first with its age and the command that rules it, beside
 // the owed list's line or alone. A builder's own reversal (its `by`) holds only that builder's dispatches and is not the
 // session's to rule, so it is left out.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named.
 #[test]
 fn a_prompt_names_the_owed_arbiter_triggers() {
     use crate::guards::escalation_hooks::judge;
@@ -396,6 +397,7 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
 
 // A plan review's trigger whose task a builder's tree holds is that builder's to rule, so it is left out: told of it, the session
 // would bundle its own tree's stub of the section. Once no tree holds the task, the session is told.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named.
 #[test]
 fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
     use super::arbiter;

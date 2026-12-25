@@ -50,7 +50,7 @@ fn append(root: &Path, row: &Value) {
 }
 
 // A fix's rows read: the last pending row of each fix still open, a done row closing its fix, a line not JSON skipped.
-// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_state_in_tracked_row.
 #[test]
 fn the_pending_rows_are_the_last_of_each_fix_still_open() {
     let rows = [
@@ -85,7 +85,7 @@ fn a_row_s_task_is_found_by_its_feature_s_number_or_name() {
 
 // A fix pending on a task ticked in the tree read is done there, since the hand-in that ticked the task carries the fix: neither the
 // open fixes nor the closing check's hold name it. One pending on a task still open is open.
-// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_state_in_tracked_row.
 #[test]
 fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
     let root = clone("landing-ticked");
