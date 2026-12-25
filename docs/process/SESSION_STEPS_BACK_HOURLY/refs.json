@@ -81,6 +81,7 @@
     "docs/process/REVIEW_ON_GREEN_GATE/CLAUDE.md",
     "docs/process/REVIEW_ON_GREEN_GATE/history.md",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/reviews/part-1.md",
@@ -153,6 +154,10 @@
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "rule": "SESSION_STEPS_BACK_HOURLY.tick_held"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "rule": "SESSION_STEPS_BACK_HOURLY.tick_held"
     },
     {
