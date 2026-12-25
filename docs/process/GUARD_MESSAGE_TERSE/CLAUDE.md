@@ -6,7 +6,10 @@ A guard message keeps its kind's length budget and is reviewed once a wording; a
 - `review_owed`: a wording (its absolute paths, ids, numbers and a line quoted from the session masked; a relative path kept)
   new or changed since its record is red until `message-check`'s PASS is recorded (`VERDICT=PASS`); a FAIL is fixed and
   reviewed again, a second failing on brevity alone, fidelity passing, passes it (`VERDICT=BREVITY:<failed key>`). Escape,
-  no verdict and within budget: `VERDICT=BASELINE BY="<its characters a session>"`, under 31,680 a key.
+  no verdict and within budget: `VERDICT=BASELINE BY="<its characters a session>"`, under 31,680 a key. A name or a path the
+  only change: no review, no trim; the old row's `PASS` or `BASELINE` (and `OVER`) is recorded for the new key, `BY="name alone,
+  from <old key>, <n> characters: <old name> -> <new name>"`. Past its budget by the name: `PASS`, `OVER="the name alone,
+  carried from <PASS or BASELINE>"`. An old `FAIL` still owes its review.
 - `list_capped`: a list growing with its input, in a hook's message or a gate report it quotes, shows `SHOWN` items (2, a
   GUESS; 1 in ledger-owed's and blocked-fetch's notices), then `and N more:` with the command printing all, or the `cat` of a
   file under `<git common dir>/l7r-lists/`; each item whole; whole where the cap saves nothing, the file cannot be written,

@@ -25,7 +25,8 @@ clone is history.
 **A guard's message is terse** (GM 2026-09-26, on a ~1,500-character block message: a line of measurements *"probably just
 burns tokens and then distracts from the information that we need to convey"*): what to do instead, and the one fact the
 session is missing. Measurements, dates and incident narratives go in the guard's header comment and this file. Trim a
-message whenever you touch its guard. Finding what misfires: `make audit` and `make guard-log GUARD=<name>` for
+message where its guard's behavior or that message's sense changes, never for a renamed file, and no other message of the guard
+(S1282). Finding what misfires: `make audit` and `make guard-log GUARD=<name>` for
 firings; hook timeouts and crashes are not in the guard log, so `grep -rhoE` the transcripts under
 `~/.claude/projects/*/*.jsonl` (a Python read of the ~12 GB times out).
 
@@ -76,7 +77,9 @@ masked, keyed by a SHA-256 of guard, kind and wording - must be within its kind'
 block 1,800, both a GUESS set from the longest of the 279 wordings measured after T170's cuts, its plan section) and have a verdict in `docs/records/guard-messages.tsv`:
 `PASS` from the `message-check` agent, or `BASELINE` (stood before T170, unreviewed; or a wording sessions already read that a
 suite renders newly, whose review would not repay itself - T177's break-even, 31,680 characters a key - recorded with its measured
-figure, `make guard-messages KEY=<key> VERDICT=BASELINE BY="<its characters a session>"`, 451 T174). A new or changed wording fails it,
+figure, `make guard-messages KEY=<key> VERDICT=BASELINE BY="<its characters a session>"`, 451 T174). A wording whose
+only change is a name or a path carries the verdict of the one it replaces, with no review (S1282; the command:
+`scripts/container/builder/common.md`). A new or changed wording fails it,
 printing the message, its length, its budget and the fix: `make guard-messages BUNDLE=1`, one `message-check` dispatch on the bundle,
 `make guard-messages KEY=<key> VERDICT=PASS BY="<agent id>"` (past the budget, only with `OVER="<why every word is needed>"`
 from the check). Writing one: say what was refused or done and what to do; keep the fix command and the escape in full the first

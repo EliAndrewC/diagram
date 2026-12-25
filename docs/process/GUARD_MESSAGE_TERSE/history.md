@@ -150,3 +150,16 @@
 - **Rejected**: `SESSION_SET_DOWN_CHECKED`: its `said_once` is silent on a repeat since 451 T183, one guard's own choice.
 - **Rejected**: `LIVE_RUN_NOT_ABANDONED`: it uses the form and does not decide it.
 - **Reopens**: a session that acted wrongly on a one-line repeat because it no longer held the full text.
+
+## A wording changed by a name alone: reviewed as any other, or carrying the old verdict (2026-12-25, S1282)
+
+- **Weighed**: `review_owed` for a message whose only change is a renamed file, guard or path, after 500 T39: one stale name took
+  15 wordings of two guards through four message-checks, the second failing all 15 on words that stood before, about 32 of the
+  task's first 47 minutes (2026-12-24 01:12Z to 01:45Z).
+- **Taken**: no review and no trim: `review_owed`'s verdict carried from the old key, by the two `VERDICT` forms the record takes
+  already. A trim is owed where the guard's behavior or the message's sense changes.
+- **Rejected**: masking a relative path in the key, so that a rename makes no new key: two messages differing by one path would
+  share a verdict (why.md's `review_owed`), and a guard's name in the text is no path.
+- **Rejected**: every changed wording reviewed, as before: the reviewer reads the text alone and cannot say whether a name is right.
+- **Reopens**: the carried row used for more than a name: more than 0 of the last 50 commits on `develop` changing
+  `docs/records/guard-messages.tsv` (a GUESS) recording a `name alone` row whose text differs from its old key's by another word.

@@ -143,8 +143,16 @@ kind that changes source stops at the FIRST TIER's checks.
   into the tree's store and judges its wordings alone, with its list-growing worst cases. Red on a new or changed wording, `make
   guard-messages SUITE=<guard> BUNDLE=1` bundles it for one `message-check` dispatch, and `make guard-messages KEY= VERDICT= BY=`
   records the verdict in the builder's own commit. The store holds only what a suite rendered, so a builder that adds or changes a
-  message gives it a suite case that renders it. WHY: on 2026-12-01 four tasks' changed messages waited for the session's later
-  review rounds of 23 and 15 keys, `make hooks-test` red on staging meanwhile.
+  message gives it a suite case that renders it.
+  ONLY THE MESSAGES WHOSE OWN WORDS YOU CHANGED (S1282): trim one where its guard's behavior or its own sense changes, never for a
+  renamed file, and no other message of the guard. A message whose only change is a name or a path is checked by the grep that found
+  it and owes no `message-check`: carry the verdict of the wording it replaces (its old key is among those the run says no suite
+  renders now) - `make guard-messages KEY=<new key> VERDICT=<PASS or BASELINE, as the old row> BY="name alone, from <old key>, <n>
+  characters: <old name> -> <new name>"`, with the old row's `OVER=` where it has one; where the new name alone takes the
+  message past its budget, `VERDICT=PASS`, the same `BY=` and `OVER="the name alone, carried from <PASS or BASELINE>"`. An old `FAIL`
+  still owes its review. Run the suite once the words are final, not after each. WHY: on 2026-12-24 one stale name (500 T39)
+  took 15 wordings through four message-checks, about 32 of its first 47 minutes. WHY THE FIRST TIER: on 2026-12-01 four
+  tasks' changed messages waited for the session's later review rounds of 23 and 15 keys, `make hooks-test` red on staging meanwhile.
 <!-- PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent -->
 - A builder FORKS NO AGENT AND SPAWNS NO SUB-AGENT (477 T341): it works its crates itself, `make builder-checks` taking them all;
   its one dispatch is a defined check (the plan review, a `message-check`). `context_cap_hooks/split.rs` refuses any other Agent

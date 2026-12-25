@@ -238,6 +238,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S1282"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "451 T170"
     },
     {
@@ -275,6 +279,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "485 T113"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "500 T39"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -407,6 +415,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "499 T64"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements.jsonl",
+      "name": "S1282"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements.jsonl",

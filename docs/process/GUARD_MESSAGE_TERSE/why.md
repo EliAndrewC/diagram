@@ -20,7 +20,15 @@ written; the length is held by a check that reads the text the guard suites rend
   A BASELINE is taken where the review costs more than the wording costs the sessions that read it: one review is 31,680
   characters, a `message-check` dispatch's 14.4k tokens read at 2.2 characters a token (the median over 703 guard refusals
   builders read), both measured 2026-11-23. The check asks only that a baseline's reason hold a number, never that the number is
-  right, and refuses one past its budget. Neither `budget_by_kind` nor `review_owed` holds or reviews a message that no
+  right, and refuses one past its budget.
+  A wording whose only change is a name or a path says what it said, and whether the new name is right is settled by the search
+  that found the old one, which a reviewer reading the text alone cannot do; so it carries the old wording's verdict. Sent to
+  review, it is judged whole and faulted on words that stood before, and the guard's other messages are trimmed after it. A longer name that
+  takes the text past its budget changes none of that, so it is carried too, as a `PASS` whose `OVER` says so, a `BASELINE` past its
+  budget being refused; an old `FAIL` holds no verdict to carry. Nothing
+  checks that a name was the only change: the record's `BY` names the old key, so a reader can compare the two. The check still
+  refuses the new key until that row is written, and its printed fix names the review alone.
+  Neither `budget_by_kind` nor `review_owed` holds or reviews a message that no
   guard-suite case renders (`worst_case_held`'s cases apart), and the fix of that shared limit is that a guard which adds or
   changes a message gives it a suite case that renders it (history.md's entry on a message no suite renders).
 - **`list_capped`: a list says a few items and where the rest are.** A message that grew with a list reached a session at many
