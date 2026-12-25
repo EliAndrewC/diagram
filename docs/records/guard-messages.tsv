@@ -302,12 +302,14 @@ key	verdict	chars	guard	kind	by	over	head
 84dd592c5558d229	PASS	476	builder-brief-hooks	refuse	aa036e4763f6fd549		BLOCKED (builder-brief): a note under N TN's block asks its builder for
 84eeb245cba5bb33	PASS	417	last-run-hooks	notice	message-check a4c31d7946cd192cf		last-run: not run again - nothing changed since the last run of
 8503b574080b8435	PASS	682	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
+855e49662e7527aa	PASS	730	review-round-hooks	refuse	a936d3cdfdda0ad26		BLOCKED: round N of feature N-fixture's spec review - past the five-round
 85a8d6ebc0b31900	PASS	462	workflow-hooks	refuse	message-check acdfaddc20e398476		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
 8610b31a460c8a13	PASS	811	context-cap-hooks	refuse	ab68d9b26b82fb555		BLOCKED: resuming builder N: its context is N tokens, past the cap
 86454d0209e29669	PASS	219	no-poll-hooks	notice	a681c7b028abb2461		The process-match pattern was bracketed for you: a literal pattern finds the
 8667e4e74c5ac370	PASS	383	static-runs-hooks	notice	ab4ce3468df812919		TN order: your last code edit not landed (<path>, N-N-NTN:N:N.NZ) has no
 86c46dca9d725511	PASS	539	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): deleting `staging` drops its tip N. Move it forward instead,
 86e790018bda63ed	BASELINE	268	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - `make switches` cannot
+8707d700fc8f02f3	PASS	629	review-round-hooks	refuse	a936d3cdfdda0ad26		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
 87b4b16fac2e6518	BASELINE	124	blocked-fetch-hooks	notice	unreviewed - stood before 451 T170		archive: a copy of https:/<path> is archived - read it with
 8a5a3fd425ba8f54	PASS	144	escalation-hooks	notice	a69ec4127820996d5		OWED, DUE - do each, then `make owed-done ID=<n>`: <the line>
 8b13cace90b4e733	PASS	363	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a git commit or add of a change the gate
@@ -395,6 +397,7 @@ ae054c001bf80df8	PASS	1113	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCK
 ae27b83d178d9b2b	PASS	394	pool-idle-hooks	refuse	a7434519940796cab		pool-idle: batch N-N's tier review is already dispatched: the lane's runner started
 aec4f3125d1fbcc9	PASS	444	coordinator-hooks	refuse	a96519bff8a286870		BLOCKED: a Read of <path> - a scratchpad file the Read tool
 aecd39e48567acde	PASS	964	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
+aee0adbd9594765a	PASS	629	review-round-hooks	refuse	a936d3cdfdda0ad26		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
 af8c1ac5b06fb1fc	PASS	1129	review-round-hooks	refuse	aa4e6c4a4d41dd2b7		BLOCKED: feature N-time-retro-and-efficiency still carries the OLD value of something this change
 afa3398817e176ca	PASS	165	pool-idle-hooks	refuse	a7434519940796cab		BLOCKED: TIER_CYCLE_OK with no reason given. Give one where the token is,
 afd36ec4b52ed9db	PASS	875	feature-approval-hooks	refuse	a70c70a02ada6b47c		BLOCKED: this would add a feature with open work the GM has
@@ -523,6 +526,7 @@ e731963d0f562be5	PASS	618	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <
 e77d44e0d21b8458	PASS	244	check-bundle-hooks	refuse	message-check a2a03b47944cb58bb		BLOCKED: `quote-check` is already in q:N's round and that round has a
 e822e7d9fbdece29	PASS	356	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - the coordinating session's own code changes go to a
 e835f3aac5683208	PASS	1160	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
+e85654151264a943	PASS	227	review-round-hooks	notice	a936d3cdfdda0ad26		review-round: feature N-fixture was NOT searched for old values before this round
 ea33fda924b402d0	PASS	494	builder-confine-hooks	refuse	a4a7ada2fec86acf2		BLOCKED (builder-confine): `cargo` compiles, and <path> is a light tree, where nothing
 ea8da9d0de237717	PASS	126	foreground-hooks	notice	message-check a0c789fd65634174a		foreground: `make file-staged` was started in the background. Its completion notice wakes
 eb8dbc9f738d4fce	BASELINE	467	gm-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write into gm-assistant's main working tree (<path>). A dirty main

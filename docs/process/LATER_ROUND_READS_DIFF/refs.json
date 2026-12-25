@@ -87,6 +87,8 @@
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/history.md",
     "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
     "docs/process/NO_POLLING/refs.json",

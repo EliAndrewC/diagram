@@ -85,3 +85,12 @@
   same fault and filed it again as 527 T56: one repair answers both.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a later round goes out unsearched and nobody is told; a full-reading round, the dearest kind, is spent on text left stale that the search would have named.
 - **Reopens**: a broken or unbuilt search binary holds up later spec rounds whose feature directories carried no old value at all (526 T57); a round sent on `REVIEW_ROUND_OK` is refused for an old value its full re-read was dispatched to judge, and the session must add `STALE_TERMS_OK` to get the reading it asked for (527 T48); a passage that comes back with more lines or fewer proves to have no old line to give each new one, or a line the search names after such a passage proves to have come from the subject's own old line (527 T51, 527 T56).
+
+## A search that did not run is said (2026-12-25, 526 T57)
+
+- **Weighed**: what a later round does where the search fails: a gate that is missing, not built or refuses its arguments printed nothing,
+  and the round went out as if no candidate stood.
+- **Rejected**: a refusal. A broken binary would hold every later round, of features that carry no old value too.
+- **Taken**: `searched_before_sent` - the round goes out and its dispatch says that it was not searched, on the words
+  of 526 T57's line. It is logged as `mode-3-preamble-unsearched`, apart from the clean rounds and from the escapes that the trigger counts.
+- **Reopens**: a later round that went out unsearched finds a value left beside its subject, its notice not acted on.

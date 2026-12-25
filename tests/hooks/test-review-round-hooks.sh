@@ -202,6 +202,19 @@ logged mode-3-preamble-stale-ok && ok "...and the escape is recorded with its re
 out=$(agent spec-fidelity "MODE 3 of specs/301-fixture")
 [ "$(rc)" -eq 0 ] && ok "the next round, with nothing replaced since, is untouched by the search" || no "a clean round was refused" "(rc=$(rc))"
 
+# GUARD_EDIT_OK: 526 T57 - a new case for the notice the guard gained (a search that did not run is said)
+echo "11. the search itself fails: the round goes out, and its dispatch says it was not searched"
+# Asserts STALE_TERMS_SEARCHED.searched_before_sent.
+# the real launcher runs the build it finds under L7R_GATE_TARGET, so one that refuses its arguments stands in for the gate
+mkdir -p "$T/broken/tool"
+printf '#!/bin/bash\necho "stale-terms: usage" >&2\nexit 2\n' | tee "$T/broken/tool/l7r-gate" > "$T/broken/tool/l7r-gate-rest"
+chmod +x "$T/broken/tool/"*
+out=$(L7R_GATE_TARGET="$T/broken" L7R_GATE_CARGO=/bin/false agent spec-fidelity "MODE 3 of specs/301-fixture")
+[ "$(rc)" -eq 0 ] && [ "$(printf '%s' "$out" | type_of 2>/dev/null)" = "spec-fidelity-verify" ] && ok "the round is rewritten and routed as ever" || no "a failed search held the round" "(rc=$(rc))"
+said=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.additionalContext')
+[[ $said == *"NOT searched"*"exit 2: stale-terms: usage"*"make stale-terms F=301 AGAINST="* ]] && ok "...told that it was not searched, why, and the command by hand" || no "the failed search went out unsaid" "(${said:0:200})"
+logged mode-3-preamble-unsearched && ok "...and recorded under a word of its own" || no "the unsearched round was not recorded"
+
 # GUARD_EDIT_OK: feature 266 - a new case for the rule the guard gained (a NOT-REVIEWABLE first reading is not a round)
 echo "8. a first reading that came back NOT-REVIEWABLE: the next dispatch is a first reading, not a later round"
 # Asserts LATER_ROUND_READS_DIFF.pass_restarted.

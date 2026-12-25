@@ -5,8 +5,10 @@ search finds that text for no model tokens. So it runs before the round is spent
   candidate is stale only the session can say. It holds the rounds the guard rewrites: a first reading has nothing to compare, and a
   plan review or an exception check is not a round of the spec. The refusal shows two candidates (`GUARD_MESSAGE_TERSE`'s
   cap, a GUESS) and names the command for the rest.
-  - The code falls short twice. A search that fails prints nothing, and the round goes out as if no candidate stood. A full reading asked
-    with `REVIEW_ROUND_OK` is not searched at all, though that escape opens the rewrite alone.
+  - A search that fails is said and holds nothing: a broken binary would else hold the later rounds of features that carry no old value. The
+    notice names a commit to compare with, since the dispatch that went out replaced the snapshot.
+  - The code falls short once. A full reading asked with `REVIEW_ROUND_OK` is not searched at all, though that escape opens the rewrite
+    alone.
   - The snapshot is `LATER_ROUND_READS_DIFF`'s, and holds only `md`, `json`, `txt`, `py`, `html` and `csv` files. No source explains
     that list. A change in a file of any other kind, such as a `.sh`, yields no candidate, though the file's lines are searched for the
     old values of other changes.

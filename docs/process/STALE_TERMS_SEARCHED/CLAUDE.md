@@ -2,7 +2,8 @@ Before a later spec round, the old value of a change is searched for
 
 - `searched_before_sent`: before the guard `review-round-hooks` sends a spec review's later round, it compares the feature directory with
   the snapshot of the last dispatch. A candidate line refuses the dispatch, with no round counted and the snapshot unmoved. Mend the
-  lines and dispatch again; each dispatch is searched anew.
+  lines and dispatch again; each dispatch is searched anew. Where the search fails, the round goes out and its
+  dispatch says it was not searched, why, and how to search by hand.
 - `old_value_beside_subject`: a candidate is any other line that names a subject, a backticked term the old and the new line share, and
   still carries a word or number the change dropped. A replaced line with no such term yields none.
 - `subject_in_its_sense`: a plain word is named only as its code span; any other term bare or in a span, never inside a longer word.

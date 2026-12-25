@@ -62,7 +62,7 @@
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
-      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "file": "rust/guard/session/src/guards/review_round_hooks/stale.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
@@ -147,6 +147,7 @@
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/PAGE_FETCH_CHECKED_FIRST/refs.json",
@@ -182,7 +183,7 @@
     "rust/guard/run_state/src/guards/pair_hooks/dropped.rs",
     "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
-    "rust/guard/session/src/guards/review_round_hooks.rs",
+    "rust/guard/session/src/guards/review_round_hooks/stale.rs",
     "rust/guard/shared/base/src/listed.rs",
     "rust/guard/shared/base/src/listed/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
@@ -297,10 +298,6 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "rust/guard/session/src/guards/review_round_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "rust/guard/shared/base/src/listed.rs"
     },
     {
@@ -346,6 +343,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "tests/hooks/test-finished-run-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "tests/hooks/test-review-round-hooks.sh"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -642,7 +643,7 @@
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
-      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "file": "rust/guard/session/src/guards/review_round_hooks/stale.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {

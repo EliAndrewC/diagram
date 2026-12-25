@@ -55,15 +55,19 @@
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: `LATER_ROUND_READS_DIFF`, `STALE_TERMS_SEARCHED`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/stale.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.reason_passes"
     },
     {
-      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "file": "rust/guard/session/src/guards/review_round_hooks/stale.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent"
     },
     {
-      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
-      "citation": "// PROCESS: `LATER_ROUND_READS_DIFF`, `STALE_TERMS_SEARCHED`"
+      "file": "rust/guard/session/src/guards/review_round_hooks/stale.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent"
     }
   ],
   "named_by": [
@@ -72,11 +76,13 @@
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/ident.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/history.md",
     "docs/process/LATER_ROUND_READS_DIFF/ident.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/why.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
@@ -96,6 +102,8 @@
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",
+    "rust/guard/session/src/guards/review_round_hooks/stale.rs",
+    "rust/guard/session/src/guards/review_round_hooks/unsearched_tests.rs",
     "tests/hooks/test-review-round-hooks.sh"
   ],
   "names": [
@@ -185,7 +193,7 @@
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
-      "name": "rust/guard/session/src/guards/review_round_hooks.rs"
+      "name": "rust/guard/session/src/guards/review_round_hooks/stale.rs"
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
@@ -318,11 +326,15 @@
       "rule": "STALE_TERMS_SEARCHED.touched_words_alone"
     },
     {
-      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "file": "rust/guard/session/src/guards/review_round_hooks/stale.rs",
       "rule": "STALE_TERMS_SEARCHED.reason_passes"
     },
     {
-      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "file": "rust/guard/session/src/guards/review_round_hooks/stale.rs",
+      "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/unsearched_tests.rs",
       "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
     },
     {

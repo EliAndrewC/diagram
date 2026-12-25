@@ -635,58 +635,6 @@ fn first_chars(text: &str, n: usize) -> String {
     text.chars().take(n).collect()
 }
 
-// A later round's check for stale terms: the note that a `STALE_TOKEN` with its reason leaves, or the refusal - a token with no
-// reason, or the stale candidates that the gate names in the feature directory since the snapshot.
-// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent
-// PROCESS: STALE_TERMS_SEARCHED.reason_passes
-fn stale_check(
-    prompt: &str,
-    feature: &str,
-    root: &Path,
-    dirs: (&Path, &Path),
-    ctx: &Ctx,
-) -> Result<String, Box<Outcome>> {
-    let (feature_dir, snap) = dirs;
-    if prompt.contains(STALE_TOKEN) {
-        let why = reason(prompt, STALE_TOKEN);
-        if !enough(&why) {
-            return Err(Box::new(refused(
-                &format!("{STALE_TOKEN}-no-reason"),
-                first_chars(prompt, 200),
-                no_reason(STALE_TOKEN),
-            )));
-        }
-        return Ok(format!(" {STALE_TOKEN}: {why}"));
-    }
-    let gate = ctx.tree.join("scripts/gates/l7r-gate.sh");
-    // PROCESS: GUARD_MESSAGE_TERSE.list_capped
-    // The gate shows the first few candidates and this command for the rest; the whole list can run to thousands of characters.
-    let rest = format!(
-        "make stale-terms F={}",
-        feature.split('-').next().unwrap_or(feature)
-    );
-    let said = ask_gate(
-        root,
-        &gate,
-        &[
-            "record",
-            "stale-dirs",
-            &snap.to_string_lossy(),
-            &feature_dir.to_string_lossy(),
-            &rest,
-        ],
-        "",
-    );
-    if let Some((count, rendered)) = said.out.split_once('\n') {
-        return Err(Box::new(refused(
-            "stale-terms",
-            format!("{feature}: {count} candidate(s)"),
-            stale_refusal(feature, rendered),
-        )));
-    }
-    Ok(String::new())
-}
-
 // PROCESS: LATER_ROUND_READS_DIFF.later_round_rewritten
 // PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify
 // PROCESS: LATER_ROUND_READS_DIFF.pass_restarted
@@ -717,10 +665,11 @@ fn later_round(
             ..outcome("permitted", "first-reading-after-not-reviewable", feature)
         };
     }
-    let mut note = match stale_check(prompt, feature, root, (feature_dir, snap), ctx) {
-        Ok(note) => note,
+    let search = match stale::stale_check(prompt, feature, root, (feature_dir, snap), ctx) {
+        Ok(search) => search,
         Err(held) => return *held,
     };
+    let mut note = search.note();
     let frozen = group_of(&REQUEST_AT, prompt);
     let diff = diff_since(snap, feature_dir, frozen.is_some());
     let closed = !checks::arbiter::closed(root, &spec_cap_prefix(feature, read_pass(state)), None)
@@ -761,17 +710,12 @@ fn later_round(
     updated["prompt"] = json!(new_prompt);
     updated["subagent_type"] = json!(TWIN);
     let context = format!("review-round: this dispatch was rewritten into MODE 3 round {round_no} of feature {feature} and ROUTED to `{TWIN}`: the previous round's verdict and the feature directory's diff since then were prepended, and the reviewer is told to read those plus grep hits only. For a deliberate full re-read, dispatch again with {TOKEN}=\"<reason, two words or more>\" in the prompt.");
-    let rule = if note.is_empty() {
-        "mode-3-preamble"
-    } else {
-        "mode-3-preamble-stale-ok"
-    };
+    let rule = search.rule(&note);
+    let mut answer = vec![Answer::Rewrite(updated), Answer::Notice(context)];
+    answer.extend(search.notice(feature));
+    answer.push(kept(feature_dir, state, round_no, Some(pass_no)));
     Outcome {
-        answer: vec![
-            Answer::Rewrite(updated),
-            Answer::Notice(context),
-            kept(feature_dir, state, round_no, Some(pass_no)),
-        ],
+        answer,
         ..outcome("rewrote", rule, format!("{feature} round {round_no}{note}"))
     }
 }
@@ -983,6 +927,7 @@ pub fn cli(args: &[String]) -> Reply {
 
 mod closed;
 mod count;
+mod stale;
 
 use count::{block_reviews, rounds_in};
 #[cfg(test)]
@@ -1002,3 +947,5 @@ mod ruled_tests;
 mod tests;
 #[cfg(test)]
 mod tree_tests;
+#[cfg(test)]
+mod unsearched_tests;

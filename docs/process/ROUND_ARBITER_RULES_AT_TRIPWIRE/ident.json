@@ -387,6 +387,10 @@
       "why": "the review rounds' snapshots, diffs and verdicts, LATER_ROUND_READS_DIFF's; past_the_spec_cap_the_arbiter_rules and the_third_plan_round_goes_to_the_arbiter assert round_capped - their rule comments wait on 485 T148"
     },
     {
+      "tests": "tests/hooks/test-review-round-hooks.sh",
+      "why": "the review-round guard's cases, LATER_ROUND_READS_DIFF's and STALE_TERMS_SEARCHED's; the round caps are asserted by its Rust tests"
+    },
+    {
       "tests": "rust/gate/crates/reviews/src/reviews/closing/landing/tests.rs::a_row_s_task_is_found_by_its_feature_s_number_or_name",
       "why": "how a fix row names its task: plumbing no card rule states"
     },

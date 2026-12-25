@@ -1326,6 +1326,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T57 (`526 T48`'s drift run 1: a later spec round goes out unsearched, and unsaid, where the old-value search fails)": {
+   "sha256": "5c092a3720c933a1f40565d7dec9b5c14e76b8aeb8b76fed34e4559e3854381b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T57 Approach (checklist part A)": {
+   "sha256": "ea5fc7c318edb45c31fc3ab167a49e8a0f9ead0c49e3ef5dee9d723dda4dc370",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3523,6 +3535,122 @@
      "summary": "PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line gains the NOT ARCHIVED words, card and history",
      "class": "within",
      "why": "Keeps the process card in line with the runner's new last line."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T57 (`526 T48`'s drift run 1: a later spec round goes out unsearched, and unsaid, where the old-value search fails)",
+    "### T57 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T57-2a",
+     "summary": "The search's answer is read three ways: clean (exit 0, nothing printed), candidates (exit 0 with the count; refuses as today), and anything else a failed search",
+     "class": "within",
+     "why": "The task line's defect is that the exit is never read; this reads it, and every failure kind the line names (missing, unbuilt, arguments refused) falls in the third answer."
+    },
+    {
+     "id": "T57-2b/6",
+     "summary": "A failed search lets the round go out with a notice saying it was not searched, why, and the command by hand; it does not refuse",
+     "class": "within",
+     "why": "The task line asks for exactly this: 'a failed search said in the dispatch's notice'. Passing is today's behavior, and no words in request.md ask for a refusal."
+    },
+    {
+     "id": "T57-3",
+     "summary": "The notice's command names the commit the last round read (AGAINST=), since the passing dispatch replaces the snapshot",
+     "class": "within",
+     "why": "Makes the notice's command do the search it stands for; takes nothing away from what was asked."
+    },
+    {
+     "id": "T57-4",
+     "summary": "A later round whose snapshot is gone gets the same notice",
+     "class": "within",
+     "why": "The same silence reached another way under the same rule, that each later round is searched; it covers more than the line names, not less."
+    },
+    {
+     "id": "T57-5",
+     "summary": "Such a round is logged under its own word, mode-3-preamble-unsearched",
+     "class": "within",
+     "why": "Keeps an unsearched round from being counted as a clean search or as an escape; it records the failure the task is about."
+    },
+    {
+     "id": "T57-7",
+     "summary": "stale_check moves to review_round_hooks/stale.rs, and the card, why.md and history.md change in the same commit",
+     "class": "within",
+     "why": "Placement of the asked work under the file line cap; no requirement is changed by it."
+    },
+    {
+     "id": "T57-A9",
+     "summary": "Done is tests of each failure kind and of a missing snapshot giving the notice and the log word, and of a clean search giving neither",
+     "class": "within",
+     "why": "The line asks for a unit test; this covers each kind the line names and more."
+    },
+    {
+     "id": "T57-found-left",
+     "summary": "Two other guards (pair_hooks/review.rs, ledger_hooks/apart.rs) that read a gate answer without its exit are not fixed here but filed as S93",
+     "class": "within",
+     "why": "The task line names stale_check and the old-value search alone. The other sites are other guards under other decisions, found by this plan's own sweep, named and filed as a task, so nothing asked of T57 is dropped. RN-259 asks that a rule the GM agreed be carried through everywhere and exceptions escalated; the block states no exception to such a rule, only where separate work is tracked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T57 (`526 T48`'s drift run 1: a later spec round goes out unsearched, and unsaid, where the old-value search fails)",
+    "### T57 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T57.2",
+     "summary": "The search's answer is told in three; anything but a clean exit 0 or a count with candidates is a failed search, and the dispatch's notice says so, why, and the command to search by hand",
+     "class": "within",
+     "why": "The task line's Wanted: a failed search said in the dispatch's notice. It covers missing, unbuilt and refused arguments, the three the line names, and more."
+    },
+    {
+     "id": "T57.3",
+     "summary": "The notice's command names AGAINST=<the commit the last round read>",
+     "class": "within",
+     "why": "Makes the hand search able to find something once the snapshot is replaced; takes nothing from the ask."
+    },
+    {
+     "id": "T57.4",
+     "summary": "Changed: a round with no snapshot is not touched, where the earlier plan gave it the same notice",
+     "class": "within",
+     "why": "The task line asks for a search that itself fails to be said. With no snapshot no search is run, so none fails, and the block states the session is already told by history-without-snapshot, so that round is not unsaid. The earlier text went past the line; dropping it leaves the line whole."
+    },
+    {
+     "id": "T57.5",
+     "summary": "An unsearched round is logged under mode-3-preamble-unsearched, its detail the reason",
+     "class": "within",
+     "why": "Keeps a failed search from being counted as a clean one or as an escape; an addition that serves the ask."
+    },
+    {
+     "id": "T57.6",
+     "summary": "A notice, not a refusal: the round still goes out where the search fails",
+     "class": "within",
+     "why": "The task line asks for the failure to be said in the notice, not for a refusal."
+    },
+    {
+     "id": "T57.7",
+     "summary": "stale_check moves to review_round_hooks/stale.rs; the card, why.md and history.md change in the same commit",
+     "class": "within",
+     "why": "Placement and record only."
+    },
+    {
+     "id": "T57.A9",
+     "summary": "Changed: done is measured on each kind of failing search and on a clean one; the missing snapshot is dropped from the list",
+     "class": "within",
+     "why": "Follows T57.4. Every failure the task line names is still tested, and the line's unit test is kept."
+    },
+    {
+     "id": "T57.found-and-left",
+     "summary": "The pair guard's and the ledger guard's gate answers read by output alone are filed as S93, not fixed here",
+     "class": "within",
+     "why": "The task line names stale_check alone. The two are other guards, recorded and filed as a task, so nothing asked of T57 is left out."
     }
    ]
   }

@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/session/src/guards/review_round_hooks.rs asks the search before it rewrites a later round, and refuses on a candidate"
+      "what": "rust/guard/session/src/guards/review_round_hooks/stale.rs asks the search before the guard rewrites a later round, refuses on a candidate, and says where the search did not run"
     },
     {
       "kind": "tool",
