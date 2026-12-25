@@ -174,6 +174,9 @@
       ],
       "T20": [
         "tasks-done/018-T20-T20.md"
+      ],
+      "T23": [
+        "tasks-done/019-T23-T23.md"
       ]
     }
   },
@@ -205,7 +208,8 @@
       "tasks-done/015-T45-T45.md",
       "tasks-done/016-T90-T90.md",
       "tasks-done/017-T51-T51.md",
-      "tasks-done/018-T20-T20.md"
+      "tasks-done/018-T20-T20.md",
+      "tasks-done/019-T23-T23.md"
     ]
   },
   "bound": 20000
