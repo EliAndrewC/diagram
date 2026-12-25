@@ -26,6 +26,13 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
     reader is given the command.
   - A line from a tree cut before the move, with no sign, lands without a type and is listed as malformed: refusing it would hold a
     landing with nobody to ask, and a guessed type would look right.
+- `compiler_asked`: only a task whose line says so goes to a builder that compiles nothing, and the kind on the line was whatever its filer
+  typed, so work on documents held a compiling builder's place.
+  - On a disagreement the kind typed stands, since a task sent to a compiling builder without need costs a place, and one sent to a light
+    tree wrongly is turned back and costs a second builder.
+  - Which files a light tree may change is read by its hand-in's own rule, so that the filing and the hand-in cannot differ.
+- `long_docs_apart`: the GM's reason for a documentation task is that it saves a compiler. Where one is needed anyway, splitting saves
+  nothing unless the documentation is long enough to keep that builder from other work.
 - `malformed_reported`: a task dropped from a list because its file does not read is work nobody knows is open.
   - A known field given twice is malformed, since no tool could tell which value was meant.
 - `line_still_read`: the open tasks were lines when the default changed, and they are to move once, by a script, at a quiet moment. Until

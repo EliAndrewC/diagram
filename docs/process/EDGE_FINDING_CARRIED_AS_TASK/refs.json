@@ -30,6 +30,7 @@
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+    "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
     "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",
     "rust/gate/crates/reviews/src/reviews/tier_review.rs"
   ],
@@ -75,6 +76,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
       "rule": "EDGE_FINDING_CARRIED_AS_TASK.refused_filing_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.edge_carried"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",

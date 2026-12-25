@@ -27,7 +27,12 @@ impl World {
     }
 
     fn add(&self, args: &[&str], title: &str, more: &[(&str, &str)]) -> Reply {
-        let env = [&[("TASK_KIND", KIND)], more].concat();
+        let code = ("TASK_LANDS_CODE", "the gate's code");
+        let env = [
+            &[("TASK_KIND", KIND), code, ("TASK_DOCS_MINUTES", "0")],
+            more,
+        ]
+        .concat();
         cli_kind_with(&words(args), &self.root, title, &env_of(&env))
     }
 

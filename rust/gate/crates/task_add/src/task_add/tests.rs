@@ -24,9 +24,25 @@ fn cli_no_priority(
     title: &str,
     env: crate::tick::Env,
 ) -> crate::Reply {
-    let said = |k: &str| env(k).or_else(|| (k == "TASK_PRIORITY").then(|| "no".to_owned()));
+    let said = answered(title, env);
     let words = [words, &["--form".to_owned(), "line".to_owned()]].concat();
     super::cli_kind_with(&words, cwd, title, &said)
+}
+
+// `env`, a filing of `title`, with what a test that asks of something else leaves out: no priority, and code to land with no part of it
+// apart, but where the title or its kind is one a builder that compiles nothing takes.
+fn answered<'a>(title: &'a str, env: crate::tick::Env<'a>) -> impl Fn(&str) -> Option<String> + 'a {
+    let light = l7r_queue::builder_queue::light::line(title)
+        || env("TASK_KIND").is_some_and(|k| k.starts_with("docs"));
+    move |k| {
+        let left = match k {
+            "TASK_PRIORITY" => "no",
+            "TASK_LANDS_CODE" if !light => "the gate's code",
+            "TASK_DOCS_MINUTES" => "0",
+            _ => return env(k),
+        };
+        env(k).or_else(|| Some(left.to_owned()))
+    }
 }
 
 // The test's files committed and `origin/main` moved to them, so that `main` and `origin/main`, which the next id is read from too, hold the ids its
@@ -565,6 +581,7 @@ mod checklist;
 mod close_out;
 mod close_out_filings;
 mod closed;
+mod compiler;
 mod concurrent;
 // DETECTION=1: held by no filing hold
 mod detection;

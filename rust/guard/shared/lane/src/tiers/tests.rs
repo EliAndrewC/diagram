@@ -109,6 +109,8 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "2",
             "2",
             "2",
+            // docs-apart-min
+            "10",
         ]
     );
     assert_eq!(whole(&common, RUN_FOLLOW_DEPTH), Ok(2));

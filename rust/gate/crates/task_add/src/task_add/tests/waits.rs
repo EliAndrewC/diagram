@@ -80,6 +80,8 @@ fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused
         ("TASK_KIND", "speed/tooling"),
         ("TASK_BENEFIT", "5 min/day, GUESS"),
         ("TASK_BLOCKING", "0"),
+        ("TASK_LANDS_CODE", "the page's reader"),
+        ("TASK_DOCS_MINUTES", "0"),
     ];
     let r = super::super::cli_kind_with(&words(&["9001"]), &root, far, &env_of(&speed));
     assert!(

@@ -95,6 +95,15 @@ pub fn context_cap_at(at: &Path) -> u64 {
     set.and_then(|v| v.parse().ok()).unwrap_or(cap)
 }
 
+// The minutes from which a task's documentation part is filed as a task of its own: [`docs_apart_at`].
+pub const DOCS_APART_MIN: &str = "docs-apart-min";
+
+// The minutes ([`DOCS_APART_MIN`]) in the repository holding `at`, read as [`jobs_max_at`] reads. Ten is a GUESS at "tens of minutes".
+#[must_use]
+pub fn docs_apart_at(at: &Path) -> usize {
+    common_of(at).map_or(10, |common| count(&common, DOCS_APART_MIN, 10))
+}
+
 // The number the knob `name` records, `unread` where the record does not read.
 #[must_use]
 pub fn number(common: &Path, name: &str, unread: f64) -> f64 {

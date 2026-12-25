@@ -267,6 +267,12 @@
     "sets": "how many of the compiler places past the critical ones only a build of one crate, or a critical one, takes, 99 at most: read as build-wide is, L7R_BUILD_TOKENS_EXPRESS over it",
     "why": "Measured by a replay of 12 hours: such builds wait 509 minutes at one, 64 at two and 2 at three, each place one fewer for the long builds (docs/process/audits/build-slot/part-4.md)."
   },
+  "docs-apart-min": {
+    "takes": "count",
+    "default": "10",
+    "sets": "the minutes from which the part of a task that needs no compiler is filed as a documentation task of its own: make task-add refuses a filing whose DOCS_MINUTES= reaches it",
+    "why": "A GUESS at the GM's \"tens of minutes or longer\" (2026-12-25): a shorter part stays with the builder that compiles the rest."
+  },
   "other-cpu-cores": {
     "takes": "number",
     "default": "2",

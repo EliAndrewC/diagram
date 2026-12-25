@@ -357,19 +357,21 @@ fn a_knob_of_the_tree_s_list_alone_is_read_and_a_built_in_one_the_list_lacks() {
 // Asserts SETTING_CHANGED_WITHOUT_TASK.read_from_the_record.
 #[test]
 fn a_set_count_is_what_the_next_brief_and_the_next_call_read() {
-    use super::{context_cap_at, jobs_max_at, number, BRIEF_JOBS, BUILDER_CONTEXT_CAP};
+    use super::{context_cap_at, docs_apart_at, jobs_max_at, number};
+    use super::{BRIEF_JOBS, BUILDER_CONTEXT_CAP, DOCS_APART_MIN};
     let (jobs, cap) = (crate::builder_brief::JOBS_MAX, crate::context::CAP_TOKENS);
     assert_eq!(built_in(BRIEF_JOBS).default, jobs.to_string());
     assert_eq!(built_in(BUILDER_CONTEXT_CAP).default, cap.to_string());
-    let read = |at: &Path| (jobs_max_at(at), context_cap_at(at));
-    assert_eq!(read(Path::new("/no/such/tree")), (jobs, cap));
+    assert_eq!(built_in(DOCS_APART_MIN).default, "10");
+    let read = |at: &Path| (jobs_max_at(at), context_cap_at(at), docs_apart_at(at));
+    assert_eq!(read(Path::new("/no/such/tree")), (jobs, cap, 10));
     let state = |v: &str| json!({"state": v});
-    let set = json!({BRIEF_JOBS: state("5"), BUILDER_CONTEXT_CAP: state("400000")});
+    let set = json!({BRIEF_JOBS: state("5"), BUILDER_CONTEXT_CAP: state("400000"), DOCS_APART_MIN: state("25")});
     let (t, common) = recorded("knobs-counts", &set);
     // another tree of the repository reads the coordinator's record
-    assert_eq!(read(&t.checkout), (5, 400_000));
+    assert_eq!(read(&t.checkout), (5, 400_000, 25));
     write(t.path(), "{");
-    assert_eq!(read(t.path()), (jobs, cap));
+    assert_eq!(read(t.path()), (jobs, cap, 10));
     // a number may have a point, and is never under 0 nor without end
     let row = r#"{"x": {"takes": "number", "default": "2"}}"#;
     std::fs::write(t.path().join(LIST), row).unwrap();

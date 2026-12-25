@@ -74,3 +74,17 @@
 - **Rejected**: a refusal: of the 213 types the signs gave over 140 tasks, 37 were wrong (`docs/process/question-lists/types.md`).
 - **Taken**: `type_owed` tells of them in one line, and its suggestion reads `FILES=` beside the line.
 - **Reopens**: the line shown at most filings and changing no task's type.
+
+## The filing asks what needs a compiler (2026-12-25, S1539)
+
+- **Weighed**: the GM's question whether the filing goes wrong about documentation tasks (`S1539`), and the two rulings on mixed tasks.
+  497 T07 made the kind decide who gets a light tree, and 501 T23 added every measurement; both trusted the kind the filer typed.
+- **Taken**: `compiler_asked` and `long_docs_apart`, asked at the filing.
+- **Rejected**: the kind taken from the files against the filer's answer: a file list is often short of a file, and a task wrongly sent to
+  a light tree costs a second builder.
+- **Rejected**: every documentation part filed apart: the GM's own case, a file deleted beside the code reading it, is one quick task.
+- **Measurements**: before the change.
+  - `measurements/results/2026-12-25T18-30-00Z/` - 21 of 343 tasks built in a compiling tree since 2026-12-22T18Z changed documents alone, some
+    of them commits that only file a note on a task.
+- **Reopens**: a sample of the tasks filed after it, read once, with over 1 in 10 of the wrong kind (a GUESS); or over 5 of the last 50
+  light tasks turned back (a GUESS). The count of open documentation tasks does not judge it: 69 were given their kind by hand that day.

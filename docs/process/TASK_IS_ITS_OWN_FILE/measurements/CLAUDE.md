@@ -2,3 +2,5 @@
   by the commands in a run's commands.txt.
 - The bounds: a line counts as new where its feature and number stood in no list at the default's landing, so a task filed earlier on a
   branch that arrived later counts as new, and so does the line of a late note. The count does not say whether a tool or a hand wrote it.
+- The tasks built in a compiling builder's tree whose commits changed documents alone, by `results/2026-12-25T18-30-00Z/docs-only.py`.
+  Its bounds: a commit is joined to its task by the id its subject opens with, and a commit that only files a note counts for its task.

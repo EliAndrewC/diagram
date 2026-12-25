@@ -3,7 +3,23 @@
   "citations": [
     {
       "file": "Makefile",
+      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.long_docs_apart"
+    },
+    {
+      "file": "Makefile",
       "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/compiler.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/compiler.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.long_docs_apart"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
@@ -48,6 +64,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
     "docs/process/FEATURE_NAMED_BY_NUMBER/refs.json",
@@ -57,7 +75,11 @@
     "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/records/review-ledger/2026-12-146.md",
+    "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+    "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/compiler.rs",
     "rust/gate/crates/task_add/src/task_add/own_file.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/compiler.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/guard/shared/records/src/features/lookup.rs",
@@ -99,6 +121,14 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1539"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "497 T07"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "498 T06"
     },
     {
@@ -111,7 +141,15 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "501 T23"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "528 T44"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/compiler.rs"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
@@ -148,12 +186,132 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "498 T13"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "S128"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "S138"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "S158"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "S1513"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "S1526"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "S1530"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "S1536"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "S1539"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "493 T34"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "498 T14"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "499 T72"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "499 T76"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "499 T83"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "501 T18"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "501 T48"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "501 T49"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "502 T29"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "519 T23"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "527 T22"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
+      "name": "527 T30"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/docs-only.py",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/docs-only.py",
+      "name": "S12"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/docs-only.py",
+      "name": "498 T14"
     }
   ],
   "rules": [
     {
       "file": "Makefile",
+      "rule": "TASK_IS_ITS_OWN_FILE.long_docs_apart"
+    },
+    {
+      "file": "Makefile",
       "rule": "TASK_IS_ITS_OWN_FILE.one_file_a_task"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/compiler.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/compiler.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.long_docs_apart"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
@@ -166,6 +324,14 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/compiler.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/compiler.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.long_docs_apart"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",

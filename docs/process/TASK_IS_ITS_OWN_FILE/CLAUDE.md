@@ -11,9 +11,16 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `type_owed`: once the features stand in `specs/open/features/`, an open task's `type` is required too, one or more of the eleven in
   `docs/process/question-lists/types.md`. A filing with no `TYPE=` is refused, with the types its line and `FILES=` suggest; one that gives some is told of any other they show, never refused. An open file with none, or
   with an unknown one, is malformed. A finished task owes none.
+- `compiler_asked`: a filing says what of its task needs a compiler, and its kind is held to that answer and to the files it names:
+  `LANDS_CODE="<what code>"` or `LANDS_CODE=none`, or `FILES=` alone. With neither it is refused. Where nothing needs one it is filed as
+  `docs`; where answer and files disagree it keeps its kind and the reply says so. A `docs` task, a measurement or a conversion is asked
+  nothing, and is refused where it names code to land: file it as its code change. A tier review's finding is `docs` where every file it
+  names is a document. A `FOLD_INTO=` note is not asked.
+- `long_docs_apart`: a task any part of which needs a compiler is one task, unless the part that needs none would take `docs-apart-min`
+  minutes or more (10, a GUESS), given by `DOCS_MINUTES=`: then the filing is refused. Instead: file that part first, as a `docs` task.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.
 - `line_still_read`: a task that is already a line of `tasks.md` is worked as a line until the one move turns it into a file. Every reader
   takes both forms. `FORM=line` still files a line; no case calls for it, and it goes after the move.
 
-The refusals have no escape: give the filing its `F=` or `FORM=file`, or its `TYPE=`, or mend the words it names.
+The refusals have no escape: give the filing its `F=` or `FORM=file`, or its `TYPE=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.

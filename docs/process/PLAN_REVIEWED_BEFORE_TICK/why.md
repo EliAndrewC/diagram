@@ -49,8 +49,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   new, so it owes nothing, and a `**D<n> - ` line beside it undoes the declaration. A section whose `### T<n> Filing checklist`
   answers its four questions (each figure the line names, the population and the share sampled, what it must run before, what is left
   and where filed) owes nothing either, where the work lands no code: such work decides nothing that a reader of the plan could catch
-  beyond the four questions. `make task-add` asks the first three of every measurement and `docs` filing, or what code it will land
-  (`LANDS_CODE=`), since the sample and the order are worth knowing before the work; the builder answers the last, and all four where
+  beyond the four questions. `make task-add` asks the first three of every measurement and `docs` filing, and refuses one that names code to
+  land, since the sample and the order are worth knowing before the work; the builder answers the last, and all four where
   a task is found only later to land no code. A wording-only or checklist task's commits are read from its start, or from its last
   brief where it was never started. Code is any file but the specs, the documents (the settings tools read are code) and prose outside
   `.claude/`, `scripts/` and `rust/`, where agents run on it; `research/source-attempts.jsonl`, which a hook appends to at each page

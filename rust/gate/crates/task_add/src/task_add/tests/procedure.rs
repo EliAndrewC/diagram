@@ -85,7 +85,9 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
         &[
             ("TASK_KIND", "docs/map"),
             ("TASK_PROCEDURE", "research"),
-            ("TASK_LANDS_CODE", "a script the task writes"),
+            ("TASK_FIGURES", "none asked"),
+            ("TASK_POPULATION", "one page"),
+            ("TASK_BEFORE", "nothing waits"),
         ],
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -219,7 +221,9 @@ fn a_conversion_s_filing_queues_it_with_its_files() {
         "x",
         &env_of(&[
             ("TASK_KIND", "docs/tooling"),
-            ("TASK_LANDS_CODE", "a script the task writes"),
+            ("TASK_FIGURES", "none asked"),
+            ("TASK_POPULATION", "one page"),
+            ("TASK_BEFORE", "nothing waits"),
         ]),
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -307,7 +311,9 @@ fn a_conversion_s_filing_queues_it_with_its_waits() {
         &env_of(&[
             ("TASK_KIND", "docs/tooling"),
             ("TASK_WAITS", "T01"),
-            ("TASK_LANDS_CODE", "a script the task writes"),
+            ("TASK_FIGURES", "none asked"),
+            ("TASK_POPULATION", "one page"),
+            ("TASK_BEFORE", "nothing waits"),
         ]),
     );
     assert_eq!(r.code, 0, "{}", r.stderr);

@@ -1913,6 +1913,7 @@ dependencies = [
  "l7r_base",
  "l7r_check_rounds",
  "l7r_event_log",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_owed",
  "l7r_gate_plan",

@@ -38,5 +38,6 @@
   "builder-context-cap": {"takes": "count", "default": "300000"},
   "build-wide": {"takes": "count", "default": "2"},
   "critical-places": {"takes": "whole", "default": "2"},
-  "short-places": {"takes": "whole", "default": "2"}
+  "short-places": {"takes": "whole", "default": "2"},
+  "docs-apart-min": {"takes": "count", "default": "10"}
 }

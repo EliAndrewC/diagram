@@ -56,6 +56,13 @@ its own" in [`process-decisions/part-11.md`](../process-decisions/part-11.md).
 - **A new feature** is right where the work needs a spec: a goal several tasks reach together, or a choice to be judged against the GM's
   words before anything is built. It is filed only with their approval ("A feature is filed only with the GM's approval", above).
 
+**What of it needs a compiler.** Ask two things of every task as it is filed, which `make task-add` asks too (the GM, 2026-12-25):
+
+- **Does any of it need a compiler?** None (`LANDS_CODE=none`, or a `FILES=` of documents alone): it is filed as `docs`, for a builder that
+  compiles nothing. Some (`LANDS_CODE="<what code>"`): it is one task, the quick documentation work in it included.
+- **Would the part that needs none take tens of minutes?** `DOCS_MINUTES=<n>`, 0 where no part could be a task of its own. At 10 or more (a
+  GUESS, the setting `docs-apart-min`) that part is a task of its own, filed first, with `WAITS=` only where one part needs the other.
+
 **Filing one.** `make task-add` gives the id, writes the file and warns of a field it takes for a misspelling. It is filed with `SORT=`, the sort of work, and the questions of its types' lists go into the file, to be answered there before `make decide` and the hand-in (`docs/process/question-lists/answering.md`). Never write one by hand.
 
 | | a feature's task | a standalone task |

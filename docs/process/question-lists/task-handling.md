@@ -98,6 +98,8 @@ This is about task lists, briefs, reports and the files a builder is told to rea
   The size: about how much has to be read before the first edit?
 - **DEEPER WHEN**: one of the three fails for a kind of task. Then mend it for that kind, with a test where a tool does it. If the
   size fails, make the job smaller, not the room larger: that was measured and turned down.
+- **AT EACH FILING**: does any of the task need a compiler, and would the part that needs none take tens of minutes? The two answers and
+  what follows from each: "What of it needs a compiler" in [part-1.md](../feature-work/part-1.md).
 - **What happened**: 27 of 97 builders ran out of room. Twice a task was judged on old text it had not written, because nobody had
   checked that text first. Once the session wrote a remedy into a task's line, and the GM saw a better one at once.
 - **It would have caught**: the old text and the remedy. Of the 27, those whose reading alone was too much.

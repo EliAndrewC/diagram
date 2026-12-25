@@ -56,13 +56,19 @@ pub(super) fn file_task(
 
 // A carried finding's title with its kind tag, since a finding filed untagged would count as no kind once it lands: the tag is
 // `l7r_gate_core::change_kind::carried`'s, a local fix in the domain of the change it names, written after its leading tags. A title
-// already tagged is kept as it is.
+// already tagged is kept as it is. No one answers this filing what of it needs a compiler, so the finding's files do: where it names some,
+// each of them a document, its kind is `docs`, which a builder that compiles nothing takes.
+// PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked
 pub(super) fn kinded(tree: &Path, title: &str) -> String {
-    use l7r_gate_core::change_kind::{carried, of, tagged};
+    use l7r_gate_core::change_kind::{carried, of, tagged, KINDS};
     if of(title).is_some() {
         return title.to_owned();
     }
-    tagged(title, &carried(tree, title))
+    let mut tag = carried(tree, title);
+    if l7r_gate_task_add::task_add::compiler::names_documents(title) {
+        tag.kind = KINDS.iter().find(|k| k.word == "docs").unwrap_or(tag.kind);
+    }
+    tagged(title, &tag)
 }
 
 // The FOLLOW parents of the finding its log line `l` records: the tasks of the commit it is on, `<feature key> T<n>`. So a finding

@@ -2,8 +2,7 @@
 // first three answers of the plan gate's filing checklist (`l7r_gate_plan::plan::checklist`): `FIGURES=`, `POPULATION=` and `BEFORE=`.
 // They are written into its plan section, and the last, what is left, is its builder's to answer at the hand-in. A measurement that
 // leaves its sample or its order out is what a review would block, and asking for them at filing costs no work redone. Any other filing
-// may give them. A `docs` or measurement task that will land code says so in `LANDS_CODE="<what code>"`, recorded, and owes the plan
-// review as any other task does.
+// may give them. A `docs` or measurement task that would land code is refused before this ([`super::compiler`]).
 //
 // Not asked: a note under another box (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`), which the saved workflow files; a task
 // whose procedure's opening check stands in the review's place; a SECTION= file that carries the checklist; the tier review's carry;
@@ -11,12 +10,11 @@
 
 use std::path::Path;
 
-use l7r_base::escape::enough;
 use l7r_gate_plan::plan::checklist::{as_filed, carries};
 use l7r_queue::builder_queue::policy::measurement;
 use l7r_records::procedure::{find, of as procedure, Replaces};
 
-use super::{one_line, record, strip};
+use super::{one_line, strip};
 use crate::tick::Env;
 use crate::{reply, Reply};
 
@@ -61,16 +59,8 @@ pub(super) fn asked(
         if !(need && builder && owes(title, root)) {
             return Ok(String::new());
         }
-        let code = read("TASK_LANDS_CODE");
-        if enough(&code) {
-            record("escaped", &code, "LANDS_CODE");
-            return Ok(String::new());
-        }
-        if !code.is_empty() {
-            return refuse("LANDS_CODE needs a REASON, not just a value - two words and eight characters: what code the task lands");
-        }
     }
     as_filed(&answers).or_else(|missing| {
-        refuse(&format!("a measurement task, and a task landing no code, is filed with its filing checklist in place of the plan review (489 T89): give {missing}; one that lands code: LANDS_CODE=\"<what code>\" (recorded), and it is reviewed"))
+        refuse(&format!("a measurement task, and a task landing no code, is filed with its filing checklist in place of the plan review (489 T89): give {missing}"))
     })
 }

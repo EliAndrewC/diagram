@@ -47,7 +47,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task, or LANDS_CODE=<what code>] [FILES=\"<paths>\"] [TYPE=<type>] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=; a line of the feature's tasks.md: FORM=line\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=; a line of the feature's tasks.md: FORM=line\n";
 
 static CLOSE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## T[0-9]+ - the close\b"));
 
@@ -360,6 +360,10 @@ fn marked(
     regresses(title, env)
         .and_then(|m| kind::written(&m, env, need_kind))
         .and_then(|m| procedure::written(&m, root, env))
+        // before the rank, which is asked by the kind, and after the procedure, by which a conversion is known
+        .and_then(|(m, note)| {
+            compiler::asked(&m, root, env, need_kind).map(|(m, also)| (m, note + &also))
+        })
         // before the benefit, since a speed filing is tagged [perf] here and is then asked for its benefit
         .and_then(|(m, note)| rank::asked(&m, performance, env, need_kind).map(|m| (m, note)))
         // after the rank, whose [perf] tag makes a wait until a time no form
@@ -884,6 +888,7 @@ mod checked;
 mod checklist;
 pub mod close_out;
 mod closed;
+pub mod compiler;
 pub mod coordinator;
 mod fold;
 mod held;

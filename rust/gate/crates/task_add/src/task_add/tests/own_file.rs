@@ -53,8 +53,9 @@ pub(super) fn file(
 ) -> (crate::Reply, Wrote) {
     let mut wrote = Wrote::default();
     let args = words(&[&["--form", "file"], args].concat());
-    let env = [&[("TASK_PRIORITY", "no")], env].concat();
-    let said = super::super::cli_into(&args, root, title, &env_of(&env), &mut wrote, true);
+    let env = env_of(env);
+    let answered = super::answered(title, &env);
+    let said = super::super::cli_into(&args, root, title, &answered, &mut wrote, true);
     (said, wrote)
 }
 

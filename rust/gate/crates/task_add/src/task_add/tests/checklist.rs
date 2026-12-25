@@ -59,16 +59,7 @@ fn a_measurement_and_a_docs_task_are_asked_the_checklist_as_they_are_filed() {
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
-fn a_filing_that_lands_code_says_so_and_any_other_kind_is_asked_nothing() {
-    let code = [("TASK_LANDS_CODE", "a new column the ledger's check reads")];
-    let (said, _, plan) = filed(DOCS, &code, "");
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(!plan.contains("Filing checklist"), "{plan}");
-    let (said, tasks, _) = filed(DOCS, &[("TASK_LANDS_CODE", "yes")], "");
-    assert_eq!(said.code, 2, "{}", said.stdout);
-    let words = "LANDS_CODE needs a REASON";
-    assert!(said.stderr.contains(words), "{}", said.stderr);
-    assert!(!tasks.contains("T02"), "{tasks}");
+fn a_filing_of_any_other_kind_is_asked_nothing() {
     // a fix is asked nothing; one its filer knows to land no code carries the answers given, all three or none
     let local = "[kind: local/tooling] the gate refuses";
     // a fix says its rank, here neither blocking nor perf

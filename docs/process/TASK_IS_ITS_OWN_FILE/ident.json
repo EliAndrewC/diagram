@@ -18,9 +18,17 @@
     {
       "kind": "tool",
       "what": "rust/guard/shared/records/src/features/task_file.rs reads every task file, and task_view.rs beside it gives it to the readers of lines and plan sections"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_add/src/task_add/compiler.rs refuses a filing that does not say what of it needs a compiler, or whose long documentation part is not filed apart"
     }
   ],
   "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the tasks built in a compiling builder's tree whose commit changed documents alone, by measurements/results/2026-12-25T18-30-00Z/docs-only.py, and the filings' answers by make guard-log GUARD=task-add, rules needs-compiler:*"
+    },
     {
       "kind": "tool",
       "what": "the task files standing, the malformed ones, and the tasks new as a file and as a line since the default changed, by the commands in a run's commands.txt"
