@@ -1,6 +1,7 @@
 // Each form of a dependency on the guard refused, each form that is not one passed.
 
-use super::{cli, guard_lines, section, shared_path, uncommented, Section};
+use super::keys::keys;
+use super::{cli, guard_lines, shared_path, uncommented};
 
 fn put(dir: &std::path::Path, rel: &str, text: &str) {
     let path = dir.join(rel);
@@ -69,6 +70,49 @@ fn every_form_of_a_dependency_on_the_guard_is_found() {
             "[dependencies]\nhooks = { package = \"l7r-guard-questions\", path = \"../guard/questions\" }\n",
             vec![2],
         ),
+        // a dotted key outside its table's header
+        (
+            "dependencies.l7r_guard = { path = \"../guard\" }\n",
+            vec![1],
+        ),
+        (
+            "dev-dependencies.l7r_guard.path = \"../guard\"\ndev-dependencies.l7r_guard.optional = true\n",
+            vec![1],
+        ),
+        (
+            "[workspace]\ndependencies.hooks.package = \"l7r-guard\"\n",
+            vec![2],
+        ),
+        (
+            "[target.'cfg(unix)']\ndependencies.l7r_guard_session.path = \"../guard/session\"\n",
+            vec![2],
+        ),
+        // an inline table, on one line and over several
+        (
+            "dependencies = { serde = \"1\", l7r_guard = { path = \"../guard\" }, h = { package = \"l7r_guard\" } }\n",
+            vec![1],
+        ),
+        (
+            "build-dependencies = {\n  serde = \"1\", # one\n  hooks = { path = \"../guard\", package = \"l7r_guard\" },\n}\n",
+            vec![3],
+        ),
+        (
+            "target = { 'cfg(unix)' = { dependencies = { l7r_guard = { path = \"../guard\" } } } }\n",
+            vec![1],
+        ),
+        // a quoted `package`, and a dependency's table over several lines
+        (
+            "[dependencies]\nhooks = { \"package\" = \"l7r_guard\", path = \"../guard\" }\n",
+            vec![2],
+        ),
+        (
+            "[dependencies.hooks]\npath = \"../guard\"\n'package' = \"l7r_guard\"\n",
+            vec![3],
+        ),
+        (
+            "[dependencies]\nhooks = { features = [\n  \"a\",\n], package = \"\"\"l7r_guard\"\"\" }\n",
+            vec![4],
+        ),
     ] {
         assert_eq!(guard_lines(text), lines, "{text}");
     }
@@ -83,6 +127,8 @@ fn a_name_a_comment_a_feature_or_another_crate_is_no_dependency() {
         "[features]\nl7r_guard = []\n",
         "[dependencies]\nl7r_base = { path = \"../guard/shared/base\" }\n\n[dependencies.serde]\nversion = \"1\"\n",
         "[dependencies]\nnote = \"a#b\"\n",
+        "[package]\ndescription = \"\"\"\n[dependencies]\nl7r_guard = 1\n\"\"\"\n",
+        "[features]\nx = [\"l7r_guard\"]\n[package.metadata]\npackage = \"l7r_guard\"\n",
     ] {
         assert!(guard_lines(text).is_empty(), "{text}");
     }
@@ -90,12 +136,29 @@ fn a_name_a_comment_a_feature_or_another_crate_is_no_dependency() {
 
 #[test]
 fn a_header_opens_its_section_and_a_comment_stops_outside_a_string() {
-    assert_eq!(section("[dependencies]"), Section::Table);
-    assert_eq!(section("[[bin]]"), Section::Other);
+    let read = |text: &str| {
+        let of = |k: super::keys::Key| (k.path.join("/"), k.value, k.line);
+        keys(text).into_iter().map(of).collect::<Vec<_>>()
+    };
+    let key = |path: &str, value: &str, line| (path.to_owned(), value.to_owned(), line);
     assert_eq!(
-        section("[dev-dependencies.x]"),
-        Section::One("x".to_owned())
+        read("top = 1 # [no]\n[[bin]] # one\nname = \"a\\\"#b\"\n[ a . 'b.c' ]\nd = ''\ne = [{ f = 'g\\' }, 2]\n"),
+        [
+            key("top", "", 1),
+            key("bin", "", 2),
+            key("bin/name", "a\\\"#b", 3),
+            key("a/b.c", "", 4),
+            key("a/b.c/d", "", 5),
+            key("a/b.c/e", "", 6),
+            key("a/b.c/e/f", "g\\", 6),
+        ]
     );
+    // no TOML: read to its end all the same
+    for text in [
+        "= }", "]]", "a = [", "a = { b", "a = \"b", "[a", "}\n}", "a = ]", "a = [}",
+    ] {
+        assert!(!read(text).is_empty(), "{text}");
+    }
     assert_eq!(uncommented("a = 'b#c' # d"), "a = 'b#c' ");
     assert_eq!(uncommented("a = \"b\""), "a = \"b\"");
 }

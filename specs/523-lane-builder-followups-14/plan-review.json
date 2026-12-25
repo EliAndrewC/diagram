@@ -615,6 +615,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T28 (process-drift in 522 T10's close-out: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent passes a dependency on the guard written in three forms)": {
+   "sha256": "6aee58e6f5a34a54b3c5b427f4c1958f6fa52268090a9d9f52d0a8578c79e928",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "d0d940bb91df504fe4b8ee739170c358f4bbb32d3c45f4ca7cd9310439d81ca7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1085,6 +1097,65 @@
      "summary": "Comments alone in the Rust: no behavior, message or value moves",
      "class": "within",
      "why": "The task is to record and cite two existing behaviors and asks for no change of either; it names no defect in them"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T28 (process-drift in 522 T10's close-out: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent passes a dependency on the guard written in three forms)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-reader",
+     "summary": "keys.rs reads every key under its full path and guard_lines judges the path, in place of a pattern a form; the RENAMED pattern goes",
+     "class": "within",
+     "why": "The task line says fix: code, for the dotted, inline and quoted-key forms; reading the full path covers all three and the forms the old pattern caught."
+    },
+    {
+     "id": "T28-once",
+     "summary": "Each dependency is reported once, at the first line naming it",
+     "class": "within",
+     "why": "Every offending dependency is still refused; only the count of lines reported is settled."
+    },
+    {
+     "id": "T28-unchanged",
+     "summary": "The exemptions, the walk, the refusal's words and is_guard do not change",
+     "class": "within",
+     "why": "The line says the decision's text stands; its exemption for the guard's own crates is kept and none is added."
+    },
+    {
+     "id": "T28-escape",
+     "summary": "A name spelled with a unicode escape is not decoded, so a dependency written that way still passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The decided text is unqualified (no crate names l7r_guard), so a spelling left passing narrows it. But the task line states its own reach: a manifest naming the guard 'in one of these forms', the dotted key, the inline table and the quoted key, and all three are fixed. An escape inside a plain ASCII crate name is only written to evade the check, so leaving it does not defeat the purpose, which is that a hook edit does not come to rebuild other crates unseen. Not ruled on the ground that decoding is hard; the plan does not claim it."
+    },
+    {
+     "id": "T28-no-library",
+     "summary": "No TOML library is added; the reader is written in the checks crate",
+     "class": "within",
+     "why": "How the forms are read is the plan's to choose; the line asks only that they be refused."
+    },
+    {
+     "id": "T28-feature-sets",
+     "summary": "guard_deps/feature_sets.rs, which also reads line by line, is left at its stated scope",
+     "class": "within",
+     "why": "The task line names guard_lines and the no_dependent decision, and FR-001 has each task worked as its own line says; the site is disclosed with a dated search that finds no manifest it misreads today."
+    },
+    {
+     "id": "T28-docs",
+     "summary": "no_dependent stands; the card names the forms, why.md drops the sentences on where the code falls short, history.md takes the entry",
+     "class": "within",
+     "why": "The line says the decision's text stands and the code is what is fixed; the admissions in why.md of the three forms become false once they are refused."
+    },
+    {
+     "id": "T28-tests",
+     "summary": "Ten refused forms and two passing cases added, with the reader's corners; done when every form is refused at its line and the tree's manifests stay green",
+     "class": "within",
+     "why": "Shows the check catches the forms the line names and still passes good manifests."
     }
    ]
   }
