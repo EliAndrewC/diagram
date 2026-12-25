@@ -59,7 +59,7 @@ each task that deletes one looks for that itself. Since 2026-12-25 it also takes
 - **The five drafts** are task sections with no id: once this amendment is passed each is filed (`make task-add`, the draft its `SECTION=`) with
   the wait the table gives, and its id put here and on the waits of T57, T70, T71, T75 and T77. The draft then goes. T57 stays held until
   its first task is on its wait. T100 was filed on 2026-12-25, before this amendment was reviewed.
-- **The links**: `legacy-hand-authored-pool` to `pool/legacy`, `l7r/diagram` to `../map-data`, `docs/settings` to `../.settings`.
+- **The links**, made in a tree that compiles: `legacy-hand-authored-pool` to `pool/legacy`, `l7r/diagram` to `../map-data`, `docs/settings` to `../.settings`.
 - **What a link does not serve**, looked up 2026-12-25, each site named in its folder's first task:
   - `git ls-files`, `ls-tree` and `grep` over the old path see one link, and `git show <commit>:<old path>` fails: a check of what
     changed would find nothing and pass;
@@ -70,7 +70,6 @@ each task that deletes one looks for that itself. Since 2026-12-25 it also takes
   Each fails unseen or stops a daily command, so step 1 comes first.
 - **A clean merge needs** git's `merge.directoryRenames=true`, set by `setup-dev-env.sh` and passed by `sync-with-main.sh`. At git's own
   default an added file conflicts (tried 2026-12-25).
-- **Who moves them**: a builder whose tree compiles; a documentation tree's hand-in takes no moved data file.
 - **Waits that go**: T57's on T55 and T56; the folder half of T70's on T55; and the low-priority hold on T54 and T57. What edits many
   lines of the Makefile still waits on T55: the readers of `l7r/diagram`, T62 and T70. T56 deletes `knobs.json` wherever it then is.
 - **Tasks no link fits**:

@@ -13,9 +13,9 @@
 **Form**: an overhaul ("This is an overhaul feature, I guess"), so it carries adversarial checks of its own (FR-016, FR-021).
 
 **Input**: `request.md` and its two `request/` parts: every section of 2026-12-22, 9:49 AM to 11:15 AM Eastern, cited here by their
-times, and that of 2026-12-25, about 5:34 and 5:41 PM, cited with its date. Quoted words are his, dictated. What stands outside quotation marks there is the session's note, and is cited here as such. His
-11:10 words close the list and lift the hold ("I'm done with the things that I would like to see touched"), so the line "NOT TO BE WORKED
-YET" that opens `request.md` is out of date.
+times, and that of 2026-12-25, about 5:34 and 5:41 PM, cited with its date. Quoted words are his, dictated. What stands outside
+quotation marks there is the session's note, and is cited here as such. His 11:10 words close the list and lift the hold ("I'm done with
+the things that I would like to see touched"), so the line "NOT TO BE WORKED YET" that opens `request.md` is out of date.
 
 ## Why
 
