@@ -44,7 +44,6 @@ pub(super) fn judged(root: &Path, base: &str) -> Option<Verdict> {
         owed: Vec::new(),
         owed_read: false,
         events: Vec::new(),
-        unwritten: Vec::new(),
         summary: format!(
             "{count} file(s) changed, all under {}, where no citation, setting or ident is read; its ticked task lines read, the rest left to validation",
             refs::SPECS

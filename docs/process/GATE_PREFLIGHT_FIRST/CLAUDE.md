@@ -7,7 +7,6 @@ checks crate's `derived_quick.rs`.
   failure stops the gate (`GATE FAILED: preflight`) before any expensive phase.
 - `builder_checks_cheap_first`: `make builder-checks` runs those of its checks that compile nothing right after the format, prints all their
   reds together, and on any red ends there, before a test or a compile. No escape: mend each red, run it again.
-  The test run only reads the tree beside them: it takes no lock and no build slot until they are green.
 - `verified_skips`: where `state verified-done` holds and `FULL` is unset, the preflight stands aside and the gate reuses.
 - `derived_in_quick`: each file `cheap_first` regenerates has its check line in `make quick` and its row in `CHECKED`.
 - `quick_engine_last`: `make quick` runs its text, size and ident checks first and the engine build (`mode-a`) last.

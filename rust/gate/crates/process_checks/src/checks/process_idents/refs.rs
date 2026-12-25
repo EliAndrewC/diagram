@@ -36,9 +36,9 @@ use crate::checks::decision_quiz::bundles::code;
 use crate::checks::Outcome;
 
 mod refresh;
-use refresh::listed_in;
+use refresh::settle;
 pub use refresh::Refreshed;
-pub(super) use refresh::{moved, placed_named, refresh, regenerate, settle, shared, stands};
+pub(super) use refresh::{placed_named, refresh, regenerate, shared, stands};
 
 // The generated file's name in an ident's directory.
 pub(super) const FILE: &str = "refs.json";
@@ -88,16 +88,8 @@ pub(super) struct Scan<'a> {
 }
 
 impl<'a> Scan<'a> {
-    // The tree at `root` read for `names`; nothing asked of git where there are none. With `change`, the files a change is made of, the
-    // search leaves out each file the change does not hold and no stored `refs.json` lists ([`listed_in`]): such a file named none of
-    // `names` when the lists were written, and stands as it did. This reads a quarter of the text. A stored list may lack a file, as no
-    // check compares it, so a judgment over it is a builder's alone, and what writes a list or lands reads every file.
-    pub(super) fn read(
-        root: &Path,
-        cited: &'a [cite::Citation],
-        names: &[&str],
-        change: Option<&[String]>,
-    ) -> Self {
+    // The tree at `root` read for `names`; nothing asked of git where there are none.
+    pub(super) fn read(root: &Path, cited: &'a [cite::Citation], names: &[&str]) -> Self {
         let mut scan = Self {
             cited,
             files: Vec::new(),
@@ -116,8 +108,7 @@ impl<'a> Scan<'a> {
         }
         scan.files = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
         scan.paths = paths_of(&scan.files);
-        let within = change.and_then(|c| listed_in(root, names, c));
-        scan.grep(root, names, within.as_ref());
+        scan.grep(root, names);
         scan
     }
 
@@ -127,7 +118,7 @@ impl<'a> Scan<'a> {
     //
     // It is not `git grep`: that took 5 s for these names over 180 MB on the machine as it stands, by one pattern of all of them, and
     // over ten times that by a pattern each, where reading the files and looking their words up takes a fraction of a second.
-    fn grep(&mut self, root: &Path, names: &[&str], within: Option<&BTreeSet<String>>) {
+    fn grep(&mut self, root: &Path, names: &[&str]) {
         #[cfg(test)]
         super::asked("grep");
         let known: BTreeSet<&str> = names.iter().copied().collect();
@@ -135,7 +126,6 @@ impl<'a> Scan<'a> {
             .files
             .iter()
             .filter(|f| !f.starts_with(SPECS))
-            .filter(|f| within.is_none_or(|w| f.starts_with(DIR) || w.contains(*f)))
             .cloned()
             .collect();
         let found = each(&files, |file| naming(&root.join(file), &known));
@@ -453,23 +443,20 @@ pub(super) fn rewritten(problem: &str) -> Option<&str> {
 const REWRITE: &str = " it with make process-refs IDENT=";
 
 // A new-layout ident's `refs.json` against its references assembled now: missing, or which lists differ. The contents of a `DERIVED`
-// list are not compared as a problem. Each is read from files outside the ident's directory, so any change touching one of those moves it: two
+// list are not compared. Each is read from files outside the ident's directory, so any change touching one of those moves it: two
 // changes that are each correct alone would leave it stale once laid together in a batch, and correct work would be refused.
 //
 // So the stored copy's derived lists are laid over what the files say now before the bytes are compared. That still holds `names`, which
 // is what the ident's own files name, the `MARK` and the file's layout. A derived list that is missing is refused by name, since a
 // batch's other changes move a list's contents and never its key. Whatever needs a derived list assembles it from the tree
 // (`assemble`, `Scan::rules`), never from the stored copy.
-//
-// The answer is whether the stored text is another than the generator's, a derived list counted: what `--delta` then writes.
-pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec<String>) -> bool {
+pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec<String>) {
     let own = place(name);
     let Ok(stored) = std::fs::read_to_string(root.join(&own).join(FILE)) else {
         problems.push(format!("{own} has no {FILE} - write{REWRITE}{name}: generated from the files, never by hand (483 plan D10)"));
-        return true;
+        return;
     };
     let mut now = assemble(root, name, scan);
-    let moved = stored != text(&now);
     let was = serde_json::from_str::<Value>(&stored).unwrap_or(Value::Null);
     if let (Value::Object(was), Value::Object(now)) = (&was, &mut now) {
         for list in DERIVED {
@@ -479,7 +466,7 @@ pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
         }
     }
     if stored == text(&now) {
-        return moved;
+        return;
     }
     let differ: Vec<&str> = LISTS
         .into_iter()
@@ -497,5 +484,4 @@ pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
         [head @ .., last] => format!("its {} and {last}", head.join(", ")),
     };
     problems.push(format!("{own}{FILE} is stale, {lists} differing from what the files say now - rewrite{REWRITE}{name}, never by hand (483 plan D10)"));
-    moved
 }

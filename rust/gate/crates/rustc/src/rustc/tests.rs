@@ -134,7 +134,6 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         stay: crate::rustc::slot::stay::Stay::default(),
         own: None,
         cover_next: false,
-        read: None,
         tmpfs: super::tmpfs::Tmpfs::off(),
     }
 }
@@ -648,7 +647,6 @@ fn the_real_cargo_tests_a_real_crate() {
         stay: crate::rustc::slot::stay::Stay::default(),
         own: None,
         cover_next: false,
-        read: None,
         tmpfs: super::tmpfs::Tmpfs::off(),
     };
     let got = answer(&world, "test", &[], false);

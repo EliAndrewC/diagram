@@ -30,33 +30,6 @@ use crate::Reply;
 // The flag: a `test` run's alone.
 pub(super) const FLAG: &str = "--reaching";
 
-// THE CHECKS THAT COMPILE NOTHING RUN BESIDE THIS RUN'S READING: what a run reads before it asks for a build slot took as long as those
-// checks did, one after the other. So `make builder-checks` starts both at once, and `--after <file>` names the pipe its checks answer
-// on. The run picks its tests, then waits there, before it takes a lock or a slot: a red compiles nothing, and no slot is held for the
-// wait. The checks' end says `go`, or `go again` where they wrote a file, whereupon the tests are picked afresh over what stands now.
-// Anything else, a pipe closed by a killed run too, is no leave to go on.
-const AFTER: &str = "--after";
-
-// What the checks beside a run answered.
-#[derive(Debug, PartialEq, Eq)]
-enum Word {
-    Go,
-    Again,
-    Stop,
-}
-
-// The checks' answer, waited for where `args` name a file to read it from; a run given none goes on.
-fn word(args: &[String]) -> Word {
-    let Some(at) = args.windows(2).find(|w| w[0] == AFTER) else {
-        return Word::Go;
-    };
-    match std::fs::read_to_string(&at[1]).unwrap_or_default().trim() {
-        "go" => Word::Go,
-        "go again" => Word::Again,
-        _ => Word::Stop,
-    }
-}
-
 // The words of a crate's compile alone (`check`).
 pub(super) const WORDS: [&str; 3] = ["check", "--all-targets", "--quiet"];
 
@@ -132,22 +105,13 @@ fn beyond(
     changed::owns(inputs, (root, cmd), manifest, (&rest, shift))
 }
 
-// The changed names and each crate's pick.
-type Picks = (Vec<String>, Vec<Pick>);
-
-// What the run read of the tree, and the changed names with each of `found`'s pick; `Err` says why every one runs whole.
-fn picked(world: &World, found: &[PathBuf]) -> (Option<Kept>, Result<Picks, String>) {
-    let mut read = None;
-    let picks = picked_by(world, found, &mut read);
-    (read, picks)
-}
-
-fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Result<Picks, String> {
+// The changed names and each of `found`'s pick; `Err` says why every one runs whole.
+fn picked(world: &World, found: &[PathBuf]) -> Result<(Vec<String>, Vec<Pick>), String> {
     let root: &Path = &world.root;
     let base = base_of(root);
     let (files, shift) = changed::delta(root, "test", &base)
         .map_err(|_| "no commit to take the change from".to_owned())?;
-    let inputs = &*read.insert(Kept::read(world, "test", kept::Reads::Tests, found));
+    let inputs = Kept::read(world, "test", kept::Reads::Tests, found);
     // a crate a named one builds from that the delta changed starts the closure too, named or not
     let mut starts = found.to_vec();
     for up in found.iter().flat_map(|m| depended(root, m, &inputs.all)) {
@@ -167,10 +131,10 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
             if !kept::library_tests_only(m) {
                 return Pick::Whole("it holds tests outside its library's");
             }
-            if beyond(root, inputs, m, (&files, &shift), readers.is_empty())
+            if beyond(root, &inputs, m, (&files, &shift), readers.is_empty())
                 || depended(root, m, &inputs.all)
                     .into_iter()
-                    .any(|up| beyond(root, inputs, up, (&files, &shift), false))
+                    .any(|up| beyond(root, &inputs, up, (&files, &shift), false))
             {
                 return Pick::Whole("a file of it, or of a crate it builds from, that no test can be followed from changed");
             }
@@ -209,33 +173,13 @@ fn tested(
         )
     };
     let dirs: Vec<String> = found.iter().map(|m| shown(world, m)).collect();
-    let pick = || {
-        let began = std::time::SystemTime::now();
-        let got = picked(world, &found);
-        phase::wrote_long(world, "reach-pick", &found, began);
-        got
-    };
-    let first = pick();
-    let (read, got) = match word(args) {
-        Word::Go => first,
-        Word::Again => pick(),
-        // the checks beside it said their reds
-        Word::Stop => {
-            return Reply {
-                stdout: String::new(),
-                stderr: String::new(),
-                code: 1,
-            }
-        }
-    };
-    let world = World {
-        read,
-        ..part(Vec::new())
-    };
+    let began = std::time::SystemTime::now();
+    let got = picked(world, &found);
+    phase::wrote_long(world, "reach-pick", &found, began);
     let (names, picks) = match got {
         Ok(got) => got,
         Err(why) => {
-            let mut whole = run(&world, "test", &dirs);
+            let mut whole = run(world, "test", &dirs);
             whole.stdout.insert_str(
                 0,
                 &format!(
@@ -274,12 +218,12 @@ fn tested(
         };
     }
     let mut reply = if tests.is_empty() {
-        run(&world, "check", &beside)
+        run(world, "check", &beside)
     } else {
         let world = World {
             each,
             beside,
-            ..world
+            ..part(Vec::new())
         };
         run(&world, "test", &tests)
     };

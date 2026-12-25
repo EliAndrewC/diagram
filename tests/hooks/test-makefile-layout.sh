@@ -171,9 +171,6 @@ cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 case \$1 in rust | check) ;; *) exit 0 ;; esac
 step="\$1 \$2"; case "\$*" in *--refresh-work*) step="\$step --refresh-work" ;; esac
 [ "\$step" != "rust comments" ] || { cat "$T/kind"; exit 0; }
-# a test run waits for the word of the checks beside it, as the real one does (reaching.rs), and is a step only once it goes on
-case "\$*" in *" --after /dev/fd/4") cat /dev/fd/4 > "$T/word"; [ -s "$T/word" ] || exit 1 ;; esac
-[ "\$step" != "check process-idents" ] || cat "$T/lists" 2>/dev/null
 echo "\$step" >> "$T/steps"
 while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
 EOF
@@ -185,7 +182,7 @@ steps() { # <the delta's kind> <the exits> [a knob]
   ASKED=$(paste -sd, "$T/steps" 2>/dev/null)
 }
 # the delta's base is read first (`rust base`, 490 T43), a read and no check
-QUICK="rust base,rust format,check spec-lint,check md-size,check process-idents,check comment-form"
+QUICK="rust base,rust format,check process-idents --refresh-work,check spec-lint,check md-size,check process-idents,check comment-form"
 BUILT="rust test"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
 steps code ''
@@ -193,17 +190,10 @@ ok "all green: every quick check, then every step that compiles" '[ "$RC" = 0 ] 
 steps code $'1 check spec-lint\n1 check process-idents'
 ok "two quick reds: both printed, every quick check asked, nothing compiled" \
    '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && case $OUT in *"the check spec-lint red"*"the check process-idents red"*) true ;; *) false ;; esac'
-for red in "rust format" "check spec-lint" "check md-size" "check comment-form"; do
+for red in "rust format" "check process-idents --refresh-work" "check spec-lint" "check md-size" "check comment-form"; do
   steps code "1 $red"
   ok "$red red alone: the same" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops'
 done
-# S156: the test run reads the tree beside those checks, and afresh where they wrote a list
-steps code ''
-ok "green: the test run started beside them is told to go on" '[ "$RC" = 0 ] && [ "$(cat "$T/word")" = go ]'
-echo "check-process-idents: written: docs/process/X/refs.json" > "$T/lists"; steps code ''; rm -f "$T/lists"
-ok "a list written: it is told to read the tree again, the list said" '[ "$RC" = 0 ] && [ "$(cat "$T/word")" = "go again" ] && case $OUT in *"written: docs/process/X/refs.json"*) true ;; *) false ;; esac'
-steps code '1 check md-size'
-ok "a red: it is told nothing, and no step after it runs" '[ "$RC" != 0 ] && [ ! -s "$T/word" ] && [ "$ASKED" = "$QUICK" ]'
 steps code '1 check audit-register' BUILDER_AUDIT_REGISTER=1
 ok "the audit register's, on its knob: the same" '[ "$RC" != 0 ] && [ "${ASKED%rust test*}" = "$ASKED" ] && stops'
 steps code $'2 check process-idents\n2 check comment-form'
@@ -300,8 +290,6 @@ ok "...the pointer left as it was" 'cmp -s "$N/.tooling/feature.json" "$T/pointe
 
 echo "case: make specs-move writes the refs.json its moved files change (498 T40), a dry run and a move that stopped none"
 mkdir -p "$N/docs/process/X"; echo "{}" > "$N/docs/process/X/refs.json"
-# the target stages the page of make targets too, which stands committed in a real tree
-mkdir -p "$N/docs/generated"; echo page > "$N/docs/generated/page.md"; g -C "$N" add docs/generated; g -C "$N" commit -qm page
 rm -f "$T/calls"; run "$N" specs-move
 ok "after the move, against the commit it began from" '[ "$RC" = 0 ] && [ "$(cat "$T/calls")" = "specs-move
 check process-idents --refresh-work HEAD $N" ]'

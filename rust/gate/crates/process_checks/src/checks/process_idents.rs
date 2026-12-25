@@ -107,18 +107,6 @@ pub struct Verdict {
     pub events: Vec<String>,
     // The idents', citations' and files' counts.
     pub summary: String,
-    // Each new-layout ident whose `refs.json` is not the text its generator would write now, a list no problem compares included.
-    pub unwritten: Vec<String>,
-}
-
-// How much of the tree the judge reads.
-#[derive(Clone, Copy)]
-enum Reach<'a> {
-    Tree,
-    // what one ident's close-out asks between its rounds (`of_ident.rs`)
-    One(&'a of_ident::Only<'a>),
-    // what these files' change can move (`refs.rs`'s `Scan::read`)
-    Change(&'a [String]),
 }
 
 // A figure trigger's reader: a make target's output, none where it did not run clean.
@@ -169,16 +157,13 @@ pub const WRITTEN: &str = "check-process-idents: written: ";
 // # Errors
 // A base git cannot read, or a `refs.json` that could not be written.
 pub fn refresh_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
-    // the untracked files read once for every reader below: each has read before the first list is written
-    l7r_base::untracked::held(|| refresh_work(root, &changed_since(root, base)?))
-}
-
-// The paths `root` changes against `base`, a renamed file's two among them, and its untracked files.
-fn changed_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
     let mut changed = git_lines(root, &["diff", "--name-only", "--no-renames", base])?;
-    let new = l7r_base::untracked::files(root);
-    changed.extend(new.ok_or("git could not list the untracked files")?);
-    Ok(changed)
+    // the untracked files read once for every reader below: each has read before the first list is written
+    l7r_base::untracked::held(|| {
+        let new = l7r_base::untracked::files(root);
+        changed.extend(new.ok_or("git could not list the untracked files")?);
+        refresh_work(root, &changed)
+    })
 }
 
 // `git <args>` in `root`, its output's lines; a failure is the error, git's own words in it.
@@ -266,19 +251,20 @@ fn ledger(root: &Path, idents: &BTreeMap<String, ident::Ident>, problems: &mut V
 // The check over the tree at `root` on `today` (`YYYY-MM-DD`); `figure` given, each figure trigger read and each event named.
 #[must_use]
 pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
-    judge_for(root, today, figure, Reach::Tree)
+    judge_for(root, today, figure, None)
 }
 
-// [`judge`], reading as much of the tree as `reach` says.
-fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<'_>) -> Verdict {
-    let only = match reach {
-        Reach::One(only) => Some(only),
-        _ => None,
-    };
+// [`judge`], or with `only` what of it one ident's close-out asks between its rounds (`of_ident.rs`).
+fn judge_for(
+    root: &Path,
+    today: &str,
+    figure: Option<Figure<'_>>,
+    only: Option<&of_ident::Only<'_>>,
+) -> Verdict {
     let mut problems = Vec::new();
     // read once here: the new-layout idents' references read the same citations
     let mut cited = cite::read(root);
-    let idents = ident::read(root, &cited, reach, &mut problems);
+    let idents = ident::read(root, &cited, only.map(|o| o.name), &mut problems);
     let checklists = checklist::judge(root, &mut problems);
     cited.extend(checklists.cited);
     let mut owed = Vec::new();
@@ -373,11 +359,6 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
         owed_read: true,
         events,
         summary,
-        unwritten: idents
-            .into_iter()
-            .filter(|(_, i)| i.unwritten)
-            .map(|(name, _)| name)
-            .collect(),
     }
 }
 
@@ -434,38 +415,26 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // and a clean run says which decisions the hand-in will ask a rule of.
 //
 // An ident's `refs.json` that the delta left missing or stale is written here and never refused: the hand-in writes the same bytes, so a
-// refusal would only send the builder to a command. What is written is what [`refresh_since`] writes - the lists the delta touches, and
-// each those move - from the whole tree, and only where this judgment found one to write, so that the usual run, which moves none,
-// reads for it nothing. `make builder-checks` therefore asks no `--refresh-work` before it. An integrate repair's hand-in writes no
-// list, and has its own from this run.
-//
-// The references are judged over the files the change can move and no others (`Scan::read`): a builder waits on this at every check.
+// refusal would only send the builder to a command. Only an ident refused is written, so a clean run writes nothing. An integrate
+// repair's hand-in writes no list, and has its own from this run.
 fn delta(root: &Path) -> Outcome {
     let files = super::delta_files(root);
-    let base = super::delta_base(root);
-    let changed = match changed_since(root, &base) {
-        Ok(changed) => changed,
-        Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
-    };
-    let verdict = specs_alone::judged(root, &base).unwrap_or_else(|| {
-        let today = l7r_gate_core::record::bundle::today();
-        judge_for(root, &today, None, Reach::Change(&changed))
-    });
+    let verdict = specs_alone::judged(root, &super::delta_base(root))
+        .unwrap_or_else(|| judge(root, &l7r_gate_core::record::bundle::today(), None));
     let exits = exits::changed(root);
     let bare = exits::bare(root, &exits);
     let tests = l7r_gate_comments::test_files::of(root, &files);
     let stated = format::rule("tested_behaviors_stated");
-    let own = refs::moved(root, &verdict.unwritten, &changed);
-    let wrote = match refs::settle(root, own.clone(), false) {
-        Ok(done) => done.written,
+    let (mut mine, rest): (Vec<&String>, Vec<&String>) = verdict
+        .problems
+        .iter()
+        .partition(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)));
+    let stale: Vec<&str> = mine.iter().filter_map(|p| refs::rewritten(p)).collect();
+    let wrote = match refs::regenerate(root, &stale) {
+        Ok(wrote) => wrote,
         Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
     };
-    let left = verdict.problems.iter().filter(|p| {
-        let written = refs::rewritten(p).is_some_and(|n| own.iter().any(|o| o == n));
-        !written
-    });
-    let (mut mine, rest): (Vec<&String>, Vec<&String>) =
-        left.partition(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)));
+    mine.retain(|p| refs::rewritten(p).is_none());
     mine.extend(&bare);
     let wrote: String = wrote
         .iter()

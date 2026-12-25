@@ -58,16 +58,6 @@ pub(super) fn edit(root: &Path, path: &str, from: &str, to: &str) {
 // `test --reaching` over `named` as the command line runs it; the reply, each test binary's run with its filters, and the crates
 // compiled alone.
 fn reaching(root: &Path, world: &World, named: &str) -> (Reply, Vec<String>, usize) {
-    after(root, world, named, None)
-}
-
-// The same, waiting on the answer the file `on` holds of the checks beside it (`--after`).
-fn after(
-    root: &Path,
-    world: &World,
-    named: &str,
-    on: Option<&Path>,
-) -> (Reply, Vec<String>, usize) {
     let here = || World {
         cargo: world.cargo.clone(),
         path_dir: world.path_dir.clone(),
@@ -76,12 +66,7 @@ fn after(
     };
     let before = calls(world).len();
     let taker = super::runlock::taker(std::process::id().into(), 60_000);
-    let mut args = own(&["test", "--reaching", "--crate", named]);
-    args.extend(
-        on.map(|at| ["--after".to_owned(), at.display().to_string()])
-            .into_iter()
-            .flatten(),
-    );
+    let args = own(&["test", "--reaching", "--crate", named]);
     let done = crate::rustc::checks(&args, "test", &here, &taker);
     let made = calls(world).split_off(before);
     let mut exes: Vec<String> = made
@@ -356,57 +341,4 @@ fn a_crate_reading_the_coverage_cfg_is_selected_and_one_whose_binary_holds_a_tes
         "{}",
         done.stdout
     );
-}
-
-// Catches a compile begun before the checks beside it answered, or after a red of theirs: only `go` and `go again` go on, and an
-// answer that is empty, unknown or cannot be read runs nothing.
-// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
-#[test]
-fn a_run_beside_the_quick_checks_goes_on_at_their_word_alone() {
-    let (root, world) = shape();
-    edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
-    let answer = world.target.join("answer");
-    for red in [Some(""), Some("no"), None] {
-        let _ = std::fs::remove_file(&answer);
-        if let Some(said) = red {
-            std::fs::write(&answer, said).unwrap();
-        }
-        let before = calls(&world).len();
-        let (done, exes, _) = after(&root, &world, "rust/a", Some(&answer));
-        assert_eq!((done.code, exes.len()), (1, 0), "{red:?}");
-        assert_eq!((done.stdout.as_str(), done.stderr.as_str()), ("", ""));
-        let made = calls(&world).split_off(before);
-        assert!(!made.iter().any(|c| c.contains("--no-run")), "{made:?}");
-    }
-    std::fs::write(&answer, "go\n").unwrap();
-    let (done, exes, _) = after(&root, &world, "rust/a", Some(&answer));
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    assert_eq!(exes, ["a-lib tests::holds"]);
-}
-
-// Catches a run that tests what it read before the checks beside it wrote a file: the answer is a pipe, and the file is edited
-// before `go again` is written to it, so only a second reading can pick the test of that edit.
-// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
-#[test]
-fn the_tree_is_read_again_where_the_checks_beside_it_wrote_a_file() {
-    let (root, world) = shape();
-    edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
-    let answer = world.target.join("answer");
-    let made = std::process::Command::new("mkfifo").arg(&answer).status();
-    assert!(made.unwrap().success());
-    let top: &Path = &root;
-    let (done, exes, _) = std::thread::scope(|s| {
-        s.spawn(|| {
-            // the open returns once the run has made its first pick and reads the pipe
-            let mut pipe = std::fs::OpenOptions::new()
-                .write(true)
-                .open(&answer)
-                .unwrap();
-            edit(top, "rust/a/src/lib.rs", "    1\n", "    2 - 1\n");
-            std::io::Write::write_all(&mut pipe, b"go again\n").unwrap();
-        });
-        after(&root, &world, "rust/a", Some(&answer))
-    });
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    assert_eq!(exes, ["a-lib tests::holds tests::others"]);
 }

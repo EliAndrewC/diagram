@@ -271,10 +271,7 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
         Err(why) => return Outcome::usage(&format!("{head} {at} cannot be read: {why}\n")),
     };
     let cited = super::cite::read(root);
-    let tests = super::tested::listed(
-        root,
-        &refs::Scan::read(root, &cited, &[name], None).code(name),
-    );
+    let tests = super::tested::listed(root, &refs::Scan::read(root, &cited, &[name]).code(name));
     let card = rules::card(root, name, &mut Vec::new());
     let units = units(&tests, &|t| stated(name, &card, t), &entries);
     let list = folded(&entries, &units);

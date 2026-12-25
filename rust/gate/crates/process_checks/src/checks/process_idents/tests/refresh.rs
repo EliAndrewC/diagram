@@ -5,7 +5,7 @@
 use super::super::{refresh_refs, refresh_work, refs_stand, regenerate_refs, ASKED, DIR};
 use super::layouts::new_ident;
 use super::{ident, GOOD};
-use crate::checks::tests::{based, commit, git, held as repo, put};
+use crate::checks::tests::{commit, git, held as repo, put};
 
 fn refs(root: &std::path::Path, name: &str) -> String {
     std::fs::read_to_string(root.join(format!("{DIR}/{name}/refs.json"))).unwrap()
@@ -465,41 +465,4 @@ fn an_ident_is_found_as_a_whole_word_alone() {
     for (path, _, named) in files {
         assert_eq!(written.contains(path), named, "{path}");
     }
-}
-
-// Catches a list a change moves left as it stood where the change holds no file of its decision, for `make builder-checks` asks nothing
-// else to write one: a file that begins to name the decision, then one renamed. A list that stood wrong before the change is not the
-// change's and stays, and a run with no list to write searches the tree once.
-// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
-#[test]
-fn the_lists_the_delta_touches_are_written_in_the_one_run() {
-    let root = repo("pi-delta-one-run");
-    new_ident(&root, "NEW_RULE");
-    new_ident(&root, "OLD_RULE");
-    put(&root, "docs/old.md", "under OLD_RULE\n");
-    commit(&root);
-    based(&root);
-    let list = |name: &str| std::fs::read_to_string(root.join(format!("{DIR}/{name}/refs.json")));
-    let old = list("OLD_RULE").unwrap();
-    let wrote = format!("check-process-idents: written: {DIR}/NEW_RULE/refs.json\n");
-    put(&root, "docs/a.md", "under NEW_RULE\n");
-    let out = super::run(&root, &["--delta"]);
-    assert_eq!(out.code, 0, "{}", out.stderr);
-    assert!(out.stdout.starts_with(&wrote), "{}", out.stdout);
-    assert!(list("NEW_RULE").unwrap().contains("docs/a.md"));
-    assert_eq!(list("OLD_RULE").unwrap(), old);
-    let once = greps(|| assert!(!super::run(&root, &["--delta"]).stdout.contains("written")));
-    assert_eq!(once, 1);
-    commit(&root);
-    based(&root);
-    git(&root, &["mv", "docs/a.md", "docs/b.md"]);
-    let out = super::run(&root, &["--delta"]);
-    assert!(
-        out.stdout.starts_with(&wrote),
-        "{}{}",
-        out.stdout,
-        out.stderr
-    );
-    let now = list("NEW_RULE").unwrap();
-    assert!(now.contains("docs/b.md") && !now.contains("docs/a.md"));
 }
