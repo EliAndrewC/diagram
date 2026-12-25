@@ -1,6 +1,6 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.first_at_every_wait
 // WHICH TASKS GO FIRST AT EVERY WAIT, read in one place: the start's base (`l7r_queue::builder_queue::staging_start`) and the compile
-// places (`rust/gate/crates/rustc/src/rustc/slot/pool.rs`, `build-slot.sh`). The ranking itself reads the whole list.
+// places (`rust/gate/crates/rustc/src/rustc/slot/pool.rs`, `build-slot-pool.sh`). The ranking itself reads the whole list.
 //
 // They are the first [`FIRST`] names of the priority: the run list's own where one stands, else the standing one (`make prioritize`).
 // The list can hold over a hundred names, and a class that everyone is in puts nobody first.

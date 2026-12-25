@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # test-l7r-gate.18.sh - the eighteenth shard of l7r-gate.sh's suite: THE SHELL'S BUILDS STAND IN LINE FOR A COMPILER TOKEN (511 T81;
-# scripts/hooks/lib/build-slot.sh, `_build_slot_behind`), in the one line of rust/gate/crates/rustc/src/rustc/slot/ticket.rs: the longest
+# scripts/hooks/lib/build-slot-pool.sh, `_build_slot_behind`), in the one line of rust/gate/crates/rustc/src/rustc/slot/ticket.rs: the longest
 # waiter goes first, a call just come overtakes nobody, and no dead waiter, stopped one or one of another kind holds the line up.
 set -o pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -156,6 +156,12 @@ until_ [ -e "$TMP/order" ]; sleep 0.5
 is "one of the two has started, on the one token held" "up 1" "$(order)$(held)"
 : > "$TMP/go"; wait "${pids[@]}"
 is "the other starts once it has ended" "up up 0" "$(order)$(held)"
+
+# the library is two files, the second sourced last by the first: a copy without it must fail the launcher that sources it
+mkdir "$TMP/half"; cp "$ROOT/scripts/hooks/lib/build-slot.sh" "$TMP/half/"
+is "a copy with the first file alone fails its launcher" failed "$(bash -c '. "$1" 2> /dev/null && echo sourced || echo failed' _ "$TMP/half/build-slot.sh")"
+cp "$ROOT/scripts/hooks/lib/build-slot-pool.sh" "$TMP/half/"
+is "...and with both is sourced" sourced "$(bash -c '. "$1" 2> /dev/null && echo sourced || echo failed' _ "$TMP/half/build-slot.sh")"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.18.sh: all passed"
 exit "$FAILED"

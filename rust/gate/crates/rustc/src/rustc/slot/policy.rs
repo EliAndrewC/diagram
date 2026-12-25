@@ -37,7 +37,7 @@ const ALL: &str = "all";
 const KEPT: usize = 2;
 // How long the critical path's second token stands idle before a long build that waits may start on it (`pool.rs`, "ONE IDLE PLACE
 // IS LENT"): seconds, a run's own over the machine's file beside the slots, or the word [`OFF`], the back-out:
-// `echo off > ~/.cache/l7r-build-slots/lend-idle`. `build-slot.sh`'s `_build_slot_lend_idle` reads the same.
+// `echo off > ~/.cache/l7r-build-slots/lend-idle`. `build-slot-pool.sh`'s `_build_slot_lend_idle` reads the same.
 pub(in crate::rustc) const LEND: &str = "L7R_BUILD_LEND_IDLE";
 pub(in crate::rustc) const LEND_FILE: &str = "lend-idle";
 const OFF: &str = "off";

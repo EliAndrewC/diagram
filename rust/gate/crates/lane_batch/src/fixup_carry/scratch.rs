@@ -25,12 +25,13 @@ pub(super) fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, 
 
 // The paths of a carried tree that its compile check reads: the Makefile's `rust-compiles`, the script it runs and the build slot
 // that script takes, the crates, and the pins that `rust/embed` compiles in.
-const CHECKED: [&str; 5] = [
+const CHECKED: [&str; 6] = [
     "Makefile",
     "rust",
     "scripts/container",
     "scripts/gates/rust-compiles.sh",
     "scripts/hooks/lib/build-slot.sh",
+    "scripts/hooks/lib/build-slot-pool.sh",
 ];
 
 // A carry taken hunk by hunk must compile. The carry works in git's object store with no work tree, so a fix-up whose conflicted

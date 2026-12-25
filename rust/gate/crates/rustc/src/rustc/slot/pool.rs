@@ -116,13 +116,13 @@ pub(in crate::rustc) const EXPRESS_DEFAULT: usize = l7r_lane::compiler_places::S
 // The variables cargo reads its jobserver from (`CARGO_MAKEFLAGS` first); both set so a make between reads it too.
 pub(in crate::rustc) const FLAGS: [&str; 2] = ["CARGO_MAKEFLAGS", "MAKEFLAGS"];
 // The files a waiter for its first token holds a shared lock on, as many as its rank: the common tokens' (every waiter's), the lane's own
-// (a lane or critical build's) and the critical path's. `build-slot.sh` names the same.
+// (a lane or critical build's) and the critical path's. `build-slot-pool.sh` names the same.
 // PROCESS: COMPILER_PLACES_SHARED.critical_first
 const WANTS: [&str; 3] = ["token-want", "token-want-lane", "token-want-critical"];
 // The file a critical build that is building holds a shared lock on while it is short of a token.
 // PROCESS: COMPILER_PLACES_SHARED.critical_first
 const MORE: &str = "token-want-more";
-// A builder's gate build's marks: its wait for a first token, and its want of a further one; `build-slot.sh` takes both.
+// A builder's gate build's marks: its wait for a first token, and its want of a further one; `build-slot-pool.sh` takes both.
 // PROCESS: COMPILER_PLACES_SHARED.gate_build_first
 const GATE: &str = "token-want-gate";
 // PROCESS: COMPILER_PLACES_SHARED.gate_build_first
@@ -132,7 +132,7 @@ const GATE_MORE: &str = "token-want-gate-more";
 const LANE: usize = 1;
 // PROCESS: NONE
 const CRITICAL: usize = 2;
-// The ninth token's file; `build-slot.sh` names the same.
+// The ninth token's file; `build-slot-pool.sh` names the same.
 // PROCESS: COMPILER_PLACES_SHARED.extra_short_place
 pub(in crate::rustc) const QUICK: &str = "token-quick";
 // How often a broker looks at its fifo (GUESS: a byte unread this long has no reader blocked on it; a lone build has every token it

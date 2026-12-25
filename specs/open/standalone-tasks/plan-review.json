@@ -604,6 +604,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1501 (`scripts/hooks/lib/build-slot.sh` stood at 1,035 lines, measured 2026-12-25 (`wc -l`), past the 1,000-line bar of `FILE_LINE_CAP`)": {
+   "sha256": "9508d86cf09ec3e73cc17f37612e7b29995bb116a0f13a74392ac37a564b06b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1501 Approach (checklist part A)": {
+   "sha256": "011dade6fe18960c1bbca9b79c9731e6d4b17afd39703ed200b357b7e8dbf4f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3566,6 +3578,110 @@
      "why": "The task asks for the hand-in's time, not its failure reporting. The defect is stated, filed and ordered, and the known cause of the failures is mended here."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1501 (`scripts/hooks/lib/build-slot.sh` stood at 1,035 lines, measured 2026-12-25 (`wc -l`), past the 1,000-line bar of `FILE_LINE_CAP`)",
+    "### S1501 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "cut",
+     "summary": "Split in two by subject: the compiler-token half (_build_slot_join to _build_slot_broker, with its header paragraphs and the memory-limit counts among them) moves to build-slot-pool.sh; no function's text changes",
+     "class": "within",
+     "why": "The task asks for the file to be split under the 1,000-line bar; 606 and 439 lines do that, and where to cut is left open."
+    },
+    {
+     "id": "load",
+     "summary": "build-slot.sh sources the new file from its own folder as its last command, so launchers still source one file and a missing half fails the source",
+     "class": "within",
+     "why": "How the halves are joined is left open by the request; every caller keeps the whole library."
+    },
+    {
+     "id": "sites",
+     "summary": "Sites that copy the library by name (eight hook suites, the lane flow test, the carry's CHECKED list) take both files; sites that source it are unchanged",
+     "class": "within",
+     "why": "Needed for the split to work everywhere the file is used; nothing is left out of the stated list."
+    },
+    {
+     "id": "tools-lib-list",
+     "summary": "tools_lib's list of libraries a kept copy must hold is not extended with the new file",
+     "class": "within",
+     "why": "The request does not ask for it. Requiring the file would turn away whole pre-split copies; a copy with only the first half does not arise by the plan's account, and fails its source if it did. No known defect is left."
+    },
+    {
+     "id": "comments-citations",
+     "summary": "Comments, document rows and COMPILER_PLACES_SHARED's citations follow the moved functions; no rule's behavior changes",
+     "class": "within",
+     "why": "Upkeep that follows from the move."
+    },
+    {
+     "id": "tests",
+     "summary": "declare -f hash before and after, the driving suites, a new case that a copy without the second half fails its source, the carry test reading the new file, case 48 green",
+     "class": "within",
+     "why": "Covers both symptoms the task names, the file-scale refusal and case_48. The hash is a self-check that a pure move changed no function, not an exactness standard on a port's output."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1501 (`scripts/hooks/lib/build-slot.sh` stood at 1,035 lines, measured 2026-12-25 (`wc -l`), past the 1,000-line bar of `FILE_LINE_CAP`)",
+    "### S1501 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "cut",
+     "summary": "Split build-slot.sh by subject: the token half to build-slot-pool.sh, 439 and 606 lines, no function's text changed",
+     "class": "within",
+     "why": "The task asks for this file to be split under the 1,000-line bar; both halves are under it."
+    },
+    {
+     "id": "load",
+     "summary": "build-slot.sh sources the second half as its last command, so launchers still source one file and a missing half fails the source",
+     "class": "within",
+     "why": "How the split is wired; keeps every caller working."
+    },
+    {
+     "id": "sites",
+     "summary": "Every place that copies the library by name takes both files; those that source it are unchanged",
+     "class": "within",
+     "why": "What the split needs for its callers to go on working."
+    },
+    {
+     "id": "tools-lib-not-asked",
+     "summary": "tools_lib's list for a kept copy does not name the new file",
+     "class": "within",
+     "why": "The task does not ask for it; naming it would turn away a whole copy from before the split, and a copy is one commit's files."
+    },
+    {
+     "id": "rules-tests",
+     "summary": "COMPILER_PLACES_SHARED's citations move with no change of behavior; declare -f compared, one case added for a missing half, case 48 to go green",
+     "class": "within",
+     "why": "Shows the split changed nothing, and case 48 is the red the task names."
+    },
+    {
+     "id": "done-this-file",
+     "summary": "Done is restated from file-scale passing over the tree to file-scale naming neither half, with case 48 green",
+     "class": "within",
+     "why": "The task's title is one file: the check 'refuses it', build-slot.sh. The earlier wording claimed more than was asked, and the new one still covers both reds the title names."
+    },
+    {
+     "id": "other-files-left",
+     "summary": "19 other files over the bar stay red: five held by S1440 and S1398, 14 filed as S1523, which lands before S1440",
+     "class": "within",
+     "why": "The request names build-slot.sh alone. The section says plainly that the push's row is still refused by the others, and files them with an order rather than dropping them."
+    },
+    {
+     "id": "shard-5-wait",
+     "summary": "test-l7r-gate.5.sh's one-second start wait is lengthened to 600 looks, marked a GUESS",
+     "class": "within",
+     "why": "A flaky test of the same library found on the way and fixed; the case still asks that the build starts, and nothing asked for is reduced."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4964,6 +5080,62 @@
      "summary": "Lands before S1010's second hand-in, which stays a separate later step",
      "class": "within",
      "why": "The task says S1010 is handed in again once this is live."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1501": {
+   "section_sha256": "72c73a4954e664d03369fc3067344bd389795da4d2db067978a8e561e80bc263",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "cut",
+     "summary": "Split build-slot.sh by subject: the token half to build-slot-pool.sh, 439 and 606 lines, no function's text changed",
+     "class": "within",
+     "why": "The task asks for this file to be split under the 1,000-line bar; both halves are under it."
+    },
+    {
+     "id": "load",
+     "summary": "build-slot.sh sources the second half as its last command, so launchers still source one file and a missing half fails the source",
+     "class": "within",
+     "why": "How the split is wired; keeps every caller working."
+    },
+    {
+     "id": "sites",
+     "summary": "Every place that copies the library by name takes both files; those that source it are unchanged",
+     "class": "within",
+     "why": "What the split needs for its callers to go on working."
+    },
+    {
+     "id": "tools-lib-not-asked",
+     "summary": "tools_lib's list for a kept copy does not name the new file",
+     "class": "within",
+     "why": "The task does not ask for it; naming it would turn away a whole copy from before the split, and a copy is one commit's files."
+    },
+    {
+     "id": "rules-tests",
+     "summary": "COMPILER_PLACES_SHARED's citations move with no change of behavior; declare -f compared, one case added for a missing half, case 48 to go green",
+     "class": "within",
+     "why": "Shows the split changed nothing, and case 48 is the red the task names."
+    },
+    {
+     "id": "done-this-file",
+     "summary": "Done is restated from file-scale passing over the tree to file-scale naming neither half, with case 48 green",
+     "class": "within",
+     "why": "The task's title is one file: the check 'refuses it', build-slot.sh. The earlier wording claimed more than was asked, and the new one still covers both reds the title names."
+    },
+    {
+     "id": "other-files-left",
+     "summary": "19 other files over the bar stay red: five held by S1440 and S1398, 14 filed as S1523, which lands before S1440",
+     "class": "within",
+     "why": "The request names build-slot.sh alone. The section says plainly that the push's row is still refused by the others, and files them with an order rather than dropping them."
+    },
+    {
+     "id": "shard-5-wait",
+     "summary": "test-l7r-gate.5.sh's one-second start wait is lengthened to 600 looks, marked a GUESS",
+     "class": "within",
+     "why": "A flaky test of the same library found on the way and fixed; the case still asks that the build starts, and nothing asked for is reduced."
     }
    ],
    "verdict": "CLEAR"
