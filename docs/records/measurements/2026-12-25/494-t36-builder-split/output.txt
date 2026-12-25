@@ -1,0 +1,264 @@
+
+## every builder launched
+
+| | before (127) median min | share of all minutes | after (71) median min | share of all minutes | now (466) median min | share of all minutes |
+|---|---|---|---|---|---|---|
+| wall | 23.5 | 100% | 37.5 | 100% | 27.2 | 100% |
+| compiling | 5.0 | 29% | 13.3 | 38% | 0.0 | 16% |
+| slot wait | 0.4 | 6% | 4.9 | 24% | 0.0 | 19% |
+| tests | 0.8 | 12% | 2.3 | 8% | 0.0 | 1% |
+| checks, rest | 1.3 | 7% | 1.3 | 5% | 3.8 | 15% |
+| review wait | 0.6 | 4% | 0.5 | 3% | 0.0 | 11% |
+| hand-in | 2.2 | 10% | 0.4 | 1% | 2.8 | 11% |
+| own runs waited on | 0.0 | 10% | 0.2 | 7% | 0.2 | 9% |
+| model turns | 3.7 | 16% | 4.4 | 11% | 3.3 | 10% |
+| other tools | 0.8 | 5% | 0.9 | 3% | 1.8 | 9% |
+| stall | 0.0 | 0% | 0.0 | 0% | 0.0 | 0% |
+| (builder-done, whole) | 2.5 | 11% | 0.4 | 3% | 2.9 | 11% |
+| (turns, count) | 62.0 | - | 65.0 | - | 38.0 | - |
+| (compiles of 1 s or more, count) | 8.0 | - | 15.0 | - | 0.0 | - |
+| (slot waits of 1 s or more, count) | 1.0 | - | 7.0 | - | 0.0 | - |
+
+## handed in
+
+| | before (71) median min | share of all minutes | after (41) median min | share of all minutes | now (306) median min | share of all minutes |
+|---|---|---|---|---|---|---|
+| wall | 25.7 | 100% | 40.7 | 100% | 27.0 | 100% |
+| compiling | 6.6 | 26% | 16.0 | 38% | 0.0 | 15% |
+| slot wait | 0.8 | 7% | 6.2 | 21% | 0.0 | 18% |
+| tests | 1.6 | 13% | 2.8 | 8% | 0.0 | 1% |
+| checks, rest | 1.7 | 8% | 1.9 | 5% | 3.9 | 16% |
+| review wait | 0.9 | 5% | 1.0 | 3% | 0.0 | 14% |
+| hand-in | 2.8 | 11% | 0.5 | 1% | 3.7 | 14% |
+| own runs waited on | 0.0 | 11% | 0.3 | 9% | 0.0 | 5% |
+| model turns | 4.7 | 16% | 4.7 | 11% | 3.1 | 9% |
+| other tools | 1.1 | 5% | 1.1 | 3% | 1.7 | 9% |
+| stall | 0.0 | 0% | 0.0 | 0% | 0.0 | 0% |
+| (builder-done, whole) | 2.8 | 11% | 0.5 | 2% | 3.8 | 14% |
+| (turns, count) | 72.0 | - | 74.0 | - | 36.0 | - |
+| (compiles of 1 s or more, count) | 10.0 | - | 24.0 | - | 0.0 | - |
+| (slot waits of 1 s or more, count) | 2.0 | - | 15.0 | - | 0.0 | - |
+
+## fix, in a tree that compiles, handed in
+
+| | before (67) median min | share of all minutes | after (36) median min | share of all minutes | now (113) median min | share of all minutes |
+|---|---|---|---|---|---|---|
+| wall | 25.6 | 100% | 40.5 | 100% | 39.7 | 100% |
+| compiling | 6.6 | 27% | 16.1 | 43% | 10.4 | 27% |
+| slot wait | 0.8 | 7% | 6.9 | 23% | 8.5 | 32% |
+| tests | 1.6 | 12% | 3.0 | 8% | 0.2 | 1% |
+| checks, rest | 1.8 | 9% | 2.0 | 6% | 6.2 | 15% |
+| review wait | 0.8 | 4% | 1.0 | 4% | 0.0 | 0% |
+| hand-in | 3.0 | 11% | 0.4 | 2% | 2.7 | 7% |
+| own runs waited on | 0.0 | 8% | 0.2 | 2% | 0.0 | 5% |
+| model turns | 4.7 | 16% | 4.4 | 11% | 4.0 | 8% |
+| other tools | 1.0 | 5% | 1.0 | 3% | 1.1 | 4% |
+| stall | 0.0 | 0% | 0.0 | 0% | 0.0 | 0% |
+| (builder-done, whole) | 3.0 | 12% | 0.5 | 2% | 2.8 | 7% |
+| (turns, count) | 72.0 | - | 66.5 | - | 45.0 | - |
+| (compiles of 1 s or more, count) | 10.0 | - | 28.0 | - | 6.0 | - |
+| (slot waits of 1 s or more, count) | 2.0 | - | 15.5 | - | 3.0 | - |
+
+after: slot wait 792 min, of it 510 min while the same tree also compiled
+
+before: slot wait 207 min, of it 70 min while the same tree also compiled
+
+now: slot wait 3243 min, of it 1908 min while the same tree also compiled
+
+### before, compiling trees, other tools: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| make plan-section | 244 | 40 | 1 |
+| sh grep | 1414 | 26 | 1 |
+| sh sed | 1077 | 24 | 0 |
+| make tiers | 39 | 16 | 2 |
+| sh git | 414 | 16 | 1 |
+| sh cat | 434 | 12 | 1 |
+| sh timeout | 4 | 11 | 80 |
+| sh date | 8 | 10 | 1 |
+| sh python3 | 175 | 10 | 0 |
+| make help | 20 | 9 | 4 |
+| make quick | 10 | 8 | 29 |
+| make task-add | 43 | 8 | 8 |
+
+### before, compiling trees, checks, rest: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| make builder-checks | 215 | 755 | 125 |
+| make rust-test | 362 | 333 | 22 |
+| make crate-checks | 36 | 147 | 186 |
+| make decide | 183 | 90 | 5 |
+| make lint-fix | 30 | 75 | 69 |
+| make process-refs | 47 | 43 | 11 |
+| make guard-messages | 32 | 32 | 45 |
+| make plan-delta | 108 | 17 | 3 |
+| make format | 6 | 14 | 50 |
+| make task-add | 21 | 9 | 11 |
+| make queue-add | 2 | 8 | 253 |
+| make builder-brief | 9 | 8 | 3 |
+
+### before, compiling trees, hand-in: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| make builder-done | 235 | 385 | 38 |
+| make claims-triage | 4 | 4 | 17 |
+| make procedure-close | 3 | 3 | 13 |
+| sh git | 1 | 3 | 187 |
+| make builder-next | 2 | 1 | 39 |
+| make task-add | 3 | 0 | 1 |
+| sh make | 1 | 0 | 5 |
+| make repair-moot | 1 | 0 | 3 |
+| make decide | 2 | 0 | 1 |
+| make check-changes | 1 | 0 | 2 |
+| make plan-section | 1 | 0 | 2 |
+| make lint-fix | 1 | 0 | 1 |
+
+### after, compiling trees, other tools: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| Edit | 382 | 28 | 1 |
+| make plan-section | 158 | 28 | 1 |
+| sh git | 186 | 25 | 0 |
+| sh grep | 876 | 22 | 0 |
+| make tiers | 31 | 17 | 1 |
+| make help | 13 | 11 | 4 |
+| make claims-triage | 37 | 10 | 1 |
+| sh l7r-gate.sh | 9 | 10 | 10 |
+| sh && | 115 | 10 | 0 |
+| Write | 122 | 9 | 1 |
+| make task-add | 36 | 9 | 10 |
+| sh sed | 653 | 7 | 0 |
+
+### after, compiling trees, checks, rest: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| make builder-checks | 213 | 985 | 182 |
+| make rust-test | 213 | 367 | 50 |
+| make decide | 106 | 119 | 6 |
+| make lint-fix | 16 | 48 | 107 |
+| make process-refs | 14 | 29 | 97 |
+| make crate-checks | 5 | 29 | 304 |
+| make guard-messages | 22 | 28 | 43 |
+| make plan-delta | 47 | 16 | 3 |
+| make builder-brief | 1 | 14 | 852 |
+| make task-add | 15 | 12 | 8 |
+| make targets | 3 | 9 | 5 |
+| make lane-hold | 9 | 8 | 7 |
+
+### after, compiling trees, hand-in: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| make builder-done | 123 | 89 | 11 |
+| make help-target | 1 | 2 | 120 |
+| make task-move | 2 | 0 | 12 |
+| make plan-section | 1 | 0 | 11 |
+| make rust-test | 1 | 0 | 2 |
+| make target | 2 | 0 | 0 |
+
+### now, compiling trees, other tools: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| sh sed | 1919 | 264 | 1 |
+| sh grep | 1233 | 180 | 1 |
+| sh cat | 1267 | 175 | 1 |
+| sh git | 689 | 105 | 2 |
+| sh for | 182 | 75 | 3 |
+| make plan-section | 410 | 72 | 2 |
+| sh ls | 338 | 50 | 1 |
+| sh timeout | 30 | 38 | 51 |
+| sh python3 | 203 | 34 | 2 |
+| sh bash | 24 | 32 | 41 |
+| sh mkdir | 59 | 27 | 9 |
+| Read | 113 | 26 | 1 |
+
+### now, compiling trees, checks, rest: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| make builder-checks | 1514 | 4528 | 170 |
+| make rust-test | 1270 | 3079 | 141 |
+| make guard-messages | 180 | 333 | 50 |
+| make decide | 271 | 133 | 14 |
+| make plan-delta | 68 | 46 | 22 |
+| make task-add | 49 | 38 | 23 |
+| make arbiter-ask | 68 | 32 | 16 |
+| make done | 14 | 20 | 103 |
+| make plan-section | 22 | 18 | 21 |
+| make static | 18 | 10 | 9 |
+| make guard-edit | 8 | 9 | 59 |
+| make a | 5 | 7 | 69 |
+
+### now, compiling trees, hand-in: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| make builder-done | 400 | 460 | 51 |
+| make builder-checks | 9 | 18 | 155 |
+| make itself | 1 | 10 | 628 |
+| make plan-delta | 2 | 6 | 168 |
+| make decide | 3 | 5 | 7 |
+| make on | 3 | 5 | 117 |
+| make task-add | 3 | 3 | 42 |
+| make quick | 1 | 3 | 175 |
+| make static | 1 | 3 | 174 |
+| make procedure-close | 2 | 3 | 86 |
+| make specs-move | 2 | 2 | 64 |
+| make arbiter-ask | 2 | 2 | 54 |
+
+### now, light trees, other tools: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| sh git | 1198 | 288 | 3 |
+| sh cat | 1932 | 208 | 1 |
+| sh sed | 1253 | 191 | 2 |
+| sh grep | 1028 | 151 | 2 |
+| make plan-section | 485 | 136 | 6 |
+| make task-add | 175 | 110 | 23 |
+| make process-history-gaps | 88 | 85 | 25 |
+| sh for | 416 | 84 | 4 |
+| sh ls | 537 | 73 | 2 |
+| sh timeout | 25 | 50 | 121 |
+| make guard-log | 92 | 41 | 15 |
+| sh head | 203 | 30 | 2 |
+
+### now, light trees, checks, rest: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| make builder-checks | 665 | 810 | 63 |
+| make decide | 199 | 182 | 34 |
+| make doc-checks | 61 | 77 | 54 |
+| make task-add | 64 | 69 | 60 |
+| make process-refs | 57 | 54 | 41 |
+| make process-history-gaps | 21 | 28 | 91 |
+| make arbiter-ask | 42 | 24 | 27 |
+| make plan-section | 27 | 22 | 31 |
+| make plan-delta | 19 | 14 | 34 |
+| make guard-messages | 12 | 13 | 54 |
+| make procedure-close | 22 | 11 | 17 |
+| make builder-brief | 5 | 6 | 79 |
+
+### now, light trees, hand-in: calls by minutes (a call's whole length, its phases in it)
+
+| call | calls | minutes | median s |
+|---|---|---|---|
+| make builder-done | 600 | 1148 | 122 |
+| make builder-checks | 56 | 126 | 122 |
+| make task-add | 14 | 14 | 34 |
+| make procedure-close | 8 | 12 | 85 |
+| make page-check | 4 | 5 | 73 |
+| make carry | 3 | 4 | 14 |
+| make arbiter-ask | 2 | 3 | 104 |
+| make doc-checks | 2 | 3 | 89 |
+| make verify | 2 | 3 | 88 |
+| make static | 1 | 3 | 173 |
+| make plan-section | 2 | 3 | 79 |
+| make budget-sheets | 1 | 2 | 123 |
