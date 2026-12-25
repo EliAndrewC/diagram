@@ -8,9 +8,6 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 <!-- plan-archive: T14 to T64 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T66 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 ### T67 (<why: the finding or measurement that files it>)
 
@@ -86,24 +83,21 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 <!-- plan-archive: T92 to T92 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T87 Approach (checklist part A)
 
-1. **The goal, in the world.** Whoever adds or judges a measurement finds that one document describes them all, what holds it whole, and why.
-2. **The constraints.** The spec's FR-002 to FR-006, `findings/how.md`, `docs/process/process-format.md`; no tool's behavior changes.
-3. **Where each comes from.** G: the GM's request of 2026-12-24 (`request.md`) and his words of 2026-12-07 (479 `request.md`, amendment 4); O:
-   the format's rules, checked by `check process-idents`.
-4. **Do they describe the world here?** Yes: each rule was read in the check, its tests, the document and the bundles' writer.
-5. **The order.** The files, then the citations, then the outcome in the group's file.
-6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled
-   through `make arbiter-ask`.
-7. **The search smell.** none
-8. **The budget.** One hand-in.
-9. **Done, measured.** `check process-idents` passes, no make target stands in no set, and the group's finding has its outcome.
-10. **Before moving a constant.** n/a: none moves.
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** The two targets no list held are data the check asks for; the cause, that no builder is asked, is filed.
+### T66 Approach (checklist part A)
 
-**Performance work?** no
-
-**Decided by a measurement?** No.
+1. **The goal, in the world.** Someone changing the hand-in's question, the closing report or the ready-task Stop finds from the code which
+   decision it carries out, and why.
+2. **The constraints.** FR-002 to FR-006, `docs/process/process-format.md` and `findings/how.md`.
+3. **Where each comes from.** G: feature 528's `request.md`. The rules' reasons: the sources named above.
+4. **Do they describe the world here?** Yes: each site the findings name was opened, and its callers with it.
+5. **The order.** None: no other task writes these rules.
+6. **The exits.** Green: `make builder-checks` with no process-ident problem, and this section's review CLEAR. Red: what failed
+   recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Each rule named above is on its card and cited, and each finding of the group has its outcome.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** n/a: no behavior is changed.
 

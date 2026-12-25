@@ -20,6 +20,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/questions/src/guards/escalation_hooks.rs refuses once a final message that leaves a kept question unnamed"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/questions/src/guards/escalation_hooks/gm_ready.rs refuses once a final message that leaves unnamed a task now the GM's"
     }
   ],
   "self_assessment": [

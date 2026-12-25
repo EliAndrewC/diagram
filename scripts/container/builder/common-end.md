@@ -27,6 +27,7 @@ bar split before the conversion rollout). Every builder reads both.
   - To compile on `staging`'s tip before the hand-in: `make builder-done T= F= ONTO_STAGING=1` brings the tree's work there uncommitted and hands nothing in (494 T56).
   - A refusal: answer it in the tree (each prints its fixing command) and run it again. An owed claims check is
     no refusal: the session is told.
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->
   - Asked which rule of a process decision the work adds or changes (483 T19): a changed refusal or setting takes that rule in the
     decision's card, its history.md entry naming the task and `<IDENT>.<rule>` above the exit, in the same hand-in; where no rule's
     behavior changed, MSG's body says `Rule unchanged: <IDENT> - <why>`. `make builder-checks` says beforehand what will be asked.

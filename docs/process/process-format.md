@@ -133,6 +133,7 @@ from the pilot's quiz: its Q9 answered confidently wrong from a reason restated 
 for want of a reason and a scope. Each is judged on every new, rewritten or changed ident, as the rules above; a scenario after
 each says what breaks it.
 
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule, DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->
 - `history_on_change` (judged): every change to a rule's behavior adds a `history.md` entry weighing it, naming the task that
   made it. Two parts are mechanical: a changed exit names its rule, and the hand-in asks for the entry (483 T19, below); and
   `check process-idents` refuses a ticked task line of a `specs/*/tasks.md`, `tasks-done.md` or its `archive/tasks-done/` parts

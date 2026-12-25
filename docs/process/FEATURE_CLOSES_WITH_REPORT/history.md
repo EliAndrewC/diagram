@@ -48,3 +48,20 @@
 - **Taken**: such a feature reads closed only where the check passes, and in progress, saying what it owes, where it does not; a
   bound on what the push asks under `every_route_asks`.
 - **Reopens**: a push refused for a feature whose one open box is the GM's review.
+
+## The report of a closing hand-in: its own commit, or the hand-in's (2026-12-14, 486 T15)
+
+- **Weighed**: the report written and committed by the landing, as it was from 468 T148, against the report written by the hand-in that
+  ticks the feature's last box.
+- **Rejected**: the landing's: the hand-in's tick had already been refused for the missing report, and one record had two writers.
+- **Taken**: `hand_in_writes_report`; the landing's writer went.
+- **Reopens**: a hand-in refused because its report could not be written, in more than 1 of the last 50 landed tasks (a GUESS).
+
+## Where that rule belongs (2026-12-25, 528 T66)
+
+- **Weighed**: this decision, `TASK_TICK_BRANCH`, whose tick is written in the same hand-in, and `DECISION_RECORDED_WHERE_MADE`, the
+  group the survey listed it in.
+- **Taken**: this decision: a change to `report_stands` would mean weighing it again.
+- **Rejected**: `TASK_TICK_BRANCH`: it says where a tick is written, and would stand unchanged if no report were owed.
+- **Rejected**: `DECISION_RECORDED_WHERE_MADE`: a feature's report is an account of its work, not a decision.
+- **Reopens**: a feature closed with no report owed.

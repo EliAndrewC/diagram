@@ -43,6 +43,13 @@ message, so a turn can always end. It counts as named where the id stands in the
 one. An older kept question is not asked for again; `make gm-review` holds it. It has no escape beyond the second attempt.
 A fault of the code: an id that only begins a longer one, `432#1` in `432#12`, counts as named.
 
+`ready_task_named`: his question was told to him when it was kept, before there was anything for him to look at, and nothing else says
+that the time has come. It covers only a task with a wait on other tasks written on its line: one with none was his from the turn its
+question was kept, which `kept_named` tells him. Once a task, because he needs to hear it once: the task is told again only if it
+leaves the list, by `make gm-reviewed` or by its question closed, and becomes ready afresh. It reads the coordinator's tree wherever
+the shell stands, since the main checkout is days behind and there a question he has answered still reads open. It holds the main
+session alone, as `kept_named` does. A list that cannot be read refuses nothing: this is a notice.
+
 `box_follows_rows`: the box is what shows a landed feature still has something for him. One box stands for all the rows, and a
 feature with no row for him has none. A row added after he reviewed the rest opens the box again, so that it does not sit
 behind a ticked one. `make gm-reviewed` ticks a box with or without `[lands-open]`, so no box stays open over reviewed rows. The box

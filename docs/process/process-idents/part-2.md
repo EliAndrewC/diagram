@@ -88,6 +88,7 @@ of the git common directory, or `OUT=`. Under the open question, each list item 
 - a citation naming nothing;
 - a `COVERED` row of the coverage ledger (`docs/process/coverage.jsonl`) whose `by` names an ident with no directory. The ident's
   form there is `check process-coverage`'s check.
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule -->
 - asked of a delta (`--delta`), an exit or setting it changes that cites a new-layout ident bare, not `<IDENT>.<rule>` (483 T19).
 
 What is OWED is listed and never refused:

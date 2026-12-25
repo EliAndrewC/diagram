@@ -47,6 +47,7 @@ fn line(r: &Ready) -> String {
 
 // The Stop's reading: refused once, naming the ready tasks neither told before nor named by the final message. A list that cannot be
 // read says nothing (the queue's own reads name it).
+// PROCESS: GM_REVIEW_AFTER_LANDING.ready_task_named
 pub(super) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let tree = Layout::of(clone)
         .filter(|l| l.shape() == Shape::Layout)
@@ -76,6 +77,7 @@ mod tests {
     use super::{named, Ready};
 
     // A ready task is named by its feature and id whole: not inside a longer id, before or after.
+    // Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
     #[test]
     fn a_ready_task_is_named_by_its_whole_id() {
         let r = Ready {

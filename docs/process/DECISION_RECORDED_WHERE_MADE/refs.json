@@ -14,12 +14,37 @@
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.same_landing -->"
     },
     {
+      "file": "docs/process/process-format.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule, DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule -->"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
       "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.measurement_named"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs",
+      "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
+      "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
+      "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
     }
   ],
   "named_by": [
     "docs/guidance/research/research-doctrine.md",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
@@ -28,6 +53,10 @@
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+    "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
@@ -37,8 +66,14 @@
     "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/performance-checklist.md",
+    "docs/process/process-format.md",
+    "docs/process/process-idents/part-2.md",
     "docs/records/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
-    "rust/gate/crates/checks/src/checks/audit_register/measured.rs"
+    "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
+    "scripts/container/builder/common-end.md"
   ],
   "names": [
     {
@@ -59,7 +94,15 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "483 T19"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "528 T66"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
@@ -68,6 +111,18 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
       "name": "rust/gate/crates/checks/src/checks/audit_register/measured.rs"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/CLAUDE.md",
@@ -96,8 +151,44 @@
       "rule": "DECISION_RECORDED_WHERE_MADE.same_landing"
     },
     {
+      "file": "docs/process/process-format.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
+    },
+    {
+      "file": "docs/process/process-format.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
       "rule": "DECISION_RECORDED_WHERE_MADE.measurement_named"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
     }
   ]
 }

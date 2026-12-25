@@ -150,6 +150,14 @@
       "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.kept_named"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/gm_ready.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.ready_task_named"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/gm_ready.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.ready_task_named"
+    },
+    {
       "file": "rust/guard/shared/records/src/features.rs",
       "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.pending_state"
     },
@@ -161,6 +169,8 @@
   "named_by": [
     ".claude/agents/round-arbiter.md",
     "Makefile",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/why.md",
@@ -198,7 +208,10 @@
     "rust/gate/crates/task_tick/src/tick.rs",
     "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
     "rust/guard/questions/src/guards/escalation_hooks.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/gm_ready.rs",
     "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/readings/gm_ready.rs",
+    "rust/guard/shared/queue/src/builder_queue/readings/gm_ready/tests.rs",
     "rust/guard/shared/records/src/features.rs",
     "rust/guard/shared/records/src/features/tests.rs",
     "tests/hooks/test-escalation-hooks.sh"
@@ -246,6 +259,14 @@
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "495 T43"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "501 T17"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
       "name": "501 T32"
     },
     {
@@ -263,6 +284,10 @@
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
       "name": "523 T58"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "528 T66"
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
@@ -323,6 +348,10 @@
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
       "name": "rust/guard/questions/src/guards/escalation_hooks.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/gm_ready.rs"
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
@@ -571,8 +600,24 @@
       "rule": "GM_REVIEW_AFTER_LANDING.kept_named"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/gm_ready.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.ready_task_named"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
       "rule": "GM_REVIEW_AFTER_LANDING.kept_named"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.ready_task_named"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/gm_ready.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.ready_task_named"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/gm_ready/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.ready_task_named"
     },
     {
       "file": "rust/guard/shared/records/src/features.rs",

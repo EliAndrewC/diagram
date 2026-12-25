@@ -13,6 +13,7 @@ use l7r_gate_process_checks::checks::process_idents::exits_owed;
 use super::Asked;
 
 // A refusal for each decision the work changes and does not answer for.
+// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in
 pub(super) fn refusals(asked: &Asked) -> Vec<String> {
     merged(asked, None)
 }
@@ -42,6 +43,7 @@ mod tests {
     // Would catch a changed refusal handed in with its decision's files untouched and nothing said, a history.md entry or the
     // message's line not taken as the answer, a fix-up or a lane's repair not asked, or the lane's own lint fixes
     // asked.
+    // Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
     #[test]
     fn a_changed_refusal_is_handed_in_only_with_its_decision_answered_for() {
         let (_dir, _root, tree) = pool("hand-in-process-exits");

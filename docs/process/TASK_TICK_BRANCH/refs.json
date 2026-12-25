@@ -141,6 +141,8 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/refs.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/CLAUDE.md",
@@ -1118,6 +1120,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
       "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/CLAUDE.md",

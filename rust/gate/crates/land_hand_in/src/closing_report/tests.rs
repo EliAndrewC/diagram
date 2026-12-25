@@ -32,6 +32,7 @@ fn stub(calls: &Cell<u32>) -> impl Fn(&Path, &str) -> Result<(), String> + '_ {
     }
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report.
 #[test]
 fn a_report_is_written_only_for_the_feature_s_last_open_boxes_with_none_standing() {
     let dir = tree(

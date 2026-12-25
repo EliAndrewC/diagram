@@ -126,6 +126,7 @@ fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
 // A hand-in of a feature's last open task writes the report its closing tick asks (by the writer of `make feature-report WRITE=1`) into
 // its one commit, beside its work and its tick.
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+// Asserts FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report.
 #[test]
 fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     let (_dir, root, tree) = super::pool("hand-in-tick-closing");

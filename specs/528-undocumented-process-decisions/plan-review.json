@@ -3945,6 +3945,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T66": {
+   "section_sha256": "8b07d91724390dd8b4ec3f9ef77594c3bae5e3c55acaf68ce45cf4fe9c29b916",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Each finding is placed by the placement checklist: 03.27 under DECISION_RECORDED_WHERE_MADE, 04.15 under FEATURE_CLOSES_WITH_REPORT, 09.17 under GM_REVIEW_AFTER_LANDING, rather than all under the group's ident",
+     "class": "within",
+     "why": "FR-003 puts each finding under the ident the placement checklist gives it, and the GM asked for a check of whether it already exists in another decision. All three findings are documented; none is dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "03.27 is written as two rules, changed_exit_cites_rule and changed_rule_in_same_hand_in",
+     "class": "within",
+     "why": "The request asks for new rules to be documented in their current state; two refusals with separate escapes stated as two rules leaves nothing out."
+    },
+    {
+     "id": "D3",
+     "summary": "Reasons come from the named tasks, plans, GM words, commit and code; what no source gives is said in why.md",
+     "class": "within",
+     "why": "This is FR-004 as written."
+    },
+    {
+     "id": "D4",
+     "summary": "history.md credits the form of 03.27's rule to 483 T19, not to a GM ruling, since his 2026-12-12 words ask a question",
+     "class": "within",
+     "why": "FR-004 asks for sourced reasons; the finding is still documented, with the attribution the plan says its source supports."
+    },
+    {
+     "id": "D5",
+     "summary": "Rules are cited at the check, the hand-in, the report's writer, the Stop, the queue's reading, the three instructing documents and the tests; comments and documents alone change",
+     "class": "within",
+     "why": "The GM asked for the annotation in the code and in the documentation; FR-005 and FR-006 say the same."
+    },
+    {
+     "id": "D6",
+     "summary": "No new self-assessment run for the three idents",
+     "class": "within",
+     "why": "Neither the request nor the spec asks for a measurement run; the ask is documentation and annotation, and the plan claims no new figure."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4268,6 +4312,12 @@
   },
   "### T92 (<why: the finding or measurement that files it>)": {
    "sha256": "27d67030b38868184fd8dc5499964ba02124b7c63e5190517e388ee6b495751e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "e9efbc2871e643d93a63f3a3a24f70aa7ca3d66316a36b3fa80ecb6963297f2a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -8435,6 +8485,52 @@
      "summary": "Done is check process-idents passing and the group's finding having its outcome; the exits are make builder-checks, or the task set down with what failed recorded",
      "class": "within",
      "why": "These are SC-001 and SC-002 for this group. SC-003's process-format verdict is a criterion of the feature that this section does not waive."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T66 (survey findings 03.27, 04.15 and 09.17, grouped under DECISION_RECORDED_WHERE_MADE)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Each finding is placed by the placement checklist: 03.27 under DECISION_RECORDED_WHERE_MADE, 04.15 under FEATURE_CLOSES_WITH_REPORT, 09.17 under GM_REVIEW_AFTER_LANDING, rather than all under the group's ident",
+     "class": "within",
+     "why": "FR-003 puts each finding under the ident the placement checklist gives it, and the GM asked for a check of whether it already exists in another decision. All three findings are documented; none is dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "03.27 is written as two rules, changed_exit_cites_rule and changed_rule_in_same_hand_in",
+     "class": "within",
+     "why": "The request asks for new rules to be documented in their current state; two refusals with separate escapes stated as two rules leaves nothing out."
+    },
+    {
+     "id": "D3",
+     "summary": "Reasons come from the named tasks, plans, GM words, commit and code; what no source gives is said in why.md",
+     "class": "within",
+     "why": "This is FR-004 as written."
+    },
+    {
+     "id": "D4",
+     "summary": "history.md credits the form of 03.27's rule to 483 T19, not to a GM ruling, since his 2026-12-12 words ask a question",
+     "class": "within",
+     "why": "FR-004 asks for sourced reasons; the finding is still documented, with the attribution the plan says its source supports."
+    },
+    {
+     "id": "D5",
+     "summary": "Rules are cited at the check, the hand-in, the report's writer, the Stop, the queue's reading, the three instructing documents and the tests; comments and documents alone change",
+     "class": "within",
+     "why": "The GM asked for the annotation in the code and in the documentation; FR-005 and FR-006 say the same."
+    },
+    {
+     "id": "D6",
+     "summary": "No new self-assessment run for the three idents",
+     "class": "within",
+     "why": "Neither the request nor the spec asks for a measurement run; the ask is documentation and annotation, and the plan claims no new figure."
     }
    ]
   }

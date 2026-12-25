@@ -105,3 +105,28 @@
 - **Taken**: `box_follows_rows`, `pending_state` and `overturn_moves_row`: every ticked form of the box opens again, and `TO=` is refused
   where it is empty, closed or the row's own feature.
 - **Reopens**: a feature with work filed that reads `filed`, or a row of the standalone tasks he misses for want of a box.
+
+## A held task whose time has come (2026-12-21, 501 T17)
+
+- **Weighed**: the GM left to ask, against the session telling him; and, for the telling, the status line against the Stop.
+- **Rejected**: left to ask: 495 T43 became his on 2026-12-19 and he was not told for two days, until he asked.
+- **Rejected**: the status line: it shows the task at every refresh, and never to a reader of the final message.
+- **Taken**: the Stop, once a task, `ready_task_named`. The GM asked to be told (501 `request.md`, 2026-12-19).
+- **Reopens**: a held task he again has to ask after, or one told to him after he has answered it.
+
+## Which tree the ready tasks are read in (2026-12-24, commit 3f3fea0ab0, which no task records)
+
+- **Weighed**: the tree the shell stands in, against the coordinator's tree always.
+- **Rejected**: the shell's: from the main checkout 495 T43 was said at 16 Stops, two days after he had signed it off.
+- **Taken**: the coordinator's, `ready_task_named`.
+- **Reopens**: a task told to him that the coordinator's tree shows answered.
+
+## Where the rule on a held task belongs (2026-12-25, 528 T66)
+
+- **Weighed**: this decision, `GM_ESCALATIONS_FILTERED`, `COORDINATOR_KEPT_AWAKE`, and `DECISION_RECORDED_WHERE_MADE`, the group the
+  survey listed it in.
+- **Taken**: this decision: it is `kept_named`'s rule, that he is told what waits for him, at a later moment.
+- **Rejected**: `GM_ESCALATIONS_FILTERED`: it says what may reach him, not when he must be told.
+- **Rejected**: `COORDINATOR_KEPT_AWAKE`: it shares the Stop alone.
+- **Rejected**: `DECISION_RECORDED_WHERE_MADE`: a task becoming his is no decision.
+- **Reopens**: a change to `kept_named` that leaves this rule standing for another reason.

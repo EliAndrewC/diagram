@@ -11,3 +11,9 @@ A decision is written down where it is made, an option declined or a limit accep
 - `measurement_named`: a push whose delta saves a measurement under `docs/records/measurements/` that no decision and no audit entry
   names. Instead: write the entry, adopted, declined or left for more data, naming its path. **Escape**: `AUDIT_ENTRY_OK="<reason>"`,
   two words and eight characters or more, for a measurement whose entry cannot come with it.
+- `changed_exit_cites_rule`: a refusal or numeric setting of the tooling that a change adds or alters, citing its decision by name alone.
+  `check process-idents --delta` refuses it. Instead: cite `<IDENT>.<rule>` above it, a rule on that decision's card, a new one added
+  there first. No escape.
+- `changed_rule_in_same_hand_in`: a hand-in that adds, alters or removes such a refusal or setting while its decision's `history.md`
+  does not change with it, naming the task. Instead: write the entry, and the rule on the card where it moved. **Escape**: where no
+  rule's behavior changed, a line of the message, `Rule unchanged: <IDENT> - <why>`, the why two words and eight characters or more.

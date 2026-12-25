@@ -13,6 +13,10 @@
       "what": "l7r-gate check audit-register (rust/gate/crates/checks/src/checks/audit_register/measured.rs), at the push"
     },
     {
+      "kind": "tool",
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs finds each refusal and setting a change alters and refuses a bare citation; rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs refuses the hand-in"
+    },
+    {
       "kind": "checklist",
       "what": "question 7 of docs/process/performance-checklist.md"
     }
@@ -21,6 +25,16 @@
     {
       "kind": "tool",
       "what": "the audit entries of each kind, counted by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
+      "why": "how a diff git broke off and a refusal under no condition are read"
+    },
+    {
+      "tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
+      "why": "the order in which removed refusals are listed"
     }
   ]
 }
