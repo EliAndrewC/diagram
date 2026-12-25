@@ -481,7 +481,8 @@ fn a_crate_the_check_neither_names_nor_builds_is_set_apart() {
 }
 
 // What the checks read as text alone stands beside the code: a plan section, a process note, a crate's own notes. A setting does not,
-// nor does a file placed nowhere.
+// nor does a file placed nowhere, nor one whose name has another character where a placed one has its dot: an awk that reads the escape
+// out of the pattern takes any character there, and warns on the answer (main r720).
 // Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
 #[test]
 fn a_file_is_code_unless_it_is_placed_beside_it() {
@@ -489,7 +490,7 @@ fn a_file_is_code_unless_it_is_placed_beside_it() {
         "among",
         r#"
         aside rust/c
-        files=$(printf '%s\n' specs/x/plan.md docs/process/x.md rust/a/CLAUDE.md rust/a/guide/1.md rust/c/src/lib.rs docs/settings/x.json rust/cc/lib.rs rust/a/x.md new Makefile)
+        files=$(printf '%s\n' specs/x/plan.md docs/process/x.md rust/a/CLAUDE.md rust/a/guide/1.md rust/c/src/lib.rs docs/settings/x.json rust/cc/lib.rs rust/a/x.md rust/a/CLAUDE-md rust/a/guide/1-md new Makefile)
         echo beside:; among "${BESIDE[@]}" <<< "$files"
         echo settings:; among docs/settings <<< "$files"
         echo code:; among "${CODE[@]}" <<< "$files"
@@ -506,6 +507,8 @@ fn a_file_is_code_unless_it_is_placed_beside_it() {
             "code:",
             "rust/cc/lib.rs",
             "rust/a/x.md",
+            "rust/a/CLAUDE-md",
+            "rust/a/guide/1-md",
             "new",
             "Makefile",
         ],

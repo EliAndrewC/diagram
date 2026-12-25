@@ -23,3 +23,47 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 10. **Before moving a constant.** n/a.
 11. **Before fitting things into room.** n/a.
 
+
+### T57 repair r720 (snapshot check-4000 red in rust/guard/builders test, develop red there alone)
+
+- **Approach**: the red tests, all of `last_run_hooks` (`rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs` and `e2e.rs`; both files last
+  changed by T57, comments alone, the cases themselves being 491 T25's) read a warning of `awk` in the answer of `scripts/gates/last-run.sh`.
+  **The cause**: `among`, the script's test of whether a file is code or stands beside it, hands `awk` its two patterns by `-v`. `awk` reads
+  escapes in a `-v` value before the pattern is one. `mawk`, the container's `awk` until 2026-12-25 11:50, leaves the unknown escape `\.` as
+  it is; `gawk`, installed then and `awk` since, makes it a bare `.` and warns. So the fault is the script's, and it is more than the
+  warning: under `gawk` a dot in a placed name takes any character, and `rust/a/CLAUDE-md` would be no code.
+  **The fix**: the two patterns reach `awk` by its environment (`ENVIRON`), whose values no `awk` reads escapes in. Nothing is asked of which
+  `awk` the container has, and no warning is hidden.
+  **Its test**: `a_file_is_code_unless_it_is_placed_beside_it` also asks two names with another character where a placed one has its dot
+  (`rust/a/CLAUDE-md`, `rust/a/guide/1-md`), which are code. The red tests stay as they are otherwise.
+  **Every other site**: observed 2026-12-25, method: every `awk -v` that `git grep` finds in the Makefile and the shell scripts read by hand,
+  and 85 `awk` programs of `scripts/` and `tests/hooks/` parsed by `gawk`. No other `-v` hands over a pattern (they carry numbers, times, keys,
+  paths and names), and no program run there holds an escape `gawk` warns on.
+
+  Rule unchanged: CHECK_OUTLIVES_ITS_CALL - what counts as code and what stands beside it is what its rule says already.
+
+### T57 Approach (checklist part A)
+
+1. **The goal, in the world.** A builder's check is followed, kept or started over by the files it really reads, whichever `awk` the container
+   has, and develop is green again.
+2. **The constraints.** What `among` answers for every path stays what it was under `mawk`; `last-run.sh` prints nothing of its own beside
+   its answers.
+3. **Where each comes from.** O: the gate's output (`check-4000.log`, `check-4000-develop.log`), `/var/log/apt/history.log` for the install,
+   and one pattern given to both programs each way. The constraints are the existing tests' own assertions.
+4. **Do they describe the world here?** Yes: `gawk -v` was seen to take `axb` for `^a\.b$` and warn; by `ENVIRON`, `gawk` and `mawk` both take
+   `a.b` alone.
+5. **The order.** At once: the promotion to develop waits on it.
+6. **The exits.** Green: the crate's tests pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled
+   through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks CRATE="rust/guard/builders"` green with `gawk` as `awk`.
+10. **Before moving a constant.** N/A.
+11. **Before fitting things into room.** N/A.
+12. **Before any fix.** It breaks a check: the correctness tier's test of this crate, on develop and staging alike.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
