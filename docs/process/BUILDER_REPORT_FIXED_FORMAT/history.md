@@ -29,3 +29,12 @@
 - **Measurements**: whether the reports keep the form
   - `2026-12-22T22-18-38Z`: of 2,887 reports, median 2,818 bytes, longest 10,530; each older field stands in 2,876 or more,
     `NOT BUILT`, two days old, in 301
+
+## A gate on the unbuilt parts, or the field alone (2026-12-25, 499 T63)
+
+- **Weighed**: a refusal at the hand-in where a part of the task line is not accounted for, against the field as it stands.
+- **Taken**: the field alone; no rule changed. With it 2 of 40 tasks were silent on a part, 5 of 40 before
+  (`docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md`).
+- **Rejected**: the refusal. All 40 reports held the field, so a check that it is there refuses none, and a tool cannot tell that a clause was
+  overlooked.
+- **Reopens**: a silent part that costs a duplicate task or a defect, or 5 or more silent tasks in a later 40.

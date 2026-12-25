@@ -1,0 +1,11 @@
+kind	tasks	parts	built	filed	dropped	plan-only	unsaid	silent parts	tasks with one
+speed/tooling	8	22	21	0	0	1	0	1	1
+local/tooling	23	60	51	3	6	0	0	0	0
+structural/tooling	4	12	11	1	0	0	0	0	0
+mechanism/tooling	5	21	17	1	2	0	1	1	1
+all	40	115	100	5	8	1	1	2	2
+of them said nowhere at all, a part: 1 of 115 = 0.9% (95% 0.2 to 4.8)
+of them said nowhere at all, a task: 1 of 40 = 2.5% (95% 0.4 to 12.9)
+silent in report and commit, a part: 2 of 115 = 1.7% (95% 0.5 to 6.1)
+silent in report and commit, a task: 2 of 40 = 5.0% (95% 1.4 to 16.5)
+not built here, a part: 15 of 115 = 13.0% (95% 8.1 to 20.4)

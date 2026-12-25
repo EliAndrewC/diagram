@@ -774,6 +774,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T63 (the parts of a task left unsaid, counted again with the NOT BUILT field live)": {
+   "sha256": "aff8a7da165d9cd66590aa5c70e4d99d1fe80e04a4b5c87585dd37e523d3ecec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "54d6d705a7c13da6f9cc88c26377f46abee715c8ca09457ada67a00e435646f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5447,6 +5459,46 @@
      "summary": "Done is shown by a suite case for each of the three builds through a stand-in Phase writer, with T55's real event lines as the evidence that a real cargo writes the JSON",
      "class": "within",
      "why": "How the work is shown to be done; it drops none of the asked builds."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T63 (the parts of a task left unsaid, counted again with the NOT BUILT field live)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T63-D1",
+     "summary": "No gate at the hand-in for the NOT BUILT field",
+     "class": "within",
+     "why": "The task line asks for exactly this decision to be made from the recount, either way; no words of the GM's in request.md ask for a gate."
+    },
+    {
+     "id": "T63-D2",
+     "summary": "The population is code tasks that reached develop with a report since the field landed; docs kinds and tasks with no report left out",
+     "class": "within",
+     "why": "The line asks for 40 landed code tasks once the field has run. A task with no report cannot show the field, and the exclusion is stated. With validation off, develop is where tasks land."
+    },
+    {
+     "id": "T63-D3",
+     "summary": "40 tasks drawn at random, ruled by 489 T92's test of silence, ruling words and tally",
+     "class": "within",
+     "why": "The line says to redraw 40 as 489 T92 did."
+    },
+    {
+     "id": "T63-D4",
+     "summary": "The report format's 'left until this line has run' becomes the outcome; history.md and two audits record it; no field, step or code changed",
+     "class": "within",
+     "why": "Records the decision the line asks for, where the documents say it is pending; BUILDER_REPORT_FIXED_FORMAT.unbuilt_named stands as it is."
+    },
+    {
+     "id": "T63-D5",
+     "summary": "The gate is reopened by a silent part that costs a duplicate task or a defect, or a later 40 with 5 or more silent tasks",
+     "class": "within",
+     "why": "States when the decision is revisited; it takes nothing away from what was asked."
     }
    ]
   }

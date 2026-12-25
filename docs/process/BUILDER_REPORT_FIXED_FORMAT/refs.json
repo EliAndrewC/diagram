@@ -24,6 +24,7 @@
   ],
   "named_by": [
     "docs/process/audits/builder-report-format.md",
+    "docs/process/audits/review-tier.md",
     "docs/process/process-decisions/part-1.md",
     "scripts/container/builder-report-format.md"
   ],
@@ -51,6 +52,10 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "494 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "499 T63"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -87,6 +92,66 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-results.md",
       "name": "405 T32"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/commands.txt",
+      "name": "docs/records/measurements/2026-12-18/489-t92-left-undone"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md",
+      "name": "docs/records/measurements/2026-12-18/489-t92-left-undone/results.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md",
+      "name": "489 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md",
+      "name": "494 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md",
+      "name": "497 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md",
+      "name": "499 T63"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md",
+      "name": "501 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md",
+      "name": "501 T91"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md",
+      "name": "502 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md",
+      "name": "522 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/rulings.tsv",
+      "name": "494 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/rulings.tsv",
+      "name": "501 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/rulings.tsv",
+      "name": "501 T75"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/rulings.tsv",
+      "name": "523 T33"
     }
   ],
   "rules": [

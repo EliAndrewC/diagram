@@ -58,7 +58,8 @@ blocks, each answered in text (`docs/process/PLAN_REVIEWED_BEFORE_TICK/`, its `b
 What a builder leaves undone without saying (489 T92, 2026-12-18), over 40 of the 424 code tasks landed since the batch review went
 off: 5 of 40 tasks (95% interval 5.5 to 26.1%) and 8 of 112 parts were left out with the report and the commit silent. The plan
 section or a test file explained 7 of the 8, the plan review had named 6, and the one cost found was a duplicate task. Adopted: one
-`NOT BUILT` line in the report format, filed as 494 T42. Left for more data: a gate at the hand-in, until that line has run. The batch
+`NOT BUILT` line in the report format, filed as 494 T42. A gate at the hand-in was left until that line had run, and refused on
+the recount (499 T63, 2026-12-25: 2 of 40 tasks silent; `docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md`). The batch
 review stays off, as the GM settled on 2026-12-18 (`docs/records/measurements/2026-12-18/489-t92-left-undone/results.md`).
 
 Whether the plan review is worth its cost (494 T14, 2026-12-25, the GM's question of 2026-12-17: a small tweak, or ripping the plan

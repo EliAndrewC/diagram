@@ -1,0 +1,10 @@
+# run in the repository on 2026-12-25; the reports are in the common git directory and not versioned
+B=docs/records/measurements/2026-12-18/489-t92-left-undone
+# the population: B/sample.py with its `shas` loop over lane.jsonl replaced by develop's own commits,
+#   shas={l.split()[0]:(l.split()[1],"develop") for l in git("log","--no-merges","--format=%H %cI",f"--since={since}",f"--until={until}",lane).splitlines()}
+python3 sample.py develop 2026-12-21T03:19:03Z 2026-12-25T13:00:00Z 40 49963 <dir>    # landed commits 5304, code tasks 833
+# the draw, over <dir>/population.json in its order: the tasks whose kind opens `docs/` left out (309), then those with no
+# l7r-reports/<feature>-<task>*.md (20); of the 504 left:
+#   random.seed(49963); random.sample(those, 40)                                       # sample.json
+python3 $B/tally.py rulings.tsv sample.json                                            # tables.txt
+# reports of the 40 without the field: 0
