@@ -19,6 +19,7 @@ pub const HAND_IN_REFS: &str = "refs/l7r/hand-in/";
 // while a hand-in of one of its tasks stands stopped, else the start the registry records; none where it records neither. A
 // stopped hand-in leaves the work uncommitted on `staging`'s tip with the recorded start as it was, so read from that start
 // every commit `staging` gained since would count as the tree's own.
+// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 #[must_use]
 pub fn work_base(common: &Path, tree: &Path) -> Option<String> {
     let stands = |feature: &str, task: &str| {
@@ -92,6 +93,7 @@ fn pruned(old: &str, new: &str) -> bool {
 }
 
 // Is the change of `path` from `old` to `new` comments or documents alone (either side empty where the file is new or gone)?
+// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 #[must_use]
 pub fn comments_only(path: &str, old: &str, new: &str) -> bool {
     if path == BASELINE {

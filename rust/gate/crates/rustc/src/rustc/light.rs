@@ -28,6 +28,7 @@ pub(super) fn unbuilt(tree: &dyn Fn() -> PathBuf, cmd: &str, args: &[String]) ->
 const FORMAT: &str = "format";
 
 // The refusal of `cmd` in the tree at `tree`, none in a Rust builder's or for the format.
+// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
 pub(super) fn refusal(tree: &Path, cmd: &str) -> Option<Reply> {
     if cmd == FORMAT || !l7r_base::builder_pool::is_light(tree) {
         return None;

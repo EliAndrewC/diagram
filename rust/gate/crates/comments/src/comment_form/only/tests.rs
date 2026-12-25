@@ -3,6 +3,7 @@
 use super::{comments_only, more_than, same_code};
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn each_file_s_change_is_read_by_its_kind() {
     assert!(comments_only("a/b.md", "x", "y"));
@@ -61,6 +62,7 @@ fn each_file_s_change_is_read_by_its_kind() {
 
 // ONE RULE FOR EVERY RECORD: a data file under `docs/` or `specs/` is a document wherever it stands there and whatever its name. The
 // first group is every kind the conversion trials met as code, one at a time; the second, kinds no trial had met.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_data_file_of_the_documents_is_read_as_a_md_is() {
     for path in [
@@ -109,6 +111,7 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
     }
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_script_a_saved_measurement_ran_is_read_as_a_md_is() {
     let run = "docs/process/BUILDER_TREES_FROM_POOL/measurements/results/2026-12-19T01-00-39Z";
@@ -132,6 +135,7 @@ fn a_script_a_saved_measurement_ran_is_read_as_a_md_is() {
 }
 
 // What a conversion's close-out asks of a file it may touch by its comments: a document's change is no comment there.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn the_code_alone_is_compared_where_a_document_is_no_comment() {
     assert!(same_code("a.rs", "fn f() {}\n", "fn f() {} // why\n"));
@@ -146,6 +150,7 @@ fn the_code_alone_is_compared_where_a_document_is_no_comment() {
     }
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_prune_of_the_citation_baseline_is_read_as_its_md_is() {
     // a conversion that cites a setting: `check process-idents --prune` takes its one row out
@@ -174,6 +179,7 @@ fn a_prune_of_the_citation_baseline_is_read_as_its_md_is() {
 
 // The delta read from git, in the order asked: a comment, a new document and a deleted one are none of it; code and a file that is
 // no text are.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn the_paths_that_are_more_than_comments_are_named_in_order() {
     let root = repo("comment-only-delta");

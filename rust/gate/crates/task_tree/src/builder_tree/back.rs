@@ -29,6 +29,7 @@ pub const WAIT_BACK: &str = "wait-back";
 
 // `held`'s tree turned back, its work measured from commit `since`, for the `code` paths that are more than comments: what was said, or
 // why its work could not be kept - the tree then as it stood and still held.
+// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 pub fn turned_back(
     p: &Pool,
     held: &Tree,

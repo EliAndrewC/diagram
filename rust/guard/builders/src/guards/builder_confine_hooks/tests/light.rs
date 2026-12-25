@@ -10,6 +10,7 @@ use l7r_base::light_builds::BUILDS;
 use super::super::light::builds;
 use super::{put, refusal, world};
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 #[test]
 fn a_light_builder_s_builds_are_refused_and_a_rust_builder_s_pass() {
     let w = world("light", &["T06"], "");
@@ -59,6 +60,7 @@ fn a_light_builder_s_builds_are_refused_and_a_rust_builder_s_pass() {
     }
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 #[test]
 fn a_mention_builds_nothing() {
     assert_eq!(builds("echo 'cargo test'; grep rust-test Makefile"), None);
@@ -124,6 +126,7 @@ fn built(makefile: &str) -> BTreeSet<String> {
     out
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 #[test]
 fn a_rust_step_that_compiles_nothing_is_no_build() {
     let step = |s: &str| built(&format!("t:\n\tb=\"$$(\"$$g\" rust {s})\"\n")).contains("t");
@@ -135,6 +138,7 @@ fn a_rust_step_that_compiles_nothing_is_no_build() {
     }
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 #[test]
 fn the_list_is_the_makefile_s() {
     let at = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../Makefile");

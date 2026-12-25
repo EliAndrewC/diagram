@@ -86,6 +86,10 @@
     "docs/process/CONCERN_NEEDS_OWN_IDENT/why.md",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/CLAUDE.md",
+    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
@@ -663,6 +667,10 @@
     {
       "file": "Makefile",
       "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/CLAUDE.md",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
     },
     {
       "file": "docs/process/claims-index.json",

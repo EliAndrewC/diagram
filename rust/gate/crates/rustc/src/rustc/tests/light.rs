@@ -4,6 +4,7 @@ use std::path::Path;
 
 use super::super::light::{refusal, unbuilt};
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 #[test]
 fn a_light_tree_refuses_every_step_but_the_format() {
     let light = Path::new("/d/.worktrees/light2");
@@ -21,6 +22,7 @@ fn a_light_tree_refuses_every_step_but_the_format() {
     assert!(refusal(light, "format").is_none());
 }
 
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 #[test]
 fn the_delta_s_readers_answer_in_a_light_tree() {
     let light = || Path::new("/d/.worktrees/light1").to_path_buf();

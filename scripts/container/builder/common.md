@@ -73,6 +73,9 @@ file runs the default. A fix-up's `PROCEDURE <name>: <tasks>.` line names the ba
 THE FLOW TEST (486 T17, plan D1; spec US3 scenario 7): a change to the lane, the hand-in, the filing, the promotion, the
 landing, the ejection or the tick extends `rust/gate/crates/lane/src/flow/tests/` with the case it changes or adds, in its own commit.
 
+<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there -->
+<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back -->
+<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back -->
 A LIGHT TREE (497 T09; your brief says `LIGHT TREE`, its directory is `light<N>`): nothing compiles there. Change documents and comments
 alone, checked by `make builder-checks CRATE=`. Where the task needs code, run `make builder-done` as it stands: it keeps the work, frees
 the tree and gives the task to a Rust builder; report `turned back`, nothing owed, and end. A process-decision conversion is never turned

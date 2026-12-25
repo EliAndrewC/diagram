@@ -1,0 +1,30 @@
+{
+  "label": "RULED",
+  "summary": "A light builder's tree compiles nothing, so it hands in documents and comments alone",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "over 5 of the last 50 tasks handed a light tree turned back (10%, a GUESS; 19 of 502 on 2026-12-25), or code handed in from a light tree"
+    }
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/builders/src/guards/builder_confine_hooks/light.rs refuses a builder's command that compiles in a light tree"},
+    {"kind": "tool", "what": "rust/gate/crates/rustc/src/rustc/light.rs refuses every compiling step of l7r-gate rust there"},
+    {"kind": "tool", "what": "scripts/gates/l7r-gate.sh runs develop's kept build there and refuses a program of which none is kept"},
+    {"kind": "tool", "what": "rust/gate/crates/land_hand_in/src/hand_in/light.rs turns back or refuses a hand-in of more than documents and comments"}
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the pool log's light-back lines over the tasks handed a light tree, and the guard log's light-build refusals by what was refused, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/comments/src/comment_form/tests.rs", "why": "how a Rust comment is found, read and rewritten, and which files open a comment with what, the lexer's own corners"},
+    {"tests": "rust/gate/crates/lane/src/flow/tests/light.rs", "why": "which light task the runner offers next and how it is briefed, MEASURED_MAX_BUILDERS's and BUILDER_SCHEDULING_POLICY's to say"},
+    {"tests": "rust/gate/crates/task_tree/src/builder_tree/back.rs", "why": "how a task's name is split from its feature's in the pool log's lines, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/task_tree/src/builder_tree/tests/back.rs", "why": "the work of a task that waits on another, kept the same way by the same file, no light tree's"},
+    {"tests": "tests/hooks/test-builder-confine-hooks.sh", "why": "the same guard's other refusals: where a builder writes, how it reads a plan or a large file, how it waits for a review"}
+  ]
+}

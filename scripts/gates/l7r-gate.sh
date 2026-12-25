@@ -213,6 +213,7 @@ own_detached() {
 # wait. The search and browser programs (embed, browser) are kept the same way, in a place of their own (`tools_side_build`). The drawing
 # programs (mode-a, hamlet) are engines and stay their tree's, but a light tree's, which is refused (497 T09, 501 T23). A call with the
 # target or cargo seam and no `L7R_TOOLS_DIR` is a test's fixture.
+# PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 SEAM= TOOLS_OWED=; [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ] || SEAM=1
 TOOLS_WHICH=own SIDE=; case $SHARED in l7r-embed|l7r-browser) SIDE=1 ;; esac

@@ -1280,6 +1280,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T49": {
+   "section_sha256": "55133cf505f61bffe71dd607f2d4d9c32ae99bacde4afa6ee7e21e841988b90c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-T49a",
+     "summary": "Three rules, one per survey finding; what counts as a document or comment and the commit the work is read from stand in why.md as bounds of code_turned_back",
+     "class": "within",
+     "why": "All 3 findings the task line names become rules; the bounds are still documented, so nothing found is dropped (FR-003)."
+    },
+    {
+     "id": "D-T49b",
+     "summary": "An ident of its own rather than rules under MEASURED_MAX_BUILDERS, BUILDER_TREES_FROM_POOL or WHO_MAY_WRITE_WHERE",
+     "class": "within",
+     "why": "The request asks for a new ident or new rules, and for a check whether another decision already holds it; the plan makes that check against the three neighbors and says what each decides."
+    },
+    {
+     "id": "D-T49c",
+     "summary": "Cited at the guard, compiling steps' refusal, wrapper, hand-in, comments rule, turn-back and common.md, and in their tests; the rest listed in ident.json with why",
+     "class": "within",
+     "why": "The request asks for annotation in code and documentation; every carrier the plan names is cited, and the remaining sites are accounted for by name with a reason, not silently left (FR-005)."
+    },
+    {
+     "id": "D-T49d",
+     "summary": "First measurement from the pool's and guard's logs, with a trigger labeled a GUESS",
+     "class": "within",
+     "why": "Documents the current state; the figures carry dates and method, and the unsourced trigger is labeled as such rather than given a reason (FR-004)."
+    },
+    {
+     "id": "not-fixed-here",
+     "summary": "The guard's 12 refusals of commands that compile nothing are filed as 527 T72, not fixed in this task",
+     "class": "within",
+     "why": "The GM asked for this 'as a documentation task' and FR-006 allows documentation and comments alone; the fault is filed with a landing point (before T93), not dropped."
+    },
+    {
+     "id": "approach-constraints",
+     "summary": "Findings re-read in code and sources, comments and documents alone, reasons only from an opened source, the GM's words named and not quoted",
+     "class": "within",
+     "why": "Follows FR-003, FR-004 and FR-006; naming rather than quoting the GM's words takes nothing from what was asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2559,6 +2603,52 @@
      "summary": "Done is process-idents passing, each rule cited and test-named, and no finding without an outcome; one hand-in",
      "class": "within",
      "why": "It matches SC-001 and SC-002 and leaves out no finding of the group."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T49 (LIGHT_BUILDER_COMPILES_NOTHING: what a light builder's tree may run and hand in)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T49a",
+     "summary": "Three rules, one per survey finding; what counts as a document or comment and the commit the work is read from stand in why.md as bounds of code_turned_back",
+     "class": "within",
+     "why": "All 3 findings the task line names become rules; the bounds are still documented, so nothing found is dropped (FR-003)."
+    },
+    {
+     "id": "D-T49b",
+     "summary": "An ident of its own rather than rules under MEASURED_MAX_BUILDERS, BUILDER_TREES_FROM_POOL or WHO_MAY_WRITE_WHERE",
+     "class": "within",
+     "why": "The request asks for a new ident or new rules, and for a check whether another decision already holds it; the plan makes that check against the three neighbors and says what each decides."
+    },
+    {
+     "id": "D-T49c",
+     "summary": "Cited at the guard, compiling steps' refusal, wrapper, hand-in, comments rule, turn-back and common.md, and in their tests; the rest listed in ident.json with why",
+     "class": "within",
+     "why": "The request asks for annotation in code and documentation; every carrier the plan names is cited, and the remaining sites are accounted for by name with a reason, not silently left (FR-005)."
+    },
+    {
+     "id": "D-T49d",
+     "summary": "First measurement from the pool's and guard's logs, with a trigger labeled a GUESS",
+     "class": "within",
+     "why": "Documents the current state; the figures carry dates and method, and the unsourced trigger is labeled as such rather than given a reason (FR-004)."
+    },
+    {
+     "id": "not-fixed-here",
+     "summary": "The guard's 12 refusals of commands that compile nothing are filed as 527 T72, not fixed in this task",
+     "class": "within",
+     "why": "The GM asked for this 'as a documentation task' and FR-006 allows documentation and comments alone; the fault is filed with a landing point (before T93), not dropped."
+    },
+    {
+     "id": "approach-constraints",
+     "summary": "Findings re-read in code and sources, comments and documents alone, reasons only from an opened source, the GM's words named and not quoted",
+     "class": "within",
+     "why": "Follows FR-003, FR-004 and FR-006; naming rather than quoting the GM's words takes nothing from what was asked."
     }
    ]
   }

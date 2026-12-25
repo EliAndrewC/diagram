@@ -21,6 +21,7 @@ static CARGO: Lazy = Lazy::new(
     },
 );
 
+// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
 // What `cmd` runs that builds: `make <target>`, `cargo` or `rustc`; none for a mention.
 pub(crate) fn builds(cmd: &str) -> Option<String> {
     let target = invoked(cmd)
@@ -46,6 +47,7 @@ mod tests {
     use super::{builds, CARGO};
 
     // A hook call is a process of its own, so a command that names neither cargo nor rustc builds no pattern here.
+    // Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
     #[test]
     fn the_cargo_pattern_is_built_only_for_a_command_that_names_it() {
         for cmd in ["ls -la docs", "make format", "git status"] {
