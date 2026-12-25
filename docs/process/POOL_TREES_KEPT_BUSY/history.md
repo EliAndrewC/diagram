@@ -63,7 +63,9 @@
 - **Weighed**: the repair started whatever the memory, against waiting as the runner's own, or handed to the session.
 - **Rejected**: started: every other builder's start asks the memory, and a stalled container slows all of them. The session: it would be
   woken for a start that only time clears, and could brief a second builder beside the runner's.
-- **Taken**: `runner_dispatches`: it waits, marked the runner's, and is briefed before any new pick.
+- **Taken**: `runner_dispatches`: it waits, marked the runner's, and is briefed before any new pick. A builder restarted for a joined
+  ejection asks no memory, since it takes the place of the one just stopped (the head of
+  `rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs`).
 - **Reopens**: a repair that waits past an hour while the pool's builders fill the memory, on more than 2 of the last 50 landed tasks
   (each figure a GUESS).
 

@@ -7,8 +7,8 @@ the two are kept apart.
   standalone tasks are one series of ids, so they share one.
   - The 120 s, `LOCK_WAIT_S`, is a GUESS. It is meant to outlast two runs of the quick checks and the filing's own way onto `staging`, and
     still to refuse a holder that hangs. It falls short: a filing's whole call takes a median of 45.5 s and one in ten takes 106 s or
-    more, so a filing behind others that are still working is refused too, 12 of them from 2026-12-21 to
-    2026-12-25, beside 152 filings made.
+    more, so a filing behind others that are still working is refused too, 12 of them beside 152 filings made. These figures are of
+    2026-12-21 to 2026-12-25, from the run `measurements/results/2026-12-25T07-30-00Z/`; a call's time is an upper bound on the lock's hold.
 - `id_past_every_branch`: the coordinator's tree is not moved when a builder's work reaches `staging`, so it can lack an id that
   `staging` or `develop` holds, and the filing would stop there on a taken id. Nothing is fetched under the lock, so what another
   machine filed is not seen: the rule holds for one repository on one machine, as the builders' trees are.

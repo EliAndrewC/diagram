@@ -42,4 +42,4 @@ filing may be its cure. A check that reads the whole tree is asked only where th
 and most filings write task lines alone; its finding names no one directory to hold, so it stops the filing. The audit register's escape
 is that check's own, asked here as at a hand-in; no other check of the filing has one to honor. The closing check needs the code's claims,
 so it runs in a detached worktree of that commit, made only for a filing that reads closed (3.4 s to add one, measured on 2026-12-06's
-repository of 23,403 files).
+repository of 23,403 files: `history.md`, the entry of 2026-12-07).

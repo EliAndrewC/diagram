@@ -469,6 +469,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "451 T313"
     },
     {
@@ -1006,6 +1010,14 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/03.md",
       "name": "489 T98"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/03.md",
+      "name": "490 T02"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/03.md",
+      "name": "490 T62"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/03.md",
@@ -1938,6 +1950,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/results/2026-12-17T02-45-00Z/counts.tsv",
       "name": "485 T126"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
+      "name": "docs/process/audits/run-briefing-lock.md"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",

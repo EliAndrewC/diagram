@@ -28,5 +28,5 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
     landing with nobody to ask, and a guessed type would look right.
 - `malformed_reported`: a task dropped from a list because its file does not read is work nobody knows is open.
   - A known field given twice is malformed, since no tool could tell which value was meant.
-- `line_still_read`: over a thousand open tasks were lines when the default changed, and they are to move once, by a script, at a quiet
-  moment. Until then a tool that read one form alone would miss half the work.
+- `line_still_read`: the open tasks were lines when the default changed, and they are to move once, by a script, at a quiet moment. Until
+  then a tool that read one form alone would miss half the work.

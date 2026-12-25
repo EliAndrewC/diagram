@@ -92,7 +92,8 @@
 - **Rejected**: the push alone: 449's closing report went spec-only through the filing, and lane-254's push refused the whole
   batch, nothing ejected (477 T34); the tree at its own commit: the next filing conflicted on the held spec.md (477 T41),
   and a filing from a held tree did so too (477 T44).
-- **Taken**: `filing_holds_back` holds a closing that owes, and the held directory stays the filing tree's.
+- **Taken**: `filing_holds_back` holds a closing that owes, and the held directory stays the filing tree's. The closing check's worktree took
+  3.4 s to add on 2026-12-06's repository of 23,403 files (477 T34's commit `a4cc620cd5`).
 - **Reopens**: unexplained: 477 T34, T41 and T44 name none.
 
 ## 2026-12-12: a reviewer note pointing into a held directory (477 T415)

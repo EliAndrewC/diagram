@@ -1,8 +1,8 @@
 A session that has traced a defect knows more about it than anyone will later. Left alone, or put to the GM as a question, that
 knowledge is lost and the defect stays.
 
-- **`fixed_here`: the cause is in view and the tests are open.** It covers the code being worked on and stops there, because a fix
-  in other files brings conflicts and reviews the work at hand did not need.
+- **`fixed_here`: the cause is in view and the tests are open.** It covers the code being worked on and stops there; no source gives a
+  reason for stopping.
   - A check's finding on text the change did not write is an exception even in a file the change edits: fixes of such notes set off
     round after round of checks and changes that mostly found no real problem (the GM's words, which the entry in `history.md` names).
   - An old defect does not stop a push, which is another rule's matter. It is still owed an end once somebody has seen it.

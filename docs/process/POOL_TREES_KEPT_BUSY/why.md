@@ -6,12 +6,12 @@ queue is a file code reads, and the tooling, not the session's memory, says when
 - **`queue_file`: a queue code reads can be judged.** An entry's state - landed, built, in flight, waiting on what, READY - is
   computed from the task boxes, the pool's log and its registry, never written. Two words have a place, the tasks and the kind
   `make builder-brief` takes; every other field is named, in any order, so a missing or misspelled one is refused by name and line.
-  A line stays until its task lands, since removing it renames the entries after it. `make queue` lists it, saying how long each
-  waiting line has held (by its line's last commit), and `make queue-add` appends a line read back through the same parser. It
-  refuses, the line named: a second line of an entry already open; one whose tasks overlap an open entry of its kind (another
-  kind of the same task, a closing half after its build half, is appended); a `waits=GM` no open GM question names; a
-  `waits=lane:` naming no batch or repair; and a `PROCEDURE=` that differs from the procedure its task line names. These
-  refusals have no escape: mend the line, or name the open entry's other kind.
+  A line stays until its task lands, since removing it renames the entries after it (`history/01.md`). `make queue` lists it, saying how
+  long each waiting line has held (by its line's last commit), and `make queue-add` appends a line read back through the same parser. It
+  refuses, the line named: a second line of an entry already open; one whose tasks overlap an open entry of its kind (another kind of the
+  same task, a closing half after its build half, is appended); a `waits=GM` no open GM question names; a `waits=lane:` naming no batch or
+  repair; and a `PROCEDURE=` that differs from the procedure its task line names. These refusals have no escape: mend the line, or name the
+  open entry's other kind.
 - **`ready_entry`: two builders on the same files cannot land apart.** The second is held until the first lands, so an entry overlapping a
   task that holds a tree (`overlap_by_crate`) is not READY; `waits=` names what it waits on - a task (another feature's as
   `<feature>:T<n>`), the GM, a lane batch, the session - and adds to the wait clauses of its task line (`after T1`, `a full day after
@@ -62,7 +62,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   task's box is ticked (at the next ranking), when a builder's tree is taken for the task (the go acted on), or at `make pool-hold
   CLEAR=1`. A lane repair is held by its id alone (`TASKS=r224`), never by its task's name: a repair is the batch's critical path, so only
   a hold naming it sets it aside, and one that does keeps it out of the repairs the count lets past. `make pool-hold`'s file that does not
-  parse holds nothing: a hold only silences a wake, so failing open costs one wake naming the pick.
+  parse holds nothing: a hold only silences a wake, so failing open costs one wake naming the pick (the head of `pool_hold.rs`).
 - **`no_handout_passes`: a wake over a pick no handout would serve forces a turn that decides nothing.** The walk asks each pick the one
   decision `make builder-tree` makes - the coordinator's own commits its hand-in's base lacks, then the builder count - and offers none
   where every pick would be refused. Two picks pass the count: an owed lane repair, the critical path of its batch, and the task that
@@ -90,16 +90,15 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   tooling or bug filing joins the list's end because a filed fix is worked at once by the GM's rule; a builder's filing is a listed
   task's follow-up, which `FOLLOW`'s depth and cap govern; any other waits for the GM's go, the list being his chosen set. A close-out's
   fix round is held though the session files it: on the list the runner could brief it first, and the close-out would stop at its own
-  brief, which lifts the hold as it takes the tree. `make prioritize` moves a task to the head, with what it waits on; its follow-ups join
-  beside it, not at the end, and with no run standing the priority list stands alone and takes them the same way. With `make
-  pool-run FOLLOW=1` a task filed by a listed task's builder joins the end instead of being held, while its parent's depth is
-  above zero, inheriting it less one (`run-follow-depth`, 2, a task's own `:<n>` in the list over it), up to `run-follow-cap`,
-  10 joined; both are the GM's defaults, unmeasured, GUESSes, and a task with a kind tag takes its kind's depth and cap,
-  `BUILDER_SCHEDULING_POLICY`'s. Past the cap the next follow-up is held as
-  any filing, said as past the cap, and the run goes on with its list: the cap limits which follow-ups are worked, never the
-  list the GM named. A list whose every task is done hands out nothing else until a new list, `CLEAR=1` or `make pool-resume`;
-  the runner says it twice, on `develop` as a wake asking for the next list and on main as information that wakes no one, and a
-  list set again before it lands keeps that landing's saying owed.
+  brief, which lifts the hold as it takes the tree (`history/03.md`). `make prioritize` moves a task to the head, with what it waits on; its
+  follow-ups join beside it, not at the end, and with no run standing the priority list stands alone and takes them the same way. With `make
+  pool-run FOLLOW=1` a task filed by a listed task's builder joins the end instead of being held, while its parent's depth is above zero,
+  inheriting it less one (`run-follow-depth`, 2, a task's own `:<n>` in the list over it), up to `run-follow-cap`, 10 joined; both are the
+  GM's defaults, unmeasured, GUESSes, and a task with a kind tag takes its kind's depth and cap, `BUILDER_SCHEDULING_POLICY`'s. Past the cap
+  the next follow-up is held as any filing, said as past the cap, and the run goes on with its list: the cap limits which follow-ups are
+  worked, never the list the GM named. A list whose every task is done hands out nothing else until a new list, `CLEAR=1` or `make
+  pool-resume`; the runner says it twice, on `develop` as a wake asking for the next list and on main as information that wakes no one, and
+  a list set again before it lands keeps that landing's saying owed.
 - **`refused_task_carried`: a task refused for a passing want, such as memory, and left off the next list would never be briefed again.**
   Setting a list again is no choice to drop what was refused. That it is carried, not only named, is unmeasured.
 - **`dry_list_said`: only the GM lifts his hold**, so the line comes while he may still be there to ask. A task held back after a refused
@@ -114,8 +113,9 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   The setting alone decides it, on validation's runner too where promotion's starts them. A move of either ref is likely to bring the fix:
   a choice, not a measurement. At `session` the error ends the runner.
 - **`repair_one_dispatcher`: the line that marks a repair started is written only once its builder is**, so in between both paths could
-  brief it into one tree. The sweep passes a held repair over; the filing path and a resume wait up to 120 s (`WAIT_S`, a GUESS; the two
-  dispatches timed took 15 s and 12 s), then go on, the launch still refusing a tree a builder works.
+  brief it into one tree. The sweep passes a held repair over; the filing path and a resume wait up to 120 s (`WAIT_S`, a GUESS; r621's two
+  took 15 s and 12 s on 2026-12-18, `docs/process/audits/run-briefing-lock.md`), then go on, the launch still refusing a tree a builder
+  works.
 - **`runner_dispatches`: a builder's finish need not wake the coordinator to fill its tree.** At the `staged` base the runner is
   promotion's, since validation can be held or off for days (the GM, 2026-12-23); elsewhere it is validation's. With no run list it works
   the ranking, no list having to be kept filled: it starts the builders of documents and measurements too, their scripts' memory capped
@@ -123,37 +123,37 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   hands no refused task to the session, but waits longer after each refusal past the third, ten minutes at most (GUESSes). None is started
   within 2,560 MiB of the container's limit or past a 10% stall (GUESSes, the settings `start-room-mib` and `start-stall-pct`). An end that
   owes something is left unread till there is room, since it is read once, and a red promotion's repair waits as the runner's own and is
-  briefed first; one restarted for a joined ejection asks none, taking the place of the builder just stopped. With the knob `run-dispatch`
-  at `runner` (`make tiers SET=`, with its reason) the lane's runner briefs the run list's next task as a tree frees, and the run's lane
-  repairs too, a refused repair held back by its own name, never its task's; the session's own walk passes those picks over while the runner
-  lives, but a pick the runner gave back after a refusal under this list, which is the session's to brief, and names them again once no
-  runner lives; a run list set with no runner alive would start nothing, so `make pool-run` starts the runner where the lane serves
-  hand-ins. At `session`, the default (a missing or unreadable record reads it), the coordinator briefs them itself: the rule before the
-  knob, since no live run had measured the runner's dispatch. The research places are filled in the same sweep, one session at a time (the
-  GM, 2026-12-24): a pages tree with unfiled work first, since only a session finishes it, then the open research tasks, on the logged-in
-  account alone and within the same memory line; one piece of work gets two sessions (GUESS), then the coordinating session. A tree a live
-  builder works takes no second launch, from the run list or a fix-up. A run builder's end wakes the session only where its report owes it
-  something (a FOR THE SESSION item, no hand-in, no report), once; a report older than its builder's start counts as none, and a repair's
-  second end with its entry still open wakes the session naming `make repair-moot`. The runner itself ends a builder that outlives its work
-  or goes silent (`LANE_AGENT_ENDED_BY_RUNNER`), and the ends, with what follows a repair builder's, are read apart from the briefs and the
-  batch's step, so none waits for either. A refused brief is held back a minute (`LANE_RUN_RETRY_S`, 60 s, a GUESS: twelve polls, well
-  inside a builder's minutes) or until `staging` or the coordinator's `HEAD` moves, the walk going on to the next listed task; only its
-  first refusal under that list wakes the session. A run builder that stopped short with its work uncommitted in the tree its task still
-  holds is briefed again there from its report or handoff, its end then waking no one, up to twice (`RESUMES`, 2, a GUESS: the stopped
-  builders seen each needed one more). With a handoff left for the next builder that end stands in the log alone; with neither a handoff nor
-  a report it wakes, saying so. A task the session briefed, or a repair, that stopped so is briefed again by the runner before the run
-  list's next task, its earlier briefs counted. From the third stop on a fresh read-only agent, `restart-review`, decides each further
-  restart from every attempt's report and handoff, the task line and the tree's change, with no fixed maximum: a count cannot tell a task
-  nearly done from one going nowhere. It looks for evidence of progress, not for reasons to stop. On CONTINUE the runner briefs it again
-  with the review's notes; on SPLIT or STOP, or where the review fails, gives no verdict in its form or runs past `LANE_RESTART_REVIEW_S`
-  (1,800 s, a GUESS: several times what reading a few reports and a diff should take), the tree stays held and the session is woken with the
-  reasons. `make restart-override` restarts it all the same, the session's reason recorded, and `make restart-reviews` counts the verdicts
-  and the overrides. A refused hand-in is the session's to answer, never reviewed. A task under `make pool-hold` is never briefed again: the
-  session set it aside. Its tree is freed at its builder's end where it holds no change, else stays held with its work. A hold stops no
-  builder, so `make pool-hold` of a task that holds a tree names the tree and the command that does. `make run-stop` holds a task, ends its
-  builder and frees its tree where it holds no change; the runner reads that end as the session's, wakes no one and counts no attempt, where
-  a builder killed by hand reads as one that stopped short. A resume, a release of the tree, a hold and a stop of one task take the same
-  lock, so no tree is freed under a builder being started in it.
+  briefed first; one restarted for a joined ejection asks none, taking the place of the builder just stopped (`history.md`, 2026-12-23).
+  With the knob `run-dispatch` at `runner` (`make tiers SET=`, with its reason) the lane's runner briefs the run list's next task as a tree
+  frees, and the run's lane repairs too, a refused repair held back by its own name, never its task's; the session's own walk passes those
+  picks over while the runner lives, but a pick the runner gave back after a refusal under this list, which is the session's to brief, and
+  names them again once no runner lives; a run list set with no runner alive would start nothing, so `make pool-run` starts the runner where
+  the lane serves hand-ins. At `session`, the default (a missing or unreadable record reads it), the coordinator briefs them itself: the
+  rule before the knob, the one reason recorded (`history/02.md`). The research places are filled in the same sweep, one session at a time
+  (the GM, 2026-12-24): a pages tree with unfiled work first, since only a session finishes it, then the open research tasks, on the
+  logged-in account alone and within the same memory line; one piece of work gets two sessions (GUESS), then the coordinating session. A
+  tree a live builder works takes no second launch, from the run list or a fix-up. A run builder's end wakes the session only where its
+  report owes it something (a FOR THE SESSION item, no hand-in, no report), once; a report older than its builder's start counts as none,
+  and a repair's second end with its entry still open wakes the session naming `make repair-moot`. The runner itself ends a builder that
+  outlives its work or goes silent (`LANE_AGENT_ENDED_BY_RUNNER`), and the ends, with what follows a repair builder's, are read apart from
+  the briefs and the batch's step, so none waits for either. A refused brief is held back a minute (`LANE_RUN_RETRY_S`, 60 s, a GUESS:
+  twelve polls, well inside a builder's minutes) or until `staging` or the coordinator's `HEAD` moves, the walk going on to the next listed
+  task; only its first refusal under that list wakes the session. A run builder that stopped short with its work uncommitted in the tree its
+  task still holds is briefed again there from its report or handoff, its end then waking no one, up to twice (`RESUMES`, 2, a GUESS: the
+  stopped builders seen each needed one more). With a handoff left for the next builder that end stands in the log alone; with neither a
+  handoff nor a report it wakes, saying so. A task the session briefed, or a repair, that stopped so is briefed again by the runner before
+  the run list's next task, its earlier briefs counted. From the third stop on a fresh read-only agent, `restart-review`, decides each
+  further restart from every attempt's report and handoff, the task line and the tree's change, with no fixed maximum: a count cannot tell a
+  task nearly done from one going nowhere. It looks for evidence of progress, not for reasons to stop. On CONTINUE the runner briefs it
+  again with the review's notes; on SPLIT or STOP, or where the review fails, gives no verdict in its form or runs past
+  `LANE_RESTART_REVIEW_S` (1,800 s, a GUESS: several times what reading a few reports and a diff should take), the tree stays held and the
+  session is woken with the reasons. `make restart-override` restarts it all the same, the session's reason recorded, and `make
+  restart-reviews` counts the verdicts and the overrides. A refused hand-in is the session's to answer, never reviewed. A task under `make
+  pool-hold` is never briefed again: the session set it aside. Its tree is freed at its builder's end where it holds no change, else stays
+  held with its work. A hold stops no builder, so `make pool-hold` of a task that holds a tree names the tree and the command that does.
+  `make run-stop` holds a task, ends its builder and frees its tree where it holds no change; the runner reads that end as the session's,
+  wakes no one and counts no attempt, where a builder killed by hand reads as one that stopped short. A resume, a release of the tree, a
+  hold and a stop of one task take the same lock, so no tree is freed under a builder being started in it.
 - **`wake_elsewhere`: a pick reaches a stopped session by the watchdog, never by a held turn.** The watchdog asks the same walk
   of a session already stopped and idle, and wakes it naming the pick and its brief, so the pick is put to the session once it
   is idle rather than at every turn's end; a pick `decision_clears` sets aside, or any under `pause_silences`, wakes no one.

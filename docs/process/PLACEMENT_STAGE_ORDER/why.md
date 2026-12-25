@@ -10,9 +10,10 @@ A stage sees only what was laid before it, so most of what a new feature gets wr
 - **`fill_after`: the wrong order fails without a sound.** Lanes laid before the houses compete for ground with the houses they
   are for, and no rule measures the longer cluster that comes of it. The sign is a check firing on a map that looks right. Drawing
   early and painting over it only hides the overlap.
-- **`order_on_paper`: a moved stage has effects far from its diff**, and finding the order by one failure after another took four
-  rounds for one small rule. A stage added or split changes what those after it see, as a moved one does. Whether removing one is a
-  change of order is unexplained, no source saying. A stage that does two things has no one place that suits both.
+- **`order_on_paper`: a moved stage has effects far from its diff**, and finding the order by one failure after another took four rounds for
+  one small rule (the placement guide, `docs/guidance/engine/placement/part-1.md` at the parent of commit 4bbab36038). A stage added or
+  split changes what those after it see, as a moved one does. Whether removing one is a change of order is unexplained, no source saying. A
+  stage that does two things has no one place that suits both.
 
 The border: this is about where any stage runs. That the houses come before the lanes, and why, is `HOMESTEADS_PLACED_BEFORE_LANES`'s;
 that a homestead is laid whole in one stage is `HOMESTEAD_PLACED_WHOLE`'s.

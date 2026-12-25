@@ -179,6 +179,10 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements.jsonl",
       "name": "docs/records/measurements/2026-12-23/501-t19-tool-keep/keep.py"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/why.md",
+      "name": "scripts/hooks/lib/suite-build.sh"
     }
   ],
   "rules": [

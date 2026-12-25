@@ -30,7 +30,7 @@ Each tree compiled its own tools, so the machine spent its compiler on programs 
   price is a snapshot judged by the tools of the `develop` before. Validation still waits because it compares builds.
 - **`refresh_gives_way`**: its lock guards one checkout, so a waiter cannot build beside it. What it built is kept. Once in a row, or a
   develop that moves faster than a build ends would never get one.
-- **`suite_waits_no_compile`**: about 50 suites call the tree's launchers, so an edit of a shell script stood in line to compile Rust it had
-  not touched. A green got on other code says nothing of the tree's, so it is not kept.
-  None is owed then: a hand-in asks for no suite's green, and promotion runs the suite. The tree's own is built unasked for work of its own on
-  the program's code, and for the whole `make hooks-test`.
+- **`suite_waits_no_compile`**: about 50 suites call the tree's launchers (the head of `scripts/hooks/lib/suite-build.sh`, 2026-12-23), so
+  an edit of a shell script stood in line to compile Rust it had not touched. A green got on other code says nothing of the tree's, so it is
+  not kept. None is owed then: a hand-in asks for no suite's green, and promotion runs the suite. The tree's own is built unasked for work
+  of its own on the program's code, and for the whole `make hooks-test`.
