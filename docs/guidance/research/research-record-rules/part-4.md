@@ -27,8 +27,9 @@ A code comment, a doc, a spec, a modal's `Entry:` names the question's file (sin
 `research/questions/NNNN-<heading id>.html`, or `research/contents.json#<section>` for a whole section); `l7r-gate check research-pointers` fails the gate and the push on one that does not resolve or
 that names a built page, and `make fragment-move` renames a fragment with every pointer to it - the reorder or retitle
 that would otherwise strand them. The landed specs were swept too, the GM choosing on 2026-10-01 that the push's spec
-check judge a landed spec on what a push CHANGES in it; a pointer there whose heading had since been retired names its
-page's directory, the old heading kept as written.
+check judge a landed spec on what a push CHANGES in it. A pointer whose heading has since been retired, in a landed spec
+as anywhere, names the question's file that holds the matter now, or its section in `research/contents.json`, the old
+heading kept as written beside it; the old page's directory is refused.
 
 ## A question has a size (feature 250 D14, GM 2026-09-26)
 
