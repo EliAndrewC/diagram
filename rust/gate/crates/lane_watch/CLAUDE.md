@@ -20,6 +20,7 @@
 |  | `watchdog/line.rs`: the status line against the settings and the GM's priorities; `line/live.rs` its readers |  |
 |  | `watchdog/still.rs`: a command that stands still; `disk.rs` no hourly disk sweep ended; `disk/filling.rs` one that frees nothing while the disk fills |  |
 |  | `watchdog/stray.rs`: old code still run from a tree behind `develop`; tools built into a folder nobody owns |  |
+|  | `watchdog/hooks.rs`: a hook that ran past 3 seconds, with its slowest step |  |
 |  | `watchdog/guard.rs`: the watchdog's guard gone (the guard itself is `l7r_lane::lane_wake::watchdog::guard`); `restart.rs` `make watchdog-restart` |  |
 |  | `watchdog/judge.rs`: `make watchdog-report` |  |
 |  | `turns.rs`: the session's turns counted by day and cause, `make session-turns` and the status line's day past the bar |  |

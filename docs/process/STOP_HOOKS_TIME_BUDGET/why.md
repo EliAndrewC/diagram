@@ -22,6 +22,8 @@ sum. A guard that grows slow says nothing of it, and for a long time only a hand
   - One second is a GUESS, low enough to name a guard before its wait is long: a plain Bash call's whole hook took 0.1 to 0.4 s
     (2026-12-09, in this decision's `measurements.jsonl`). A guard
     between a fraction of a second and one second is therefore asked about only when someone times it.
+  - A tenth of a second is a GUESS: under it a row does not say where the second went. On a loaded machine a slow prompt can have several
+    guards under a second each, and no row named them.
   - 4 MiB is a GUESS at enough rows to compare a guard over days. One file held about 14 hours of
     rows when measured on 2026-12-25, so with the file before it a little over a day.
   - A suite's Stops would read as a session's. A timing that could fail would cost the Stop its answer.
@@ -29,3 +31,19 @@ sum. A guard that grows slow says nothing of it, and for a long time only a hand
   leave none, since without it neither the number of prompts nor their usual time can be told.
   - Why a `SubagentStop`, which is under no bar, keeps a total, and why a tool event, whose total `other_hook_asked_why` is about, keeps
     none is unexplained: no source gives a reason. A tool event's total is had only by timing the hook by hand.
+- `prompt_reads_after`: the GM waits at a prompt, and nobody waits after one. What is owed is nearly always the same as at the last
+  turn's end, so the reading made there serves.
+  - The price is that a condition come true since the last reading is named one prompt later. The Stop still reads it, and the watchdog
+    wakes an idle session on it.
+  - An item done or a ruling made since is not named, because the two small files are read at the prompt itself.
+  - Ten minutes is a GUESS, far past the longest wait seen (12 s). Without it a broken maker would leave old readings standing, unseen.
+- `slow_hook_said`: three times the GM found the prompt slow himself and said so, while the rows held it.
+  - Three seconds is a GUESS, the figure of the task that asked for it. A Stop's own second is stricter, and is passed so often on a
+    loaded machine that a wake for it would say nothing new.
+  - The transcript is read as well as the rows, since it alone holds the user-level hooks and what the launcher takes. It holds a tool
+    event's hook only where that hook said something, so a silent user-level hook of a tool event is not seen.
+  - Thirty seconds is a GUESS. On a loaded machine nearly every guard passes three seconds once, and such a run tells of the load and asks
+    nothing of the session. One run that long is said at once.
+  - Ten seconds of one prompt is a GUESS, the GM's own 'like 10 seconds'. He sits through a prompt, so the first one that long is worth a
+    wake, load or not; under it a prompt is counted like any other hook.
+  - A day is a GUESS: a quiet night is no sign that a cause was mended.

@@ -347,6 +347,8 @@
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/ident.json",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
+    "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+    "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",

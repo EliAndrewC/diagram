@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use serde_json::{json, Value};
 
+use super::reads::Reads;
 use super::{cli, hold_minutes, list, now, rulings_since};
 use crate::guards::escalation_hooks::run_cli;
 
@@ -348,6 +349,7 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
     use l7r_base::session::Session;
     use l7r_hooks::protocol::{Answer, Event};
     let d = world("arbiter");
+    l7r_base::env::set(super::reads::HOW, "now");
     l7r_base::env::set("L7R_OWED_NOW", "1000000");
     let prompt = |agent: &str| {
         let e = Event {
@@ -420,14 +422,15 @@ fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
     std::fs::create_dir_all(d.join(".worktrees/b1")).unwrap();
     owe(json!({round: {"kind": "round", "feature": "489-next"}}));
     pool("489", &["T77", "T78"]);
-    assert_eq!(arbiter(&d), None);
+    assert_eq!(arbiter(&d, &Reads::made(&d, "")), None);
     // a repair spanning features holds another feature's task under its number
     pool("494", &["T1", "489:T78"]);
-    assert_eq!(arbiter(&d), None);
+    assert_eq!(arbiter(&d, &Reads::made(&d, "")), None);
     // a free tree, another feature's T78, another task
     for (feature, tasks) in [("", &[][..]), ("494", &["T78"]), ("489", &["T7"])] {
         pool(feature, tasks);
-        assert!(arbiter(&d).is_some_and(|s| s.contains(round)), "{tasks:?}");
+        let said = arbiter(&d, &Reads::made(&d, "")).unwrap_or_default();
+        assert!(said.contains(round), "{tasks:?}");
     }
     // an ask about the plan review (REVIEW=plan) is judged as its round is; any other ask is the session's whoever holds the task
     pool("489", &["T78"]);
@@ -435,7 +438,7 @@ fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
         "ask:489-t78-third": {"kind": "ask", "feature": "489-next", "review": "plan"},
         "ask:489-T78-route": {"kind": "ask", "feature": "489-next"},
     }));
-    let said = arbiter(&d).unwrap();
+    let said = arbiter(&d, &Reads::made(&d, "")).unwrap();
     assert!(said.contains("ask:489-T78-route"), "{said}");
     assert!(!said.contains("t78-third"), "{said}");
 }
@@ -469,23 +472,27 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
     };
     let common = d.join(".git");
     l7r_lane::pool_hold::pause_as(&common, &pause("2026-12-20T16:48:00Z")).unwrap();
-    let first = note(&d, "").unwrap_or_default();
+    let first = note(&d, &Reads::made(&d, "")).unwrap_or_default();
     let both = first.contains("#1 first") && first.contains("#2 second");
     assert!(both, "{first}");
     assert_eq!(
-        note(&d, "").unwrap_or_default(),
+        note(&d, &Reads::made(&d, "")).unwrap_or_default(),
         "owed: 2 open, none due - `make owed`"
     );
     assert!(remind(&d, 86_400 * 30, "").is_empty());
     // the pause lifted, both are named again
     l7r_lane::pool_hold::resume(&common).unwrap();
     assert_eq!(remind(&d, 86_400 * 30, "").len(), 2);
-    assert!(note(&d, "").unwrap_or_default().contains("#1 first"));
+    assert!(note(&d, &Reads::made(&d, ""))
+        .unwrap_or_default()
+        .contains("#1 first"));
     // a new pause: named once more, at the Stop this time, and then not at the prompt
     l7r_lane::pool_hold::pause_as(&common, &pause("2026-12-21T10:00:00Z")).unwrap();
     assert_eq!(remind(&d, 86_400 * 60, "").len(), 2);
     assert!(remind(&d, 86_400 * 90, "").is_empty());
-    assert!(!note(&d, "").unwrap_or_default().contains("#1"));
+    assert!(!note(&d, &Reads::made(&d, ""))
+        .unwrap_or_default()
+        .contains("#1"));
     l7r_base::env::unset("USAGE_CAP_DIR");
 }
 
@@ -547,7 +554,9 @@ fn the_prompt_leaves_out_a_trigger_whose_task_is_ticked_on_staging() {
         std::fs::write(d.join(".git/arbiter-owed.json"), text).unwrap();
     };
     owe(&["T1", "T2"]);
-    assert!(arbiter(&d).unwrap().ends_with("\n  ask:500-T2-route"));
+    assert!(arbiter(&d, &Reads::made(&d, ""))
+        .unwrap()
+        .ends_with("\n  ask:500-T2-route"));
     owe(&["T1"]);
-    assert_eq!(arbiter(&d), None);
+    assert_eq!(arbiter(&d, &Reads::made(&d, "")), None);
 }

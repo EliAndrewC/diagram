@@ -22,6 +22,48 @@
       "date": "2026-12-09",
       "measurement": null,
       "at": "rust/guard/shared/hooks/src/protocol/timing.rs:ROLL_BYTES#1"
+    },
+    {
+      "name": "ROW_SECS",
+      "value": 0.1,
+      "date": "2026-12-25",
+      "measurement": null,
+      "at": "rust/guard/shared/hooks/src/protocol/timing.rs:ROW_SECS"
+    },
+    {
+      "name": "LOST_S",
+      "value": 600,
+      "date": "2026-12-25",
+      "measurement": null,
+      "at": "rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs:LOST_S"
+    },
+    {
+      "name": "SLOW_S",
+      "value": 3.0,
+      "date": "2026-12-25",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs:SLOW_S"
+    },
+    {
+      "name": "QUIET_S",
+      "value": 86400.0,
+      "date": "2026-12-25",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs:QUIET_S"
+    },
+    {
+      "name": "WORTH_S",
+      "value": 30.0,
+      "date": "2026-12-25",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs:WORTH_S"
+    },
+    {
+      "name": "PROMPT_S",
+      "value": 10.0,
+      "date": "2026-12-25",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs:PROMPT_S"
     }
   ],
   "triggers": [
@@ -38,6 +80,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/src/stop_budget.rs holds the Stop's guards to the second, run by hand alone"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs wakes the coordinating session over a hook past 3 seconds, with its slowest step"
     }
   ],
   "self_assessment": [
@@ -47,6 +93,10 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "tests/hooks/test-escalation-hooks.sh",
+      "why": "other cards' rules; the case of a prompt that waits for no reading asserts prompt_reads_after, which owed/reads/tests.rs names"
+    },
     {
       "tests": "rust/guard/shared/base/src/transcript/backward/tests.rs",
       "why": "which lines the reader from the end hands over, the same at any size of step; no test times it"

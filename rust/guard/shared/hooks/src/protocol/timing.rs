@@ -15,7 +15,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 // The file of the rows, in the guard log's directory. The readers of the log's own entries there glob for `.json` alone.
-pub const FILE: &str = "stop-timing.tsv";
+pub const FILE: &str = l7r_base::names::STOP_TIMING;
 
 // Past this size the file is moved to `stop-timing.1.tsv`, over the one before it, before the next rows are written. At about 100
 // bytes a row it holds some 40,000.
@@ -28,6 +28,11 @@ pub const ROLL_BYTES: u64 = 4 << 20;
 // The figure is a guess, low enough to name a guard before its wait is a long one and high enough that an ordinary call writes none.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept
 pub const SLOW_SECS: f64 = 1.0;
+
+// Of a call past [`SLOW_SECS`] in all, a guard or a part keeps its row at or past this many seconds, so that a wait spread over several
+// is still named. A guess, a tenth of the bar: a row under it says nothing of where the second went.
+// PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept
+pub const ROW_SECS: f64 = 0.1;
 
 // The events whose every guard keeps its row.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept
@@ -81,17 +86,24 @@ pub const STOP_BUDGET_SECS: f64 = 1.0;
 // PROCESS: STOP_HOOKS_TIME_BUDGET.whole_time_kept
 pub const TOTAL: &str = "(all)";
 
-// The rows of `timings` that `event` keeps: every guard of a Stop, those at or past [`SLOW_SECS`] of another event, and the
+// The rows of `timings` that `event` keeps: every guard of a Stop, those at or past [`SLOW_SECS`] of another event, or at or
+// past [`ROW_SECS`] where the event took that long in all, and the
 // [`TOTAL`] of every guard timed for a Stop or a prompt.
 fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
+    let guards = timings.iter().filter(|(name, _)| !name.contains('/'));
+    let total: f64 = guards.map(|(_, took)| took).sum();
+    let bar = match () {
+        () if STOPS.contains(&event) => 0.0,
+        () if total >= SLOW_SECS => ROW_SECS,
+        () => SLOW_SECS,
+    };
     let mut out: Vec<(&'a str, f64)> = timings
         .iter()
-        .filter(|(_, took)| STOPS.contains(&event) || *took >= SLOW_SECS)
+        .filter(|(_, took)| *took >= bar)
         .copied()
         .collect();
     if WHOLE.contains(&event) && !timings.is_empty() {
-        let guards = timings.iter().filter(|(name, _)| !name.contains('/'));
-        out.push((TOTAL, guards.map(|(_, took)| took).sum()));
+        out.push((TOTAL, total));
     }
     out
 }

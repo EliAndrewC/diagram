@@ -2,7 +2,7 @@ use std::path::Path;
 
 use serde_json::{json, Map, Value};
 
-use crate::guards::escalation_hooks::owed::arbiter;
+use crate::guards::escalation_hooks::owed::{arbiter, reads::Reads};
 use l7r_lane_facts::agent::PROC_ENV;
 
 fn put(at: &Path, text: &str) {
@@ -60,7 +60,7 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
         put(&git.join("arbiter-owed.json"), &text);
     };
     owe(&rows);
-    let said = arbiter(&d).unwrap();
+    let said = arbiter(&d, &Reads::made(&d, "")).unwrap();
     let named = said.lines().last().unwrap();
     assert_eq!(
         named,
@@ -68,16 +68,24 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
     );
     rows.retain(|t, _| t.contains("modal:1@") || t.contains("modal:2@"));
     owe(&rows);
-    assert_eq!(arbiter(&d), None);
+    assert_eq!(arbiter(&d, &Reads::made(&d, "")), None);
     rows.insert(
         "ask:521-route".to_owned(),
         json!({"kind": "ask", "feature": "521-money"}),
     );
     owe(&rows);
-    assert!(arbiter(&d).unwrap().ends_with("\n  ask:521-route"));
+    assert!(arbiter(&d, &Reads::made(&d, ""))
+        .unwrap()
+        .ends_with("\n  ask:521-route"));
     // the queue ended: its rounds are the session's
     std::fs::remove_file(runner).unwrap();
-    assert_eq!(arbiter(&d).unwrap().matches("round:").count(), 2);
+    assert_eq!(
+        arbiter(&d, &Reads::made(&d, ""))
+            .unwrap()
+            .matches("round:")
+            .count(),
+        2
+    );
     // a round on a research page is its page's session's, queue or none
     let unit = "quote-check|q:9";
     rows.clear();
@@ -86,5 +94,5 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
         json!({"kind": "round", "unit": unit}),
     );
     owe(&rows);
-    assert_eq!(arbiter(&d), None);
+    assert_eq!(arbiter(&d, &Reads::made(&d, "")), None);
 }

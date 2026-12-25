@@ -27,12 +27,12 @@ use l7r_base::log;
 use l7r_hooks::protocol::Reply;
 
 use l7r_base::state::field;
-#[cfg(test)]
 pub(crate) use l7r_lane::owed_due::due;
 use l7r_lane::owed_due::{due_or_held, stamp};
 use l7r_lane::wait_for;
 use l7r_lane_facts::wait_cond;
 use l7r_records::features::{task_file, task_view};
+use reads::Reads;
 
 // GUESS knob (no measurement yet; `L7R_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
 // and before it is named again. An hour is the order of a landing's gate, the wait most items are owed across.
@@ -392,9 +392,9 @@ fn wait_cmd(clone: &Path, what: &str, pace: Pace) -> Reply {
 }
 
 // The prompt's note: one short count while no open item is due; else the due items on one line - [`NOTED`], then a count - and
-// the open count. Nothing while nothing is open. A due item a running agent of the session at `transcript` holds is not named
-// ([`in_hand`]).
-pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
+// the open count. Nothing while nothing is open. Which conditions hold, and which due items a running agent has in hand and so are not
+// named, is in `reads`.
+pub(crate) fn note(clone: &Path, reads: &Reads) -> Option<String> {
     let open = open_rows(clone);
     if open.is_empty() {
         return None;
@@ -404,16 +404,8 @@ pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
     let dated: Vec<&(usize, Value)> = open
         .iter()
         .filter(|(_, r)| !named_under(r, capped.as_deref()))
-        .filter(|(_, r)| due_or_held(&dir(clone), r, now).is_some())
-        .collect();
-    let briefs = if dated.is_empty() {
-        Vec::new()
-    } else {
-        running(transcript)
-    };
-    let dated: Vec<&(usize, Value)> = dated
-        .into_iter()
-        .filter(|(id, _)| !in_hand(&briefs, *id))
+        .filter(|(id, r)| due(r, now) || reads.held.contains(id))
+        .filter(|(id, _)| !reads.taken.contains(id))
         .collect();
     if let Some(utc) = capped.as_deref().filter(|_| !dated.is_empty()) {
         let ids: Vec<usize> = dated.iter().map(|(id, _)| *id).collect();
@@ -445,17 +437,17 @@ fn age(seconds: u64) -> String {
     }
 }
 
-// The owed arbiter triggers that are the session's to rule (`checks::arbiter::to_rule` says which are not), oldest first - [`NOTED`],
+// The owed arbiter triggers that are the session's to rule (`checks::arbiter::to_rule`, asked in `reads`), oldest first - [`NOTED`],
 // then a count - each with its age, and the command that rules them; nothing while none is owed. Without this a trigger can stand
 // unruled for hours while every prompt says `none due`.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named
-pub(crate) fn arbiter(clone: &Path) -> Option<String> {
+pub(crate) fn arbiter(clone: &Path, reads: &Reads) -> Option<String> {
     let now = now();
-    let mut rows: Vec<(f64, String)> =
-        l7r_check_rounds::checks::arbiter::to_rule(clone, &l7r_base::env::opt)
-            .into_iter()
-            .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
-            .collect();
+    let mut rows: Vec<(f64, String)> = l7r_check_rounds::checks::arbiter::owed(clone)
+        .into_iter()
+        .filter(|(t, _)| reads.rule.contains(t))
+        .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
+        .collect();
     if rows.is_empty() {
         return None;
     }
@@ -836,6 +828,7 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
         "promise-ruled",
         "stop-pass",
         "wait-for",
+        "prompt-reads",
     ]
     .contains(&arg(0))
     {
@@ -848,6 +841,10 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
         "owe" => owe(&clone, (arg(4), arg(2)), arg(3), arg(5)),
         "owed" => open_list(&clone),
         "owed-done" => done(&clone, arg(2), arg(3)),
+        "prompt-reads" => {
+            reads::make(&clone, arg(2));
+            ok(String::new())
+        }
         "wait-for" => wait_cmd(&clone, arg(2), pace),
         "stop-pass" => stop_pass::pass(&clone, arg(2), arg(3)),
         _ => ruled(&clone, arg(2), arg(3), arg(4)),
@@ -858,6 +855,7 @@ mod built_inside;
 mod filing;
 #[cfg(test)]
 mod queue_tests;
+pub(crate) mod reads;
 pub(crate) mod stop_pass;
 #[cfg(test)]
 mod tests;

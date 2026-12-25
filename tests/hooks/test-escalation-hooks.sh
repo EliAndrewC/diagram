@@ -259,6 +259,7 @@ prompt_call() { printf '{"session_id":"t1","prompt":"go"}' | ( cd "$FIX" && "$HO
 turn_starts() { printf '{"type":"user","timestamp":"%s","message":{"content":"<task-notification>"}}\n' "$1" >> "$TR"; }
 said_mid() { jq -nc '{type:"assistant",message:{content:[{type:"text",text:$ARGS.positional[0]}]}}' --args -- "$1" >> "$TR"; }
 export L7R_OWED_NOW=1000000   # 1970-01-12T13:46:40Z
+export L7R_PROMPT_READS=now   # the readings behind the prompt's lines made in it, so each case reads its own state
 : > "$TR"; turn_starts "1970-01-12T13:46:40.000Z"
 said_mid "T117 isn't on main yet. It rides in r9's hand-in, so I'll tag it once that lands."
 rc=0; final_stop 'Briefed the repair.' || rc=$?
@@ -275,6 +276,10 @@ out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "w
 jq -nc '{"ask:lane-477-T241":{kind:"ask",t:974741},"reversal:/b/a.rs":{kind:"reversal",by:"a1",sid:"s",t:1}}' > "$FIXG/arbiter-owed.json"
 out=$(prompt_call); want=$(printf 'owed: 1 open, none due - `make owed`\nARBITER OWED - rule each: make arbiter-bundle TRIGGER="<it>", dispatch `round-arbiter` on its MANIFEST:\n  ask:lane-477-T241 (7h)')
 [ "$out" = "$want" ] && ok "an owed arbiter trigger is named on every prompt with its age, a builder's own reversal left out (477 T276)" || no "the arbiter's owed trigger not named" "$out"
+( unset L7R_PROMPT_READS; rm -f "$FIXG/l7r-prompt-reads.json"; prompt_call > "$FIX/../first"
+  for _ in $(seq 200); do [ -e "$FIXG/l7r-prompt-reads.json" ] && break; sleep 0.05; done; prompt_call > "$FIX/../second" )
+[ "$(cat "$FIX/../first")" = 'owed: 1 open, none due - `make owed`' ] && [ "$(cat "$FIX/../second")" = "$want" ] &&
+  ok "a prompt waits for no git run: it starts the readings beside itself, and the next prompt names what they found (S1549)" || no "the prompt's readings" "$(cat "$FIX/../first" "$FIX/../second")"
 rm -f "$FIXG/arbiter-owed.json"
 : > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"; said_mid "I'll file the deadlock as a bug afterwards."; ran f1 "make task-add F=461 TITLE=deadlock" failed
 rc=0; final_stop 'Carried on.' || rc=$?

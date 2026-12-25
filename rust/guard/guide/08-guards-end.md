@@ -41,3 +41,4 @@ this `guide/` folder.
 |  | `shell_check_hooks` (T035, last) - a command that cannot work is refused before it runs |
 |  | `escalation_hooks/lapse.rs` (526 T43) - a message that answers the GM, admits a lapse of the session's own or names a fault of a tool or a process (526 T64), and names nothing that mends it, read by a small model and, for a tool's fault, a large one (`lapse/first.txt`, `lapse/second.txt`, `lapse/tooling.txt`, measured: measure a change again) from the Stop's background idle check, once a message; |
 |  | `escalation_hooks/unasked.rs` (S153) - the prompt's line on a turn the GM did not start, said once where the turn opens: do the work without telling them, and what may be told |
+|  | `escalation_hooks/owed/reads.rs` (S1549) - the git and transcript readings behind the prompt's owed lines, made by a detached run after each prompt and Stop and kept, so no prompt waits for them |  |

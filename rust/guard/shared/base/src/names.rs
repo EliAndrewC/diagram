@@ -75,6 +75,9 @@ pub fn key_for<'a>(feature: &'a str, id: &str) -> &'a str {
         feature
     }
 }
+// The seconds the guards took, in the guard log's directory: the guards write a row each (`hooks/src/protocol/timing.rs`), and the
+// coordinator's watchdog reads which hook was slow.
+pub const STOP_TIMING: &str = "stop-timing.tsv";
 // The hourly disk sweep's record in the lane's directory, a line a sweep that ended: the guard writes it (`sweep/hourly.rs`), and the
 // lane's runners and the coordinator's watchdog read when the last one ended.
 pub const DISK_SWEEP: &str = "disk-sweep.jsonl";

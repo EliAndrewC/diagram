@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
+use super::reads::Reads;
 use super::{cli_held, list, note, remind};
 
 fn git(repo: &Path, args: &[&str]) -> String {
@@ -163,7 +164,7 @@ fn the_list_the_prompt_and_the_stop_name_an_item_whose_condition_holds() {
     opens(lines[0], &head);
     let others_held = lines[1].contains("HOLDS NOW") || lines[2].contains("HOLDS NOW");
     assert!(!others_held, "{out}");
-    let said = note(&d, "").unwrap();
+    let said = note(&d, &Reads::made(&d, "")).unwrap();
     opens(&said, "OWED, DUE");
     has(&said, "#1 held");
     assert!(!said.contains("#2"), "{said}");

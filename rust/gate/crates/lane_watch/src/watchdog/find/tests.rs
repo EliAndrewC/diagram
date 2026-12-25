@@ -50,6 +50,13 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
                 evidence: json!({}),
             }]
         },
+        hooks: &|| {
+            Some(super::Finding {
+                kind: "slow-hook",
+                line: "watchdog: slow".to_owned(),
+                evidence: json!({}),
+            })
+        },
         line: &Vec::new,
         held: &|_| held.get(),
     };
@@ -65,6 +72,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
             "promotion-idle",
             "still",
             "stray-builds",
+            "slow-hook",
             "tier-red",
             "unwoken"
         ]
@@ -73,7 +81,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
     assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
     // the lane's owed lines and the heartbeat's stall come from the wait's own step, so they are no finding here
-    assert!(all[8].line.contains("#3, #4"), "{}", all[8].line);
+    assert!(all[9].line.contains("#3, #4"), "{}", all[9].line);
     let (gone, b4) = (
         &all[3].line,
         "/w/b4 (held by 477 T440 since 2026-12-13T13:57:00Z)",
@@ -84,7 +92,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
     );
     busy.set(true);
-    assert_eq!(find(&r).len(), 8);
+    assert_eq!(find(&r).len(), 9);
     // under a recorded lane hold the lane's stall is no finding, and what the hold did not stop is still said: promotion idle, the owed
     // dispatch, and the open items with nothing running
     busy.set(false);
@@ -100,6 +108,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
             "promotion-idle",
             "still",
             "stray-builds",
+            "slow-hook",
             "unwoken"
         ]
     );
@@ -115,6 +124,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         stalls: &Vec::new,
         idle: &|| None,
         stray: &Vec::new,
+        hooks: &|| None,
         line: &Vec::new,
         held: &|_| false,
     };
@@ -159,6 +169,7 @@ fn each_alarm_is_silent_under_a_hold_of_its_own_tier_and_said_under_the_other_s(
                 },
                 idle: &|| None,
                 stray: &Vec::new,
+                hooks: &|| None,
                 line: &Vec::new,
                 held: &|tier| tier == held,
             };
@@ -184,6 +195,7 @@ fn an_orphan_is_named_with_its_report_s_state() {
         stalls: &Vec::new,
         idle: &|| None,
         stray: &Vec::new,
+        hooks: &|| None,
         line: &Vec::new,
         held: &|_| false,
     };
@@ -564,6 +576,7 @@ fn the_line_s_faults_are_said_under_a_hold_and_an_orphan_s_tree_once() {
         stalls: &Vec::new,
         idle: &|| None,
         stray: &Vec::new,
+        hooks: &|| None,
         line: &|| {
             let empty = super::super::line::EMPTY;
             vec![

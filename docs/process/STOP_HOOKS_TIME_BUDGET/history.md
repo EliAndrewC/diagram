@@ -77,3 +77,27 @@
   - `measurements/results/2026-12-25T06-07-26Z/` - 879 of 1,831 Stops at or past one second in 27.8 hours, the median 0.856 s, at a load
     average of 55; `escalation-hooks` had the most seconds of them. The two faults it shows are filed as 527 T69 and 527 T70.
 - **Reopens**: a rule of how long a hook may take found in the code that this card does not hold.
+
+## The prompt waits for no reading of what is owed (2026-12-25, S1549)
+
+- **Weighed**: each reading made faster in place, the lines dropped from the prompt, or the readings made beside the session and kept.
+- **Rejected**: faster in place: 494 T93 and 501 T08 each cut one reading, and the prompt was slow again within days, since on a loaded
+  machine every git run waits its turn.
+- **Rejected**: the lines dropped: a trigger stood unruled for hours before the prompt named it (`ROUND_ARBITER_RULES_AT_TRIPWIRE`).
+- **Taken**: `prompt_reads_after`.
+- **Measurements**: 899 prompts of the coordinating session, to 2026-12-25: a median of 1.85 s, a tenth past 3.74, the longest 17.5. In
+  the 608 whose `escalation-hooks` passed a second, it took 1.75 s on the median and every other guard together 0.21; what is outside the
+  guards took 0.13 of all 899. One quiet run of it made 29 git runs in 0.6 to 0.9 s (S1549's plan section says how each was read).
+- **Reopens**: a prompt's `(all)` row past one second in more than 5 of the last 50 landed tasks (10%, a GUESS).
+
+## The watchdog says a slow hook (2026-12-25, S1549)
+
+- **Weighed**: a wake for every slow run, one an hour while it lasts, as the lane's stalls are said, or one for each cause.
+- **Rejected**: every run: a tenth of the prompts were past 3.7 s.
+- **Rejected**: hourly: the task asks for once a cause, and a cause under repair for days would be said all that time.
+- **Rejected**: a cause at its first slow run: 63 causes in 27 hours, and fifteen of the last 20 were of guards slow four times or fewer
+  on that event in all that time.
+- **Taken**: `slow_hook_said`, the cause named by its event and slowest step, once its slow runs took 30 s together: 33 causes in the same
+  27 hours, 25 of them in the first 6, as every standing cause was new then, and 8 in the 21 after.
+  One prompt of 10 s is said at its first run (`PROMPT_S`), the wait the GM reported; it added no cause to the 33.
+- **Reopens**: the GM saying himself that a hook is slow where no wake had said it.

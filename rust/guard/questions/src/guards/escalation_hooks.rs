@@ -752,6 +752,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         let mut answers = part("filter", || stop(event, session, &clone));
         answers.extend(part("promise", || promise::stop(event, session, &clone)));
         answers.extend(part("gm-ready", || gm_ready::stop(event, session, &clone)));
+        owed::reads::start(&clone, field(&event.input, "transcript_path"));
         answers
     } else if event.name == "SubagentStop" {
         // the filter's return ends the promise rule's wait
@@ -764,23 +765,27 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         // the due owed items, the owed arbiter triggers, and the line on a turn the GM did not start; a subagent's
         // prompt is not the session's
         let mine = field(&event.input, "agent_id").is_empty();
-        // read so that a due item a running agent holds is not named
         let transcript = field(&event.input, "transcript_path");
         if !mine {
             return Vec::new();
         }
         let prompt = field(&event.input, "prompt");
-        let unasked = unasked::note(prompt, transcript);
+        let unasked = part("unasked", || unasked::note(prompt, transcript));
         let his = unasked.is_none() && !prompt.trim().is_empty() && !unasked::sent(prompt);
+        let unstarted = unasked.is_some();
+        let reads = part("reads", || owed::reads::at_prompt(&clone, transcript));
         let lines: Vec<String> = [
-            questions::note_now(&clone, prompt, (his, unasked.is_some())),
-            owed::note(&clone, transcript),
-            owed::arbiter(&clone),
+            part("questions", || {
+                questions::note_now(&clone, prompt, (his, unstarted))
+            }),
+            part("owed", || owed::note(&clone, &reads)),
+            part("arbiter", || owed::arbiter(&clone, &reads)),
             unasked,
         ]
         .into_iter()
         .flatten()
         .collect();
+        owed::reads::start(&clone, transcript);
         (!lines.is_empty())
             .then(|| Answer::Print(lines.join("\n")))
             .into_iter()

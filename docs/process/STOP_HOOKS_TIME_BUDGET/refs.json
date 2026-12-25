@@ -2,12 +2,44 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.prompt_reads_after"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.prompt_reads_after"
+    },
+    {
       "file": "rust/guard/shared/base/src/transcript/backward.rs",
       "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
     },
     {
       "file": "rust/guard/shared/base/src/transcript/grown.rs",
       "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept"
     },
     {
       "file": "rust/guard/shared/hooks/src/protocol/timing.rs",
@@ -45,9 +77,15 @@
   "named_by": [
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/process/audits/slow-hook-said.md",
     "docs/records/review-ledger/2026-12-146.md",
+    "rust/gate/crates/lane_watch/src/watchdog/hooks.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/hooks/tests.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/owed/reads/tests.rs",
     "rust/guard/shared/base/src/transcript/backward.rs",
     "rust/guard/shared/base/src/transcript/grown.rs",
     "rust/guard/shared/hooks/src/protocol/tests.rs",
@@ -59,6 +97,10 @@
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
       "name": "rust/guard/shared/hooks/src/protocol/timing.rs"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "S1549"
     },
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
@@ -90,6 +132,10 @@
     },
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "494 T93"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
       "name": "501 T08"
     },
     {
@@ -103,6 +149,14 @@
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
       "name": "528 T30"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/ident.json",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs"
     },
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/ident.json",
@@ -126,6 +180,10 @@
     },
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/ident.json",
+      "name": "tests/hooks/test-escalation-hooks.sh"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/ident.json",
       "name": "527 T69"
     },
     {
@@ -138,6 +196,22 @@
     }
   ],
   "rules": [
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.slow_hook_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/hooks/tests.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.slow_hook_said"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.prompt_reads_after"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/reads/tests.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.prompt_reads_after"
+    },
     {
       "file": "rust/guard/shared/base/src/transcript/backward.rs",
       "rule": "STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"

@@ -42,6 +42,7 @@ pub mod disk;
 pub mod find;
 pub mod guard;
 pub mod heal;
+pub mod hooks;
 pub mod idle;
 pub mod judge;
 pub mod line;
@@ -422,6 +423,7 @@ struct Knobs {
     orphan_s: f64,
     still_s: f64,
     strayed: stray::Bounds,
+    hook_s: f64,
 }
 
 impl Knobs {
@@ -432,12 +434,14 @@ impl Knobs {
         let still_s = locks::knob(env, still::STILL_KNOB, still::STILL_S)?;
         locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?;
         let (_, _, _, strayed, _) = all_bounds(env)?;
+        let hook_s = locks::knob(env, hooks::SLOW_KNOB, hooks::SLOW_S)?;
         Ok(Self {
             every_s,
             idle_s,
             orphan_s,
             still_s,
             strayed,
+            hook_s,
         })
     }
 }
@@ -452,6 +456,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
         Err(e) => return reply(String::new(), e, 2),
     };
     let tools = stray::tools(env);
+    let guard_log = hooks::log_dir(env);
     let seen = std::cell::RefCell::new(stray::Seen::default());
     let unattended = env(state::UNATTENDED_VAR).is_some_and(|v| !v.trim().is_empty());
     let held = match take(common, unattended, HANDOVER_S) {
@@ -481,6 +486,14 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
         stray: &|| {
             let at = (common, proc.as_path(), tools.as_path());
             stray::found(at, &mut seen.borrow_mut(), &lines, now(), &k.strayed)
+        },
+        hooks: &|| {
+            let places = hooks::Places {
+                common,
+                log: &guard_log,
+                transcript: transcript.as_deref(),
+            };
+            hooks::found(&places, now(), k.hook_s)
         },
         idle: &|| asked.findings(apart::IDLE).pop(),
         held: &|tier| l7r_lane::deliberate::held(common, tier),

@@ -12,6 +12,7 @@
 //   lane hold holds ([`tier_of`]);
 // - promotion standing idle with changes waiting ([`super::idle`]), which names a hold that holds promotion;
 // - old code still run and tools built for nobody ([`super::stray`]), asked whether or not a lane hold stands;
+// - a hook that kept a session waiting past a bound ([`super::hooks`]), asked whether or not a lane hold stands;
 // - open owed items with no builder, agent or background task running, so that nothing would wake the session for them.
 //
 // What `make lane-wait` writes and wakes on is no finding here: the watch steps that wait itself, and its lines are a wake of
@@ -57,6 +58,8 @@ pub struct Readers<'a> {
     pub line: &'a dyn Fn() -> Vec<Finding>,
     // The launchers behind `develop` and the build folders nobody owns, not said this hour ([`super::stray`]).
     pub stray: &'a dyn Fn() -> Vec<Finding>,
+    // The hooks that ran past their bound, each cause said once ([`super::hooks`]).
+    pub hooks: &'a dyn Fn() -> Option<Finding>,
     // Promotion standing idle, or held on purpose, not said this period ([`super::idle`]).
     pub idle: &'a dyn Fn() -> Option<Finding>,
     // Whether a recorded lane hold holds a tier (`l7r_lane::deliberate::held`), whose own stalls are then no finding. What the hold did
@@ -160,7 +163,7 @@ pub fn find(r: &Readers) -> Vec<Finding> {
 }
 
 // What stands past its bound. Promotion idle comes first and is said each 10 minutes, naming the hold where one holds promotion. A command
-// that stands still, old code still run, and the lane's stalls and its lack of progress, less those of a tier that a lane hold holds, are
+// that stands still, old code still run, a slow hook, and the lane's stalls and its lack of progress, less those of a tier that a lane hold holds, are
 // each said once and then hourly; the status line's faults are each said once, whether a hold stands or not. The stand-in for a
 // watchdog that is down asks these alone, because the other findings repeat at each check until the session acts, and the
 // session's own prompts and Stops say them.
@@ -169,6 +172,7 @@ pub fn standing(r: &Readers) -> Vec<Finding> {
     let mut out: Vec<Finding> = (r.idle)().into_iter().collect();
     out.extend((r.still)());
     out.extend((r.stray)());
+    out.extend((r.hooks)());
     let held = |f: &Finding| tier_of(f).is_some_and(|t| (r.held)(t));
     out.extend((r.stalls)().into_iter().filter(|f| !held(f)));
     out.extend((r.line)());
