@@ -126,3 +126,186 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T17 (the survey's findings 11.31 and 10.16: a count is a setting, documented by no process decision)
+
+- **Approach**: a new ident, `SETTING_CHANGED_WITHOUT_TASK`, of three rules: `set_without_a_task` (a count or toggle is moved by `make
+  tiers SET=`, with a reason and no task), `read_from_the_record` (one record, no environment variable, with the one exception the code
+  holds, `L7R_BUILD_TOKENS` over `compiler-places`) and `row_not_a_constant` (a new setting is a row of `docs/settings/knobs.json`).
+  Written from RN-222, 461 T130, 499 T83, 519 T23 and T27, commit 0c081e57d2 and the code as it stands. Documents and comments alone:
+  no behavior changes. The survey's findings are one rule and take their outcomes from it.
+- **Cause**: the rule was stated for one count alone, `MEASURED_MAX_BUILDERS.count_recorded`, and otherwise in the headers of the files that read the settings.
+- **Why a new ident**: `MEASURED_MAX_BUILDERS` weighs how many builders the machine carries, and `COORDINATOR_ONLY_ORCHESTRATES` what the
+  coordinating session may not write; neither would be weighed again for a change of this rule, nor this for a change of theirs.
+- **Where the code falls short**: the wide build slots, a brief's most jobs, a builder's context cap and the sampler's thresholds are
+  still constants. `why.md` says so. 499 T83, open, names each as wanted, so no second task is filed.
+- **Sites cited**: `lane_tier/src/tiers.rs`, the guard's `tiers.rs`, `knobs.rs`, `knobs/list.rs` and `compiler_places.rs`, the Makefile's
+  `tiers`, `docs/settings/CLAUDE.md`; the tests that assert a rule name it. `knobs.json` takes no comment, so its reader cites.
+- **Measured**: on 2026-12-25, by `git log` of `staging`: 84 sets committed since 2026-11-28, 54 of them the builder count
+  (`docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/`).
+
+### T17 Approach (checklist part A)
+
+1. **The goal, in the world.** Whoever adds a count, or is asked to move one, finds that it is a setting and which command moves it.
+2. **The constraints.** `docs/process/process-format.md`, and the `how.md` beside the findings: no tool's behavior changes.
+3. **Where each comes from.** G: RN-222, 499's request.md. O: the code, the settings' commits, 519 T23's results.
+4. **Do they describe the world here?** Yes: each rule was read against the code and its tests on 2026-12-25.
+5. **The order.** After nothing; before nothing.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be
+   done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The process-ident check green and both lines of the findings file with an outcome.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding: a standing rule of the GM's that no decision records.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T09 (observed 2026-12-24, method: the survey's group file: three findings on `rust/Cargo.toml` and its feature-set scans that no process decision holds)
+
+- **Approach**: a new ident, `docs/process/RUST_BUILD_SETTINGS/`, by `how.md`: its files written from the settings as they stand and from the sources opened (444 `request.md`; 449 T95, T96; 451 T246, T325; 477 T580, T655, T661, T680, T691, T735; 497 T06), each rule cited where it is carried, each line of the group file given its outcome. Comments and documents alone; no setting and no tool moves.
+- **Decisions**:
+  - One ident for the whole group, not one a finding: each is a setting of the one workspace, kept or dropped on its measured cost. No standing ident decides what a compile is asked to do; the three nearest are weighed in its `history.md`.
+  - Three rules beyond the findings, `no_debug_info`, `tools_incremental` and `linked_by_lld`: the same files carry them, each was chosen by a trial, and no ident or other group of the survey holds them.
+  - `few_lints_allowed` holds which lints are allowed. That Rust comments have one form is left to the CODE_COMMENT_SAYS_WHY group, and the 100-line function cap to FUNCTION_SPLIT_BY_STEPS.
+  - The card gives the settings as they stand. The crates the guard shares with the gate are at 0 though 477 T735 measured their tests faster at 2: that change is 489 T49, open already, so nothing new is filed; `history.md` names it as what would reopen the rule.
+  - The outside scan's tests of cargo's resolver and of the scan's own failure are listed as untested by design, since no rule of the card states either.
+
+### T09 Approach (checklist part A)
+
+1. **The goal, in the world.** Whoever changes a Rust build setting or a lint level learns that it was chosen, from what figures and what would reopen it.
+2. **The constraints.** `how.md`, `process-format.md`, `placement-checklist.md`, and that no tool's behavior changes.
+3. **Where each comes from.** G: the feature's `request.md`. O: the choice of one ident and its rule names.
+4. **Do they describe the world here?** Yes: the manifests and both scans were read as they stand, observed 2026-12-25, method: the run under the ident's `measurements/results/`.
+5. **The order.** None: the CODE_COMMENT_SAYS_WHY group is left its own rule, whichever lands first.
+6. **The exits.** Conform (e); a rule another group's ident holds is left to it. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Each line of the group file has an outcome naming a rule of the card, and `make builder-checks` passes the ident.
+10. **Before moving a constant.** n/a: none moves.
+11. **Before fitting things into room.** n/a.
+
+<!-- plan-archive: archived 2026-12-25 -->
+### T04 (the survey's findings on a builder's scratch: the hand-in's rules on it stood in their tasks alone)
+
+- **Approach**: a new ident, `BUILDER_SCRATCH_NOT_COMMITTED`, with two rules. `root_scratch_refused` (468 T151, 477 T457, 498 T29) is the
+  hand-in's refusal of a new scratch file at the root or under a root `scratchpad/`, `scratch/` or `tmp/`; `scratch_set_aside` (497
+  T13) is its moving `.scratch/` and a root `*.out` aside for its run. Written from the code and those tasks' plan sections and
+  commits, read 2026-12-25. Documents and comments alone: no behavior changes.
+- **Why a new ident**: `WHO_MAY_WRITE_WHERE` says where a builder may write, and its own tree is one such place;
+  `DISK_SWEPT_BY_AGE` frees the disk; `CONFLICT_MARKERS_NEVER_STAGED` shares the hand-in and not the reason. One ident and not the
+  survey's two (`HAND_IN_COMMITS_WORK_ALONE`): both rules have one reason, and a place moved from one to the other changes both.
+- **Sites cited**: `builder_done.rs`, `builder_done/delta.rs` and its tests, `hand_in.rs`, `hand_in/scratch.rs` and its tests. `.gitignore`, which names
+  the set-aside's places, is no file a citation is read from (`docs/process/process-idents/part-1.md`), so it carries none.
+- **Corrected in passing**: `scratch.rs`'s header said the set-aside holds for a file a builder forced in; `git ls-files --others`
+  does not list a staged file, so it does not. The comment and `why.md` now say so.
+
+### T04 Approach (checklist part A)
+
+1. **The goal, in the world.** Whoever changes what the hand-in does with a builder's scratch finds the one decision behind it.
+2. **The constraints.** 528 FR-003 to FR-006; `docs/process/process-format.md`; the group's `how.md`.
+3. **Where each comes from.** G: 528 request.md. O: the code, and the plan sections and commits of 468 T151, 477 T457 and 497 T13.
+4. **Do they describe the world here?** Yes: each rule was read against the code and its tests on 2026-12-25.
+5. **The order.** None.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done
+   ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `check process-idents` green; each finding of the group's file has its outcome; the code's diff is comments alone.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** n/a: no behavior changes.
+
+**Found and left?** none in this section's scope: the forced file above is a limit the card's `why.md` states, no case of it seen; 528
+is at its task cap and takes no filing, so the report hands it to the session.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: archived 2026-12-25 -->
+### T15 (the survey's group CRATE_SPLIT_BY_ITS_USERS: how a Rust crate is split was decided and no card says so)
+
+- **Approach**: a new ident, `CRATE_SPLIT_BY_ITS_USERS`, holds the findings of its group file as the rules below, each read against its
+  sources and the code first. No tool's behavior changes: documents and comments alone.
+  - `users_not_lines` (09.26, 10.15): the GM's words of 2026-12-23 (RN-251) are later than the 20,000-line aim of 499 T91, so the aim
+    stands in `history.md` as a GUESS taken out, not on the card.
+  - `saving_outweighs_cut` (09.26, 10.15, 06.19, 08.17): the replay before a cut and after it. A cut for compile memory rests on its
+    measured peak, as 494 T16's did.
+  - `pieces_named` (06.19): no crate re-exports the pieces of a cut (494 T40).
+  - `program_per_area` (08.16): the gate's program for each area, the same rule with programs as the users, so no second ident.
+- **Weighed**: `GUARD_CRATE_NOT_DEPENDED_ON` bars one dependency by a check, whatever is cut elsewhere: the placement checklist's
+  questions are both a no.
+- **Cited**: `gate_program` in `scripts/gates/l7r-gate.sh`, `rust/gate/src/lib.rs` and its launcher test, shard 14 of the launcher's
+  suite, `rust/gate/CLAUDE.md`, the `Cargo.toml` of the shared crates and of `comments`, and the audits of declined cuts.
+- **Measured**: the declined cut of the idle handout would save 0.16% of the modeled seconds and add 275 crate builds over 949 commits, so
+  it stays declined (measured 2026-12-25 (519 T35's `cuts.py` at `57fd04d501`, nothing compiled)).
+- **Left**: `questions-2.md`, a site finding 09.26 names, is not cited: its question is about any guessed number, not about crates.
+
+### T15 Approach (checklist part A)
+
+1. **The goal, in the world.** Someone about to split a crate finds what was decided about it, and why, from the crate or the audit.
+2. **The constraints.** `docs/process/process-format.md`; comments and documents alone (FR-006).
+3. **Where each comes from.** G: RN-251 and the approval of the gate's split. O: the replays' records and the code.
+4. **Do they describe the world here?** Yes: each rule was read against `gate_program`, its test and the manifests on 2026-12-25.
+5. **The order.** Alone: no other group's file names this ident.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done
+   ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The process-ident check green, each rule cited, each line of the group file with its outcome.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding: the choice stood in audit records and task lines alone.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: archived 2026-12-25 -->
+### T19 (the survey's group DEPENDENT_WAITS_FOR_REPAIR: a hand-in's wait on an ejected change's repair, built by 470 T36 and 494 T52, that no card states)
+
+- **Approach**: a new ident, `docs/process/DEPENDENT_WAITS_FOR_REPAIR/`, made of the group's finding as the code stands. Its rules:
+  `held_where_it_stands`, `read_from_its_base`, `nothing_passes_it`, `documents_wait_for_nothing`, `lifted_by_repair` and
+  `unreverted_waits_too`. Each is cited in comments where it is carried: `lane_tier/src/snapshot/waits.rs` and `unreverted.rs`,
+  `lane_batch/src/batch/chain.rs` (the same wait in a batch for `main`) and `moot_change` in `lane_dispatch/src/moot.rs`; the tests of
+  each name it.
+- **Why an ident of its own**: `EJECTED_COMMITS_ONE_REPAIR` says which repair takes an ejected change. Joining repairs or not does not
+  weigh again what becomes of the work built on one.
+- **Left to other groups**: a search's prefix run with the repair it lacks (`RED_CHARGED_TO_ITS_CAUSE`, its `absence_not_charged`), the
+  carry of a cut through a repair (`LANE_CARRIED_PAST_A_STICK`) and closing a repair on evidence (`REPAIR_CLOSED_WITHOUT_BUILD`).
+- **Reasons**: from the commits and task lines of 470 T36 and T64, 477 T175, 494 T52, 497 T61 and 526 T11 and T27. None is supplied.
+- **Measured**: the first self-assessment run: 43 waits of a hand-in on an ejected change and 6 of a red change on its own repair since
+  2026-12-03, a median of 80 minutes from the wait to `develop`, and none ejected by promotion while it waited, measured 2026-12-25 (the
+  lane's log, the script in the run's `commands.txt`).
+- No tool's behavior changes: comments and documents alone.
+
+**Found and left?** none
+
+### T19 Approach (checklist part A)
+
+1. **The goal, in the world.** Someone about to change what waits for a repair reads what was chosen and why, in one place the code names.
+2. **The constraints.** The spec's FR-002 to FR-006, `findings/how.md`, `docs/process/process-format.md`.
+3. **Where each comes from.** G: the GM's request of 2026-12-24 (`request.md`); O: the format's rules, checked by `check process-idents`.
+4. **Do they describe the world here?** Yes: each rule was read in the code that carries it, and each reason in its source.
+5. **The order.** The files, then the citations, then the outcome in the group's file.
+6. **The exits.** Green: `make builder-checks` and a CLEAR review. Red: what failed recorded and the task set down, a claim that it cannot
+   be done ruled through `make arbiter-ask`.
+7. **The search smell.** none
+8. **The budget.** One hand-in.
+9. **Done, measured.** `check process-idents` passes, and no finding of the group is without an outcome.
+10. **Before moving a constant.** n/a: none moves.
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: nothing is fixed.
+
+**Performance work?** no
+
+**Decided by a measurement?** No.
+
