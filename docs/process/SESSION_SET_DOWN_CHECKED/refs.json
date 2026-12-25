@@ -99,6 +99,9 @@
     }
   ],
   "named_by": [
+    "docs/process/AGENT_STALL_REPORTED/history.md",
+    "docs/process/AGENT_STALL_REPORTED/ident.json",
+    "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
@@ -140,6 +143,10 @@
     "tests/hooks/test-set-down-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "docs/process/AGENT_STALL_REPORTED"
+    },
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
       "name": "specs/385-approach-checklist/plan-review.json"
@@ -213,6 +220,10 @@
       "name": "527 T14"
     },
     {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "528 T67"
+    },
+    {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
       "name": "rust/gate/crates/task_tick/src/set_down/tests.rs"
     },
@@ -255,6 +266,10 @@
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
       "name": "tests/hooks/test-set-down-hooks.sh"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "name": "docs/process/AGENT_STALL_REPORTED"
     },
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",

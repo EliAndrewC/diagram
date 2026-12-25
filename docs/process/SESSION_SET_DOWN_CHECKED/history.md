@@ -91,7 +91,7 @@
 - **Weighed**: a rule here for all that the idle check does, against the rules this decision recorded.
 - **Taken**: the recorded rules alone. The naming of a stalled builder, the block for parked stages, the repeated looks while
   work runs and the wake that ends them were never placed in a decision, and 524 T96 is filed to place them.
-- **Reopens**: 524 T96 placing them here.
+- **Reopens**: 524 T96 placing them here. 528 T67 placed all but the block for parked stages in `docs/process/AGENT_STALL_REPORTED/`.
 - **Measurements**: how often the check spoke
   - `2026-12-24T17-22-54Z`: the firings since 2026-11-23, by kind
 

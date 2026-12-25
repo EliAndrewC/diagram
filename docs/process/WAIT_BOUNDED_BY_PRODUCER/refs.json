@@ -95,6 +95,8 @@
     }
   ],
   "named_by": [
+    "docs/process/AGENT_STALL_REPORTED/history.md",
+    "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/CLAUDE.md",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/ident.json",

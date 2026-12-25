@@ -116,6 +116,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/AGENT_STALL_REPORTED/history.md",
+    "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",

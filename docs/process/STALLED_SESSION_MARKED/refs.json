@@ -104,6 +104,10 @@
     {
       "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs",
       "citation": "// PROCESS: `STALLED_SESSION_MARKED.leak_named`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.leak_named`"
     }
   ],
   "named_by": [

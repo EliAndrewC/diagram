@@ -4103,6 +4103,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T67": {
+   "section_sha256": "24fb420ef86e1e49d53072d106aba47b269b3b0ef9a11f3cb08acc56ef2ea10a",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Finding 12.28 (LEAK_AGE) gets a citation of the existing rule STALLED_SESSION_MARKED.leak_named, no new rule",
+     "class": "within",
+     "why": "The GM asked for a check whether a decision already exists before adding one; FR-002's outcome is the rule that documents it, and FR-005's citation is made. The figure stays stated as a guess, as FR-004 asks."
+    },
+    {
+     "id": "D2",
+     "summary": "Finding 12.57 becomes two rules, stalled_builder_named and looks_outlast_a_watch, with reasons from 451 T193 and T201",
+     "class": "within",
+     "why": "Both choices in the finding are documented, none dropped, and the reasons come from named sources (FR-003, FR-004)."
+    },
+    {
+     "id": "D3",
+     "summary": "Both rules are placed in AGENT_STALL_REPORTED, four other idents rejected with reasons in history.md",
+     "class": "within",
+     "why": "FR-003 leaves the ident to the placement checklist, and weighing existing idents is the duplicate check the GM described."
+    },
+    {
+     "id": "D4",
+     "summary": "The rules are cited in stalls.rs and idle.rs in place of GUESS, named by the tests that assert them, and SESSION_SET_DOWN_CHECKED's files point to them",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for (FR-005), and correcting the stale statement that no decision held these. The plan's Approach keeps it to comments and documents (FR-006)."
+    },
+    {
+     "id": "D5",
+     "summary": "make builder-status and the parked-stages block are left out of this task, held by open task 524 T96",
+     "class": "within",
+     "why": "The task is the group's two findings and neither names these; the plan says they stay owed under an open task, so they are routed and not dropped from the request. That 524 T96 is open and holds both is the plan's statement, not checked here: the bundle does not carry it."
+    },
+    {
+     "id": "approach",
+     "summary": "Comments and documents alone; no tool's behavior changes; no constant moved",
+     "class": "within",
+     "why": "FR-006 and SC-004 as written; the GM called it a documentation task."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -8826,6 +8870,52 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "FR-006 says a fault found becomes a task. As the plan states it, the filing tool refuses, so the rule cannot be carried out from this task; the filing is handed on, not dropped, and the faults are listed by file in the plan. The ruling covers only who files and when: the session still owes the filing. The refusal is taken from the plan's text, not re-run."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T67 (the survey's findings of one subject, 2026-12-24: stalled agents and processes left behind)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Finding 12.28 (LEAK_AGE) gets a citation of the existing rule STALLED_SESSION_MARKED.leak_named, no new rule",
+     "class": "within",
+     "why": "The GM asked for a check whether a decision already exists before adding one; FR-002's outcome is the rule that documents it, and FR-005's citation is made. The figure stays stated as a guess, as FR-004 asks."
+    },
+    {
+     "id": "D2",
+     "summary": "Finding 12.57 becomes two rules, stalled_builder_named and looks_outlast_a_watch, with reasons from 451 T193 and T201",
+     "class": "within",
+     "why": "Both choices in the finding are documented, none dropped, and the reasons come from named sources (FR-003, FR-004)."
+    },
+    {
+     "id": "D3",
+     "summary": "Both rules are placed in AGENT_STALL_REPORTED, four other idents rejected with reasons in history.md",
+     "class": "within",
+     "why": "FR-003 leaves the ident to the placement checklist, and weighing existing idents is the duplicate check the GM described."
+    },
+    {
+     "id": "D4",
+     "summary": "The rules are cited in stalls.rs and idle.rs in place of GUESS, named by the tests that assert them, and SESSION_SET_DOWN_CHECKED's files point to them",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for (FR-005), and correcting the stale statement that no decision held these. The plan's Approach keeps it to comments and documents (FR-006)."
+    },
+    {
+     "id": "D5",
+     "summary": "make builder-status and the parked-stages block are left out of this task, held by open task 524 T96",
+     "class": "within",
+     "why": "The task is the group's two findings and neither names these; the plan says they stay owed under an open task, so they are routed and not dropped from the request. That 524 T96 is open and holds both is the plan's statement, not checked here: the bundle does not carry it."
+    },
+    {
+     "id": "approach",
+     "summary": "Comments and documents alone; no tool's behavior changes; no constant moved",
+     "class": "within",
+     "why": "FR-006 and SC-004 as written; the GM called it a documentation task."
     }
    ]
   }

@@ -59,12 +59,13 @@ const MONITOR_SECS: u64 = 1_800;
 // bound after it. Within it a builder that goes quiet as the session's last Stop is written crosses the bound, and so does one
 // whose watch runs to the Monitor's cap and ends unheard, and no later Stop need arm another check. Live work that outlasts even
 // this is handed on ([`watched`]) by one short wake, whose Stop arms the next check.
-// PROCESS: GUESS - no process decision owns this wait yet.
+// PROCESS: AGENT_STALL_REPORTED.looks_outlast_a_watch
 pub(super) const WAIT_SECS: u64 = MONITOR_SECS + stalls::STALL_SECS;
 
 // How often the idle check looks again while a builder's live work runs on, in seconds: `L7R_IDLE_RECHECK_SECS`, a GUESS of 60.
 // It has to look, because the end of a background shell reaches only the builder that started it. A minute's lateness is little
 // beside the 600 s bound.
+// PROCESS: AGENT_STALL_REPORTED.looks_outlast_a_watch
 const RECHECK_SECS: u64 = 60;
 
 // What the idle check asks of the process table, which `finished_run_hooks` answers from `/proc`. [`idle_check`] asks nothing of
@@ -393,6 +394,8 @@ enum Watched {
 // [`stalls::STALL_SECS`]) may cross it, or a builder's live work may end, it looks again, at the crossing or after each
 // [`RECHECK_SECS`], until [`WAIT_SECS`] have passed: when the builder is the last thing running, no later Stop arms another
 // check. A turn of the session's own silences it.
+// PROCESS: AGENT_STALL_REPORTED.stalled_builder_named
+// PROCESS: AGENT_STALL_REPORTED.looks_outlast_a_watch
 fn watched(
     event: &Event,
     session: &Session,

@@ -50,6 +50,30 @@
       "citation": "// PROCESS: AGENT_STALL_REPORTED.watched_midturn"
     },
     {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.looks_outlast_a_watch"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.looks_outlast_a_watch"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.looks_outlast_a_watch"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.stalled_builder_named"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.stalled_builder_named"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.stalled_builder_named"
+    },
+    {
       "file": "scripts/hooks/agent-stall-hooks.sh",
       "citation": "# PROCESS: AGENT_STALL_REPORTED.ack_ends_it"
     },
@@ -63,12 +87,19 @@
     }
   ],
   "named_by": [
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/history.md",
     "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
     "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
     "docs/process/LANE_AGENT_ENDED_BY_RUNNER/refs.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/REVIEWED_TREE_FROZEN/CLAUDE.md",
     "docs/process/REVIEWED_TREE_FROZEN/refs.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+    "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/audits/citation-trials/502-T59.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -83,6 +114,9 @@
     "docs/records/review-ledger/2026-12-59.md",
     "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
     "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/hooks/agent-stall-hooks.sh",
     "tests/hooks/cited-idents.sh",
     "tests/hooks/test-agent-stall-hooks.sh"
@@ -142,6 +176,14 @@
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "451 T193"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "451 T201"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
       "name": "477 T303"
     },
     {
@@ -157,12 +199,40 @@
       "name": "502 T62"
     },
     {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "528 T67"
+    },
+    {
       "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
       "name": "rust/guard/run_state/src/guards/agent_stall_hooks.rs"
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
       "name": "scripts/hooks/agent-stall-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
+      "name": "tests/hooks/test-set-down-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/measurements.jsonl",
+      "name": "451 T193"
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/why.md",
@@ -171,6 +241,14 @@
   ],
   "rules": [
     {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "rule": "AGENT_STALL_REPORTED.looks_outlast_a_watch"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "rule": "AGENT_STALL_REPORTED.stalled_builder_named"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "AGENT_STALL_REPORTED.ack_ends_it"
     },
@@ -241,6 +319,26 @@
     {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
       "rule": "AGENT_STALL_REPORTED.watched_midturn"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "rule": "AGENT_STALL_REPORTED.looks_outlast_a_watch"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "rule": "AGENT_STALL_REPORTED.stalled_builder_named"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
+      "rule": "AGENT_STALL_REPORTED.stalled_builder_named"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
+      "rule": "AGENT_STALL_REPORTED.looks_outlast_a_watch"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
+      "rule": "AGENT_STALL_REPORTED.stalled_builder_named"
     },
     {
       "file": "scripts/hooks/agent-stall-hooks.sh",

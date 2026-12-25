@@ -63,6 +63,7 @@ fn meta(tr: &Path, id: &str, description: &str) {
 // once while unchanged.
 #[test]
 fn a_builder_whose_watch_ended_unheard_is_named_through_a_hold() {
+    // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stalled", "no");
     std::fs::write(
         c.join("specs/385-x/arbiter.jsonl"),
@@ -109,6 +110,7 @@ fn a_builder_whose_watch_ended_unheard_is_named_through_a_hold() {
 // ended, or a shell. A child the harness lists, or a child whose transcript moves, is its parent's live work.
 #[test]
 fn only_an_agent_with_no_live_work_and_a_silent_transcript_is_stalled() {
+    // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-rules", "no");
     let none = std::collections::HashSet::new();
     let bound = Duration::from_secs(STALL_SECS);
@@ -206,6 +208,7 @@ fn only_an_agent_with_no_live_work_and_a_silent_transcript_is_stalled() {
 // open task; with no list at all (a harness before the field) live work cannot be told, and no agent is named.
 #[test]
 fn a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none() {
+    // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-listed", "no");
     l7r_base::env::set("SET_DOWN_ROOT", &c);
     l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
@@ -365,6 +368,7 @@ fn waiting_builder(tr: &Path, ago: u64) {
 // cannot be read, keeps the entry. An entry typed `monitor` is read the same way.
 #[test]
 fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop() {
+    // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-reread", "no");
     l7r_base::env::set("SET_DOWN_ROOT", &c);
     l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
@@ -427,6 +431,7 @@ fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop
 // read as asked, and none is waited.
 #[test]
 fn the_idle_check_looks_again_until_its_budget() {
+    // Asserts AGENT_STALL_REPORTED.looks_outlast_a_watch.
     let secs = |waits: &[u64]| -> Vec<Duration> {
         waits.iter().map(|s| Duration::from_secs(*s)).collect()
     };
@@ -526,6 +531,7 @@ fn the_idle_check_looks_again_until_its_budget() {
 // reads as stalled beside it. A waiter on a dead producer that is not a listed shell of this session is not named.
 #[test]
 fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
+    // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-waiter", "no");
     l7r_base::env::set("SET_DOWN_ROOT", &c);
     l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
@@ -565,6 +571,7 @@ fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
 #[test]
 fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
     // Asserts BUILDER_CONTEXT_CAP.idle_shared.
+    // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-capped", "no");
     l7r_base::env::set("SET_DOWN_ROOT", &c);
     l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
@@ -596,6 +603,7 @@ fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
 // Both waits fit in the timeout of the Idle hook entry, with a minute for the reads: the harness kills a hook that runs past it.
 #[test]
 fn the_hook_timeout_holds_both_waits() {
+    // Asserts AGENT_STALL_REPORTED.looks_outlast_a_watch.
     let settings = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/settings.json");
     let text = std::fs::read_to_string(settings).unwrap();
     let v: serde_json::Value = serde_json::from_str(&text).unwrap();
@@ -733,6 +741,7 @@ fn named_in(tr: &Path, c: &Path) -> Vec<String> {
 // a started one.
 #[test]
 fn only_a_builder_of_a_task_in_progress_now_is_named() {
+    // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("in-progress", "no");
     waiting_builder(&tr, 2_500);
     assert_eq!(named_in(&tr, &c), ["a676"], "started, nothing holds it");
