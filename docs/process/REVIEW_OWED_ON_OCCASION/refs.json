@@ -282,6 +282,8 @@
     "docs/process/GLYPH_CHECK_HOURLY/ident.json",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/counts.tsv",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/CLAUDE.md",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",

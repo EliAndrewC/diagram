@@ -1,0 +1,72 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/process-idents.md",
+      "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.marked_stay_behind -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/MAPS_DRAWN_TRUE_SIZE/refs.json",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
+    "docs/process/REVIEWED_TREE_FROZEN/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/process-idents.md",
+    "docs/process/process-idents/part-1.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "docs/process/process-idents.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "528 T86"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "docs/process/process-idents.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/commands.txt",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/commands.txt",
+      "name": "rust/gate/crates/claims"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/commands.txt",
+      "name": "rust/gate/crates/process_checks"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/process-idents.md",
+      "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    },
+    {
+      "file": "docs/process/process-idents.md",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "docs/process/process-idents.md",
+      "rule": "MAP_DECISIONS_MARKED_APART.unmarked_is_tooling"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    }
+  ]
+}

@@ -18,6 +18,8 @@
     ".claude/agents/building-review.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "rust/mode_a/src/compound/emit.rs",
     "rust/mode_a/src/compound/parts.rs",
     "rust/mode_a/src/size_table.rs",

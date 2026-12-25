@@ -9,6 +9,7 @@ what the history was, which is the research record's.
 Each such decision has a stable name, its IDENT, and a directory of files with predictable names. Code cites the name; a checker
 says when a citation is dangling, a directory incomplete, or a decision due to be measured again.
 
+<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.marked_stay_behind -->
 **Decisions about maps.** A decision about how maps are drawn carries `"about": "maps"` in its `ident.json` (503 FR-019); one
 without the field is about the tooling. When the tooling moves to a repository of its own, the marked ones stay behind with the maps.
 

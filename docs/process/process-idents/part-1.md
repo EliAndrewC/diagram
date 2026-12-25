@@ -119,6 +119,8 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
   - `CONVENTION`: a choice made for consistency, with no figure behind it.
   - `GUESS`: a value stands with no measurement behind it.
   - `UNMEASURED`: no value stands yet, or there is nothing to measure yet (a meta-ident with no procedure yet).
+<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked -->
+- `about`, `"maps"` on a decision about how maps are drawn and left out of every other; no tool reads it.
 - `values`, where a value stands: each `{name, value, date, measurement, at}`. `measurement` is its line in `measurements.jsonl`, or
   `null`. `at` is the code item that holds it (plan D13).
 - `triggers`, one or more (plan D12), each of four kinds:
