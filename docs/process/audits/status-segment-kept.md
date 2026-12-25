@@ -10,6 +10,10 @@ threshold: any timeout in a day of builder load; one such report from the GM (GU
 cost: one refresh a redraw at most (make lane's hand-in reading, about 0.6 s of CPU at load 15) in a detached process, booked nowhere; the line shown lags the lane by up to one redraw (15 s)
 last-audited: never
 cadence-days: 30
+Three bounds of 2026-12-24, each a GUESS whose reason and what reopens it stand in COORDINATOR_KEPT_AWAKE's history (Notices that led to no act): a builder's question 15 minutes old is named, light trees none has taken for an hour are said, the GM's own hold is said once a day.
+covers: ASKING_S
+covers: LIGHT_S
+covers: SAID_AGAIN_S
 covers: FRESH
 covers: STALE
 covers: WAIT
