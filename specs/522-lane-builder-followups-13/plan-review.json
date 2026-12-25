@@ -802,6 +802,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T52 (522 T02's process-drift round: a finished run's report made at a turn's end reaches no session)": {
+   "sha256": "d36d4a2dadbff0213a257778c6f0e6bfb7d4675fb671470ba4e8610e1d2db9d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T52 Approach (checklist part A)": {
+   "sha256": "7fa402cc994f3db82f165f8b48237ee510a35a718f1443fcf88ac720ee514b26",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1362,6 +1374,119 @@
      "summary": "The shared shell walk leaves a command's comment out, by the function steps.rs already uses, so every guard reading the walk gains it; a # inside quotes or a word stays text",
      "class": "within",
      "why": "Without it, cp /tmp/x Makefile # a note is read as a write of note and the task's own refusal misses it. It is a wrong write passing, found in this work and fixed here, and it widens what is caught rather than excepting anything."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T52 (522 T02's process-drift round: a finished run's report made at a turn's end reaches no session)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T52-A1",
+     "summary": "report() marks nothing; the caller writes the mark where the line reaches the session",
+     "class": "within",
+     "why": "The task's own ask: mark a run told only where its line reaches the session."
+    },
+    {
+     "id": "T52-A2",
+     "summary": "A prompt prints the line and writes the mark on pass, once no guard refused the prompt",
+     "class": "within",
+     "why": "170 FR-004's first point, the next prompt, with the mark tied to delivery."
+    },
+    {
+     "id": "T52-A3",
+     "summary": "A Stop refused over a live run carries the line after the refusal, also on the short repeat, and marks it",
+     "class": "within",
+     "why": "170 FR-004's turn-end point, through a channel the session reads."
+    },
+    {
+     "id": "T52-A4",
+     "summary": "A Stop this guard does not refuse says nothing of a finished run; told_once and its card are rewritten to match, and the turn-end line is dropped",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "170 FR-004 names two points, the second 'at turn end, where a Stop hook says so rather than letting the turn close on a claim that the run is still going'. This lets the turn close on that claim. The ground given, that no channel exists that does not hold the turn, is not impossibility: Claude Code's hooks page (read 2026-12-24) gives Stop hookSpecificOutput.additionalContext, 'Non-error feedback for Claude. The conversation continues so Claude can act on it'. One continuation per run, bounded by the seen mark, is what 'rather than letting the turn close' describes, and is not blocking the work. Deferring to the next prompt defeats the purpose: where the completion notice was missed, no prompt need come, which is FR-004's own four-hour incident."
+    },
+    {
+     "id": "T52-A5",
+     "summary": "The dead waiter's line moves from the Stop to the prompt only; dead_waiter_reported is rewritten to 'at a prompt'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It drops the turn-end telling on the same ground as T52-A4, which fails the same way: additionalContext reaches the session at a Stop. A session ending its turn on a waiter whose producer is dead gets no completion to prompt it, so the prompt-only telling is absent where it is needed. The block cites the GM's 2026-09-12 dead-waiter rule without its words, and the bundle does not hold them; nothing shown from it supports prompt-only."
+    },
+    {
+     "id": "T52-S1",
+     "summary": "pool_idle_hooks.rs's Stop print is left as it is",
+     "class": "within",
+     "why": "T52 is the finished-run guard's telling and mark; that line marks nothing, so it is outside the task's ask."
+    },
+    {
+     "id": "T52-O1",
+     "summary": "T52 lands before T53, which widens which runs are said",
+     "class": "within",
+     "why": "Ordering only; nothing asked is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T52 (522 T02's process-drift round: a finished run's report made at a turn's end reaches no session)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T52-A1",
+     "summary": "report() marks nothing; the caller writes the mark where the line reaches the session",
+     "class": "within",
+     "why": "The task line's own instruction: mark a run told only where its line reaches the session."
+    },
+    {
+     "id": "T52-A2",
+     "summary": "A prompt prints the line and writes the mark only once no guard refused the prompt",
+     "class": "within",
+     "why": "Keeps FR-004's next-prompt moment and withholds the mark where the line is lost."
+    },
+    {
+     "id": "T52-A3",
+     "summary": "A Stop refused over a live run carries the finished run's line outside the shortened repeat, and marks it",
+     "class": "within",
+     "why": "Restores FR-004's turn-end report where the refusal used to drop it."
+    },
+    {
+     "id": "T52-A4",
+     "summary": "An unrefused Stop says the finished run as added context, which keeps the turn going once; marked on pass, and the next Stop is silent; report_only is reworded to say so",
+     "class": "within",
+     "why": "Answers round 1's finding: FR-004's turn-end moment is kept and now reaches the model. FR-004 asks that a Stop hook say so rather than letting the turn close on a false claim, so one continuation is what it asks for; nothing is refused and the next Stop passes, so it does not block the work."
+    },
+    {
+     "id": "T52-A5",
+     "summary": "The dead waiter's line stays at the Stop, as added context, but each loop is said once instead of at every Stop, by a mark kept until no such loop is left",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Answers round 1's finding: the Stop moment is kept. Every-Stop repetition in a channel that continues the turn would never let a turn end while the loop lives, which defeats a rule that reports and does not hold. The old repeats reached no model, so one line that is read tells the session more than before, and a second loop is still said by itself."
+    },
+    {
+     "id": "T52-A6",
+     "summary": "protocol.rs: at a Stop a printed line joins a notice beside it instead of replacing it",
+     "class": "within",
+     "why": "Without it another guard's printed line would drop the report, the same loss the task exists to end."
+    },
+    {
+     "id": "T52-A7",
+     "summary": "pool_idle_hooks.rs's printed hold line at a passing Stop is left as it is",
+     "class": "within",
+     "why": "The task is a finished run marked told by an unread line; this line marks nothing and is no report of a run, so nothing asked for is left out."
+    },
+    {
+     "id": "T52-A8",
+     "summary": "Runs of other targets and the older of two finished runs are left to T53, worked next",
+     "class": "within",
+     "why": "Already filed as its own task in this feature before T52; an order of work, not a case dropped."
     }
    ]
   }

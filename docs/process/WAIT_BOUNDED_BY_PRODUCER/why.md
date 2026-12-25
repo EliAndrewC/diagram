@@ -58,7 +58,8 @@ wait that can only find itself, and a waiter already spinning is named.
   holds those words. It reports and does not hold the turn: the loop is harmless, not knowing about it is not. The Stop names only
   loops whose working directory lies in the session's own tree (its nearest enclosing `.git`), whatever file they watch and
   wherever it lies, in that tree or out (a path that does not exist is passed over), and no loop run from another tree, even on this tree's file: the line is drawn at the loop, since the remedy is to stop the loop by its pid and another
-  session's loop is not this one's to stop. Where a make run of the tree is still going, the Stop speaks of that run instead
-  (`LIVE_RUN_NOT_ABANDONED`) and names no waiter; why the two are not said together is unexplained. The idle check takes the
+  session's loop is not this one's to stop. Where a make run of the tree is still going, no waiter is
+  named; why is unexplained. A loop is named once, since the added context that
+  the model reads keeps the turn going, and one named at every Stop would never let it end. The idle check takes the
   census over every tree and keeps the session's own background shells, those whose stdout or stderr is its `<session>/tasks/<id>.output`
   (`SESSION_SET_DOWN_CHECKED`); why the line is drawn there is unexplained.

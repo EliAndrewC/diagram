@@ -154,10 +154,8 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     }
     // A printed text alone is the reply as it is: the plain text of a hand-run mode, or of a prompt. Beside another guard's
     // notice or rewrite it goes first among the notices, in the one `additionalContext`, since as the reply it would drop them
-    // unsaid. A Stop is the exception, because its `additionalContext` keeps the turn going: there the printed text is the reply,
-    // and no guard answers a Stop with a notice.
-    let stop = ["Stop", "SubagentStop"].contains(&event.name.as_str());
-    if !printed.is_empty() && (stop || (notices.is_empty() && !rewritten)) {
+    // unsaid. So too at a Stop, where the plain text reaches no model and a notice keeps the turn going for the model to read it.
+    if !printed.is_empty() && notices.is_empty() && !rewritten {
         return Reply {
             stdout: printed.join("\n"),
             stderr: String::new(),

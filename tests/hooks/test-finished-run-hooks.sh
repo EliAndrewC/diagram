@@ -73,15 +73,17 @@ echo "4. a NEW run is surfaced again, and a green one reads differently"
 # Asserts FINISHED_RUN_REPORTED.told_once.
 rec 20260830T120000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" done green 47
 OUT=$(say stop)
+check "a turn's end says it as added context, which the model reads" yes "$(has "$OUT" '"additionalContext"')"
 check "a new finished run is surfaced" yes "$(has "$OUT" 'finished-run:')"
 check "...a green one still says it is not running" yes "$(has "$OUT" 'NOT still running')"
-check "...and at turn end it says not to report it as going" yes "$(has "$OUT" 'do not end a turn')"
-# 451 T174: a green run surfaced at a prompt, the form a session reads (a Stop's printed line reaches no model), rendered for the budget check
+check "...and once told, the turn may end" "" "$(say stop)"
+# 451 T174: a second green run at a prompt, rendered for the budget check
 rec 20260830T121000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" quick green 12
 check "...and at a prompt a green one says it is not running" yes "$(has "$(say prompt)" 'green (12s). It is NOT still running.')"
 
 echo "5. it reports, it never blocks"
 # Asserts FINISHED_RUN_REPORTED.report_only.
+rec 20260830T122000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" done failed 90
 say stop >/dev/null; check "stop exits 0 even with a red run" 0 "$?"
 
 echo "6. outside a working tree it says nothing"
@@ -126,6 +128,11 @@ rm -f "$LVG/live-run.told"
 lstop ',"tool_input":{"command":"true RUN_OK=the GM asked something else"}'
 check "a token in a command cannot escape a Stop hook (it never sees one)" 2 "$?"
 lstop; check "...and the second attempt closes the turn, which IS the release" 0 "$?"
+# Asserts FINISHED_RUN_REPORTED.told_once.
+printf '{"utc":"%s","target":"done","seconds":212,"result":"failed"}' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$LOG/20260830T140000.json"
+printf '%s' "$LOG/20260830T140000.json" > "$LVG/last-run-record"; rm -f "$LVG/live-run.told"
+lstop; check "a refused turn's end says the finished run beside the live one" yes "$(has "$(cat "$T/fr.err")" 'Another run, `make done`, finished ')"
+check "...and marks it told" 20260830T140000.json "$(cat "$LVG/finished-run.seen")"
 RULES=$(jq -rs 'map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "None") + "\u0027") + ")") | join(" ")' "$GUARD_LOG_DIR"/*.json 2>/dev/null)
 check "the refusal is recorded with its own rule" yes "$(has "$RULES" "'blocked', 'run-still-going'")"
 
@@ -176,7 +183,6 @@ setsid nohup bash -c "until grep -q $NEVER $T/other.log 2>/dev/null; do sleep 3;
 settle 'pgrep -f "grep -q $NEVER $T/other.log" >/dev/null'
 lstop; check "a waiter on a DIFFERENT file does not count: refused" 2 "$?"
 check "...and the refusal prescribes the loop on the run's OWN log" yes "$(has "$(cat "$T/fr.err")" "GATE FAILED\" $T/run.log")"
-check "...and says a background-mode run needs no loop" yes "$(has "$(cat "$T/fr.err")" 'needs NO loop')"
 setsid nohup bash -c "until grep -q $NEVER $T/run.log; do sleep 3; done" </dev/null >/dev/null 2>&1 &
 settle 'pgrep -f "grep -q $NEVER $T/run.log" >/dev/null'
 rm -f "$LVG/live-run.told"
@@ -274,7 +280,7 @@ settle 'pgrep -f "grep -q $NEVER $DEAD;" >/dev/null'
 check "the spinning waiter is found, with the file it watches" yes "$(has "$("$HOOK" stale "$COORD")" "$DEAD")"
 OUT=$(printf '{"session_id":"t","cwd":"%s"}' "$COORD" | "$HOOK" stop 2>&1)
 check "...and it is reported at turn end" yes "$(has "$OUT" 'SPINNING ON A DEAD PRODUCER')"
-check "...with what to do about it" yes "$(has "$OUT" 'stop the loop by its pid')"
+check "...with what to do about it" yes "$(has "$OUT" 'DOES have, then: kill ')"
 check "it REPORTS rather than blocks (the loop is harmless; not knowing is not)" 0 "$(printf '{"session_id":"t","cwd":"%s"}' "$COORD" | "$HOOK" stop >/dev/null 2>&1; echo $?)"
 # a waiter whose producer is ALIVE must not be reported
 LIVEF=$T/livelog.txt; : > "$LIVEF"

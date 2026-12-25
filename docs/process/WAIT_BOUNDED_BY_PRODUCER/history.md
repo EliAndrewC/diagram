@@ -161,3 +161,11 @@
   `pkill -f 'wages\?|paid|pay|fee|earn'` passed, matched its own shell and ended the lane's `make hooks-test` with it
   (lane-648, 05:23:29Z).
 - **Taken**: a quoted pattern is read to its closing quote (`rust/guard/shared/base/src/wait.rs`, `PROCMATCH`).
+
+## 2026-12-24: 522 T52, a dead waiter's line at a Stop reaches the model, once
+
+- **Weighed**: the line printed at each Stop, against added context. Claude Code gives a Stop's printed text to no model (its hooks
+  page, read 2026-12-24), so the session was never told by it.
+- **Rejected**: the line at the next prompt instead: a session waiting on a dead loop may get none.
+- **Taken**: added context at the Stop, in `dead_waiter_reported`. It keeps the turn going, so each loop is named once.
+- **Reopens**: a dead waiter left running for hours after the one time it was named.

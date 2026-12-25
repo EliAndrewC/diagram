@@ -178,7 +178,7 @@ fn say(_: &Event, _: &Session) -> Vec<Answer> {
 }
 
 // A guard that prints at a prompt drops neither another guard's notice of the same prompt nor a rewrite: the printed line is
-// first among the notices. At a Stop, where a notice would keep the turn going, the printed line is the whole reply.
+// first among the notices. At a Stop too: the notice, which the model is to read, is not lost to a line it cannot.
 #[test]
 fn a_printed_line_is_said_with_another_guard_s_notice_and_rewrite() {
     let guards = |event: &'static str| {
@@ -212,7 +212,10 @@ fn a_printed_line_is_said_with_another_guard_s_notice_and_rewrite() {
         out(&ask("PreToolUse")),
         json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": {"command": "b"}, "additionalContext": "subset_pending=0"}})
     );
-    assert_eq!(ask("Stop").stdout, "subset_pending=0");
+    assert_eq!(
+        out(&ask("Stop")),
+        json!({"hookSpecificOutput": {"hookEventName": "Stop", "additionalContext": "subset_pending=0\n\na notice"}})
+    );
 }
 
 fn to_b(_: &Event, _: &Session) -> Vec<Answer> {
