@@ -36,10 +36,10 @@
     "utc": "2026-12-24T14:58:26Z"
   },
   "builders-light": {
-    "state": "25",
-    "why": "the GM, 2026-12-24 11:54 PM ET: 25 to be tried while the undocumented decisions are written",
+    "state": "15",
+    "why": "the GM, 2026-12-25 12:19 AM ET: lower the number if it hurts throughput; at 20 the writers took a third of the processor, load 114",
     "who": "Eli Courtwright",
-    "utc": "2026-12-25T04:54:20Z"
+    "utc": "2026-12-25T05:24:34Z"
   },
   "lane-dispatch": {
     "state": "runner",
