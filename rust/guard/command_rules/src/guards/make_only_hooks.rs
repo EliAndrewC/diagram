@@ -24,6 +24,7 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk};
 
+mod own_build;
 mod wrapped;
 mod writes;
 pub use wrapped::wrapped;
@@ -433,6 +434,10 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             ),
         );
     }
+    // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused
+    if let Some(answers) = own_build_refused(cmd, &start, &ctx.tree, &fire) {
+        return answers;
+    }
     match verdict.as_str() {
         "guard-edit-ok" => {
             // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
@@ -476,6 +481,34 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason, 2+ words>  - a marker INSIDE the text written does not count. The root Makefile takes the first alone. docs/settings/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
         }
         _ => Vec::new(),
+    }
+}
+
+// The refusal of a tool's own build that the task does not need, its escape logged; none where the command asks for none or the task has
+// changed the tool.
+fn own_build_refused(
+    cmd: &str,
+    start: &str,
+    tree: &Path,
+    fire: &dyn Fn(&str, &str),
+) -> Option<Vec<Answer>> {
+    let (which, dir) = own_build::typed(cmd, start)?;
+    if !own_build::spare(tree, &dir, &which) {
+        return None;
+    }
+    match escape_or_refuse(cmd, own_build::ESCAPE) {
+        Escape::Escaped(_) => {
+            fire("escaped", "own-build");
+            None
+        }
+        Escape::Refused(text) => {
+            fire("blocked", "OWN_BUILD_OK-no-reason");
+            Some(vec![Answer::Refuse(text)])
+        }
+        _ => {
+            fire("blocked", "own-build");
+            Some(vec![Answer::Refuse(own_build::refusal(&which))])
+        }
     }
 }
 

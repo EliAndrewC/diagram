@@ -3,7 +3,7 @@
 // number. Its slot wait is the same tree's `slot-wait` line that ended nearest the build's start, from 5 s before it to 1.5 s after,
 // each wait taken once.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt::Write as _;
 
 use l7r_check_rounds::checks::arbiter::epoch_iso;
@@ -44,7 +44,12 @@ pub struct Build {
     pub code: Option<i64>,
     pub wait: f64,
     pub kept_why: String,
+    // The task had not changed the tool's code, so no builder was to build it.
+    pub unchanged: bool,
 }
+
+// How the launchers end `kept_why` for such a build (`tools_spare_build` in `scripts/hooks/lib/tool-source.sh`).
+const UNCHANGED: &str = " (tool unchanged)";
 
 impl Build {
     // How long it built.
@@ -131,6 +136,8 @@ pub fn read(logs: &[(String, String)], (lo, hi): (f64, f64)) -> Vec<Build> {
                     b,
                 });
             } else {
+                let said = text(&r, "kept_why");
+                let why = said.strip_suffix(UNCHANGED);
                 builds.push(Build {
                     t0: text(&r, "t0").to_owned(),
                     a,
@@ -143,7 +150,8 @@ pub fn read(logs: &[(String, String)], (lo, hi): (f64, f64)) -> Vec<Build> {
                     task: text(&r, "task").to_owned(),
                     code: r["code"].as_i64(),
                     wait: 0.0,
-                    kept_why: text(&r, "kept_why").to_owned(),
+                    kept_why: why.unwrap_or(said).to_owned(),
+                    unchanged: why.is_some(),
                 });
             }
         }
@@ -170,6 +178,24 @@ fn pair(builds: &mut [Build], waits: &[Wait]) {
             d.wait = w.b - w.a;
         }
     }
+}
+
+// The builds of a tool the task had not changed, one row a day (UTC) and reason; the bar is none.
+#[must_use]
+pub fn needless(builds: &[Build]) -> String {
+    let mut days: BTreeMap<(&str, &str), Vec<&Build>> = BTreeMap::new();
+    for b in builds.iter().filter(|b| b.unchanged) {
+        let day = b.t0.get(..10).unwrap_or_default();
+        days.entry((day, &b.kept_why)).or_default().push(b);
+    }
+    if days.is_empty() {
+        return "none\n".to_owned();
+    }
+    let mut out = String::new();
+    for ((day, why), rs) in days {
+        row(&mut out, &format!("{day} {why}"), rs.into_iter());
+    }
+    out
 }
 
 // One line of the table: its label, the builds, their seconds building and waiting.

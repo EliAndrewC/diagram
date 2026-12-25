@@ -322,15 +322,22 @@ develop v30 rust/gate/crates/core/lib.rs v30; refresh; dev30=$(git -C "$C" rev-p
 btree; shared_edit
 is "a builder's shared-crate edit: develop's kept l7r-rust" "develop v30 l7r-rust y" "$(lgate rust y)"
 is "a builder's shared-crate edit: no build of its own" 0 "$(owns)"
-line="l7r-gate: l7r-rust is develop's kept build, ${dev30:0:10}, without this tree's edits of the crates it builds on (the checks it runs compile them); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 T66)"
-is "its one line names the build's commit and the setting" "$line" "$(said rust y)"
+line="l7r-gate: l7r-rust is develop's kept build, ${dev30:0:10}, without this tree's edits of the crates it builds on (the checks it runs compile them) (489 T66)"
+is "its one line names the build's commit, and to a task that left the tool alone no setting" "$line" "$(said rust y)"
 is "the program is handed the line, the tree and the build's id" "$line|$L|{\"commit\": \"$dev30\", \"dirty\": {}}" "$(lgate rust handed)"
 is "said already in this make: not said again, still handed on" "|$line" "$(L7R_GATE_KEPT_SAID=1 said rust y)|$(L7R_GATE_KEPT_SAID=1 lgate rust handed | cut -d'|' -f1)"
 shared_edit c
 is "another shared-crate edit: the kept build still" "develop v30 l7r-rust y 0" "$(lgate rust y) $(owns)"
-is "the setting: the tree's own" "cheap y" "$(L7R_GATE_OWN_BUILD=1 lgate rust y)"
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
+is "the setting, the tool's own code unchanged: the kept build still" "develop v30 l7r-rust y 0" "$(L7R_GATE_OWN_BUILD=1 lgate rust y) $(owns)"
+is "...said" 1 "$(L7R_GATE_OWN_BUILD=1 said rust y | grep -c "^l7r-gate: L7R_GATE_OWN_BUILD is passed over: this task has not changed the code of l7r-rust, so a kept build runs")"
+is "print-fresh: the kept build's path" "$TOOLS/good.$dev30/l7r-rust 0" "$(L7R_GATE_PRINT_FRESH=1 lgate rust) $(owns)"
+echo n > "$L/rust/gate/crates/rustc-tests.rs"; echo n > "$L/rust/gate/x.md"
+is "a test and a note of the tool's are none of its code" "develop v30 l7r-rust y 0" "$(L7R_GATE_OWN_BUILD=1 lgate rust y) $(owns)"
+rm "$L/rust/gate/crates/rustc-tests.rs" "$L/rust/gate/x.md"
+is "print-fresh for a run that judges the tree's code: the kept build's path still" "$TOOLS/good.$dev30/l7r-rust" "$(L7R_SUITE_BUILD=own L7R_GATE_PRINT_FRESH=1 lgate rust)"
 btree; shared_edit
-is "print-fresh: the tree's own build, which a suite tests" "$TMP/b1-target/cheap/l7r-rust" "$(L7R_GATE_PRINT_FRESH=1 lgate rust)"
+is "the setting with a reason: the tree's own" "cheap y" "$(OWN_BUILD_OK="the kept one misreads this" L7R_GATE_OWN_BUILD=1 lgate rust y)"
 btree; shared_edit
 is "l7r-gate over the same edit: the kept build, none its own" "develop v30 l7r-gate x 0" "$(lgate x) $(owns)"
 for k in core tree rustc; do
@@ -342,7 +349,7 @@ any="l7r-gate: l7r-rust is a kept build, ${dev30:0:10}, without what this tree o
 is "its line says the program's own change is not in it" "$any" "$(said rust y)"
 is "the program is handed that line, the tree and the build's id" "$any|$L|{\"commit\": \"$dev30\", \"dirty\": {}}" "$(lgate rust handed)"
 is "the setting, over an edit of its own crate: the tree's own" "cheap y" "$(L7R_GATE_OWN_BUILD=1 lgate rust y)"
-btree; echo n > "$L/rust/gate/crates/core/new.rs"
+btree; mkdir -p "$L/rust/gate/crates/rustc"; echo n > "$L/rust/gate/crates/rustc/new.rs"
 is "print-fresh, over an edit of its own crate: the tree's own" "$TMP/b1-target/cheap/l7r-rust" "$(L7R_GATE_PRINT_FRESH=1 lgate rust)"
 # the one case that builds: a command or a flag the tree's program has and the kept one lacks, which would answer a usage refusal
 btree; mkdir -p "$L/rust/gate/crates/rustc/src"; echo '"recount" "--fast"' > "$L/rust/gate/crates/rustc/src/words.rs"
@@ -403,7 +410,8 @@ is "its commit's build not kept: the nearest its HEAD holds, not a newer develop
 btree; mkdir -p "$L/rust/gate/crates/rustc/src" "$TMP/gits"; echo n > "$L/rust/gate/crates/core/new.rs"; lgate rust recount > /dev/null
 printf '#!/usr/bin/env bash\necho "$*" >> "%s/asked"\nexec %s "$@"\n' "$TMP/gits" "$(command -v git)" > "$TMP/gits/git"; chmod +x "$TMP/gits/git"
 is "the same command again: the kept build, no compare" "develop v31 l7r-rust recount 0" "$(PATH="$TMP/gits:$PATH" lgate rust recount) $(grep -cE ' (diff|grep|rev-list) ' "$TMP/gits/asked")"
-is "a flag more is another question" 1 "$(PATH="$TMP/gits:$PATH" lgate rust recount --fast > /dev/null; grep -c ' rev-list ' "$TMP/gits/asked")"
+# (two: whether the tool can answer it, and whether the task changed the tool)
+is "a flag more is another question" 2 "$(PATH="$TMP/gits:$PATH" lgate rust recount --fast > /dev/null; grep -c ' rev-list ' "$TMP/gits/asked")"
 echo '"recount"' > "$L/rust/gate/crates/rustc/src/words.rs"
 is "the command then added by the tree's own code: built" "cheap recount" "$(lgate rust recount)"
 # WHY NO KEPT BUILD RAN (499 T84): the build's Phase line names the ask that failed, as `--kept-why`, for `make tool-builds`
@@ -414,9 +422,11 @@ is "the Phase line: the kept build has not the command" 'the kept build has no "
 roled check; echo n > "$L/rust/gate/crates/core/new.rs"
 is "the check tree, its own paths edited: no build, so no Phase line" "" "$(why rust y)"
 pooled; tree; hide; git -C "$C" rev-parse develop > "$TOOLS/failed"
-is "none kept and none to come, the Phase line: a command with no kept-build rule" "no kept-build rule" "$(why x)"
+is "none kept and none to come, the Phase line: a command with no kept-build rule, the tool unchanged" "no kept-build rule (tool unchanged)" "$(why x)"
 unhide; rm "$TOOLS/failed"
 btree; shared_edit
+is "the Phase line: the tool unchanged, its build asked with a reason" "own build asked (tool unchanged)" "$(OWN_BUILD_OK="a reason here" L7R_GATE_OWN_BUILD=1 why rust y)"
+btree; mkdir -p "$L/rust/gate/crates/rustc"; echo n > "$L/rust/gate/crates/rustc/new.rs"
 is "the Phase line: the tree's own build asked" "own build asked" "$(L7R_GATE_OWN_BUILD=1 why rust y)"
 # 12. A COMMAND WHOSE CRATES THE BUILDER DID NOT EDIT (489 T64): a builder's tree that edited another crate runs a kept build that holds
 # the command's own crates and all they build on - 23 rebuilds, 1,857 s, 2026-12-17 and 18 - silently, being the same code. The crates
@@ -484,7 +494,7 @@ is "a hook's query: the kept build, not skipped" "develop v32 l7r-gate check x" 
 # 13. A PAPERWORK COMMAND BESIDE AN EDIT OF A CRATE IT ONLY BUILDS ON (489 T65): in a builder's tree at a develop commit, the commands
 # `tools_paperwork` names run that commit's kept l7r-gate - 33 rebuilds, 2,879 s, 2026-12-17 and 18 - and one line says so; over an
 # edit of the crate the command lives in the nearest kept build runs, its line the other one's
-line="l7r-gate: this command runs develop's kept build, ${dev32:0:10}, without this tree's edits of the crates it builds on; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 T65)"
+line="l7r-gate: this command runs develop's kept build, ${dev32:0:10}, without this tree's edits of the crates it builds on (489 T65)"
 while IFS='|' read -r words homes; do
   btree; shared_edit
   is "a shared-crate edit, $words: the kept build" "develop v32 l7r-gate $words" "$(lgate $words)"
@@ -511,9 +521,8 @@ for k in core cohort claims; do
 done
 btree; shared_edit
 is "the program is handed the line, the tree and the build's id" "$line|$L|{\"commit\": \"$dev32\", \"dirty\": {}}" "$(lgate plan decide handed)"
-is "the setting: the tree's own" "cheap plan decide" "$(L7R_GATE_OWN_BUILD=1 lgate plan decide)"
-btree; shared_edit
-is "print-fresh over a shared-crate edit: the tree's own l7r-gate" "$TMP/b1-target/cheap/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate plan decide)"
+is "the setting over a shared-crate edit: the kept build" "develop v32 l7r-gate plan decide 0" "$(L7R_GATE_OWN_BUILD=1 lgate plan decide) $(owns)"
+is "print-fresh over a shared-crate edit: the kept l7r-gate" "$TOOLS/good.$dev32/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate plan decide)"
 tree; shared_edit
 is "a paperwork command in a pool tree on no branch: the kept build" "develop v32 l7r-gate plan decide 0" "$(lgate plan decide) $(owns)"
 roled check; shared_edit
@@ -537,10 +546,10 @@ git -C "$C" rev-parse develop > "$TOOLS/failed"   # develop's tip never built: t
 older="develop's kept build, ${dev34:0:10} (of an older commit than this tree's ${dev35:0:10}, its own crates the same), without this tree's edits of"
 btree; shared_edit
 is "a skipped commit, a shared-crate edit: the older kept l7r-rust, none its own" "develop v34 l7r-rust y 0" "$(lgate rust y) $(owns)"
-is "its line names the older build and the tree's commit" "l7r-gate: l7r-rust is $older the crates it builds on (the checks it runs compile them); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 T66)" "$(said rust y)"
+is "its line names the older build and the tree's commit" "l7r-gate: l7r-rust is $older the crates it builds on (the checks it runs compile them) (489 T66)" "$(said rust y)"
 is "kept again: the same build and line, none its own" "develop v34 l7r-rust y 0 l7r-gate: l7r-rust is $older" "$(lgate rust y) $(owns) $(said rust y | sed 's/ the crates it builds on.*//')"
 btree; shared_edit
-is "a skipped commit, make decide: the older kept build, the line" "develop v34 l7r-gate plan decide 0 l7r-gate: this command runs $older the crates it builds on; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 T65)" "$(lgate plan decide) $(owns) $(said plan decide)"
+is "a skipped commit, make decide: the older kept build, the line" "develop v34 l7r-gate plan decide 0 l7r-gate: this command runs $older the crates it builds on (489 T65)" "$(lgate plan decide) $(owns) $(said plan decide)"
 develop v36 rust/gate/crates/core/lib.rs v36; git -C "$C" rev-parse develop > "$TOOLS/failed"; btree; shared_edit
 is "a skipped commit whose own crates moved since the older build (core, l7r-rust's own): that build, none its own" "develop v34 l7r-rust y 0" "$(lgate rust y) $(owns)"
 btree; shared_edit

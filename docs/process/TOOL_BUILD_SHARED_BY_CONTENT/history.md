@@ -147,3 +147,12 @@
 - **Rejected**: `test-env` off in the tests: a test's variables would be the process's, and tests running side by side would race on them.
 - **Taken**: `builder_build_cheap` for the guard as for the gate's programs. The guard's `main` says it is a program, `rust/guard/shared/base/src/env.rs`.
 - **Reopens**: a builder's own guard that judged otherwise than the shared build of the same code.
+
+## A tool the task has not changed is not built (2026-12-25, S1591)
+
+- **Weighed**: the setting that builds the tree's own tool given to any call, as it was, or only to a task that changed the tool. In eight hours
+  of 2026-12-25 builders built a tool their task had not changed 52 times, 37 minutes, and the launcher's own line named the setting to them.
+- **Rejected**: a refusal in the hook alone: a script that exports the setting shows no command to it. The setting taken away: a builder who
+  changes a tool must be able to run it.
+- **Taken**: `unchanged_tool_not_built` in both launchers, with the typed setting refused by `EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused`.
+- **Reopens**: a build so counted, or a kept build that misled a builder whose change lay in a library.

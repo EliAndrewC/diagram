@@ -46,6 +46,7 @@ pub mod hooks;
 pub mod idle;
 pub mod judge;
 pub mod line;
+pub mod needless;
 pub mod orphan;
 pub mod pick;
 pub mod progress;
@@ -304,6 +305,7 @@ fn lane_stalls(
     // a knob that is no number is the default
     let unswept = locks::knob(env, disk::STALE_KNOB, disk::STALE_S).unwrap_or(disk::STALE_S);
     found.extend(disk::found(common, &log, at, unswept, bounds.again_s));
+    found.extend(needless::found(&events_dir(common), &log, at));
     found.extend(disk::filling::found(
         common,
         &log,

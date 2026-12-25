@@ -21,5 +21,5 @@ The guards and gate tools every call runs, and the scripts that start them, are 
 **Not caught**: a `develop` guard that blocks wrongly, or one that hangs. Instead: revert the change on `develop`.
 
 **Escape**: `L7R_GATE_OWN_BUILD=1` or, for the guard, `L7R_GUARD_OWN_BUILD=1` opens `guard_from_develop` where the kept copy is older than
-the code or data it must read: the tree builds and runs its own, said and logged. A light, paperwork or check tree has no such way. Where no
+the code or data it must read: the tree builds and runs its own, said and logged. In a builder's tree, only where its task changed that tool. A light, paperwork or check tree has no such way. Where no
 kept copy stands, the call is refused with the build log's path: mend the build on `develop`. The other rules refuse nothing.

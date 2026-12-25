@@ -51,6 +51,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
     },
     {
@@ -60,6 +64,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/own_build.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/wrapped.rs",
@@ -94,6 +102,8 @@
     "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/why.md",
+    "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+    "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -119,7 +129,9 @@
     "rust/gate/crates/ci/src/ci/via_make.rs",
     "rust/gate/crates/ci/src/ci/via_make/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/own_build.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/tests/own_build.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/wrapped.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
@@ -130,6 +142,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "rust/guard/guide/04-writing-a-guard.md"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "S1591"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
@@ -266,8 +282,16 @@
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
     },
     {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused"
+    },
+    {
       "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/why.md",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -383,6 +407,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
     },
     {
@@ -392,6 +420,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/own_build.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
@@ -428,6 +460,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/own_build.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs",
@@ -472,6 +508,10 @@
     {
       "file": "tests/hooks/test-make-only-hooks.sh",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused"
     },
     {
       "file": "tests/hooks/test-make-only-hooks.sh",

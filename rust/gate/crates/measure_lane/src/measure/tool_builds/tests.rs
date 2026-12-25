@@ -498,8 +498,11 @@ fn a_standalone_task_s_run_carries_its_task() {
 // A builder's transcript: its brief, a make call whose result carries the `T66` line twice (counted once), a second call (no make)
 // carrying the `T65` line as a block list, a result before the window, a line that is no JSON and a message of no content.
 fn transcript() -> String {
+    // the setting is named to a task that changed the tool, and to no other
     let line = |rule: &str| {
-        format!("l7r-gate: l7r-rust is develop's kept build, 0123456789, without this tree's edits of a, b; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 {rule})")
+        let own = "; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own";
+        let own = if rule == "T66" { own } else { "" };
+        format!("l7r-gate: l7r-rust is develop's kept build, 0123456789, without this tree's edits of a, b{own} (489 {rule})")
     };
     let t66 = line("T66");
     [
@@ -815,6 +818,35 @@ fn the_launchers_reason_splits_a_leftover_class() {
     holds(&tsv, "\ttask_crates\tkept_why\n");
     holds(&tsv, "\town paths edited\n");
     assert!(tsv.lines().last().unwrap().ends_with("\t-"));
+}
+
+// Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
+#[test]
+fn a_build_of_an_unchanged_tool_is_counted_by_day_and_reason() {
+    let said = |t0: &str, t1: &str, why: &str| {
+        phase(
+            "tool-build",
+            B1,
+            t0,
+            t1,
+            &format!(r#","name":"l7r-gate","kept_why":"{why}""#),
+        )
+    };
+    let read =
+        |lines: &[String]| count::read(&[("499".to_owned(), lines.join("\n"))], (0.0, f64::MAX));
+    let needed = said("10:00:00", "10:01:00", "own build asked");
+    let builds = read(std::slice::from_ref(&needed));
+    assert_eq!(count::needless(&builds), "none\n");
+    let spare = said("11:00:00", "11:02:00", "own build asked (tool unchanged)");
+    let builds = read(&[needed, spare]);
+    assert_eq!(
+        (builds[1].unchanged, builds[1].kept_why.as_str()),
+        (true, "own build asked")
+    );
+    let table = count::needless(&builds);
+    assert_eq!(table.lines().count(), 1);
+    holds(&table, " own build asked");
+    holds(&table, "1 builds     120 s building");
 }
 
 // A Phase line of another step that names a tool build in its text is neither a build nor a wait.

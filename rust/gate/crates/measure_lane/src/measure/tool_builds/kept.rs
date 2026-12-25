@@ -12,7 +12,7 @@ use fancy_regex::Regex;
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
-const LINE: &str = r"l7r-gate: (?:l7r-rust is|this command runs) develop's kept build, ([0-9a-f]{10}), without this tree's edits of [^;]*; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own \(489 (T6[56])\)";
+const LINE: &str = r"l7r-gate: (?:l7r-rust is|this command runs) develop's kept build, ([0-9a-f]{10}), without this tree's edits of [^;]*?(?:; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own)? \(489 (T6[56])\)";
 // The line of a build that lacks the tree's edits of the tool's own code too (`tools_kept_any`, the GM's ruling of 2026-12-23), whatever tool.
 const ANY: &str = r"l7r-(?:gate|guard): (?:l7r-(?:gate|rust) is )?a kept build, ([0-9a-f]{10}), (without what) this tree or its base changes";
 const BRIEF: &str = r"BUILDER-BRIEF (\d+|standalone) ([ST]\d+(?:[,+ ][ST]\d+)*)";

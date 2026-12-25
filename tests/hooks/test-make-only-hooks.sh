@@ -526,6 +526,16 @@ out=$( cd "$FX" && make --no-print-directory map GEN=pool/hamlets/x/x.gen.py 2>&
   && { echo "  ok      make map GEN= is refused, naming the MAP= that replaced it"; PASS=$((PASS+1)); } \
   || { echo "  FAIL    make map GEN= (exit $rc) did not refuse naming MAP=: $(printf '%s' "$out" | head -3)"; FAIL=$((FAIL+1)); }
 
+# THE SETTING THAT COMPILES A TREE'S OWN TOOL, in a builder's tree (S1591): refused where the task has not changed that tool's code
+# Asserts EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused.
+O="$GUARD_LOG_ROOT/own"; mkdir -p "$O/rust/gate/crates/plan" "$O/rust/guard/questions"; echo a | tee "$O/rust/gate/crates/plan/a.rs" > "$O/rust/guard/questions/a.rs"
+git init -q -b develop "$O"; git -C "$O" add -A; git -C "$O" -c user.name=t -c user.email=t@t commit -qm one; git -C "$O" worktree add -q --detach "$O/.worktrees/b1"
+names_a_target "the gate's own build, the gate unchanged"   "cd $O/.worktrees/b1 && L7R_GATE_OWN_BUILD=1 make decide"
+names_a_target "the guard's own build, the guard unchanged" "cd $O/.worktrees/b1 && L7R_GUARD_OWN_BUILD=1 make guard-messages SUITE=batching"
+check "...with a reason" ok "cd $O/.worktrees/b1 && OWN_BUILD_OK='the kept one misreads this' L7R_GATE_OWN_BUILD=1 make decide"
+echo b >> "$O/.worktrees/b1/rust/gate/crates/plan/a.rs"
+check "...the tool's own code changed" ok "cd $O/.worktrees/b1 && L7R_GATE_OWN_BUILD=1 make decide"
+
 echo
 echo "passed $PASS, failed $FAIL"
 [ "$FAIL" -eq 0 ]

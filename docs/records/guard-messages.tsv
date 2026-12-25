@@ -19,6 +19,7 @@ key	verdict	chars	guard	kind	by	over	head
 0a296d3f20f0ea9f	PASS	516	builder-confine-hooks	refuse	af455ad28a6b36b00		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 0b21df0655302424	BASELINE	578	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review asks for N units in ONE agent - one
 0b4aa801926bb9c9	PASS	177	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: COORDINATOR_EDIT_OK with no reason given. Give one where the token is,
+0b5e20df0adb1eaa	PASS	369	make-only-hooks	refuse	ad9b46a78fd0c595a		BLOCKED: LNR_GATE_OWN_BUILD compiles this tree's own tool, and this task has not
 0c1a2b5ab15e0abb	PASS	554	escalation-hooks	refuse	message-check a430dd1274c665e91		OFFER UNFILTERED: your final message offers a decision back to the GM
 0c8a046522163c6c	BASELINE	207	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
 0d49423d98ed4e1f	PASS	362	finished-run-hooks	refuse	message-check a22b8a318149086fa		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
@@ -194,6 +195,7 @@ key	verdict	chars	guard	kind	by	over	head
 545fe34f09454cb7	PASS	459	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: dirty.py <path>
 54be9a64a0d04039	BASELINE	419	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this glyph-check would spend its round on work that has not
 54e26d46c887c716	PASS	867	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
+55257cb3ab973305	PASS	374	make-only-hooks	refuse	ad9b46a78fd0c595a		BLOCKED: LNR_GUARD_OWN_BUILD compiles this tree's own tool, and this task has not
 5587ab46ad72f5fa	PASS	205	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit N / source-reader - a guard of its type
 56199eeebbf85704	PASS	541	spec-commit-hooks	refuse	a3081e5b4f012693e		BLOCKED: a spec-amend commit carries only its own feature's files. Outside feature
 5681abb8786bb16f	PASS	704	guard-file-hooks	refuse	message-check abbb8075fabe88f65		BLOCKED: <path> is a GUARD, not ordinary source. If the edit is

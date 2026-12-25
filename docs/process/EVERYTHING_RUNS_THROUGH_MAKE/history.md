@@ -132,3 +132,12 @@
 - **Measurements**: of 3,292 Bash calls in the transcripts with the comment, 54 also ran a refused form, 36 of them a cargo, 17 a
   rustfmt and 1 a binary (observed 2026-12-25, method: every transcript's Bash calls, their heredocs, quotes and comments taken out,
   the guard's forms searched at a command position).
+
+## The setting that compiles a tool is refused where the tool is unchanged (2026-12-25, S1591)
+
+- **Weighed**: the setting free to any builder, or refused with what to run instead. The GM, 2026-12-25: "Why would a builder ever run the
+  compiler directly?! Why should it be **able** to do that? This feels like a hook should stop it with an error and explanation and possible
+  workaround, right?"
+- **Taken**: `own_build_refused`, which asks the launchers' own test, so the two cannot differ.
+- **Rejected**: `GUARD_EDIT_OK` as its escape: the launchers must read the escape too, and a comment reaches no program.
+- **Reopens**: a refusal in a tree that had changed the tool.

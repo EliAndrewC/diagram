@@ -5,6 +5,8 @@ Every engine run, check and tool is started through its make target
 - `entry_point_rewritten`: `python3 -m l7r.diagram.<module>` becomes the target whose one-line recipe wraps it, and the session is
   told; one no target wraps, or whose arguments the recipe cannot carry, is refused, the first naming what is wrapped.
 - `cargo_refused`: a bare `cargo`, and a bare `rustfmt`, is refused.
+- `own_build_refused`: `L7R_GATE_OWN_BUILD=` or `L7R_GUARD_OWN_BUILD=`, which compile a tree's own tool, typed in a builder's tree whose task has
+  not changed that tool's code. `OWN_BUILD_OK="<reason>"` before the command passes it.
 - `binary_refused`: a Rust binary of the project run by its path, or by a name bound to it. The wrapper scripts pass.
 - `makefile_own`: `make -f`, `--file` or `--makefile`. `make -C <directory>` passes.
 - `prompt_answered`: `REF_OK=`, `REF_WHY=` or `GATE_OK=` given with a make call is refused. Run the target without it and answer its

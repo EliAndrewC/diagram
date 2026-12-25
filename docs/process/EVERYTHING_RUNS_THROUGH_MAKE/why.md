@@ -21,6 +21,8 @@ impossible, but that none can pass for care: what is left is an edit that shows 
   it; a name the shell builds, such as `$(which cargo)`, is not read. The code falls short here: of cargo it reads only `build`,
   `test`, `run`, `clippy`, `check`, `fmt`, `llvm-cov`, `bench` and `nextest`, so any other subcommand runs unrefused. A fault of the
   code, filed.
+- `own_build_refused`: the setting starts the compiler as a bare cargo does, for a tool the task does not change. The launchers' own test is
+  asked, so one that changed the tool is let through. A setting exported in a script the guard does not see, and the launchers pass it over.
 - `binary_refused`: when the tools moved from Python to Rust, their binaries became entry points as the modules had been. Instead: the
   target, `make hooks-test` for the guards' binary, `make hamlet SPEC=<spec.json>` for a hamlet. The wrappers (`scripts/gates/l7r-gate.sh`,
   `scripts/hooks/l7r-guard.sh`) pass, since they build and drive the binary as a target does. The binary's path given to `stat` or

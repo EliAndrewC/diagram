@@ -388,6 +388,10 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/own_build.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs"
     },
     {

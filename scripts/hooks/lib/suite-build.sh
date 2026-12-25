@@ -1,7 +1,8 @@
 # suite-build.sh - A SHELL SUITE WAITS FOR NO COMPILE OF THE TOOLS (516), sourced by `l7r-gate.sh` and `l7r-guard.sh` where they would
 # else build. WHY: about 50 suites call the tree's real launchers, and a tree at a staging newer than the kept builds compiled the
 # tools for them: on 2026-12-23 three suites of a shell edit stood over 12 minutes each in line for a compiler token.
-# L7R_SUITE_BUILD=own builds the tree's own, as `make hooks-test` whole does; `kept` is a call made for suites and not under one
+# L7R_SUITE_BUILD=own builds the tree's own, as `make hooks-test` whole does, but no tool a builder's task left
+# unchanged (`tools_spare_build`); `kept` is a call made for suites and not under one
 # (hookrun.sh's), and the one a fixture's seam does not turn away.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile
 
@@ -61,15 +62,21 @@ suite_kept() {
 # with one line written, that of `messages store`, a kept build's, and read as its changed wordings judged on the old guard.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile
 suite_guard_said() {
-  local tree=$1 guard=$2 target=$3 own=
-  [ "${L7R_SUITE_BUILD:-}" != own ] || return 0
+  local tree=$1 guard=$2 target=$3 own= way
   declare -F tools_own > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
   tools_builder_tree "$tree" || return 0
+  # the command that judges it is named only to a task that changed the guard's own code: for any other the launcher passes the setting over
+  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
+  way="promotion judges it: a change of rust/guard/shared alone builds no guard here"
+  if [ -n "${OWN_BUILD_OK:-}" ] || tools_code_edited "$tree" l7r-guard; then
+    [ "${L7R_SUITE_BUILD:-}" != own ] || return 0
+    way="to judge it: L7R_SUITE_BUILD=own make $target SUITE=$guard"
+  fi
   tools_own l7r-guard --only "$guard"
   ! tools_own_work "$tree" "${TOOLS_OWN_IN[@]}" || own=1
   case $4$own in
     before1) printf "%s: this tree changes the code of %s itself, so its suite runs the guard built from this tree, compiled first where it is not yet; cut short, run the same command again at once and that build goes on\n" "$target" "$guard" ;;
     after) ! tools_own_work "$tree" rust/guard ':(exclude)*tests*' ':(exclude)*.md' \
-      || printf "%s: the suite of %s ran the kept guard, so a wording this tree changes outside that guard's own files is not judged here\n  to judge it: L7R_SUITE_BUILD=own make %s SUITE=%s\n" "$target" "$guard" "$target" "$guard" ;;
+      || printf "%s: the suite of %s ran the kept guard, so a wording this tree changes outside that guard's own files is not judged here\n  %s\n" "$target" "$guard" "$way" ;;
   esac
 }

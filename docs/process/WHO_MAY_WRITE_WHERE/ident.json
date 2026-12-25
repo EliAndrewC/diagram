@@ -37,6 +37,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests/own_build.rs", "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"},
     {"tests": "rust/gate/crates/task_base/src/paperwork_tree/tests.rs::refused_off_the_layout_with_no_staging_a_bad_name_or_no_verb", "why": "plumbing: where and by what name a tree can be made, no rule's outcome"},
     {"tests": "rust/gate/crates/task_base/src/paperwork_tree/tests.rs::a_git_that_fails_is_said_with_its_own_words", "why": "plumbing: the words of a failed git step"},
     {"tests": "rust/gate/crates/task_base/src/paperwork_tree/tests.rs::a_git_that_does_not_start_and_a_mark_that_cannot_be_written_are_said", "why": "plumbing: the words of a git that does not start and of an unwritable mark"},

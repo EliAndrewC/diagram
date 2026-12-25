@@ -20,6 +20,10 @@ Each tree compiled its own tools, so the machine spent its compiler on programs 
   other tree runs it. The tree's
   test builds have mostly compiled those crates in `dev` already. A map's engine id is its binary's, and a drawing program's run is the
   work, so those keep the `tool` profile.
+- **`unchanged_tool_not_built`**: the GM, 2026-12-23: "Unless we are modifying the code for a tool itself, we do not rebuild the tool in a
+  builder." A changed library is tried by its own tests, and at promotion. The launchers decide, since a setting exported in a script shows
+  in no command. A suite told to judge the tree's own code, `L7R_SUITE_BUILD=own`, and `bench` are held to it too: with the tool unchanged they
+  would try only a library, and a suite so run stamps nothing, so promotion judges it.
 - **`hung_build_cut`**: the clock runs only while cargo does, on its compiler token, so a build that waits for a kept build, a slot or a
   token is not taken for a hung one. A file written is the sign of work. No other tool's build has such a limit; why this one is the guard's
   alone is not recorded.

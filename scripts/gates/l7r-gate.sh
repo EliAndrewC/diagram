@@ -235,6 +235,19 @@ if [ -z "$SEAM" ]; then
     *) ! tools_light "$TREE" || { echo "l7r-gate: refused - $SHARED is built in the tree that runs it, and ${TREE##*/} is a light tree, where nothing compiles; a Rust builder runs it - a measurement that needs it hands in as it stands (make builder-done) and goes to one (497 T09, 501 T23)" >&2; exit 1; } ;;
   esac
 fi
+# A BUILDER BUILDS NO TOOL ITS TASK DOES NOT CHANGE (`tools_spare_build`): the setting typed, exported or written in a script, and a
+# print-fresh call, take a kept build as any call does, those of a suite told to judge this tree's code (L7R_SUITE_BUILD=own) too: it is
+# told its programs are another code's and stamps nothing. OWN_BUILD_OK="<reason>" goes past it.
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
+SPARE=  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
+if [ "$TOOLS_WHICH" = builder ] && [ -n "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ] \
+  && [ -z "${OWN_BUILD_OK:-}" ] && tools_spare_build "$TREE" "$SHARED"; then
+  SPARE=1  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
+  [ -z "${L7R_GATE_OWN_BUILD:-}" ] || echo "l7r-gate: L7R_GATE_OWN_BUILD is passed over: this task has not changed the code of $SHARED, so a kept build runs; make rust-test CRATE=<dir> tries a changed library" >&2
+  unset L7R_GATE_OWN_BUILD
+  # the search and browser programs are kept in a place of their own
+  if [ -n "$SIDE" ]; then tools_use "$TOOLS_CLONE" "$SHARED"; [ -z "$TOOLS_BIN" ] || TOOLS_WHICH=kept; fi
+fi
 if [ "$TOOLS_WHICH" = kept ]; then
   # a light tree and a paperwork one stand at older commits: the kept build their sources match goes first, the match kept in the
   # tree's target or, a paperwork tree having none, its own git directory
@@ -446,7 +459,7 @@ elif stale; then
       # A PAPERWORK COMMAND (489 T65, `tools_paperwork`) takes the same rule for `l7r-gate`: its own are the crates it lives in and the
       # dispatch; an edit beneath them no longer rebuilds the whole gate to answer it.
       own=("$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml") stamp=
-      cmd=${1:-} how=
+      cmd=${1:-} how= own_way=
       if [ "$SHARED" = l7r-rust ]; then
         stamp="$TARGET/tool/.tools-same.beside-l7r-rust"; own+=("${SOURCES[@]}")
         kept=("l7r-rust is" "the crates it builds on (the checks it runs compile them)" T66)
@@ -460,16 +473,17 @@ elif stale; then
       # WHY NO KEPT BUILD RAN (499 T84): the build's Phase line names it as `kept_why` - the tools off for this clone, the tree's own
       # build asked, a command with no kept-build rule, or `tools_beside`'s own TOOLS_BESIDE_WHY - so `make tool-builds` classes it
       TOOLS_BESIDE_WHY=; [ -n "$stamp" ] || TOOLS_BESIDE_WHY="no kept-build rule"
-      [ -n "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ] && TOOLS_BESIDE_WHY="own build asked"
+      fresh=${L7R_GATE_PRINT_FRESH:-}; [ -z "$SPARE" ] || fresh=
+      [ -n "${L7R_GATE_OWN_BUILD:-}$fresh" ] && TOOLS_BESIDE_WHY="own build asked"
       [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] || TOOLS_BESIDE_WHY="tools off"
-      if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ]; then
+      if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && [ -z "${L7R_GATE_OWN_BUILD:-}$fresh" ]; then
         # THE LAST ANSWER OF ALL IS KEPT TOO, a stamp a command line: the compares before it took 0.8 to 1.6 s a call (load 60, 2026-12-23).
         # It stands while no source, HEAD or kept build moved. The key is what `tools_kept_any` reads of the words
         any= key=
         if [ -z "${SUITE_RUN:-}" ] && tools_builder_tree "$TREE"; then
           key="$cmd ${2:-}"; for w in "${@:3}"; do case $w in --*) key+=" ${w%%=*}" ;; esac; done
           any=${key//[!A-Za-z0-9]/_}; any="$TARGET/tool/.tools-any.$SHARED$TAG.${any:0:120}"
-          if [ -r "$any" ] && ! [ "$TOOLS" -nt "$any" ] && [ "$(sed -n 4p "$any")" = "$key" ] && tools_beside_kept "$TREE" "$SHARED" "$any" "${from[@]}"; then how=any any=
+          if [ -r "$any" ] && ! [ "$TOOLS" -nt "$any" ] && [ "$(sed -n 4p "$any")" = "$key" ] && tools_beside_kept "$TREE" "$SHARED" "$any" "${from[@]}"; then how=any own_way=$(sed -n 5p "$any") any=
           else mkdir -p "$TARGET/tool" && : > "$any.$$"; fi
         fi
         if [ -n "$how" ]; then :
@@ -478,16 +492,22 @@ elif stale; then
         elif same; then :
         elif mine; then how=mine
         elif [ -n "$stamp" ] && tools_beside "$TREE" "$SHARED" "$stamp" "${own[@]}" -- "${SOURCES[@]}" "${GUARD_SRC[@]}"; then how=beside
-        elif [ -z "${SUITE_RUN:-}" ] && tools_kept_any "$TREE" "$SHARED" "$TOOLS_CLONE" "$@"; then how=any; fi
+        elif { [ -z "${SUITE_RUN:-}" ] || { [ -z "${OWN_BUILD_OK:-}" ] && tools_spare_build "$TREE" "$SHARED"; }; } && tools_kept_any "$TREE" "$SHARED" "$TOOLS_CLONE" "$@"; then how=any; fi
+        # the setting is named only to a task that changed the tool's code: to any other it is refused. A command whose own crates the task
+        # left alone has no use for it
+        [ "$how" != any ] || [ -z "${any:-${SUITE_RUN:-}}" ] || ! tools_code_edited "$TREE" "$SHARED" || own_way="; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own"
         if [ -n "$any" ]; then
           # (written into the file made before the compares, so an edit made during them is newer than its time)
           if [ "$how" = any ]; then
             touch -r "$any.$$" "$any.$$.t"; sha=${TOOLS_BIN%/*}
-            printf '%s\n%s\n\n%s\n' "${sha##*/good.}" "$(git -C "$TREE" rev-parse HEAD)" "$key" > "$any.$$"; touch -r "$any.$$.t" "$any.$$"; mv -f "$any.$$" "$any"
+            printf '%s\n%s\n\n%s\n%s\n' "${sha##*/good.}" "$(git -C "$TREE" rev-parse HEAD)" "$key" "$own_way" > "$any.$$"; touch -r "$any.$$.t" "$any.$$"; mv -f "$any.$$" "$any"
           fi
           rm -f "$any.$$" "$any.$$.t"
         fi
       fi
+      # a suite handed another code's program is to stamp nothing
+      [ "$how" != any ] || [ -z "${L7R_SUITE_OTHER:-}" ] || [ -z "${SUITE_RUN:-}${L7R_GATE_PRINT_FRESH:-}" ] || { sha=${TOOLS_BIN%/*}; tools_first "$sha/commit"; tools_unedited "$TREE" "$TOOLS_LINE" "${from[@]}"; } || : > "$L7R_SUITE_OTHER"
+      if [ -n "$how" ] && [ -n "${L7R_GATE_PRINT_FRESH:-}" ]; then printf '%s\n' "$TOOLS_BIN"; exit 0; fi
       if [ "$how" = mine ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
         export L7R_GATE_BUILD L7R_GATE_TREE="$TREE"
@@ -496,8 +516,8 @@ elif stale; then
       elif [ -n "$how" ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null); sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
         older=; [ -n "${TOOLS_OLDER:-}" ] && older=" (of an older commit than this tree's ${TOOLS_OLDER:0:10}, its own crates the same)"
-        [ "$how" = any ] || L7R_GATE_KEPT="l7r-gate: ${kept[0]} develop's kept build, ${sha:0:10}$older, without this tree's edits of ${kept[1]}; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 ${kept[2]})"
-        [ "$how" = beside ] || L7R_GATE_KEPT="l7r-gate: $SHARED is a kept build, ${sha:0:10}, without what this tree or its base changes in that program (its crates' own tests try the change); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own"
+        [ "$how" = any ] || L7R_GATE_KEPT="l7r-gate: ${kept[0]} develop's kept build, ${sha:0:10}$older, without this tree's edits of ${kept[1]} (489 ${kept[2]})"
+        [ "$how" = beside ] || L7R_GATE_KEPT="l7r-gate: $SHARED is a kept build, ${sha:0:10}, without what this tree or its base changes in that program (its crates' own tests try the change)$own_way"
         [ -n "$HOOK${L7R_GATE_KEPT_SAID:-}" ] || printf '%s\n' "$L7R_GATE_KEPT" >&2
         export L7R_GATE_BUILD L7R_GATE_KEPT L7R_GATE_TREE="$TREE"
         export L7R_GATE_STARTED="$TOOLS_BIN"
@@ -642,7 +662,10 @@ elif stale; then
   fi
   # what cargo compiled, its JSON lines on stdout (the
   # diagnostics still rendered to stderr), on the Phase line as `rebuilt` (499 T55)
-  BUILD_SLOT_KEPT_WHY=${TOOLS_BESIDE_WHY:-} BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
+  # (a build of a tool its task did not change says so there: `make tool-builds` and the watchdog count it)
+  why=${TOOLS_BESIDE_WHY:-}
+  ! declare -F tools_spare_build > /dev/null || [ -z "${TOOLS_CLONE:-}" ] || ! tools_spare_build "$TREE" "$SHARED" || why="${why:-no kept build} (tool unchanged)"
+  BUILD_SLOT_KEPT_WHY=$why BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then
     # cargo's `  --> guard/src/x.rs:36:18`: relative to the workspace, rust/; an absolute path (a registry crate's) is kept as it is

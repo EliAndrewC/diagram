@@ -2,6 +2,14 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/needless.rs",
+      "citation": "// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/needless.rs",
+      "citation": "// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "rust/guard/shared/base/src/tool.rs",
       "citation": "// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
@@ -16,6 +24,18 @@
     {
       "file": "scripts/gates/l7r-gate.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "SPARE=  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "SPARE=1  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
       "file": "scripts/hooks/l7r-guard.sh",
@@ -34,12 +54,20 @@
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut"
     },
     {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "scripts/hooks/lib/suite-build.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
     },
     {
       "file": "scripts/hooks/lib/suite-build.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
+    },
+    {
+      "file": "scripts/hooks/lib/suite-build.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
@@ -66,6 +94,10 @@
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
     },
     {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "scripts/hooks/lib/tool-store.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
     },
@@ -84,6 +116,7 @@
     "docs/process/COMPILER_PLACES_SHARED/history.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
@@ -91,6 +124,9 @@
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
     "docs/process/audits/build-slot/part-6.md",
     "docs/records/review-ledger/2026-12-146.md",
+    "rust/gate/crates/lane_watch/src/watchdog/needless.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/needless/tests.rs",
+    "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs",
     "rust/guard/shared/base/src/tool.rs",
     "scripts/gates/l7r-gate.sh",
     "scripts/hooks/l7r-guard.sh",
@@ -128,6 +164,10 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "S160"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "S1591"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
@@ -195,6 +235,14 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/needless.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
       "name": "rust/guard/shared/base/src/tool.rs"
     },
     {
@@ -252,6 +300,18 @@
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/needless.rs",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/needless/tests.rs",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "rust/guard/shared/base/src/tool.rs",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
@@ -268,6 +328,10 @@
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
     },
     {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "scripts/hooks/l7r-guard.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.build_ends_with_run"
     },
@@ -280,8 +344,16 @@
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut"
     },
     {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "scripts/hooks/lib/suite-build.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
+    },
+    {
+      "file": "scripts/hooks/lib/suite-build.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
@@ -304,6 +376,10 @@
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
     },
     {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "scripts/hooks/lib/tool-store.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
     },
@@ -334,6 +410,10 @@
     {
       "file": "tests/hooks/test-l7r-gate.17.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.17.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
       "file": "tests/hooks/test-l7r-gate.5.sh",
@@ -350,6 +430,10 @@
     {
       "file": "tests/hooks/test-l7r-gate.6.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     }
   ]
 }

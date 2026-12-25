@@ -11,6 +11,9 @@ Which copy a call runs is `HOOK_AND_GUARD_BRANCH`'s to say; this is when one is 
 - `none_built_ahead`: no tool is built for `staging`'s tip before a call asks for one. `develop`'s are refreshed as it moves.
 - `builder_build_cheap`: where a builder's tree does compile a tool, it is the `dev` profile, kept in no store. A gate verb compiles its area's
   program alone, and that and the guard are made from the crates the tree's tests compiled. The drawing programs keep the `tool` profile.
+- `unchanged_tool_not_built`: a builder's tree compiles no tool whose own code its task has not changed, a hook suite's guard among them: a kept
+  build runs, and an own build typed or exported is passed over. The libraries a tool is built from are not its own code. A build made
+  all the same is counted by `make tool-builds` and said by the coordinator's watchdog.
 - `hung_build_cut`: a build of the guard that is still wanted is ended only where it hangs: its cargo has written no file for
   10 minutes (a GUESS). The next call builds again.
 - `build_ends_with_run`: a build of the guard made for a run of the hook suites ends two minutes (a GUESS) after that run is gone, waiting or
@@ -21,6 +24,7 @@ Which copy a call runs is `HOOK_AND_GUARD_BRANCH`'s to say; this is when one is 
 - `refresh_gives_way`: a refresh of develop's tools ends at its next crate where it keeps a lane runner waiting, or where develop has moved to
   other tool sources; the second, once in a row.
 - `suite_waits_no_compile`: a shell hook suite runs a kept build, and stamps no green where that is other code than the tree's.
-  `L7R_SUITE_BUILD=own` before the command builds the tree's own, for a suite that must judge this tree's code now.
+  `L7R_SUITE_BUILD=own` before the command builds the tree's own, for a suite that must judge this tree's code now, where a
+  builder's task changed that tool.
 
-**Escape**: none; nothing here refuses a call.
+**Escape**: `OWN_BUILD_OK="<reason>"` before the command opens `unchanged_tool_not_built`. The other rules refuse nothing.

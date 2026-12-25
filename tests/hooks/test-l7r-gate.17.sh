@@ -34,7 +34,12 @@ suite() {
 }
 ran='kept l7r-gate x,kept l7r-mode-a z,kept l7r-guard w'
 is "staging's newer Rust, not built: the kept programs, no cargo, and the runner told to stamp nothing" "$ran||other" "$(suite "$B")"
-is "L7R_SUITE_BUILD=own, the whole hooks-test's: the tree's own of each" "|l7r_gate,l7r_guard,l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=own)"
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
+is "L7R_SUITE_BUILD=own, the whole hooks-test's, neither tool changed: both kept, the engine built" "kept l7r-gate x,kept l7r-guard w|l7r_mode|other" "$(suite "$B" L7R_SUITE_BUILD=own)"
+is "...with a reason: the tree's own of each" "|l7r_gate,l7r_guard,l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=own OWN_BUILD_OK="a reason here")"
+echo 'fn o() {}' | tee -a "$B"/rust/{gate,guard}/src/lib.rs > /dev/null
+is "...both tools changed: the tree's own of each" "|l7r_gate,l7r_guard,l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=own)"
+git -C "$B" checkout -q -- rust
 is "a fixture's seams and no word, no suite's call: a builder's tree builds the engine alone" "kept l7r-gate x,kept l7r-guard w|l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=)"
 is "the correctness tier's tree: the kept tools, the engine it promotes built alone" "kept l7r-gate x,kept l7r-guard w|l7r_mode|other" "$(suite "$K")"
 echo 'fn c() {}' >> "$B/rust/gate/src/lib.rs"
@@ -42,6 +47,7 @@ is "an uncommitted edit of the gate: the gate built, the others kept" "kept l7r-
 git -C "$B" commit -qam own; is "its commit, on neither branch: built" "kept l7r-mode-a z,kept l7r-guard w|l7r_gate|other" "$(suite "$B")"
 git -C "$B" checkout -q --detach staging; mkdir -p "$B/rust/guard/shared/base/src"; echo '"x" "w"' > "$B/rust/guard/shared/base/src/new.rs"
 is "an uncommitted edit of a shared crate: every program kept" "$ran||other" "$(suite "$B")"
+is "...by a run told to judge the tree's code: both tools kept" "kept l7r-gate x,kept l7r-guard w|l7r_mode|other" "$(suite "$B" L7R_SUITE_BUILD=own)"
 rm -r "$B/rust/guard/shared"; mkdir -p "$B/rust/guard/questions/src/guards"; echo 'fn g() {}' > "$B/rust/guard/questions/src/guards/a_hooks.rs"
 printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\nfor g in $GUARDS; do "$T/scripts/hooks/l7r-guard.sh" --only "$g" PostToolUse < /dev/null; done; "$T/scripts/hooks/l7r-guard.sh" messages store\n' > "$B/tests/hooks/test-fake.sh"
 is "a suite over another guard's edit: the kept guard, its store of messages too" "kept l7r-guard --only b-hooks PostToolUse,kept l7r-guard messages store||other" "$(suite "$B" GUARDS=b-hooks)"
@@ -82,6 +88,22 @@ is "a fixture with no crate: the kept guard, none built, none stamped failed" "k
 printf '#!/usr/bin/env bash\necho "cheap $*"\n' > "$R/l7r-guard.cheap"; chmod +x "$R/l7r-guard.cheap"; touch -d '+1 hour' "$R/l7r-guard.cheap"
 is "its real tree's own guard, built later: that one" "cheap --only a-hooks Stop" "$(fx)"
 rm -r "$B/rust/guard/questions"; git -C "$B" checkout -q -- .
+# THE GUARD'S OWN CODE LEFT ALONE, a crate it is built from edited: no way of asking builds it but a reason given
+mkdir -p "$B/rust/guard/shared/base/src"; echo 'fn s() {}' > "$B/rust/guard/shared/base/src/new.rs"; rm -rf "$TMP/target" "$TMP/built" "$TMP/other"
+is "a shared crate edited, a print-fresh call: the kept guard's path, the runner told" "$TOOLS/good.$good/l7r-guard,yes" \
+  "$(L7R_SUITE_OTHER="$TMP/other" L7R_GUARD_PRINT_FRESH=1 guard),$([ -e "$TMP/other" ] && echo yes)"
+is "...the setting: passed over, said" "kept l7r-guard w,1" "$(L7R_GUARD_OWN_BUILD=1 guard w),$(grep -c '^l7r-guard: L7R_GUARD_OWN_BUILD is passed over: ' "$TMP/err")"
+is "...the kept guard's line: no setting named" "1,0" "$(guard w > /dev/null; grep -c '^l7r-guard: a kept build, ' "$TMP/err"),$(grep -c OWN_BUILD "$TMP/err")"
+is "...bench: the kept guard, none built" "kept l7r-guard bench," "$(guard bench),$(cat "$TMP/built" 2>/dev/null)"
+is "...a suite's run: the kept guard said after, promotion the judge of it, whatever the run asked" \
+  "|the suite of b-hooks ran the kept guard, so a|  promotion judges it: a change of rust/guard" "$(told "$B" b-hooks before)|$(L7R_SUITE_BUILD=own told "$B" b-hooks after)"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@" > "%s/phase-args"\n' "$TMP" > "$TMP/phase-gate"; chmod +x "$TMP/phase-gate"
+is "...the setting with a reason: the tree's own, its Phase line saying why" "cheap w,own build asked (tool unchanged)" \
+  "$(OWN_BUILD_OK="a reason here" L7R_GUARD_OWN_BUILD=1 L7R_TOOL_PHASE_GATE="$TMP/phase-gate" L7R_GUARD_CARGO="$TMP/cargo-ok" guard w),$(grep -A1 -e '--kept-why' "$TMP/phase-args" | tail -n 1)"
+rm -r "$B/rust/guard/shared"; rm -rf "$TMP/target"
+echo 'fn w() {}' >> "$B/rust/guard/src/lib.rs"
+is "the guard's own code changed, the setting: the tree's own" "cheap w" "$(L7R_GUARD_OWN_BUILD=1 L7R_GUARD_CARGO="$TMP/cargo-ok" guard w)"
+git -C "$B" checkout -q -- .; rm -rf "$TMP/target" "$TMP/built"
 git -C "$B" checkout -q --detach develop; is "a kept build of the tree's own code: the engine alone is other code" "$ran||other" "$(suite "$B")"
 mkdir -p "$B/rust/guard/questions/src/guards"; echo 'fn g() {}' > "$B/rust/guard/questions/src/guards/a_hooks.rs"; rm -rf "$TMP/target"
 is "over an edit of a guard, the runner's own verb: the kept guard, nothing said of a guard it does not render" "kept l7r-guard messages store,0" "$(guard messages store),$(grep -c 'a kept build, ' "$TMP/err")"

@@ -24,6 +24,10 @@
     {
       "kind": "tool",
       "what": "scripts/gates/l7r-gate.sh and scripts/hooks/l7r-guard.sh ask the store before they compile, skip a hook's query and build a builder's tool in the dev profile; scripts/hooks/lib/suite-build.sh gives a suite a kept build"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_watch/src/watchdog/needless.rs says a build of a tool its task had not changed"
     }
   ],
   "self_assessment": [
@@ -33,6 +37,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs", "why": "how the report of tool builds reads its logs, its git and its classes; the test of the count of unchanged tools names its rule"},
     {"tests": "rust/guard/shared/base/src/tool.rs", "why": "how a guard starts, bounds and reads any program, git's index and file locks, plumbing no card rule states"}
   ]
 }

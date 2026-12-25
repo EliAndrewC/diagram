@@ -239,7 +239,7 @@ build() {
   flock $lock 9 && stale || { exec 9>&-; return 0; }  # another call is building, or built it since this one looked
   : > "$LOG"  # truncated under the lock: a second call never truncates the log of the build it skipped
   # the build, detached, inherits fd 9 and so the lock; this call lets its own copy go and waits on the lock for what is left of its limit
-  L7R_GUARD_DETACHED=$secs L7R_GUARD_CHEAP=$CHEAP L7R_GUARD_RUN=${L7R_GUARD_RUN:-${SUITE_BY:-}} setsid bash "$HERE/${BASH_SOURCE[0]##*/}" < /dev/null >> "$LOG" 2>&1 &
+  L7R_GUARD_DETACHED=$secs L7R_GUARD_WHY=${why:-} L7R_GUARD_CHEAP=$CHEAP L7R_GUARD_RUN=${L7R_GUARD_RUN:-${SUITE_BY:-}} setsid bash "$HERE/${BASH_SOURCE[0]##*/}" < /dev/null >> "$LOG" 2>&1 &
   exec 9>&-
   wait=$secs
   # what the wait for the lock left of a cold call's bound (451 T286); a hook's call never waited, so its limit stands whole
@@ -413,7 +413,7 @@ detached_build() {
   if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
     gate=$TARGET/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate
   fi
-  [ -n "$served" ] || BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
+  [ -n "$served" ] || BUILD_SLOT_KEPT_WHY=${L7R_GUARD_WHY:-} BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
   rm -f "$json"
   # the store's log says which (499 T29): the hung build's limit, or cargo's exit
   if [ "$rc" -eq 124 ]; then tool_store_fail "limit $secs s"; elif [ "$rc" -ne 0 ]; then tool_store_fail "cargo exit $rc"; fi
@@ -461,21 +461,36 @@ elif stale || failed_builder; then
     # L7R_GUARD_OWN_BUILD=1, which the line names, asks for it by hand.
     # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
     # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap
-    kept=
+    # NOR DOES ANY CALL WHERE THE TASK HAS NOT CHANGED THE GUARD'S OWN CODE (`tools_spare_build`), L7R_GUARD_OWN_BUILD=1 and a suite's among
+    # them: that setting is then passed over, and so is L7R_SUITE_BUILD=own. OWN_BUILD_OK="<reason>" goes past it.
+    # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
+    kept= spare= why= asks="${SUITE_RUN:-}${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}"
     if [ -n "$seams" ] && [ -z "${L7R_TOOLS_DIR:-}" ]; then :
     elif [ -r "$HERE/lib/tool-source.sh" ] && . "$HERE/lib/tool-source.sh" && tools_builder_tree "$TREE"; then
       tools_cargo; tools_at "$TOOLS_REAL"; tools_clone_of "$TREE"
-      case "${SUITE_RUN:-}${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}:$EVENT" in
-        :bench|:--version|:--self-check) ;;
-        :*) tools_kept_any "$TREE" l7r-guard "$TOOLS_CLONE" "$@" && kept=${TOOLS_BIN%/*} GOOD=$TOOLS_BIN ;;
+      ! tools_spare_build "$TREE" l7r-guard || spare=1
+      was=$asks
+      [ -z "$spare" ] || [ -n "${OWN_BUILD_OK:-}" ] || asks=spare
+      TOOLS_BESIDE_WHY=
+      case "$asks:$EVENT" in
+        :bench|:--version|:--self-check) why="$EVENT times or checks this tree's own" ;;
+        :*|spare:*) tools_kept_any "$TREE" l7r-guard "$TOOLS_CLONE" "$@" && kept=${TOOLS_BIN%/*} GOOD=$TOOLS_BIN; why=${TOOLS_BESIDE_WHY:-no kept build} ;;
+        *) why="own build asked"; [ -n "$OWN" ] || why="a suite's call" ;;
       esac
+      [ -z "$spare" ] || why+=" (tool unchanged)"
+      if [ -n "$kept" ] && [ -n "$spare" ]; then
+        [ -z "$OWN" ] || echo "l7r-guard: L7R_GUARD_OWN_BUILD is passed over: this task has not changed the guard's own code, so a kept build runs; make rust-test CRATE=<dir> tries a changed library" >&2
+        [ -z "$was" ] || [ -z "${L7R_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$(cat "$kept/commit")" "${SOURCES[@]}" || : > "$L7R_SUITE_OTHER"
+        [ -z "${L7R_GUARD_PRINT_FRESH:-}" ] || { printf '%s\n' "$GOOD"; exit 0; }
+      fi
       [ -n "$kept" ] || cheap
     fi
     if [ -n "$kept" ]; then
       # the suites' runner's own verbs render no guard: said only where their code differs (S24, `suite_guard_said`)
-      said=$HOOK
+      said=$HOOK${SUITE_RUN:-}  # a suite reads what a guard says
       case $EVENT in messages|deps|trace) tools_own l7r-guard "$EVENT"; ! tools_unedited "$TREE" "$(cat "$kept/commit")" "${TOOLS_OWN_IN[@]}" || said=1 ;; esac
-      [ -n "$said" ] || echo "l7r-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change); L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" >&2
+      own_way="; L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own"; [ -z "$spare" ] || own_way=
+      [ -n "$said" ] || echo "l7r-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change)$own_way" >&2
     elif stale; then mkdir -p "$TARGET" && build; fi
   fi
 fi

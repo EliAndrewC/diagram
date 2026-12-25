@@ -602,6 +602,36 @@ tools_own() {
   TOOLS_OWN_IN+=(':(exclude)*tests*' ':(exclude)*.md')
 }
 
+# tools_code_edited <tree> <name>: true where <tree> holds work of its own under the code of the tool <name> as a whole, whatever command is
+# asked: an uncommitted edit, or a commit on neither staging nor develop. The libraries it is only built from (the gate's core crate,
+# rust/guard/shared), tests and `.md` files are none of it. True for the drawing programs, which the tree that runs them builds.
+# `typed-gate` is any program L7R_GATE_OWN_BUILD can build, for a hook that sees the setting and not which.
+tools_code_edited() {
+  local in=()
+  case $2 in
+    l7r-guard) in=(rust/guard ':(exclude)rust/guard/shared') ;;
+    l7r-rust) in=(rust/gate/crates/comments rust/gate/crates/tree rust/gate/crates/rustc rust/gate/crates/rustc_base rust/gate/crates/memory) ;;
+    l7r-gate|l7r-gate-*) in=(rust/gate ':(exclude)rust/gate/crates/core') ;;
+    l7r-embed|l7r-browser) in=("rust/${2#l7r-}") ;;
+    typed-gate) in=(rust/gate rust/embed rust/browser ':(exclude)rust/gate/crates/core') ;;
+    *) return 0 ;;
+  esac
+  tools_own_work "$1" "${in[@]}" ':(exclude)*tests*' ':(exclude)*.md'
+}
+
+# tools_spare_build <tree> <name>: true where a build of <name> in <tree> is one no builder is to make: a builder's tree that has not changed
+# the tool's code (the GM, 2026-12-25: "Unless we are modifying the code for a tool itself, we do not rebuild the tool in a builder").
+# The launchers then take a kept build whatever the call asks, and a build made all the same is counted (`make tool-builds`).
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
+tools_spare_build() { tools_builder_tree "$1" && ! tools_code_edited "$1" "$2"; }
+
+# tools_typed_spare <directory> typed-gate|l7r-guard: `tools_spare_build` for the tree <directory> stands in: the hook's question about a
+# typed setting (`make-only-hooks`)
+tools_typed_spare() {
+  local tree
+  tree=$(git -C "$1" rev-parse --show-toplevel 2>/dev/null) && [ -n "$tree" ] && tools_spare_build "$tree" "$2"
+}
+
 # tools_kept_any <tree> <name> <clone> <word>...: TOOLS_BIN, a kept <name> - l7r-gate (its areas' programs too), l7r-rust or l7r-guard -
 # for the command <word>... in a builder's tree, whatever it edited: the kept build nearest HEAD that HEAD holds, else develop's good one.
 # WHY (the GM, 2026-12-23: "if we change a shared library that our tools use, then we should not rebuild the tools in the builder ...
