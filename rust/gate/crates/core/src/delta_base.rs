@@ -1,3 +1,4 @@
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper
 // THE BASE A DELTA IS READ FROM. A check that works out its own delta reads it from the merge base of HEAD with `develop`
 // (`l7r_base::work_base`), what every tree starts from. A builder's tree may start past it, on `staging`'s commits, and the check
 // would judge those with the work and could refuse it for another task's owed record or claim. So the caller hands the base its
@@ -30,6 +31,7 @@ pub fn named(root: &Path) -> Option<String> {
     .filter(|s| !s.is_empty())
 }
 
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main
 // The branch a delta is read against where no base is named: main for a landing, which hands [`VAR`] empty; else the one work is
 // compared with.
 #[must_use]
@@ -60,6 +62,7 @@ pub fn of(root: &Path) -> String {
     })
 }
 
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging
 // THE BASE OF WORK NOT YET CHECKED, which a filing hands its checks in [`VAR`]: the base already named, else HEAD's merge base
 // with `staging`, since what stands there was checked as it was handed in or filed; None where the repository holds no
 // `staging`, and its checks then read [`of`]'s. A landing never asks this: it judges everything main lacks.
@@ -110,6 +113,7 @@ mod tests {
     use super::{against, named, of, range, unchecked, with};
     use crate::ci::fixtures::{git, repo};
 
+    // Asserts WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging.
     #[test]
     fn a_named_commit_is_the_base_and_anything_else_is_none() {
         let dir = repo("delta-base");
@@ -125,6 +129,7 @@ mod tests {
         let outer = with("HEAD", || (with("", || named(root)), named(root)));
         assert_eq!(outer, (None, Some(git(root, &["rev-parse", "HEAD"]))));
     }
+    // Asserts WORK_COMPARED_WITH_DEVELOP.base_from_helper, WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging and WORK_COMPARED_WITH_DEVELOP.landing_from_main.
     // main three commits behind, `develop` two, `staging` one: a filing's base is `staging`'s, any other work's `develop`'s, a
     // landing's main's, and a named one is all of them.
     #[test]

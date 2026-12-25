@@ -10,6 +10,7 @@ Load this file when: fixing something by hand, on the expedited route, with no b
 2. **What is the cause, and how is it known?** A measurement or the line of code. A suspect is named a suspect.
 3. **Does it hide the fault?** A limit raised, a check that goes on unanswered, a retry, a message silenced: stop, and look for why the
    thing is slow or failing. What cannot be answered in its time stops with an error (RN-257).
+<!-- PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper -->
 4. **Which standing rules does this code break already?** At the least: work is compared with develop or staging, never with main; a tool
    is compiled in one place, for develop, and everyone runs that copy; nothing waits on main or on a quiet machine.
 5. **Where else is the same thing done?** Search for every other place before the first edit, and list them. Each is mended in this fix or

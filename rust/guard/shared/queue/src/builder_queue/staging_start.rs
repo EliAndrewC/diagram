@@ -1,3 +1,4 @@
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
 // WHERE A HANDOUT AT `start-base` `develop` STARTS AT `staging`'S TIP INSTEAD. `develop` lacks what `staging` alone holds until the
 // correctness tier promotes it, so a task that builds on such work would start in a tree without it, and its builder would have to lay
 // `staging` in by hand and resolve the conflicts at the hand-in. Starting at `staging`'s tip costs no wait, where holding the task until

@@ -3,7 +3,7 @@ iterating with it: it was the largest `make` in the window that was timed, 30.8 
 same question while it is being worked, and one full run at the end answers it for the whole tree.
 
 - `third_run_refused`: the limit is `STATIC_RUNS_A_TASK`, 2, a GUESS: one run to see the static checks' findings, one to confirm
-  them fixed. The message names `make crate-checks CRATE="<crates>"` for the crates changed since `origin/main`'s merge base, uncommitted and
+  them fixed. The message names `make crate-checks CRATE="<crates>"` for the crates changed since `develop`'s merge base, uncommitted and
   untracked files included, or `make quick` where no Rust crate changed. The crates are read in the tree the `make` runs in, not
   the session's: a builder's `cd <worktree> && make static` would otherwise be shown none of its own. `STATIC_OK="<reason>"` in the command is
   for a closing run that confirms real fixes after both runs are spent: one task's first run was red on a file's length and its second on two

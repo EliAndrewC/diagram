@@ -198,6 +198,8 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/declined-pool-idle-ranking-parts.md",
     "docs/process/audits/restart-review.md",

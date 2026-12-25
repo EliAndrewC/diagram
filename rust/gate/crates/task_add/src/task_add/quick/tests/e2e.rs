@@ -31,6 +31,7 @@ fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
     assert_eq!(ran, ["ruffed"]);
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging.
 // A filing's checks read what `staging` lacks, and the run without the filing asks the red ones alone: each check notes the base it was
 // handed, none where there is no `staging`, and the green one runs once where the red one runs twice.
 #[test]

@@ -1,3 +1,4 @@
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.main_name_refused
 // `l7r-gate check tree-scans`' `main-refs`: a source of the gate, the guard or the scripts that names main to git, outside [`LISTED`].
 //
 // Work is based on, compared with and checked against `develop`, or `staging`, where a hand-in goes. Main moves only when a validation

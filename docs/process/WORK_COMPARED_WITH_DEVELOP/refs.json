@@ -1,0 +1,329 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "docs/process/audits/start-base.md",
+      "citation": "<!-- PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/main_refs.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.main_name_refused"
+    },
+    {
+      "file": "rust/gate/crates/core/src/delta_base.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "rust/gate/crates/core/src/delta_base.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/gate/crates/core/src/delta_base.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/ask.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/quick.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/base.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/start.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/start.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/guard/shared/base/src/work_base.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "rust/guard/shared/base/src/work_base.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/staging_start.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "scripts/gates/work-range.sh",
+      "citation": "# PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/audits/start-base.md",
+    "docs/process/hand-edit-checklist.md",
+    "rust/gate/crates/checks/src/checks/main_refs.rs",
+    "rust/gate/crates/checks/src/checks/main_refs/tests.rs",
+    "rust/gate/crates/core/src/delta_base.rs",
+    "rust/gate/crates/lane_base/src/ask.rs",
+    "rust/gate/crates/lane_base/src/ask/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/quick.rs",
+    "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/base.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/start.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/staging_start.rs",
+    "rust/guard/shared/base/src/work_base.rs",
+    "rust/guard/shared/base/src/work_base/tests.rs",
+    "rust/guard/shared/lane/src/tiers.rs",
+    "rust/guard/shared/lane/src/tiers/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/staging_start.rs",
+    "rust/guard/shared/queue/src/builder_queue/staging_start/tests.rs",
+    "scripts/gates/work-range.sh",
+    "scripts/sync-with-main.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
+      "name": "scripts/gates/work-range.sh"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "docs/process/POOL_TREES_KEPT_BUSY/history.md"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "docs/process/audits/start-base.md"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "461 T134"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "468 T49"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "470 T34"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "477 T17"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "494 T83"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "500 T19"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "511 T09"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "511 T27"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "528 T05"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/main_refs.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/gate/crates/core/src/delta_base.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/gate/crates/lane_base/src/ask/tests.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/quick/tests.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/start.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/guard/shared/base/src/work_base.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/staging_start.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/staging_start/tests.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/results/2026-12-25T05-29-19Z/commands.txt",
+      "name": "rust/gate/crates/checks/src/checks/main_refs.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/results/2026-12-25T05-29-19Z/commands.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "docs/process/audits/start-base.md",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/main_refs.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.main_name_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/main_refs/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.main_name_refused"
+    },
+    {
+      "file": "rust/gate/crates/core/src/delta_base.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "rust/gate/crates/core/src/delta_base.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/gate/crates/core/src/delta_base.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/ask.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/ask/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/quick.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/base.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/start.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/staging_start.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/guard/shared/base/src/work_base.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "rust/guard/shared/base/src/work_base.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/guard/shared/base/src/work_base/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "rust/guard/shared/base/src/work_base/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/staging_start.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/staging_start/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "scripts/gates/work-range.sh",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    }
+  ]
+}

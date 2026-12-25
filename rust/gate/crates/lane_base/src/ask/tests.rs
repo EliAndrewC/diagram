@@ -6,6 +6,7 @@ use l7r_gate_core::ci::fixtures::{put, scratch};
 
 use super::*;
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.landing_from_main.
 #[test]
 fn a_make_in_the_tree_drops_the_caller_s_words_and_takes_the_critical_slot() {
     let c = in_tree(Path::new("/t"), &["land", "T=T1"], &[(ATTEMPT, "lane-1-1")]);

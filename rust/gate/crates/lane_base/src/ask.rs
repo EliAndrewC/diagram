@@ -143,6 +143,7 @@ pub fn program_in(tree: &Path, program: &Path, args: &[&str], env: &[(&str, &str
     no_caller_words(&mut c);
     // `make static` then lints only the crates changed since main, not the whole workspace
     c.env("LINT_OWN", branches::MAIN);
+    // PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main
     // ...and every check reads its delta from main, as an empty base says: what the lane tests lands there
     c.env(l7r_gate_core::delta_base::VAR, "");
     // the lane waits on these builds, so they take the build slot and the job tokens kept for the critical path

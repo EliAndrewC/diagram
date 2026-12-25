@@ -109,9 +109,10 @@ pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
         .collect())
 }
 
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging
 // The failures of the lines run in `root`, side by side, each to its own end. A check that reads a delta is told to judge only what
 // `staging` lacks (`delta_base::unchecked`): what stands there was checked as it was handed in or filed, and to judge everything
-// since `main` again would cost a small filing minutes of CPU time.
+// since `develop` again would cost a small filing minutes of CPU time.
 pub fn run(root: &Path, lines: &[String]) -> Vec<Failure> {
     let base = delta_base::unchecked(root).map(|b| (delta_base::VAR, b));
     let started: Vec<_> = lines

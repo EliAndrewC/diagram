@@ -48,6 +48,7 @@ fn started(root: &Path, tree: &Path) -> Option<Started> {
     builder_pool::started(&common_of(root), tree)
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_blocking_task_or_one_naming_a_staging_only_commit_starts_at_staging_s_tip_any_other_at_develop(
 ) {

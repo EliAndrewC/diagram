@@ -34,7 +34,7 @@ with open work grows. So the rules ask at the two moments it grows: a new featur
   approves no reopening. The cap itself is
   owned by no decision yet; `docs/process/audits/feature-task-cap.md` holds it until the process reviewer rules on it.
 - `landed_open`: it covers a feature of any number, since an old one left open adds to the count as a new one does. It is judged on what
-  lands, between `origin/main` and `HEAD`, because only that shows whether a reopened feature was closed again; one reopened,
+  lands, from where the work left `develop` to `HEAD`, because only that shows whether a reopened feature was closed again; one reopened,
   worked and closed within the push passes. His approval counts only as a line the push adds.
   - Open and closed are as `make open-features` reads them, so the guard and the list he reads agree. A feature whose one open box is
     his review counts as closed, no session work being left; where no finding waits on him, that holds only if its

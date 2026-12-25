@@ -2,7 +2,7 @@
 // run directly above an item is its doc, and the block at the top of a file is the module's header (`l7r_gate_comments::comment_form`).
 //
 // - `--delta` refuses each real `///` or `//!` (never one in a string literal) on a line the delta adds to a `.rs` file. Its base is the
-//   hand-in's (`L7R_DELTA_BASE`), else the merge base with origin/main, so only the change's own lines are judged;
+//   hand-in's (`L7R_DELTA_BASE`), else the merge base with `develop`, so only the change's own lines are judged;
 // - `--fix` rewrites those lines to `//`, the fix the refusal names;
 // - `--all` rewrites every tracked `.rs` file under `rust/`.
 

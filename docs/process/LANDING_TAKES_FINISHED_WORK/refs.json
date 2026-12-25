@@ -89,6 +89,9 @@
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
     "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -287,6 +290,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"

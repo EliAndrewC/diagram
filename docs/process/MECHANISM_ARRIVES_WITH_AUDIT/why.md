@@ -57,7 +57,7 @@ which the same check prints; its escape opens both.
   at fault. A filing under `specs/` alone is not asked: nothing there is a mechanism or an entry, and an entry someone else left
   malformed must not stop a task being filed. Where the filing also moves `develop`, one that touches an entry or a saved measurement is
   asked again, since an entry may stand on `staging` alone.
-- `delta_alone`: the base is the one the landing or filing names, else where the work left `origin/main`. Without that, work would be
+- `delta_alone`: the base is the one the landing or filing names, else where the work left `develop`. Without that, work would be
   refused for what other work waiting beside it adds. No escape is needed: what it leaves out is never refused.
 - `adder_named_last`: the landing shows only a long refusal's first three lines and its last, and the lane finds the change to blame by a
   path in them. So up to four findings are shown; of more, the rest are counted, and come at the next landing or by running the check.

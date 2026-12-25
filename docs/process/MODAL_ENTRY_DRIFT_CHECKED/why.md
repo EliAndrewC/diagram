@@ -2,7 +2,7 @@ What a modal says is written from the research sections its `Entry:` names. When
 modal still said the old thing: the page's own checks pass, the modal's words are unchanged, and only the two together are wrong. A
 session told to update one modal would not have looked at the others.
 
-**`moved_modal_named`** - It reads the working tree against the merge base with `origin/main`, or against the base a hand-in names, so
+**`moved_modal_named`** - It reads the working tree against the merge base with `develop`, or against the base a hand-in names, so
 that a hand-in answers for its own work and not for the batches staged below it. The unit is the section, since a large page is edited
 often and most of its modals do not rest on the edited part. A modal or a page new in the delta is not named, and neither is a deleted
 page: there is no earlier text to have drifted from. A page renumbered by `make fragment-move` is compared with the one it was. It sees

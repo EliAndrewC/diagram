@@ -212,7 +212,7 @@ pub fn fixup_partial(common: &Path) -> bool {
 pub enum Start {
     // `origin`: the clone's HEAD, which the handout holds equal to `origin/main`.
     Origin,
-    // `develop`: `develop`'s tip, with main taken into the tree's own base.
+    // `develop`: `develop`'s tip, and nothing asked of main.
     Develop,
 }
 
@@ -334,6 +334,7 @@ pub struct By<'a> {
     pub utc: &'a str,
 }
 
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop
 // The one pair of values refused together, `start-base` `develop` with `hand-in-base` `origin`, whichever of the two is set
 // second (the default `hand-in-base` is `origin`, so `develop` is set after `staged`). A tree started at `develop` rests on work
 // that `develop` holds and `origin/main` may lack, so its hand-in goes onto `staging`; with the hand-in on `origin/main`, every

@@ -298,6 +298,7 @@ fn the_old_variable_is_refused_naming_the_fix() {
     assert!(said.contains("make tiers SET=hand-in-base=clone REASON=\"<why>\" in the clone"));
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.
 #[test]
 fn start_base_develop_with_hand_in_base_origin_is_refused_whichever_is_set_second() {
     let (t, common) = recorded("tiers-clash", &json!({}));

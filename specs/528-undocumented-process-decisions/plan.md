@@ -3,9 +3,6 @@
 Each task documents one group of the survey's findings, by `findings/how.md`.
 
 <!-- plan-archive: T03 to T04 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T05 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 ### T06 (<why: the finding or measurement that files it>)
 

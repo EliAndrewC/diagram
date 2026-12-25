@@ -1,0 +1,57 @@
+{
+  "label": "RULED",
+  "summary": "Work starts from `develop` and is compared with it, with `staging` once handed in, and with main only at a landing",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a place found comparing work with main that the scan passes; or a builder that lays staging's work into its tree by hand"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/base/src/work_base.rs and rust/gate/crates/core/src/delta_base.rs give the base; rust/gate/crates/checks/src/checks/main_refs.rs refuses a source that names main past them"
+    },
+    {
+      "kind": "tool",
+      "what": "make builder-tree starts the tree, by rust/gate/crates/task_tree/src/builder_tree/start.rs and rust/guard/shared/queue/src/builder_queue/staging_start.rs; make tiers refuses the clash of knobs"
+    },
+    {
+      "kind": "checklist",
+      "what": "docs/process/hand-edit-checklist.md, question 4"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the files that ask the helper and the rows of the scan's list counted, the scan run, and the pool log's handouts and trees released by hand read by jq, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_base/src/ask/tests.rs",
+      "why": "what a runner's make is given and how its outcome is read, beside the empty base a landing hands"
+    },
+    {
+      "tests": "rust/gate/crates/task_add/src/task_add/quick/tests.rs",
+      "why": "how a filing's checks are run and their failures read, beside the base they are handed"
+    },
+    {
+      "tests": "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs",
+      "why": "how a filing's checks are run and their failures read, beside the base they are handed"
+    },
+    {
+      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs",
+      "why": "a handout refused where git or the filing door fails, and the start recorded: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "why": "the other knobs of the record and how it is read and set, not where a tree starts"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/staging_start/tests.rs::a_task_line_is_found_by_its_id_whatever_its_mark",
+      "why": "a parser's corner: how a task's line is found"
+    }
+  ]
+}

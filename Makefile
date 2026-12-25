@@ -963,6 +963,7 @@ LAND_EACH = land_features() { printf '%s' "$(F)" | tr ',' ' '; }; \
 # PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 land: export LAND_NOTE = $(NOTE)
 land: export LAND_BOXES = $(BOXES)
+# PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main
 # a landing's checks read their delta from main, and an empty base says so (rust/gate/crates/core/src/delta_base.rs)
 land: export L7R_DELTA_BASE :=
 land:           ## [project] land one task or several (it ticks nothing since 486 T07: a box ticks inside its hand-in): each task's done commit carried first (make builder-done's, 451 T397; make carry kept for a carry by hand or a stopped one), then every cheap refusal together, then make done and make cohort-landing where needed (neither cohort on a counter-only delta, feature 446; no coverage run beside them, gone with the Python tests, 449 FR-001b), the push (feature 405 T33); T= takes commas or spaces (451 T18); refused before anything runs outside the landing lane's tree (the pool's lane entry), naming make builder-done and make lane-start, escape LAND_HERE_OK="<reason>" for the lane's own failure, recorded (461 T29); several features' tasks land from one gate and one push, each feature's rows and hold its own (461 T101)   F=405 T="T12 [T13]" (or T=T12,T13; several features: F="461 462" T="461:T01 462:T05") NOTE="what was verified" [BOXES=1 ticks a physical task's research boxes] [LAND_HERE_OK="<why the lane cannot>"]

@@ -193,6 +193,9 @@
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/builder-brief-command.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -2859,6 +2862,10 @@
     {
       "file": "Makefile",
       "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
+      "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
     {
       "file": "docs/process/claims-index.json",

@@ -463,6 +463,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T05": {
+   "section_sha256": "6bc1b915fcb3388a03509532a5351e560b86244e54f8ed231168c17eb0d4d534",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every line of the findings file becomes a rule of one new ident, WORK_COMPARED_WITH_DEVELOP, cited where carried, with an outcome each",
+     "class": "within",
+     "why": "What the GM asked: find effectively new decisions or rules, document the current state, annotate code and documentation. FR-003, FR-005."
+    },
+    {
+     "id": "D2",
+     "summary": "One ident, not the separate BUILDER_START_BASE and DELTA_READ_FROM_WORK_BASE the survey proposed; standing idents weighed and recorded in history.md",
+     "class": "within",
+     "why": "FR-003 leaves the ident to placement-checklist.md; no rule is dropped by the merge, and weighing standing idents answers the GM's second message on duplicates."
+    },
+    {
+     "id": "D3",
+     "summary": "Findings 06.10, 11.7 and 10.14 are corrected against their sources before being documented",
+     "class": "within",
+     "why": "FR-003 asks for the current state and FR-004 for a reason from a named source; 461 D18 is named for 11.7, and 10.14's saving is no longer over-attributed."
+    },
+    {
+     "id": "D4",
+     "summary": "Stale words naming origin/main as the base are mended in gate comments, tiers.rs and the why.md of four other idents; no rule changes",
+     "class": "within",
+     "why": "Documentation and comments alone (FR-006), and it documents the current state as the GM asked."
+    },
+    {
+     "id": "D5",
+     "summary": "Code that falls short of a rule, including the tree-scans row dones/pool_log.rs, is not changed here; the builder's report hands it to the session, the feature being at its task cap",
+     "class": "within",
+     "why": "FR-006 settles both halves: no tool's behavior changes, and a fault found becomes a task. The report is the route to that task, not a replacement for it: the session still owes the filing, in another feature if this one is at its cap."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -877,6 +915,46 @@
      "summary": "PLAN_REVIEWED_BEFORE_TICK's stale why.md line is left to finding 04.19's task",
      "class": "within",
      "why": "The correction is owned by another task of this same feature, so it is divided and not dropped"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T05 (the survey's findings on the base of work, none on a card)",
+    "### T05 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every line of the findings file becomes a rule of one new ident, WORK_COMPARED_WITH_DEVELOP, cited where carried, with an outcome each",
+     "class": "within",
+     "why": "What the GM asked: find effectively new decisions or rules, document the current state, annotate code and documentation. FR-003, FR-005."
+    },
+    {
+     "id": "D2",
+     "summary": "One ident, not the separate BUILDER_START_BASE and DELTA_READ_FROM_WORK_BASE the survey proposed; standing idents weighed and recorded in history.md",
+     "class": "within",
+     "why": "FR-003 leaves the ident to placement-checklist.md; no rule is dropped by the merge, and weighing standing idents answers the GM's second message on duplicates."
+    },
+    {
+     "id": "D3",
+     "summary": "Findings 06.10, 11.7 and 10.14 are corrected against their sources before being documented",
+     "class": "within",
+     "why": "FR-003 asks for the current state and FR-004 for a reason from a named source; 461 D18 is named for 11.7, and 10.14's saving is no longer over-attributed."
+    },
+    {
+     "id": "D4",
+     "summary": "Stale words naming origin/main as the base are mended in gate comments, tiers.rs and the why.md of four other idents; no rule changes",
+     "class": "within",
+     "why": "Documentation and comments alone (FR-006), and it documents the current state as the GM asked."
+    },
+    {
+     "id": "D5",
+     "summary": "Code that falls short of a rule, including the tree-scans row dones/pool_log.rs, is not changed here; the builder's report hands it to the session, the feature being at its task cap",
+     "class": "within",
+     "why": "FR-006 settles both halves: no tool's behavior changes, and a fault found becomes a task. The report is the route to that task, not a replacement for it: the session still owes the filing, in another feature if this one is at its cap."
     }
    ]
   }

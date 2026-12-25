@@ -41,6 +41,7 @@ fn started(root: &Path, tree: &Path) -> Option<Started> {
     builder_pool::started(&common_of(root), tree)
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.
 #[test]
 fn a_develop_handout_stands_at_develop_s_tip_until_released() {
     let (dir, root) = layout_world("pool-develop");
@@ -180,6 +181,7 @@ fn an_origin_handout_records_its_start_at_the_clone_s_head() {
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.
 // A handout at `develop` asks nothing of main, so a main that merges onto neither branch does not stop the builders: the tree
 // stands at `develop`'s tip, `staging` unmoved.
 #[test]

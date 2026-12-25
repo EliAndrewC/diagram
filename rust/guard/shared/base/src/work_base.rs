@@ -1,3 +1,4 @@
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper
 // THE BRANCH WORK IS COMPARED WITH: `develop` where the tiers are staged, main only in a repository that has no `develop`. Every guard
 // and gate that asks what a piece of work changed, or whether it has landed, asks here and names no branch of its own: main moves only
 // when a validation lands `develop` on it, so read from main one task's change is everyone's since the last landing, and work that is
@@ -41,6 +42,7 @@ pub fn of(dir: &Path) -> &'static str {
     }
 }
 
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging
 // The branch a session's or a builder's finished work stands on first: `staging`, which holds all of `develop`; [`of`]'s where there
 // is no `staging`.
 #[must_use]

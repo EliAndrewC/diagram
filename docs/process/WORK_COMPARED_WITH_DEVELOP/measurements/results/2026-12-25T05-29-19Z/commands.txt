@@ -1,0 +1,9 @@
+# at 57fd04d501, 2026-12-25T05:29Z
+git grep -lE '(work_base|delta_base)::(of|merge_base|handed_in|range|against|unchecked)' -- rust | grep -vE 'tests?(/|\.rs)' | wc -l
+awk '/^const LISTED/,/^];/' rust/gate/crates/checks/src/checks/main_refs.rs | grep -oE '^ *\(?"(rust|scripts)/[^"]*"|\("(rust|scripts)/[^"]*"' | wc -l
+scripts/gates/l7r-gate.sh check tree-scans --root . | grep main-refs
+L=/diagram/.git/builder-pool.log
+jq -Rr 'fromjson?|select(.event=="base-refused")|.utc' $L    # by day, and the last
+jq -Rr 'fromjson?|select(.event=="take" and .utc>="2026-12-19T14:00:00Z" and .utc<"2026-12-25T05:00:00Z")|.event' $L | wc -l
+jq -Rr 'fromjson?|select(.utc>="2026-12-19T14:00:00Z" and .utc<"2026-12-25T05:00:00Z" and .event=="hand-release")|.start' $L | sort | uniq -c
+git rev-list --count refs/heads/develop ^origin/main

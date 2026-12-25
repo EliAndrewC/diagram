@@ -229,7 +229,7 @@ fn split_top(args: &[String]) -> Result<Top<'_>, String> {
 
 // `--delta-base=<commit>`: the base a hand-in reads its delta from, given to a call in `make land`'s own process. Such a call
 // does not see `L7R_DELTA_BASE`, which the hand-in hands its child processes alone; without the flag it would read the merge base
-// with origin/main and judge every staged batch. Given, it stands in for the variable for the one call
+// with `develop` and judge every staged batch. Given, it stands in for the variable for the one call
 // ([`l7r_gate_core::delta_base::with`]); given empty, as a landing gives it, the call reads no base even where the variable is
 // exported. Only the `=` form is read, so that an empty value is a value.
 const DELTA_BASE: &str = "--delta-base=";

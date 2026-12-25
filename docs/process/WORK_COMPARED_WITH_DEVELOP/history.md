@@ -1,0 +1,59 @@
+## A builder's tree starts at `develop` (2026-11-28, 461 D18, 461 T134)
+
+- **Weighed**: a tree started at main, at `develop`'s tip or at `staging`'s; and, for what main alone held, `develop` itself taking
+  main at a handout, a handout waiting for promotion to carry it, or a merge of main kept in the tree's own base.
+- **Rejected**: `staging`'s tip: fresher, but a red there would sit under every tree handed out after it.
+- **Rejected**: `develop` taking main at a handout: a second writer of `develop`, which promotion's move could then not fast-forward.
+- **Rejected**: the handout's wait: every newly filed task would wait a promotion, and a red `staging` would stop every handout.
+- **Taken**: `starts_at_develop`, main merged into the tree's own base (given up on 2026-12-19, below), `origin` kept as a value, and the
+  refusal of the two knobs that clash.
+- **Reopens**: hand-ins onto `staging` that conflict with work `develop` did not yet hold; the line, one a week, is a GUESS, kept in
+  `docs/process/audits/start-base.md`.
+
+## What only `staging` holds (2026-12-02 to 2026-12-23, 468 T49, 470 T34, 477 T17, 500 T19, 511 T22)
+
+- **Weighed**: for a task that needs work `develop` lacks, holding it until the promotion, or starting its tree on `staging`.
+- **Rejected**: every such task at `develop`: four builders of feature 467 moved their trees to `staging` by hand (468 T49's line), and one
+  of feature 476 carried a copy of its sibling's helper (477 T17's line).
+- **Rejected**: the wait: units of one step in one crate would each wait on the last one's promotion (477 T17's commit, `0a77324c12`).
+- **Taken**: `staging_start`, its cases added one by one: a `[blocking]` line or a commit named (468 T49), a task named (470 T34), a
+  sibling's crate (477 T17), a close-out's fix round (500 T19), the first of the priority (511 T22).
+- **Reopens**: a builder that lays `staging`'s work into its tree by hand for a need the card's cases do not say.
+
+## Nothing asked of main at a handout (2026-12-19, 494 T83)
+
+- **Weighed**: as the entry of that date in `docs/process/POOL_TREES_KEPT_BUSY/history.md` records it.
+- **Taken**: `starts_at_develop` as it stands.
+- **Reopens**: that entry's trigger.
+
+## A filing's checks read what `staging` lacks (2026-12-23, 511 T09, 511 T27)
+
+- **Weighed**: a filing's and a close-out's checks reading all that main lacked, or what `staging` lacks alone.
+- **Rejected**: main: one filing cost 435 CPU-seconds and 505 s of clock (511 T09's commit, `c1de61d224`).
+- **Taken**: `handed_in_from_staging`: with that task's other savings, a filing at 30 CPU-seconds and 28 s.
+- **Reopens**: a fault that a filing let onto `staging` and only a landing's checks found.
+
+## Everything else compared with `develop` (2026-12-24, RN-259)
+
+- **Weighed**: each guard and check keeping the branch it named, or all asking one helper; and an unset base read as main or as
+  `develop`.
+- **Rejected**: each its own: the GM found work still compared with main after the rule had been agreed (his words as RN-259 names them).
+- **Rejected**: an unset base read as main: a check run with none named judged everyone's work.
+- **Taken**: `base_from_helper`, `landing_from_main` and `main_name_refused` (commits `5ece46810b`, `bca488f238`, `a31dc5d825`), the
+  scan the session's own addition.
+- **Reopens**: a place found comparing work with main that the scan passes.
+
+## An ident of its own (2026-12-25, 528 T05)
+
+- **Weighed**: which decision owns the base: `POOL_TREES_KEPT_BUSY`, `BUILDER_TREES_FROM_POOL`, `BUILDER_SCHEDULING_POLICY`,
+  `LANDING_TAKES_FINISHED_WORK`, or one of its own; and one ident for where a tree starts beside another for what work is compared with.
+- **Rejected**: `POOL_TREES_KEPT_BUSY`: it says that a free tree is filled, not what the tree stands on.
+- **Rejected**: `BUILDER_TREES_FROM_POOL`: its reason is a warm build cache, which any base serves.
+- **Rejected**: `BUILDER_SCHEDULING_POLICY`: it says which task is next; it states one case of `staging_start`, the prioritized task.
+- **Rejected**: `LANDING_TAKES_FINISHED_WORK`: it says what a push may hold, and reads the base this decision gives.
+- **Rejected**: two idents: both rest on main moving only at a validation, and to change the branch in one is to weigh the other again.
+- **Taken**: this ident, each rule as the code has it; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T05-29-19Z/` - 51 source files ask the helper; the scan refuses no source and one row of its 52, out of
+    date; 30 handouts were refused over main on 2026-12-19, the day the merge went, and 1,308 were made from then to 2026-12-25.
+- **Reopens**: a rule on the base of work found in the code that this card does not hold.

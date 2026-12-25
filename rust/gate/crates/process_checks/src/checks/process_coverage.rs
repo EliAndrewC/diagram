@@ -8,7 +8,7 @@
 //
 // What is read: the notes (`notes.rs`: blocks closed, ids placed, each item's words); the ledger (`ledger.rs`: the rows, their
 // fields and their splits); the rulings of `make coverage-checked` (`docs/process/coverage-rulings.jsonl`, absent read as none);
-// and the ledger at the base - `L7R_DELTA_BASE` at a hand-in, else the merge base of HEAD with `origin/main`; with none there, no
+// and the ledger at the base - `L7R_DELTA_BASE` at a hand-in, else the merge base of HEAD with `develop`; with none there, no
 // ratchet. It runs in `make quick`, in the push's table and in `make file-staged` where a filing changes the notes or the ledger
 // (the `land_filing` crate's `file_staged/coverage.rs`, which hands [`judge`] the filed commit's files and `staging`'s ledger as
 // the base). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
@@ -131,7 +131,7 @@ pub fn judge(tree: &Tree<'_>, base: Option<&str>) -> Verdict {
     }
 }
 
-// The ledger at the base: the hand-in's named base, else the merge base of HEAD with `origin/main`; none where there is none.
+// The ledger at the base: the hand-in's named base, else the merge base of HEAD with `develop`; none where there is none.
 fn base_ledger(root: &Path) -> Option<String> {
     let base = l7r_gate_core::delta_base::of(root);
     let spec = format!("{}:{LEDGER}", base.trim());

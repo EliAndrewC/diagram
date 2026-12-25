@@ -37,10 +37,12 @@ pub(super) const BATCH: &str = "refs/l7r/batch/";
 // `staging`'s branch.
 pub const STAGING: &str = "refs/heads/staging";
 
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
 // Why a handout of `tasks` starts at `staging`'s tip (the module's doc): the rule the ranking asks too, a brief's `WAITS=` read
 // beside a queue entry's `waits=`.
 pub use l7r_queue::builder_queue::staging_start::staging_start_waiting;
 
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
 // Why a close-out's fix round starts at `staging`'s tip: the close-out's own commits, made in its tree, are filed onto `staging`
 // before the round's brief takes a tree (`filed` in `task_brief`'s `builder_brief/close_out.rs`), and `develop` lacks them until
 // a promotion. Started at `develop`, the round's builder would do those findings again, and its hand-in would conflict with them.

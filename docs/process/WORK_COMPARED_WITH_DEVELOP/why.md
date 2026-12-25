@@ -1,0 +1,26 @@
+Main moves only when a validation lands `develop` on it, and it can stand still for days. Read from main, one task's change is
+everyone's since the last landing: a check judges other tasks' work with its own, costs more with every commit main lacks, and reads
+finished work as unfinished. `develop` holds what promotion's checks ran green, so it is where work begins and what it is measured by.
+
+- `base_from_helper`: the rule had been agreed and places that broke it kept turning up, each naming its own branch. One helper leaves one
+  place to be right. A repository with no `develop`, as a test's, has only main to compare with.
+- `handed_in_from_staging`: what stands on `staging` was checked as it was handed in or filed, so to read it again charges a filing
+  of a few lines for other tasks' work, and may refuse it for their fault. A close-out files onto `staging` too. A base that cannot be
+  read must not make a check see less, so it falls back to the branch the helper gives.
+- `landing_from_main`: everything main lacks is what the landing adds to it, so no narrower base will do. The empty value is said on
+  purpose, by the landing's own commands, so that a base left exported in a shell never narrows what a landing judges.
+- `main_name_refused`: a check that reads its change from main judges everyone's work, and the scan finds a new one. A file has a reason
+  to read main where it validates, lands, reports where main stands, or reads main beside the other branches; the reason is written in
+  its row, where it can be questioned. A message that says main asks git nothing, and a test builds a repository of its own. Why the
+  three directories and not the Makefile is unexplained, no source giving a reason; so is why a row with no use left is refused.
+- `starts_at_develop`: `develop` and not `staging`, because a tree on `staging` would rest on work promotion may yet eject. Nothing is
+  asked of main because a handout that merged it was refused whenever the merge failed, and no builder could start until that was
+  repaired; promotion takes what main holds into `staging` and files the repair of a conflict. The pair of knobs is refused because a
+  tree started at `develop` rests on work main may lack, and a hand-in straight onto main would carry it past the tiers. The other value
+  of `start-base`, `origin`, the coordinator's `HEAD`, is kept as the way back.
+- `staging_start`: started at `develop`, the builder would lay the missing work in by hand, or write it again, and meet it as a conflict at
+  its hand-in. Holding the task until the promotion would cost the wait. The risk taken is that the work under the tree is ejected
+  and the task needs doing again. A `[blocking]` task repairs what `staging` holds; units of one feature in one crate use each other's
+  test helpers and seldom name each other; a prioritized task waits for no promotion of its own filing; a close-out's own commits stand on
+  `staging` before its fix round is briefed. A need that none of these says is not seen: name the task or the commit on the line, or
+  give the brief `WAITS=`.

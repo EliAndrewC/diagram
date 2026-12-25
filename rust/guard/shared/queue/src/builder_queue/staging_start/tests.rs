@@ -57,6 +57,7 @@ fn on_staging(root: &Path, subject: &str) -> String {
     sha
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_start_reason_is_none_without_a_line_or_a_staging_branch() {
     let (_dir, root) = world("staging-start-none");
@@ -98,6 +99,7 @@ fn a_start_reason_is_none_without_a_line_or_a_staging_branch() {
     assert_eq!(staging_start(&root, "9001", &tasks), None);
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_staging_only_commit_named_by_digits_alone_starts_at_staging_s_tip() {
     // about one sha in a hundred abbreviates to ten digits and no letter; a tag of digits stands in for it
@@ -111,6 +113,7 @@ fn a_staging_only_commit_named_by_digits_alone_starts_at_staging_s_tip() {
     );
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s_tip() {
     // a task is followed to its done commit by the commit's subject or by its done ref
@@ -169,6 +172,7 @@ fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s
     assert_eq!(at(), None);
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_line_naming_a_task_its_task_branch_keeps_at_a_staging_only_commit_starts_at_staging_s_tip() {
     // a done commit kept on its handout's task branch, here as its second task, is found as by its done ref
@@ -220,6 +224,7 @@ fn touching(root: &Path, subject: &str, path: &str) -> String {
     sha
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_same_crate_sibling_s_staging_only_hand_in_starts_at_staging_s_tip() {
     // a line seldom names the sibling whose test helper it needs, handed in onto staging just before: started at develop, its builder
@@ -262,6 +267,7 @@ fn a_same_crate_sibling_s_staging_only_hand_in_starts_at_staging_s_tip() {
     assert_eq!(at(), None);
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_task_its_queue_entry_waits_on_whose_hand_in_only_staging_holds_starts_at_staging_s_tip() {
     // a line that says only "after (a)" names no task a tool can read, so the queue entry's waits= is what brings T10's work into the tree
@@ -300,6 +306,7 @@ fn a_task_its_queue_entry_waits_on_whose_hand_in_only_staging_holds_starts_at_st
     assert_eq!(at(), None);
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn an_unlisted_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_staging_s_tip() {
     // the task has no queue entry, and its line says only "after (a)", so the brief's WAITS= is all that names T10
@@ -331,6 +338,7 @@ fn an_unlisted_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_st
 }
 
 // A task filed onto `staging` alone and put first waits for no promotion; one past the first of the list, or off it, does.
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_prioritized_task_starts_at_staging_and_one_not_among_the_first_does_not() {
     let (_dir, root) = world("staging-start-first");
