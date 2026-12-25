@@ -165,3 +165,14 @@
 - **Rejected**: `WORK_COMPARED_WITH_DEVELOP`: it says which branch a delta is read from, not what a check may be handed.
 - **Rejected**: `CHECKS_DECIDE_THEN_FREEZE`: it holds a page still while a check runs, and this asks before one starts.
 - **Reopens**: a check's answer redone because its bundle held text `develop` had replaced.
+
+## A link moved after its note was checked on the branch (2026-12-25, 527 T50)
+
+- **Weighed**: a note new or reworded on a branch and checked there, whose link then moved with no word changed: it owed nothing, because the
+  link joined the fingerprint only where its move was the note's first occasion.
+- **Rejected**: the link in every note's fingerprint, again: every recorded answer would go stale.
+- **Rejected**: the links kept apart from their words: words read at one page and a link read beside others would add up to an answer no
+  check gave.
+- **Taken**: `moved_link_owes` reaches a move since the answer; `answer_at_words_read` takes the link from the bundle, and
+  `own_edits_settle` covers a link the round's own EDIT moved.
+- **Reopens**: a note landed with a link no check opened.

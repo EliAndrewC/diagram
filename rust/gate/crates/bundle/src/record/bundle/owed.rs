@@ -14,7 +14,7 @@ use l7r_check_rounds::checks::pages::read_page;
 use crate::record::modals;
 use crate::record::owed::{read_questions, units as owed_units, units_asked, FAMILIES};
 use crate::record::repo::{read_text, Fail};
-use crate::record::units::{self, fingerprint, re, Unit, QUESTIONS};
+use crate::record::units::{self, fingerprint, link_pair, re, Unit, QUESTIONS};
 
 // The checks a question bundle is owed for; `record-style` is owed by a declared sweep, never by a delta.
 pub const GATED: [&str; 5] = [
@@ -176,6 +176,7 @@ fn tree_units(root: &Path, q: &str, checks: &[&str]) -> Result<Vec<Unit>, Fail> 
             occasion: "not owed - a stated reason".to_owned(),
             fingerprint: fingerprint(&rec, s),
             reading: String::new(),
+            links: link_pair(&rec, s),
         })
         .collect())
 }
@@ -270,6 +271,11 @@ pub fn manifest_lines(rows: &[Unit], owed_checks: &str, escape: &str) -> String 
         rows.iter()
             .map(|u| format!("unit: {} {}", u.slug, u.fingerprint)),
     );
+    // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read
+    lines.extend(rows.iter().filter_map(|u| {
+        let links = u.links.as_ref()?;
+        Some(format!("link: {} {links}", u.slug))
+    }));
     lines.extend(
         rows.iter()
             .filter(|u| !u.occasion.is_empty())

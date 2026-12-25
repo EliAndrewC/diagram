@@ -23,6 +23,18 @@
     }
   ],
   "untested_by_design": [
+  {
+   "tests": "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs",
+   "why": "the refused command lines, the trees that cannot be read and the notes another check's fix moved, which QUOTE_CHECK_SETTLED_BY_OTHER_FIX rules; those of a round's own EDITs state their rule"
+  },
+  {
+   "tests": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
+   "why": "how rounds are counted, capped, paired and closed; the one test of a link moved since a closed round states its rule"
+  },
+  {
+   "tests": "rust/gate/crates/record/src/record/merge_answers/tests.rs",
+   "why": "how two stores' files are merged and which cannot be; the one test of the links they keep states its rule"
+  },
     {"tests": "rust/gate/crates/bundle/src/record/bundle/check/tests.rs", "why": "what each kind of bundle holds and how it is built; the one test of a tree behind develop states its rule"},
     {"tests": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs", "why": "which units a drawing page's bundle lists, the intro bundle's text and the modals a question is drawn on: what a bundle holds, not whether it is owed"},
     {"tests": "rust/gate/crates/core/src/build.rs", "why": "the tables of the crates a record or claims answer runs in, held to the manifests; the tests that judge an answer's build state their rule"},

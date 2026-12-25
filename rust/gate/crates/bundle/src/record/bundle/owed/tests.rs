@@ -12,6 +12,7 @@ fn unit(slug: &str, occasion: &str) -> Unit {
         occasion: occasion.to_owned(),
         fingerprint: "fp".to_owned(),
         reading: String::new(),
+        links: None,
     }
 }
 
@@ -151,6 +152,12 @@ fn the_lines_and_cuts_a_bundle_carries() {
             && text.contains("owed: quote-check:0094#k - a note changed\n")
     );
     assert!(!manifest_lines(&rows, "x", "").contains("not-owed"));
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
+    let mut linked = rows[0].clone();
+    linked.links = Some("w@l".to_owned());
+    let text = manifest_lines(&[linked, rows[2].clone()], "quote-check", "");
+    assert!(text.contains("\nlink: quote-check:0094#k w@l\n"), "{text}");
+    assert_eq!(text.matches("link: ").count(), 1);
     let batch: HashSet<String> = ["k".to_owned()].into();
     assert_eq!(batch_units(&rows, &batch, true).len(), 2);
     assert_eq!(batch_units(&rows, &HashSet::new(), false).len(), 0);

@@ -662,6 +662,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T50": {
+   "section_sha256": "4b977c8b13f6120b52956fe2830b4ffcdc0c0406c4fea9b9a737d81e6746054f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A quote-check unit carries one digest pairing what the check reads (note's words and backed sentences) with the pages it opens",
+     "class": "within",
+     "why": "It carries the link beside the words, which the task line needs in order to ask the link at all, and leaves the fingerprint alone."
+    },
+    {
+     "id": "D2",
+     "summary": "An answer stands only for a link read beside the same words; W1 at A, W2 at B, then W2 at A is owed",
+     "class": "within",
+     "why": "It is the task's aim (a moved link owes a quote-check) and closes round 1's D3-other-words."
+    },
+    {
+     "id": "D2-qkeys",
+     "summary": "A record that kept no pair is asked by the links halves of its last answer's qkeys",
+     "class": "within",
+     "why": "The task line says exactly this (ask the links half of the kept qkeys), and FR-001 has the task worked as its line says. It covers only records written before the pair list."
+    },
+    {
+     "id": "D2-legacy",
+     "summary": "Words answered before any link was kept (older than 524 T42) stand as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a record cannot say which page was read, so the rule cannot be applied to it; the task line itself asks only the kept qkeys. Every answer after this change keeps its pair, so the class does not grow. Same ruling as round 1."
+    },
+    {
+     "id": "D3",
+     "summary": "Every pair read is kept in the record's own list, and merge-answers joins the lists pair by pair",
+     "class": "within",
+     "why": "The pair ties the link to the words it was read with, so neither a later answer nor a merge makes up a pair no check read. This answers round 1's NOT LEGITIMATE item."
+    },
+    {
+     "id": "D4",
+     "summary": "A round's own EDIT that moves a link stays settled, recorded or pending, only from the pair that was answered; a hand move is owed",
+     "class": "within",
+     "why": "The task line asks for it (own_edits_settle), and it is bound to the answered pair, so it does not reach a move by hand."
+    },
+    {
+     "id": "D5",
+     "summary": "The pair kept is the bundle's, not the tree's at recording",
+     "class": "within",
+     "why": "It makes the check stricter: a link moved while the check ran is owed."
+    },
+    {
+     "id": "D6",
+     "summary": "at_develop and the round cap ask the link too; modal, translation and triage callers are left alone",
+     "class": "within",
+     "why": "The callers left alone carry no note link, so nothing the task covers is left out."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -973,6 +1030,18 @@
   },
   "### T43 Approach (checklist part A)": {
    "sha256": "f2b536810c1bede00e21fc26c85eb820ad5a0bcb53c548c58bc2f50b6bf03a08",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T50 (a footnote checked on a branch, its link then moved, is landed with its new page unread: filed 2026-12-24 by 524 T42)": {
+   "sha256": "373d2ccc109740f396ce38bb6ecf3dc5bca9499e2049983f63a1605a31f6fbcb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T50 Approach (checklist part A)": {
+   "sha256": "5caf0f508b74de438535b2781c7ae7459a23bc9f637e009dfb568b5c98b2dba1",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2663,6 +2732,128 @@
      "summary": "off_pool.rs in measure_sampler is not changed",
      "class": "within",
      "why": "The task is the alarm's comparison; the plan says this reader works out the default already and compares no variable, so no defect is left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T50 (a footnote checked on a branch, its link then moved, is landed with its new page unread: filed 2026-12-24 by 524 T42)",
+    "### T50 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "units::Unit carries the digest of the pages a quote-check note opens",
+     "class": "within",
+     "why": "The means of asking the links half the task names; no case is left out."
+    },
+    {
+     "id": "D2",
+     "summary": "A note answered at its words is owed again where none of the links the record keeps is the note's now",
+     "class": "within",
+     "why": "This is the task's ask: a link moved with no word changed owes a quote-check."
+    },
+    {
+     "id": "D2-legacy",
+     "summary": "A record that keeps no link (older than 524 T42) stands as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a record does not say which link was read, so whether the link moved since cannot be asked of it; the task asks the links half of the kept qkeys, which these records lack, and the plan's constraint moved_link_owes is that no recorded answer goes stale. A move against the merge base that is the first occasion is still owed by the fingerprint. The 'thousands of answers' is unmeasured and this ruling does not rest on it."
+    },
+    {
+     "id": "D3-same-words",
+     "summary": "Every link read is kept, not only the last answer's, and merge-answers joins the lists: a link read before at the same words is not owed again",
+     "class": "within",
+     "why": "A check did read those words at that page, so nothing lands unread; it stops two branches undoing each other's answers."
+    },
+    {
+     "id": "D3-other-words",
+     "summary": "The kept links are a list of their own, not tied to the words each was read with, so a link read under OTHER words of the note settles the words it has now",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "As written (D2, D3) the words need only be in the fingerprint list and the link only in the links list. Words W1 read at page A, reworded W2 read at page B, link then moved back to A with no word changed: the task says owed, the plan says settled, though no check looked for W2 on A. Joining two branches' lists gives the same unread pair (one rewords, the other relinks). It contradicts D2's own heading, 'an answer stands only for a link it read', and passes a quotation no check found on its page. The reason given (two branches linking one note differently) is met as well by keeping each link with the words it was read with. To clear: keep and ask the pair, in D3's list, the join, and D4's kept and pending links, with a test of W1/A, W2/B, then W2/A owed."
+    },
+    {
+     "id": "D4",
+     "summary": "A round's own EDIT that moves a link stays settled, kept as pending until the round is recorded; a hand move is owed",
+     "class": "within",
+     "why": "The task line asks for exactly this (own_edits_settle)."
+    },
+    {
+     "id": "D5",
+     "summary": "The answer keeps the link its bundle's MANIFEST named, not the tree's at recording",
+     "class": "within",
+     "why": "A link moved while the check ran was not read, so it is owed; this closes a hole in the asked outcome."
+    },
+    {
+     "id": "D6",
+     "summary": "at_develop.rs and the round cap's moved_since_answer ask the link too; the modal, translation and triage callers are left alone",
+     "class": "within",
+     "why": "The same cause at its other sites; the callers left alone carry no note link, so the task's fault cannot arise there."
+    }
+   ],
+   "tasks": [
+    "T50"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T50 (a footnote checked on a branch, its link then moved, is landed with its new page unread: filed 2026-12-24 by 524 T42)",
+    "### T50 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A quote-check unit carries one digest pairing what the check reads (note's words and backed sentences) with the pages it opens",
+     "class": "within",
+     "why": "It carries the link beside the words, which the task line needs in order to ask the link at all, and leaves the fingerprint alone."
+    },
+    {
+     "id": "D2",
+     "summary": "An answer stands only for a link read beside the same words; W1 at A, W2 at B, then W2 at A is owed",
+     "class": "within",
+     "why": "It is the task's aim (a moved link owes a quote-check) and closes round 1's D3-other-words."
+    },
+    {
+     "id": "D2-qkeys",
+     "summary": "A record that kept no pair is asked by the links halves of its last answer's qkeys",
+     "class": "within",
+     "why": "The task line says exactly this (ask the links half of the kept qkeys), and FR-001 has the task worked as its line says. It covers only records written before the pair list."
+    },
+    {
+     "id": "D2-legacy",
+     "summary": "Words answered before any link was kept (older than 524 T42) stand as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a record cannot say which page was read, so the rule cannot be applied to it; the task line itself asks only the kept qkeys. Every answer after this change keeps its pair, so the class does not grow. Same ruling as round 1."
+    },
+    {
+     "id": "D3",
+     "summary": "Every pair read is kept in the record's own list, and merge-answers joins the lists pair by pair",
+     "class": "within",
+     "why": "The pair ties the link to the words it was read with, so neither a later answer nor a merge makes up a pair no check read. This answers round 1's NOT LEGITIMATE item."
+    },
+    {
+     "id": "D4",
+     "summary": "A round's own EDIT that moves a link stays settled, recorded or pending, only from the pair that was answered; a hand move is owed",
+     "class": "within",
+     "why": "The task line asks for it (own_edits_settle), and it is bound to the answered pair, so it does not reach a move by hand."
+    },
+    {
+     "id": "D5",
+     "summary": "The pair kept is the bundle's, not the tree's at recording",
+     "class": "within",
+     "why": "It makes the check stricter: a link moved while the check ran is owed."
+    },
+    {
+     "id": "D6",
+     "summary": "at_develop and the round cap ask the link too; modal, translation and triage callers are left alone",
+     "class": "within",
+     "why": "The callers left alone carry no note link, so nothing the task covers is left out."
     }
    ]
   }

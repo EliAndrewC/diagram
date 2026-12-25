@@ -98,6 +98,7 @@ fn a_round_whose_units_cannot_be_read_says_so_and_its_edits_stand() {
 
 #[test]
 fn an_edit_found_applied_by_hand_is_settled_through_its_reply() {
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle.
     let (root, current, old) = edited("apply-edits-hand");
     std::fs::write(root.join(PAGE), current.replace(&old, KYAKHTA)).unwrap();
     let hand = run(
@@ -180,6 +181,7 @@ fn with_grounds(root: &Path) {
 
 #[test]
 fn a_round_settles_what_its_blocks_alone_moved() {
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle.
     let (root, store) = settling("apply-edits-settle");
     let research: Vec<(String, String)> =
         owed::fingerprints(&root, &["modal-accuracy".to_owned()]).unwrap();
@@ -230,6 +232,7 @@ fn a_round_settles_another_check_s_quote_but_not_a_word_its_prepass_now_raises()
 
 #[test]
 fn a_round_raising_no_new_word_settles_when_it_is_recorded() {
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle.
     let (root, _) = settling("apply-edits-calm");
     with_grounds(&root);
     let grounded = page(&root).replace("More here.", "More here. Grounds: added.");
@@ -252,6 +255,7 @@ fn a_round_raising_no_new_word_settles_when_it_is_recorded() {
 
 #[test]
 fn a_round_whose_answer_stands_at_the_words_before_its_blocks_settles_with_it() {
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle.
     let (root, store) = settling("apply-edits-answered");
     with_grounds(&root);
     // the one owed record-format unit, answered at its fingerprint read the same way
@@ -374,5 +378,42 @@ fn a_link_moved_by_hand_since_the_answer_is_not_settled_by_a_later_round() {
             "quote-check:0094#n: settled - another check's fix"
         };
         assert!(said.stdout.contains(want), "{by_hand} {}", said.stdout);
+    }
+}
+
+// Whether note `n`'s quote-check stands answered in the tree now.
+fn note_stands(root: &Path, store: &Path) -> bool {
+    owed::units(root, None, None, &owed::FAMILIES, "")
+        .unwrap()
+        .iter()
+        .find(|u| u.slug == "quote-check:0094#n")
+        .is_some_and(|u| answers::stands(store, u))
+}
+
+#[test]
+fn a_quote_check_round_s_own_edit_of_a_link_settles_and_a_move_by_hand_does_not() {
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle.
+    for by_hand in [false, true] {
+        let (root, store, line) = note_checked("apply-edits-own-link");
+        let mut stands = line.clone();
+        if by_hand {
+            stands = line.replace("https://e.org/n", "https://e.org/hand");
+            let notes = std::fs::read_to_string(root.join(NOTES)).unwrap();
+            std::fs::write(root.join(NOTES), notes.replace(&line, &stands)).unwrap();
+        }
+        assert_eq!(note_stands(&root, &store), !by_hand);
+        let page = if by_hand { "hand" } else { "n" };
+        let moved = stands.replace(&format!("https://e.org/{page}"), "https://e.org/elsewhere");
+        let block = edit(NOTES, &stands, Some(&moved));
+        let said = run(&root, &format!("quote-check: 0094 - 1\n{block}"), &[]);
+        let want = if by_hand {
+            "quote-check:0094#n: settles when `make record-checked` records this round"
+        } else {
+            "quote-check:0094#n: settled with its answered round"
+        };
+        assert!(said.stdout.contains(want), "{by_hand} {}", said.stdout);
+        assert_eq!(note_stands(&root, &store), !by_hand, "{by_hand}");
+        let kept = answers::read_answer(&store, "quote-check:0094#n");
+        assert_eq!(kept.contains_key("link_settles"), by_hand);
     }
 }

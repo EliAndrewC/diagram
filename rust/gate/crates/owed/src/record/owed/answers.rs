@@ -80,6 +80,11 @@ static ROW: LazyLock<Regex> =
     LazyLock::new(|| re(r"^\s*-\s*`?([^|`]+?)`?\s*\|\s*(.+?)\s*\|\s*(.+?)\s*$"));
 static PAGE_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^page: (\S+) ([0-9a-f]{40})$"));
 static UNIT_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^unit: (.+) (\S+)$"));
+static LINK_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^link: (\S+) (\S*)$"));
+// The field of every link a quote-check note's answers read, each with its words (`units::link_pair`), and that of the moves a round's own
+// EDITs made of them before the round was recorded, each by the pair before it.
+pub const LINKS: &str = "links";
+const LINK_SETTLES: &str = "link_settles";
 
 // The unit checks an agent's reply answers: `modal-research` answers three, any other its own.
 fn agent_checks(check: &str) -> Vec<String> {
@@ -208,6 +213,41 @@ pub fn link_unread(store_dir: &Path, slug: &str, key: &str) -> bool {
     let rec = read_answer(store_dir, slug);
     let read = links_read(&rec);
     !read.is_empty() && !read.iter().any(|l| Some(*l) == ru::links_half(key))
+}
+
+// Whether `pair` (`units::link_pair`) is known unread: at the same words the note's answers read other links and not this one. A record that
+// kept no link at these words cannot say. One from before the pairs were kept is asked by its last answer's quotation keys.
+fn pair_unread(rec: &Map<String, Value>, pair: &str) -> bool {
+    let (words, links) = pair.split_once('@').unwrap_or((pair, ""));
+    let kept = links_kept(rec);
+    if kept.is_empty() {
+        let read = links_read(rec);
+        return !read.is_empty() && !read.contains(&links);
+    }
+    let mut beside = kept
+        .iter()
+        .filter(|p| p.split_once('@').is_some_and(|(w, _)| w == words))
+        .peekable();
+    beside.peek().is_some() && !beside.any(|p| p == pair)
+}
+
+// Every link pair a record's answers read.
+#[must_use]
+pub fn links_kept(rec: &Map<String, Value>) -> Vec<String> {
+    strings(rec.get(LINKS))
+}
+
+fn unit_link_unread(store_dir: &Path, u: &Unit) -> bool {
+    u.links
+        .as_ref()
+        .is_some_and(|pair| pair_unread(&read_answer(store_dir, &u.slug), pair))
+}
+
+// Whether `u` is answered as it stands: at its words, and, for a quote-check note, at a link its answers are not known to have missed.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes
+#[must_use]
+pub fn stands(store_dir: &Path, u: &Unit) -> bool {
+    answered(store_dir, &u.slug, &u.fingerprint, &u.reading) && !unit_link_unread(store_dir, u)
 }
 
 // Whether quote-check has read a note as its quotation key `now` has it: its answer `rec` keeps that key, or main's words (`base`) have
@@ -377,13 +417,16 @@ fn write_judged(
     if !builds.is_empty() {
         rec.insert("builds".to_owned(), Value::Object(builds));
     }
-    for k in ["readings", "passages", "hrefs", "reply_quotes"] {
+    for k in ["readings", "passages", "hrefs", "reply_quotes", LINKS] {
         if let Some(v) = old
             .get(k)
             .filter(|v| v.as_array().is_some_and(|a| !a.is_empty()))
         {
             rec.insert(k.to_owned(), v.clone());
         }
+    }
+    if let Some(moves) = old.get(LINK_SETTLES) {
+        rec.insert(LINK_SETTLES.to_owned(), moves.clone());
     }
     write_record(store_dir, slug, &rec, Some(1), true)
 }
@@ -426,6 +469,94 @@ pub fn settle(store_dir: &Path, slug: &str, before: &str, after: &str) -> Result
     rec.insert("settles".to_owned(), Value::Object(settles));
     write_record(store_dir, slug, &rec, Some(1), true)?;
     Ok("pending".to_owned())
+}
+
+// A quote-check note as it stands in one state of the tree: its fingerprint, its quotation key and its link pair.
+#[derive(Clone, Default)]
+pub struct NoteRead {
+    pub fingerprint: String,
+    pub key: String,
+    pub pair: String,
+}
+
+// The [`NoteRead`] of the quote-check note `slug` in `rec`.
+#[must_use]
+pub fn note_read(rec: &ru::Record, slug: &str) -> NoteRead {
+    NoteRead {
+        fingerprint: ru::fingerprint(rec, slug),
+        key: ru::quotation_key(rec, slug),
+        pair: ru::link_pair(rec, slug).unwrap_or_default(),
+    }
+}
+
+// [`settle`] for a quote-check note, whose link a round's own EDIT may have moved with or without its words. Where the note was answered
+// at the words and the link before, those after are kept as read; else the move waits for the round's own answer ([`keep_link`]).
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle
+pub fn settle_note(
+    store_dir: &Path,
+    slug: &str,
+    before: &NoteRead,
+    after: &NoteRead,
+) -> Result<String, Fail> {
+    if answered(store_dir, slug, &before.fingerprint, "")
+        && !pair_unread(&read_answer(store_dir, slug), &before.pair)
+    {
+        settle(store_dir, slug, &before.fingerprint, &after.fingerprint)?;
+        keep_reading(store_dir, slug, &after.key, "qkeys")?;
+        keep_reading(store_dir, slug, &after.pair, LINKS)?;
+        return Ok("answered".to_owned());
+    }
+    std::fs::create_dir_all(store_dir).map_err(fail)?;
+    let mut rec = read_answer(store_dir, slug);
+    rec.entry("unit").or_insert_with(|| json!(slug));
+    for (field, from, to) in [
+        ("settles", &before.fingerprint, &after.fingerprint),
+        (LINK_SETTLES, &before.pair, &after.pair),
+    ] {
+        if from != to {
+            let mut moves = rec
+                .get(field)
+                .and_then(Value::as_object)
+                .cloned()
+                .unwrap_or_default();
+            moves.insert(from.to_owned(), json!(to));
+            rec.insert(field.to_owned(), Value::Object(moves));
+        }
+    }
+    write_record(store_dir, slug, &rec, Some(1), true)?;
+    Ok("pending".to_owned())
+}
+
+// Keeps what a quote-check answer read of a note: its quotation key and its link pair, at the pair its bundle held (`held`) where the
+// bundle says one, since a link moved while the check ran was not read, else at the tree's (`now`). A move by the round's own EDITs, put in
+// before the round was recorded, is kept with it.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle
+fn keep_link(
+    store_dir: &Path,
+    slug: &str,
+    now: &NoteRead,
+    held: Option<&String>,
+) -> Result<(), Fail> {
+    let read = held.unwrap_or(&now.pair);
+    let mut rec = read_answer(store_dir, slug);
+    let moves = rec.remove(LINK_SETTLES);
+    write_record(store_dir, slug, &rec, Some(1), true)?;
+    let moved = moves
+        .as_ref()
+        .and_then(|m| m.get(read))
+        .and_then(Value::as_str);
+    let quotation = now.key.split('@').next().unwrap_or("");
+    for pair in std::iter::once(read.as_str()).chain(moved) {
+        let links = ru::links_half(pair).unwrap_or("");
+        keep_reading(store_dir, slug, &format!("{quotation}@{links}"), "qkeys")?;
+        keep_reading(store_dir, slug, pair, LINKS)?;
+    }
+    Ok(())
 }
 
 // The checks whose units a reply answers, read from its counts line; none where it has no such line.
@@ -640,6 +771,10 @@ impl<'a> Judged<'a> {
     }
 }
 
+// Why a note answered at its words is owed again: its link opens a page no answer read.
+const LINK_MOVED: &str =
+    "the note's link changed since it was answered (READABLE on the page it now opens)";
+
 // Every owed unit with no current answer.
 //
 // # Errors
@@ -668,7 +803,13 @@ pub fn unanswered_in(delta: &mut Delta, rows: Vec<Unit>) -> Result<Vec<Unit>, Fa
             || legacy_depiction_answered(root, &s, &u.slug, &modals_now)?
             || amendment1_depiction_answered(root, &s, &u.slug, &modals_now)?
         {
-            if let Some(why) = judged.mixed(&s, &u) {
+            // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes
+            if unit_link_unread(&s, &u) {
+                owed.push(Unit {
+                    occasion: LINK_MOVED.to_owned(),
+                    ..u
+                });
+            } else if let Some(why) = judged.mixed(&s, &u) {
                 owed.push(Unit { occasion: why, ..u });
             }
             continue;
@@ -721,7 +862,7 @@ pub fn bypass_log(root: &Path, target: &str, why: &str) -> Result<(), Fail> {
     std::fs::write(bl.join(name), pyjson::dumps(&rec, Some(2), true) + "\n").map_err(fail)
 }
 
-// The quotation key (`units::quotation_key`) of each quote-check note unit in `slugs`, at `rev` (None: the working tree); no write-up is
+// What stands (`NoteRead`) of each quote-check note unit in `slugs`, at `rev` (None: the working tree); no write-up is
 // read.
 //
 // # Errors
@@ -732,15 +873,16 @@ pub fn quotation_keys(
     rev: Option<&str>,
     slugs: &[String],
 ) -> Result<std::collections::HashMap<String, String>, Fail> {
-    quotation_keys_in(&mut Delta::new(root), rev, slugs)
+    let read = notes_read_in(&mut Delta::new(root), rev, slugs)?;
+    Ok(read.into_iter().map(|(slug, n)| (slug, n.key)).collect())
 }
 
-// [`quotation_keys`], on one computation's reads.
-fn quotation_keys_in(
+// [`quotation_keys`] with each note's fingerprint and link pair, on one computation's reads.
+fn notes_read_in(
     delta: &mut Delta,
     rev: Option<&str>,
     slugs: &[String],
-) -> Result<std::collections::HashMap<String, String>, Fail> {
+) -> Result<std::collections::HashMap<String, NoteRead>, Fail> {
     let asked: HashSet<String> = slugs
         .iter()
         .filter_map(|s| Some(question(s.split_once(':')?.1)))
@@ -749,7 +891,7 @@ fn quotation_keys_in(
     Ok(slugs
         .iter()
         .filter(|s| s.starts_with("quote-check:") && !s.ends_with("#unfootnoted"))
-        .map(|s| (s.clone(), ru::quotation_key(&record, s)))
+        .map(|s| (s.clone(), note_read(&record, s)))
         .collect())
 }
 
@@ -780,18 +922,19 @@ pub fn fixed_answer(
         })
         .collect();
     let slugs: Vec<String> = owed.iter().map(|u| u.slug.clone()).collect();
-    let now = quotation_keys_in(delta, None, &slugs)?;
+    let now = notes_read_in(delta, None, &slugs)?;
     let base_rev = delta.merge_base();
     let base = if base_rev.is_empty() {
         std::collections::HashMap::default()
     } else {
-        quotation_keys_in(delta, Some(&base_rev), &slugs)?
+        notes_read_in(delta, Some(&base_rev), &slugs)?
     };
     let refused: Vec<String> = owed
         .iter()
         .filter(|u| {
-            now.get(&u.slug).is_none_or(|key| {
-                !quotation_read(&read_answer(&s, &u.slug), key, base.get(&u.slug))
+            now.get(&u.slug).is_none_or(|n| {
+                let on_main = base.get(&u.slug).map(|b| &b.key);
+                !quotation_read(&read_answer(&s, &u.slug), &n.key, on_main)
             })
         })
         .map(|u| u.slug.clone())
@@ -811,9 +954,10 @@ pub fn fixed_answer(
         keep_reading(
             &s,
             &u.slug,
-            now.get(&u.slug).map_or("", String::as_str),
+            now.get(&u.slug).map_or("", |n| n.key.as_str()),
             "qkeys",
         )?;
+        keep_reading(&s, &u.slug, u.links.as_deref().unwrap_or(""), LINKS)?;
     }
     Ok((owed.into_iter().map(|u| u.slug).collect(), Vec::new()))
 }
@@ -879,6 +1023,19 @@ fn answer_from_bundle(
         }
     }
     Ok(done)
+}
+
+// The link pair of each quote-check note a bundle's manifest names, as the bundle held it; none with no bundle.
+fn links_held(bundle: &str) -> Result<std::collections::HashMap<String, String>, Fail> {
+    if bundle.is_empty() {
+        return Ok(std::collections::HashMap::default());
+    }
+    let text = read_universal(&bundle_manifest(bundle))?.unwrap_or_default();
+    Ok(LINK_LINE
+        .captures_iter(&text)
+        .map_while(Result::ok)
+        .map(|c| (c[1].to_owned(), c[2].to_owned()))
+        .collect())
 }
 
 // The units answered, and the tree's owed units where they were computed to find them (None for a bundle's answer).
@@ -947,10 +1104,11 @@ pub fn answer(
             .map(|u| (u.slug.as_str(), u.reading.as_str()))
             .collect();
         let qk = if check == "quote-check" {
-            quotation_keys(root, None, &done)?
+            notes_read_in(&mut Delta::new(root), None, &done)?
         } else {
             std::collections::HashMap::default()
         };
+        let held = links_held(bundle)?;
         for slug in &done {
             keep_reading(
                 &s,
@@ -958,7 +1116,9 @@ pub fn answer(
                 readings.get(slug.as_str()).copied().unwrap_or(""),
                 "readings",
             )?;
-            keep_reading(&s, slug, qk.get(slug).map_or("", String::as_str), "qkeys")?;
+            if let Some(note) = qk.get(slug) {
+                keep_link(&s, slug, note, held.get(slug))?;
+            }
             if check == "source-reader" {
                 keep_parts(&s, slug, root, reply)?;
             }

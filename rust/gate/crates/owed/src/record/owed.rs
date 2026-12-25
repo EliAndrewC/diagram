@@ -228,6 +228,7 @@ fn translation_units(rows: Vec<translation::Row>, now: &Record) -> Vec<Unit> {
                 occasion: "a translated quotation is new or changed".to_owned(),
                 fingerprint: fp,
                 reading: String::new(),
+                links: None,
             },
         );
     }
@@ -323,6 +324,7 @@ fn entry_units_of(root: &Path, now: &Record, lines: Vec<String>) -> Result<Vec<U
             occasion: format!("its section's findings moved ({})", hits.join(" ")),
             fingerprint: digest(&parts),
             reading: String::new(),
+            links: None,
         });
     }
     Ok(out)
@@ -593,6 +595,7 @@ fn units_of(
                     occasion,
                     fingerprint,
                     reading: String::new(),
+                    links: None,
                 },
             ));
         }

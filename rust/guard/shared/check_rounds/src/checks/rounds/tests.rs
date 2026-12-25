@@ -275,6 +275,21 @@ fn the_cap_refuses_a_repeat_and_an_arbiter_lifts_it() {
         )
     )
     .contains("closed"));
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes.
+    // the words answered, the link beside them read, not read, and never kept
+    let kept = answered_list.join(".git/record-checks/quote-check%3A0105.json");
+    for (links, refused) in [
+        (r#"["w@a", "v@b"]"#, true),
+        (r#"["w@z", "v@a"]"#, false),
+        (r#"["v@b"]"#, true),
+    ] {
+        let rec = format!("{{\"answered\": [\"fp\"], \"links\": {links}}}");
+        std::fs::write(&kept, rec).unwrap();
+        let bundle = "unit: quote-check:0105 fp\nlink: quote-check:0105 w@a\n";
+        let ask = req("n", "quote-check", bundle, Some(&answered_list));
+        let said = dispatch(&mut repeating_state(2, ""), &ask);
+        assert_eq!(said.contains("closed"), refused, "{links} {said}");
+    }
     let rebased = clone_at("rebased");
     std::fs::write(
         rebased.join("specs/999-x/arbiter.jsonl"),

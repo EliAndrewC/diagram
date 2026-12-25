@@ -1,11 +1,15 @@
 // The answer modes of `record record-owed` on a scratch record, refused and recorded. Each test answers on a record of its own, since
 // one record answering every mode in turn runs past the tenth of a second a test is held to.
 
+use std::collections::HashSet;
+
 use super::super::answers::{
-    bundle_less_refusal, fixed_answer, keep_reading, read_answer, store, write_answer,
+    bundle_less_refusal, fixed_answer, keep_reading, note_read, read_answer, settle_note, stands,
+    store, write_answer,
 };
 use super::run;
 use crate::record::testkit::{edit_everything, held, put, NOTES};
+use crate::record::units::Unit;
 
 // A record-format answer is refused without its result, a bundle or a reason and recorded with them, and an answer matching no owed
 // unit records nothing.
@@ -439,4 +443,149 @@ fn a_key_kept_without_its_links_is_still_read() {
         keep_reading(&at, &slug, &kept, "qkeys").unwrap();
     }
     assert_eq!(declared(&root, "n"), 2);
+}
+
+// Whether the listing of the unanswered units names the quote-check of note `n`.
+fn quote_owed(root: &std::path::Path) -> bool {
+    run(root, &["--unanswered"])
+        .stdout
+        .contains("quote-check:0094#n ")
+}
+
+// The tree's notes with the link of note `n` moved to `page`.
+fn link_to(root: &std::path::Path, notes: &str, page: &str) {
+    let moved = notes.replace("https://e.org/n", &format!("https://e.org/{page}"));
+    put(root, NOTES, &moved);
+}
+
+// A note new on the branch, quote-checked there, owes its quote-check again once its link opens a page no answer read, though no word
+// of it changed; a link some answer read owes nothing, whichever answer that was.
+#[test]
+fn a_new_note_whose_link_moved_since_its_answer_owes_its_quote_check() {
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes.
+    let root = held("owed-answers-new-note-link");
+    edit_everything(&root);
+    let notes = std::fs::read_to_string(root.join(NOTES)).unwrap();
+    let checked = [
+        "--answer",
+        "quote-check",
+        "--result",
+        "0 findings",
+        "--q",
+        "94",
+        "--reason",
+        "read by hand here",
+    ];
+    assert!(quote_owed(&root));
+    assert_eq!(run(&root, &checked).code, 0);
+    assert!(!quote_owed(&root));
+    link_to(&root, &notes, "elsewhere");
+    let said = run(&root, &["--unanswered"]).stdout;
+    assert!(said.contains("quote-check:0094#n "), "{said}");
+    assert!(
+        said.contains("link changed since it was answered"),
+        "{said}"
+    );
+    assert_eq!(run(&root, &checked).code, 0);
+    assert!(!quote_owed(&root));
+    // the first page again: an earlier answer read it
+    put(&root, NOTES, &notes);
+    assert!(!quote_owed(&root));
+    // the words changed and were read at the second page: the first was never read beside them
+    let reworded = notes.replace("\"new\"", "\"newer\"");
+    assert_ne!(reworded, notes);
+    link_to(&root, &reworded, "elsewhere");
+    assert!(quote_owed(&root));
+    assert_eq!(run(&root, &checked).code, 0);
+    assert!(!quote_owed(&root));
+    put(&root, NOTES, &reworded);
+    assert!(quote_owed(&root));
+}
+
+// The unit of note `n`'s quote-check, whether or not it is answered.
+fn note_unit(root: &std::path::Path) -> Unit {
+    let all = super::units(root, None, None, &super::super::FAMILIES, "").unwrap();
+    all.into_iter()
+        .find(|u| u.slug == "quote-check:0094#n")
+        .unwrap()
+}
+
+// A bundle holding note `n` as it stands, and the answer recorded from it.
+fn bundled(root: &std::path::Path) {
+    let u = note_unit(root);
+    let lines = format!(
+        "unit: {} {}\nlink: {} {}\n",
+        u.slug,
+        u.fingerprint,
+        u.slug,
+        u.links.unwrap()
+    );
+    put(root, "bundle/MANIFEST.md", &lines);
+}
+
+fn recorded(root: &std::path::Path) -> i32 {
+    let bundle = root.join("bundle").to_string_lossy().into_owned();
+    let asked = [
+        "--answer",
+        "quote-check",
+        "--result",
+        "V",
+        "--bundle",
+        &bundle,
+    ];
+    run(root, &asked).code
+}
+
+// The link an answer keeps is the one its bundle held: a link moved by hand while the check ran is owed, and one the round's own EDITs
+// moved before the round was recorded is not.
+#[test]
+fn an_answer_keeps_the_link_its_bundle_held_and_the_round_s_own_moves() {
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle.
+    for own in [false, true] {
+        let root = held("owed-answers-bundle-link");
+        edit_everything(&root);
+        let notes = std::fs::read_to_string(root.join(NOTES)).unwrap();
+        let slug = "quote-check:0094#n".to_owned();
+        let read = || {
+            let all = HashSet::from(["0094".to_owned()]);
+            let rec = super::super::read_questions(&root, None, &all).unwrap();
+            note_read(&rec, &slug)
+        };
+        bundled(&root);
+        let before = read();
+        link_to(&root, &notes, "elsewhere");
+        if own {
+            let said = settle_note(&store(&root), &slug, &before, &read()).unwrap();
+            assert_eq!(said, "pending");
+        }
+        assert_eq!(recorded(&root), 0);
+        assert_eq!(quote_owed(&root), !own, "{own}");
+        assert!(!read_answer(&store(&root), &slug).contains_key("link_settles"));
+        // the page the bundle held was read either way
+        put(&root, NOTES, &notes);
+        assert!(!quote_owed(&root), "{own}");
+    }
+}
+
+// A record from before the pairs were kept is asked by its last answer's quotation key, and one that kept no link stands.
+#[test]
+fn an_older_answer_is_asked_by_the_links_it_kept() {
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes.
+    let root = held("owed-answers-older-link");
+    edit_everything(&root);
+    let (u, at) = (note_unit(&root), store(&root));
+    write_answer(&at, &u.slug, &u.fingerprint, "r", None).unwrap();
+    assert!(stands(&at, &u));
+    keep_reading(&at, &u.slug, "words", "qkeys").unwrap();
+    assert!(stands(&at, &u));
+    keep_reading(&at, &u.slug, "words@another", "qkeys").unwrap();
+    assert!(!stands(&at, &u));
+    let links = u.links.clone().unwrap();
+    let half = links.split_once('@').unwrap().1;
+    keep_reading(&at, &u.slug, &format!("words@{half}"), "qkeys").unwrap();
+    assert!(stands(&at, &u));
+    // links kept beside other words alone say nothing of these
+    keep_reading(&at, &u.slug, "other@another", "links").unwrap();
+    assert!(stands(&at, &u));
 }

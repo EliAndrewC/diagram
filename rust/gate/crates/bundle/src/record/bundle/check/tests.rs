@@ -602,6 +602,7 @@ fn the_rare_paths_of_an_entry_bundle_and_a_batch() {
         occasion: String::new(),
         fingerprint: String::new(),
         reading: String::new(),
+        links: None,
     }];
     let entry = |out: PathBuf, notes: HashSet<String>, owed: String, bare: bool| Entry {
         q: "0094",
@@ -635,6 +636,7 @@ fn the_rare_paths_of_an_entry_bundle_and_a_batch() {
         occasion: String::new(),
         fingerprint: String::new(),
         reading: String::new(),
+        links: None,
     }];
     assert!(kind_rows(&root, "Well", &owed, "")
         .unwrap()

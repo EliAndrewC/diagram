@@ -540,6 +540,8 @@ pub struct Unit {
     pub occasion: String,
     pub fingerprint: String,
     pub reading: String,
+    // A quote-check note's words and link together (`link_pair`); None for every other unit.
+    pub links: Option<String>,
 }
 
 impl Unit {
@@ -713,6 +715,7 @@ pub fn owed_against(now: &Record, base: &Record, ix: &Index) -> Vec<Unit> {
                     occasion: why.clone(),
                     fingerprint: digest_of(&parts),
                     reading: String::new(),
+                    links: link_pair(now, slug),
                 };
             }
             Unit {
@@ -720,6 +723,7 @@ pub fn owed_against(now: &Record, base: &Record, ix: &Index) -> Vec<Unit> {
                 occasion: why.clone(),
                 fingerprint: fingerprint(now, slug),
                 reading: reading_of(now, slug),
+                links: link_pair(now, slug),
             }
         })
         .collect();
@@ -816,12 +820,24 @@ pub fn quotation_key(rec: &Record, slug: &str) -> String {
     for b in blocks_carrying(rec, stem, note) {
         parts.extend(claims_of(&b, note));
     }
+    format!("{}@{}", digest_of(&parts), links_digest(rec, stem, note))
+}
+
+fn links_digest(rec: &Record, stem: &str, note: &str) -> String {
     let links = rec.links.get(stem).and_then(|l| l.get(note));
-    format!(
-        "{}@{}",
-        digest_of(&parts),
-        links.map_or_else(String::new, |l| digest_of(l))
-    )
+    links.map_or_else(String::new, |l| digest_of(l))
+}
+
+// What a quote-check note's answer read, its link with the words it was read beside: `<reading>@<digest of the pages it links>`; None for a
+// unit that is no such note. A link is no word, so no fingerprint but a moved link's own says which page the note opens.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes
+#[must_use]
+pub fn link_pair(rec: &Record, slug: &str) -> Option<String> {
+    let (check, subject) = slug.split_once(':')?;
+    let (stem, note) = stem_note(subject);
+    let links = || links_digest(rec, stem, note);
+    (check == "quote-check" && note != "unfootnoted")
+        .then(|| format!("{}@{}", reading_of(rec, slug), links()))
 }
 
 // The links half of a [`quotation_key`]; None for one kept before the links were in it.

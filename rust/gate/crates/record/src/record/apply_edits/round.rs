@@ -26,7 +26,9 @@ struct Round {
     earlier: Vec<String>,
     before: BTreeMap<String, String>,
     words: BTreeMap<String, HashSet<String>>,
-    quotes: BTreeMap<String, (String, String)>,
+    quotes: BTreeMap<String, answers::NoteRead>,
+    // The same of a quote-check round's own questions, whose links its EDITs may move with no word changed.
+    own_notes: BTreeMap<String, answers::NoteRead>,
     // The quote-check units owed before the blocks, each with its fingerprint.
     quote_owed: BTreeMap<String, String>,
     // The round has a wording EDIT, so the units of every check are read. One that only its wording EDITs moved, and that was
@@ -99,11 +101,11 @@ fn fingerprints(root: &Path, checks: &[String]) -> Result<BTreeMap<String, Strin
     Ok(owed::fingerprints(root, checks)?.into_iter().collect())
 }
 
-// Every note of `questions` as its quote-check slug, with its fingerprint and quotation key, in the tree now.
+// Every note of `questions` as its quote-check slug, with what stands of it in the tree now.
 fn quote_notes(
     root: &Path,
     questions: &HashSet<String>,
-) -> Result<BTreeMap<String, (String, String)>, String> {
+) -> Result<BTreeMap<String, answers::NoteRead>, String> {
     let rec = owed::read_questions(root, None, questions)?;
     let mut out = BTreeMap::new();
     for (stem, notes) in rec.notes.iter() {
@@ -112,11 +114,8 @@ fn quote_notes(
         }
         for (k, _) in notes.iter() {
             let slug = format!("quote-check:{stem}#{k}");
-            let pair = (
-                units::fingerprint(&rec, &slug),
-                units::quotation_key(&rec, &slug),
-            );
-            out.insert(slug, pair);
+            let read = answers::note_read(&rec, &slug);
+            out.insert(slug, read);
         }
     }
     Ok(out)
@@ -178,6 +177,11 @@ impl Round {
         } else {
             BTreeMap::new()
         };
+        let own_notes = if checks.iter().any(|c| c == "quote-check") {
+            quote_notes(root, &touched)?
+        } else {
+            BTreeMap::new()
+        };
         let quote_owed = if quotes.is_empty() {
             BTreeMap::new()
         } else {
@@ -190,6 +194,7 @@ impl Round {
             words,
             quotes,
             quote_owed,
+            own_notes,
             wide,
             factual,
             mid: None,
@@ -220,8 +225,10 @@ impl Round {
             self.joined()
         );
         let mut out = Vec::new();
-        for (slug, (fp, key)) in &self.quotes {
-            let (fp2, key2) = after.get(slug).cloned().unwrap_or_default();
+        for (slug, was) in &self.quotes {
+            let (fp, key) = (&was.fingerprint, &was.key);
+            let now = after.get(slug).cloned().unwrap_or_default();
+            let (fp2, key2) = (now.fingerprint, now.key);
             if fp2.is_empty() || fp2 == *fp {
                 continue;
             }
@@ -245,6 +252,7 @@ impl Round {
                 );
                 answers::write_answer(store, slug, &fp2, &result, was.get("pages"))?;
                 answers::keep_reading(store, slug, &key2, "qkeys")?;
+                answers::keep_reading(store, slug, &now.pair, answers::LINKS)?;
                 out.push(if key2 == *key {
                     format!("  {slug}: settled - another check's fix, outside its link, its quotation and its claim")
                 } else {
@@ -265,11 +273,25 @@ impl Round {
         } else {
             fingerprints(root, &all)?
         };
+        let own_after = if self.own_notes.is_empty() {
+            BTreeMap::new()
+        } else {
+            let questions = self.own_notes.keys();
+            quote_notes(
+                root,
+                &questions
+                    .map(|s| units::question(s.split_once(':').map_or("", |p| p.1)))
+                    .collect(),
+            )?
+        };
         let store = answers::store_in(root);
         let mut out = Vec::new();
         for (slug, fp) in &after {
             let before = self.before.get(slug).cloned().unwrap_or_default();
-            if before.is_empty() || before == *fp {
+            // a quote-check round's own note, before its blocks and after them
+            let note = self.own_notes.get(slug).zip(own_after.get(slug));
+            let relinked = note.is_some_and(|(was, now)| was.pair != now.pair);
+            if before.is_empty() || (before == *fp && !relinked) {
                 continue;
             }
             let (check, q) = slug.split_once(':').unwrap_or((slug, ""));
@@ -309,7 +331,16 @@ impl Round {
                     continue;
                 }
             }
-            let said = answers::settle(&store, slug, &before, fp)?;
+            let said = match note {
+                Some((was, now)) => {
+                    let at = |n: &answers::NoteRead, fp: &str| answers::NoteRead {
+                        fingerprint: fp.to_owned(),
+                        ..n.clone()
+                    };
+                    answers::settle_note(&store, slug, &at(was, &before), &at(now, fp))?
+                }
+                None => answers::settle(&store, slug, &before, fp)?,
+            };
             let how = if said == "answered" {
                 "settled with its answered round"
             } else {

@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::pyjson;
 use serde_json::{json, Map, Value};
 
+use crate::record::owed::answers;
 use crate::Reply;
 
 // A record's `answered` list. A missing, null or false one counts as empty; anything else that is no list makes the record one
@@ -78,6 +79,14 @@ fn merged(mine: &Map<String, Value>, theirs: &Map<String, Value>) -> Option<Map<
     all.dedup_by(|a, b| jq_order(a, b) == Ordering::Equal && a == b);
     let mut out = mine.clone();
     out.insert("answered".to_owned(), Value::Array(all));
+    // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes
+    let mut links = answers::links_kept(mine);
+    links.extend(answers::links_kept(theirs));
+    links.sort();
+    links.dedup();
+    if !links.is_empty() {
+        out.insert(answers::LINKS.to_owned(), json!(links));
+    }
     if jq_greater(&utc_of(theirs), &utc_of(mine)) {
         for key in ["fingerprint", "result", "utc"] {
             out.insert(

@@ -148,8 +148,9 @@ fn moved_on_main(root: &Path, subject: &str, from: &str, to: &str) -> bool {
         )
 }
 
-// The fingerprint of the first unit the bundle carries on `subject` that the record store does not hold as answered; "" where every one
-// is.
+// The fingerprint of the first unit the bundle carries on `subject` that the record store does not hold as answered, or the link of one
+// answered at its words whose link no answer read; "" where every one is answered.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes
 fn moved_since_answer(root: &Path, text_of: &str, subject: &str) -> String {
     // Read through `l7r_base::env`, so that a test sees its own environment and never a session's export.
     let store = record_store(root, l7r_base::env::opt("RECORD_CHECKS_DIR").as_deref());
@@ -161,7 +162,31 @@ fn moved_since_answer(root: &Path, text_of: &str, subject: &str) -> String {
             let tail = slug.split_once(':').map_or("", |(_, t)| t);
             subject_of_unit(tail) == subject && !answered(&store, slug, &c[2])
         })
-        .map_or_else(String::new, |c| c[2].to_owned())
+        .map(|c| c[2].to_owned())
+        .or_else(|| link_moved(&store, text_of, subject))
+        .unwrap_or_default()
+}
+
+// The first link the bundle's manifest gives on `subject` (`link: <slug> <words>@<links>`) that the unit's answers read other links beside the
+// same words and not it, as the record gate's `pair_unread` (`rust/gate/crates/owed/src/record/owed/answers.rs`) has it.
+fn link_moved(store: &Path, text_of: &str, subject: &str) -> Option<String> {
+    text_of
+        .lines()
+        .filter_map(|l| l.strip_prefix("link: ")?.split_once(' '))
+        .find(|(slug, pair)| {
+            let tail = slug.split_once(':').map_or("", |(_, t)| t);
+            let words = pair.split('@').next().unwrap_or("");
+            let rec = record_of(store, slug);
+            let kept = rec.get("links").and_then(Value::as_array);
+            let beside: Vec<&str> = kept
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .filter(|p| p.split('@').next() == Some(words))
+                .collect();
+            subject_of_unit(tail) == subject && !beside.is_empty() && !beside.contains(pair)
+        })
+        .map(|(_, pair)| format!("link {pair}"))
 }
 
 // Where the answer records live: `RECORD_CHECKS_DIR` (a test's throwaway store), else the clone's git dir.
@@ -187,11 +212,15 @@ fn quoted(slug: &str) -> String {
         .collect()
 }
 
-fn answered(store: &Path, slug: &str, fp: &str) -> bool {
-    let rec: Value = std::fs::read_to_string(store.join(format!("{}.json", quoted(slug))))
+fn record_of(store: &Path, slug: &str) -> Value {
+    std::fs::read_to_string(store.join(format!("{}.json", quoted(slug))))
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or(Value::Null);
+        .unwrap_or(Value::Null)
+}
+
+fn answered(store: &Path, slug: &str, fp: &str) -> bool {
+    let rec = record_of(store, slug);
     fp == text(&rec, "fingerprint")
         || rec
             .get("answered")

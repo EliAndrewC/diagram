@@ -8,7 +8,7 @@ A research-record check runs only where the words it reads changed, and the push
   `intro-check` alone; a note, `source-reader`, `quote-check` and `record-format`; a block with notes, `quote-check` on each and
   `record-format`; an unmarked block, `quote-check`'s unfootnoted reading and `record-format`; a registry write-up,
   `source-applicability`; a translated pair, `translation-check`. A modal's checks are `MODAL_ENTRY_DRIFT_CHECKED`'s.
-- `moved_link_owes`: a note whose link alone changed owes `quote-check`.
+- `moved_link_owes`: a note whose link alone changed, since the merge base or since its answer, owes `quote-check`.
 - `absence_note_unread`: a note saying "no publicly readable source" owes no `source-reader`.
 - `listing_marks_answered`: the listing names each unit, why it is owed and the command for it, and marks the answered ones.
 

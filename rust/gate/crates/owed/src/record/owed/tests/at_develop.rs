@@ -60,6 +60,12 @@ fn a_unit_answered_only_at_develop_s_content_is_said_so_naming_the_file() {
         said.contains(&format!("quote-check:0094#k  - the note's link changed (READABLE on the page it now opens) - {AT_DEVELOP}")),
         "{said}"
     );
+    // answered at the same words here and there, but at develop's link alone
+    for u in &theirs {
+        let pair = u.links.as_deref().unwrap_or("");
+        super::super::answers::keep_reading(&s, &u.slug, pair, "links").unwrap();
+    }
+    assert!(unanswered(&root).contains(AT_DEVELOP));
     // no develop: nothing said of it
     git(&root, &["update-ref", "-d", DEVELOP]);
     assert!(!unanswered(&root).contains(AT_DEVELOP));

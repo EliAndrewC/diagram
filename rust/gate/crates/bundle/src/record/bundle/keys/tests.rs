@@ -366,6 +366,7 @@ fn what_changed_since_a_source_readers_last_round() {
         occasion: String::new(),
         fingerprint: String::new(),
         reading: String::new(),
+        links: None,
     };
     let text = since_last_round(
         &root,

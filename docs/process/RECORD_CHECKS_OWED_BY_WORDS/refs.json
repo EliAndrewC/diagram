@@ -79,6 +79,10 @@
     },
     {
       "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only"
     },
     {
@@ -123,6 +127,10 @@
     },
     {
       "file": "rust/gate/crates/core/src/record/units.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared"
     },
     {
@@ -147,6 +155,10 @@
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
     },
     {
@@ -160,6 +172,22 @@
     {
       "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
@@ -188,6 +216,14 @@
     {
       "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/merge_answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
@@ -309,6 +345,11 @@
     "rust/gate/crates/record/src/record/apply_edits/rerun.rs",
     "rust/gate/crates/record/src/record/apply_edits/round.rs",
     "rust/gate/crates/record/src/record/apply_edits/tests/rerun.rs",
+    "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs",
+    "rust/gate/crates/record/src/record/merge_answers.rs",
+    "rust/gate/crates/record/src/record/merge_answers/tests.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
     "scripts/container/page-session-rules.md",
@@ -399,6 +440,10 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "527 T50"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "528 T64"
     },
     {
@@ -468,6 +513,18 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/gate/crates/pages/src/runner/work/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/record/src/record/merge_answers/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
@@ -689,11 +746,19 @@
     },
     {
       "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only"
     },
     {
       "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
     },
     {
       "file": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs",
@@ -777,6 +842,10 @@
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
     },
     {
@@ -814,6 +883,14 @@
     {
       "file": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed/tests/at_develop.rs",
@@ -858,6 +935,26 @@
     {
       "file": "rust/gate/crates/record/src/record/apply_edits/tests/rerun.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/merge_answers.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/merge_answers/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",

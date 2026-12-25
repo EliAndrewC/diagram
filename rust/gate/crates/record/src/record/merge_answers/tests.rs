@@ -106,3 +106,20 @@ fn nothing_to_merge_and_a_bad_command_line() {
     ]));
     assert_eq!(r.code, 1);
 }
+
+// Two trees' answers merged keep each link with the words it was read beside.
+#[test]
+fn merged_answers_keep_every_link_read() {
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes.
+    let base = crate::checks::scratch("merge-answers-links");
+    let at = |tree: &str| base.join(tree).join(".git/record-checks");
+    for (tree, links) in [("q", r#"["w1@b", "w2@a"]"#), ("m", r#"["w1@a", "w1@b"]"#)] {
+        std::fs::create_dir_all(at(tree)).unwrap();
+        std::fs::write(at(tree).join("n.json"), format!("{{\"links\": {links}}}")).unwrap();
+    }
+    let trees = ["q", "m"].map(|t| base.join(t).to_string_lossy().into_owned());
+    assert_eq!(cli(&trees).code, 0);
+    let out = std::fs::read_to_string(at("m").join("n.json")).unwrap();
+    let out: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(out["links"], json!(["w1@a", "w1@b", "w2@a"]));
+}

@@ -21,7 +21,9 @@ itself: the block that lost its mark has changed, and owes. There is no escape; 
 An intro removed with nothing in its place is asked for `intro-check` alone. The code falls short here: `record-format` was decided for it too.
 
 **`moved_link_owes`** - A note's words leave out its markup, so a link re-pointed to another page would owe nothing, though whether the
-note's page can be read is judged on the page it opens. Only that note's link is read.
+note's page can be read is judged on the page it opens. Only that note's link is read. An answer keeps each link with the words it was read
+beside, so a note checked on a branch is owed again when its link then moves, and not when it returns to a page read beside the same words.
+An answer older than the links kept stands: it cannot say which page was read.
 
 **`absence_note_unread`** - Such a note cites no page, so a reader has nothing to open. What it defers to is its sibling notes, each owed
 and read on its own words. It still owes `quote-check` and `record-format`.

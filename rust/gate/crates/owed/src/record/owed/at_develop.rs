@@ -17,7 +17,7 @@ use l7r_base::py_text::split;
 use super::super::delta::Delta;
 use super::super::repo::{git, Fail};
 use super::super::units::{question, Unit, AT_DEVELOP, QUESTIONS};
-use super::answers::answered;
+use super::answers::stands;
 use super::{units_in, zfill4};
 
 // The branch a snapshot batch is frozen from.
@@ -53,7 +53,7 @@ pub fn units(delta: &mut Delta, rows: &[Unit]) -> Result<Vec<(String, Vec<String
         .collect();
     let answered_there = |u: &Unit| {
         theirs.get(&u.slug).is_some_and(|t| {
-            t.fingerprint != u.fingerprint && answered(&store, &t.slug, &t.fingerprint, &t.reading)
+            (&t.fingerprint, &t.links) != (&u.fingerprint, &u.links) && stands(&store, t)
         })
     };
     Ok(rows
