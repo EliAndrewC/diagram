@@ -165,3 +165,15 @@
   and the other lines on the host's io and another container are settings, so the next change of one is no task.
 - **Rejected**: the lines on the build-slot waits, the process slots and the memory as settings: nobody has asked to move one.
 - **Reopens**: the count steps up and down again within minutes of a wait this short.
+
+## 2026-12-25: another container's CPU line is measured at 4 cores (S168)
+
+- **Weighed**: the line at 2 cores, a GUESS, against 1, 3, 4 and 5, on the GM's words of 2026-12-21: "please do the measurements and adjust
+  the threshold".
+- **Taken**: 4, for the setting `other-cpu-cores` that `stepped_by_sampler` reads. In the hours a container passed 2 cores the median build
+  took 64 s against 77 s in the others, and the slot waits were 15.4 minutes a tree-hour against 15.5. No reading over 2 lasted past 70 s.
+- **Rejected**: 2: ten of the fifteen steps it took on CPU answered 2.06 to 3.70 cores, less than a build uses.
+- **Rejected**: 5 or more: the next step seen was at 5.73 cores, and nothing measured tells 4 from 5.
+- **Reopens**: builds slow, or their slot waits rise, while another container reads 2 to 4 cores. Only 4 hours passed 2 cores.
+- **Measurements**:
+  - `measurements/2026-12-25/s168-other-cpu/`: other containers' CPU against our builds, 2026-12-16 to 2026-12-25.

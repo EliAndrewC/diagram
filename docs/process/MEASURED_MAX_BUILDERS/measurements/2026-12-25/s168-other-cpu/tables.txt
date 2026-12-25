@@ -1,0 +1,56 @@
+samples with a CPU reading of another container 48223 12-16T06:44:16Z 12-25T16:11:42Z
+
+A. line | samples over | share % | runs (gap<=60s) | longest run s | steps down taken (300 s gap, 300 s quiet) | hours held one down
+0.25 3388 7.026 651 1847 439 43.59
+0.5 972 2.016 217 1304 162 16.69
+0.75 556 1.153 130 1304 103 10.26
+1 309 0.641 86 281 68 6.67
+1.5 60 0.124 19 191 15 1.47
+2 28 0.058 12 70 9 0.88
+2.5 12 0.025 8 58 7 0.66
+3 5 0.01 4 43 4 0.35
+4 1 0.002 1 0 1 0.08
+5 1 0.002 1 0 1 0.08
+
+builds 38453 slot waits 24786
+
+B. clock hours by whether another container passed the line in it; trees held 4 or more
+line | side | hours | mean trees | slot-wait min per tree-hour, median | build s, median of builds>=20s | builds
+0.25 under 60 6.3 14.8 63 3894
+0.25 over 87 7.8 16.2 93 4889
+0.5 under 83 6.6 14.0 69 5243
+0.5 over 64 8.1 17.5 91 3540
+0.75 under 99 6.9 14.0 71 6052
+0.75 over 48 8.0 18.0 94 2731
+1 under 116 7.0 14.8 73 7142
+1 over 31 7.9 17.6 98 1641
+1.5 under 141 7.2 14.9 77 8415
+1.5 over 6 8.0 19.2 73 368
+2 under 143 7.2 15.5 77 8549
+2 over 4 7.3 15.4 64 234
+2.5 under 143 7.2 15.5 77 8549
+2.5 over 4 7.3 15.4 64 234
+3 under 144 7.2 15.2 77 8618
+3 over 3 7.8 21.1 77 165
+4 under 146 7.2 15.2 77 8719
+4 over 1 9.5 32.6 78 64
+5 under 146 7.2 15.2 77 8719
+5 over 1 9.5 32.6 78 64
+
+C. builds of 20 s or more, by the highest reading while each ran, and by its mean; held trees; length grows with the maximum, so the mean is the fair one
+max 0 0.25 builds 7455 median s 65 trees 6.6 own cpu stall60 % 18.0
+max 0.25 0.5 builds 969 median s 159 trees 8.3 own cpu stall60 % 35.0
+max 0.5 1 builds 393 median s 192 trees 7.8 own cpu stall60 % 24.7
+max 1 1.5 builds 201 median s 272 trees 7.8 own cpu stall60 % 30.9
+max 1.5 2 builds 23 median s 279 trees 7.4 own cpu stall60 % 30.3
+max 2 3 builds 17 median s 111 trees 6.8 own cpu stall60 % 28.1
+max 3 99 builds 13 median s 217 trees 7.9 own cpu stall60 % 39.0
+mean 0 0.25 builds 8408 median s 73 trees 6.8 own cpu stall60 % 19.7
+mean 0.25 0.5 builds 467 median s 145 trees 8.1 own cpu stall60 % 32.2
+mean 0.5 1 builds 152 median s 76 trees 7.2 own cpu stall60 % 24.9
+mean 1 1.5 builds 30 median s 53 trees 6.5 own cpu stall60 % 26.1
+mean 1.5 2 builds 9 median s 86 trees 6.9 own cpu stall60 % 21.7
+mean 2 3 builds 5 median s 29 trees 8.7 own cpu stall60 % 28.4
+
+D. 5-minute means of the other container: over 1, 2, 3 cores
+47237 [122, 0, 0] highest 1.71

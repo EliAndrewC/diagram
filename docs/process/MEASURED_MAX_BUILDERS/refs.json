@@ -228,6 +228,10 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "S168"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "468 T219"
     },
     {
@@ -757,6 +761,22 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-20/499-t09-pids-line/results.md",
       "name": "499 T09"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/s168-other-cpu/other-cpu.py",
+      "name": "499 T83"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/s168-other-cpu/results.md",
+      "name": "docs/records/measurements/2026-11-30/build-slots/results.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/s168-other-cpu/results.md",
+      "name": "S168"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/s168-other-cpu/results.md",
+      "name": "501 T10"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/results/2026-12-24T12-41-55Z/sampler-report.txt",
