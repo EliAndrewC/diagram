@@ -14,8 +14,9 @@ that reading.
     the decision's whose guard reads it.
   - The code falls short of the rule. `PAIR_OK` in an agent's prompt passes with no reason, and so does
     `ESCALATION_OK`. `EXPEDITE_OK` and `CHECK_ORDER_OK` are asked for two words and not for the eight characters.
-    A bare token followed by more command takes that command as its reason, so `make done GATE_OK && git push` escapes on
-    `&& git push`.
+  - In a command, words after a bare token are a reason only in a comment. Elsewhere they are the command's own, so
+    `make done GATE_OK && git push` and `make done GATE_OK -j 4` are refused. After `=` the reason is the value as the
+    shell ends it, at its closing quote or first unquoted blank. After `:` outside a comment it ends at an unquoted shell operator.
 - **`escape_recorded`: the reason is what is recorded, not only the command.** The later reader is judging reasons. The rule is held to each
   branch that lets work through.
   - An escape a hook takes goes to the guard log. One a gate or a `make` recipe takes goes there too, and some go also to the bypass
@@ -31,8 +32,9 @@ that reading.
     The words searched for, and the value given to another variable, are mentions.
   - In the text of an edit the token is a marker meant to stand there, so finding it is finding its use. An environment variable is not
     set by being named. The rule therefore covers commands alone.
-  - A token's letters inside a longer token are read as the token, so `REVIEW_GATE_OK` passes for `GATE_OK`. That is a fault of the
-    code. So is this: the reason is read at the token's first occurrence, so a mention supplies the reason of a later bare token.
+  - A token is read by its whole name, so `REVIEW_GATE_OK` does not pass for `GATE_OK`: each was given its reason for its own guard.
+  - The reason is read where the token is used, so a mention never supplies the reason of a later bare token. Of several uses in one
+    command, the first with a sound reason is taken.
 - **`prompt_excepted`: a prompt is prose, with no command grammar to tell a use from a mention.** The reader for commands also blanks quoted
   text, which would break the `<TOKEN>="<why>"` form. The cost is known: a prompt that only mentions the token can pass. The reason is still
   owed, since how a token is found says nothing about whether it must be explained.

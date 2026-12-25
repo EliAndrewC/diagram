@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use super::{enough, reason};
+use super::{enough, named, reason};
 use crate::state::field;
 
 // The text an Edit replaces and the text it puts there; for a Write, the file as it stands on disk ("" where there is none) and the
@@ -19,10 +19,9 @@ pub fn edit_texts(input: &Value) -> (String, String) {
 
 // The reason after each `token` in `text`, on the token's own line, in order; "" for a bare one.
 fn reasons(text: &str, token: &str) -> Vec<String> {
-    text.split(token)
-        .skip(1)
-        .map(|rest| rest.split('\n').next().unwrap_or(""))
-        .map(|rest| reason(&format!("{token}{rest}"), token))
+    named(text, token)
+        .map(|at| text[at..].split('\n').next().unwrap_or(""))
+        .map(|line| reason(line, token))
         .collect()
 }
 
@@ -72,6 +71,7 @@ mod tests {
                 Some("the old why"),
             ),
             (old, "# A_OK: the old why\n# A_OK", Some("")),
+            ("a", "# NOT_A_OK: the longer token's why", None),
             ("a", "# A_OK\nthe next line of code", Some("")),
             ("a", "# A_OK\n# A_OK: the real why", Some("the real why")),
         ];

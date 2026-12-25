@@ -85,6 +85,47 @@ pub fn executing_backticks(text: &str, in_double: bool) -> Vec<String> {
     spans
 }
 
+// `text` with the bytes of each of `spans`, in order, replaced by `fill`, an ASCII character, so every byte kept stands where it
+// stood.
+pub(crate) fn blank(text: &str, spans: &[(usize, usize)], fill: char) -> String {
+    let (mut out, mut from) = (String::with_capacity(text.len()), 0);
+    for &(start, end) in spans {
+        out.push_str(&text[from..start]);
+        out.extend(std::iter::repeat_n(fill, end - start));
+        from = end;
+    }
+    out + &text[from..]
+}
+
+// `cmd` with each heredoc's opener and body blanked in place: the opener's words after the delimiter, and their line's end, stand.
+pub(crate) fn blank_heredocs(cmd: &str) -> String {
+    let mut spans = Vec::new();
+    for found in HEREDOC.captures_iter(cmd).map_while(Result::ok) {
+        if let (Some(all), Some(words)) = (found.get(0), found.get(2)) {
+            spans.extend([(all.start(), words.start()), (words.end() + 1, all.end())]);
+        }
+    }
+    blank(cmd, &spans, ' ')
+}
+
+// `cmd` with each quoted string's text blanked in place to `x`, which no word or operator is read from. A string an interpreter's
+// `-c` runs is a command of its own: its text is kept, blanked in turn, and its two quote marks become line ends.
+pub(crate) fn blank_quotes(cmd: &str) -> String {
+    let (mut out, mut from) = (String::with_capacity(cmd.len()), 0);
+    for (at, end) in quoted_spans(cmd) {
+        out.push_str(&cmd[from..at]);
+        if run_by_interpreter(&cmd[..at]) {
+            out.push('\n');
+            out.push_str(&blank_quotes(&cmd[at + 1..end]));
+            out.push('\n');
+        } else {
+            out.push_str(&blank(&cmd[at..=end], &[(1, end - at)], 'x'));
+        }
+        from = end + 1;
+    }
+    out + &cmd[from..]
+}
+
 // `cmd` with each quoted string blanked to its two quote marks, but the one after an interpreter's `-c`, which it runs, kept with
 // the strings quoted inside it blanked in turn.
 #[must_use]

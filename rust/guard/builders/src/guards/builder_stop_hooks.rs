@@ -274,9 +274,8 @@ pub(crate) fn judge_at(
         return Said::Quiet;
     };
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart
-    // `BACKGROUND_STOP_OK` holds `STOP_OK`: it escapes the background rule alone, never the not-ready one
-    let said = field(input, "last_assistant_message").replace(background::TOKEN, "");
-    match escape_or_refuse(&said, TOKEN) {
+    // `BACKGROUND_STOP_OK` escapes the background rule alone, never the not-ready one: a token is read by its whole name
+    match escape_or_refuse(field(input, "last_assistant_message"), TOKEN) {
         Escape::Escaped(why) => return Said::Passed("stop-ok", format!("{feature} {task}: {why}")),
         Escape::Refused(text) => return Said::NoReason(TOKEN, text),
         Escape::None => {}

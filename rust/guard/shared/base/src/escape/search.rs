@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
+use super::comment_at;
 use crate::spelled::{command_at, name_of};
 
 const SEARCHERS: [&str; 8] = [
@@ -111,7 +112,7 @@ fn drop_segments(clean: &str, programs: &[&str]) -> String {
                     kept.push(' ');
                 }
             }
-            kept.push_str(seg.split_once('#').map_or("", |(_, after)| after));
+            kept.push_str(comment_at(seg).map_or("", |at| &seg[at + 1..]));
             kept
         })
         .collect();

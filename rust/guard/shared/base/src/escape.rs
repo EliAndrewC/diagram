@@ -1,15 +1,16 @@
 // PROCESS: GUARD_ESCAPE_STATES_REASON
 //
-// A guard is escaped by its token used as an escape - a trailing `# TOKEN: why`, a bare word, a `TOKEN="why"` prefix - never by a
-// mention in a heredoc, a quoted string, a search pattern or a `for ... in` word list; and an escape names a reason of two words
-// and eight characters.
+// A guard is escaped by its token used as an escape - a trailing `# TOKEN: why`, a `TOKEN="why"` prefix - never by a mention in a
+// heredoc, a quoted string, a search pattern or a `for ... in` word list, nor by a longer token that holds its letters; and an
+// escape names a reason of two words and eight characters, read where the token is used. So each place a command names the token
+// is marked before its mentions are dropped, and the marks left say which places are uses.
 
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
 use super::py_text::{is_space, strip};
-use super::shape::{strip_heredocs, strip_quotes};
+use super::shape::{blank_heredocs, blank_quotes, strip_heredocs, strip_quotes};
 
 mod edit;
 mod search;
@@ -27,42 +28,42 @@ static QUOTED_REASON: LazyLock<Regex> = LazyLock::new(|| {
     crate::regex::build(r#"^\s*(["'])(.*?)\1"#).expect("the quoted reason pattern")
 });
 
-// The reason given for `token`'s escape in `text`, or "": `TOKEN: why` to the end of its line, `TOKEN="why"`, `TOKEN='why'` or
-// `TOKEN=why`.
-//
-// # Panics
-//
-// Never: the token is escaped before it is built into the pattern.
+static STATED: LazyLock<Regex> =
+    LazyLock::new(|| crate::regex::build(r"^(\s*[:=]|\s|$)(.*)").expect("the stated pattern"));
+
+// Each place `token` stands in `text` by its whole name: `REVIEW_GATE_OK` is no `GATE_OK`.
+fn named<'t>(text: &'t str, token: &'t str) -> impl Iterator<Item = usize> + 't {
+    let in_name = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    text.match_indices(token)
+        .map(|(at, _)| at)
+        .filter(move |&at| {
+            !text[..at].ends_with(in_name) && !text[at + token.len()..].starts_with(in_name)
+        })
+}
+
+// The reason given for `token`'s escape in `text`, an edit's or a prompt's, or "": `TOKEN: why` to the end of its line,
+// `TOKEN="why"`, `TOKEN='why'` or `TOKEN=why`. A command's is read by `escape_or_refuse`, which knows a use from a mention.
 #[must_use]
 pub fn reason(text: &str, token: &str) -> String {
-    let pattern = format!(r"{}(\s*[:=]|\s|$)(.*)", fancy_regex::escape(token));
-    let Ok(Some(m)) = crate::regex::build(&pattern)
-        .expect("the token pattern")
-        .captures(text)
-    else {
-        return String::new();
-    };
-    let (sep, rest) = (
-        m.get(1).map_or("", |g| g.as_str()).trim(),
-        m.get(2).map_or("", |g| g.as_str()),
-    );
+    named(text, token)
+        .find_map(|at| stated(&text[at + token.len()..]))
+        .unwrap_or_default()
+}
+
+// The reason that `after`, the text after a token, opens with; None where the token is followed by no separator.
+fn stated(after: &str) -> Option<String> {
+    let found = STATED.captures(after).ok().flatten()?;
+    let group = |n: usize| found.get(n).map_or("", |g| g.as_str());
+    let (sep, rest) = (group(1).trim(), group(2));
     if let Ok(Some(q)) = QUOTED_REASON.captures(rest) {
-        return q.get(2).map_or("", |g| g.as_str()).trim().to_owned();
+        return Some(q.get(2).map_or("", |g| g.as_str()).trim().to_owned());
     }
-    if sep == "=" {
-        return rest
-            .split_whitespace()
-            .next()
-            .unwrap_or("")
-            .trim_matches(['"', '\''])
-            .to_owned();
-    }
-    rest.split('\n')
-        .next()
-        .unwrap_or("")
-        .trim()
-        .trim_matches(['"', '\''])
-        .to_owned()
+    let said = if sep == "=" {
+        rest.split_whitespace().next().unwrap_or("")
+    } else {
+        rest.trim()
+    };
+    Some(said.trim_matches(['"', '\'']).to_owned())
 }
 
 // PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
@@ -88,13 +89,61 @@ pub fn enough(why: &str) -> bool {
 // Whether the session put `token` in `cmd` as an escape and did not merely mention it.
 #[must_use]
 pub fn used(cmd: &str, token: &str) -> bool {
-    // no token, no pattern: the cleaning only deletes text or inserts a space or punctuation, none of which can complete a token,
-    // so a token absent from the command is absent from its cleaned form, and the patterns need not be compiled
-    if !cmd.contains(token) {
-        return false;
+    !reasons_used(cmd, token).is_empty()
+}
+
+// The reason given at each use of `token` in `cmd`, in order, "" for a bare one; empty where it is only mentioned.
+fn reasons_used(cmd: &str, token: &str) -> Vec<String> {
+    let places: Vec<usize> = named(cmd, token).collect();
+    // a command that does not name the token needs no pattern compiled
+    if places.is_empty() {
+        return Vec::new();
     }
-    let clean = strip_quotes(&strip_heredocs(cmd));
-    drop_mentions(&FOR_IN.replace_all(&clean, " ")).contains(token)
+    // each place is given a name of its own, one the command does not hold, so the drop can move or cut the text around it
+    let mut stem = "L7R_USE".to_owned();
+    while cmd.contains(&stem) {
+        stem.push('_');
+    }
+    let (mut marked, mut from) = (String::new(), 0);
+    for (n, &at) in places.iter().enumerate() {
+        marked.push_str(&cmd[from..at]);
+        marked.push_str(&format!("{stem}{n}_"));
+        from = at + token.len();
+    }
+    marked.push_str(&cmd[from..]);
+    let kept = strip_quotes(&strip_heredocs(&marked));
+    let kept = drop_mentions(&FOR_IN.replace_all(&kept, " "));
+    let clean = blank_quotes(&blank_heredocs(cmd));
+    places
+        .iter()
+        .enumerate()
+        .filter(|(n, _)| kept.contains(&format!("{stem}{n}_")))
+        .map(|(_, &at)| reason_used(cmd, &clean, at, at + token.len()))
+        .collect()
+}
+
+// The reason given at the use of a token at `at..end` of `cmd`, whose text is `clean` with its heredocs and quotes
+// blanked in place. In a comment it runs to the end of the line. Outside one only `=` or `:` opens it, and a shell operator ends it: what follows a bare token is the command's own.
+fn reason_used(cmd: &str, clean: &str, at: usize, end: usize) -> String {
+    let line = clean[..at].rfind('\n').map_or(0, |n| n + 1);
+    let commented = comment_at(&clean[line..at]).is_some();
+    let ends = |c: char| c == '\n' || (!commented && matches!(c, ';' | '&' | '|'));
+    let stop = clean[end..].find(ends).unwrap_or(clean.len() - end);
+    let said = &cmd[end..end + stop];
+    // an assignment's value touches its `=`: after `TOKEN= ` stands the command
+    let value = said.strip_prefix('=').map(|v| !v.starts_with(is_space));
+    if !commented && !value.unwrap_or_else(|| said.starts_with(':')) {
+        return String::new();
+    }
+    stated(said).unwrap_or_default()
+}
+
+// Where a comment opens in `line`, its quoted text blanked: a `#` that starts a word.
+fn comment_at(line: &str) -> Option<usize> {
+    line.match_indices('#').map(|(at, _)| at).find(|&at| {
+        let before = line[..at].chars().next_back();
+        before.is_none_or(|c| is_space(c) || matches!(c, ';' | '&' | '|' | '(' | ')'))
+    })
 }
 
 // What an `*_OK` token in a command does.
@@ -112,14 +161,14 @@ pub enum Escape {
 // Whether `cmd` escapes with `token`, and on what reason.
 #[must_use]
 pub fn escape_or_refuse(cmd: &str, token: &str) -> Escape {
-    if !used(cmd, token) {
+    let mut whys = reasons_used(cmd, token);
+    if whys.is_empty() {
         return Escape::None;
     }
-    let why = reason(cmd, token);
-    if enough(&why) {
-        return Escape::Escaped(why);
+    match whys.iter().position(|why| enough(why)) {
+        Some(at) => Escape::Escaped(whys.swap_remove(at)),
+        None => Escape::Refused(no_reason(token)),
     }
-    Escape::Refused(no_reason(token))
 }
 
 // The refusal of `token` used with no reason, or too short a one. It is this short because its reader needs only the token, the
@@ -200,6 +249,106 @@ mod tests {
         ] {
             assert!(!used(cmd, "PLAN_READ_OK"), "{cmd}");
         }
+    }
+
+    // Each command beside what it does: None a mention, "" a refusal, else the reason it escapes on.
+    fn does(table: &[(&str, Option<&str>)]) {
+        use super::{escape_or_refuse, Escape};
+        for &(cmd, want) in table {
+            let got = match escape_or_refuse(cmd, "GATE_OK") {
+                Escape::None => None,
+                Escape::Refused(_) => Some(String::new()),
+                Escape::Escaped(why) => Some(why),
+            };
+            assert_eq!(got.as_deref(), want, "{cmd}");
+        }
+    }
+
+    // Catches a mention lending its words to a bare token used after it, and a sound reason lost to a mention before it.
+    // Asserts GUARD_ESCAPE_STATES_REASON.used_not_mentioned.
+    #[test]
+    fn the_reason_is_read_where_the_token_is_used() {
+        does(&[
+            (
+                "git commit -m \"GATE_OK is a token\"; make x # GATE_OK",
+                Some(""),
+            ),
+            (
+                "cat <<EOF > f\nGATE_OK: in the body\nEOF\nmake x # GATE_OK",
+                Some(""),
+            ),
+            ("grep GATE_OK some file; make x # GATE_OK", Some("")),
+            (
+                "echo 'GATE_OK é'; make x # GATE_OK: the files all ran",
+                Some("the files all ran"),
+            ),
+            (
+                "cat <<EOF # GATE_OK: the files all ran\nbody\nEOF",
+                Some("the files all ran"),
+            ),
+            (
+                "GATE_OK=1 make x # GATE_OK: the files all ran",
+                Some("the files all ran"),
+            ),
+            ("grep a#GATE_OK: some file", None),
+            // a command that holds the mark's own name
+            ("make L7R_USE0_ x; echo 'GATE_OK: the why'", None),
+            ("bash -c 'grep GATE_OK some file'", None),
+        ]);
+    }
+
+    // Catches the command after a token taken for its reason, and an honest reason cut short or refused.
+    // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
+    #[test]
+    fn shell_text_after_a_token_is_no_reason() {
+        does(&[
+            ("make done GATE_OK && git push", Some("")),
+            ("make done GATE_OK -j 4 MODE=fast", Some("")),
+            ("make done GATE_OK: ok; git push origin", Some("")),
+            ("GATE_OK= ./scripts/run-it now", Some("")),
+            ("GATE_OK=ok&&./scripts/run-it", Some("")),
+            ("GATE_OK=1 make done F=523", Some("")),
+            ("GATE_OK=\"ok\" make done F=523", Some("")),
+            ("bash -c 'make done # GATE_OK: ok' && git push", Some("")),
+            ("make x # GATE_OK\ngit push origin", Some("")),
+            (
+                "make x # GATE_OK=\"the files all ran\"",
+                Some("the files all ran"),
+            ),
+            (
+                "make done GATE_OK: the files ran && git push",
+                Some("the files ran"),
+            ),
+            (
+                "make done # GATE_OK the files ran; it's all & done",
+                Some("the files ran; it's all & done"),
+            ),
+            (
+                "GATE_OK=\"ran; all & done\" make done && git push",
+                Some("ran; all & done"),
+            ),
+            (
+                "bash -c \"make done # GATE_OK: the files ran\" && ls",
+                Some("the files ran"),
+            ),
+        ]);
+    }
+
+    // Catches a longer token opening the guard of the token whose letters it holds.
+    // Asserts GUARD_ESCAPE_STATES_REASON.used_not_mentioned.
+    #[test]
+    fn a_token_is_read_by_its_whole_name() {
+        does(&[
+            ("REVIEW_GATE_OK=\"the files all ran\" make x", None),
+            ("make x # GATE_OKAY: the files all ran", None),
+            (
+                "REVIEW_GATE_OK=\"the first why\" GATE_OK=\"the files all ran\" make x",
+                Some("the files all ran"),
+            ),
+        ]);
+        let prompt = "REVIEW_GATE_OK: the first why\nGATE_OK: the second why";
+        assert_eq!(reason(prompt, "GATE_OK"), "the second why");
+        assert_eq!(reason("REVIEW_GATE_OK: the first why", "GATE_OK"), "");
     }
 
     // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.

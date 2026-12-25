@@ -236,8 +236,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
             }
         }
     }
-    // `SLOW_POLL_OK` holds `POLL_OK`, and the escape reader matches a token anywhere: the longer one is never read as the shorter
-    match escape_or_refuse(&cx.cmd.replace("SLOW_POLL_OK", "SLOW_POLL"), "POLL_OK") {
+    match escape_or_refuse(&cx.cmd, "POLL_OK") {
         Escape::Refused(text) => {
             cx.log("blocked", "POLL_OK-no-reason");
             return vec![Answer::Refuse(text)];

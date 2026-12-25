@@ -665,6 +665,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T54": {
+   "section_sha256": "cf34fafa2487f7e86ea3101dac8395b3f722668a2f51fde8ecd1737ded5091c8",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:523-lane-builder-followups-14#T54@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T54's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -889,6 +902,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "773772e0c59f3668b5dad26d2a78f3bf4ac48b3dc50495ff3af48d4bc528984e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -2719,6 +2738,142 @@
      "class": "within",
      "why": "The task says the decision's text stands and the fix is code."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T54 (process-drift in 522 T58's close-out: three faults of the command reader)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Mentions are blanked byte for byte, so a use's reason is read at the use itself",
+     "class": "within",
+     "why": "This is fault 1's fix: a mention supplies no reason to a later bare token."
+    },
+    {
+     "id": "D2-comment-and-blank",
+     "summary": "In a comment a colon or space opens the reason; outside one a token followed by a blank is bare and refused",
+     "class": "within",
+     "why": "Fault 2 as filed: a bare token followed by more command is refused. The plan states that the card gives the space form to the comment alone."
+    },
+    {
+     "id": "D2-equals-extent",
+     "summary": "Outside a comment a reason opened by = or : runs to ; & | or the line's end, so the command words after the value count as reason",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "As written, `GATE_OK=1 make done F=523` has the reason `1 make done F=523`, and `GATE_OK=\"ok\" make done F=523` likewise: both clear the floor of two words and eight characters on shell text. That is fault 2's own effect (a token with no reason opens the guard whenever two more words follow it, and shell text is logged as the reason), kept for the = form, against the plan's own goal and its own argument for refusing the blank form. It also contradicts D3, whose example needs `GATE_OK=1` to be unsound. The plan neither states nor files it. Judged on the text, the code not read. Clears if D2 says the value ends where the shell ends it (the closing quote, or the first unquoted blank), with these commands in the tests; if the code already does so, D2 need only say it."
+    },
+    {
+     "id": "D3",
+     "summary": "With several uses, the first with a sound reason is taken; none sound is refused",
+     "class": "within",
+     "why": "A reasoned use is an escape used as one; a command with no sound reason is still refused."
+    },
+    {
+     "id": "D4",
+     "summary": "A token matches only as a whole name, in commands, edits and prompts; two hand-made exclusions are removed as needless",
+     "class": "within",
+     "why": "Fault 3's fix, carried to the sites sharing its cause."
+    },
+    {
+     "id": "D5",
+     "summary": "A string run by bash -c is read as a command of its own",
+     "class": "within",
+     "why": "Applies the used-not-mentioned rule inside the string; exempts nothing."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "A search after do, if, then, ! or xargs still keeps its words; left to T63",
+     "class": "within",
+     "why": "Not one of the task line's three faults, and the plan names it, files it as T63 in this feature and orders it before T67: deferred, not dropped. T63's line is not in the bundle and was taken on the plan's word."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T54 (process-drift in 522 T58's close-out: three faults of the command reader)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Mentions (heredocs, quoted strings, for lists, search words) are blanked byte for byte and lend no words to a reason",
+     "class": "within",
+     "why": "Fault 1 of the task line: a token escapes only where used, and the reason is read at that use."
+    },
+    {
+     "id": "D2-equals-extent",
+     "summary": "Outside a comment, a reason after = is the value as the shell ends it: the closing quote, or the first unquoted blank or operator",
+     "class": "within",
+     "why": "Answers round 1's finding: the command words after the value no longer count, so GATE_OK=1 make done F=523 and GATE_OK=\"ok\" make done F=523 are refused, both tested. This is fault 2 mended for the = form."
+    },
+    {
+     "id": "D2-colon-extent",
+     "summary": "Outside a comment, a reason after : runs to an unquoted ; & | or the line's end",
+     "class": "within",
+     "why": "Fault 2 is a BARE token taking the command after it. A colon is the written opener of a reason, used in messages and prompts where no shell value ends it, and GATE_OK: && git push still stops at the operator and is refused."
+    },
+    {
+     "id": "D2-comment",
+     "summary": "In a comment the reason is the words after the token to the line's end, opened by a colon or a space",
+     "class": "within",
+     "why": "The task's own case (make x # MEASURE_OK) is refused for having no words; everything after # is comment text, not command, so no command is taken as a reason."
+    },
+    {
+     "id": "D2-blank-refused",
+     "summary": "A token followed by a blank outside a comment is bare and refused",
+     "class": "within",
+     "why": "The task line's decided text: a bare token being refused."
+    },
+    {
+     "id": "D3",
+     "summary": "With several uses, the first with a sound reason is taken; none sound, refused",
+     "class": "within",
+     "why": "Each candidate is a real use, and a reason must stand at one of them."
+    },
+    {
+     "id": "D4",
+     "summary": "A token matches only as a whole name, in commands, edits and prompts; the two hand-made cut-outs are removed",
+     "class": "within",
+     "why": "Fault 3, mended at the shared reader and at the sites sharing the cause."
+    },
+    {
+     "id": "D5",
+     "summary": "A bash -c string is read as a command of its own",
+     "class": "within",
+     "why": "Applies used-not-mentioned to a command that does run."
+    },
+    {
+     "id": "left-to-T63",
+     "summary": "A search after do, if, then, ! or xargs still keeps its words; left to T63, an open task",
+     "class": "within",
+     "why": "None of the task line's three faults; it is a filed task of its own with a stated landing point, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T54 (process-drift in 522 T58's close-out: three faults of the command reader)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:523-lane-builder-followups-14#T54@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T54's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T54"
    ]
   }
  ]

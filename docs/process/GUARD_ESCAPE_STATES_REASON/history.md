@@ -90,3 +90,13 @@
 - **Taken**: the text stands, decided before the conversion ("never where it is mentioned (a grep, a commit message, a heredoc)"), and the code is to follow, filed as 523 T63.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a token only searched for inside a loop, a condition or an xargs opens its guard, with shell text logged as the reason.
 - **Reopens**: sessions are found writing a real escape as an unquoted word among the arguments of a grep run under `do`, `if` or `xargs`, and dropping that grep's words refuses them (523 T63).
+
+## The reason read where the token is used (523 T54, 2026-12-24)
+
+- **Weighed**: the reason searched for in the whole command, against the reason read at the use itself. The first let a mention or the
+  command after a bare token stand as the reason, and a longer token open a shorter one's guard.
+- **Taken**: `used_not_mentioned` and `reason_floor`, the code brought to the text: the reason is read at the use, a token is matched by
+  its whole name, and outside a comment only `=` or `:` opens a reason: after `=` the value alone, after `:` the words up to an unquoted shell operator.
+- **Rejected**: a blank opening a reason outside a comment too, ended at an operator: `make done GATE_OK -j 4 MODE=fast` would still
+  escape on `-j 4 MODE=fast`.
+- **Reopens**: an escape typed as a token, a blank and a true reason outside a comment, and refused, once.
