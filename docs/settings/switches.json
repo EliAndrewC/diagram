@@ -118,5 +118,11 @@
     "why": "the GM's nine research sessions at once (2026-12-24), kept until now by a hand-run loop; the runner fills them and the watchdog says where they stand empty",
     "who": "the builder of the runner's research hand-out",
     "utc": "2026-12-24T21:55:00Z"
+  },
+  "other-cpu-cores": {
+    "state": "4",
+    "why": "S168: no slower builds measured at 2 to 4 cores; the GM, 2026-12-21: adjust the threshold",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-25T17:58:03Z"
   }
 }
