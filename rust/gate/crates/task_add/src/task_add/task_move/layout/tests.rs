@@ -34,6 +34,10 @@ fn moved(root: &Path, args: &[&str]) -> crate::Reply {
     super::cli(&args, root)
 }
 
+const PAGE: &str = "docs/guidance/maps/building-programs/part-8.md";
+const TYPES: &str = "l7r/diagram/buildings/types.json";
+const WHY: &str = "measured (specs/498-real/research.md R3)";
+
 const SPEC: &str = "# Feature\n\n**Status**: Open\n\n**Affects**: tooling\n";
 
 // A general feature with a held task, a real one with a reviewed section and a queue entry, and a closed one.
@@ -90,6 +94,9 @@ fn world(dir: &TempDir) -> std::path::PathBuf {
         "docs/settings/md-size-baseline.jsonl",
         "{\"file\":\"specs/100-old/spec.md\",\"bytes\":9}\n",
     );
+    // a page's table, and the declaration it is rendered from
+    put(&root, PAGE, &format!("| altar | {WHY} |\n"));
+    put(&root, TYPES, &format!("{{\"why\": \"{WHY}\"}}\n"));
     git(dir.path(), &["init", "-q", "tree"]).unwrap();
     for (key, value) in [("user.name", "t"), ("user.email", "t@example.com")] {
         git(&root, &["config", key, value]).unwrap();
@@ -205,6 +212,10 @@ fn a_repository_is_moved_whole_and_its_dry_run_says_the_same_and_writes_nothing(
     assert_eq!(review["tasks"]["T05"]["section_sha256"], "stale");
     assert!(read(&root, "docs/guide.md").starts_with("Read F498/spec.md and F100/gone.md"));
     assert!(read(&root, "docs/settings/md-size-baseline.jsonl").contains("\"F100/spec.md\""));
+    // the page still says what its source does
+    for file in [PAGE, TYPES] {
+        has(&read(&root, file), "measured (F498/research.md R3)");
+    }
     assert!(
         read(&root, "specs/closed/features/100-old/tasks.md").contains("specs/498-real/spec.md")
     );

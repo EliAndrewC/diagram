@@ -136,6 +136,9 @@ const RECORD_DIRS: [&str; 6] = [
 ];
 const RECORDS: [&str; 4] = ["request.md", "history.md", "plan-done.md", "tasks-done.md"];
 
+// The building types' declaration, which `make building-programs` renders into `docs/guidance/maps/building-programs/`.
+const BUILDING_TYPES: &str = "l7r/diagram/buildings/types.json";
+
 // The kind of the file at `path`; none where its text is left as written whole: a record, or no text these tools write.
 #[must_use]
 pub fn kind(path: &str) -> Option<Kind> {
@@ -165,6 +168,8 @@ pub fn kind(path: &str) -> Option<Kind> {
         "py" | "toml" | "yml" | "yaml" => code("#", Reader::Code),
         // the settings' lines name features; every other list is a record's
         "json" | "jsonl" if path.starts_with("docs/settings/") => code("#", Reader::Code),
+        // a page's tables are rendered from its text, so it is turned as the page is, or the page is stale beside it
+        "json" if path == BUILDING_TYPES => code("#", Reader::Human),
         _ => None,
     }
 }

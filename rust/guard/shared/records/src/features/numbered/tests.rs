@@ -197,6 +197,7 @@ fn a_record_is_no_kind() {
         ("Makefile", code("#", Reader::Shell("$$"))),
         ("scripts/a.py", code("#", Reader::Code)),
         ("docs/settings/a.json", code("#", Reader::Code)),
+        ("l7r/diagram/buildings/types.json", code("#", Reader::Human)),
     ] {
         assert_eq!(kind(path), want, "{path}");
     }
