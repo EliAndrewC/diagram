@@ -595,7 +595,7 @@ pub(super) fn run_named(
         // a repair of a merge or a revert on `staging`: its own commit there, its base the repair's (`integrate.rs`)
         integrate::handed(&f)
     } else {
-        handed(&f, base, first, named)
+        handed(&f, base, first, (named, work.as_deref()))
     };
     let mut done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
     let told = aside.said() + &scratch.said();
@@ -614,7 +614,13 @@ pub(super) fn run_named(
     done
 }
 
-fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply, String> {
+// The hand-in of a task's work, `kept` its commit where this run made one ([`kept_work::keep`]).
+fn handed(
+    f: &Found,
+    base: Base,
+    first: FirstPass,
+    (named, kept): (Named, Option<&str>),
+) -> Result<Reply, String> {
     let began = SystemTime::now();
     let base = followed(f, base);
     let tree = f.tree().to_path_buf();
@@ -650,7 +656,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
     } else if named.bring {
         f.unfit()
     } else {
-        unready(f, &hand.tree, base)?
+        unready(f, (&hand.tree, kept), base)?
     };
     stepped(f, "ready", began, if unready.is_some() { 2 } else { 0 });
     if let Some(why) = unready {
@@ -672,12 +678,16 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
 }
 
 // Why the tree's work may not be handed in as it stands, its scratch commit not yet made.
-fn unready(f: &Found, tree: &Path, base: Base) -> Result<Option<String>, String> {
-    let why = f.unready().or_else(|| procedure::refused(f, tree));
+fn unready(
+    f: &Found,
+    (tree, kept): (&Path, Option<&str>),
+    base: Base,
+) -> Result<Option<String>, String> {
+    let why = f.unready().or_else(|| procedure::refused(f, tree, kept));
     if why.is_some() || base != Base::Staged {
         return Ok(why);
     }
-    confirmed::refused(tree)
+    confirmed::refused(tree, kept)
 }
 
 // Steps 3 and 4: the tree's work, uncommitted on its HEAD, committed as the scratch commit and placed on `hand.base`. A resume
@@ -813,7 +823,7 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
     if !matches!(end, Applied::Verified { .. }) {
         return outcome(hand, end, first);
     }
-    if let Some(why) = untested.or_else(|| procedure::refused(hand.f, &hand.tree)) {
+    if let Some(why) = untested.or_else(|| procedure::refused(hand.f, &hand.tree, None)) {
         return Ok(said(why, 2));
     }
     // the work stands resolved and verified on the base this hand-in stopped on, and a commit there is stale on arrival where the

@@ -1,11 +1,11 @@
-// A tree git cannot name: its credential file not copied, its store of rendered messages not emptied, and
+// A tree git cannot name: its credential file not copied, what its last holder left not dropped, and
 // its work never read as landed. Each is said or passed over, and none fails the handout.
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::git;
 
 use super::{common_of, coordinator_entry, env, layout_world, words};
-use crate::builder_tree::{credentials, empty_messages, run, tree_git_dir};
+use crate::builder_tree::{credentials, forget, run, tree_git_dir};
 
 #[test]
 fn a_tree_git_cannot_name_is_passed_over_and_said() {
@@ -17,8 +17,8 @@ fn a_tree_git_cannot_name_is_passed_over_and_said() {
     std::fs::write(common_of(&root).join(credentials::FILE), "dummy\n").unwrap();
     assert!(!credentials::carry(&common_of(&root), &lone));
     let mut notes = String::new();
-    empty_messages(&lone, &mut notes);
-    let said = notes.contains("store of rendered guard messages was not emptied");
+    forget(&lone, &mut notes);
+    let said = notes.contains("rendered guard messages and greens were not dropped");
     assert!(said, "{notes}");
     // a held tree with no git directory: its work is never landed, so the push releases nothing
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);

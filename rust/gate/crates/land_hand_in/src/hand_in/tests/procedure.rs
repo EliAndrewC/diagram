@@ -102,7 +102,7 @@ fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
     assert_eq!(git(&tree, &["status", "--porcelain"]), status);
     // a work git cannot read refuses, never clears: here a repository inside the tree with no commit, which git cannot add
     git(&tree, &["init", "-q", "rust/inner"]);
-    let unread = out_of_scope(&tree, "449", &args[..1]);
+    let unread = out_of_scope((&tree, None), "449", &args[..1]);
     std::fs::remove_dir_all(tree.join("rust/inner")).unwrap();
     let ok = unread.len() == 1 && unread[0].starts_with("T1: the work's scope could not be read: ");
     assert!(ok, "{unread:?}");

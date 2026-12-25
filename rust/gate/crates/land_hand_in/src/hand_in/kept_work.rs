@@ -49,6 +49,15 @@ pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
     Ok(Some(sha))
 }
 
+// The git tree of the work `kept` ([`keep`]), else [`snapshot`]: what this run has just written is not staged and written again for each of
+// its questions.
+pub(super) fn tree_of(tree: &Path, kept: Option<&str>) -> Result<String, String> {
+    kept.map_or_else(
+        || snapshot(tree),
+        |sha| must(tree, &["rev-parse", &format!("{sha}^{{tree}}")]),
+    )
+}
+
 // The git tree of all `tree` holds now, new files too, its own index untouched.
 pub(super) fn snapshot(tree: &Path) -> Result<String, String> {
     snapshot_by(tree, &git_dir(tree)?.join(INDEX))
