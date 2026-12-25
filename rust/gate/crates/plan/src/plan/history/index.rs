@@ -322,7 +322,7 @@ pub(super) fn save(path: &Path, index: &mut Index, on_disk: Index) {
 }
 
 // Write `contents` at `path` through a temporary file and a rename; a failure writes nothing.
-fn put(path: &Path, contents: &str) {
+pub(super) fn put(path: &Path, contents: &str) {
     let Some(dir) = path.parent() else { return };
     let _ = std::fs::create_dir_all(dir);
     let tmp = dir.join(format!(

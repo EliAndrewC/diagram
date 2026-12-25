@@ -576,3 +576,46 @@ fn a_moved_feature_keeps_its_versions_from_before_the_move() {
     });
     assert_eq!(read, 1);
 }
+
+// The list of a plan's versions is kept with the commit it was read at: another process takes it as it stands, asks git only for what
+// came since, and reads it whole again where the reference no longer holds that commit or the kept file is torn.
+#[test]
+fn the_list_of_versions_is_kept_and_grown_by_what_came_since() {
+    let root = repo();
+    std::fs::create_dir_all(root.join("specs/1-x")).unwrap();
+    let plan = root.join("specs/1-x/plan.md");
+    let text = |i: usize| format!("## T01 a\n\nversion {i}\n");
+    committed(&root, "specs/1-x/plan.md", &[text(0), text(1)]);
+    let listed = || {
+        let plan = plan.clone();
+        on_another(move || {
+            let history = History::new(&plan, "HEAD");
+            history.load_revisions();
+            let store = history.revisions.borrow().clone().unwrap();
+            store.0.clone()
+        })
+    };
+    let two = listed();
+    let own = |back: &str| git(&root, &["rev-parse", back]);
+    assert_eq!(two, [own("HEAD"), own("HEAD~1")]);
+    let dir = root.join(".git/plan-index");
+    let revs = || {
+        let all = std::fs::read_dir(&dir).unwrap().flatten();
+        let mut all = all.map(|f| f.path());
+        all.find(|p| p.extension().is_some_and(|x| x == "revs"))
+            .unwrap()
+    };
+    // a mark in the kept list is read back, and what came since is put in front of it
+    let kept = std::fs::read_to_string(revs()).unwrap();
+    std::fs::write(revs(), format!("{kept}mark\n")).unwrap();
+    assert_eq!(listed().last().unwrap(), "mark");
+    committed(&root, "specs/1-x/plan.md", &[text(2)]);
+    let three = listed();
+    assert_eq!((three.len(), &three[0]), (4, &own("HEAD")));
+    assert_eq!(three[1..3], two);
+    // the last commit made again: the one the list was read at is held no more
+    git(&root, &["commit", "-q", "--amend", "-m", "another"]);
+    assert_eq!(listed(), [own("HEAD"), two[0].clone(), two[1].clone()]);
+    std::fs::write(revs(), "torn").unwrap();
+    assert_eq!(listed().len(), 3);
+}
