@@ -118,6 +118,12 @@ run "$WORKER" "echo x > $MAIN/notes.md";             check "a redirect that name
 run "$MAIN" "sed -i 's/a/b/' $MAIN/f";               check "sed -i on a path inside the mirror -> refused" 2 "$RC"
 run "$WORKER" "cd $MAIN && git commit -am x  # MAIN_TREE_OK"
 check "an escape with NO reason -> refused (feature 170)" 2 "$RC"
+# an Edit or Write call names its file: refused by that path from any directory, and a tree's file or a page session's record passes
+edit() { OUT=$(cd "$1" && jq -nc --arg s "$SID" --arg f "$2" '{session_id: $s, tool_name: "Edit", tool_input: {file_path: $f, old_string: "a", new_string: "b"}}' | "$HOOK" pretool 2>&1); RC=$?; }
+edit "$WORKER" "$MAIN/f";                            check "an Edit that names a file of the mirror -> refused" 2 "$RC"
+says "  ...naming the same file in the tree" "Edit it in your tree: $WORKER/f"
+edit "$WORKER" "$WORKER/f";                          check "an Edit of the tree's own file -> allowed" 0 "$RC"
+edit "$WORKER" "$MAIN/.git/page-sessions/s/continue.md"; check "an Edit of a page session's record -> allowed" 0 "$RC"
 SID=
 run "$MAIN" "git commit -am x";                      check "standing in the mirror, a session whose tree cannot be resolved (no id) -> refused" 2 "$RC"
 says "  ...saying so" "cannot be resolved"

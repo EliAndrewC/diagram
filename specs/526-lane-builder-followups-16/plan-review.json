@@ -812,6 +812,64 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T04": {
+   "section_sha256": "02ac7cec0753ea471885e9fddd4f7df53de31db09895a3394b5e5dad2b03ec19",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-tools",
+     "summary": "The main-tree guard takes Edit, Write and NotebookEdit beside Bash, any spelling of the path and any place the shell stands; the other guards with these matchers are left alone",
+     "class": "within",
+     "why": "The task names Edit and Write; NotebookEdit and the spellings widen it to the class. The other guards hold other rules, and one guard refusing the call closes the hole."
+    },
+    {
+     "id": "D2-which-mirror",
+     "summary": "The mirror is the main checkout of the repository the file lies in, only where its registry names a coordinator's tree, not the repository the shell stands in",
+     "class": "within",
+     "why": "The task is about the mirror. Keying on the file covers every standing of the shell, and the registry condition says which checkout is a mirror: a scratch repository is none."
+    },
+    {
+     "id": "D3-refused-not-moved",
+     "summary": "Such an edit is refused, naming the same file in the caller's tree, and is never rewritten",
+     "class": "within",
+     "why": "It is what named_refused asks, the rule the task cites."
+    },
+    {
+     "id": "D4-l7r-records",
+     "summary": "The records already excepted for Bash (.git/l7r-*) pass for an edit too",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's words reach any file of /diagram outside its trees. The rule the task enforces carries records_outside, so the exception is the rule's own, and these files are no part of the checkout's content."
+    },
+    {
+     "id": "D5-page-sessions-records",
+     "summary": ".git/page-sessions/ joins the records, for Bash and edits alike",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D4. It is the same class, a record under .git and no file of the checkout, which records_outside already puts outside the rule. The purpose (no session changes the main checkout's files) is untouched, while a literal refusal would stop page sessions writing their continue.md, 100 such calls in the plan's dated count. It is one named directory, and git's own files stay refused."
+    },
+    {
+     "id": "D6-no-escape",
+     "summary": "An edit has no escape words; the refusal names Bash with MAIN_TREE_OK as the route",
+     "class": "within",
+     "why": "Stricter than the Bash path, and the reasoned escape stays where it is."
+    },
+    {
+     "id": "D7-left-to-524",
+     "summary": "The Bash path's choice of repository stays with 524 T99 and a tree's own logs under .git/worktrees/ with 524 T98",
+     "class": "within",
+     "why": "T04 asks for Edit and Write calls only. Both are open tasks already filed, and the plan neither excepts them from the rule nor drops them."
+    },
+    {
+     "id": "D8-tests",
+     "summary": "Unit tests of the tools, standings, spellings, git's own file and the passing cases, and the hook suite drives an Edit through the built hook",
+     "class": "within",
+     "why": "They show the guard refuses what the task names and passes correct work."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1075,6 +1133,18 @@
   },
   "### T28 Approach (checklist part A)": {
    "sha256": "90f6b7948d11d5580bc37f5c5513da310c55f54033968b3dd4c3de37a8b223b9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T04 (an Edit or Write call that names a file of the mirror meets no guard)": {
+   "sha256": "d960b817ae204507dbd5543cd950903a90e77a1d82f7409a934dec917cc4a71d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "01fd072472be164402425a0764f9ca8e3d495e3b866b287a820853006696052b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2939,6 +3009,66 @@
      "summary": "If red, the failure is recorded and the task set down; a claim that it cannot be done is ruled through make arbiter-ask",
      "class": "within",
      "why": "It drops nothing: the task stays open, and giving it up needs an independent ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T04 (an Edit or Write call that names a file of the mirror meets no guard)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-tools",
+     "summary": "The main-tree guard takes Edit, Write and NotebookEdit beside Bash, any spelling of the path and any place the shell stands; the other guards with these matchers are left alone",
+     "class": "within",
+     "why": "The task names Edit and Write; NotebookEdit and the spellings widen it to the class. The other guards hold other rules, and one guard refusing the call closes the hole."
+    },
+    {
+     "id": "D2-which-mirror",
+     "summary": "The mirror is the main checkout of the repository the file lies in, only where its registry names a coordinator's tree, not the repository the shell stands in",
+     "class": "within",
+     "why": "The task is about the mirror. Keying on the file covers every standing of the shell, and the registry condition says which checkout is a mirror: a scratch repository is none."
+    },
+    {
+     "id": "D3-refused-not-moved",
+     "summary": "Such an edit is refused, naming the same file in the caller's tree, and is never rewritten",
+     "class": "within",
+     "why": "It is what named_refused asks, the rule the task cites."
+    },
+    {
+     "id": "D4-l7r-records",
+     "summary": "The records already excepted for Bash (.git/l7r-*) pass for an edit too",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's words reach any file of /diagram outside its trees. The rule the task enforces carries records_outside, so the exception is the rule's own, and these files are no part of the checkout's content."
+    },
+    {
+     "id": "D5-page-sessions-records",
+     "summary": ".git/page-sessions/ joins the records, for Bash and edits alike",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D4. It is the same class, a record under .git and no file of the checkout, which records_outside already puts outside the rule. The purpose (no session changes the main checkout's files) is untouched, while a literal refusal would stop page sessions writing their continue.md, 100 such calls in the plan's dated count. It is one named directory, and git's own files stay refused."
+    },
+    {
+     "id": "D6-no-escape",
+     "summary": "An edit has no escape words; the refusal names Bash with MAIN_TREE_OK as the route",
+     "class": "within",
+     "why": "Stricter than the Bash path, and the reasoned escape stays where it is."
+    },
+    {
+     "id": "D7-left-to-524",
+     "summary": "The Bash path's choice of repository stays with 524 T99 and a tree's own logs under .git/worktrees/ with 524 T98",
+     "class": "within",
+     "why": "T04 asks for Edit and Write calls only. Both are open tasks already filed, and the plan neither excepts them from the rule nor drops them."
+    },
+    {
+     "id": "D8-tests",
+     "summary": "Unit tests of the tools, standings, spellings, git's own file and the passing cases, and the hook suite drives an Edit through the built hook",
+     "class": "within",
+     "why": "They show the guard refuses what the task names and passes correct work."
     }
    ]
   }

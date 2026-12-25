@@ -7,8 +7,7 @@ is where the write lands.
 - **`landing_judged`: the shell's directory comes with the call, and the command's text moves it.** The walk (`l7r_tree_walk::tree`)
   takes the directory the hook is given, follows each `cd` (a `CDPATH`'s too), assignment and subshell, and classes each write: the
   mirror, a tree under it, in the directory of trees of either layout (`/diagram/.worktrees/`, or the older layout's), or elsewhere.
-  Both are read because a tree's write is never the mirror's in either. A correct command is told nothing. It reads Bash commands
-  alone: no guard holds an Edit or Write call that names a file of the mirror, a fault of the code. The walk is shared: other guards
+  Both are read because a tree's write is never the mirror's in either. A correct command is told nothing. The walk is shared: other guards
   that ask where a write lands read it, under their own decisions. A scratch repository made inside a tree is taken for the mirror
   while the shell stands in it, a fault of the code.
 - **`write_moved`: a refusal costs a round trip to say what the guard can do itself.** Rewriting the `cd`, or putting `cd <tree> &&`
@@ -21,7 +20,9 @@ is where the write lands.
   definition, or a `cd` into the mirror through a variable. Do instead: `( cd <your tree> && <command> )`. The text of the first
   two still describes an older layout, a fault already filed.
 - **`named_refused`: a command that names the mirror says what it means**, and the guard does not guess at another meaning. Copying
-  FROM the mirror is a read. The `.tooling/` directories lie in the mirror and are held with it.
+  FROM the mirror is a read. An Edit, Write or NotebookEdit call names its file whatever the shell's place, so it is judged by that path
+  alone, against the main checkout of the repository the file lies in, and told the same file in its tree.
+  The `.tooling/` directories lie in the mirror and are held with it.
 - **`git_forms_read`: each form was run in a scratch repository and what it changed was compared.** Where git runs, `commit`, `add`,
   `push`, `tag` and the other common writers count, `.git` alone or not, and so does a `branch` that writes. A read-only
   subcommand's output file counts where it is named. Twelve less common ones count only in the forms that change a work tree: the
@@ -53,8 +54,8 @@ is where the write lands.
   other program that writes keeps the shell's place. A script file's program is not read here, and no source says why.
 - **`records_outside`: builders and the close-out write their reports there from every tree**, and a report moved into a tree would
   land as a stray file. Git's own files beside them (`HEAD`, `index`, `refs/`) stay the mirror's. The code knows the records by the
-  prefix `l7r-` alone, so it refuses those of the page runner (`.git/page-sessions/`) and a tree's own logs
-  (`.git/worktrees/<tree>/`), which the rule covers: a fault of the code.
+  prefix `l7r-` and the page runner's by `.git/page-sessions/`, so it refuses a tree's own logs (`.git/worktrees/<tree>/`), which the
+  rule covers: a fault of the code.
 - **`reads_unheld`: a precise hook would fire on nearly every correct command.** To catch a diagnostic that reports the wrong tree
   it would have to ask `git -C` of every git call. It rests on habit (`docs/process/worktrees/part-4.md`, "Name the tree in the
   command").
@@ -62,4 +63,5 @@ is where the write lands.
   work is seen by the row. Each row holds its verdict, and a red names the row that moved: mend the walk. The set is that one
   week's; no source says why it is not added to.
 - **`escape_reasoned`: the case is work the GM or a tool's own rule puts in the mirror**, such as a leftover he asked to have
-  removed. Its reason is as `GUARD_ESCAPE_STATES_REASON` asks.
+  removed. An Edit call has no place for the words but the file's own text, so such a write goes through
+  Bash. Its reason is as `GUARD_ESCAPE_STATES_REASON` asks.

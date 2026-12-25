@@ -252,3 +252,72 @@ fn the_records_in_the_common_directory_are_no_part_of_the_mirror() {
         [Answer::Refuse(_)]
     ));
 }
+
+fn edit(tool: &str, key: &str, file: &Path, here: Option<&Path>) -> Vec<Answer> {
+    let input = json!({"session_id": "sid", "tool_name": tool, "tool_input": {key: file.to_string_lossy(), "content": "MAIN_TREE_OK: a word in the file"}});
+    let s = Session::from_input(&input);
+    let event = Event {
+        name: "PreToolUse".to_owned(),
+        input,
+    };
+    judge(&event, &s, here, "/h")
+}
+
+// Catches a file tool's call that changes the mirror unrefused, whichever tool, however the path is spelled and wherever the shell
+// stands, and a refusal that sends a builder to another tree than its own.
+// Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
+#[test]
+fn a_file_tool_naming_a_mirror_file_is_refused_and_sent_to_the_own_tree() {
+    let (m, c) = tree("edit");
+    let b1 = m.join(".worktrees/b1");
+    for (tool, key) in [
+        ("Edit", "file_path"),
+        ("Write", "file_path"),
+        ("NotebookEdit", "notebook_path"),
+    ] {
+        for (here, to) in [
+            (Some(b1.join("rust")), &b1),
+            (Some(m.to_path_buf()), &c),
+            (Some("/tmp".into()), &c),
+            (None, &c),
+        ] {
+            let got = edit(tool, key, &m.join("docs/x.md"), here.as_deref());
+            let route = format!("Edit it in your tree: {}/docs/x.md\n", to.display());
+            let sent = matches!(&got[..], [Answer::Refuse(w)] if w.contains(&route));
+            assert!(sent, "{tool} {here:?}: {got:?}");
+        }
+    }
+    for spelled in [".worktrees/b1/../../f", ".git/HEAD", "./f"] {
+        let got = edit("Edit", "file_path", &m.join(spelled), Some(&b1));
+        assert!(matches!(&got[..], [Answer::Refuse(_)]), "{spelled}");
+    }
+}
+
+// Catches correct work stopped: a tree's file, the records every tree writes in the common directory, a scratch file, and a call that
+// names no file.
+// Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
+// Asserts SESSION_WRITES_IN_OWN_TREE.records_outside.
+#[test]
+fn a_file_tool_naming_a_tree_a_record_or_a_scratch_file_passes() {
+    let (m, c) = tree("edit-ok");
+    // a repository with no registry, the shell standing in it: its files are its own
+    let scratch = m.join(".worktrees/b1/scratch");
+    std::fs::create_dir_all(scratch.join(".git")).unwrap();
+    assert!(edit("Edit", "file_path", &scratch.join("f"), Some(&scratch)).is_empty());
+    for file in [
+        c.join("f"),
+        m.join(".worktrees/b1/f"),
+        m.join(".git/l7r-reports/526-T04.md"),
+        m.join(".git/page-sessions/s/continue.md"),
+        "/tmp/f".into(),
+        "".into(),
+    ] {
+        let got = edit("Write", "file_path", &file, Some(&m));
+        assert!(got.is_empty(), "{file:?}: {got:?}");
+    }
+    let bare = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Edit"}),
+    };
+    assert!(judge(&bare, &Session::from_input(&bare.input), None, "/h").is_empty());
+}

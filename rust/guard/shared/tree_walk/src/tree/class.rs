@@ -5,14 +5,17 @@
 // for each target it classes.
 pub(super) const TREE_DIRS: [&str; 2] = [l7r_base::layout::CLONES, l7r_base::layout::WORKTREES];
 
-// The project's records in the common directory, `<mirror>/.git/l7r-<name>/` (`l7r-reports`, `l7r-handoffs`, `l7r-close-out`, ...), are
+// The project's records in the common directory, `<mirror>/.git/l7r-<name>/` (`l7r-reports`, `l7r-handoffs`, `l7r-close-out`, ...) and
+// the page runner's `<mirror>/.git/page-sessions/` (each session's `continue.md`, the run logs), are
 // no part of the mirror's checkout: every tree shares that directory, and builders and the close-out write their reports there. Read as
 // the mirror's, a report would be refused, or moved into the tree's root. Git's own files beside them stay the mirror's.
 // PROCESS: SESSION_WRITES_IN_OWN_TREE.records_outside
-const RECORDS: &str = ".git/l7r-";
+const RECORDS: [&str; 2] = [".git/l7r-", ".git/page-sessions/"];
 
 fn a_record(path: &str, main: &str) -> bool {
-    path.starts_with(&format!("{main}/{RECORDS}"))
+    RECORDS
+        .iter()
+        .any(|r| path.starts_with(&format!("{main}/{r}")))
 }
 
 // The mirror outside its trees' directories (`TREE_DIRS`), a tree ("clone"), elsewhere, or unknown for no path.

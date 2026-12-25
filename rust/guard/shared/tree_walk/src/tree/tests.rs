@@ -77,8 +77,18 @@ fn a_path_is_the_mirror_a_clone_elsewhere_or_unknown() {
             classify(Some("/m/.git/HEAD"), "/m"),
             classify(Some("/m/.git"), "/m"),
             classify(Some("/m/.git/l7r"), "/m"),
+            classify(Some("/m/.git/page-sessions/s/continue.md"), "/m"),
+            classify(Some("/m/.git/page-sessions-x"), "/m"),
         ],
-        ["elsewhere", "elsewhere", "main", "main", "main"]
+        [
+            "elsewhere",
+            "elsewhere",
+            "main",
+            "main",
+            "main",
+            "elsewhere",
+            "main"
+        ]
     );
 }
 

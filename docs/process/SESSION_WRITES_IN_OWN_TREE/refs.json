@@ -72,6 +72,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
       "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused"
     }
   ],
   "named_by": [
@@ -439,6 +443,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
       "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.named_refused"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",

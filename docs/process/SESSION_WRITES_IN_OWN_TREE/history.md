@@ -116,3 +116,14 @@
 - **Taken**: the text stands, decided before the conversion ("A session's write lands in its own tree" and "one that names the mirror is refused"; "the mirror (`/diagram`)"; "is moved to the session's tree, the command rewritten with the reason said; one that names the mirror is refused"), and the code is to follow, filed as 526 T04, 524 T99, 527 T20.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: an Edit or Write call naming a file under /diagram changes the mirror unrefused; a wrong write passes: from such a repository `echo x > /diagram/x` is classed elsewhere and allowed, while the scratch repository's own writes are moved or refused; a reader expects a refusal and a rerun where the command has already run in their tree, so may run it twice.
 - **Reopens**: an Edit or Write call that names a mirror file proves to be routine work the mirror itself must have, so that refusing it would stop correct work (526 T04); a repository standing inside a session's tree proves to be a checkout that several sessions integrate in, so that its own writes needed holding as the mirror's (524 T99); a write moved out of the mirror by where the shell stood was meant for the mirror, and the session went on without noticing the move (527 T20).
+
+## 2026-12-25: an Edit or Write call that names the mirror is refused (526 T04)
+
+- **Weighed**: whether such edits are routine work, the reopening condition above. Of 6,542 Edit and Write calls under `/diagram` in the
+  transcripts of the two days to 2026-12-25, none named a file of the checkout; 100 named the page runner's records under
+  `.git/page-sessions/`, most a session's `continue.md`.
+- **Taken**: `named_refused` holds Edit, Write and NotebookEdit; `records_outside` knows `.git/page-sessions/`, without which the new
+  refusal would stop a page session's handoff. An edit has no escape: `escape_reasoned` stands for a Bash command.
+- **Rejected**: moving the edit to the session's tree: an edit always names its file, and a named write is refused, never guessed at. An
+  escape read from the edit's text: it would be written into the file.
+- **Reopens**: an edit the mirror itself must have that Bash cannot make.

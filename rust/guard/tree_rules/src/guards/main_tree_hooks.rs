@@ -1,24 +1,27 @@
 // PROCESS: SESSION_WRITES_IN_OWN_TREE
 //
 // `main-tree-hooks`: A WRITE THAT WOULD LAND IN THE MAIN CHECKOUT, THE MIRROR, IS MOVED TO THE SESSION'S CLONE; ONE THAT NAMES THE MIRROR IS
-// REFUSED. The verdict is `l7r_tree_walk::tree::judge`; the clone is resolved only when a write would land in the mirror. `MAIN_TREE_OK`
-// with a reason stands the guard aside.
+// REFUSED. A command's verdict is `l7r_tree_walk::tree::judge`; the clone is resolved only when a write would land in the mirror. A file
+// tool's call names its file, so it is refused by that path alone. `MAIN_TREE_OK` with a reason stands the guard aside in a command; a
+// file tool's call has no place for it that would not be written into the file.
 
 use std::path::{Path, PathBuf};
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout::Layout;
+use l7r_base::layout::{Layout, Shape};
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_tree_walk::tree::{context_line, explain, judge as tree_judge, Verdict};
+use l7r_tree_walk::tree::{
+    classify, context_line, explain, judge as tree_judge, normpath, Verdict,
+};
 
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "main-tree-hooks",
     events: &["PreToolUse"],
-    matcher: "Bash",
+    matcher: "Bash|Edit|Write|NotebookEdit",
     decide,
 };
 
@@ -44,6 +47,9 @@ pub(crate) fn judge(
     here: Option<&Path>,
     home: &str,
 ) -> Vec<Answer> {
+    if event.tool() != "Bash" {
+        return judge_edit(event, session, here);
+    }
     let cmd = event
         .input
         .get("tool_input")
@@ -117,6 +123,53 @@ pub(crate) fn judge(
             vec![Answer::Refuse(explain(&v, main.trim_end_matches('/')))]
         }
     }
+}
+
+// A file tool's call, refused where the file it names lies in the mirror. The mirror is found from the file, never from where the shell
+// stands: the path is absolute, so the shell's place says nothing of where the edit lands. Only a repository whose registry names a
+// coordinator's tree has a mirror, so a scratch repository's files are its own.
+// PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused
+fn judge_edit(event: &Event, session: &Session, here: Option<&Path>) -> Vec<Answer> {
+    let Some(input) = event.input.get("tool_input") else {
+        return Vec::new();
+    };
+    let named = Some(field(input, "file_path"))
+        .filter(|p| !p.is_empty())
+        .unwrap_or(field(input, "notebook_path"));
+    if !named.starts_with('/') {
+        return Vec::new();
+    }
+    let path = normpath(named);
+    let Some(layout) = Layout::of(Path::new(&path)).filter(|l| l.shape() == Shape::Layout) else {
+        return Vec::new();
+    };
+    let main = layout.main_checkout().to_string_lossy().into_owned();
+    if classify(Some(&path), &main) != "main" {
+        return Vec::new();
+    }
+    log::fire(
+        "main-tree",
+        "blocked",
+        &path,
+        "named-main-edit",
+        &event.input,
+        session,
+    );
+    let rest = path.strip_prefix(&main).unwrap_or_default();
+    let tree = standing_tree(here, &layout).unwrap_or_else(|| layout.coordinator());
+    vec![Answer::Refuse(format!(
+        "BLOCKED: this edit names a file of the mirror, {path}. Main is the integration point, never a workspace.\n\
+Edit it in your tree: {}{rest}\n\
+A write the mirror itself must have goes through Bash, with MAIN_TREE_OK=\"<reason, two words or more>\" in the command.",
+        tree.display()
+    ))]
+}
+
+// The tree under the layout's directory of trees that the shell stands in, a builder's among them.
+fn standing_tree(here: Option<&Path>, layout: &Layout) -> Option<PathBuf> {
+    let trees = layout.trees_dir();
+    let name = here?.strip_prefix(&trees).ok()?.components().next()?;
+    Some(trees.join(name))
 }
 
 #[cfg(test)]
