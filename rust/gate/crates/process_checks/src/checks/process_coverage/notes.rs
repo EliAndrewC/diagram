@@ -96,6 +96,7 @@ fn kinds(lines: &[&str], file: &str, problems: &mut Vec<String>) -> Vec<Kind> {
 }
 
 // The refusal of line `at` where it follows an id line (`before` the kind of the line above) and opens as a pointer it does not write.
+// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed
 fn malformed_after_id(lines: &[&str], at: usize, before: Option<&Kind>) -> Option<String> {
     if before != Some(&Kind::Id) {
         return None;
@@ -118,6 +119,7 @@ fn is_block(kind: Kind) -> bool {
     matches!(kind, Kind::Open | Kind::Pointer | Kind::Malformed)
 }
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered
 // The notes at `file`, `text` their content; `next` the id a new item takes, for the fixes; `read_file` a file's text by its path
 // from the root, for the pointers.
 pub(super) fn read(
@@ -134,6 +136,7 @@ pub(super) fn read(
         &mut problems,
     );
     // each pointer read as the block it points to, its words in its line's place
+    // PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed
     for (at, kind) in kinds.iter().enumerate() {
         if *kind != Kind::Pointer {
             continue;

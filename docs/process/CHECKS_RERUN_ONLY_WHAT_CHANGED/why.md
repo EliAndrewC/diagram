@@ -3,7 +3,7 @@ the queue; in a builder, on the builder, many times a day.
 
 - **`selected_by_change`: a session choosing what to skip skips what it hopes is fine.** The tool reads what each check depends on.
 - **`lint_fix_keeps_tests`: a lint fix breaking a test is rare**, and one that does is caught at the next landing. The GM took that
-  risk in so many words.
+  risk in so many words. A line it leaves unrun can reach main the same way, accepted as unlikely.
 - **`test_fix_keeps_untouched`: a fix to code can break its own crate**, so there it is run again. A crate built on the touched one may
   still break and reach main until the next gate; that was accepted too.
 - **`other_red_keeps_nothing`: only the kinds in the table were judged**, and the table is a GUESS: no row has been measured.

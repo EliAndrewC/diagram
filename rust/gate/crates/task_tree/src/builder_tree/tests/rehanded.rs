@@ -59,6 +59,7 @@ fn plain_first(root: &Path, e: &Env) -> (PathBuf, [String; 2]) {
     (tree, [c1, s1])
 }
 
+// Asserts REPAIR_TREE_AT_ITS_REF.plain_hold_handed_out_again.
 #[test]
 fn a_repair_s_brief_hands_a_clean_tree_a_plain_brief_took_out_again_at_staging_with_its_change_applied(
 ) {
@@ -101,6 +102,7 @@ fn a_repair_s_brief_hands_a_clean_tree_a_plain_brief_took_out_again_at_staging_w
     );
 }
 
+// Asserts REPAIR_TREE_AT_ITS_REF.plain_hold_handed_out_again.
 #[test]
 fn a_repair_s_brief_on_a_plain_brief_s_tree_holding_work_is_refused_its_work_untouched() {
     let (dir, root) = told::layout_world("pool-rehand-work");

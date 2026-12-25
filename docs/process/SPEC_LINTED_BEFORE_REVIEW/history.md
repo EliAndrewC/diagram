@@ -122,3 +122,11 @@
   merely be confirming that it did and quickly rejecting the hand-in if it wasn't run". The push still lints.
 - **Rejected**: the lint left out of the hand-in with nothing confirmed. A plan section written after the checks would reach `staging` unread.
 - **Reopens**: a finding on `staging` in a file whose builder's checks were green.
+
+## 2026-12-25: the unowned checks placed (528 T42)
+
+- **Weighed**: taking the lint's checks of a feature's working files as rules here, or giving them to the decisions whose reasons they carry.
+- **Taken**: the damaged files go to `SPEC_WORKING_FILES_WHOLE` and the unread wait to `POOL_TREES_KEPT_BUSY`; this decision keeps when the
+  lint runs and what it sets aside, for their checks as for its own.
+- **Rejected**: rules here: those files are damaged by merges and hand edits at any time, not found by a spec review.
+- **Reopens**: a check of the lint that no decision's card holds.

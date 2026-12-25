@@ -74,10 +74,6 @@
       "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
     },
     {
-      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/built.rs",
-      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
-    },
-    {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/cap.rs",
       "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
     },
@@ -123,10 +119,6 @@
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs",
-      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
-    },
-    {
-      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/sources.rs",
       "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
     },
     {

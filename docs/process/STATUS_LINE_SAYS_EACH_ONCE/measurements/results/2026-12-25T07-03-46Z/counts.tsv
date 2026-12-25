@@ -1,0 +1,5 @@
+what	line	make lane
+hand-ins for promotion	22 promoting + 6 queued	28
+hand-ins for validation, the parked batch left out	816 - 118	698
+commits changing the template since f7dceac2d7	10	
+of them, changing a .rs file too	9	

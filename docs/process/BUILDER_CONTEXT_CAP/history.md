@@ -152,3 +152,36 @@
 - **Taken**: both are out of the band's list, and `stop_point_split`'s refusal names no claims command to run: the promotion asks
   which claims are owed (`docs/process/audits/builder-steps-taken-out.md`).
 - **Reopens**: a claim owed by a builder's change is found on main with no promotion having listed it.
+
+## 2026-12-19: a conversion reads less before it writes (495 T25, T61)
+
+- **Weighed**: a conversion's builder reading every source and then writing; writing each part as its sources are read; reading by
+  search in place of whole files.
+- **Taken**: the last two, `conversion_reads_in_parts`: 495 T25 after trial 6, whose first builder reached 318,876 tokens with nothing
+  written, and 495 T61 after trials 7 and 8.
+- **Rejected**: reading first, for those three; another decision's directory as a model, 12,000 tokens each time in trials 7 and 8.
+- **Reopens**: a format review naming a behavior or a reason lost because a source was read in part, or a conversion's builder that
+  followed the rule and still passed the cap.
+
+## 2026-12-20 to 12-22: a bar on a builder's reads (499 T16, T20, 501 T80, T84)
+
+- **Weighed**: a bar on whole reads at 8,000 or 12,000 bytes, or launch rules half as long (499 T16); then the bar on each file alone,
+  against one on a call's reads together at 8, 12 or 16 kB (501 T80).
+- **Taken**: `call_reads_barred`, first on each whole read (499 T20), then on a call's reads together (501 T84), at 8,000 bytes both times.
+- **Rejected**: 12,000 bytes, which would have kept 43 sessions where 8,000 kept 67; the shorter launch rules, which kept 3; the bar on
+  each file alone; refusing long ranges and `WHOLE_READ_OK` alone, about 8,000 tokens off a session's peak against 72,000.
+- **Reopens**: the capped share of builder sessions no lower after the sum than before it, or the reads after a refusal costing more
+  tokens than those they replaced (a GUESS, to be read at the bar's first audit).
+- **Measurements**:
+  - 2026-12-20, 502 builder sessions (`measurements/2026-12-20/499-t16-context-cut/results.md`).
+  - 2026-12-22, 646 builder sessions: held to 8,000 bytes a call, 14 of 54 stops would have finished under the cap, or 5 with half read
+    back (`measurements/2026-12-22/501-t80-context-cap-causes/results.md`).
+
+## 2026-12-25: what a builder reads, recorded here (528 T55)
+
+- **Weighed**: this decision; `WHO_MAY_WRITE_WHERE`, whose guard carries the bar; `BUILDER_BRIEF_FROM_TOOLING`; an ident of the
+  conversion's own, `CONVERSION_READS_BY_SEARCH`.
+- **Taken**: this decision for both rules: each is chosen to keep a builder under `cap`, and moving the cap would weigh them again.
+- **Rejected**: `WHO_MAY_WRITE_WHERE`, which rules where a builder writes and shares the guard alone; `BUILDER_BRIEF_FROM_TOOLING`, since
+  neither rule is a brief's; an ident of its own, since this one fits.
+- **Reopens**: either rule kept for a reason other than a builder's context.

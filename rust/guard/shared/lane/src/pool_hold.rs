@@ -22,6 +22,10 @@
 // the entry holds nothing ([`read`]) and the next write drops it, no command asked. Without it a task that can start only after a date
 // is handed out before then, and its builder takes a tree and stops.
 //
+// A HOLD ON A CONDITION ends when it is met: `ON="GM:<f>#<row> lane:<id> F<n>"` is recorded as the entry's `"on"` ([`on`]), and the
+// ranking lifts the hold once each is met. A feature held whole is an entry named by its number alone, `384`, and holds each of its
+// tasks. What is on hold is written here and never in a tracked file, so holding a task or letting it go commits nothing.
+//
 // A file that does not parse holds nothing ([`read`]): a hold only silences a nudge, so failing open costs one more naming of the
 // pick, never work kept back unseen - the opposite of the lane's hold, whose damaged file holds (a runner started under a hand
 // landing).
@@ -48,6 +52,8 @@ pub struct Held {
     pub utc: String,
     // When it lifts itself, epoch seconds; none for a hold that stands until it is lifted.
     pub until: Option<u64>,
+    // What ends it, each an [`on`] word; it stands while any is unmet. Empty for a hold a command or the clock ends.
+    pub on: Vec<String>,
 }
 
 impl Held {
@@ -56,6 +62,15 @@ impl Held {
     #[must_use]
     pub fn said(&self, go: &str, named: &str) -> String {
         let why = &self.reason;
+        if !self.on.is_empty() {
+            let on = self.on.join(", ");
+            let end = if self.on.iter().any(|w| w == on::SESSION) {
+                "the session's to lift, make pool-hold CLEAR=1"
+            } else {
+                "it lifts itself then, make pool-hold CLEAR=1"
+            };
+            return format!("held on {on}, make pool-hold ({why}; {end}{named})");
+        }
         self.until.map_or_else(
             || format!("{go}, make pool-hold ({why}; make pool-hold CLEAR=1{named} lifts it)"),
             |t| {
@@ -100,6 +115,7 @@ fn recorded(common: &Path) -> Vec<Held> {
                         until: t["until"]
                             .as_str()
                             .and_then(l7r_records::features::waits::time),
+                        on: words_of(&t["on"]),
                     })
                 })
                 .collect()
@@ -107,19 +123,33 @@ fn recorded(common: &Path) -> Vec<Held> {
         .unwrap_or_default()
 }
 
-// The hold over the task named `name` (`468 T108`), if any.
+// The strings of a JSON array; none where it is no array.
+fn words_of(v: &Value) -> Vec<String> {
+    v.as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|w| Some(w.as_str()?.to_owned()))
+        .collect()
+}
+
+// The hold over the task named `name` (`468 T108`), if any: its own, else its whole feature's (`468`).
 #[must_use]
 pub fn holding<'a>(held: &'a [Held], name: &str) -> Option<&'a Held> {
-    held.iter().find(|h| h.name == name)
+    let whole = name.split_once(' ').map(|(f, _)| f);
+    held.iter()
+        .find(|h| h.name == name)
+        .or_else(|| held.iter().find(|h| Some(h.name.as_str()) == whole))
 }
 
 // `TASKS="468 T108 T109 451 T3"` as names, `468 T108`: a feature's number (or its directory's name) and the tasks after it,
-// or a pair joined by a colon, `468:T108`, a form sessions try first; or a lane repair by its id, `r224`.
+// or a pair joined by a colon, `468:T108`, a form sessions try first; a feature with no task after it whole, `384`; or a lane repair by its id, `r224`.
 //
 // # Errors
 // The word for a task before any feature, or a word that is neither a feature nor a task.
 pub fn parse(words: &str) -> Result<Vec<String>, String> {
     let mut feature: Option<String> = None;
+    // whether the feature last named has a task after it; one with none is held whole
+    let mut bare = false;
     let mut out = Vec::new();
     for word in words
         .split(|c: char| c.is_whitespace() || c == ',')
@@ -133,6 +163,9 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
             let key = l7r_base::names::key_of(w);
             let rest = &w[key.len()..];
             if !key.is_empty() && (rest.is_empty() || rest.starts_with('-')) {
+                out.extend(feature.take().filter(|_| bare));
+                // standalone tasks have no whole to hold
+                bare = key != STANDALONE;
                 feature = Some(key);
             } else if is_standalone(w) {
                 out.push(format!("{STANDALONE} {w}"));
@@ -144,6 +177,7 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
                     format!("{w} names no feature: give the feature's number before it, as TASKS=\"468 {w}\"")
                 })?;
                 out.push(format!("{f} {w}"));
+                bare = false;
             } else {
                 return Err(format!(
                     "{w} is neither a feature's number nor a task id (T<n>): {FORMS}"
@@ -151,6 +185,7 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
             }
         }
     }
+    out.extend(feature.filter(|_| bare));
     if out.is_empty() {
         return Err(
             "no task named: TASKS=\"<feature> T<n> [T<n> ...]\", or <feature>:T<n>".to_owned(),
@@ -239,6 +274,9 @@ fn write_full(
             if let Some(t) = h.until {
                 v["until"] = json!(l7r_base::iso::utc(t));
             }
+            if !h.on.is_empty() {
+                v["on"] = json!(h.on);
+            }
             v
         })
         .collect();
@@ -283,6 +321,19 @@ pub fn set_until(
     (reason, utc): (&str, &str),
     until: Option<u64>,
 ) -> Result<(), String> {
+    set_as(common, names, (reason, utc), (until, &[]))
+}
+
+// [`set_until`] with the conditions `on` that end the hold ([`on`]); a task held again takes the new ones.
+//
+// # Errors
+// The hold file's path and the write's error, where it cannot be written.
+pub fn set_as(
+    common: &Path,
+    names: &[String],
+    (reason, utc): (&str, &str),
+    (until, on): (Option<u64>, &[String]),
+) -> Result<(), String> {
     let mut held = read(common);
     held.retain(|h| !names.contains(&h.name));
     held.extend(names.iter().map(|n| Held {
@@ -290,6 +341,7 @@ pub fn set_until(
         reason: reason.to_owned(),
         utc: utc.to_owned(),
         until,
+        on: on.to_vec(),
     }));
     write(common, &held)
 }
@@ -598,6 +650,7 @@ pub mod reviewer;
 pub mod detection;
 pub mod first;
 pub mod named;
+pub mod on;
 pub mod run;
 
 #[cfg(test)]

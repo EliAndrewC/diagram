@@ -50,10 +50,6 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/across.rs",
-      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands"
-    },
-    {
       "file": "rust/gate/crates/rustc/src/rustc/assertline.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named"
     },
@@ -154,8 +150,15 @@
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
+    "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
+    "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
+    "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+    "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/CLAUDE.md",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-3.md",
@@ -178,14 +181,12 @@
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/gate/crates/rustc/src/rustc.rs",
-    "rust/gate/crates/rustc/src/rustc/across.rs",
     "rust/gate/crates/rustc/src/rustc/assertline.rs",
     "rust/gate/crates/rustc/src/rustc/cover.rs",
     "rust/gate/crates/rustc/src/rustc/cover/red.rs",
     "rust/gate/crates/rustc/src/rustc/fmtfile.rs",
     "rust/gate/crates/rustc/src/rustc/kept/run_key.rs",
     "rust/gate/crates/rustc/src/rustc/tests.rs",
-    "rust/gate/crates/rustc/src/rustc/tests/across.rs",
     "rust/gate/crates/rustc/src/rustc/tests/assertline.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed/e2e.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed/shift.rs",
@@ -380,6 +381,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/across.rs"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -844,10 +849,6 @@
       "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/across.rs",
-      "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
-    },
-    {
       "file": "rust/gate/crates/rustc/src/rustc/assertline.rs",
       "rule": "COVERAGE_FLOOR_FULL.unrun_message_named"
     },
@@ -882,10 +883,6 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests.rs",
       "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
-    },
-    {
-      "file": "rust/gate/crates/rustc/src/rustc/tests/across.rs",
-      "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/assertline.rs",

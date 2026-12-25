@@ -1,0 +1,98 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "citation": "// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "citation": "// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "citation": "// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.run_is_outermost_make"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "citation": "// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.second_same_run_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "citation": "// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.second_same_run_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "citation": "// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "citation": "// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded"
+    }
+  ],
+  "named_by": [
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/refs.json",
+    "docs/process/COMPILER_PLACES_SHARED/history.md",
+    "docs/process/COMPILER_PLACES_SHARED/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "rust/gate/crates/rustc/src/rustc/runlock.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/runlock.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
+      "name": "451 T23"
+    },
+    {
+      "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
+      "name": "477 T402"
+    },
+    {
+      "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
+      "name": "528 T34"
+    },
+    {
+      "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/runlock.rs"
+    },
+    {
+      "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/runlock.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "rule": "ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "rule": "ONE_RUN_IN_A_TARGET_DIRECTORY.run_is_outermost_make"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "rule": "ONE_RUN_IN_A_TARGET_DIRECTORY.second_same_run_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/runlock.rs",
+      "rule": "ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/runlock.rs",
+      "rule": "ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/runlock.rs",
+      "rule": "ONE_RUN_IN_A_TARGET_DIRECTORY.run_is_outermost_make"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/runlock.rs",
+      "rule": "ONE_RUN_IN_A_TARGET_DIRECTORY.second_same_run_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/runlock.rs",
+      "rule": "ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded"
+    }
+  ]
+}

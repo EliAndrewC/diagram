@@ -5,7 +5,8 @@
 // WHERE EACH THING GOES. The title's leading tags, which the same rules ask for as on a line ([`super::marked`]), become fields: `[kind:
 // speed/tooling]` is `kind: speed/tooling`, `[bugfix]` is `bugfix: yes`. `TYPE=`, `WAITS=` (each task by its id, `S118` or `F123.T118`)
 // and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
-// to `waits-on`; the research line is `research`. What a line's plan section would hold is the text
+// to `waits-on`; the research line is `research`. From the features' new layout on a filing must give its
+// type, in `TYPE=` or in the SECTION= file's header ([`typed`]). What a line's plan section would hold is the text
 // under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
 // id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
 // its own, whose fields are added, `{T}` there the whole id.
@@ -18,6 +19,8 @@
 //
 // It gets what a line gets at its end: the hint of a task it could fold into, the hold or the run list's place of a filing, and its place on
 // the priority's list. A conversion's queue entry is not written: `touches` names the ident's directory in its place, before `FILES=`.
+// PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task
+// PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -27,7 +30,7 @@ use l7r_gate_plan::plan::template::PERFORMANCE;
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
 use l7r_records::features::task_turned::{known, tags};
-use l7r_records::features::{task_file, tasks, waits};
+use l7r_records::features::{task_file, tasks, waits, work_type};
 
 use super::id::{free, next_id, next_standalone, release, reserve};
 use super::wrote::{Moved, Wrote};
@@ -197,6 +200,8 @@ struct Said<'a> {
     // what it waits on by its title, and touches by its procedure, each before what the command gives
     waits_on: String,
     touches: String,
+    // its `type`, "" where the text's own header gives it, or none is owed
+    work: String,
     // the warnings of its tags likely misspelled
     warned: String,
     physical: bool,
@@ -219,17 +224,16 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
         format!("{own} {}", super::one_line(&given))
     };
     let given = [
-        ("", "TASK_TYPE"),
-        (&said.waits_on, "TASK_WAITS"),
+        (said.waits_on.as_str(), "TASK_WAITS"),
         (&said.touches, "TASK_FILES"),
     ]
     .map(given);
     let mut fields = vec![
         ("id", id),
         ("title", &said.title),
-        ("type", strip(&given[0])),
-        ("waits-on", strip(&given[1])),
-        ("touches", strip(&given[2])),
+        (task_file::TYPE, &said.work),
+        ("waits-on", strip(&given[0])),
+        ("touches", strip(&given[1])),
     ];
     fields.extend(said.tags.iter().map(|(k, v)| (k.as_str(), v.as_str())));
     let research = if said.physical {
@@ -256,6 +260,51 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
         Ok(_) => Ok((whole, warned)),
         Err(faults) => Err(faults.join("; ")),
     }
+}
+
+// PROCESS: TASK_IS_ITS_OWN_FILE.type_owed
+// The `type` that the filing in `home` writes, `line` the task's as a line, `text` what goes under its header: `TYPE=` as it is given where the
+// layout owes none; else its types as the list has them, "" where `text`'s own header gives them. A filing that gives none is refused with
+// what the signs of its line suggest; one whose caller is asked for no kind (`need`), a tier review's carry, takes what they show, and is
+// refused where they show nothing, which its reader answers by hand.
+fn typed(
+    home: &Home,
+    (line, text): (&str, &str),
+    (env, need): (Env, bool),
+) -> Result<String, Reply> {
+    let given = env("TASK_TYPE").unwrap_or_default();
+    let given = super::one_line(&given);
+    let given = strip(&given);
+    let (root, rel) = lookup::place_of(&home.d);
+    if !work_type::owed_at(At::Tree(&root), &rel).map_err(|why| refusal(&why))? {
+        return Ok(given.to_owned());
+    }
+    // a header that does not read is refused where the file is composed
+    let header = task_file::split(text).map_or(Vec::new(), |(fields, _)| fields);
+    let own = header
+        .iter()
+        .find(|(k, v)| *k == task_file::TYPE && !v.is_empty());
+    let named =
+        |types: &str| work_type::named(types).map_err(|why| refusal(&format!("TYPE=: {why}")));
+    if let Some((_, own)) = own.filter(|_| given.is_empty()) {
+        return named(own).map(|_| String::new());
+    }
+    if !given.is_empty() {
+        return named(given);
+    }
+    let signs = work_type::of(line);
+    if !need && !signs.is_empty() {
+        return Ok(signs);
+    }
+    let like = if signs.is_empty() {
+        String::new()
+    } else {
+        format!("; its line shows TYPE=\"{signs}\"")
+    };
+    Err(refusal(&format!(
+        "a task's file says what its work is on (498 FR-002): give TYPE=, {}{like}",
+        work_type::all()
+    )))
 }
 
 // Refuses a note under another task, which is no task to file.
@@ -314,14 +363,17 @@ pub(super) fn cli(
     let touches = super::procedure::touched(&line).unwrap_or_default();
     let (title, waits_on) = waiting(line.clone(), &home)?;
     let (tags, title, warned) = tags(&title);
+    let text = format!("{base}{extra}");
+    let work = typed(&home, (&line, &text), (env, need_kind))?;
     let said = Said {
         title,
         tags,
         waits_on,
         touches,
+        work,
         warned,
         physical,
-        text: format!("{base}{extra}"),
+        text,
         section: &section,
     };
     let _filing = lock(&root, &home.d, env)?;

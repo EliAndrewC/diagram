@@ -39,10 +39,12 @@ const UNDER: &str = "docs/records/review-ledger/";
 
 // The last words of a listing that was slow, in the git common directory, so that a commit in any tree shows them.
 const KEPT: &str = "ledger-owed.kept";
-// PROCESS: GUESS - a knob: how long those words are the notice and no listing runs. Under load a listing took 6 to 21 s, and an hour
+// A knob, a GUESS: how long those words are the notice and no listing runs. Under load a listing took 6 to 21 s, and an hour
 // is short beside the days a row is owed.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late
 const KEPT_FOR: Duration = Duration::from_secs(3600);
-// PROCESS: GUESS - a knob: how long a commit waits for a listing. Enough for one on an idle machine, little for whoever waits.
+// A knob, a GUESS: how long a commit waits for a listing. Enough for one on an idle machine, little for whoever waits.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late
 const WAIT: Duration = Duration::from_secs(1);
 
 // What one decision reads.
@@ -199,7 +201,7 @@ fn stages_ledger(cmd: &str, root: &str, row: bool, c: &Ctx) -> bool {
 // the file it will write its words into stands empty meanwhile, so the commits until then start no second one. A stale binary words the
 // notice as well as a fresh one, so none is built for it.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
-// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told, CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late
 fn owed(root: &Path, ledger: &Path, c: &Ctx) -> String {
     let common = l7r_base::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let kept = common.join(KEPT);

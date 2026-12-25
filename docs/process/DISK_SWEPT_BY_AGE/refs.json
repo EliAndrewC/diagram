@@ -227,7 +227,7 @@
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict.rs",
-      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles"
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.pool_cap_kept_warm"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs",
@@ -586,6 +586,10 @@
       "name": "523 T49"
     },
     {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "528 T65"
+    },
+    {
       "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/disk.rs"
     },
@@ -928,8 +932,16 @@
       "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
     },
     {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict.rs",
+      "rule": "DISK_SWEPT_BY_AGE.pool_cap_kept_warm"
+    },
+    {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict/tests.rs",
       "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.pool_cap_kept_warm"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs",

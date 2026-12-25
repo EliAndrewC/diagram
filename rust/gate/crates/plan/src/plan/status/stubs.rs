@@ -26,6 +26,7 @@ fn stub_owner(key: &str, entry: &Value, history: Option<&History>) -> Option<Str
 // Whether the recorded block `key`, gone from the plan, was its task's unfilled stub while a block somebody wrote under the task's own
 // heading stands in `kept` (the plan's blocks and plan-done.md's). With none standing the removal took the task's whole section, which
 // is owed as any removal is.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing
 pub(super) fn removed_beside_its_section(
     key: &str,
     entry: &Value,

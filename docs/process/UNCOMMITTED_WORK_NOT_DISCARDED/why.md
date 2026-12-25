@@ -26,6 +26,10 @@ was not a careless one: a session writes a command partly as prose, and the shel
 - **`any_spelling_read`: a guard that knew only the bare word missed the same command by its path.** The name is compared whole, so
   `mygit` is another program. A name the shell builds (`$GIT`) is not read; `history.md` has the count. A string or a heredoc given
   to a shell is read, since that shell runs it. A script written to a file is not, though the same command may run it next.
+- **`hand_in_work_kept`: a finished builder's work stood nowhere but in its tree until the hand-in's last step.** A hand-in may be refused
+  or killed long before that, so the commit comes first and stands whatever stops it. It is made again at each run, so edits after a stop
+  are in it. Nothing is kept of a tree with no change, nor over paths still unmerged: those hold a conflict's markers, and the commit
+  kept before them, with the work whole, stands.
 - **`escape_with_reason`: throwing work away on purpose is legitimate.** An experiment is reverted, or a script's half-written output
   dropped. The token stands in the command so that the choice is seen in the transcript. What counts as a reason, and as a use of the
   token, is `GUARD_ESCAPE_STATES_REASON`'s.

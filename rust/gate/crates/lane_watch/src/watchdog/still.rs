@@ -16,7 +16,7 @@
 //   the one kept in [`FILE`], so a watchdog started again after a wake does not start the command's clock again.
 // - A tree that holds a waiter meant to run long ([`WAITERS`]), the watchdog itself among them, is passed over.
 //
-// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.still_command_said`
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -28,7 +28,7 @@ use super::Finding;
 
 // GUESS knob (`LANE_WATCHDOG_STILL_S`): how long a command must have stood still. Twenty minutes is meant to outlast a compile's
 // wait for its turn, and is far past a foreground wait's 170 s; it is unmeasured.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.still_command_said`
 pub const STILL_S: f64 = 1200.0;
 pub const STILL_KNOB: &str = "LANE_WATCHDOG_STILL_S";
 // The finding's kind in the watchdog's log.

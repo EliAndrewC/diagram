@@ -5,6 +5,7 @@ use l7r_gate_core::ci::fixtures::{git, repo, scratch};
 
 use super::super::content;
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun.
 #[test]
 fn content_is_none_outside_a_repository_and_head_s_tree_in_one() {
     let bare = scratch("lane-repeat-content-bare");

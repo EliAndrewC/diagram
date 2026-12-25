@@ -1,0 +1,12 @@
+A settings record missing from a tree of this project is reported as missing, never read as a setting nobody made
+
+A settings record here is a file of `docs/settings/` holding what someone set: `switches.json`, `step-back.json`, `builder-policy.txt`.
+
+- `never_read_as_unset`: a reader that finds no record in a tree of this project (one holding `rust/Cargo.toml`) refuses, or leads its
+  answer with one sentence from `l7r_base::settings::missing`: the file, the build that looked for it, and the command that restores it.
+  Instead: restore the file where it was deleted; where the tree's layout moved it, run the tool built from that tree. In any other
+  directory, such as a test's scratch tree, a missing record reads as unset and nothing is said.
+- `rule_kept_meanwhile`: a reader that must still answer takes the state that keeps its rule in force, and the port switch the state last
+  committed. So the step-back stays on, research reads `open`, and `make switches` shows the claims switch at `clean`.
+
+No escape opens either rule. A guard that refuses on a missing record keeps its own escape, as `RESEARCH_WAITS_ON_SWITCH` says of its.

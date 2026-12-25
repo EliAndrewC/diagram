@@ -82,6 +82,7 @@ fn act(tree: &Path, tip: &str, main: &str, d: Do) -> bool {
     match d {
         Do::Checkout => git(tree, &["checkout", "-q", "--detach", tip]).0 == Some(0),
         Do::Holds => holds(tree, "HEAD", main),
+        // PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks
         Do::Copies => copies::any(tree, main, "HEAD"),
         Do::Rules => matches!(merge_onto(tree, main, tip), Ok(Based::Merged { .. })),
         Do::Merge => {

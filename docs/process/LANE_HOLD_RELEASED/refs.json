@@ -47,6 +47,10 @@
     },
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.stale_bound`"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED`"
     },
     {
@@ -121,6 +125,8 @@
   "named_by": [
     "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+    "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
@@ -141,6 +147,9 @@
     "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/VALIDATION_STOPS_APART/CLAUDE.md",
+    "docs/process/VALIDATION_STOPS_APART/history.md",
+    "docs/process/VALIDATION_STOPS_APART/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -343,6 +352,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+      "rule": "LANE_HOLD_RELEASED.stale_bound"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "LANE_HOLD_RELEASED.named_at_prompt"

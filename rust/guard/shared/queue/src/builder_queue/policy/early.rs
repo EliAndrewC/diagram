@@ -1,4 +1,4 @@
-// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
+// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
 // A TASK WHOSE BUILDER STOPPED BEFORE BUILDING, TOO EARLY: the lane's runner logs an [`EARLY`] move where a run-list builder's
 // report says `stopped before building` for any reason but `already built` (the lane crate's `dispatch::run::early`), and the
 // ranking passes that task over, said with the report's reason and what lifts it ([`held_back`]), until the reason can have
@@ -19,7 +19,7 @@ pub const EARLY: &str = "run-early";
 
 // How long a task whose builder stopped before building, naming no time and no task, is held off. A GUESS, a knob: four hours is
 // long beside the few minutes between two briefs of such a task, and short beside the day such a task may have to wait.
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
 pub const EARLY_S: f64 = 4.0 * 3600.0;
 
 // A task held off ([`standing`]): its name, and why, said as the ranking passes it over.

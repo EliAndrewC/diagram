@@ -152,6 +152,7 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
 // The handout's count and cap, `make builder-next`'s "N of M in flight" and the pool-idle Stop's idle rule pass these over. Matched
 // by holder, never by the tree an `owed` line names: a moved line outlives its repair's hand-in, and the tree it names is handed
 // out again.
+// PROCESS: MEASURED_MAX_BUILDERS.repair_tree_uncounted
 #[must_use]
 pub fn runner_held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
     runner_held_in(

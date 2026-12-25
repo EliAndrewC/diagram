@@ -6,7 +6,7 @@ a new task would wait for `staging` to run green, and a red `staging` makes that
   - One other path holds the whole filing back, not its part: no source gives a reason for not splitting it.
   - A decision's `refs.json` is made from the whole tree. Were it a ground to wait, no line naming a decision could be filed at once; were
     `staging`'s copy laid, it would be wrong on `develop`, and a landing of `develop` would be refused for it.
-  - With `start-base` at `origin` trees  || { [ "$(( $(date +%s) - ${L7R_WAIT_T0:=$(date +%s)} ))" -ge 5400 ] && { echo "WAIT TIMED OUT after 90 min (no-poll ceiling): what this waited for never came - look at the producer, and wait again if it is still working"; exit 4; }; }do not start at `develop`, so nothing is laid and nothing said.
+  - With `start-base` at `origin` trees do not start at `develop`, so nothing is laid and nothing said.
 - `own_change_alone`: a hand-in's line belongs with its code: on `develop` alone it would say a thing is built that is not there.
   `staging` takes the commit first because the promotion moves `develop` along `staging`; a `develop` that `staging` lacked would stop it.
 - `conflict_laid_as_addition`: tasks of one feature share files, so two filings that have nothing to do with each other conflict at the

@@ -1,0 +1,155 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used, SETTING_CITES_ITS_DECISION.new_setting_cites -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: SETTING_CITES_ITS_DECISION.new_setting_cites -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: SETTING_CITES_ITS_DECISION.stated_value_matches_code -->"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
+      "citation": "// PROCESS: SETTING_CITES_ITS_DECISION.new_setting_cites, SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
+      "citation": "// PROCESS: SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
+      "citation": "// PROCESS: SETTING_CITES_ITS_DECISION.stated_value_matches_code"
+    }
+  ],
+  "named_by": [
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/process-idents/part-1.md",
+    "docs/process/process-idents/part-2.md",
+    "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
+      "name": "docs/settings/process-citation-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+      "name": "479 T06"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+      "name": "479 T22"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+      "name": "479 T25"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+      "name": "500 T46"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+      "name": "528 T76"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/measurements/results/2026-12-25T07-52-02Z/commands.txt",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/measurements/results/2026-12-25T07-52-02Z/commands.txt",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/measurements/results/2026-12-25T07-52-02Z/commands.txt",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/measurements/results/2026-12-25T07-52-02Z/commands.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/measurements/results/2026-12-25T07-52-02Z/commands.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+      "rule": "SETTING_CITES_ITS_DECISION.new_setting_cites"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "SETTING_CITES_ITS_DECISION.new_setting_cites"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "rule": "SETTING_CITES_ITS_DECISION.new_setting_cites"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "rule": "SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "rule": "SETTING_CITES_ITS_DECISION.stated_value_matches_code"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
+      "rule": "SETTING_CITES_ITS_DECISION.new_setting_cites"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
+      "rule": "SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
+      "rule": "SETTING_CITES_ITS_DECISION.stated_value_matches_code"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs",
+      "rule": "SETTING_CITES_ITS_DECISION.new_setting_cites"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs",
+      "rule": "SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs",
+      "rule": "SETTING_CITES_ITS_DECISION.stated_value_matches_code"
+    }
+  ]
+}

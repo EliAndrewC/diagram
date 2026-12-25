@@ -10,12 +10,14 @@ omitClaudeMd: true
 ## When to dispatch this agent
 
 <!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` -->
+<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop -->
 The coordinating session (the session working in `/diagram/.worktrees/coordinator`, the builder pool's) dispatches this agent ONCE for each spec or plan
 amendment, or a new feature's first spec, in place of running the loop itself (feature 464 T84; the GM 2026-11-30: "I'm still
 seeing a LOT of chatter in this session ... and also a lot of stuff about specs and such - I thought that was not a job for the
 main session anymore"). `coordinator_hooks.rs` refuses the session's own write of a spec or plan and names this dispatch. The prompt
 carries:
 
+<!-- PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree -->
 - `TREE=<the tree>` (`<TREE>` below): the cycle's own paperwork tree, `make paperwork-tree FOR=spec-cycle-<feature>`'s printed
   path, made off `staging`'s tip so the session never waits on its own tree (477 T656), or the coordinator's tree
   (`/diagram/.worktrees/coordinator`; the key `coordinator_hooks.rs` writes, `CLONE=` until 476 T16); and `FEATURE=<the number>` (its
@@ -76,15 +78,15 @@ already know you need in ONE message.
   ceiling above), dispatch a fresh one with the verdict and the diff (step 3's fallback prompt); it then is the one resumed in the
   rounds after.
 
-<!-- PROCESS: GUESS -->
-<!-- one spec-amend across rounds and its fallback, 477 T390: no ident holds the drafter's rounds yet (LATER_ROUND_READS_DIFF is the reviewer's) -->
+<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept -->
+<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped -->
 
 - `subagent_type` is the defined agent's name (`spec-amend`, `spec-fidelity`), so each runs on its own pinned tier; no `model`, no
   `run_in_background` (it launches in the background whatever you ask; the wait above is yours).
 
 ## The ask, frozen at your start (477 T389)
 
-<!-- PROCESS: GUESS -->
+<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen -->
 Before the first dispatch, read once `git -C <TREE> rev-parse HEAD`: `<START>`, the cycle's starting commit. The GM's words for
 this cycle are `request.md` and its `request/` parts as they stood at `<START>`, and EVERY `spec-amend` and `spec-fidelity` prompt
 below ends ` REQUEST_AT=<START>.`: each reads the request there (`git -C <TREE> show <START>:<path>`), and on that key
@@ -114,8 +116,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    to apply as any verdict item, in the same round. WHY: on 2026-12-13 486's spec and plan cycles stopped six times (open
    items, a disputed fact, a figure's re-count, a hook notice), each a fresh dispatch of about 2 to 20 minutes, the session's
    every ruling a restatement of the record or "carry on".
-   <!-- PROCESS: GUESS -->
-   <!-- open items to the reviewer in the same round, 477 T508: no ident holds which of a drafter's items stop a cycle -->
+   <!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round -->
 
 <!-- PROCESS: LATER_ROUND_READS_DIFF.later_round_rewritten -->
 <!-- PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify -->
@@ -163,8 +164,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
 
    WHY: 485's plan amendment returned FAITHFUL on 2026-12-12 with its changed blocks unreviewed; lane-435 was refused at the
    plan gate and halved, and the session ran `make plan-delta F=485` and a MODE 4 review by hand (CLEAR for 3 blocks).
-   <!-- PROCESS: GUESS -->
-   <!-- the plan review inside the spec-cycle, 477 T435: no ident holds where an amendment's plan review is asked -->
+   <!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside -->
 6. **Close.** In the tree, one command each:
      <!-- PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool -->
      <!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW -->

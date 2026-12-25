@@ -35,6 +35,11 @@ is no case for it, and an author-missed cell never is, since it takes `-`.
 the command for the rest, so the notice stays short however many are owed. It asks the gate binary there is and builds none, so that
 a commit never waits on a build; a tree with none is told nothing.
 
+`slow_listing_told_late` exists because the list refuses nothing and made every commit wait: 21.4 s and 6.4 s in two timings at a load
+of about 200, and in one session 114 runs over a second, 15.2 s in the median. One second is a GUESS, enough on an idle
+machine; an hour is a GUESS too, short beside the days a row is owed. So a count can be an hour old. A list that never ends leaves its file
+empty, and commits are told nothing until the hour is out.
+
 `push_refuses` stands where a missing row would leave the session that can still write it. That was the push while the session pushed;
 now every push is the lane's, so it is the session's own filing, `make file-staged MSG=`. Refused at a push, write the rows with
 `row_from_reply`'s command, commit and push again. Refused at a filing, run the command it names and file again: that filing commits the
@@ -59,6 +64,11 @@ The split says which stop asks for a pass and lets none off: an open task's is a
 `staging_row_counts` exists because a landing writes no row onto main: its rows ride in the hand-in's commit or are filed onto
 `staging`, and reach main with the next batch. A row there is in the record already. The session's filing reads them too, since its tree can stand behind `staging`. A push naming no landing reads its own tree's
 ledger alone, since a row the session has not written is what it is being asked for.
+
+`row_never_a_task_state` is what lets a change taken back keep its rows: the pass ran and cost what it cost, whatever became of the work.
+That does no harm only while no reader takes a row to mean that a task is done. The check cannot tell whether one does, so it asks
+that a new reader say what it reads the rows for, at the change that adds it. It judges the files a change touches, so that nobody
+else's landing is stopped. It covers Rust under `rust/`, tests left out, and finds a reader by the ledger's name in its code.
 
 `state_read_chunk` is a knob of the hooks' speed, recorded here though it touches no ledger row: each Bash call looks for one key in
 the check state, a file of 2.6 MB, and reading it whole cost 4.8 of a hook's 7.1 ms. 64 KiB is a GUESS, small enough to stay in the

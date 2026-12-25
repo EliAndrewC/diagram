@@ -27,6 +27,7 @@ use l7r_base::state::field;
 // How long a builder with no live work may be silent before it is named, in seconds: `L7R_STALL_SECS`, a GUESS of 600. It is
 // about twice the longest silence measured of an agent at work, 281 s. A foreground call may last longer (the Bash tool's cap is
 // 600 s) and is no stall, because the harness lists an agent in mid-turn as a running `subagent`, which is live work.
+// PROCESS: AGENT_STALL_REPORTED.stalled_builder_named
 pub(super) const STALL_SECS: u64 = 600;
 
 // How many characters of a builder's last line the notice quotes. A CONVENTION: about one line of a terminal.
@@ -222,7 +223,7 @@ fn numbered(root: &Path, number: &str) -> Vec<Feature> {
 // work by `live` (the ids of the Stop's `background_tasks`) and whose own transcript has been silent past `bound`, in the order
 // of their ids; and how soon the next such builder still within the bound crosses it. An id with no transcript of its own, as a
 // shell, is never one. A read error names none, which errs toward silence as the idle check's other readers do.
-// PROCESS: GUESS - no process decision owns this naming yet.
+// PROCESS: AGENT_STALL_REPORTED.stalled_builder_named
 pub(super) fn stalled(
     transcript: &Path,
     root: &Path,

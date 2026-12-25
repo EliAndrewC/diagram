@@ -27,8 +27,24 @@ use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::supervised::Which;
 use crate::wake;
+use crate::watchdog::apart;
 
 const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report]|hold|release|end|eject|develop-fix|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=], make watchdog-restart, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
+
+// The coordinator watchdog's verbs: the watch itself, one read of its own that it asks of a child of its program, its stop with the
+// session's reason, its restart, and the share of its wakes acted on.
+fn watchdog(words: &[&str], common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+    match words {
+        [] => crate::watchdog::cli(common, env, &apart::child),
+        ["ask", what] => apart::cli(common, env, &crate::segment::shown, what),
+        ["stop"] => {
+            let (reason, minutes) = (env("REASON"), env("FOR"));
+            crate::watchdog::stop(common, reason.as_deref(), minutes.as_deref(), hold::now())
+        }
+        ["restart"] => crate::watchdog::restart::cli(common),
+        _ => crate::watchdog::report_cli(common, env, hold::now()),
+    }
+}
 
 // `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 // the process's environment (the runner's knobs).
@@ -83,16 +99,11 @@ pub(crate) fn cli_in(
             Err(refused) => refused,
         },
         ["wait"] => in_clone(&|c| wake::wait_cli(c, env)),
-        // the coordinator watchdog, its stop with the session's reason, and the share of its wakes acted on
-        ["watchdog"] => in_clone(&|c| crate::watchdog::cli(c, env, &crate::segment::shown)),
-        ["watchdog", "stop"] => {
-            let (reason, minutes) = (env("REASON"), env("FOR"));
-            in_clone(&|c| {
-                crate::watchdog::stop(c, reason.as_deref(), minutes.as_deref(), hold::now())
-            })
+        ["watchdog", rest @ ..]
+            if matches!(rest, [] | ["stop" | "restart" | "report"] | ["ask", _]) =>
+        {
+            in_clone(&|c| watchdog(rest, c, env))
         }
-        ["watchdog", "restart"] => in_clone(&crate::watchdog::restart::cli),
-        ["watchdog", "report"] => in_clone(&|c| crate::watchdog::report_cli(c, env, hold::now())),
         // the reason and the holder from the environment, as `make lane-hold REASON= [WHO=]` exports them; `WIND_DOWN=1` a wind-down
         ["hold"] => in_clone(&|c| {
             let (reason, who) = (env("REASON"), env("WHO"));
@@ -517,6 +528,7 @@ impl Reading {
     }
 }
 
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time
 // A HAND-IN IS QUEUED FOR ONE STAGE AT A TIME: of the hand-ins waiting, those `develop` holds wait for validation, and the rest, on
 // `staging` alone, for promotion. `develop` is asked as `origin/main` is (`held_by`: the commit's author's time and subject in its
 // history), never by a ref, so that a promoted hand-in is not lost from the count. Where the hand-ins pass no `staging` (the hand-in base

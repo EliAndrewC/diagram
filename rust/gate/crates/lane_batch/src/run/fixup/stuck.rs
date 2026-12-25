@@ -41,6 +41,7 @@ use crate::run::{landed_line, Lane};
 // GUESS knob (`LANE_FIXUP_UNBUILT_S`; `docs/process/audits/lane-fixup.md`, "The unbuilt ceiling"): the seconds a fix-up may be owed
 // with no commit, from its `fixup` line or its newest brief, before the runner says so, and the period at which it says so again.
 // Eleven fix-ups that arrived took 8 to 50 minutes from their brief, the median 15, so 45 minutes is past all but the slowest.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said`
 pub const FIXUP_UNBUILT_S: f64 = 45.0 * 60.0;
 // The `why` of the `owed` line of a batch ended as superseded, and the `ended` object's.
 pub const SUPERSEDED: &str = "superseded";
@@ -154,12 +155,13 @@ fn at(line: &Value) -> Option<f64> {
 // The word of the Stop hook's wait on a process's command line (`sh -c 'bash ".../memwatch-hook.sh" wait'`, then `bash
 // .../memwatch-hook.sh wait` and its `python3`): the host's `asyncRewake` waiter, armed when a turn ends with background work in
 // flight (`dispatch::reap`'s doc). A fact of the host's hook, no knob.
-// PROCESS: NONE
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said`
 const STOP_WAIT: &str = "memwatch-hook.sh";
 
 // Whether the processes `below` a builder are its Stop hook's wait alone: there are some, and each is a waiter (its command line
 // names [`STOP_WAIT`] and ends in `wait`) or under one. Such a builder has ended its turn on background work and does nothing. A
 // builder between its own calls has no child at all, so an empty `below` is not an idle one.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said`
 fn stop_wait_only(proc: &Path, below: &[u32]) -> bool {
     use crate::dispatch::builder::descendants;
     let waits: Vec<u32> = below
@@ -223,6 +225,7 @@ fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<(String, bo
 // # Errors
 //
 // A knob that is no number, or a line that could not be written.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said`
 pub fn reowe(l: &Lane, b: &Batch) -> Result<(), String> {
     reowe_in(l, b, Path::new("/proc"))
 }

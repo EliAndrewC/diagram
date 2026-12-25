@@ -44,6 +44,24 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   runs it (the session, or a headless `tier-cycle` filing its commits by `COMMITTED=1`): the gate cannot tell sessions apart,
   only a hook's payload can (history/01.md, `carries`' entry), so it judges by tree. A builder's tree is refused and sent to
   `make builder-done`, its hand-in.
+- **`task_filed_at_once`: a task's stub must reach `staging` before its builder does.** `make file-staged` commits a `plan.md` only
+  where the new tasks' sections are its sole change, so beside any other change of the plan the box went and its stub stayed. The
+  builder, briefed off `staging`, wrote its section with no stub there, and the stub landed beside it later, to be merged by hand.
+  Filed together, they leave the builder's section the stub's place to take. The task's own lines are laid onto the last commit,
+  so another writer's uncommitted edit of the same files stays in the tree; the filing then sends that commit, and with it any
+  earlier one not yet filed. It stops at the trees `make file-staged` files from: a builder's own filing goes with its hand-in.
+- **`long_calls_leave_turn`: while a foreground call runs, the GM's question waits behind it.** How long was the session's own
+  choice of `timeout`, call by call. Past its `timeout` Claude Code moves a call to the background, still running, and wakes the
+  session at its end, so a lowered one loses no work. In the background a `timeout` is instead how long the call may live, so a
+  `SLOW` target's is dropped. `SLOW` (`file-staged`, `task-add`, `prioritize`, `owe`, `wait-for`) only saves the known-slow ones
+  the wait up to the cap; most calls of the first three run past 15 s. The cap, `FOREGROUND_S` (5 s), is a GUESS, the GM's own
+  figure, to be tuned by trying. The guard's notice says to go on and not run the call again. It is said once until the cap
+  changes or a compaction forgets it, and at each `SLOW` call. Who the session is, `main_session_alone` and `pool_required` say:
+  a builder's checks are held in its foreground, so it passes.
+- **`ends_own_sessions`: ending what it started is part of orchestrating, and a request for leave leaves the work waiting.** The
+  session had made itself a rule against it, after once ending its own process by a parent pid it had looked up. Hence what is
+  read first: the tree and the command line say whose a process is, where a pid does not. It stops at what the session started,
+  since the others are not its work. Which signals can take the whole container down is `CONTAINER_KILL_REFUSED`'s.
 - **`git_discards`: a discard brings no text the session wrote.** A git discard puts the committed text back and writes
   nothing new: `checkout [HEAD] -- <paths>`, a sole `checkout <path>`, or `restore` from no source or `HEAD`. A conflict's
   side (`--ours`, `--theirs`, `-m`), another revision's text (`restore --source=<rev>`, `checkout <rev> --`) or a patch brings
@@ -131,6 +149,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   conflicted file's repair finishes a merge already passed or escaped, so it owes no second reason; git's own unmerged list
   says which files, and one clean held file beside them is refused as before. An archive's conflict stays `archive_merge`'s.
 - **`escapes_separate`: a carry's conflict repair states both.** The repairs after a carry are writes, a different act from the
-  carry, so each escape counts its own, and the Read permit is not the edit permit's, nor the other way. A reason is two words or
-  more, a bar set with no figure behind it. The guard log's `escaped` is a held call passed, so a token on a kept file, a `git
-  add` or the `true` that opens a permit is recorded `passed`; each held edit or Read the permit passes is an escape of its own.
+  carry, so each escape counts its own, and the Read permit is not the edit permit's, nor the other way. The floor of a
+  reason is `GUARD_ESCAPE_STATES_REASON.reason_floor`'s, two words and eight characters, a ruling and not measured. The guard log's
+  `escaped` is a held call passed, so a token on a kept file, a `git add` or the `true` that opens a permit is recorded `passed`; each
+  held edit or Read the permit passes is an escape of its own.

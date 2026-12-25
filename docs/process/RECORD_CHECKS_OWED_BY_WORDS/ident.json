@@ -13,6 +13,7 @@
     {"kind": "tool", "what": "rust/gate/crates/owed/src/record/owed/answers.rs keeps the answers and says which still stand"},
     {"kind": "tool", "what": "scripts/gates/entry-gate.sh refuses the push and the hand-in while a unit is unanswered"},
     {"kind": "tool", "what": "rust/gate/crates/bundle/src/record/bundle/owed.rs refuses a bundle for a check nothing owes"},
+    {"kind": "tool", "what": "rust/gate/crates/bundle/src/record/bundle/check/behind.rs refuses a bundle from a tree behind develop on a file it holds"},
     {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs refuses a dispatch its bundle does not owe, or into the repository"}
   ],
   "self_assessment": [
@@ -22,6 +23,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/bundle/src/record/bundle/check/tests.rs", "why": "what each kind of bundle holds and how it is built; the one test of a tree behind develop states its rule"},
     {"tests": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs", "why": "which units a drawing page's bundle lists, the intro bundle's text and the modals a question is drawn on: what a bundle holds, not whether it is owed"},
     {"tests": "rust/gate/crates/core/src/build.rs", "why": "the tables of the crates a record or claims answer runs in, held to the manifests; the tests that judge an answer's build state their rule"},
     {"tests": "rust/gate/crates/core/src/record/units/tests.rs", "why": "the parsing of a page, its notes files and its originals beneath the units"},

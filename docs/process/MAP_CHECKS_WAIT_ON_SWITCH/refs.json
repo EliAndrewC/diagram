@@ -1,0 +1,161 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/map_work.rs",
+      "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_text_still_checked"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.skip_named"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
+    "rust/gate/crates/ci/src/ci/switches.rs",
+    "rust/gate/crates/ci/src/ci/switches/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/map_work.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/map_work.rs",
+    "rust/guard/shared/lane/src/map_work.rs",
+    "rust/guard/shared/lane/src/map_work/tests.rs",
+    "rust/guard/shared/lane/src/tiers.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/CLAUDE.md",
+      "name": "rust/browser"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/CLAUDE.md",
+      "name": "rust/embed"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/CLAUDE.md",
+      "name": "rust/mode_a"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/CLAUDE.md",
+      "name": "rust/phases"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
+      "name": "477 T651"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
+      "name": "477 T697"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
+      "name": "528 T33"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
+      "name": "528 T101"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/switches.rs"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/switches/tests.rs"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/map_work.rs"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/why.md",
+      "name": "rust/mode_a"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/why.md",
+      "name": "rust/phases"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/map_work.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/map_work.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_text_still_checked"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.skip_named"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work/tests.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work/tests.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work/tests.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.skip_named"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "label": "CONVENTION",
+  "summary": "A message the GM types while the coordinating session works is told to the session, to be acknowledged in one line",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM saying again that a message went unacknowledged; or a line following a told message no oftener than one the session was not told of"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/questions/src/guards/wake_calls_hooks.rs gives the coordinating session one notice a message"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/mid-turn-replies.py counts, in the coordinating session's transcripts, the messages told and not told and those a line of text followed before the call after the notice, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
+      "why": "the count of a wake's calls and its log line, TOOL_CALLS_BATCHED's, and which tree and session the guard reads"
+    },
+    {
+      "tests": "tests/hooks/test-wake-calls-hooks.sh",
+      "why": "the count of a wake's calls and its log line, TOOL_CALLS_BATCHED's, and which tree and session the guard reads"
+    }
+  ]
+}

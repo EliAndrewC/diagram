@@ -42,7 +42,7 @@ const REFUSAL_DATA: [&str; 8] = [
     "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
     "rust/gate/crates/checks/src/checks/research_pointers.rs",
 ];
-const FIXTURES: [&str; 22] = [
+const FIXTURES: [&str; 23] = [
     "rust/gate/crates/plan/src/plan/",
     // the claims tools' tests name records of a scratch repository
     "rust/gate/crates/claims_base/src/claims/",
@@ -71,6 +71,8 @@ const FIXTURES: [&str; 22] = [
     "rust/guard/shared/check_rounds/src/checks/", // the check state's tests name fixture records
     // the pages tree filing's tests commit a fixture page in a scratch repository
     "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
+    // the label scan's tests put a question and a modal of their own in a scratch record
+    "rust/gate/crates/registry/src/scan/tests.rs",
 ];
 const EXEMPT_EXT: [&str; 5] = [".png", ".webp", ".jpg", ".pdf", ".gz"];
 

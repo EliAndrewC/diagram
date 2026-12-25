@@ -115,3 +115,19 @@
     landed tasks: `builder_confined` and `git_writes_placed` refused 985 writes (74 in the window) and were escaped 14 times
     (none in the window); `spec_commits_own_feature` and `ledger_by_tool` logged no refusal and no escape, so the trigger
     stands unmet.
+
+## Document agents: in the coordinator's tree, or one of their own (2026-12-16, 477 T656)
+
+- **Weighed**: a `spec-cycle`, `spec-amend`, `verdict-apply` or close-out committing in the coordinator's tree, as their briefs had
+  it, or in a tree made for each dispatch.
+- **Rejected**: the coordinator's tree: on 2026-12-16 git's lock collided there and commits were lost to a tree move, and the
+  session's filings waited. The GM asked that its filing always be able to go on (`specs/477-lane-builder-followups/request.md`).
+- **Taken**: a tree for each dispatch, `paperwork_own_tree` (why.md).
+- **Reopens**: a document agent's commit lost, or the session's filing held up, in a tree the two shared.
+
+## The rule on document agents' trees placed here (2026-12-25, 528 T54)
+
+- **Weighed**: this ident or `COORDINATOR_ONLY_ORCHESTRATES` for `paperwork_own_tree`, which no card stated.
+- **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says what the session itself may write and file, not where an agent stands.
+- **Taken**: this ident: the rule holds a writer to its own place, for the reason the others do.
+- **Reopens**: a narrower ident made for the trees the tools make.

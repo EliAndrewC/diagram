@@ -131,6 +131,7 @@ fn the_pulls_driver_keeps_a_row_both_sides_appended_once() {
     );
 }
 
+// Asserts LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union.
 #[test]
 fn the_pulls_driver_gives_every_other_union_file_gits_union() {
     // the same three texts under another name: git's union, the shared line twice

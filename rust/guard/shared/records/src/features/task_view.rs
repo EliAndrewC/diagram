@@ -7,6 +7,8 @@
 // or makes a new one ([`open_new`]).
 //
 // A MALFORMED FILE IS A LINE TOO, tagged `[malformed]` with what is wrong, so no list drops it.
+// PROCESS: TASK_IS_ITS_OWN_FILE.line_still_read
+// PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
 
 use std::path::{Path, PathBuf};
 
@@ -17,8 +19,9 @@ use super::archive::tasks_parts;
 use super::lookup::{is_home_dir, place_of, task_file, At, Feature, Folder};
 use super::py_name;
 use super::spec_dir::places;
-use super::task_file::{listed, listed_at, split, with_field, written, Listed, TaskFile};
+use super::task_file::{listed, listed_at, split, with_field, written, Listed, TaskFile, TYPE};
 use super::tasks::{id_key, joined, OPEN};
+use super::work_type;
 
 // The tag of a line whose file cannot be read as a task.
 pub const MALFORMED: &str = "[malformed]";
@@ -186,11 +189,12 @@ pub fn file_of(d: &Path, task: &str) -> Option<(PathBuf, bool)> {
 }
 
 // Makes task `own` (`T06`, or `S12` where `d` is the standalone tasks' home) of the feature directory `d` a file of its own, with no text:
-// `title`, whose leading tags become its fields, as a filing's do. Its path. It writes over no file.
+// `title`, whose leading tags become its fields, as a filing's do. Where a type is owed ([`work_type::owed_at`]) it is by the signs of
+// `title`, else `or_type`. Its path. It writes over no file.
 //
 // # Errors
 // A file that would be malformed, one that stands already, or one that cannot be written.
-pub fn open_new(d: &Path, own: &str, title: &str) -> Result<PathBuf, String> {
+pub fn open_new(d: &Path, own: &str, title: &str, or_type: &str) -> Result<PathBuf, String> {
     let (dir, id) = if is_home_dir(d) {
         (d.to_path_buf(), own.to_owned())
     } else {
@@ -199,8 +203,18 @@ pub fn open_new(d: &Path, own: &str, title: &str) -> Result<PathBuf, String> {
     };
     let path = dir.join(format!("{id}.md"));
     let said = |why: String| format!("{}: {why}", path.display());
+    let (root, rel) = place_of(d);
+    let work = if work_type::owed_at(At::Tree(&root), &rel).map_err(said)? {
+        Some(work_type::of(title)).filter(|t| !t.is_empty())
+    } else {
+        Some(String::new())
+    };
     let (tags, title, _) = super::task_turned::tags(title);
-    let mut fields = vec![("id", id.as_str()), ("title", title.as_str())];
+    let mut fields = vec![
+        ("id", id.as_str()),
+        ("title", title.as_str()),
+        (TYPE, work.as_deref().unwrap_or(or_type)),
+    ];
     fields.extend(tags.iter().map(|(k, v)| (k.as_str(), v.as_str())));
     fields.push(("research", "rendering"));
     let text = written(&fields, "");

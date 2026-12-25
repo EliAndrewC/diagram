@@ -20,7 +20,7 @@ pub(super) const TWICE: &str = "- a hand merge or re-file laid it again (477 T47
 // said where the two stand in different files, or where either is an unfilled `make task-add` stub (its heading's title is
 // `STUB_TITLE`). Two written sections of one task in one file are left alone, because an unsplit plan of the old layout wrote a task's
 // sub-sections apart.
-// PROCESS: GUESS - no process decision owns this check yet.
+// PROCESS: SPEC_WORKING_FILES_WHOLE.plan_section_stands_once
 pub(super) fn check_plan_twice(spec_dir: &Path) -> Vec<String> {
     let mut first: BTreeMap<String, (String, String, bool)> = BTreeMap::new();
     let mut bad = Vec::new();

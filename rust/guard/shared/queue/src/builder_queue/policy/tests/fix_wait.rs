@@ -11,7 +11,7 @@ use crate::testkit::git;
 // tick would be refused for it - while the task whose line cites the fix's trigger builds it and is offered; once a hand-in
 // settles the fix on `staging`, where a handout is applied, the rest is offered again. Else builders hold the trees on tasks they
 // cannot hand in, and the task that would free them gets none.
-// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits.
 #[test]
 fn a_task_whose_hand_in_its_feature_s_open_tooling_fix_refuses_is_passed_over() {
     let (_dir, clone) = world("fix-wait", "");
@@ -64,7 +64,7 @@ fn a_task_whose_hand_in_its_feature_s_open_tooling_fix_refuses_is_passed_over() 
 
 // Where a builder works the fix's task, or it is prioritized, the fix refuses the ruling's own task alone, so the queue offers
 // the feature's others, which have no part in the ruling.
-// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits.
 #[test]
 fn a_tooling_fix_being_worked_passes_over_the_ruling_s_task_alone() {
     let (_dir, clone) = world("fix-worked", "");

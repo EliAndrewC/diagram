@@ -23,6 +23,8 @@ fn claims(root: &std::path::Path, args: &[&str]) -> String {
     got.stdout
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
 #[test]
 fn a_hand_in_owing_a_claims_check_says_so_at_once_and_is_held_before_the_gate_until_the_round() {
     let w = World::new("flow-claims-owed");

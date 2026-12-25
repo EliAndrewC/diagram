@@ -141,6 +141,7 @@ fn the_retired_handover_threshold_is_no_knob() {
 
 // A record missing from a tree of this project is refused, not read as the default: where the record has moved past the build
 // reading it, the lane would otherwise run on the defaults and not on the settings that stand.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_default() {
     let r = repo("tiers-missing");
@@ -154,6 +155,7 @@ fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_defau
 }
 
 // The coordinating session's foreground cap is the record's seconds, 5 where it is unset or unread, and 0 is no cap.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
 #[test]
 fn the_foreground_cap_is_the_record_s_seconds_and_0_is_none() {
     for (record, cap) in [
@@ -319,6 +321,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
 }
 
 // The archive searches at once are the record's count, one where it says none or does not read; each hand-in base is its word's.
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_one.
 #[test]
 fn the_embedder_s_places_and_the_hand_in_base_are_the_record_s() {
     for (state, places) in [("2", 2), ("0", 1), ("many", 1)] {

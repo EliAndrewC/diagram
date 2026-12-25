@@ -15,10 +15,10 @@ covers: .claude/agents/process-format.md
 covers: standing orders of .claude/agents/process-format.md: the bundle alone read, once, whole; never the ident's author; each judged rule ruled HOLDS or BROKEN with AT, WORDS, WHY and FIX; a checked rule reported only where the check missed it; findings recorded as review ledger rows
 ---
 
-483 T14 (spec US7 scenario 5, FR-027, SC-016; plan D13). The GM, 2026-12-11, `specs/483-process-ident-format/request.md`: "do we
-have adversarial subagent reviews for all of these standards and sensibilities I've been laying out so that when we do our editing
-pass or create new process decisions in the future, something will be checking whether we did things correctly?" Each standard is
-written once in `docs/process/process-format.md`; a real-tree test holds its checked rules equal to those the check refuses.
+483 T14 (spec US7 scenario 5, FR-027, SC-016; plan D13). The GM, `F483/request/03-the-gm-s-second-review-of-the-pilot-2026.md`, "The
+GM's second review of the pilot, 2026-12-10 (why.md, and named rules)", asked whether an adversarial review holds these standards on
+each later edit and each new decision. Each standard is written once in `docs/process/process-format.md`; a real-tree test holds its
+checked rules equal to those the check refuses.
 
 Weighed and not taken: `record-format` in its place (it reads research pages for a casual reader, not a process ident against these
 standards); the verdicts as a file under the ident's `measurements/results/` or in its `history.md` (a review done is no decision

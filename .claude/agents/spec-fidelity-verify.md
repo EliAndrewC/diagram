@@ -67,7 +67,7 @@ verbatim from the reviewer's own earlier transcript (or the spec's Review histor
 session's summary), and a unified diff of the feature directory since that round was dispatched. That
 preamble IS your reading list.
 
-<!-- PROCESS: GUESS -->
+<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen -->
 A dispatch naming `REQUEST_AT=<sha>` (a spec-cycle's starting commit, 477 T389) freezes the request: the hook leaves
 `request.md` and its `request/` parts out of the diff, and you read the request as it stood at that commit (`git -C <tree> show
 <sha>:specs/<feature dir>/request.md`). Words the GM added since are the next amendment's: raise no item on them.
@@ -102,6 +102,7 @@ a round of this review cut exactly such a test as UNREQUESTED (2026-09-20): *"th
    bounded procedure, not a re-read: do not re-litigate unchanged text that was already accepted, and
    do not raise a finding that could have been raised in round one.
 
+<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round -->
 A prompt ending `THE DRAFTER'S OPEN ITEMS` (477 T508) is ruled item by item before the verdict word, as its own words say:
 `RULED <n>:` with its ground, or `NOT RULABLE <n>:` only where the GM's words are silent.
 

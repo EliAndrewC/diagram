@@ -21,6 +21,10 @@
 // THE FILL ([`fill`]): the successors are filled in turn, and while tasks remain a further one is claimed by `make claim`, with a copy of
 // the first successor's request.md.
 //
+// TO THE STANDALONE TASKS (`TO=standalone`, 498 T12): a general feature's open tasks, each a file of its own, become `S<n>.md`. There is
+// no cap; a task that a builder's tree or a waiting hand-in holds stays ([`held`]); and the old file, with its review, is taken out, since the
+// map says where it went. [`layout`] is the one move of every feature to the new layout, which calls this for the general ones.
+//
 // THE OLD BOX, every copy of it, is ticked `Withdrawn <date>: moved to <new>`, the form `features::withdrawn_box` reads; an old file is
 // closed with the same words. Nothing is committed: the session files the move (`make file-staged`). The tasks' files are staged, the
 // new ones and the closed, because that filing takes a new file under `specs/` only where it is staged.
@@ -29,21 +33,24 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::names::STANDALONE;
 use l7r_base::plan_text::{blocks, task_sections};
 use l7r_base::sha256;
 use l7r_records::features::archive::plan_parts;
 use l7r_records::features::archive::{request, stage_paths, tasks_parts};
+use l7r_records::features::lookup::{is_home_dir, place_of};
 use l7r_records::features::task_view;
 use l7r_records::features::tasks::{done_text, id_key};
 use l7r_records::features::{moved, successors, TASK_CAP, TASK_FILL};
 use serde_json::{json, Value};
 
-use super::id::{count, next_id, reserve};
+use super::id::{count, next_id, next_standalone, reserve};
 use crate::tick::{repo_root, spec_dir, Env};
 use crate::{now_secs, raised, reply, utc_text, write_file, Reply};
 
 pub(crate) mod fill;
 pub(crate) mod gather;
+pub mod layout;
 pub(crate) mod records;
 pub(crate) mod rewrite;
 
@@ -65,6 +72,8 @@ pub struct Settings<'a> {
     pub common: Option<PathBuf>,
     // The lane's open repair entries, the only ones [`records`] renames.
     pub open_repairs: Vec<l7r_queue::builder_queue::repairs::Repair>,
+    // the ids' keys of the tasks that stay where they are
+    pub stay: BTreeSet<String>,
     pub claim: &'a dyn Fn(&str) -> Result<PathBuf, String>,
 }
 
@@ -288,7 +297,16 @@ fn json_at(path: &Path, or: Value) -> Value {
 // id taken before any text is rewritten, so that a reference to a task which another successor took is qualified to it.
 fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
     let closing = number(d);
-    let found = gather::gather(d, &done_text(d).unwrap_or_default());
+    let mut found = gather::gather(d, &done_text(d).unwrap_or_default());
+    found.open.retain(|b| !s.stay.contains(&id_key(&b.id)));
+    let home = to.first().is_some_and(|t| is_home_dir(t));
+    if home {
+        let lines = found.open.iter().filter(|b| !b.own);
+        found.refused.extend(lines.map(|b| {
+            let (file, line, id) = (&b.file, b.line, &b.id);
+            format!("{file}:{line}: {id} is a line, and only a task that is a file of its own becomes a standalone one")
+        }));
+    }
     if !found.refused.is_empty() {
         let named = found.refused.join("\n  ");
         return Err(format!(
@@ -299,9 +317,13 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
     let queue = queue_entries(d);
     let entries: Vec<Vec<String>> = queue.iter().map(|(_, t)| t.clone()).collect();
     let units = fill::units(&open, &run_list(s.common.as_deref(), &closing), &entries);
-    let held: Vec<usize> = to.iter().map(|t| count(t)).collect::<Result<_, _>>()?;
-    let shares = fill::assign(&units, &held, fill::limit(s.fill, s.cap))
-        .map_err(|e| format!("task-move: refused, nothing written - {e}"))?;
+    let shares = if home {
+        Ok(vec![(0..units.len()).collect()])
+    } else {
+        let held: Vec<usize> = to.iter().map(|t| count(t)).collect::<Result<_, _>>()?;
+        fill::assign(&units, &held, fill::limit(s.fill, s.cap))
+    };
+    let shares = shares.map_err(|e| format!("task-move: refused, nothing written - {e}"))?;
     let mut dirs: Vec<PathBuf> = to.to_vec();
     for k in to.len()..shares.len() {
         let first = to.first().ok_or("task-move: no successor named")?;
@@ -315,6 +337,11 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
         let olds: Vec<String> = share.iter().flat_map(|u| units[*u].clone()).collect();
         let news = match olds.len() {
             0 => Vec::new(),
+            n if home => {
+                let first = next_standalone(&place_of(dir).0, dir);
+                let first: usize = first[1..].parse().unwrap_or(1);
+                (first..first + n).map(|k| format!("S{k}")).collect()
+            }
             n => ids_from(&next_id(dir)?, n),
         };
         for (o, n) in olds.iter().zip(&news) {
@@ -351,7 +378,7 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
         .flat_map(|(dir, pairs)| {
             pairs
                 .iter()
-                .map(|(o, n)| (format!("{} {o}", m.closing), format!("{} {n}", number(dir))))
+                .map(|(o, n)| (format!("{} {o}", m.closing), rewrite::said(&number(dir), n)))
         })
         .collect();
     let text = mapped(&was, &map_lines, &s.date).map_err(refused)?;
@@ -369,6 +396,9 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     ticked(d, &m.found, &m.moved, &s.date)?;
     closed(d, &m.found, &m.moved, &s.date)?;
     unqueued(d, &m.moved)?;
+    if to.first().is_some_and(|t| is_home_dir(t)) {
+        unreviewed(d, &m.moved)?;
+    }
     let mut repaired = 0;
     if let Some(common) = &s.common {
         let path = common.join(l7r_lane::pool_hold::FILE);
@@ -400,21 +430,35 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
 }
 
 // The task `b`'s own file written into the successor `dir` as `new`, its number and the task's id there, waiting on `on` beside what its
-// header says, and staged.
+// header says; its name there, for [`staged`].
 fn put_file(
     dir: &Path,
     b: &gather::Box,
     new: (&str, &str),
     m: &Settled,
     on: &[String],
-) -> Result<(), String> {
+) -> Result<String, String> {
     let text = rewrite::own_file(&b.text, &b.id, new, &m.closing, &m.moved, on)
         .map_err(|why| format!("{}: {}", b.file, why.join("; ")))?;
-    let tasks = dir.join(tasks_parts::DIR);
-    std::fs::create_dir_all(&tasks).map_err(|e| format!("{}: {e}", tasks.display()))?;
-    let name = format!("F{}.{}.md", new.0, new.1);
-    write_file(&tasks.join(&name), text.as_bytes())?;
-    stage_paths(dir, &[&format!("{}/{name}", tasks_parts::DIR)])
+    let mut name = format!("{}.md", rewrite::whole_id(new.0, new.1));
+    if !is_home_dir(dir) {
+        name = format!("{}/{name}", tasks_parts::DIR);
+    }
+    let at = dir.join(&name);
+    let folder = at.parent().unwrap_or(dir);
+    std::fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
+    write_file(&at, text.as_bytes())?;
+    Ok(name)
+}
+
+// The files `names` of `dir` staged by one call of git, which writes the whole index again at each: the move of 739 tasks to the standalone
+// ones made two calls for each of their files (498 T12).
+fn staged(dir: &Path, names: &[String]) -> Result<(), String> {
+    if names.is_empty() {
+        return Ok(());
+    }
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+    stage_paths(dir, &names)
 }
 
 // The `k`-th successor's share written into it - each task's box and section or its own file, its review record and queue entry, its ids
@@ -425,7 +469,8 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
         return Ok(());
     }
     let (num, closing) = (number(dir), &m.closing);
-    let (mut boxes, mut new_plan, mut froms) = (String::new(), String::new(), Vec::new());
+    let (mut boxes, mut new_plan) = (String::new(), String::new());
+    let (mut froms, mut files) = (Vec::new(), Vec::new());
     let feature = dir
         .file_name()
         .unwrap_or_default()
@@ -443,7 +488,7 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
         let from = rewrite::origin_of(b, closing);
         let on = m.crossing.get(&id_key(o)).map_or(&[][..], Vec::as_slice);
         if b.own {
-            put_file(dir, b, new, m, on)?;
+            files.push(put_file(dir, b, new, m, on)?);
         } else {
             boxes += &rewrite::box_line(&b.text, o, new, closing, &m.moved, on);
             if let Some(sec) = old.sections.get(o) {
@@ -451,8 +496,13 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
             }
         }
         froms.push(from);
-        let _ = writeln!(out, "task-move: {closing} {o} -> {num} {n}");
+        let _ = writeln!(
+            out,
+            "task-move: {closing} {o} -> {}",
+            rewrite::said(&num, n)
+        );
     }
+    staged(dir, &files)?;
     let tasks = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
     if !boxes.is_empty() {
         write_file(&dir.join("tasks.md"), with_boxes(&tasks, &boxes).as_bytes())?;
@@ -577,15 +627,56 @@ fn ticked(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<
 // Each moved task that is a file of its own closed in `d` as moved, as `make task-withdraw` closes one.
 fn closed(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<(), String> {
     let files = task_view::of_dir(d);
+    let mut gone = Vec::new();
     for file in files.iter().filter(|f| f.open) {
         let id = task_view::own_id(file);
         let own = found.open.iter().any(|b| b.own && b.id == id);
         if let Some((f, n)) = moved.get(&id_key(id)).filter(|_| own) {
+            if f == STANDALONE {
+                let at = task_view::on_disk(d, file);
+                std::fs::remove_file(&at).map_err(|e| format!("{}: {e}", at.display()))?;
+                let name = at.strip_prefix(d).unwrap_or(&at);
+                gone.push(name.to_string_lossy().into_owned());
+                continue;
+            }
             let said = format!("{date}: moved to {f} {n}");
             task_view::close(d, file, &[(task_view::WITHDRAWN, &said)])?;
         }
     }
-    Ok(())
+    staged(d, &gone)
+}
+
+// The reviews of the moved tasks taken out of `d`'s record: they went with their tasks.
+fn unreviewed(d: &Path, moved: &Moved) -> Result<(), String> {
+    let path = d.join("plan-review.json");
+    let mut rec = json_at(&path, Value::Null);
+    let Some(tasks) = rec["tasks"].as_object_mut() else {
+        return Ok(());
+    };
+    tasks.retain(|id, _| !moved.contains_key(&id_key(id)));
+    write_file(&path, format!("{rec:#}\n").as_bytes())
+}
+
+// PROCESS: FEATURE_TASK_CAP.general_to_standalone
+//
+// The keys of the tasks of feature `num` that a builder's tree of the pool or a hand-in waiting on the lane holds, by the git common
+// directory `common`: another feature's task is named `<feature>:T<n>` there.
+fn held(common: &Path, num: &str) -> BTreeSet<String> {
+    let trees = l7r_base::builder_pool::read(common);
+    let lane = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let trees = trees.iter().map(|t| (&t.feature, &t.tasks));
+    let waiting = lane.waiting().iter().map(|h| (&h.feature, &h.tasks));
+    let mut out = BTreeSet::new();
+    for (feature, tasks) in trees.chain(waiting) {
+        let own = feature.split('-').next().unwrap_or_default();
+        for task in tasks {
+            let (f, id) = task.split_once(':').unwrap_or((own, task));
+            if f == num {
+                out.insert(id_key(id));
+            }
+        }
+    }
+    out
 }
 
 // The closing feature's queue without the entries the move carried.
@@ -693,8 +784,12 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
         fill: TASK_FILL,
         cap: TASK_CAP,
         date: utc_text(now_secs())[..10].to_owned(),
-        common,
         open_repairs,
+        stay: match &common {
+            Some(common) if to.iter().any(|t| is_home_dir(t)) => held(common, &number(&d)),
+            _ => BTreeSet::new(),
+        },
+        common,
         claim: &claim,
     };
     match run(&root, &d, &to, &s) {

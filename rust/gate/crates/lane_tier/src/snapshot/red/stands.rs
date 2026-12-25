@@ -19,6 +19,7 @@ pub(super) struct Stands {
 }
 
 // The repair of `why` the red `units` of the snapshot `s` stand on (the module's doc), read in `tree`; none where the red is its own.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder
 pub(super) fn on(
     common: &Path,
     tree: &Path,

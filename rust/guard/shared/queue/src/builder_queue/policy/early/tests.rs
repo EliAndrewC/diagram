@@ -16,7 +16,7 @@ fn none_landed(_: &str) -> bool {
 }
 
 // A named time holds the task till it passes, said with the report's reason.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn a_named_time_holds_the_task_till_it_passes() {
     let m = json!({"utc": AT, "task": "499 T63", "why": "too early", "until": "2026-12-22T01:00Z"});
@@ -33,7 +33,7 @@ fn a_named_time_holds_the_task_till_it_passes() {
 }
 
 // A named task holds it till that task is ticked; with a time too, till both have come.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn a_named_task_holds_it_till_that_task_lands() {
     let m = json!({"utc": AT, "task": "499 T62", "why": "waits", "after": "499 T56"});
@@ -50,7 +50,7 @@ fn a_named_task_holds_it_till_that_task_lands() {
 
 // A move that names no time and no task to wait for holds its task for [`EARLY_S`]; a move missing its own task or its own `utc`
 // holds nothing.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn naming_neither_it_is_held_for_the_bound() {
     let m = json!({"utc": AT, "task": "499 T63"});

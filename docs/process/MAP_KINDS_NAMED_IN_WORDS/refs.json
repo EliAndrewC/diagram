@@ -1,0 +1,63 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/guidance/maps/CLAUDE.md",
+      "citation": "<!-- PROCESS: MAP_KINDS_NAMED_IN_WORDS.no_mode_letters, MAP_KINDS_NAMED_IN_WORDS.quotation_keeps_letters -->"
+    }
+  ],
+  "named_by": [
+    "CLAUDE.md",
+    "docs/guidance/maps/CLAUDE.md",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/refs.json",
+    "docs/process/HOUSE_STYLE_CORRECTED/refs.json"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
+      "name": "503 T15"
+    },
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
+      "name": "503 T62"
+    },
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
+      "name": "503 T64"
+    },
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
+      "name": "528 T27"
+    },
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/measurements/results/2026-12-25T06-37-10Z/commands.txt",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/why.md",
+      "name": "docs/guidance"
+    },
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/why.md",
+      "name": "rust/mode_a"
+    }
+  ],
+  "rules": [
+    {
+      "file": "CLAUDE.md",
+      "rule": "MAP_KINDS_NAMED_IN_WORDS.no_mode_letters"
+    },
+    {
+      "file": "docs/guidance/maps/CLAUDE.md",
+      "rule": "MAP_KINDS_NAMED_IN_WORDS.no_mode_letters"
+    },
+    {
+      "file": "docs/guidance/maps/CLAUDE.md",
+      "rule": "MAP_KINDS_NAMED_IN_WORDS.quotation_keeps_letters"
+    }
+  ]
+}

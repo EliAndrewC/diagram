@@ -10,8 +10,8 @@ reads any Makefile, since the shell treats each alike. It stops at these places:
   though the rule covers it; `tree_scanned` sees it only when the test next runs.
 - A write from a shell is not read here: the rule reads the Edit and Write tools alone, and no source explains why.
   `GUARD_EDIT_STATES_REASON` and `EVERYTHING_RUNS_THROUGH_MAKE` say which of those writes are refused.
-- A fault of the code: only a `: "` that opens a line, after a tab and an optional `@`, is read, by the guard and by the scan; one
-  behind make's `-` or `+` prefix, or after `;` or `&&`, is not seen, though the rule covers it.
+- A comment in a make variable's value (`X = true; : "..."`) is not read, though a recipe that uses the variable runs it: the line
+  does not say whether a recipe does.
 - `$${` is refused with `$$(`, though a plain `$${HOME}` runs no command; no source explains why it was included.
 - A string its command never closes is let through: the shell reads it as a syntax error and runs none of it. Where the edit's new
   text ends inside the string, it is read as far as it goes, since the closing quote may stand in the file.

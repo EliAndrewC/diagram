@@ -133,3 +133,44 @@
   gates, a Rust edit restarts the streak, and a reused verdict is no gate.
 - **Rejected**: the pointer: it names the last run of any target, so a `make quick` after a green gate hides the gate.
 - **Reopens**: a gate held for another tree's, or a Rust edit after which a session is told that nothing changed.
+
+## 2026-12-25: the command named for uncovered lines (528 T93)
+
+- **Weighed**: `make static`, named here since 449 T213 as one of the cheap checks, against `make crate-checks`, since
+  `STATIC_RUNS_PER_TASK` refuses a task's third `make static` and calls it too slow to iterate with.
+- **Taken**: `make crate-checks` in `streak_refused_once`, and `full_gate_calls` points to that decision; the messages are to follow
+  (527 T90).
+- **Rejected**: `make static` kept: a session doing as this refusal says would be refused by the other.
+- **Reopens**: a session that ran `make crate-checks` after this refusal and still could not say which lines no test reaches, once.
+
+## A check asked again prints its last output (2026-12-18, 489 T86)
+
+- **Weighed**: a builder's second run of a slow check on unmoved code let run, or answered from the first one's output. The GM asked for
+  the second (489 `request.md`, 2026-12-18, "coverage in builders, the no-edit reruns"), with a guess that the reruns were a second
+  `grep`. Read one by one, 2 of 28 were.
+- **Rejected**: every slow check: `closing-checks`, `static` and `hooks-test` are the landing tier's to run.
+- **Taken**: `last_output_answers`, for `builder-checks`, `crate-checks` and `rust-test`; the other three came later (497 T64, 500 T89).
+- **Reopens**: one wrong answer, or more than one in five of thirty days' answers and escapes an escape (a GUESS).
+
+## A refused batch is not run again (2026-12-20, 499 T36)
+
+- **Weighed**: an open batch run again at each start of the runner, or held while nothing has moved.
+- **Rejected**: run again: one batch ran 15 attempts over two hours, 11 of them after its first refusal and over the same two sets.
+- **Taken**: `refused_batch_not_rerun`. The bar of runs and minutes set beside it is no part of this decision: it holds a batch
+  whose content does move.
+- **Reopens**: a batch held though something it is judged by had moved.
+
+## Two more repeats under this decision (2026-12-25, 528 T57)
+
+- **Weighed**: for the kept output, this decision, `CHECK_OUTLIVES_ITS_CALL` and `CHECKS_RERUN_ONLY_WHAT_CHANGED`; for the refused batch,
+  this one, `EJECTED_COMMITS_ONE_REPAIR`, `FOREIGN_RED_EJECTS_NOTHING` and `DEAD_RUNNER_RESTARTS_ITSELF`.
+- **Taken**: this one for both, by the same rule: a long run whose answer is known is not made again. No behavior changed.
+- **Rejected**: `CHECK_OUTLIVES_ITS_CALL`: it keeps a first run from being lost, and leaves a finished run's output to this one.
+- **Rejected**: `CHECKS_RERUN_ONLY_WHAT_CHANGED`: it chooses what a change calls for; here nothing has changed.
+- **Rejected**: `EJECTED_COMMITS_ONE_REPAIR`: it rules the repair of an ejected change, and here none is ejected.
+- **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: it says whose the red is and when the batch forms again, not whether the same set runs twice.
+- **Rejected**: `DEAD_RUNNER_RESTARTS_ITSELF`: it holds the supervisor's half, whether to start a runner.
+- **Measurements**: the first run of the new part of its self-assessment.
+  - `2026-12-25T07-32-43Z`: 2,052 calls answered from a kept output and 103 escaped since 2026-12-19, 4.8%; 6 batches stopped before a repeat
+    since 2026-12-20, of 29 formed.
+- **Reopens**: a rule of either that changes for a reason the other does not share.

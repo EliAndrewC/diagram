@@ -24,6 +24,7 @@ mod notes;
 mod ratchet;
 
 pub const USAGE_LOG_TOOL: &str = "check-process-coverage";
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes
 // The notes, the one place a new note for the process reviewer is written: this head and its [`PARTS`].
 pub const NOTES: &str = "docs/process/reviewer-notes.md";
 // The notes' parts: `<PARTS>/part-1.md`, `part-2.md` and on, read after the head to the first number absent. A row's `source` names
@@ -92,6 +93,7 @@ fn summary(rows: &[ledger::Row]) -> String {
     )
 }
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered
 // The check over `tree`, the ratchet against `base`, the ledger's text at the base (none: no ratchet).
 //
 // Neither file and no base is nothing to check. With a base the ratchet still runs, so that deleting both files reports each base

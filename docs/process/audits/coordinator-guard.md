@@ -20,9 +20,9 @@ covers: standing orders of .claude/agents/spec-amend.md: the named request.md se
 covers: rust/guard/tree_rules/src/guards/spec_commit_hooks.rs
 ---
 
-461 T129. The GM, 2026-11-28: "anytime you say you'll do something differently, it should be presumed that you cannot \"simply just
-remember to be correct in the future\" without structural tooling-based enforcement" - said after the coordinating session had
-promised to stop writing spec amendments and carrying changes itself "starting now".
+461 T129. The GM, 2026-11-28, `F461/request.md`, "The GM, 2026-11-28 (evening): the thin coordinator is
+to be enforced by tools, not remembered" - said after the coordinating session had promised to stop
+writing spec amendments and carrying changes itself "starting now".
 
 Weighed and not taken: the rule on every main session (a session with no builder pool has nobody to hand the work to, so a clone
 with no pool passes, as pool-idle's rule does); a token inside the edited text as the Edit tool's escape (it would stand in the

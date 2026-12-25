@@ -1,0 +1,8 @@
+# from the repository's root, at the commit counts.tsv names
+# tags: the task lines carrying a procedure, by box and procedure (open and finished tasks, and the tasks that are files of their own)
+git ls-files 'specs/*/tasks*' 'specs/*/archive/tasks-done/*' | xargs -d '\n' grep -hE '^- \[[ x]\] [TS][0-9]+ (\[[^]]*\] )*\[procedure: ' | sed -E 's/^- \[(.)\].*\[procedure: ([a-z-]+)\].*/\1 \2/' | sort | uniq -c
+git ls-files 'specs/*/tasks/*' 'specs/open/*' | xargs -d '\n' grep -lE '^procedure: ' | wc -l
+# refused: the briefs an opening check refused, by task and cause (each line is one try of the lane's runner)
+grep -h '"run-refused"' "$(git rev-parse --git-common-dir)/l7r-lane/lane.jsonl" | grep 'opening check (procedure' | jq -r '[.utc[0:10], .task, (.said | sub(".*opening check \\(procedure [a-z-]+\\): "; "") | .[0:60])] | @tsv' | sort | uniq -c
+# since: the runner's refused briefs of any cause after the last of those
+grep -h '"run-refused"' "$(git rev-parse --git-common-dir)/l7r-lane/lane.jsonl" | jq -r 'select(.utc > "2026-12-18T09:05:11Z") | .task' | wc -l

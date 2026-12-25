@@ -122,3 +122,39 @@
 - **Taken**: the text stands, decided before the conversion ("the landing stops at once on a claims refusal no wait can cure"; "sends a claims refusal that no waiting can end ... to its stops, so the gate is not paid for a landing that cannot finish"), and the code is to follow, filed as 502 T85.
 - **Rejected**: the text brought to the code: it would accept what the faults do: the landing sits up to 20 min on a refusal only an edit cures, then says "did not finish"; the landing pays its whole gate and up to 20 min of waiting before it refuses on something it had read in its first pass.
 - **Reopens**: a wrongly written claim first met in the after-gate wait is cleared by a commit made during that same wait, and the landing goes on to push (502 T85); a landing whose first pass met a malformed claim or a `clean`-switch finding has it answered while its gate runs, and lands on that same run (502 T85).
+
+## 2026-11-29: a hand-in onto `staging` asks no claims gate
+
+- **Weighed**: which of the first pass's checks a builder's hand-in onto `staging` keeps, and which wait for the promotion to main
+  (462 T592; the GM's ruling of 2026-11-29 in `specs/462-efficiency-backlog/request.md`, on the hand-in's checks).
+- **Taken**: the claims gate is asked at the promotion alone. `hand_in_asks_too` holds from then on only where `hand-in-base` is not
+  `staged`; `staged` has been the recorded setting since 2026-11-29.
+- **Rejected**: the claims gate kept at the builder's stage, each check skipped where the delta could not fail it, as 462 T592 was
+  first filed. The ruling puts the claims gate outside the builder's stage whatever it costs there.
+- **Reopens**: `hand-in-base` set to anything but `staged`.
+
+## 2026-12-20: an owed claim is told at the hand-in and held out before the gate
+
+- **Weighed**: where a claim that a hand-in leaves owed is met (497 T59). 496 T12's was named only in its builder's report, and the first
+  attempt of batch lane-621 met it at the claims gate after 14.3 minutes, with 11 changes in it.
+- **Taken**: `staged_hand_in_told`'s notice and `owed` line, and `owing_change_held_out` (their reasons in `why.md`). One reading of the
+  owed claims took 1.65 s warm and 5.16 s cold, measured 2026-12-20 by 497 T59.
+- **Rejected**: any check in flight sparing every owed claim, as `in_flight_waits` has it: the attempt is then spent on a claim that
+  check does not judge.
+- **Rejected**: an unreadable bundle taken to cover every claim: one such bundle would switch off every hold.
+- **Reopens**: 1 or more of the last 50 landed tasks whose batch lost an attempt to a claim that stood owed when the batch formed (a
+  GUESS).
+
+## 2026-12-25: the two rules placed here
+
+- **Weighed**: this ident, `RESEARCH_CLAIMS_CHECKED` and an ident of its own for the lane's hold and the staged hand-in (528 T61).
+- **Taken**: this ident: both rules apply its own, that no gate is spent on a claims refusal it cannot cure, at two other moments. The
+  summary is widened to cover the lane's batch.
+- **Rejected**: `RESEARCH_CLAIMS_CHECKED`: it says what is owed and refused, and neither rule changes that. Its `hand_in_own_claims` now
+  says at which setting a hand-in asks.
+- **Rejected**: one rule for the hand-in at every setting: the code does two different things, and each has its own reason.
+- **Reopens**: the hold or the notice changed for a reason that is not the cost of a gate.
+- **Measurements**:
+  - `measurements/results/2026-12-25T07-38-00Z/`: the lane's log holds 6 hand-ins told as owing, on 41 claims in all, from 2026-12-22
+    to 2026-12-23, and no batch has held a change out for an owed claim. The 31 attempts stopped on an owed claim are the 31 of the
+    run before, among 5,818 logs.

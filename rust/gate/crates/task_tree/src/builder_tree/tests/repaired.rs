@@ -53,6 +53,7 @@ fn take(root: &Path, e: &Env) -> l7r_gate_core::Reply {
     )
 }
 
+// Asserts REPAIR_TREE_AT_ITS_REF.change_applied_at_staging.
 #[test]
 fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_uncommitted() {
     let (dir, root) = layout_world("pool-repair-staged");
@@ -102,6 +103,7 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
 }
 
 // The same entry outside the staged setting is handed out at the clone's HEAD, with no ejected change applied.
+// Asserts REPAIR_TREE_AT_ITS_REF.change_applied_at_staging.
 #[test]
 fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     let (dir, root) = layout_world("pool-repair-clone");
@@ -168,6 +170,7 @@ fn briefed(root: &Path, e: &Env) -> (l7r_gate_core::Reply, Option<PathBuf>) {
     (r, tree)
 }
 
+// Asserts REPAIR_TREE_AT_ITS_REF.conflict_handed_out.
 #[test]
 fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolves_left_unmerged() {
     let (dir, root) = layout_world("pool-repair-conflict");
@@ -207,6 +210,7 @@ fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolv
 }
 
 // A conflict its rules resolve whole is handed out with nothing left; a resolve door that fails still refuses, the tree put back.
+// Asserts REPAIR_TREE_AT_ITS_REF.conflict_handed_out.
 #[test]
 fn a_staged_repair_s_conflict_its_rules_resolve_whole_is_handed_out_and_a_failing_door_refuses() {
     let (dir, root) = layout_world("pool-repair-resolved");
@@ -236,6 +240,7 @@ fn a_staged_repair_s_conflict_its_rules_resolve_whole_is_handed_out_and_a_failin
 }
 
 // A conflict in the first of two ejected changes: the second is not applied but logged and named in the tree's rest.
+// Asserts REPAIR_TREE_AT_ITS_REF.conflict_handed_out.
 #[test]
 fn a_staged_repair_s_later_change_after_a_kept_conflict_is_named_in_the_rest() {
     let (dir, root) = layout_world("pool-repair-rest");

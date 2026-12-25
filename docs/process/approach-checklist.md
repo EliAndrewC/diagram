@@ -10,6 +10,7 @@ The checklist is a way to ask the questions in time. It is not a license to drop
 loosened, excepted or retired carries its reason at the point of change and on the research record's drawing page, and a rule
 the research or the GM set is changed only by new research or the GM.
 
+<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit -->
 A fix made by hand, with no plan section, answers `hand-edit-checklist.md` instead (RN-260).
 
 ## A. At task start (the Approach block)

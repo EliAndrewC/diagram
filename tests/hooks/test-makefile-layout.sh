@@ -160,6 +160,7 @@ checks 0 '-1 day' 0
 ok "...and a green is a green" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && ! uncounted'
 
 echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a red known after 20 min of builds)"
+# Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
 # a stub launcher logs each step to $T/steps, gives the delta's kind from $T/kind, and exits as $T/exits says, a `<code> <step>` a line
 Q="$T/q"; mkdir -p "$Q/scripts/gates"; cp "$SRC/Makefile" "$Q/"; cp "$SRC/scripts/gates/"{builder-green,meets-staging}.sh "$Q/scripts/gates/"
 cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
@@ -218,6 +219,9 @@ ok "a make crate-checks red keeps no green" '[ "$RC" != 0 ] && [ ! -e "$GREEN" ]
 ok "its green is kept as one of the crates' tests alone" '[ "$RC" = 0 ] && case "$(cat "$GREEN")" in *" --tests rust/gate") true ;; *) false ;; esac'
 
 echo "case 11: a conflict with staging is told before anything compiles (scripts/gates/meets-staging.sh)"
+# Asserts CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused.
+# Asserts CONFLICT_ASKED_BEFORE_COMPILE.silence_refused.
+# Asserts CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on.
 told() { case $OUT in *"the conflict"*) true ;; *) false ;; esac; }
 echo 3 > "$T/meets"; steps code ''
 ok "make builder-checks refuses at once, no check asked" '[ "$RC" != 0 ] && [ "$ASKED" = "rust base" ] && told'

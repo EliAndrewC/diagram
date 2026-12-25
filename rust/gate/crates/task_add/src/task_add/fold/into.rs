@@ -1,3 +1,5 @@
+// PROCESS: SMALL_FILING_TOLD_TO_FOLD.note_adds_no_task
+// PROCESS: SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open
 // `FOLD_INTO=T<n>`: a small finding written as one note under open T<n>'s box in place of a box of its own, so it takes no id, no plan
 // section and no queue entry. `make plan-section T=T<n>` prints it beside T<n>'s section, so T<n>'s builder builds it. The merge
 // of two trees' tasks (`rust/gate/crates/land_carry/src/carry/settled.rs`) stops rather than lose it where the other side removed or

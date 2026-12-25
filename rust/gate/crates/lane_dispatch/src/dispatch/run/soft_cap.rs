@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing`
 // THE RUNNER PAUSES THE POOL AT THE WEEKLY SOFT CAP: work under way finishes, and no new task starts. Nothing else would hold the
 // run list's builders to the cap, since they are headless and have no usage reading of their own.
 //

@@ -196,8 +196,8 @@ failed_builder() {
 # build.log, holding guard.lock - taken by the call and handed down, so no second call starts another - and the call stops WAITING at
 # the limit and runs the last good binary, as it did. The build writes its result when it ends: the good binary's copy and self-check,
 # or guard.failed, each stamped with the build's START time, so a source edited while it ran is newer than what it built and the next
-# call builds again. Its one cut left is a ceiling for a hung build, L7R_GUARD_DETACHED_SECS (600 s, a GUESS knob: case 7's figure for
-# a real build on a loaded machine), cut there unstamped as any build at a limit was.
+# call builds again. Its one cut left is for a HUNG build, unstamped as any build at a limit was: one that has written no file for
+# L7R_GUARD_DETACHED_SECS (600 s, a GUESS knob) while its cargo runs (`cargo_run`, below).
 #
 # A NEVER-BUILT GUARD BEFORE A MAKE STEP (451 T286): hooks run the mirror's copy of this script, so a tree's own binary is first built
 # by its own `make` - the disk floor of `make closing-checks`, `make done` and `make land` (`DISK_FLOOR`) - and with none ever built that
@@ -247,6 +247,45 @@ build() {
   [ -z "${detached:-}" ] || echo "l7r-guard: the build passed this call's $secs s limit; it carries on detached (pid $!), and the next call after it ends runs what it built (feature 451 T452)" >> "$LOG"
 }
 
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut
+# GUARD_EDIT_OK: 527 T73 - the ceiling counts a build that stands still, never one that waits its turn; no guard weakened
+# cargo_run: the build, cut only where it is hung. THE CLOCK STARTS WITH CARGO, which starts on its first compiler token, and starts over
+# at each file written under the profile's directory: a wait for the store, a slot or a token is no hang, and a slow build
+# writes as it goes. WHY: one clock over the waits and the build together cut 13 of 32 builds from 03:00Z to 06:10Z on 2026-12-25, each
+# cut crate begun again by the next call. FILES, NOT CPU: a compiler that loops uses CPU for ever and would hold its token for ever.
+# NOT CAUGHT: a hang while another build writes in the same directory, until that build ends. Exits 124 where it cut
+cargo_run() {
+  local pid watch rc cut="$TARGET/guard.cut"
+  rm -f "$cut"
+  # `timeout` is no limit here, 30 days: it hands the watcher's signal on to cargo and its compilers, as it did at the ceiling. Never
+  # `timeout 0`: this machine's (uutils 0.10.0) then takes the signal and does nothing
+  CARGO_TARGET_DIR="$TARGET" timeout 30d "$cargo" build --profile "$PROFILE" --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&- &
+  pid=$!
+  hung_watch "$pid" "$secs" "$cut" &
+  watch=$!
+  wait "$pid"; rc=$?
+  kill "$watch" 2>/dev/null; wait "$watch" 2>/dev/null
+  [ "$rc" -eq 0 ] || [ ! -e "$cut" ] || rc=124
+  return "$rc"
+}
+
+# hung_watch <pid> <seconds> <cut>: ends <pid> once nothing under the profile's directory was written for that long, <cut> made first
+hung_watch() {
+  local pid=$1 secs=$2 cut=$3 mark="$TARGET/guard.progress" tick since f
+  # the lock, the slot and the token are the build's: a copy held here, or by a `sleep` left over, would keep them past its end
+  for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
+  # PROCESS: GUESS - a look twenty times in the limit, 15 s apart at most
+  tick=$(awk -v s="$secs" 'BEGIN { t = s / 20; print (t > 15) ? 15 : (t < 0.1) ? 0.1 : t }')
+  touch "$mark"; since=$EPOCHREALTIME
+  while sleep "$tick"; kill -0 "$pid" 2>/dev/null; do
+    if [ -n "$(find "$TARGET/$OUT" -newer "$mark" -print -quit 2>/dev/null)" ]; then
+      touch "$mark"; since=$EPOCHREALTIME
+    elif awk -v s="$secs" -v a="${since/,/.}" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { exit !(b - a >= s) }'; then
+      : > "$cut"; kill -TERM "$pid" 2>/dev/null; return 0
+    fi
+  done
+}
+
 # the detached build (feature 451 T452): its whole run, the lock already held on fd 9; `hook` is the limit its call waited
 detached_build() {
   local hook=$1 cargo=${L7R_GUARD_CARGO:-} secs=${L7R_GUARD_DETACHED_SECS:-600} started="$TARGET/guard.started" f
@@ -273,10 +312,9 @@ detached_build() {
   . "$HERE/lib/lld-path.sh"
   if lld_missing "$TREE"; then touch -r "$started" "$FAILED"; return 0; fi
   # the tool profile (T95): incremental release, shared with l7r-gate, so a guard edit rebuilds in about 1.5 s, not 15 s
-  local t0=${EPOCHREALTIME/,/.} left rc gate=${L7R_TOOL_PHASE_GATE:-}
-  left() { awk -v s="$secs" -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { l = s - (b - a); print (l > 0.05) ? l : 0 }'; }
-  # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `lib/build-slot.sh`): a wide slot, waited for inside this
-  # build's own ceiling (the call that started it waits only its limit, detached as ever) - a test's stand-in cargo
+  local t0=${EPOCHREALTIME/,/.} rc gate=${L7R_TOOL_PHASE_GATE:-}
+  # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `lib/build-slot.sh`): a wide slot, whose wait is no part of
+  # the build's clock (the call that started it waits only its limit, detached as ever) - a test's stand-in cargo
   # (`build_slot_cargo`) takes one only where it names its own directory; a real one always does, though its target is named (497 T54)
   . "$HERE/lib/build-slot.sh"
   build_slot_cargo "$cargo"
@@ -289,7 +327,7 @@ detached_build() {
     L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL BUILD_SLOT_TARGET=$TARGET/$OUT HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile $PROFILE -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
   }
   # GUARD_EDIT_OK: 497 T90 - A GUARD BUILT FROM THE SAME SOURCES BY ANOTHER TREE (`lib/tool-store.sh`) is copied in place of a build, and
-  # one being built is waited for inside this build's ceiling; it passes the self-check below as a build does. The same code, no guard
+  # one being built is waited for as long as this build's limit; it passes the self-check below as a build does. The same code, no guard
   # weakened. A test's fixture (a seam and no `L7R_TOOLS_DIR`) asks no store
   local served=
   . "$HERE/lib/tool-store.sh"
@@ -298,21 +336,16 @@ detached_build() {
     L7R_TOOLS_WAIT_SECS=${secs%.*} tool_store_open "$TREE" "$TARGET/$OUT" l7r-guard
   fi
   if tool_store_turn take_slot; then tool_store_serve l7r-guard && served=1 || tool_store_turn take_slot; fi
-  left=$(left); rc=124
-  if [ -n "$served" ]; then rc=0
-  elif [ "$left" != 0 ]; then
-    CARGO_TARGET_DIR="$TARGET" timeout "$left" "$cargo" build --profile "$PROFILE" --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&-
-    rc=$?
-  fi
+  rc=0; [ -n "$served" ] || cargo_run || rc=$?
   # A LINK FAILURE IS HEALED ONCE (feature 451 T449): from 2026-11-27T05:47Z the clone's l7r_guard rlib held ten `.llvm.<n>` symbols no
   # member defined (rust-lld: undefined hidden symbol) while its fingerprint was fresh, so every build relinked the binary against it,
   # stamped guard.failed and left every hook on the 05:03Z binary for 49 minutes; moving the incremental directories aside did not
   # help (cargo never recompiled the "fresh" crate), moving the two crates' deps and fingerprints aside made it link in 40 s. So a
   # link failure drops those (and their incremental sessions; every other crate's kept), under cargo's own lock of the profile, and
-  # rebuilds once in what is left of the ceiling - cut there, it is not stamped failed, as any build at its limit. ONCE A SOURCE CHANGE,
+  # rebuilds once - cut as hung, it is not stamped failed, as any build cut so. ONCE A SOURCE CHANGE,
   # not once a call: `guard.healed` marks the heal tried, so a link that fails again before the sources move is stamped failed - a
-  # real linker fault, or a rebuild that a cut re-broke, costs one heal, never the ceiling on every call. The lock is waited on within
-  # the ceiling and the time left taken after it (detached, a gate build holding the profile is waited out, 451 T452).
+  # real linker fault, or a rebuild that a cut re-broke, costs one heal, never one on every call. The lock is waited on for the
+  # limit, counted from here (detached, a gate build holding the profile is waited out, 451 T452).
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] && grep -q -e 'undefined hidden symbol' -e 'linking with' "$LOG"; then
     local tool="$TARGET/$OUT" stale=() c
     for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_lane_facts l7r_paths l7r_event_log l7r_queue l7r_set_down; do
@@ -320,14 +353,10 @@ detached_build() {
     done
     if [ -e "$HEALED" ] && ! newer "$HEALED"; then
       echo "l7r-guard: the link failed again, and its heal was tried since the sources last changed: stamped failed (feature 451 T449)" >&2
-    elif mkdir -p "$tool" && flock -w "$(left)" "$tool/.cargo-lock" rm -rf "${stale[@]}" 9>&-; then
+    elif mkdir -p "$tool" && flock -w "$secs" "$tool/.cargo-lock" rm -rf "${stale[@]}" 9>&-; then
       touch -r "$started" "$HEALED"
       echo "l7r-guard: the link failed (rust-lld: undefined hidden symbol, or the link line); dropped $OUT/deps, $OUT/.fingerprint and $OUT/incremental of l7r_guard, its families and the shared crates, rebuilding once (feature 451 T449)" >&2
-      left=$(left); rc=124
-      if [ "$left" != 0 ]; then
-        CARGO_TARGET_DIR="$TARGET" timeout "$left" "$cargo" build --profile "$PROFILE" --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&-
-        rc=$?
-      fi
+      rc=0; cargo_run || rc=$?
       [ "$rc" -eq 0 ] && echo "l7r-guard: rebuilt and linked" >&2
     else
       echo "l7r-guard: the link failed, and cargo's lock of tool/ stayed held to the limit: dropped nothing; the next call heals it (feature 451 T449)" >&2
@@ -339,10 +368,10 @@ detached_build() {
     gate=$TARGET/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate
   fi
   [ -n "$served" ] || build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
-  # the store's log says which (499 T29): the build's limit, or cargo's exit
+  # the store's log says which (499 T29): the hung build's limit, or cargo's exit
   if [ "$rc" -eq 124 ]; then tool_store_fail "limit $secs s"; elif [ "$rc" -ne 0 ]; then tool_store_fail "cargo exit $rc"; fi
   if [ "$rc" -eq 124 ]; then
-    echo "l7r-guard: the build passed its $secs s limit; the next call carries it on" >&2
+    echo "l7r-guard: the build was cut: it wrote no file for $secs s, or cargo's lock stayed held that long; the next call builds again" >&2
   elif [ "$rc" -ne 0 ]; then
     touch -r "$started" "$FAILED"
   elif "$TARGET/$OUT/l7r-guard" --self-check > /dev/null 9>&-; then

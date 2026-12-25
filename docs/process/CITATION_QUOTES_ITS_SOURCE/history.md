@@ -20,3 +20,15 @@
 - **Reopens**: the record cited in another form than footnotes.
 - **Measurements**: the check's rows
   - `2026-12-23T17-31-51Z`: 1,098 rows of the review ledger name it
+
+## The form refused by the build (2026-12-21, 496 T26; placed 2026-12-25, 528 T64)
+
+- **Weighed**: the tests that held these rules went with pytest, and `make footnote-census` counted 64 notes of no form with nothing
+  refusing them (496 T26).
+- **Weighed**: which decision owns it: this one, `RECORD_PAGE_WRITTEN_FOR_READER` or `RECORD_CHECKS_OWED_BY_WORDS`.
+- **Taken**: `form_refused_at_build`, here: it applies `passage_quoted` and `readable_page` at the build. Each definition was first run
+  over the live record and narrowed to the doctrine's words, never to a count.
+- **Rejected**: `RECORD_PAGE_WRITTEN_FOR_READER`: the same file's refusals of a shown session note, a `Sources:` roster and a misplaced
+  intro concern how a page reads, and are not this rule's.
+- **Rejected**: `RECORD_CHECKS_OWED_BY_WORDS`: it says when an agent's check is owed, and the build reads every note each time.
+- **Reopens**: a note that keeps every rule here refused by the build, or one that breaks a rule here built.

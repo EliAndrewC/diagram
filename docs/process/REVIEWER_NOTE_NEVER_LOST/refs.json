@@ -1,0 +1,244 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/coverage-check.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
+    },
+    {
+      "file": "docs/process/reviewer-notes.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/coverage.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.asked_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/coverage.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.asked_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.row_never_removed"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/coverage.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/coverage-check.md",
+    "Makefile",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/process-idents/part-1.md",
+    "docs/process/reviewer-notes.md",
+    "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/land_filing/src/file_staged/coverage.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/coverage.rs",
+    "rust/gate/crates/process_checks/src/checks/process_coverage.rs",
+    "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
+    "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
+    "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
+    "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/coverage.rs",
+    "rust/gate/crates/reviews/src/reviews/coverage/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
+      "name": "docs/process/coverage.jsonl"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
+      "name": "docs/process/reviewer-notes.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "specs/479-process-idents/request.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "477 T415"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "479 T01"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "479 T02"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "479 T03"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "479 T04"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "501 T32"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "528 T78"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/coverage.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/coverage.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/results/2026-12-25T06-38-00Z/commands.txt",
+      "name": "docs/process/coverage.jsonl"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/results/2026-12-25T06-38-00Z/commands.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/coverage-check.md",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "Makefile",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.one_place_for_notes"
+    },
+    {
+      "file": "docs/process/reviewer-notes.md",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.one_place_for_notes"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/coverage.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.asked_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/coverage.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.asked_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.one_place_for_notes"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.row_never_removed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.asked_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.row_never_removed"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/coverage.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    }
+  ]
+}

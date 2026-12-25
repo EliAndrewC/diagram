@@ -62,6 +62,7 @@ fn moots(w: &World) -> Vec<Value> {
 }
 
 // The change stands on `staging` and a later hand-in mended its red: its repair is closed, its line owes nothing.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_repair_mended_on_staging_since_the_snapshot_is_answered_moot_with_no_builder() {
     let (w, c) = unrevertable("check-tip-mended");
@@ -94,6 +95,7 @@ fn a_repair_mended_on_staging_since_the_snapshot_is_answered_moot_with_no_builde
     assert!(holds(&w, STAGING, "crate_b/m.rs"));
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_repair_still_red_on_the_tip_is_owed_as_ever() {
     let (w, _) = unrevertable("check-tip-red");
@@ -107,6 +109,7 @@ fn a_repair_still_red_on_the_tip_is_owed_as_ever() {
 }
 
 // A change its revert took out passes on `staging` because it is gone: nothing is run, and its repair stands.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_change_its_revert_took_out_is_never_asked() {
     let w = World::new("check-tip-reverted");

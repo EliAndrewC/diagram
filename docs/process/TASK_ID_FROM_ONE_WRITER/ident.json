@@ -1,0 +1,29 @@
+{
+  "label": "CONVENTION",
+  "summary": "A new task's id is given in one place, past every id any tree or branch can already hold, so no two tasks share one",
+  "values": [
+    {"name": "LOCK_WAIT_S", "value": 120, "date": "2026-11-21", "measurement": 1, "at": "rust/gate/crates/task_add/src/task_add.rs:LOCK_WAIT_S"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "an id given twice, 527 T85's answer on the lock's wait, or builders' trees on more than one machine"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_add/src/task_add/id.rs chooses, reserves and gives back an id, and task_add.rs holds the feature's filing lock"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "each feature's task lines on develop searched for an id on two lines, task-ids.txt for one reserved twice, and the transcripts for filings refused at the lock's wait, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests.rs", "why": "the filing's other parts: its form, its checks, its tags and what it says, none of them how an id is given"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/", "why": "the filing's other parts: its form, its checks, its tags and what it says, none of them how an id is given"}
+  ]
+}

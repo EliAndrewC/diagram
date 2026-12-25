@@ -118,6 +118,10 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/bundle/other_requests.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.cited_request_in_bundle"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/checklist.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
@@ -214,6 +218,14 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/status/staged.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.staged_verdicts_read"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/stubs.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/task.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
     },
@@ -290,8 +302,16 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->"
     },
     {
+      "file": "scripts/container/builder/closing-half.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work -->"
+    },
+    {
       "file": "scripts/container/builder/common.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work -->"
     },
     {
       "file": "scripts/container/builder/measurement.md",
@@ -329,13 +349,22 @@
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/NO_POLLING/history.md",
+    "docs/process/NO_POLLING/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+    "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SPEC_AMENDMENT_ONE_CYCLE/CLAUDE.md",
+    "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+    "docs/process/SPEC_AMENDMENT_ONE_CYCLE/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
     "docs/process/TASK_APPROACH_ANSWERED/ident.json",
@@ -378,6 +407,8 @@
     "rust/gate/crates/lane_dispatch/src/review/procedure/tests.rs",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/approach.rs",
+    "rust/gate/crates/plan/src/plan/bundle/other_requests.rs",
+    "rust/gate/crates/plan/src/plan/bundle/other_requests/tests.rs",
     "rust/gate/crates/plan/src/plan/checklist.rs",
     "rust/gate/crates/plan/src/plan/history/index.rs",
     "rust/gate/crates/plan/src/plan/lint.rs",
@@ -390,6 +421,8 @@
     "rust/gate/crates/plan/src/plan/sections/tests.rs",
     "rust/gate/crates/plan/src/plan/status.rs",
     "rust/gate/crates/plan/src/plan/status/scope.rs",
+    "rust/gate/crates/plan/src/plan/status/staged.rs",
+    "rust/gate/crates/plan/src/plan/status/stubs.rs",
     "rust/gate/crates/plan/src/plan/status/stubs/tests.rs",
     "rust/gate/crates/plan/src/plan/status/tests.rs",
     "rust/gate/crates/plan/src/plan/task.rs",
@@ -422,7 +455,9 @@
     "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
     "rust/guard/shared/records/src/procedure.rs",
     "scripts/container/builder/build-half.md",
+    "scripts/container/builder/closing-half.md",
     "scripts/container/builder/common.md",
+    "scripts/container/builder/fix.md",
     "scripts/container/builder/measurement.md",
     "scripts/gates/plan-gate.sh",
     "scripts/sync-with-main.sh",
@@ -467,6 +502,18 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "477 T407"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "477 T414"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "477 T425"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "477 T703"
     },
     {
@@ -491,6 +538,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "485 T02"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "485 T04"
     },
     {
@@ -512,6 +563,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "485 T57"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "485 T130"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -559,7 +614,15 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "516 T28"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "519 T21"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "528 T58"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
@@ -784,6 +847,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged/once.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1720,6 +1787,14 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/bundle/other_requests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.cited_request_in_bundle"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/bundle/other_requests/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.cited_request_in_bundle"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/checklist.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
@@ -1812,8 +1887,16 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/status/staged.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.staged_verdicts_read"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/stubs.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/status/stubs/tests.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/tests.rs",
@@ -1822,6 +1905,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.staged_verdicts_read"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/tests.rs",
@@ -2008,8 +2095,16 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
+      "file": "scripts/container/builder/closing-half.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
+    },
+    {
       "file": "scripts/container/builder/common.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
     },
     {
       "file": "scripts/container/builder/measurement.md",

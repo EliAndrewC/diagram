@@ -1,0 +1,6 @@
+# 2026-12-25, in the git common directory; the span is between the two `knob` lines of validation
+W='select(.utc>="2026-12-17T22:34:38" and .utc<"2026-12-18T03:41:32")'
+jq -c 'select(.event=="knob" and .knob=="validation")' l7r-lane/lane.jsonl
+jq -c "$W"' | [(.tier//"lane"),.event]' l7r-lane/lane.jsonl | sort | uniq -c
+jq -c 'select(.utc>="2026-12-18T03:41" and .utc<"2026-12-18T03:45" and .event=="start")' l7r-lane/lane.jsonl
+jq -r "$W"'|.event' builder-pool.log | sort | uniq -c

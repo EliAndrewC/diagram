@@ -81,6 +81,7 @@ fn lib(root: &Path, krate: &str) -> String {
     std::fs::read_to_string(root.join(krate).join("src/lib.rs")).unwrap()
 }
 
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_family_is_fixed_and_linted_by_one_call_a_pass_and_each_crate_s_own_lint_compiles_nothing() {
     let (root, world, _slots) = shape(|_, c| passes(c));
@@ -143,6 +144,7 @@ fn a_family_is_fixed_and_linted_by_one_call_a_pass_and_each_crate_s_own_lint_com
     assert_eq!(asked(&world)[before..], ["fmt land", "fmt lane"]);
 }
 
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_joined_fix_that_breaks_a_build_is_put_back_and_the_crate_that_broke_it_names_itself() {
     let (root, world, _slots) = shape(|root, c| {
@@ -173,6 +175,7 @@ fn a_joined_fix_that_breaks_a_build_is_put_back_and_the_crate_that_broke_it_name
     assert!(!done.stderr.contains(LAND), "{}", done.stderr);
 }
 
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_joined_format_that_fails_leaves_each_crate_to_its_own_turn() {
     let (_root, world, _slots) = shape(|_, c| says(i32::from(c.is("fmt", &["/lane/"])), ""));
@@ -189,6 +192,7 @@ fn a_joined_format_that_fails_leaves_each_crate_to_its_own_turn() {
 }
 
 // A lint no machine mends: the joined lint says nothing of its own, the red crate alone is named, and its fixes stay.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_red_joined_lint_names_the_red_crate_alone_and_keeps_its_fixes() {
     let (root, world, _slots) = shape(|root, c| {
@@ -237,6 +241,7 @@ fn the_third_pass_is_asked_of_the_crate_that_names_itself_alone() {
     );
 }
 
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_fresh_run_joins_nothing() {
     let (_root, mut world, _slots) = shape(|_, c| passes(c));

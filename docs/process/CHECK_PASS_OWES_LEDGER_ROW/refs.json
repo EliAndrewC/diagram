@@ -18,7 +18,15 @@
       "citation": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses -->"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/ledger_readers.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state"
+    },
+    {
       "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/own_passes.rs",
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
     },
     {
@@ -95,11 +103,19 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
-      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told"
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told, CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late"
     },
     {
       "file": "scripts/land-tooling.sh",
@@ -113,6 +129,8 @@
   "named_by": [
     ".claude/agents/spec-cycle.md",
     ".claude/agents/tier-cycle.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
@@ -120,6 +138,12 @@
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/history.md",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials/502-T70.md",
     "docs/process/audits/filing-ledger-wait.md",
@@ -131,6 +155,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-23/citation-trials/CHECK_PASS_OWES_LEDGER_ROW.md",
     "docs/records/review-ledger/2026-12-61.md",
+    "rust/gate/crates/checks/src/checks/ledger_readers.rs",
+    "rust/gate/crates/checks/src/checks/ledger_readers/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_filing/src/file_staged/own_passes.rs",
     "rust/gate/crates/land_filing/src/file_staged/own_passes/tests.rs",
@@ -179,7 +205,19 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/CLAUDE.md",
+      "name": "docs/settings/ledger-readers.jsonl"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/CLAUDE.md",
       "name": "rust/guard/shared/records/src/ledger.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "docs/process/BUILDER_STEP_WEIGHED"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "docs/process/audits/ledger-readers.md"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
@@ -235,6 +273,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "461 T136"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "461 T166"
     },
     {
@@ -271,6 +313,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "501 T36"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "502 T70"
     },
     {
@@ -292,6 +338,14 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "511 T07"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "528 T63"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/ledger_readers.rs"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
@@ -420,6 +474,10 @@
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts"
     },
     {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.return_logged"
+    },
+    {
       "file": "docs/process/audits/filing-ledger-wait.md",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
     },
@@ -462,6 +520,14 @@
     {
       "file": "docs/process/reviews/part-1.md",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/ledger_readers.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/ledger_readers/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state"
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
@@ -636,12 +702,20 @@
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_complete"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.commit_told"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_complete"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late"
     },
     {
       "file": "scripts/land-tooling.sh",

@@ -88,6 +88,7 @@ fn task() -> Vec<Agent> {
     ]
 }
 
+// Asserts TASK_USAGE_LOGGED.spend_by_rule.
 #[test]
 fn a_task_s_clock_is_booked_once_and_sums_to_its_wall_time() {
     let phases = [
@@ -118,6 +119,7 @@ fn a_task_s_clock_is_booked_once_and_sums_to_its_wall_time() {
     assert_eq!(row["builds"], 1);
 }
 
+// Asserts TASK_USAGE_LOGGED.spend_by_rule.
 #[test]
 fn each_agent_is_a_part_and_the_activity_sums_to_the_totals() {
     let mut agents = task();
@@ -173,6 +175,7 @@ fn each_agent_is_a_part_and_the_activity_sums_to_the_totals() {
     assert_eq!(row["parts"][0]["agent"], "fix round");
 }
 
+// Asserts TASK_USAGE_LOGGED.spend_by_rule.
 #[test]
 fn a_range_takes_the_turns_and_the_clock_inside_it_alone() {
     let mut agents = task();

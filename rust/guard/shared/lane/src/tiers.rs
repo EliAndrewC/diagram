@@ -49,6 +49,8 @@ pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
 
 // GUARD_EDIT_OK: feature 501 T67 - adding an operation, the size of the sampler's step up on the record
 // The most builders one step up of the sampler adds, 0 for all the way: [`step_up_builders`].
+//
+// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler
 pub const STEP_UP_BUILDERS: &str = "step-up-builders";
 
 // Where a hand-in's commit is kept, under a done ref a task or on its handout's task branch: [`hand_in_branch`].
@@ -87,16 +89,21 @@ pub const RESTART_WINDOW_S: &str = "restart-window-s";
 
 // Whether the process checks build, test and run the map code, `rust/mode_a` and `rust/phases`, which can be switched off while
 // only process work runs: [`crate::map_work`].
+//
+// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out
 pub const MAP_WORK: &str = "map-work";
 
 // Whether the landing tier validates: forms batches, runs gate attempts, dispatches fix-ups, tier reviews and repairs
 // ([`crate::validation`]).
+//
+// PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
 pub const VALIDATION: &str = "validation";
 
 // Whether the lane's runner restarts the coordinating session onto a Claude Code update at a quiet moment: [`crate::respawn`].
 // PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`
 pub const SESSION_RESTART: &str = "session-restart";
 
+// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
 // The bytes of files one call of a pool builder may read, all its reads together: [`read_bar`].
 pub const BUILDER_READ_BAR: &str = "builder-read-bar";
 
@@ -106,11 +113,11 @@ pub const BUILDER_ACCOUNT: &str = "builder-account";
 
 // How many of the record's heavy commands run at once, machine-wide ([`record_places_at`]). Three is unmeasured, a GUESS.
 //
-// PROCESS: GUESS
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 pub const RECORD_PLACES: &str = "record-places";
 // How many research queues run at once, each in a pages tree of its own ([`research_trees`]). Three is unmeasured, a GUESS.
 //
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub const RESEARCH_TREES: &str = "research-trees";
 // The account a builder runs on where the record names none: the logged-in one.
 pub const INHERIT: &str = "inherit";
@@ -118,12 +125,12 @@ pub const INHERIT: &str = "inherit";
 pub const START_ROOM_MIB: &str = "start-room-mib";
 // The percent of the last minute stalled on memory past which no builder is started ([`start_room`]).
 pub const START_STALL_PCT: &str = "start-stall-pct";
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 // The room a builder's start asks under the container's own limit, MiB. A start was seen to grow by up to 0.9 GiB, and past 7.25
 // GiB of 10 in use the disk stood stalled a fifth of the time, the programs' own code being read back in. The default of
 // the setting [`START_ROOM_MIB`].
 pub const START_ROOM_MIB_UNREAD: u64 = 2560;
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 // The share of the last minute, in percent, for which every task of the container stood waiting on memory, past which no builder
 // is started. At 26% with 8.5 GB in use the machine did almost no work. The default of the setting [`START_STALL_PCT`].
 pub const START_STALL_PCT_UNREAD: u32 = 10;

@@ -1,3 +1,4 @@
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named
 // A change whose code the base has since reverted. Work that edits code another change brought conflicts on `staging` once an
 // ejection has taken that code out; its resolver takes the base's side, the code being gone, and the verified end reads the change
 // as dropped. Neither `MOVED=` (the change went into another file, `relocated.rs`) nor `RULED=` (the base already holds it in its

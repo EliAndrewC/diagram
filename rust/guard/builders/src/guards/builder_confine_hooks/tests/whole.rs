@@ -17,6 +17,7 @@ fn read(w: &World, input: &serde_json::Value) -> Vec<l7r_hooks::protocol::Answer
     w.ask("a1", "Read", input, &w.clone)
 }
 
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn a_whole_read_over_the_bar_is_refused_naming_its_size_and_the_ranged_read() {
     let w = world("whole", &["T06"], "");
@@ -58,6 +59,7 @@ fn a_whole_read_over_the_bar_is_refused_naming_its_size_and_the_ranged_read() {
     }
 }
 
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn a_part_read_a_small_file_an_image_and_a_cat_piped_on_pass() {
     let w = world("whole-pass", &["T06"], "");
@@ -97,6 +99,7 @@ fn a_part_read_a_small_file_an_image_and_a_cat_piped_on_pass() {
         .is_empty());
 }
 
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn a_file_the_brief_orders_read_whole_is_read_whole() {
     let w = world(
@@ -126,6 +129,7 @@ fn a_file_the_brief_orders_read_whole_is_read_whole() {
     }
 }
 
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn the_escapes_and_a_bar_of_0_pass_the_read() {
     let w = world(
@@ -152,6 +156,7 @@ fn the_escapes_and_a_bar_of_0_pass_the_read() {
     assert!(w.bash(&cat).is_empty());
 }
 
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn one_calls_reads_are_counted_together() {
     let w = world("whole-sum", &["T06"], "Read first: rules.md");
@@ -216,6 +221,7 @@ fn one_calls_reads_are_counted_together() {
     assert!(refusal(&read(&w, &from)).is_some_and(|t| t.contains("this one reads 9100")));
 }
 
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn a_call_under_the_bar_or_one_that_cannot_be_sized_passes() {
     let w = world("whole-under", &["T06"], "");
@@ -254,6 +260,7 @@ fn a_call_under_the_bar_or_one_that_cannot_be_sized_passes() {
     assert!(read(&w, &paged).is_empty());
 }
 
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn the_refusal_names_the_five_most_read_and_counts_the_rest() {
     let w = world("whole-many", &["T06"], "");

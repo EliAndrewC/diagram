@@ -56,6 +56,7 @@ fn ejected_at(common: &Path, changes: &[String]) -> String {
     .to_owned()
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done
 // `make repair-moot BY=`: the arbiter's repair `id` of the lane under `common` answered moot on `reason` at `now`, its ruling's
 // route carried out by the hand-in `by`. The file's opening comment lists what is asked of `by`.
 #[must_use]

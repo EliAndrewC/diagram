@@ -1,0 +1,23 @@
+{
+  "label": "CONVENTION",
+  "summary": "A lane repair's builder starts in a tree that holds what is to be mended, whatever brief held the tree before",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a repair's builder starting in a tree without the change it mends, or a repair refused a tree for a conflict"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_brief/src/builder_brief/taking.rs asks for the start and the changes, and rust/gate/crates/task_tree/src/builder_tree/ (keep.rs, rehand.rs) applies them and hands a plain hold out again"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the briefs that named a repair, and those made over a tree a plain brief had held, counted by the script in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": []
+}

@@ -2,6 +2,8 @@
 
 A draft for the GM's review (500 T37, 2026-12-21). Nothing reads this file, and nothing is in force until he signs it off.
 
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout -->
 An overhaul is one change made many times over, too costly to redo if it turns out wrong
 ([shapes.md](shapes.md)). It goes through four phases, and a phase's questions are answered **once, for the
 feature**, at the gate where that phase ends. A task answers only what the last section adds to it.

@@ -21,8 +21,9 @@ The GM's setting notes are in `/host-l7r-repo/setting/` (the canonical campaign 
 is written here follows them in tone, style and detail. Nothing under `/host-l7r-repo` is edited, committed or pushed from here.
 
 A feature number is this repository's own: gm-assistant numbers its features too, so name the repository when citing one of its.
-A feature, a task or a file in a feature is written by number, `F498`, `F498.T09`, `F498/spec.md`, never by its path: they move between
-folders, and the landing refuses a new path. `scripts/gates/l7r-gate.sh find F498/spec.md` prints the path to open.
+<!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->
+A feature, a task or a file in a feature is written by number, `F498`, `F498.T09`, `F498/spec.md`, a standalone task by its id, `S118`,
+never by its path: they move between folders, and the landing refuses a new path. `scripts/gates/l7r-gate.sh find F498/spec.md` prints the path to open.
 
 ## Core rules
 
@@ -63,9 +64,13 @@ reviewer note goes in `docs/process/reviewer-notes.md` alone - in full: `docs/pr
 The full text with the GM's rulings: `docs/process/feature-work.md`; how
 we work and why, each decision with its numbers: `docs/process/process-decisions.md`.
 
+<!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.own_feature_route -->
 - Feature work is a feature under `specs/`: the claim (`make claim SLUG=<slug>`, export both lines it prints), the GM's words in
   `request.md`, the spec and its `spec-fidelity` review against those words, the plan sections, the tasks
   (`docs/process/feature-work/part-1.md`, "The route"); a tweak needs no feature.
+- A task is one file, never a line you write. An improvement that serves no feature's goal is a STANDALONE TASK, with no spec and no
+  cap: `make task-add FORM=file KIND= TITLE=` and no `F=`. A feature is for work with a goal and an end of its own
+  (`docs/process/feature-work/part-1.md`, "A standalone task or a feature").
 - The coordinating session talks to the GM and hands the work out: a code change goes to a builder, a spec or plan to a spec agent, and
   a hook refuses it the edit. A small wording edit of a document is its own (`docs/process/COORDINATOR_ONLY_ORCHESTRATES/`).
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
@@ -79,6 +84,7 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 - No known regressions; fix a defect in the code at hand, file any other in the same turn - a defect is a wrong outcome, not a
   difference (`docs/process/feature-work/part-2.md`).
 - A decision is recorded where it is made: `docs/process/process-decisions.md` or `docs/process/audits/`, in the same turn or landing.
+<!-- PROCESS: COORDINATOR_ONLY_ORCHESTRATES.ends_own_sessions -->
 - The coordinating session ends any agent or session it started, on its own judgment and without asking the GM: its work kept first, the
   process known by its tree and command line (RN-263).
 - An ad-hoc agent states its model: `model: sonnet` to read, fetch, translate or extract; no `model` and a prompt line
@@ -114,7 +120,8 @@ The full spec and every failure mode: `docs/process/worktrees.md`.
   `main`. Nobody commits to `staging`, `develop` or `main` by hand.
 - Never rewrite history (no rebase, squash, amend or force push).
   `git -C <path>` for every git call, one tree per command, no bare `cd`.
-- Never commit a secret's value: secrets stand in `development-secrets.ini`, which git ignores; no check reads a commit for one.
+- Never commit a secret's value: secrets stand in `development-secrets.ini`, which git ignores; no check reads a commit for one
+  (`docs/process/SECRET_NEVER_COMMITTED/`).
 
 ## What is enforced
 
@@ -124,6 +131,7 @@ rule and ruling: `docs/process/<IDENT>/`, for the idents it cites (index: `docs/
 
 ## Folders
 
+<!-- PROCESS: FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open, MAP_KINDS_NAMED_IN_WORDS.no_mode_letters -->
 A folder's own `CLAUDE.md`, where it has one, says the rest. Adding a top-level folder: first search the code for lists of folder
 names, since no test sees a folder that such a list misses.
 
@@ -142,5 +150,5 @@ names, since no test sees a folder that such a list misses.
   `parked/` (stages set aside, resumed only on the word of the GM). The tooling: `gate/` (`l7r-gate`, the checks and tools),
   `guard/` (the hook guards), `browser/` (headless Chromium), `embed/` (the record's semantic search).
 - `scripts/` - the shell behind the make targets and hooks; `container/builder/` holds a builder's rules.
-- `specs/` - the features, `NNN-*/` (request.md, spec, plan, tasks): when you work a task.
+- `specs/` - the features (request.md, spec, plan, `tasks/`) and the standalone tasks, a file each: when you work a task.
 - `tests/` - the hook tests and the fixtures; a crate's own tests stand in the crate.

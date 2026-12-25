@@ -374,15 +374,21 @@ fn at_cap(trees: &[Tree], cap: usize, mut notes: String) -> Reply {
     refused(notes)
 }
 
-// The tree's store of rendered guard messages emptied, a failure said in `notes`. The store is its last holder's: left, `make
-// guard-messages` would name wordings this start does not render. The next `make hooks-test` here fills it again.
-fn empty_messages(tree: &Path, notes: &mut String) {
+// The greens of `make builder-checks`, in a pool tree's own git directory: `scripts/gates/builder-green.sh` writes them and the hand-in
+// reads them (`hand_in/confirmed.rs`).
+pub const GREENS: &str = "builder-green";
+
+// What the tree's last holder left in its git directory dropped, a failure said in `notes`: the store of rendered guard messages, by which
+// `make guard-messages` would name wordings this start does not render (the next `make hooks-test` here fills it again), and the
+// [`GREENS`], which stand for nothing its next task hands in, while a hand-in reads one after another of them.
+fn forget(tree: &Path, notes: &mut String) {
     match tree_git_dir(tree) {
         Ok(dir) => {
             let _ = std::fs::remove_dir_all(dir.join(MESSAGES));
+            let _ = std::fs::remove_file(dir.join(GREENS));
         }
         Err(e) => {
-            let _ = writeln!(notes, "builder-tree: its store of rendered guard messages was not emptied ({e}) - make hooks-test there refills it");
+            let _ = writeln!(notes, "builder-tree: its last holder's rendered guard messages and greens were not dropped ({e}) - make hooks-test there refills the store");
         }
     }
 }
@@ -484,6 +490,7 @@ fn passed_over(
         let _ = writeln!(notes, "builder-tree: {} is in the pool and gone from disk - make builder-tree-drop TREE={} REASON=\"<why>\"", t.tree.display(), t.tree.display());
         return true;
     }
+    // PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree
     if let Some(h) = close_out::holding(&p.common, &t.tree) {
         let _ = writeln!(
             notes,
@@ -559,7 +566,7 @@ fn take(
         if !env.discard.is_empty() {
             note(p, env, "discard", &tree, &env.discard);
         }
-        empty_messages(&tree, &mut notes);
+        forget(&tree, &mut notes);
         feature.clone_into(&mut trees[i].feature);
         trees[i].tasks = tasks.to_vec();
         trees[i].since.clone_from(&env.now);

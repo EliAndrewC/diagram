@@ -1,0 +1,338 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/audits/status-builders-active.md",
+      "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed -->"
+    },
+    {
+      "file": "docs/process/audits/status-builders-active.md",
+      "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time -->"
+    },
+    {
+      "file": "docs/process/audits/status-builders-active.md",
+      "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart, STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held -->"
+    },
+    {
+      "file": "docs/process/audits/status-builders-active.md",
+      "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.said_once -->"
+    },
+    {
+      "file": "docs/settings/CLAUDE.md",
+      "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.said_once"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.since_first_entry"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.said_once"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/entered.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.since_first_entry"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/format.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/STATUS_SEGMENT_KEPT/refs.json",
+    "docs/process/audits/status-builders-active.md",
+    "docs/settings/CLAUDE.md",
+    "rust/gate/crates/lane/src/lane.rs",
+    "rust/gate/crates/lane/src/segment.rs",
+    "rust/gate/crates/lane/src/segment/active.rs",
+    "rust/gate/crates/lane/src/segment/entered.rs",
+    "rust/gate/crates/lane/src/segment/entered/tests.rs",
+    "rust/gate/crates/lane/src/segment/format.rs",
+    "rust/gate/crates/lane/src/segment/format/tests.rs",
+    "rust/gate/crates/lane/src/segment/format/tests/tracked.rs",
+    "rust/gate/crates/lane/src/segment/tests/active.rs",
+    "rust/gate/crates/lane/src/segment/tests/entered.rs",
+    "rust/gate/crates/lane/src/segment/tests/format.rs",
+    "rust/gate/crates/lane/src/segment/tests/outside.rs",
+    "rust/gate/crates/lane/src/segment/tests/outside/once.rs",
+    "rust/gate/crates/lane/src/segment/tests/queued.rs",
+    "rust/gate/crates/lane/src/segment/tests/slots.rs",
+    "rust/gate/crates/lane/src/segment/tests/tree_hold.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/CLAUDE.md",
+      "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "specs/489-lane-builder-followups-2/request/04-2026-12-18-the-status-line-s-builders.md"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "specs/499-lane-builder-followups-7/request.md"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "specs/501-lane-builder-followups-8/request.md"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "specs/502-lane-builder-followups-9/request.md"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "477 T417"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "489 T72"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "489 T87"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "494 T47"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "494 T48"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "499 T44"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "499 T81"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "499 T85"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "501 T27"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "501 T68"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "502 T02"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "528 T43"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "rust/gate/crates/lane/src/lane/tests"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "rust/gate/crates/lane/src/lane/tests.rs"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "rust/gate/crates/lane/src/segment.rs"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/format/tests.rs"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/format/tests/tracked.rs"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/tests"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/tests.rs"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/CLAUDE.md",
+      "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/CLAUDE.md",
+      "name": "502 T02"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/results/2026-12-25T07-03-46Z/commands.txt",
+      "name": "docs/settings/status-line.jinja"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/audits/status-builders-active.md",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
+    },
+    {
+      "file": "docs/process/audits/status-builders-active.md",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time"
+    },
+    {
+      "file": "docs/process/audits/status-builders-active.md",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart"
+    },
+    {
+      "file": "docs/process/audits/status-builders-active.md",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
+    },
+    {
+      "file": "docs/process/audits/status-builders-active.md",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.said_once"
+    },
+    {
+      "file": "docs/settings/CLAUDE.md",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.said_once"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.since_first_entry"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.said_once"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/entered.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.since_first_entry"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/entered/tests.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.since_first_entry"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/format.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/format/tests.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/format/tests/tracked.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/active.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/entered.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.since_first_entry"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/format.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/outside.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/outside.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/outside/once.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.said_once"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/queued.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/slots.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/tree_hold.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.said_once"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
+    }
+  ]
+}

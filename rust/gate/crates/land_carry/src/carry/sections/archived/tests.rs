@@ -13,6 +13,7 @@ fn carried(head: &str, was: Option<&str>, open: &str) -> Carried {
     }
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn the_open_sides_words_go_into_the_part_its_tail_kept() {
     let part = format!("# part\n\n{MARK}### T2 (b)\n\nfilled\n\n{MARK}### T4 (d)\n\nfour\n");
@@ -80,6 +81,7 @@ fn the_open_sides_words_go_into_the_part_its_tail_kept() {
     );
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn a_section_one_side_archived_leaves_the_plan_the_open_words_handed_back() {
     let base = "# Plan\n\n### T1 (a)\n\none\n\n### T2 (b)\n\ntwo\n";
@@ -127,6 +129,7 @@ fn a_section_one_side_archived_leaves_the_plan_the_open_words_handed_back() {
     );
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_part() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -165,6 +168,7 @@ fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_par
 
 // The commits' route: the side whose commit archived the section is asked of the two commits, and the plan is handed back with the section
 // for the caller to carry, nothing written here.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -199,6 +203,7 @@ fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
 
 // The tree route: two sections carried into one part, the second read from the first's change; one the part already says left; and an
 // archive file holding the heading only as a longer heading's start passed over for the part that holds it.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn the_tree_route_carries_two_sections_into_one_part_and_passes_a_longer_heading_over() {
     use l7r_gate_core::ci::fixtures::{git, put};

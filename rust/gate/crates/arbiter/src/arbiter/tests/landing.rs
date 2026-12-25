@@ -64,6 +64,7 @@ fn fix_row(root: &Path, feature: &str) -> Value {
     row
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_state_in_tracked_row.
 #[test]
 fn a_fix_committed_with_its_task_waits_for_that_landing() {
     let root = fixture("landing");
@@ -144,6 +145,7 @@ fn at_hand_in(root: &Path, trigger: &str, note: &str, test: &str) -> Result<(), 
     crate::arbiter::pend_at_hand_in(&rooted, trigger, (note, test), ("999", "T01"), &files)
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_state_in_tracked_row.
 #[test]
 fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
     let root = fixture("landing-hand-in");

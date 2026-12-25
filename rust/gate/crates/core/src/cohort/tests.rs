@@ -86,6 +86,7 @@ fn the_port_switch_reads_its_entry_and_a_malformed_one_closes_to_the_committed_s
     }
 }
 
+// Asserts MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile.
 #[test]
 fn a_switch_record_missing_from_a_tree_of_this_project_closes_to_the_committed_state() {
     use super::{port_mode, SWITCHES};

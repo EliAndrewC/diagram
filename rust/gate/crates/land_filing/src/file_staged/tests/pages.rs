@@ -16,6 +16,7 @@ const PAGE: &str = "research/questions/0001-x.html";
 // A hand filing of the pages tree under a running page-session queue is refused, nothing done, since a filing moves the tree's checkout
 // under the running session. The runner's mark (`page-queue.running` in the tree's own git directory: its pid and run log) names a live
 // process whose argv holds that run log; here this test's own process, its binary standing for the log.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held.
 #[test]
 fn a_hand_filing_under_a_running_queue_is_refused() {
     let w = World::new("file-pages-running", STAGED);
@@ -43,6 +44,7 @@ fn a_hand_filing_under_a_running_queue_is_refused() {
 }
 
 // A mark its runner left when it was killed outright - its run log in no live process's argv - holds nothing.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held.
 #[test]
 fn a_mark_left_by_a_killed_runner_holds_nothing() {
     let w = World::new("file-pages-stale", STAGED);
@@ -90,6 +92,7 @@ fn page_commit(pages: &std::path::Path, text: &str) -> String {
 }
 
 // Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end.
 #[test]
 fn the_pages_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_tip() {
     let w = World::new("file-pages", STAGED);
@@ -122,6 +125,7 @@ fn the_pages_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_ti
 }
 
 // Two queues at once, each in a tree of its own: each one's end files its own onto `staging`, the second onto the first's.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end.
 #[test]
 fn two_queues_trees_are_each_filed_by_their_own_end() {
     let w = World::new("file-pages-two", STAGED);
@@ -138,6 +142,7 @@ fn two_queues_trees_are_each_filed_by_their_own_end() {
     assert!(two.join(PAGE).is_file());
 }
 
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.synced_for_next_queue.
 #[test]
 fn a_queue_that_committed_nothing_still_syncs_the_tree_to_staging_s_tip() {
     let w = World::new("file-pages-sync", STAGED);
@@ -176,6 +181,7 @@ fn a_queue_that_committed_nothing_still_syncs_the_tree_to_staging_s_tip() {
     assert!(!again.stdout.contains("synced"), "{}", again.stdout);
 }
 
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.own_door.
 #[test]
 fn only_the_pages_tree_files_by_its_door_and_the_hand_door_refuses_it() {
     let w = World::new("file-pages-doors", STAGED);
@@ -247,6 +253,7 @@ fn a_tree_with_no_staging_branch_is_not_synced() {
     assert_eq!(synced(&pages), Ok(String::new()));
 }
 
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.synced_for_next_queue.
 #[test]
 fn a_filing_its_merge_stops_is_not_synced() {
     let w = World::new("file-pages-merge-stops", STAGED);
@@ -354,6 +361,7 @@ fn a_criss_cross_merge_and_a_checks_brief_the_session_appended_to_file_by_the_ru
 
 // A filing the rules cannot finish names the pages tree's own door to run again once it is merged by hand: `make file-staged` refuses that
 // tree.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.own_door.
 #[test]
 fn a_stopped_filing_names_make_file_pages() {
     let w = World::new("file-pages-stop-door", STAGED);
@@ -384,6 +392,7 @@ fn a_stopped_filing_names_make_file_pages() {
 
 // Every other reply `filing` can give from the pages door names `make file-pages` too, never `make file-staged`, which refuses that tree: a
 // directory held back, a swap lost past the bound and a commit made in the tree under the filing.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.own_door.
 #[test]
 fn no_pages_tree_reply_names_make_file_staged() {
     let proc = std::path::Path::new("/proc");

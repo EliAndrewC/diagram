@@ -57,8 +57,7 @@ fn a_running_watch_that_is_asked_gives_its_place() {
             state::record(&at, &json!({"t": 1e12, "event": EVENT})).unwrap();
         }
     });
-    let shown = |_: &std::path::Path| super::super::line::Shown::default();
-    let done = super::super::cli(&common, &env, &shown);
+    let done = super::super::cli(&common, &env, &|_| Ok(json!([])));
     assert_eq!(done.code, 1, "{done:?}");
     assert!(done.stderr.contains("no-gate could not be run"));
     assert!(!state::lines(&common).iter().any(|l| l["event"] == "wake"));

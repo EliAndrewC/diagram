@@ -23,6 +23,7 @@ use serde_json::{json, Value};
 use super::{lock, note, reply, Env, Pool};
 
 // The close-outs' holds, in the git common directory beside the registry: `{"holds": [{"tree", "feature", "task", "since"}]}`.
+// PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree
 pub const FILE: &str = "close-out-holds.json";
 
 // One close-out's hold: its tree, the feature and task it closes, since when.
@@ -93,6 +94,7 @@ pub fn holding(common: &Path, tree: &Path) -> Option<Hold> {
 }
 
 // `l7r-gate builder-tree close-out <feature> <task>`: the pool tree the command runs in (`p.top`) held for `task`'s close-out.
+// PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree
 pub(super) fn hold(p: &Pool, feature: &str, task: &str, env: &Env) -> Reply {
     let _turn = lock(&p.common, env.lock_tries);
     let here = resolved(&p.top);

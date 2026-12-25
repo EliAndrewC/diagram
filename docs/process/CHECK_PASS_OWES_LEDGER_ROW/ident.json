@@ -3,7 +3,9 @@
   "summary": "Every pass of a check owes a measured row in the review ledger, so how often the checks pay off can be read",
   "values": [
     {"name": "CHUNK", "value": 64, "date": "2026-12-07", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/scan.rs:CHUNK#1"},
-    {"name": "FILING_WAIT_DAYS", "value": 1, "date": "2026-12-23", "measurement": null, "at": "rust/gate/crates/land_filing/src/file_staged/own_passes.rs:FILING_WAIT_DAYS#1"}
+    {"name": "FILING_WAIT_DAYS", "value": 1, "date": "2026-12-23", "measurement": null, "at": "rust/gate/crates/land_filing/src/file_staged/own_passes.rs:FILING_WAIT_DAYS#1"},
+    {"name": "KEPT_FOR", "value": 3600, "date": "2026-12-23", "measurement": null, "at": "rust/guard/tree_rules/src/guards/ledger_hooks.rs:KEPT_FOR#1"},
+    {"name": "WAIT", "value": 1, "date": "2026-12-23", "measurement": null, "at": "rust/guard/tree_rules/src/guards/ledger_hooks.rs:WAIT#1"}
   ],
   "triggers": [
     {"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}
@@ -12,7 +14,8 @@
     {"kind": "tool", "what": "the check-state hooks log each return of a check (rust/guard/shared/check_rounds/src/checks/passes.rs)"},
     {"kind": "tool", "what": "the ledger guard refuses a commit of a short row and tells a commit what is owed (rust/guard/tree_rules/src/guards/ledger_hooks.rs)"},
     {"kind": "tool", "what": "the push, a landing's first pass, a hand-in and make land-tooling refuse on an owed row (l7r-gate reviews ledger-owed --refuse)"},
-    {"kind": "tool", "what": "make file-staged MSG= refuses on a pass of no open task's older than a day (rust/gate/crates/land_filing/src/file_staged/own_passes.rs)"}
+    {"kind": "tool", "what": "make file-staged MSG= refuses on a pass of no open task's older than a day (rust/gate/crates/land_filing/src/file_staged/own_passes.rs)"},
+    {"kind": "tool", "what": "the push refuses a changed Rust source that reads the ledger and is not listed (rust/gate/crates/checks/src/checks/ledger_readers.rs)"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "measure.sh of the newest run under measurements/results/, run again at staging: the logged passes with no row by day and check, and the uses of LEDGER_ROWS_OK and LEDGER_LINT_OK; an owed pass older than a day is one the rule missed"}
@@ -21,7 +24,7 @@
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push's table of checks run side by side and its kept passes; the ledger-owed row's own refusal is asserted in tests/hooks/sync-with-main-cases.land.sh section 17 and ledger_passes/tests.rs"},
     {"tests": "rust/gate/crates/land_run/src/cheap/tests.rs", "why": "the landing's first pass, its other checks and records; its ledger refusal is asserted in cheap/tests/hand_in.rs and cheap/tests/push_parity.rs"},
     {"tests": "rust/gate/crates/land_filing/src/file_staged/plan_rows/tests.rs::a_write_that_cannot_run_is_said", "why": "plumbing: the words said of a write that failed, which refuses nothing"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs::a_write_that_cannot_run_is_said_for_each_write", "why": "plumbing: the words said of a write that failed, which refuses nothing"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs::a_write_that_cannot_run_is_said", "why": "plumbing: the words said of a write that failed, which refuses nothing"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs::a_commit_whose_rows_were_written_carries_the_mark_on_its_trailers", "why": "the trailer a hand-in's commit carries, a seam the landing's filing and make procedure-close read"},
     {"tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs::an_owed_claim_with_a_round_in_flight_is_the_lane_s_at_hand_in", "why": "the hand-in's first pass on its claims, records and delta, none of them the ledger's"},
     {"tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs::the_lane_s_checks_are_quiet_at_hand_in", "why": "the hand-in's first pass on its claims, records and delta, none of them the ledger's"},

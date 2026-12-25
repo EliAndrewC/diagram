@@ -88,8 +88,10 @@ of the git common directory, or `OUT=`. Under the open question, each list item 
 - a citation naming nothing;
 - a `COVERED` row of the coverage ledger (`docs/process/coverage.jsonl`) whose `by` names an ident with no directory. The ident's
   form there is `check process-coverage`'s check.
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule -->
 - asked of a delta (`--delta`), an exit or setting it changes that cites a new-layout ident bare, not `<IDENT>.<rule>` (483 T19).
 
+<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.owed_not_refused -->
 What is OWED is listed and never refused:
 
 - a `date` trigger whose day has come;
@@ -115,7 +117,9 @@ each file citing an ident, with its idents, and under each what its `ident.json`
 `ident.json` on every run, so a new citation shows on the next run with no other edit; GUESS and NONE are left out, and it
 refuses nothing (an ident with no directory or an `ident.json` that does not parse is said where it stands).
 
-THE LANDINGS READER (490 T14): the count is of the tasks whose box was ticked on `origin/main`, read from its task files'
+<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box -->
+<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement -->
+THE LANDINGS READER (490 T14): the count is of the tasks whose box was ticked on `develop`, read from its task files'
 diff (`git log -p -U0` over each feature's `tasks.md`, its parts and its done archive, from the trigger's day): a task's open
 box left its `tasks.md` or a part of it with no open box of that id added back, and a ticked box of that id was added under the
 same feature, each task of each feature counted once, by the commit's own day (`%cs`). A withdrawal (`Withdrawn`), an amendment
@@ -127,7 +131,7 @@ subjects (`ticked (promoted onto develop, check-<n>)`, then the hand-in's own co
 reader is `landed.rs` in `rust/gate/crates/process_checks/src/checks/process_idents/`, pinned by its tests
 `a_task_lands_where_its_box_is_ticked_whatever_the_road` and
 `landings_are_counted_from_main_s_ticked_boxes`. Once the ident is measured, the count runs from the `base` commit of its
-`measurements.jsonl`'s last line (`git log <base>..origin/main`), exact to the landing, so a measurement taken again clears the
+`measurements.jsonl`'s last line (`git log <base>..develop`), exact to the landing, so a measurement taken again clears the
 trigger on any day and its `since` stays the day it was measured (479 T40); the `since` day counts only before the first
 measurement, or where that base is not a commit the clone holds. Pinned by `a_landings_trigger_counts_from_its_last_measurement_s_base`.
 
@@ -140,10 +144,12 @@ a `mod` block; in the root `Makefile` a whole line `NAME = <number>`; under `scr
 default `${NAME:-<number>}` or `${NAME-<number>}` with an upper-case NAME, one setting per file, name and default however often it
 is read. A number has at most one decimal part, so a version is none.
 
+<!-- PROCESS: SETTING_CITES_ITS_DECISION.new_setting_cites -->
 A setting added or changed carries `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE`: for a Rust item in its doc comment, on
 its own lines, or in the comments and attributes just above it (a module's header, its top comment block - `//!` lines in the old form - does not count); for a knob or a default, a `#`
 comment on its line or a comment line just above, at any one place its key is read. One marker carries every setting on its line.
 
+<!-- PROCESS: SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks -->
 THE BASELINE, `docs/settings/process-citation-baseline.jsonl`: every setting that stood uncited when T06 landed, keyed by file, name and
 initializer (a Rust item's whole initializer, read from its `=` to the item's ending `;` outside any bracket, with comments dropped
 and white space collapsed; 479 T25), not by line. A listed setting passes. The list only shrinks:
@@ -180,6 +186,7 @@ with none:
 And the reader holds 2 the command misses, `CODECS` (`research/src/verbatim/codecs.rs`) and `TABLES`
 (`guard/shared/base/src/html_text.rs`): each a `LazyLock::new(|| { ... })` whose first `;` comes before its digits.
 
+<!-- PROCESS: SETTING_CITES_ITS_DECISION.stated_value_matches_code -->
 THE VALUE MATCH: an `ident.json` value whose `at` names a setting, `<file>:<NAME>` (an `impl`'s constant `<file>:<Type>.<NAME>`), is
 compared with that setting's literal, and a difference is refused. Where the initializer holds several literals, `at` names one as
 `<file>:<NAME>#<n>`, the n-th in reading order, 1 on, and an `at` without it is refused. An `at` that names no setting (a function,

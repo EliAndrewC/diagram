@@ -24,6 +24,10 @@
       "name": "docs/guidance/maps/migration-plan.md"
     },
     {
+      "file": "docs/process/LEGACY_MAPS_FROZEN/history.md",
+      "name": "528 T92"
+    },
+    {
       "file": "docs/process/LEGACY_MAPS_FROZEN/ident.json",
       "name": "docs/process/map-work-checklist.md"
     },

@@ -38,3 +38,11 @@
 - **Measurements**: the checklist tried on placements already made
   - `measurements/results/2026-12-24T13-47-35Z/`: 9 placements, 7 given the ident they were given; 1 not settled (495 T23) and 1 given an ident
     where the lines were left uncited (495 T99). The questions were drawn from these cases, so this is no blind trial
+
+## One ident with `CONCERN_NEEDS_OWN_IDENT`, or two (2026-12-25, 528 T93)
+
+- **Weighed**: the two made one, since one checklist now answers both, against the two kept as 479 T12 made them.
+- **Taken**: two, for the reason `why.md` gives. The checklist is stated here alone, and the other card points to it.
+- **Rejected**: one ident: `CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident` is no answer of that search, and the count of idents made
+  measures that decision and not this one.
+- **Reopens**: a change to one of the two that had to be made in the other as well, once.

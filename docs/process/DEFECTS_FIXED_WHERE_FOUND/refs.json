@@ -7,6 +7,10 @@
     },
     {
       "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.filed_same_turn -->"
     },
     {
@@ -22,6 +26,14 @@
       "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.redesign_deferred -->"
     },
     {
+      "file": "docs/process/feature-work/part-3.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave -->"
+    },
+    {
+      "file": "docs/process/reviewer-notes/small-fixes.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave -->"
+    },
+    {
       "file": "scripts/container/builder-report-format.md",
       "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named -->"
     },
@@ -33,11 +45,19 @@
   "named_by": [
     "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
+    "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+    "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
     "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/approach-checklist.md",
     "docs/process/feature-work/part-2.md",
+    "docs/process/feature-work/part-3.md",
+    "docs/process/reviewer-notes/small-fixes.md",
     "scripts/container/builder-report-format.md",
     "scripts/container/builder/common.md"
   ],
@@ -76,11 +96,19 @@
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "specs/516-lane-builder-followups-11/request.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
       "name": "468 T165"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
       "name": "503 T42"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "528 T80"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
@@ -89,12 +117,20 @@
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
       "name": "scripts/container/builder-report-format.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/why.md",
+      "name": "docs/process/reviewer-notes/small-fixes.md"
     }
   ],
   "rules": [
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "DEFECTS_FIXED_WHERE_FOUND.end_named"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave"
     },
     {
       "file": "docs/process/feature-work/part-2.md",
@@ -111,6 +147,14 @@
     {
       "file": "docs/process/feature-work/part-2.md",
       "rule": "DEFECTS_FIXED_WHERE_FOUND.redesign_deferred"
+    },
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave"
+    },
+    {
+      "file": "docs/process/reviewer-notes/small-fixes.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave"
     },
     {
       "file": "scripts/container/builder-report-format.md",

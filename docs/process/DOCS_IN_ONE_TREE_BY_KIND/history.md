@@ -1,0 +1,36 @@
+## One documentation tree (2026-12-07, 484 request.md, "His filing, and his view on two documentation directories"; 484 FR-006)
+
+- **Weighed**: `docs/` and `dev/` kept as two directories with the difference between them written down; or one tree with a folder a kind.
+- **Rejected**: two directories: the root guide did state a difference, and `dev/` held process documents all the same. The GM wanted a
+  compelling reason for a second directory, and none was given.
+- **Taken**: `one_tree_nested_by_kind`; `dev/` was dissolved into `docs/`.
+- **Reopens**: a compelling reason for a second directory, put to the GM.
+
+## Records placed by citation (2026-12-07, 484 request.md, "Go-ahead for the spec"; 484 spec US2 scenario 1; 484 T10, T12)
+
+- **Weighed**: where the records and logs in `dev/` go: all in the repository, all in the tooling-state repository, or each by whether anything
+  reviewed cites it. And whether a measurement behind a process decision stays with the records.
+- **Taken**: `record_placed_by_who_cites_it`, the session's proposal in the defaults the GM accepted. 484 T12 moved two logs to the store.
+- **Taken**: `measurement_with_its_decision`, which the GM had asked for in his request. 484 T10 moved the 5 units a decision then cited.
+- **Rejected**: engine and performance measurements in the decisions' folders: no decision cites them (484 request.md, the session's answer).
+- **Reopens**: a record needed by a review and found only in the store.
+
+## One process folder (2026-12-08, 484 request.md, "One process folder, and a per-file audit")
+
+- **Weighed**: the process guidance in a folder of `guidance/`, apart from the decisions in `process/`; or both in `process/`.
+- **Rejected**: two folders: the GM did not want them as separate things.
+- **Taken**: the last sentence of `one_tree_nested_by_kind`.
+- **Reopens**: the GM's word.
+
+## An ident of its own (2026-12-25, 528 T88)
+
+- **Weighed**: which decision owns where a document stands: `MARKDOWN_SIZE_CAPPED`, `LOG_ENTRY_IN_ITS_OWN_FILE`, `DECISION_RECORDED_WHERE_MADE`,
+  or an ident of its own.
+- **Rejected**: `MARKDOWN_SIZE_CAPPED`: it came of the same cleanup, but it bounds a file's length wherever the file stands.
+- **Rejected**: `LOG_ENTRY_IN_ITS_OWN_FILE`: it says what form the store's logs take, not which records belong there.
+- **Rejected**: `DECISION_RECORDED_WHERE_MADE`: it asks that a decision be written down, and would stand unchanged with two directories.
+- **Taken**: this ident, its rules as the sources have them; no behavior changed. The units still to move are 528 T108.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T07-31-32Z/` - `docs/` holds five folders and there is no `dev/`; 24 units that a decision's files name are still
+    in the records and 40 stand in a decision's folder; 7 more are named at a path they have left.
+- **Reopens**: a rule on where a document stands that this card does not hold.

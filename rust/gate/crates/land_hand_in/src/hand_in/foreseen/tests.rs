@@ -41,6 +41,8 @@ fn silent(said: &Reply) {
     assert_eq!(got, (0, "", ""));
 }
 
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.resolution_tested.
 #[test]
 fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
     let (_dir, root, tree) = pool("foreseen-code");
@@ -89,6 +91,7 @@ fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
 
 // Would catch a check that refuses what the hand-in takes: both sides' lines at one place of a tasks.md, sections at one place of a plan.md,
 // the generated page and an ident's list, which the apply writes again. Each is git's conflict alone, and the hand-in is asked too.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
 #[test]
 fn what_a_rule_resolves_is_no_conflict() {
     let (_dir, root, tree) = pool("foreseen-rule");
@@ -156,6 +159,7 @@ fn hand_in(tree: &Path) -> Reply {
 }
 
 // Two edits of one box are a choice no rule makes, so the rules are asked and not passed over.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
 #[test]
 fn a_tasks_file_its_rule_cannot_settle_and_a_deleted_file_refuse() {
     let (_dir, root, tree) = pool("foreseen-choice");
@@ -179,6 +183,7 @@ fn a_tasks_file_its_rule_cannot_settle_and_a_deleted_file_refuse() {
     has(&said.stderr, &format!("  {CODE} ("));
 }
 
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
 #[test]
 fn an_uncommitted_new_file_counts_and_the_tree_is_left_as_it_was() {
     let (_dir, root, tree) = pool("foreseen-new");
@@ -201,6 +206,7 @@ fn an_uncommitted_new_file_counts_and_the_tree_is_left_as_it_was() {
 }
 
 // An ask past its time is ended by its script, which says from this file what the time went to.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.silence_refused.
 #[test]
 fn each_step_is_written_as_it_begins() {
     let (dir, root, tree) = pool("foreseen-steps");
@@ -234,6 +240,7 @@ fn each_step_is_written_as_it_begins() {
 
 // A file of git's union merge that both edited stops no hand-in, so the ask ends without reading it; a conflict beside it is told, and it
 // is named in none. One of 19 MB took the ask past its limit.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
 #[test]
 fn a_file_of_the_union_merge_that_both_edited_is_never_read() {
     let (dir, root, tree) = pool("foreseen-union");
@@ -260,6 +267,7 @@ fn a_file_of_the_union_merge_that_both_edited_is_never_read() {
 
 // Only what both sides changed is read: a file the work moved is found under its new name, and one left unmerged beside the question
 // hides no conflict.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
 #[test]
 fn a_moved_file_is_followed_and_an_unmerged_one_beside_it_hides_nothing() {
     let (_dir, root, tree) = pool("foreseen-moved");
@@ -288,6 +296,7 @@ fn a_moved_file_is_followed_and_an_unmerged_one_beside_it_hides_nothing() {
 }
 
 // A commit made in the tree by hand is the hand-in's too, so its conflict is told; past a few files the rest are counted.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
 #[test]
 fn a_commit_since_the_handout_counts_and_many_files_are_counted() {
     let (_dir, root, tree) = pool("foreseen-since");
@@ -307,6 +316,7 @@ fn a_commit_since_the_handout_counts_and_many_files_are_counted() {
     has(&said.stderr, "  and 2 more\n");
 }
 
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on.
 #[test]
 fn a_git_that_fails_or_a_staging_that_is_not_there_is_one_line_and_goes_on() {
     let (_dir, root, tree) = pool("foreseen-open");
@@ -326,6 +336,7 @@ fn a_git_that_fails_or_a_staging_that_is_not_there_is_one_line_and_goes_on() {
     has(&gone.unwrap_err(), "git merge-tree said: ");
 }
 
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.handed_in_trees_asked.
 #[test]
 fn a_tree_no_builder_hands_in_from_is_not_asked() {
     let (_dir, root, tree) = pool("foreseen-whose");

@@ -218,6 +218,7 @@ fn a_reviewer_finishes_its_verdict_in_its_own_turn() {
 // A later round resumes the round-1 spec-amend (`SendMessage`), whose transcript already ends in round 1's `COMMIT:` reply; the resume's
 // own prompt lands there up to about 20 s after the send. Without the reply saved for the previous prompt (`PRIOR`), that stale reply
 // would come back at once as the new one.
+// Asserts SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped.
 #[test]
 fn a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it() {
     let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-resumed");
@@ -285,6 +286,7 @@ fn a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it() {
     );
 }
 
+// Asserts SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept.
 #[test]
 fn spec_cycle_resumes_its_round_one_spec_amend_and_says_its_fallback() {
     let text = agent("spec-cycle.md");
@@ -336,6 +338,7 @@ fn a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands() {
     }
 }
 
+// Asserts NO_POLLING.review_waited_by_reply.
 #[test]
 fn a_builder_waits_on_its_plan_review_by_its_reply_never_a_fixed_sleep() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -375,6 +378,7 @@ fn a_plan_reviews_verdict_named_mid_sentence_ends_the_wait() {
 
 // A drafter's open items (`FOR REVIEW:`) go to the round's reviewer, whose `RULED` and `NOT RULABLE` lines precede its verdict word: the
 // reviewer's reply is still closed by its verdict word alone, and the drafter's report that holds such items is still in its form.
+// Asserts SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round.
 #[test]
 fn a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply() {
     let ruled = "RULED 1: the record's page says 12; FR-003 keeps it.\nNOT RULABLE 2: the GM's words are silent on the rate.";

@@ -113,6 +113,8 @@ of run 3's 103 fell on text there from the start).
 
 ## The conversion's source notes
 
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.source_notes_named -->
+
 477 T410 (the GM's four cuts, 2026-12-12, 483 request.md): 483 T33's fix round 1 spent 6 of its 14.7 minutes rereading every
 source its conversion had read (observed 2026-12-12, as 477 T410's line records it). A notes file is the builder's, never
 the ident's: the agent judges none, and no check reads it.
@@ -131,6 +133,7 @@ from the pilot's quiz: its Q9 answered confidently wrong from a reason restated 
 for want of a reason and a scope. Each is judged on every new, rewritten or changed ident, as the rules above; a scenario after
 each says what breaks it.
 
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule, DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->
 - `history_on_change` (judged): every change to a rule's behavior adds a `history.md` entry weighing it, naming the task that
   made it. Two parts are mechanical: a changed exit names its rule, and the hand-in asks for the entry (483 T19, below); and
   `check process-idents` refuses a ticked task line of a `specs/*/tasks.md`, `tasks-done.md` or its `archive/tasks-done/` parts

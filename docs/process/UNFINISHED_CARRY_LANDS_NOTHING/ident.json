@@ -1,5 +1,5 @@
 {
-  "summary": "Nothing lands or is pushed over an unfinished carry-over, and `make carry` brings a builder's commit over whole or stops",
+  "summary": "Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge brings work over whole or stops",
   "label": "CONVENTION",
   "values": [
     {
@@ -18,12 +18,24 @@
     {
       "kind": "event",
       "case": "more than 1 in 5 of the last 50 landed tasks had a carry by make carry stop on a conflict of one repeated shape (a GUESS), each stopped carry taken as a task of its own, so the share is a bound"
+    },
+    {
+      "kind": "event",
+      "case": "more than 1 in 50 of the last 50 landed tasks had its hand-in committed onto staging by hand past a dropped change (a GUESS), or a merge lost a task block or an archived section's edit, or laid a block twice"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
       "what": "rust/gate/crates/land_base/src/unfinished.rs refuses; rust/gate/crates/land_carry/src/carry.rs carries"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_hand_in/src/hand_in/relocated.rs, reverted.rs and waived.rs hold a dropped change its resolver names"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_carry/src/carry/sections/archived.rs carries an edit into its archive part; land_carry/src/carry/once.rs and land_filing/src/fast_track/spec_files.rs merge the branches' spec files"
     }
   ],
   "self_assessment": [
@@ -64,6 +76,42 @@
     {
       "tests": "rust/gate/crates/land_run/src/tests/",
       "why": "the landing after the unfinished work was asked; the asking is stated in unfinished.rs"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/carry/sections/tests.rs",
+      "why": "the plan merge by section in detail: markers, repeated sections and doubled headings; the archived section is stated in sections/archived/tests.rs"
+    },
+    {
+      "tests": "rust/gate/crates/land_carry/src/pull_archive/tests.rs",
+      "why": "how a stopped pull of main is finished over the archive files, which this decision does not rule; its archived section is stated where it is asserted"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/fast_track/tests.rs",
+      "why": "what a filing may put onto develop, when it waits and how the refs are swapped; the merge of the two branches is stated where it is asserted"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/fast_track/tests/additions.rs",
+      "why": "how a filing that only adds is laid beside a conflict, which this decision leaves to the filing; the wait of one that changes more is stated where it is asserted"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/fast_track/tests/archive.rs",
+      "why": "the archive index, note and parts merged by the archive's own rule"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/fast_track/tests/archived_box.rs",
+      "why": "a box left out beside its archived copy, the archive's own rule; the stop on two copies that differ is stated where it is asserted"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/fast_track/tests/record.rs",
+      "why": "when a filed tick waits for its record, which this decision does not rule"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/fast_track/tests/refs.rs",
+      "why": "how a refs.json is written again on each branch, which this decision does not rule"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/flow/tests/onto_staging.rs::a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_until_its_own_hand_in",
+      "why": "the form of the hand-in that brings a tree onto staging and hands nothing in"
     }
   ]
 }

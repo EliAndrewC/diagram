@@ -1,0 +1,7 @@
+# at f7b9607b3b, 2026-12-25T07-32-00Z; run at the repository's root
+F=specs/528-undocumented-process-decisions/findings
+printf 'pages that state the order\t%s\n' "$(git grep -lE 'Which document wins\.' -- docs .claude CLAUDE.md scripts research/CLAUDE.md ':!docs/records' ':!docs/process/DISAGREEING_DOCUMENTS_SETTLED' | wc -l)"
+printf 'pairs that contradict each other\t%s\n' "$(grep -c '"kind": "CONTRADICT"' $F/STANDING_RULES_AT_ODDS.jsonl)"
+printf 'of them, unsettled\t%s\n' "$(grep '"kind": "CONTRADICT"' $F/STANDING_RULES_AT_ODDS.jsonl | grep -c '"outcome": ""')"
+printf 'pairs that state one rule twice\t%s\n' "$(grep -c '"kind": "SAME_RULE"' $F/STANDING_RULES_STATED_TWICE.jsonl)"
+printf 'of them, unsettled\t%s\n' "$(grep '"kind": "SAME_RULE"' $F/STANDING_RULES_STATED_TWICE.jsonl | grep -c '"outcome": ""')"

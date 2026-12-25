@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": "docs/process/performance-checklist.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->"
     },
     {
@@ -16,6 +20,10 @@
   ],
   "named_by": [
     "docs/guidance/engine/performance.md",
+    "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/PERF_BOOKENDS_REQUIRED/CLAUDE.md",
     "docs/process/PERF_BOOKENDS_REQUIRED/refs.json",
     "docs/process/PERF_CALL_COUNTS_GATED/CLAUDE.md",
@@ -24,10 +32,15 @@
     "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/performance-checklist.md",
     "l7r/diagram/CLAUDE.md"
   ],
   "names": [
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
+      "name": "docs/process/TARGET_TIME_RATCHETED"
+    },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
       "name": "docs/process/performance-checklist.md"
@@ -46,6 +59,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/performance-checklist.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
+    },
     {
       "file": "docs/process/performance-checklist.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.count_refuses"

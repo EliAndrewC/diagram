@@ -291,6 +291,7 @@ fn a_self_assessment_checklist_declared_wants_its_file() {
 }
 
 // Asserts IDENT_SPLIT_WHEN_OVERGROWN.successors_named.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed.
 #[test]
 fn values_triggers_and_retired_are_checked() {
     refused_for(&with("triggers", ""), "SOME_RULE names no trigger");
@@ -416,6 +417,7 @@ fn a_ledger_row_covered_by_no_ident_is_refused() {
 }
 
 // Asserts IDENT_SPLIT_WHEN_OVERGROWN.citations_moved.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.owed_not_refused.
 #[test]
 fn a_due_date_and_a_retired_ident_s_citer_are_owed() {
     let root = repo("pi-owed");
@@ -452,6 +454,8 @@ fn a_due_date_and_a_retired_ident_s_citer_are_owed() {
     assert!(out.stdout.contains("2 owed"), "{}", out.stdout);
 }
 
+// Asserts DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.owed_not_refused.
 #[test]
 fn the_owed_listing_runs_figure_targets_and_names_events() {
     let root = repo("pi-figure");

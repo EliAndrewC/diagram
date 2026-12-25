@@ -96,9 +96,8 @@ develop guard's wrong block locks sessions out (the case above that the fallback
 `develop-crashed` entries show main's guard answering for long stretches. In that last case main's older guards would be doing
 the work, and the last good develop build may be the better fallback for a failed build.
 
-**THE SCRIPTS ARE DEVELOP'S TOO** (the GM, 2026-12-24, 10:11 AM Eastern): "why is anything still running scripts from the main
-checkout? Everything should be running scripts from develop, right? Can we find what things are still running out of the main
-checkout and then make them not do that?"
+**THE SCRIPTS ARE DEVELOP'S TOO** (the GM, 2026-12-24, 10:11 AM Eastern, `F503/rulings-2026-12-24.md`,
+"The scripts are develop's too (2026-12-24)").
 
 - **What ran from the main checkout**: the hooks' dispatcher, the container's setup, and every script or file a guard reads by
   `L7R_GUARD_TREE` (the gate launcher, `writer-alive.sh`, the watchdog's loop, the Makefile, the list of blocked hosts). The agents a
@@ -179,6 +178,7 @@ load beside each run.
 
 **Falsifier**: a census before T04 whose `runner::run` groups put `tests::snapshot::review` below the rest of `tests::snapshot`.
 
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->
 ## Every Rust test timed again; 47 follow-ups hold every test of 100 ms or more (491 T24, measured by its builder, 2026-12-21)
 
 **Taken, on the GM's words** of 2026-12-21 (491 T24's line): a unit test over 100 ms is rewritten, one over 10 ms too unless a named

@@ -14,6 +14,7 @@ covers: SWEEP_LOCK_S
 covers: SWEEP_S
 ---
 
+<!-- PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line -->
 494 T87 (`rust/gate/crates/measure_usage/src/measure/usage_log/after.rs`). No hook runs when a builder or a close-out ends, so the
 process that already runs beside them, the sampler, looks for what came after each hand-in.
 

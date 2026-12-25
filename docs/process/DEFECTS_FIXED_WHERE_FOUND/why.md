@@ -10,4 +10,10 @@ knowledge is lost and the defect stays.
   the last, and applies to work in that shape.
 - **`redesign_deferred`: an architecture changed in passing has had no design.** What its task must carry is what the next
   session could not rebuild without tracing the defect again.
+- **`cost_is_no_reason_to_leave`: a small fix skipped for its overhead shows that the process is at fault, not the fix.** If small faults
+  are left because any fix is a burden, the tools only get worse. The cure is to make a small fix cheap.
+  - It decides that the fix will be made, not when. The record may be an open task or a list kept for the process reviewer, which holds
+    each defect as it was filed, so that the list can wait without standing as open work. `docs/process/reviewer-notes/small-fixes.md` is one.
+  - A task that repeats another, or that names no defect, holds nothing to keep and is closed.
+  - Nothing refuses a breach: `make task-withdraw` asks for a reason and does not judge it.
 - **`end_named`: nothing mechanical can see a defect that was noticed and not mentioned**, so the question is put where the work ends.

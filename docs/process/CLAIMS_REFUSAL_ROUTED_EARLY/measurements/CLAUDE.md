@@ -5,3 +5,5 @@
   what the lane does before `make land` as well, so they bound the stop's cost from above.
 - A landing run outside the lane leaves no log, so the counts are the lane's alone. The logs' first day is in each run's
   figures.
+- `told.sh <git common dir>/l7r-lane` lists the hand-ins told as owing a claims check, from `lane.jsonl`, and counts the hold files
+  (`<batch>.claims-<k>.log`) of the batches that held a change out for one.

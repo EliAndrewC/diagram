@@ -19,6 +19,7 @@ use crate::place::Place;
 
 // The chain index of the change that brought the red, where the search ended on the prefix whose last change is at `found`, one that lacks
 // a cure's base; none where no run tells.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged
 pub(super) fn by(t: &Tier, snap: &Snap, with: &With, found: usize) -> Result<Option<usize>, End> {
     let base = rooted(with.cures, found + 1);
     let said = |run| std::fs::read_to_string(attempt_of(snap, base, run)).unwrap_or_default();

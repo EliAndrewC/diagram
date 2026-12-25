@@ -38,6 +38,7 @@ fn kept(common: &Path) -> Map<String, Value> {
     serde_json::from_str(&text).unwrap()
 }
 
+// Asserts TASK_USAGE_LOGGED.account_never_email.
 #[test]
 fn the_first_read_seeds_each_week_to_the_account_that_logged_it_most() {
     let dir = TempDir::new("usage-weeks-seed");
@@ -70,6 +71,7 @@ fn the_first_read_seeds_each_week_to_the_account_that_logged_it_most() {
     assert_eq!(owner(&dir, HERS, &eli(), NOW), julie());
 }
 
+// Asserts TASK_USAGE_LOGGED.account_never_email.
 #[test]
 fn a_new_week_goes_to_the_account_whose_week_ended() {
     let dir = TempDir::new("usage-weeks-new");

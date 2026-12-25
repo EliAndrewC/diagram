@@ -1,4 +1,4 @@
-Who may write where: a builder in its own pool tree, a spec agent commits its own feature, the rest by narrower idents
+Who may write where: a builder or document agent in its own tree, a spec agent in its feature, others by narrower idents
 
 **Refused** by `rust/guard/builders/src/guards/builder_confine_hooks.rs`, naming the same path in the builder's tree and the `cd` its
 reset shell needs:
@@ -15,10 +15,18 @@ reset shell needs:
 - `spec_commits_own_feature`: a `spec-amend` or `spec-cycle` `git commit` carrying a path outside its own `specs/<feature>-*/`;
 - `ledger_by_tool`: such a commit of the review ledger, naming to `spec-cycle` `make ledger-owed ... COMMIT=`.
 
-**Escapes**, a reason of two words and eight characters or more (a GUESS; less is refused), recorded
+**Given a tree of its own**, by `make paperwork-tree FOR=<dispatch>`:
+
+- `paperwork_own_tree`: an agent that only writes documents (a `spec-cycle` and its `spec-amend`, a `verdict-apply`, a close-out)
+  commits in a tree made off `staging`'s tip for that one dispatch, and files from it by `make file-staged`. Once it has reported,
+  `make paperwork-tree-drop` removes the tree, refused while it holds work `staging` lacks: file that first, or
+  `REASON="<two words or more>"` drops it anyway.
+
+**Escapes**, a reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks (less is refused), recorded
 (`make guard-log GUARD=builder-confine` or `GUARD=spec-commit`):
 `BUILDER_CONFINE_OK="<reason>"` in the command, or the brief's line `BUILDER_CONFINE_OK: <reason>` for the Edit and Write
-tools and the job's shell writes, for `builder_confined` and `git_writes_placed`; `SPEC_COMMIT_OK="<reason>"` for the other two.
+tools and the job's shell writes, for `builder_confined` and `git_writes_placed`; `SPEC_COMMIT_OK="<reason>"` for
+`spec_commits_own_feature` and `ledger_by_tool`.
 
 **Held by the narrower idents:**
 

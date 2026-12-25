@@ -1,6 +1,7 @@
 // `l7r-gate check measurement-doc [ROOT]`: `docs/process/measurement.md` names every measurement make target and every measurement
 // module, and every other Makefile target is recorded as ruled out with its reason.
 //
+// PROCESS: MEASURING_DESCRIBED_ONCE.one_document, MEASURING_DESCRIBED_ONCE.asked_late
 // WHY: the document is kept whole by this check and not by remembering. A measurement target or module added without a word in the
 // document fails here, and any other target added fails until `docs/records/measurement-ruled-out.jsonl` records why it reports no figure.
 //
@@ -35,8 +36,10 @@ const PARTS: &str = "docs/process/measurement";
 // Where a name is looked for, as the problems say it.
 const NAMED_IN: &str = "docs/process/measurement.md or its parts under docs/process/measurement/";
 const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
+// PROCESS: MEASURING_DESCRIBED_ONCE.measured_tree_only
 // The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";
+// PROCESS: MEASURING_DESCRIBED_ONCE.module_named
 // The measure crates' modules, each `.rs` file directly in one of these: `measure` and the crates split off it, their modules kept under
 // `src/measure/`.
 const MODULES: [&str; 7] = [
@@ -49,6 +52,7 @@ const MODULES: [&str; 7] = [
     "rust/gate/crates/measure_where/src/measure",
 ];
 const HERE: &str = "rust/gate/crates/checks/src/checks/measurement_doc.rs";
+// PROCESS: MEASURING_DESCRIBED_ONCE.report_named
 // Rule 1's two recipe patterns.
 const RULE_ONE: [&str; 2] = ["l7r-gate.sh\" measure ", "scripts/measure/"];
 const RULE_ONE_WHY: &str =
@@ -71,6 +75,7 @@ pub(super) enum Entry {
     Name(&'static str),
 }
 
+// PROCESS: MEASURING_DESCRIBED_ONCE.report_named, MEASURING_DESCRIBED_ONCE.lists_kept_true
 // Rule 2's entries: the reports that rule 1's two patterns miss.
 pub(super) const NAMED: [Entry; 9] = [
     Entry::Subcommand("record agent-census"),
@@ -178,6 +183,7 @@ impl Entry {
     }
 }
 
+// PROCESS: MEASURING_DESCRIBED_ONCE.others_ruled_out, MEASURING_DESCRIBED_ONCE.lists_kept_true
 // The ruled-out list's targets, and each malformed or contradicting line refused.
 fn ruled_out(
     text: &str,

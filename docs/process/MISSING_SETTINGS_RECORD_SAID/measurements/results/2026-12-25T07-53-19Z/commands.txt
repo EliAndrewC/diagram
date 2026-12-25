@@ -1,0 +1,2 @@
+# at 545e4edc79, 2026-12-25T07:53Z, from the repository root
+python3 docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/readers.py > readers.tsv

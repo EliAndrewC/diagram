@@ -13,6 +13,7 @@ fn faults(name: &str, text: &str) -> Vec<String> {
 
 #[test]
 fn a_task_s_file_gives_its_fields_and_the_text_under_them() {
+    // Asserts TASK_IS_ITS_OWN_FILE.header_fields_read.
     let task = read("F498.T06.md", GOOD).unwrap();
     assert_eq!(task.id, "F498.T06");
     assert_eq!(task.title, "the task's file: one parser");
@@ -37,6 +38,7 @@ fn a_task_s_file_gives_its_fields_and_the_text_under_them() {
 
 #[test]
 fn each_malformed_file_says_every_fault_it_has() {
+    // Asserts TASK_IS_ITS_OWN_FILE.malformed_reported and TASK_IS_ITS_OWN_FILE.header_fields_read.
     for text in ["", "id: S1\n"] {
         assert_eq!(faults("S1.md", text), ["its first line is not `---`"]);
     }
@@ -78,6 +80,7 @@ fn each_malformed_file_says_every_fault_it_has() {
 
 #[test]
 fn a_likely_misspelling_names_the_field_it_is_like() {
+    // Asserts TASK_IS_ITS_OWN_FILE.header_fields_read.
     for (key, like) in [
         ("titel", "title"),
         ("Title", "title"),
@@ -97,6 +100,7 @@ fn a_likely_misspelling_names_the_field_it_is_like() {
 // A list of each kind, from the tree and from its commit: a malformed file is in it with its fault, beside the good ones.
 #[test]
 fn a_list_holds_every_task_file_the_malformed_ones_with_their_faults() {
+    // Asserts TASK_IS_ITS_OWN_FILE.malformed_reported.
     let d = TempDir::new("task-file-list");
     let put = |rel: &str, text: &str| {
         let path = d.join("specs").join(rel);
@@ -195,4 +199,63 @@ fn no_feature_asks_git_nothing() {
     assert_eq!(listed_at(at, "main", &[home]), [Vec::new()]);
     assert_eq!(asked.get(), 1);
     l7r_base::spawn::answering(was);
+}
+
+// Would catch: an open task with no type, or one of no known type, passed as good after the move; a finished one refused for it, which
+// would keep it from its folder; and any file refused for it before the move.
+#[test]
+fn an_open_task_of_the_new_layout_with_no_type_is_listed_with_that_fault() {
+    // Asserts TASK_IS_ITS_OWN_FILE.type_owed and TASK_IS_ITS_OWN_FILE.malformed_reported.
+    let d = TempDir::new("task-file-type");
+    let put = |rel: &str, fields: &str| {
+        let path = d.join("specs").join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let id = rel.rsplit('/').next().unwrap().trim_end_matches(".md");
+        std::fs::write(path, format!("---\nid: {id}\ntitle: t\n{fields}---\n")).unwrap();
+    };
+    let git = |words: &[&str]| {
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        assert!(
+            l7r_base::testkit::git::run(&d.to_string_lossy(), &[&who[..], words].concat()).ok()
+        );
+    };
+    let faulty = |listed: Vec<Listed>| -> Vec<String> {
+        let all = listed.into_iter();
+        all.filter_map(|l| Some(format!("{}: {}", l.id(), l.task.as_ref().err()?.join("; "))))
+            .collect()
+    };
+    let standalone = "open/standalone-tasks";
+    put("498-x/tasks/F498.T01.md", "");
+    put(&format!("{standalone}/S1.md"), "");
+    put(&format!("{standalone}/S2.md"), "type: Hook, lane\n");
+    put(&format!("{standalone}/S3.md"), "verify: DONE. seen\n");
+    put(&format!("{standalone}/S4.md"), "withdrawn: a copy\n");
+    put(&format!("{standalone}/S5.md"), "verify: to be run\n");
+    put("closed/standalone-tasks/S6.md", "");
+    let old = feature(At::Tree(&d), "498").unwrap();
+    assert_eq!(faulty(listed(At::Tree(&d), Some(&old)).unwrap()), [""; 0]);
+    assert_eq!(faulty(listed(At::Tree(&d), None).unwrap()), [""; 0]);
+    put("open/features/499-y/tasks/F499.T01.md", "type: Other\n");
+    put("open/features/499-y/tasks/F499.T02.md", "type: Map\n");
+    put("open/features/499-y/tasks/closed/F499.T03.md", "");
+    git(&["init", "-q"]);
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "x"]);
+    let none = work_type::named("").unwrap_err();
+    let other = work_type::named("Other").unwrap_err();
+    let own = [format!("F499.T01: {other}")];
+    for at in [At::Tree(&d), At::Rev(&d, "HEAD")] {
+        assert_eq!(
+            faulty(listed(at, None).unwrap()),
+            [format!("S1: {none}"), format!("S5: {none}")]
+        );
+        let home = feature(at, "499").unwrap();
+        assert_eq!(faulty(listed(at, Some(&home)).unwrap()), own);
+    }
+    let homes = [feature(At::Tree(&d), "499").unwrap(), old];
+    let both = listed_at(&d, "HEAD", &homes);
+    assert_eq!(
+        both.into_iter().map(faulty).collect::<Vec<_>>(),
+        [own.to_vec(), vec![]]
+    );
 }

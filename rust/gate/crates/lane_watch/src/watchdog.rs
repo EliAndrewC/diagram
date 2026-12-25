@@ -37,6 +37,7 @@ use serde_json::{json, Value};
 use crate::dispatch::run::refused;
 use crate::{locks, real};
 
+pub mod apart;
 pub mod disk;
 pub mod find;
 pub mod guard;
@@ -59,13 +60,13 @@ pub use state::{lines, record};
 
 // GUESS knob (`LANE_WATCHDOG_S`): the seconds between two checks. Each reads the lane's and the pool's records, walks `/proc` and
 // the ranking of the open tasks, and calls git; its cost was not measured.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub const EVERY_S: f64 = 60.0;
 pub const EVERY_KNOB: &str = "LANE_WATCHDOG_S";
 // GUESS knob (`LANE_WATCHDOG_IDLE_S`): how long the session must have written nothing to its transcript before a finding wakes
 // it. A turn at work writes a line at each tool call, so a minute's silence is a session that has stopped, or one waiting on a
 // long call.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub const IDLE_S: f64 = 60.0;
 pub const IDLE_KNOB: &str = "LANE_WATCHDOG_IDLE_S";
 // GUESS knob (`LANE_WATCHDOG_ACT_S`): the window after a wake in which an act of the session's makes the wake correct
@@ -396,6 +397,14 @@ fn stood_still(
     })
 }
 
+// The transcript of the session whose watchdog this is, by its environment.
+fn own_transcript(env: &dyn Fn(&str) -> Option<String>) -> Option<std::path::PathBuf> {
+    find::transcript(
+        env("HOME").as_deref(),
+        env("CLAUDE_CODE_SESSION_ID").as_deref(),
+    )
+}
+
 type AllBounds = (
     stall::Bounds,
     progress::Bounds,
@@ -416,29 +425,40 @@ fn all_bounds(env: &dyn Fn(&str) -> Option<String>) -> Result<AllBounds, String>
     ))
 }
 
+// The watch's own knobs.
+struct Knobs {
+    every_s: f64,
+    idle_s: f64,
+    orphan_s: f64,
+    still_s: f64,
+    strayed: stray::Bounds,
+}
+
+impl Knobs {
+    // Each from `env`, and those of the children's reads read too, so that a bad one is refused before the watch starts.
+    fn of(env: &dyn Fn(&str) -> Option<String>) -> Result<Self, String> {
+        let (every_s, idle_s, _) = knobs(env)?;
+        let orphan_s = locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?;
+        let still_s = locks::knob(env, still::STILL_KNOB, still::STILL_S)?;
+        locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?;
+        let (_, _, _, strayed, _) = all_bounds(env)?;
+        Ok(Self {
+            every_s,
+            idle_s,
+            orphan_s,
+            still_s,
+            strayed,
+        })
+    }
+}
+
 // `l7r-gate lane watchdog` (`make watchdog`): the watch over `common` with the live readers, under its lock - a second refused
 // (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
-// `shown` reads the status line's fields, from the `lane` crate, which is built on this one.
+// The reads that take memory are asked through `ask`, each of a short-lived child ([`apart::child`]).
 #[must_use]
-pub fn cli(
-    common: &Path,
-    env: &dyn Fn(&str) -> Option<String>,
-    shown: &dyn Fn(&Path) -> line::Shown,
-) -> Reply {
-    let (every_s, idle_s, orphan_s, still_s, free_s) = match knobs(env).and_then(|(e, i, _)| {
-        Ok((
-            e,
-            i,
-            locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?,
-            locks::knob(env, still::STILL_KNOB, still::STILL_S)?,
-            locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?,
-        ))
-    }) {
+pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask) -> Reply {
+    let k = match Knobs::of(env) {
         Ok(k) => k,
-        Err(e) => return reply(String::new(), e, 2),
-    };
-    let (bounds, progressed, compared, strayed, idled) = match all_bounds(env) {
-        Ok(b) => b,
         Err(e) => return reply(String::new(), e, 2),
     };
     let tools = stray::tools(env);
@@ -448,10 +468,7 @@ pub fn cli(
         Ok(f) => f,
         Err(r) => return r,
     };
-    let transcript = find::transcript(
-        env("HOME").as_deref(),
-        env("CLAUDE_CODE_SESSION_ID").as_deref(),
-    );
+    let transcript = own_transcript(env);
     let events = events_dir(common);
     let live = find::Live {
         common,
@@ -460,56 +477,75 @@ pub fn cli(
     };
     let now = real::now;
     let proc = real::proc();
-    let drop_texts =
-        || l7r_records::features::tasks::listed::release(common.parent().unwrap_or(common));
+    let asked = apart::Asked::new(ask);
     let readers = find::Readers {
         due: &|| live.due(now()),
-        free_pick: &|| live.pick(&crate::offer::free_pick(common), now(), free_s),
-        dispatch: &|| live.dispatch(),
+        free_pick: &|| asked.findings(apart::PICK).pop(),
+        dispatch: &|| asked.dispatch(),
         open: &|| l7r_lane::owed_due::open_ids(common),
         busy: &|| live.busy(),
-        orphans: &|| live.orphans(now(), orphan_s, proc.as_path()),
+        orphans: &|| live.orphans(now(), k.orphan_s, proc.as_path()),
         state: &|t| orphan::state(common, t),
-        still: &|| stood_still(common, env, now(), still_s),
-        line: &|| {
-            let briefs = find::briefs(transcript.as_deref());
-            // the ranking's texts of every feature go before the status line's own reading
-            drop_texts();
-            line_faults(common, &shown(common), &briefs, now(), &compared)
-        },
+        still: &|| stood_still(common, env, now(), k.still_s),
+        line: &|| asked.findings(apart::LINE),
         stray: &|| {
             let at = (common, proc.as_path(), tools.as_path());
-            stray::found(at, &mut seen.borrow_mut(), &lines, now(), &strayed)
+            stray::found(at, &mut seen.borrow_mut(), &lines, now(), &k.strayed)
         },
-        idle: &|| idle::live::found(common, now(), &idled),
+        idle: &|| asked.findings(apart::IDLE).pop(),
         held: &|tier| l7r_lane::deliberate::held(common, tier),
-        stalls: &|| lane_stalls(common, env, now(), &bounds, &progressed),
+        stalls: &|| asked.findings(apart::STALLS),
     };
-    // the same wait that `make lane-wait` waits by, stepped by the watch
+    let got = watched(env, &k, (&live, &readers, &asked), unattended);
+    match got {
+        Ok(Ok(l)) if l.first().is_some_and(|f| f == restart::TAKEN) => {
+            restart::again(common, env, held, &l[1..], &restart::live)
+        }
+        Ok(watched) => lines_reply(watched),
+        Err(e) => reply(String::new(), e, 2),
+    }
+}
+
+// The watch by the live clock, stepping the wait that `make lane-wait` waits by: the lines it ends with, or why it could not write one; a
+// knob of the wait that is no number, an error.
+fn watched(
+    env: &dyn Fn(&str) -> Option<String>,
+    k: &Knobs,
+    (live, readers, asked): (&find::Live, &find::Readers, &apart::Asked),
+    unattended: bool,
+) -> Result<Result<Vec<String>, String>, String> {
+    let (common, now, proc) = (live.common, real::now, real::proc());
     let guarded = std::cell::Cell::new(now());
-    let got = crate::wake::live(common, env, &mut |wait| {
+    let heartbeat = || asked.heartbeat();
+    let reads = crate::wake::Reads {
+        pick: &|| asked.offer(common),
+        unheld: &|| asked.unheld(),
+        waiting: &|| asked.waiting(),
+        builds: &|| asked.builds(),
+        heartbeat: Some(&heartbeat),
+    };
+    crate::wake::live(common, env, &reads, &mut |wait| {
         let waiter = std::cell::RefCell::new(crate::wake::step::Waiter::start(wait));
         let w = Watch {
             common,
-            poll_s: wait.poll_s.min(every_s),
-            every_s,
-            idle_s,
+            poll_s: wait.poll_s.min(k.every_s),
+            every_s: k.every_s,
+            idle_s: k.idle_s,
             now: &now,
             sleep: &real::sleep,
             find: &|| {
-                let found = if unattended {
-                    find::standing(&readers)
+                let mut found = if unattended {
+                    find::standing(readers)
                 } else {
-                    let mut found = find::find(&readers);
-                    let active = find::last_write(transcript.as_deref());
+                    let mut found = find::find(readers);
+                    let active = find::last_write(live.transcript);
                     found.extend(guard::gone(common, &guarded, now(), active));
                     found
                 };
-                // nor does the sleep to the next check hold them
-                drop_texts();
+                found.extend(asked.failed(&lines(common), now()));
                 found
             },
-            active: &|| find::last_write(transcript.as_deref()),
+            active: &|| find::last_write(live.transcript),
             // the stand-in takes none of the lane's lines, which stay for the session to read
             lane: &|| {
                 if unattended {
@@ -518,20 +554,13 @@ pub fn cli(
                 waiter.borrow_mut().step(wait)
             },
             heal: &|| {
-                let at = (now(), orphan_s, proc.as_path());
+                let at = (now(), k.orphan_s, proc.as_path());
                 live.heal(at, &heal::clean, &release)
             },
             unattended,
         };
         watch(&w)
-    });
-    match got {
-        Ok(Ok(l)) if l.first().is_some_and(|f| f == restart::TAKEN) => {
-            restart::again(common, env, held, &l[1..], &restart::live)
-        }
-        Ok(watched) => lines_reply(watched),
-        Err(e) => reply(String::new(), e, 2),
-    }
+    })
 }
 
 // Frees the held tree `t`, as `make builder-tree-release T=<its tasks> F=<its feature>` does, from `common`'s coordinator tree

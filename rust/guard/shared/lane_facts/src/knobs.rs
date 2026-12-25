@@ -41,6 +41,8 @@ pub const BUILDER_REUSE: &str = "builder-reuse";
 
 // How many archive searches hold the embedder's model at once, machine-wide ([`embed_places_at`]). One, since each holds over a
 // gigabyte of memory.
+//
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one
 pub const EMBED_PLACES: &str = "embed-places";
 
 // The seconds a foreground Bash call of the coordinating session holds its turn before Claude Code moves it to the background:
@@ -50,7 +52,7 @@ pub const COORDINATOR_FOREGROUND_S: &str = "coordinator-foreground-s";
 // The cap where the record names none, or does not read: the GM's "like, five seconds probably" (2026-12-21), a GUESS to tune by
 // guess and check.
 //
-// PROCESS: GUESS
+// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn
 pub const FOREGROUND_S: u64 = 5;
 
 // The seconds a foreground Bash call of the coordinating session may hold its turn ([`COORDINATOR_FOREGROUND_S`]) in the clone whose
@@ -101,6 +103,7 @@ thread_local! {
 
 // The record's file parsed: an empty object where there is none, but refused where `clone` is a tree of this project, which
 // tracks the record ([`l7r_base::settings::missing`]): a record that was moved would otherwise be read as one never set.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
     if let Some(why) = l7r_base::settings::missing(clone, FILE) {
         return Err(why);

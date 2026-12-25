@@ -19,6 +19,7 @@ use crate::tier::line;
 //
 // `develop` is asked with none of the chain's repairs: they mend changes it does not hold. And it is run, never answered as known: a
 // bisection's store of answers begins with `develop` green (`known.rs`), which is what is asked here.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first
 pub(in crate::snapshot::red) fn stands(
     t: &Tier,
     snap: &Snap,

@@ -20,7 +20,7 @@ use crate::log;
 // 193 repairs measured, the first brief or the end came a median 1.3 minutes after the filing, and 21 waited this long or more. The
 // runner briefs a held tree with no builder again 5 minutes after its last brief (`handout::idle::stopped::GRACE_S`), so this leaves
 // it time to act first.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unheld_repair_said`
 pub const UNHELD_S: f64 = 15.0 * 60.0;
 pub const UNHELD_KNOB: &str = "LANE_REPAIR_UNHELD_S";
 // GUESS: the least seconds between two askings of the open repairs ([`Watch::unheld`]), which read two logs and call git. A
@@ -225,6 +225,7 @@ fn entries(common: &Path) -> Vec<Value> {
 // # Errors
 //
 // The line that could not be written.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unheld_repair_said`
 pub fn step(
     common: &Path,
     p: &Watch,

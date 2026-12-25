@@ -4,6 +4,9 @@ No route closes a feature without its report and the measurements other specs ca
   of each touched feature that reads closed (every task ticked, or a status line opening `Done`, `Superseded by` or `Withdrawn`)
   ask one check, `l7r-gate close-check`, and are refused with its reasons. Pay what each reason names, then run the route again.
 - `report_stands`: a feature with no `report.md` in its directory may not close. `make feature-report F=<n> WRITE=1` writes it.
+- `hand_in_writes_report`: a hand-in whose ticks close a feature with no `report.md` writes the report before it ticks, so its one
+  commit holds the work, the ticks and the report. A report that cannot be written refuses the hand-in, with no escape: run the
+  command of `report_stands`, mend what it says, and hand in again.
 - `carried_key_held`: a spec's `` `Carried: SC-<nnn> -> <feature> <key>` `` holds that feature open until its
   `measurements.json` has the key. Measure it and add the key, or amend the declaring spec, reviewed like any amendment.
 - `earlier_closed_exempt`: the features named in `scripts/gates/closed-before-375.txt` are not asked. No name is added.

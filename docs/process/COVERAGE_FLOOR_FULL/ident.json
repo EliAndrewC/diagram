@@ -19,6 +19,7 @@
     {"kind": "tool", "what": "the lane log's landing-gate runs red in coverage and changes landed by the direct route, over the last 200 changes to reach main, and the code marked out of the coverage build, recorded under measurements/results/"}
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/across.rs", "why": "what a batch's fix-up keeps, CHECKS_RERUN_ONLY_WHAT_CHANGED's rules, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/alone.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/alone_units.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},

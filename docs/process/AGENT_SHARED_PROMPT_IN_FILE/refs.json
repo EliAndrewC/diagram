@@ -18,6 +18,14 @@
       "citation": "<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file -->"
     },
     {
+      "file": "docs/process/process-decisions/part-8.md",
+      "citation": "<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first -->"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
+    },
+    {
       "file": "rust/gate/crates/reviews/src/reviews/agent_sync.rs",
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
     },
@@ -79,16 +87,21 @@
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
+    "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
     "docs/process/audits/citation-trials/502-T58.md",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
+    "docs/process/process-decisions/part-8.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-23/citation-trials/AGENT_SHARED_PROMPT_IN_FILE.md",
     "docs/records/review-ledger/2026-12-61.md",
+    "rust/gate/crates/lane_dispatch/src/dispatch.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
     "rust/gate/crates/reviews/src/reviews/agent_sync.rs",
     "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
@@ -111,6 +124,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "docs/records/measurements/2026-12-04/470-t105-prompt-cache-order/results.md"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-12-04.md"
     },
     {
@@ -127,6 +144,14 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "470 T105"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "470 T109"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "502 T58"
     },
     {
@@ -136,6 +161,22 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "528 T65"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/tests/e2e.rs"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
@@ -198,6 +239,18 @@
     {
       "file": "docs/process/feature-work/part-4.md",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
+    },
+    {
+      "file": "docs/process/process-decisions/part-8.md",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/agent_sync.rs",

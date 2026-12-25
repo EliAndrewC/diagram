@@ -1,0 +1,131 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision, REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria -->"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review.rs",
+      "citation": "// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
+      "citation": "// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision, REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
+      "citation": "// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
+      "citation": "// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    }
+  ],
+  "named_by": [
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/process-idents/part-1.md",
+    "rust/gate/crates/lane_dispatch/src/review.rs",
+    "rust/gate/crates/lane_dispatch/src/review/tests/criteria.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/CLAUDE.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
+      "name": "479 T11"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
+      "name": "528 T75"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review/tests/named.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/results/2026-12-25T08-11-10Z/commands.txt",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/results/2026-12-25T08-11-10Z/commands.txt",
+      "name": "docs/process"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/tests/criteria.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    }
+  ]
+}

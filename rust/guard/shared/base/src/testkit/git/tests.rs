@@ -14,6 +14,7 @@ fn top(tag: &str) -> crate::tempdir::Held<String> {
 
 // Every asker of the guards is answered from memory, a directory of no repository refused, and a thread whose repository is gone asks
 // the real git again.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
 #[test]
 fn the_askers_read_it_while_it_stands() {
     let held = top("askers");
@@ -43,6 +44,7 @@ fn the_askers_read_it_while_it_stands() {
 }
 
 // A launcher a thread stands in for answers its words; another script is run.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
 #[test]
 fn a_launcher_stood_in_for_starts_no_process() {
     let d = TempDir::new("launcher");
@@ -59,6 +61,7 @@ fn a_launcher_stood_in_for_starts_no_process() {
 }
 
 // A program a thread stands in for by its name answers where it was asked and what; it ends well for `within` at an exit of 0 alone.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
 #[test]
 fn a_program_stood_in_for_starts_no_process() {
     let d = TempDir::new("program");
@@ -78,6 +81,7 @@ fn a_program_stood_in_for_starts_no_process() {
 }
 
 // A clone in memory stands on its origin's `main`, its files written, and knows no commit made there since.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
 #[test]
 fn a_held_clone_stands_on_its_origin_s_main() {
     let d = TempDir::new("held-clone");

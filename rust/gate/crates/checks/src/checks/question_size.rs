@@ -262,7 +262,7 @@ mod limits;
 mod size_edit;
 
 // The record's question pages at least, and the first page that was split to come under the cap: what `every` must still find.
-// PROCESS: GUESS - no process decision owns this scan yet.
+// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
 const PAGES_LEAST: usize = 400;
 const FIRST_SPLIT: &str = "/0115-servants-in-a-samurai-household";
 

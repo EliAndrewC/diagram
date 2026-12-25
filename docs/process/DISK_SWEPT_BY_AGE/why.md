@@ -53,8 +53,13 @@ goes only when space is short.
   counts as an idle tree's. An active tree's idle profiles go only after all of those, however cold, so a tree in use keeps its
   working set longest. The 100 GB (`BUDGET_GB`, a GUESS) is a working set near 80 GB and one cold build
   beside it; the 12 h (`IDLE_HOURS`, a GUESS) is past any builder's run. Removal stops as soon as the shortfall is met. Never
-  taken: the main checkout's profiles, since the guard runs its binary, and those of the pool trees a handout can reach, since a
-  cold one costs the next builder minutes.
+  taken: the main checkout's profiles, since the guard runs its binary, and those `pool_cap_kept_warm` names.
+- **`pool_cap_kept_warm`: a free pool tree is idle by its age, and still the next one used.** Taken cold, it costs its next builder or
+  repair minutes. A handout takes the first free tree in the registry's order, so the trees kept are the first in that order that are on
+  disk. Their number is the pool's own cap: the builder count plus `tree-spare` (3 unless set, `make tiers`), the trees that repairs and a
+  fix-up take while every builder is at work. The lane's tree, a tree held and one a live process works in are kept beside them, not
+  counted; a light builder's tree, which builds nothing, is not counted either. A free tree past the cap is judged as any idle tree. The
+  trees kept may pass the 100 GB by themselves, and `variants_last` and the ages still reach inside them.
 - **`variants_last`: these may be in use, so they go last.** They stand in profiles built that day, where an idle profile has been left
   for half a day. The 16 (`KEPT`) is above the 13 one landing's gate was seen to touch; coverage directories build one feature set, and
   keeping 4 (`KEPT_COVER`) there cost no build time when measured. A unit goes whole, since cargo rebuilds it once any part is gone.

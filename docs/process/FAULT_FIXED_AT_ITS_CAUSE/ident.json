@@ -1,0 +1,26 @@
+{
+  "label": "RULED",
+  "summary": "A fix mends the cause of a fault wherever that cause reaches, not the one case that failed",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a fault met again after a fix that named its cause, or a limit raised that hid one"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "scripts/container/builder/fix.md, FIX THE CAUSE, NOT THE SYMPTOM, read by every fix builder; its answers stand in the plan section the plan review reads"
+    },
+    {
+      "kind": "checklist",
+      "what": "questions 2, 3 and 5 of docs/process/hand-edit-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the plan sections archived since the rule that speak of a cause, and of its other sites, counted by the word search in a run's commands.txt"
+    }
+  ]
+}

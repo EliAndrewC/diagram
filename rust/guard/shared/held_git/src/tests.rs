@@ -237,6 +237,7 @@ fn a_linked_tree_shares_its_commits_and_refs() {
 }
 
 // What it does not work out stops the test: an atom of a format, and one file two sides moved apart.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn what_it_does_not_work_out_stops_the_test() {
     let stops = |tag: &str, last: &str| {
@@ -328,6 +329,7 @@ fn a_git_fed_by_hand_is_answered_from_memory() {
 
 // A directory of no repository is refused while the thread holds one, a program that is not git is not answered, and with the
 // repository gone nothing is.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
 #[test]
 fn it_answers_git_alone_and_while_its_repository_stands() {
     let held = top("alone");
@@ -481,6 +483,7 @@ fn a_line_is_blamed_on_the_commit_it_came_with() {
 }
 
 // A merge listed by its place stops the test.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn a_history_it_does_not_work_out_stops_the_test() {
     let held = top("crossed");

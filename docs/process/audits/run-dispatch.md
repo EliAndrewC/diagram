@@ -14,12 +14,11 @@ covers: run-dispatch
 covers: RETRY_S
 ---
 
-477 T416 built the knob (default `session`); the GM set it to `runner` at 2026-12-13T03:48:44Z (RN-191: "is it just better to not
-have that stuff report to you unless you are specifically waiting ... notified when they have all landed on develop or when they
-have all landed on main", quoted in T416's plan section). 477 T421 measured it at 2.34 h; T459 at 7.59 h, with the run list
-of 2026-12-13T04:52:52Z 17 of 19 settled on origin/main: 1.5 wakes per task on main against 3.6, below the falsifier's line, so the
-knob stays `runner`. T460 mends the owed line's dropped report items; T468 the list set again before it lands, which never gets
-its `run-landed` line.
+477 T416 built the knob (default `session`); the GM set it to `runner` at 2026-12-13T03:48:44Z (RN-191;
+`F477/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on the coordinator's routine wakes (2026-12-12)"). 477 T421
+measured it at 2.34 h; T459 at 7.59 h, with the run list of 2026-12-13T04:52:52Z 17 of 19 settled on origin/main: 1.5 wakes per task
+on main against 3.6, below the falsifier's line, so the knob stays `runner`. T460 mends the owed line's dropped report items; T468
+the list set again before it lands, which never gets its `run-landed` line.
 
 477 T453 (2026-12-13): a refused run-list brief is held back `RETRY_S` (60 s, GUESS knob `LANE_RUN_RETRY_S`, unmeasured) or until
 `staging` or the coordinator's `HEAD` moves, then briefed again; only its first refusal under a list wakes. Its cost is one `make

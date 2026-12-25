@@ -697,6 +697,7 @@ fn left_out(
 // The changes of batch `id`'s `set` held out before its gate, by their indices, and their hold: those whose tick waits for a fix
 // pending elsewhere ([`pending::held`]), or where there are none, those that still owe a claims check ([`claims_owed::held`]). None
 // where neither holds one.
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out
 fn before_gate(
     l: &Lane,
     id: &str,

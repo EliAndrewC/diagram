@@ -1,0 +1,10 @@
+# 2026-12-25, in l7r-lane/ of the git common directory; the steps landed in 1350f22877, 2026-12-19T00:41Z
+# takings.tsv: when, taken or stopped, the repair filed, main's commits the branch lacked, those of them that are copies
+f='%at %an %s'
+jq -r 'select(.event=="take-main" and .utc>="2026-12-19T00:41")|[.utc,.main,(.to//"-"),(if .conflict then "stopped" else "taken" end),(.repair//"-")]|@tsv' lane.jsonl |
+while IFS=$'\t' read u m t w r; do
+  if [ $w = taken ]; then s=$t^1
+  else s=$(jq -r --arg r $r 'select(.repair==$r)|.attempt//empty' repairs.jsonl | grep -o 'into staging [0-9a-f]*' | head -1 | cut -d' ' -f3); fi
+  git log --no-merges --format="$f" $s..$m | sort > m; git log --no-merges --format="$f" $m..$s | sort > s
+  printf '%s\t%s\t%s\t%s\t%s\n' $u $w $r $(wc -l < m) $(sort -u s | grep -Fxf - m | wc -l)
+done

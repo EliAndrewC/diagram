@@ -76,3 +76,29 @@
   waiting, and a `toolEndsTurn` result or an interruption as ended.
 - **Rejected**: reading the directories with the old shape, which would have reported every finished workflow agent at every prompt.
 - **Reopens**: the harness stops writing `toolEndsTurn`, or a workflow is found to tell the session of each of its agents that hangs.
+
+## 2026-11-23: a builder waiting on a dead watch is named (451 T193)
+
+- **Weighed**: which agents to name. A builder waited about an hour on a watch that had ended, while the idle check stayed silent
+  because a tracked agent counted as running. Replayed over that day's Stops, every agent with no live work would have been 21 named.
+- **Taken**: `stalled_builder_named`, for builders of an open task: 5 named in the same replay, none of them at work.
+- **Rejected**: every agent that reads as running, since the oldest of the 21 had been silent 6.7 days.
+- **Reopens**: a builder named while it was at work, or one found stuck by hand that the check did not name.
+
+## 2026-11-23: the check outlasts a watch, and names only work in progress (451 T201)
+
+- **Weighed**: a wait of 600 s, against one that covers a `Monitor`'s cap; and an open box, against a task in progress. A builder whose
+  watch ended after the wait was named only at a later Stop, and two builders of tasks that were waiting or set down were named.
+- **Taken**: `looks_outlast_a_watch`, and `stalled_builder_named` held to a task in progress.
+- **Rejected**: a detached process that goes on looking: only the hook's own exit wakes the session.
+- **Reopens**: the harness changes a `Monitor`'s cap, or stops honoring a hook `timeout` of 2,760 s.
+
+## 2026-12-25: where the idle check's naming belongs (528 T67)
+
+- **Weighed**: this decision, `SESSION_SET_DOWN_CHECKED`, `LIVE_RUN_NOT_ABANDONED`, `WAIT_BOUNDED_BY_PRODUCER` and `BUILDER_CONTEXT_CAP`.
+- **Taken**: this one, as the same rule: a background agent that stalls is reported and not assumed to be running.
+- **Rejected**: `SESSION_SET_DOWN_CHECKED`: it tells a session with nothing running to go on or set down, and its holds silence it.
+- **Rejected**: `LIVE_RUN_NOT_ABANDONED`: it keeps an agent from ending while its run lives; here the run is over.
+- **Rejected**: `WAIT_BOUNDED_BY_PRODUCER`: it is about a wait whose producer died; here the watch itself ended.
+- **Rejected**: `BUILDER_CONTEXT_CAP`: it only chooses how a named builder is resumed.
+- **Reopens**: the idle check goes away, or the naming changes for a reason that leaves the prompt's report as it was.

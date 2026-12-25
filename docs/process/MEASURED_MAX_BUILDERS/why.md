@@ -15,11 +15,15 @@ measured and recorded, and the figure itself is a setting.
   place. The one ground for lowering the count then is other urgent work the kills would hold up, named in the change's `REASON`.
   The sampler's steps are no such judgment: they lower the count kept filled for a while and leave the recorded one alone.
   The GM is not asked for a count the measurements support, since he approved those beforehand.
+- **`raised_quickly`: an idle machine costs finished work as an overloaded one does.** A count that has run before is known to fit, so
+  climbing back to it a builder at a time only leaves places empty for hours, and a count set too high is quickly set back. So a
+  limit reached now and then is a sign that it is set right. It binds whoever sets the count: no tool checks the size of a change or
+  reports a count never reached. A count the machine has not carried is a trial, which `count_recorded` judges.
 - **`filled_to_count`: the count is a target and a limit in one.** Below it a free tree is a builder's place lost, so
   `POOL_TREES_KEPT_BUSY` offers a task for it; at it, nothing more is offered, since the count is what the machine was judged to
   carry. A stepped count only ever lowers it: the recorded count is the ceiling someone chose. It is read only while the sampler that
-  wrote it lives, since one killed outright would leave its low count behind for good. Which trees are outside the count, and which picks pass it, is
-  `POOL_TREES_KEPT_BUSY`'s `idle_pick` and `no_handout_passes`.
+  wrote it lives, since one killed outright would leave its low count behind for good. Which picks pass it is `POOL_TREES_KEPT_BUSY`'s
+  `no_handout_passes`.
 - **`stepped_by_sampler`: the load changes by the minute, the recorded count when someone looks.** Another container's compile, a
   lowered memory limit or a filled process table asks for fewer builders now and for all of them again soon after, so the
   builders give way and come back with no one stepping the count by hand. It goes down one at a time, since a reading shows what
@@ -34,6 +38,18 @@ measured and recorded, and the figure itself is a setting.
   cap cannot do it: it reads the recorded count and refuses only a tree not yet made, so a free warm one would go out whatever the
   step. What passes is what other work waits on, and the runner's builders, whose start is light and whose compiles wait for a
   build slot. It has no escape because each way past it is an act: a hand-in, a step back up, or a new recorded count.
+- **`idle_hold_uncounted`: the count is of builders at work, and a tree can be held with none.** Finished work may wait in its tree on
+  another task. Counted, such a tree fills the count with fewer builders at work, and the last place can be refused to the very task
+  the held tree waits for. The tree, its work and its build cache stay as they are.
+  - The end of a run-list builder is the one the lane's runner logs. Any other builder's is recorded as it stops, and stands only while
+    its transcript moves no more than 30 s past it (`MOVED_S`, a GUESS): a stop is often not the last, and a builder woken again is at
+    work. A tree with a live builder in it is counted whatever the logs say.
+  - A builder killed without a stop leaves no end, so its tree counts until the task is briefed again or the tree is freed.
+  - A restart under review keeps its place because another builder would fill it meanwhile, and the resume would then make one more
+    than the count.
+- **`repair_tree_uncounted`: a repair is what the other work waits on.** Its start and the work between its compiles are light, and its
+  compiles wait for a build slot as any do. Held to the count, it would wait for an ordinary builder's hand-in, and the lane with it;
+  counted once started, it would keep an ordinary builder out. A repair briefed by hand is the same load as one the runner started.
 - **`cap_follows_count`: the cap must not move with a step.** A step down is one builder fewer for a while, not one tree fewer. A
   tree dropped at a step would come back with a cold build cache, 14 to 30 minutes of compiling (observed on a repair's
   tree dropped four times on 2026-12-21), for a step that may last ten (the sampler's `PIDS_UP_S`; three process-slot steps on

@@ -592,6 +592,9 @@ fn the_ledger_s_rows_are_committed_and_nothing_else_is() {
 // `ALL DONE`, its words on one line of the run log - so a queue's commits never sit in the pages tree alone. A filing that fails, or a
 // gate that cannot start, is said and the queue still ends.
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.current_build_at_end.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line.
 #[test]
 fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     let w = world("work-file-pages");
@@ -685,6 +688,7 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
 
 // The end of a queue hours long must not run the binary its runner started on, a kept build removed or old by then: whichever program
 // of the gate that is, its tree's launcher is run in its place. A stand-in is itself.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.current_build_at_end.
 #[test]
 fn the_queue_s_end_runs_its_tree_s_launcher_for_any_gate_program() {
     let launcher = Path::new("/r/pages9/scripts/gates/l7r-gate.sh");
@@ -706,6 +710,7 @@ fn the_queue_s_end_runs_its_tree_s_launcher_for_any_gate_program() {
 // end - a session sees the mark, and the gate's filing at the end sees it too, told by `L7R_PAGE_QUEUE_END` that the filing is the
 // queue's own - and the mark is gone once the queue has ended, so `make file-pages` refuses a hand run under a running queue and lets one
 // through after it.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held.
 #[test]
 fn the_queue_is_marked_running_from_its_start_to_its_end() {
     let w = world("work-running");

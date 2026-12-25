@@ -278,6 +278,7 @@ pub struct Carried {
     pub open: String,
 }
 
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins
 // The plan of the three sides merged by section. Where the rule would otherwise stop on a section one side removed and the other changed
 // or added, it asks `archived(side, heading)` whether `side` archived the section during the merge (its archive holds more copies of the
 // heading than the other side's). There the archived section wins: it leaves the merged plan, the open side's archive markers in it handed

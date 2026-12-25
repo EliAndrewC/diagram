@@ -22,12 +22,12 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_comments::comment_form::only::more_than;
+use l7r_gate_task_tree::builder_tree::GREENS;
 
 use super::super::unfinished::{git_dir, lines};
 use super::{crates_of, io, kept_work, must, Hand};
 
-// The greens' file in the tree's own git directory, and the script that writes it.
-const GREENS: &str = "builder-green";
+// The script that writes the greens.
 const WRITER: &str = "scripts/gates/builder-green.sh";
 
 // The paths a refusal names, the rest counted.
@@ -93,8 +93,9 @@ fn owed(tree: &Path, changed: &[String], now: &str, greens: &[Green]) -> Vec<Str
         if !green.crates.iter().any(|c| crates.contains(c)) {
             continue;
         }
-        // a green whose tree git no longer holds stands for nothing
-        let same = code(tree, &green.tree, now).is_ok_and(|moved| moved.is_empty());
+        // a green of this very tree is asked nothing of git, and one whose tree git no longer holds stands for nothing
+        let same =
+            green.tree == now || code(tree, &green.tree, now).is_ok_and(|moved| moved.is_empty());
         if same {
             crates.retain(|c| !green.crates.contains(c));
         }
@@ -108,12 +109,13 @@ fn untested(crates: &[String]) -> String {
 }
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
-// Why the work in `tree` may not be handed in yet; none where a green stands for all of it.
-pub(super) fn refused(tree: &Path) -> Result<Option<String>, String> {
+// Why the work in `tree` may not be handed in yet; none where a green stands for all of it. `kept` is the work's commit where this run
+// made one ([`kept_work::keep`]).
+pub(super) fn refused(tree: &Path, kept: Option<&str>) -> Result<Option<String>, String> {
     if !tree.join(WRITER).is_file() {
         return Ok(None);
     }
-    let (greens, now) = (greens(tree)?, kept_work::snapshot(tree)?);
+    let (greens, now) = (greens(tree)?, kept_work::tree_of(tree, kept)?);
     let crates = owed(tree, &code(tree, "HEAD", &now)?, &now, &greens);
     if !crates.is_empty() {
         return Ok(Some(untested(&crates)));
@@ -191,7 +193,7 @@ pub(super) fn edited(hand: &Hand) -> Result<Option<String>, String> {
         return Ok(None);
     }
     if left == BROUGHT {
-        return refused(&hand.tree);
+        return refused(&hand.tree, None);
     }
     let now = kept_work::snapshot(&hand.tree)?;
     let changed = code(&hand.tree, &left, &now)?;

@@ -75,7 +75,7 @@ const USAGE: &str =
 
 // The seconds with no caller after which a server ends, where `L7R_EMBED_IDLE_S` names none: a GUESS knob, long
 // enough for a session's next search, short because the model's gigabyte is a tenth of the container's memory.
-// PROCESS: GUESS
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one
 const IDLE: u64 = 120;
 
 fn number<N: std::str::FromStr + PartialOrd + Default>(

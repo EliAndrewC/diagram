@@ -6,6 +6,26 @@
       "citation": "# PROCESS: BUILDER_CONTEXT_CAP.cap"
     },
     {
+      "file": "docs/process/audits/builder-read-bar.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred -->"
+    },
+    {
+      "file": "docs/process/conversion-reading.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.builders_only"
     },
@@ -58,6 +78,10 @@
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split"
     },
     {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/context.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.builders_only"
     },
@@ -92,15 +116,19 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/AGENT_STALL_REPORTED/history.md",
+    "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/builder-read-bar.md",
     "docs/process/audits/builders-context-cap.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
+    "docs/process/conversion-reading.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-decisions/part-3.md",
     "docs/process/process-decisions/part-7.md",
@@ -112,6 +140,8 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/records/review-ledger/2026-12-48.md",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/band/tests.rs",
@@ -121,17 +151,24 @@
     "rust/guard/command_rules/src/guards/context_cap_hooks/split/tests.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs",
+    "rust/guard/shared/lane/src/tiers.rs",
+    "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane_facts/src/context.rs",
     "rust/guard/shared/lane_facts/src/context/tests.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/container/builder/common.md",
+    "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-context-cap-hooks.sh"
   ],
   "names": [
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/CLAUDE.md",
       "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/CLAUDE.md",
+      "name": "docs/process/conversion-reading.md"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -259,7 +296,23 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "495 T25"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "495 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "497 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "499 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "499 T20"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -267,7 +320,27 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "501 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "501 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "516 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "528 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "docs/process/conversion-reading.md"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -283,6 +356,10 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "rust/guard/shared/lane_facts/src/context.rs"
     },
     {
@@ -292,6 +369,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "tests/hooks/test-builder-confine-hooks.sh"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -2715,6 +2796,14 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
+      "name": "docs/process/audits/builder-read-bar.md"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
+      "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
       "name": "scripts/container/builder/common.md"
     }
   ],
@@ -2730,6 +2819,10 @@
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
       "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "docs/process/audits/builder-read-bar.md",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {
       "file": "docs/process/claims-blocks.json",
@@ -2766,6 +2859,22 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
+    },
+    {
+      "file": "docs/process/conversion-reading.md",
+      "rule": "BUILDER_CONTEXT_CAP.conversion_reads_in_parts"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "BUILDER_CONTEXT_CAP.conversion_reads_in_parts"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
@@ -2852,6 +2961,14 @@
       "rule": "BUILDER_CONTEXT_CAP.resume_refused"
     },
     {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/context.rs",
       "rule": "BUILDER_CONTEXT_CAP.builders_only"
     },
@@ -2898,6 +3015,10 @@
     {
       "file": "scripts/container/builder/common.md",
       "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
+    },
+    {
+      "file": "tests/hooks/test-builder-confine-hooks.sh",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {
       "file": "tests/hooks/test-context-cap-hooks.sh",

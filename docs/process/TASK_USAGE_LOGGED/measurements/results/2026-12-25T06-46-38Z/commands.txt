@@ -1,0 +1,10 @@
+# at 62ef69de28, 2026-12-25T06:46:50Z
+G=$(git rev-parse --path-format=absolute --git-common-dir); L=$G/l7r-events/usage/usage.jsonl; P=$G/builder-pool.log
+jq -rn --arg since 2026-12-20 '[inputs|select(.utc>=$since)] | ([.[]|select(.tasks and (.after|not) and (.filled|not))]) as $t |
+ (["task lines written at a hand-in",($t|length)], ["of them, tokens unknown",([$t[]|select(.tokens=="unknown")]|length)], ["of them, percentage unknown",([$t[]|select(.percent=="unknown")]|length)],
+ ["after lines, by the sampler",([.[]|select(.after and (.filled|not))]|length)], ["filled lines",([.[]|select(.filled)]|length)],
+ ["hour lines",([.[]|select(.hour)]|length)], ["lines for a percentage that moved",([.[]|select((.tasks|not) and (.hour|not))]|length)], ["lines holding an @",([.[]|select(tostring|test("@"))]|length)])|@tsv' $L
+jq -rR 'fromjson? | select(.event=="done" and .handed_in and .utc>="2026-12-20")|.detail' $P | sort -u > /tmp/528-t45-done.txt
+jq -r 'select(.tasks)|.feature+" "+(.tasks|join(","))' $L | sort -u > /tmp/528-t45-lines.txt
+printf 'tasks and bundles handed in, by the pool log\t%s\n' $(wc -l < /tmp/528-t45-done.txt)
+printf 'of them, with no line of their own\t%s\n' $(comm -23 /tmp/528-t45-done.txt /tmp/528-t45-lines.txt | wc -l)

@@ -5,6 +5,13 @@ read back at 0.1 times it. Both are the rates `make subagent-cache` prices by fo
 source in the research of 2026-10-17. Five minutes is the cache's lifetime for subagents: every cache write in the transcripts
 measured then was of the 5-minute kind, and a proxy capture of the requests showed the same (2026-10-17).
 
+- **`unchanging_first`: the cache matches from the first byte.** One early byte that differs makes everything after it a fresh write, so
+  what varies goes last. First means inside the system prompt: a headless launch, too, shares no cache point after its end, so the order
+  of the lines within a brief saves nothing (measured 2026-12-04). The lane's launches therefore drop the skills list and the claude.ai
+  connectors, which none of its agents uses. They also keep the user's CLAUDE.md out of the messages: a tier review's launch carries it
+  in the system prompt, a builder's not at all. Measured that day on a first request, with the user's file in the system prompt for both,
+  this took 53% off a builder's input cost and 23% off a tier review's. Nothing refuses a launch in another order, so the rule has no
+  escape. The working directory and the git status are placed by Claude Code, after that point, and are left there.
 - **`shared_text_in_agent_file`: the one place that is reused.** Measured 2026-10-17: a defined agent dispatched again within
   the cache's five minutes wrote 2,317 to 3,132 tokens fresh, its prompt and the environment block, against 29,191 for an
   ad-hoc general-purpose agent, which carries the instruction files too (both from one table of back-to-back
@@ -40,6 +47,6 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
   prompt of its type and model shares the block, and it takes two prompts for identical when their first `CAP` characters are.
 - **`escape_with_reason`: for a repeat the file cannot take.** The cases met are a seeded measurement run, whose prompts must
   match, and a builder's printed brief sent again for a fix round. The reason is asked so the guard log shows which dispatches
-  repeat a block by choice; a bare token is refused as if it were absent, and so is a one-word reason. Two words as the least
-  is `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape. The code falls short of this, a fault: its pattern crosses
-  line ends, so a bare token or a one-word reason followed by more text passes.
+  repeat a block by choice; a bare token is refused as if it were absent, and so is a one-word reason. The floor
+  is `GUARD_ESCAPE_STATES_REASON`'s for every guard's escape; its `why.md` says where the code falls short of it. One fault more: the
+  pattern crosses line ends, so a bare token or a one-word reason followed by more text passes.

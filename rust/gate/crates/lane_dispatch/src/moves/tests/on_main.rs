@@ -87,6 +87,7 @@ impl World {
 
 // The runner's sweep closes the entry moot, with its moot line on origin/main's evidence and its own `move` line, so the queue's
 // reader no longer offers it, and the next poll finds nothing.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn r329_s_change_standing_on_origin_main_is_closed_moot_by_the_runner() {
     let w = world("on-main-r329", true);
@@ -127,6 +128,7 @@ fn r329_s_change_standing_on_origin_main_is_closed_moot_by_the_runner() {
 }
 
 // The same close is made before `make builder-next` reads the queue, from any tree of the clone; outside a repository, nothing.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn builder_next_closes_it_first() {
     let w = world("on-main-next", true);
@@ -138,12 +140,14 @@ fn builder_next_closes_it_first() {
 }
 
 // A change only reverted on main, its line gone, is not moot: the entry is left owed.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn a_change_main_holds_only_reverted_is_left() {
     world("on-main-reverted", false).left();
 }
 
 // A change on `staging` alone is not origin/main's: left (the queue passes it over, naming `make repair-moot`).
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn a_change_on_staging_alone_is_left() {
     let w = world("on-main-staging", true);
@@ -161,6 +165,7 @@ fn a_change_on_staging_alone_is_left() {
 }
 
 // A builder already holding the repair's tree is left its work: closing the entry under it would refuse its hand-in.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn an_entry_in_flight_is_left() {
     let w = world("on-main-flight", true);
@@ -171,6 +176,7 @@ fn an_entry_in_flight_is_left() {
 }
 
 // An arbiter's repair whose ruling asks work of the change, and an entry no eject line names, are not the lane's to close.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn an_arbiter_s_work_and_an_unejected_entry_are_left() {
     let w = world("on-main-arbiter", true);

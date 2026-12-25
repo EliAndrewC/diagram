@@ -191,6 +191,23 @@ impl Turned {
         let field = self.fields.iter().find(|(k, _)| k == key);
         field.map_or("", |(_, value)| value)
     }
+
+    // The words `more` added to the list the field `key` holds, each once; a new field stands after the title.
+    pub fn list(&mut self, key: &str, more: &[String]) {
+        let words = self.field(key).split(", ").map(str::to_owned);
+        let mut all: Vec<String> = words.filter(|w| !w.is_empty()).collect();
+        for word in more.iter().filter(|w| !w.is_empty()) {
+            if !all.contains(word) {
+                all.push(word.clone());
+            }
+        }
+        let said = all.join(", ");
+        match self.fields.iter_mut().find(|(k, _)| k == key) {
+            Some(field) => field.1 = said,
+            None if said.is_empty() => {}
+            None => self.fields.insert(2, (key.to_owned(), said)),
+        }
+    }
 }
 
 // The task `task` of the feature numbered `number` as its file; `ids` are the feature's tasks, for a wait that names a range of them.

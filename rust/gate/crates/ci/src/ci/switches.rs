@@ -152,6 +152,7 @@ fn research_axis(root: &Path) -> Axis {
 #[must_use]
 pub fn read(root: &Path) -> Switches {
     // a file missing from a tree of this project does not mean "never set", so it closes as a malformed one does, and says so
+    // PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
     if let Some(gone) = l7r_base::settings::missing(root, FILE) {
         return Switches {
             research: research_axis(root),
@@ -382,6 +383,7 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
         ["state", "port"] => say(format!("{}\n", read(root).port.state), String::new(), 0),
         ["state", "research"] => say(format!("{}\n", read(root).research.state), String::new(), 0),
         // a map path's skip: its line said and 0 where the map work is off; 1, silent, where it runs
+        // PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
         ["map-skip", what] if l7r_lane::map_work::off_at(root) => {
             say(format!("{}\n", l7r_lane::map_work::skipped(what)), String::new(), 0)
         }

@@ -166,6 +166,7 @@ mod tests {
     use super::{cli, json_files, median};
 
     // A report added here says which of its minutes block, or that it states none.
+    // Asserts GATE_TIME_ATTRIBUTED.blocking_told_apart.
     #[test]
     fn each_subcommand_says_which_of_its_minutes_block_or_states_none() {
         use super::time_kind::{NO_TIME, REPORTS};

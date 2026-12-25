@@ -42,6 +42,7 @@ pub(super) struct Reads<'a> {
 
 // Each change of `todo` that bears on an owed claim no check in flight judges, by its index, and its row, read in the candidate
 // `tree`. A reading that fails holds nothing, since the gate still refuses behind it. Public for the lane's flow test.
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out
 #[must_use]
 pub fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
     let files = |h: &HandIn| change_of(tree, h, false).files;

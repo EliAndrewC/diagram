@@ -6,7 +6,8 @@
 // line names that a class or a feature's form puts forward - and every handout path asks it.
 //
 // THE RECORD, one line each, a `#` line a comment; every line carries the GM's words after `note=`, dated, since only his words set
-// it:
+// it. The class lines are rules and stand in [`FILE`]; a feature's line changes with the work and stands in [`forms::FILE`] of the git
+// common directory, written by `make feature-rank`, so ranking a feature commits nothing:
 //
 // ```text
 // class measurement note=<his words> a measurement, right after a feature `first` - the first class line or none
@@ -50,9 +51,9 @@
 //    A floor below `all` would let an `all` feature starve it, and a floor is a guarantee;
 // 3. THE CALLER'S OWN FEATURE (`prefer`: `make builder-done`'s and `make builder-next`'s tree), within one form;
 // 4. THE FEATURE'S NAME ORDER (the pool-idle guard's walk over `queues()`), within one form;
-// 5. WITHIN ONE FEATURE: its queue's entries in their own order, then its unlisted tasks in `tasks.md`'s order; repairs, all at
-//    step 0, by steps 1b to 4 as other work is, and within one feature by their number. A queue's own order is this step and no
-//    more: it never puts an entry above a class, inside its feature or out.
+// 5. WITHIN ONE FEATURE: its queue's entries by task number, then its unlisted tasks in `tasks.md`'s order; repairs, all at
+//    step 0, by steps 1b to 4 as other work is, and within one feature by their number. A line's place in its
+//    queue ranks nothing: git holds no order, and what goes first is said by `make prioritize`, the run list or [`forms`].
 //
 // THE DEFAULT, where [`FILE`] is absent: `class measurement`, then `class perf`, then `class bugfix`, every feature `share`. A
 // malformed record reads as the default too, with its errors in [`Read::why`] for every reader to say: a broken record never silently
@@ -97,6 +98,7 @@ mod departure;
 pub use departure::{asked, departs, departs_from, handout};
 pub mod awaits;
 pub mod count;
+pub mod forms;
 pub mod kept;
 pub mod queued;
 pub mod run;
@@ -205,30 +207,13 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
             *classed = true;
             p.classes.extend(class);
         }
-        [key, ref rest @ ..] if l7r_base::names::is_key(key) => {
-            let form = match rest {
-                ["all"] => Form::All,
-                ["first"] => Form::First,
-                ["share"] => Form::Share,
-                ["floor", n] => Form::Floor(n.parse().ok().filter(|n| *n > 0).ok_or(format!(
-                    "`floor {n}`: a floor is a count of builders, 1 or more"
-                ))?),
-                _ => {
-                    return Err(format!(
-                        "`{}` is no form (all, first, floor <n>, share)",
-                        rest.join(" ")
-                    ))
-                }
-            };
-            if p.features.insert(key.to_owned(), form).is_some() {
-                return Err(format!("feature {key} is given twice"));
-            }
+        [key, ..] if l7r_base::names::is_key(key) => {
+            return Err(format!(
+                "a feature's form is not kept in git: make feature-rank F={key} FORM=<first|all|floor <n>|share> WORDS=\"<the GM's words, dated>\", and drop the line"
+            ))
         }
         _ => {
-            return Err(
-                "no line of the policy (class <measurement|perf|bugfix>, or <feature key> all|first|floor <n>|share)"
-                    .to_owned(),
-            )
+            return Err("no line of the policy (class <measurement|perf|bugfix|none>)".to_owned())
         }
     }
     Ok(())
@@ -273,9 +258,20 @@ pub struct Read {
     pub absent: bool,
 }
 
-// The record of the clone at `clone` ([`FILE`]), the default where it is absent or malformed (the module's doc).
+// The record of the clone at `clone` ([`FILE`]) with the features' forms kept beside the pool ([`forms`]), the default where it is absent or malformed (the module's doc).
 #[must_use]
 pub fn read(clone: &Path) -> Read {
+    let mut r = read_classes(clone);
+    let (features, why) = forms::read(&super::common_of(clone));
+    r.policy.features = features;
+    if !why.is_empty() {
+        r.why = [r.why, why].join("\n").trim().to_owned();
+    }
+    r
+}
+
+// [`FILE`]'s class lines alone, the default where it is absent or malformed.
+fn read_classes(clone: &Path) -> Read {
     let Ok(text) = std::fs::read_to_string(clone.join(FILE)) else {
         return Read {
             absent: true,
@@ -307,7 +303,7 @@ pub enum Source {
     // The lane's repair entry `r<n>`, ranked by its number - its filing order - and never as text, which would put r10 before r2; an id
     // that is no `r<n>` stands after the numbered ones, by its text.
     Repair(String),
-    // A queue entry, by its line.
+    // A queue entry, by its line, which names it; its rank is its first task's number ([`Ranked::key`]).
     Entry(usize),
     // An open task no queue line names, by its place among the feature's boxes.
     Unlisted(usize),
@@ -400,6 +396,8 @@ pub struct Ranked {
         usize,
         bool,
         String,
+        // the kind of source, then a queue entry's first task by number, then the source itself
+        (u8, usize),
         Source,
     ),
     // Why it stands where it does, for a refusal or a list.
@@ -524,6 +522,10 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             tier,
             prefer.is_empty() || w.key != prefer,
             w.key.clone(),
+            match &w.source {
+                Source::Entry(_) => (1, super::number(&w.tasks)),
+                other => (other.order().0, 0),
+            },
             w.source.clone(),
         ),
         why,
@@ -660,6 +662,14 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
     let mut out = Vec::new();
     let mut lands = crate::builder_queue::readings::Lands::new();
     let halves = half::open(g.reads.hand_ins());
+    let spent = half::spent(boards);
+    // a queue's task whose build half is in is offered whatever its feature's form, as its line was
+    keys.extend(
+        halves
+            .keys()
+            .filter(|t| spent.contains(*t))
+            .map(|(f, _)| (*f).to_owned()),
+    );
     for key in keys {
         let Some(dir) = dir_of(g.clone, &key) else {
             continue;
@@ -680,7 +690,10 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
         for (k, (id, title)) in open.iter().enumerate() {
             let is_perf = perf.contains(&format!("{key} {id}"))
                 || crate::builder_queue::perf::performance(id, title, &plan);
-            let quiet = names.get(key.as_str()).is_some_and(|l| l.contains(id))
+            let task = (key.as_str(), id.as_str());
+            let closing = halves.contains_key(&task);
+            let quiet = (names.get(key.as_str()).is_some_and(|l| l.contains(id))
+                && !(closing && spent.contains(&task)))
                 || g.held
                     .iter()
                     .any(|t| t.feature == key && t.tasks.contains(id))
@@ -688,10 +701,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
             // an open task dropped here is said, with why; a feature not put forward by the one condition that holds it back
             let why = if quiet {
                 None
-            } else if let Some(commit) = halves.get(&(key.as_str(), id.as_str())) {
-                // its build half is handed in: never offered as a second one, even where its commit's ref is gone
-                Some(half::why(&key, id, commit))
-            } else if !(forward(&key) || classed(&format!("{key} {id}"))) {
+            } else if !(closing || forward(&key) || classed(&format!("{key} {id}"))) {
                 // set down is said only where its log says so, each other cause by its own name
                 let held = super::unqueued::not_forward(
                     &g.reads.spec(&dir, "spec.md"),
@@ -714,7 +724,12 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
             if quiet || why.is_some() {
                 continue;
             }
-            out.push(unlisted_work(g, &key, (k, id, title), is_perf));
+            let mut work = unlisted_work(g, &key, (k, id, title), is_perf);
+            if closing {
+                // never a second build half, even where its commit's ref is gone
+                work.command = half::command(&key, id);
+            }
+            out.push(work);
         }
     }
     out

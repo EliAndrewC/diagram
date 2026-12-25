@@ -57,6 +57,7 @@ pub mod task_view;
 pub mod tasks;
 pub mod touch;
 pub mod waits;
+pub mod work_type;
 
 // What a `**Status**:` value begins with when a feature is closed without every task ticked.
 pub const CLOSING: [&str; 3] = ["done", "superseded by", "withdrawn"];

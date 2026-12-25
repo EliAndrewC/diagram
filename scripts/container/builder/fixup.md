@@ -16,6 +16,7 @@ batch goes on without you, the conflict stands in your tree. Resolve each file s
 same command again. Change nothing else there: a new fix is the batch's next fix-up's. Past the context cap, leave it: the taking of
 main makes the merge after the landing. WHY: `staging` lacked main 1,021 minutes over 48 such conflicts, each mended by a fresh builder.
 
+<!-- PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first -->
 FIX-UPS ALREADY ON STAGING FIRST (477 T599): a `HEAD START` line naming a fix-up the lane's end carried onto `staging` that
 your batch lacks is taken first (`git cherry-pick -n`), then the red is run again BEFORE you fix anything: fix only what still
 stands. WHY: on 2026-12-16 lane-530's fix-up r558 made lane-529's r557 again, and taking main into `staging` stopped on all five
@@ -28,6 +29,7 @@ of their time in their own checks (468 T220). Run `make lint-fix CRATE=<dir>` ov
 leaves: `make crate-checks` itself runs that step first, then the tests, then coverage, and stops at the first red (468 T230: lane-217's
 fix-up ran 11.7 min, coverage green, then red on rustfmt alone), so a lint or format red costs seconds, not a coverage build.
 
+<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender -->
 A FUNCTION TOO LONG IS SPLIT BY ITS STEPS (497 T37; the GM, 2026-12-19: "shouldn't we split it up, rather than make a small edit to put
 it just barely under the limit?"): for a `too_many_lines` red, name the function's steps and give each its own function. `make lint-fix`
 and `make crate-checks` open by asking it of your tree, with no compile: the function the batch holds past 100 lines, and each one you

@@ -23,8 +23,8 @@ fn closing(root: &std::path::Path) {
         "- [ ] T05 the work given every builder\n",
     );
     put(
-        root,
-        "docs/settings/builder-policy.txt",
+        &common_of(root),
+        "pool-features.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
 }

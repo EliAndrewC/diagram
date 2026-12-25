@@ -1,0 +1,44 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/process-decisions/part-9.md",
+      "citation": "<!-- PROCESS: UNATTENDED_RUN_STOP_RULES.window_only_when_gm_sets_it -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/NEW_TASKS_COUNTED_BY_KIND/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/process-decisions/part-9.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
+      "name": "docs/process/process-decisions/part-9.md"
+    },
+    {
+      "file": "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
+      "name": "specs/470-builder-throughput/gm-review.jsonl"
+    },
+    {
+      "file": "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
+      "name": "477 T268"
+    },
+    {
+      "file": "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
+      "name": "528 T91"
+    },
+    {
+      "file": "docs/process/UNATTENDED_RUN_STOP_RULES/ident.json",
+      "name": "docs/process/process-decisions/part-9.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/process-decisions/part-9.md",
+      "rule": "UNATTENDED_RUN_STOP_RULES.window_only_when_gm_sets_it"
+    }
+  ]
+}

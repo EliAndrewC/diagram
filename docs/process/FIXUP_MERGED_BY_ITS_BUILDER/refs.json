@@ -6,25 +6,45 @@
       "citation": "// PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in, FIXUP_MERGED_BY_ITS_BUILDER.batch_never_waits, FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders, FIXUP_MERGED_BY_ITS_BUILDER.main_taken_as_backstop"
     },
     {
+      "file": "rust/gate/crates/task_base/src/carried.rs",
+      "citation": "// PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
+      "citation": "// PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first"
+    },
+    {
       "file": "scripts/container/builder/fixup.md",
       "citation": "<!-- PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders -->"
     },
     {
       "file": "scripts/container/builder/fixup.md",
       "citation": "<!-- PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in -->"
+    },
+    {
+      "file": "scripts/container/builder/fixup.md",
+      "citation": "<!-- PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first -->"
     }
   ],
   "named_by": [
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "rust/gate/crates/land_hand_in/src/hand_in/fixup/merge.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/fixup_merge.rs",
     "rust/gate/crates/lane/src/flow/tests/fixup_merge.rs",
+    "rust/gate/crates/task_base/src/carried.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
     "scripts/container/builder/fixup.md"
   ],
   "names": [
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
+      "name": "477 T599"
+    },
     {
       "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
       "name": "497 T42"
@@ -38,8 +58,20 @@
       "name": "528 T38"
     },
     {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
+      "name": "528 T57"
+    },
+    {
       "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/fixup/merge.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs"
     },
     {
       "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/ident.json",
@@ -92,12 +124,28 @@
       "rule": "FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders"
     },
     {
+      "file": "rust/gate/crates/task_base/src/carried.rs",
+      "rule": "FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
+      "rule": "FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
+      "rule": "FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first"
+    },
+    {
       "file": "scripts/container/builder/fixup.md",
       "rule": "FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders"
     },
     {
       "file": "scripts/container/builder/fixup.md",
       "rule": "FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in"
+    },
+    {
+      "file": "scripts/container/builder/fixup.md",
+      "rule": "FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first"
     }
   ]
 }

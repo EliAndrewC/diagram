@@ -24,7 +24,7 @@ use super::{at_work, held_idle_in, own_work};
 
 // How many times a stopped task is briefed again in its held tree before its restart is judged, the lane's `dispatch::run::RESUMES`: a
 // guess, resting on two tasks that each needed one fresh builder.
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub const RESUMES: usize = 2;
 
 // How old, in seconds, the last brief must be for a tree with no builder and no recorded end to read as stopped: a guess. The stand-in and

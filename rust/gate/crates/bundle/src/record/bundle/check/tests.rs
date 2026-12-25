@@ -675,6 +675,7 @@ fn a_quote_check_bundle_whose_quote_helper_fails() {
     );
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.stale_tree_bundle_refused.
 // A tree behind `develop` on a file it bundles is refused and the bundle not left; `develop` ahead elsewhere, or the tree holding
 // `develop`'s words already, bundles.
 #[test]

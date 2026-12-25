@@ -1,4 +1,4 @@
-// How many tasks have landed on `origin/main`, read from the boxes of the task files. A task has landed where:
+// How many tasks have landed on `develop`, read from the boxes of the task files. A task has landed where:
 // - its open box (`- [ ] T<n> `) left its feature's `tasks.md`, or a part of it, in a commit that added no open box of that id back; and
 // - a ticked box of that id (`- [x] T<n> `, not marked `Withdrawn`) was added under the same feature by any commit read, whether the
 //   box was ticked in place or moved to an archive part.
@@ -141,6 +141,7 @@ fn commits(log: &str) -> Vec<Commit> {
     out
 }
 
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box
 // The tasks a log `args` printed landed, read from the day `since` where one is given.
 #[must_use]
 pub fn landed(log: &str, since: Option<&str>) -> usize {

@@ -1,0 +1,151 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.owed_not_refused -->"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed, DECISION_REMEASURED_AT_TRIGGER.owed_not_refused"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_PRE_REVIEW/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
+    "docs/process/process-idents/part-1.md",
+    "docs/process/process-idents/part-2.md",
+    "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "479 T05"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "479 T40"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "490 T14"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "511 T09"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "528 T77"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-25T08-09-32Z/commands.txt",
+      "name": "docs/process"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.owed_not_refused"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.owed_not_refused"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.owed_not_refused"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.owed_not_refused"
+    }
+  ]
+}

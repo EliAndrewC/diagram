@@ -1,0 +1,16 @@
+# at f7b9607b3b, 2026-12-25; the session transcripts on this machine, agents started since 2026-12-14, once 477 T389, T390, T435 and T508 had landed
+# rounds.tsv: a spec-amend's message in a later round, its kind, seconds to the reply opening COMMIT: or NOT SETTLED:, resumed or fresh
+agents() { find ~/.claude/projects -path '*subagents*' -name '*.meta.json' -newermt 2026-12-14 -print0 | xargs -0 grep -l "\"agentType\":\"$1\"" | sed 's/\.meta\.json$/.jsonl/'; }
+agents spec-amend | while read -r t; do jq -r -s 'def ts: sub("\\.[0-9]+Z$";"Z")|fromdateiso8601;
+  [.[]|select(.timestamp!=null)] as $r
+  | [range(0;$r|length)|select($r[.].type=="user" and ($r[.].message.content|type)=="string")] as $u
+  | $u[] as $i | $r[$i].message.content as $c
+  | (if ($c|test("(?i)apply (this|the) spec-fidelity verdict")) then "LATER" elif ($c|test("spec-fidelity returned FAITHFUL")) then "RECORD" else empty end) as $k
+  | ([$r[$i:][]|select(.type=="assistant" and any(.message.content[]?;.type=="text" and (.text|test("(^|\n)(COMMIT|NOT SETTLED):"))))][0].timestamp) as $e
+  | select($e!=null) | [$r[$i].timestamp,$k,(($e|ts)-($r[$i].timestamp|ts)),(if $i==$u[0] then "fresh" else "resumed" end)]|@tsv' "$t"; done | sort > rounds.tsv
+# replies.tsv: each spec-cycle's report line, one a cycle and time
+agents spec-cycle | while read -r t; do jq -r --arg a "$(basename "$t" .jsonl)" 'select(.type=="assistant")|.timestamp as $s|.message.content[]?|select(.type=="text")
+  | (.text|gsub("\n";" ")|capture("(?<l>spec-cycle [0-9]+: (FAITHFUL|STOPPED).*)")?.l) | [$a,$s,.]|@tsv' "$t"; done | sort -u > replies.tsv
+# the stops of replies.tsv were then read by hand and sorted by cause; the figures are counts.tsv's
+awk -F'\t' '$2=="LATER"&&$4=="resumed"{print $3}' rounds.tsv | sort -n    # and each other pair of kind and resumed or fresh, its median taken
+grep -o 'later words [a-z]*' replies.tsv | sort | uniq -c

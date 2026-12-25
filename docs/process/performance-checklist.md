@@ -1,5 +1,5 @@
 # Performance work - the checklist
-<!-- PROCESS: GUESS -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->
 
 Load this file when: you plan, build or review a change whose goal is speed - any performance task, at any tier.
 
@@ -23,12 +23,11 @@ any before-and-after wall time, read with the host's load beside it. The Tools t
   alternated, best of a few, the spread shown - and read the totality of what was done. Time falling with
   calls confirms the work. Calls falling while time does not, across several comparisons, is a finding: it changes what you
   try next. It is never a failed check, and a single run proves nothing either way.
-- **The GM's words**: "timings are not a gate, but improving timings is the goal of any performance improvement ticket" (2026-10-27,
-  feature 435); "keep recording the timings, but completely stop using timings as a gate on anything ... the call counts themselves
-  are the thing that we are gating on, because as you say, that is consistent" (2026-10-26, feature 427 T03); "we don't actually do the
-  perf review as part of our normal process for landing on main. We flag it if it looks like it is getting slower with the usual
-  caveats about maybe it's just under load ... it doesn't need to be a gate anymore" (2026-10-11, feature 375 amendment 5). His
-  separate ruling of 2026-08-30 stands beside them: a make target's run past its ceiling fails (`TARGET_TIME_RATCHETED`).
+- **The GM's words**: better timings are the goal of every performance ticket and never a gate (2026-10-27, `F435/request.md`,
+  "Feature 435 - the GM's request, verbatim"); timings are still recorded, and the call counts are what is gated (2026-10-26,
+  `F427/request.md`, "4. Decisions on the session's suggestions (2026-10-26)"); no perf review at a landing on main, a slowdown
+  flagged with its caveats (`F375/request.md`, "Amendment 5 (2026-10-11, the same later session)"). His separate ruling of
+  2026-08-30 stands beside them: a make target's run past its ceiling fails (`TARGET_TIME_RATCHETED`).
 - **A feature that touches a generator records the counted work of each stage it changes twice**: before it changes anything, and again
   before it ships (the GM, 2026-08-23; `make work-budget`, `make budget-sheets`). The plan template's table asks it; no check does.
 - **This checklist keeps the steps; it is not the goal.** Each item is a question a good performance change answers. Answer
@@ -43,6 +42,7 @@ the time, and it costs readability. Combining functions to lower the count is po
 
 ## The questions (answer each in the task's plan, in a sentence or two)
 
+<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->
 1. **Where does the time go, and does anything wait on it?** (the GM, 2026-12-23, RN-243) Say of each figure whether the work
    waits on it, it runs beside the work, or that was not measured; rank by the first and never add the kinds. Minutes cut from what
    runs beside the work save no time, though they may save memory, CPU or tokens. Then, not only the calls: the wall time of the

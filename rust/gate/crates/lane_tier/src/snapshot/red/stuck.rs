@@ -35,6 +35,7 @@ const MOST: usize = 8;
 
 // The stuck change `chain` still holds: the newest owed line of the tier whose `stuck` names one of its commits (its id, change,
 // trigger).
+// PROCESS: LANE_CARRIED_PAST_A_STICK.stuck_run_whole
 pub(crate) fn standing(lane: &[Value], chain: &[String]) -> Option<(String, String, String)> {
     lane.iter()
         .rev()
@@ -134,6 +135,7 @@ fn said(sources: &[String]) -> String {
 
 // Step 1: the bisection ended on `bad`, which it cannot eject - its sources named, the arbiter asked once, the one owed line
 // written with its `stuck` mark.
+// PROCESS: LANE_CARRIED_PAST_A_STICK.stuck_run_whole
 pub(super) fn first(
     t: &Tier,
     snap: &Snap,
@@ -186,6 +188,7 @@ pub(super) fn first(
 
 // Step 2: a red snapshot whose chain holds the stuck change `stuck` (its first id, change, trigger) - not bisected, its sources
 // named on its one owed line.
+// PROCESS: LANE_CARRIED_PAST_A_STICK.stuck_run_whole
 pub(super) fn again(
     t: &Tier,
     snap: &Snap,

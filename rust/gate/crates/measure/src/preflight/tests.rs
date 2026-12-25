@@ -511,6 +511,7 @@ fn the_command_line_runs_the_snapshot() {
 }
 
 // Asserts GATE_PREFLIGHT_FIRST.cheap_first.
+// Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
 #[test]
 fn the_phase_runs_its_steps_and_ends_clean() {
     let root = repo("pf-steps");

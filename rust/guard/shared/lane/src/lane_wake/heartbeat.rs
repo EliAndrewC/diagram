@@ -263,6 +263,7 @@ pub fn stall(common: &Path, now: f64, bound: f64) -> Option<Stall> {
 pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
     let common = r.common();
     let (develop, moved) = develop_moved(common)?;
+    // PROCESS: VALIDATION_STOPS_APART.no_stall_said
     let parked = crate::validation::off(common);
     let open: Vec<Batch> = r
         .batches()

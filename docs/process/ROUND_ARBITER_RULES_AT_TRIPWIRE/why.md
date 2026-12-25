@@ -15,8 +15,7 @@ bullet's return.
   the arbiter's own tooling fix after a stage's rounds 9 to 14 ran on past a binding accept, 33 minutes of dispatches, so its
   rounds are counted by its recorded verdicts and an accept refuses the next. A capped round is the unit's own: a repair
   section's rounds count from its own heading, and a FAITHFUL ends a spec review's pass, since the cap is meant for a spec's
-  first writing and work under way changes specs already accepted. The prompt's owed line leaves out a page's round, which the
-  session at work on the page meets at its next check and rules, and names a pop-up's once its page queue ends. The rule
+  first writing and work under way changes specs already accepted. The rule
   covers the checks that count rounds; why no other check is capped, no source says. Instead of the refused round: build the
   bundle and dispatch `round-arbiter`, and work elsewhere until it rules.
 - **`quote_fix_held`: a fix that keeps failing is a loop.** Of question 0251's six quote-check passes, the GM ruled that a fix
@@ -58,6 +57,25 @@ bullet's return.
   trip it over a small change; no source weighs that. It holds the kinds it counts, the only ones whose dispatch asks it, and
   one feature's, because the trigger is filed under the feature active when it trips. After any ruling it fires again only
   once `CASCADE_MIN` more dispatches still pass the ratio.
+- **`batch_bar_tripped`: a batch that keeps failing is a loop too.** One batch ran 14 times in two hours. What counts is a
+  red attempt that names the content it ran on: a gate refused by the lock or the disk floor, one killed, or a change tried
+  alone judged nothing of the batch, and counting them stopped a search for the red change before it ended. `RUNS`, 6, is a GUESS:
+  in that batch the first refusal came at the fourth attempt and every later one repeated an earlier. `MINUTES`, 90, is a GUESS
+  no source sizes. The count starts again only at an ejection after the stop, since that is the ruling acted on and what it leaves
+  deserves runs of its own. The runner asks by itself, so that the ask names the attempts once, and a restart finds it asked.
+  The supervisor restarts no runner for a batch at the bar. Instead of another run: get the ruling and act on it.
+- **`assessment_dispute_capped`: two judges can answer each other without end.** An assessor may pass everything or always find
+  fault, so a third party ends the exchange. The ruling's `continue` upholds the assessor, `accept` the author, and
+  `process-fault` neither. `DISPUTE_CAP`, 2, is a GUESS, no dispute yet measured. Once asked, the item takes no more answers.
+- **`owed_trigger_named`: a trigger nobody is told of waits.** One stood about 7 hours while every prompt said none was due. The
+  line holds nothing. It leaves out what another rules: a builder's put-back holds that builder alone, and a builder asks for its own
+  plan review's ruling. A page's round is met at the page's next check by the session at work on it, and a pop-up's by its queue,
+  so that one is named once the queue ends. Naming 3 is the owed list's own count, which no source sizes.
+- **`ruled_in_named_feature`: a ruling's open fix holds the feature it is filed in.** An ask about one feature, filed in the active
+  one, had every tick there refused until another feature's task made the fix; one filed in a closed feature kept its folder from
+  being filed. A misspelled name is refused, since read as no name it would be ruled in the active feature. A lane batch's ask is
+  the lane's feature's, and is not held to the active one. A trigger owed under a feature is ruled there. No escape: name the
+  feature in `SUBJECT` or `F=`.
 - **`ruling_binds`: one ruling, or the arbiter is shopped.** The session can neither re-dispatch a trigger for another answer
   nor overrule an accept: `continue` lifts the cap one round, `accept` closes the unit with what is left filed, and
   `process-fault` stops the unit with its fault as a tooling fix. `AS=round-arbiter` is a declaration, recorded, not a proof.
@@ -76,3 +94,10 @@ bullet's return.
   review, and the feature's closing check holds it too. A fix whose task a builder holds, or that is prioritized, is not lost,
   so it leaves the feature's other ticks alone. A fix with no task being worked holds them all, since nothing else would bring
   it back, and so does one whose task closed without settling it. No escape: make or decline it.
+- **`fix_state_in_tracked_row`: the row travels with the work.** Kept outside the branches, a fix would read open on a branch that
+  holds its hand-in, and done after that hand-in was ejected. A fix made in one task and carried by another's hand-in has a pending
+  row, filed onto `staging`, which holds until that task is ticked in the same tree. No escape: hand the fix in with its trigger.
+- **`work_a_fix_refuses_waits`: work that cannot be handed in is not built.** One repair was briefed three times and built nothing
+  new, while the task that would make the fix found no tree, the count taken up by the builders waiting on it. So the one waits
+  and the other passes the count. It asks what `fix_held` asks: work the fix would not refuse, a repair that carries it or a
+  task beside one being worked, is offered as usual. No escape: build the fix.

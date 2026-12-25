@@ -42,6 +42,7 @@ fn bundle(dir: &Path, key: &str, body: &str) -> (Option<String>, String) {
     )
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.cited_request_in_bundle.
 #[test]
 fn a_task_line_citing_another_feature_s_request_brings_it_in() {
     let (_root, dir) = features();
@@ -53,6 +54,7 @@ fn a_task_line_citing_another_feature_s_request_brings_it_in() {
     assert!(manifest.contains("`request-998.md`"), "{manifest}");
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.cited_request_in_bundle.
 #[test]
 fn a_block_citing_it_by_possessive_or_path_brings_it_in() {
     let (_root, dir) = features();
@@ -66,6 +68,7 @@ fn a_block_citing_it_by_possessive_or_path_brings_it_in() {
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.cited_request_in_bundle.
 #[test]
 fn our_own_request_and_an_uncited_one_bring_in_nothing() {
     let (_root, dir) = features();
@@ -76,6 +79,7 @@ fn our_own_request_and_an_uncited_one_bring_in_nothing() {
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.cited_request_in_bundle.
 #[test]
 fn a_cited_feature_with_no_directory_is_said_in_the_manifest() {
     let (_root, dir) = features();
@@ -85,6 +89,7 @@ fn a_cited_feature_with_no_directory_is_said_in_the_manifest() {
 }
 
 // A cited feature in the new specs layout is found there, by number or by its new path, and named by where it stands.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.cited_request_in_bundle.
 #[test]
 fn a_cited_feature_in_the_new_layout_is_brought_in() {
     let (root, dir) = features();

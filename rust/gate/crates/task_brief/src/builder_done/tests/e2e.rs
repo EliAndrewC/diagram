@@ -232,6 +232,7 @@ fn ejected(root: &Path, sha: &str) {
 // An ejected change's repair entry is the next dispatch, ahead of a queue entry that is ready. Its brief names the gate's output and
 // the change, its handout builds on the ejected commit, and its done answers the entry (`repair_of`) and supersedes the ejected ref,
 // after which no command offers it again.
+// Asserts EJECTED_COMMITS_ONE_REPAIR.briefed_as_its_repair.
 #[test]
 fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answered_by_its_done() {
     let (dir, root, mut e, b1) = held("done-repair", "T01");

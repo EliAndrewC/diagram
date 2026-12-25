@@ -19,8 +19,6 @@ together.
   cuts. A dispatch of a unit still due in its batch, or due by the landing, opens no new batch.
 - `landing_due`: the pointer to the current feature is not cleared when that feature closes, so a closed feature counts as none, and
   its glyphs are checked once, at the landing, where every glyph unit is owed an answer.
-  - A hamlet's units are set aside at `rust-only` by `PORT_DEFERRED_REVIEWS_RECORDED`, which records them to be owed later: while the
-    hamlet's stages are iterated in Rust alone its map is information, and no landing waits on it.
   - A fault of the code: the mark is one file for all the trees, naming one feature. Another feature's refused push overwrites it and
     any clean push removes it, so a unit can go back to waiting before its own push is clean. A push refused again marks it again.
 - `other_checks_unheld`: the yield above was the glyph check's alone; the others are due as soon as they are owed.

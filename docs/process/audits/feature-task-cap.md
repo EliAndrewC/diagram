@@ -22,6 +22,7 @@ task in a Closed feature, naming its successors from the spec's `**Successors**:
 its cap is left open and only stops taking tasks: its successor takes the new ones, it closes when its own are done, and nothing is
 moved (494 T99; the GM, 2026-12-19, `specs/494-lane-builder-followups-5/request.md`, "a feature at its task cap is left open, not
 closed", setting aside 489 FR-013's preference for closing it and moving its open tasks). `make task-move` stays for a feature the
-GM asks to close. The number is the GM's, unmeasured, held "until the process
-reviewer is able to take a systematic look at this"; its first audit is that reviewer's ruling (RN-199), which may set another
-number, a byte cap in its place, or none once tasks live in files of their own.
+GM asks to close. The number is the GM's, unmeasured, held until the process reviewer looks at it
+(`F489/request/01-2026-12-16-close-out-a-long-lived.md`, "2026-12-16: close out a long-lived feature, a
+100-task cap until the process reviewer looks"); its first audit is that reviewer's ruling (RN-199),
+which may set another number, a byte cap in its place, or none once tasks live in files of their own.

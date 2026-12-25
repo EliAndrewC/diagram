@@ -70,7 +70,7 @@ must not be stranded and a later check must not meet a claim it cannot verify:
 
 - split along TOPICS, never along the entry's own parts: a finding stays with the decision it drove and the
   departures that qualify it, because a check of the decision needs its finding;
-- each part is a question a reader would ask from the map, with its own `Sources:` line and its own notes - a note
+- each part is a question a reader would ask from the map, with its own notes - a note
   moves with the sentence that cites it, and no note is in two places;
 - the sentences that join the parts POINT - a link and what the other question is about - and never restate the
   other part's evidence: a restatement is an unfootnoted claim to a check that reads one part alone (the first split

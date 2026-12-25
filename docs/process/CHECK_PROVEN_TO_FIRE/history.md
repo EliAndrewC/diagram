@@ -1,3 +1,10 @@
+## The floors of the scans of the repository (2026-12-25, 528 T68)
+
+- **Weighed**: where the six floors belong: this decision, or one of the scans' own.
+- **Taken**: `subjects_counted`, the same rule: a scan that finds too few has judged too little to be believed.
+- **Rejected**: an ident of their own: a floor would be weighed again only with the rule that a check counts its subjects.
+- **Reopens**: a floor that refuses a tree with nothing lost from it.
+
 ## A check that said it read the live maps (2026-08-30, 162)
 
 - **Weighed**: the test read again, against a count of the files it judged.

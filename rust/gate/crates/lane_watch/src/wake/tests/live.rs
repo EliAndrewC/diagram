@@ -29,6 +29,7 @@ pub(super) fn run_live_at(
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        heartbeat: None,
         settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
@@ -357,6 +358,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
 
 // With the switch `validation` `off` the runner parks an open batch, so that it writes no line by design, and restarts no fix-up
 // builder. The wait reads a parked batch as no stall, silent or awaiting its fix-up, and says each again once the switch is on.
+// Asserts VALIDATION_STOPS_APART.no_stall_said.
 #[test]
 fn validation_off_reads_a_parked_batch_as_no_stall() {
     let t = told::dir("lane-wake-validation");

@@ -35,3 +35,10 @@ no work. Each rule here takes out one such false reading.
   alone. An estimate errs either way: of the two on record one ran half as long again as the clock, the other over three times. It
   covers a task's time, since both were that; no source says whether it reaches further. No check holds it: a typed figure looks
   the same as a computed one.
+- `blocking_told_apart`: builders, reviews and background runs overlap, so their summed minutes say nothing of what held a task up, and
+  a cut in minutes that run beside the work saves no time. One audit gave each builder step a single figure with both in it, and the
+  GM was told on it that reviews of plans cost 10 to 14 hours a day, where the wait for one had a median of 1.0 minute. A figure
+  nobody measured is said to be so, since a guess at its kind would mislead in the same way. The list covers the reports of `l7r-gate
+  measure`, `make review-cost` and `make test-times`. No check reads a checklist or an audit entry, and an entry written before the
+  rule states its kinds when it is next audited. What makes a minute blocking is a decision of its own
+  (`docs/process/process-decisions/part-3.md`, "What counts as blocking time").

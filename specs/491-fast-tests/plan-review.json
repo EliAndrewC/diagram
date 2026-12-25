@@ -1302,6 +1302,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T25 (last_run_hooks)": {
+   "sha256": "3cdd8948e747e7ad25f28cb7a61e0212137d4ed56baa6cfd6d8086bcda8e1769",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "0ac14f1117ad626d4bf72e6a7d6237f25d5e7fee4e7cab22d9e402979e42937f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "cc0e47c57fda045600f6c77f3580792c38f6cc87b02298f6d324587191188687",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9107,6 +9125,130 @@
      "why": "Leaves no test unfixed on the builder's own word."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T25 (last_run_hooks)",
+    "### T25 Approach (checklist part A)",
+    "### T25 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-2",
+     "summary": "last-run.sh's decisions become functions with a main that runs only when the file is executed; the second look's pause becomes a knob with its value unchanged",
+     "class": "within",
+     "why": "Puts the decisions where they can be asked on values, which is what the task and FR-001 ask; no production value or behavior moves (FR-004)."
+    },
+    {
+     "id": "T25-3",
+     "summary": "The script stays a shell script, not ported to Rust",
+     "class": "within",
+     "why": "The GM asked for fast tests, not a port. The stated reason (it must answer before its tree has any built tool) is a functional need, and the real runs and waits are removed either way."
+    },
+    {
+     "id": "T25-4",
+     "summary": "Unit tests start one bash each, source the real script and ask a decision over a table with readings given as shell functions; decide is asked on the in-memory git",
+     "class": "within",
+     "why": "No git, make or detached run. The GM's bars are kept: over 100 ms rewritten, and item 7 gives any test over the lower bar a row with its reason, matching his 'probably anything over 10ms if that seems doable'."
+    },
+    {
+     "id": "T25-5",
+     "summary": "Five tests kept end to end, each with a comment saying why",
+     "class": "within",
+     "why": "At the cap of five in FR-003 and D4. Each named one needs a real signal, watch, Makefile line, rewriting check or real git output that supplied values cannot show."
+    },
+    {
+     "id": "T25-6",
+     "summary": "Two lane flow tests and one rustc test that also run the script are left unchanged",
+     "class": "within",
+     "why": "T25 is the last_run_hooks module; D4 counts the flow test apart and the rustc one is T50's kept test. Nothing in T25's own list of 32 is left out."
+    },
+    {
+     "id": "T25-7",
+     "summary": "The map and kept list go in kept-slow/T25.tsv: a row for each test over the lower bar and each removed test, naming the test that now checks its decision",
+     "class": "within",
+     "why": "Carries what FR-004 and D4 require; only the file's place differs from D4's plan/map-<module>.tsv."
+    },
+    {
+     "id": "T25-perf",
+     "summary": "Before and after are the module's serial seconds by the census's command, in the task's report and the head of kept-slow/T25.tsv",
+     "class": "within",
+     "why": "The serial-seconds half of FR-006. The section does not claim to drop the tier's minutes and split or FR-002's measured branch coverage, so both still bind."
+    },
+    {
+     "id": "T25-exits",
+     "summary": "Green is every test under the bar or named with its reason; red is recorded and set down, a claim of impossibility ruled by the arbiter; budget one hand-in",
+     "class": "within",
+     "why": "The task line's own terms; no test may be left slow without a stated reason."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T25 (last_run_hooks)",
+    "### T25 Approach (checklist part A)",
+    "### T25 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-2",
+     "summary": "last-run.sh's decisions become functions that a main runs only where the file is run, not sourced; the second look's pause becomes a knob at its present value",
+     "class": "within",
+     "why": "FR-001's decisions asked on a description of the state, applied where the decisions are made; the constant does not move."
+    },
+    {
+     "id": "T25-3a",
+     "summary": "The script stays a shell script, not ported to Rust; no message, exit or file changes",
+     "class": "within",
+     "why": "FR-004 asks for behavior unchanged; neither the request nor the spec asks for a port, and the reason given (it answers before its tree has a built tool) keeps what it does today."
+    },
+    {
+     "id": "T25-3b",
+     "summary": "The function named cut, which hid the program of that name, is renamed, so a followed end that nothing moved is told as it stands: a green is not asked once more, a red is not said to be perhaps mended",
+     "class": "within",
+     "why": "A wrong outcome (a green re-run and a red mistold with no file changed) mended when found, as the GM's fix-as-we-go rule of 2026-11-18 asks. FR-004's 'behavior is unchanged' protects what the module is meant to do, which CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run states and the fault broke. It is declared, and a test shown red on the old script holds it. It takes away nothing asked for."
+    },
+    {
+     "id": "T25-3c",
+     "summary": "Short lists are sorted and one-line files read by the shell itself; the earlier text's promise that no key changes is dropped",
+     "class": "within",
+     "why": "Fewer program starts is the request's purpose. An internal key that differs from the old script's is a difference, not a defect, so long as the same ask gives the same key."
+    },
+    {
+     "id": "T25-4",
+     "summary": "Unit tests source the real script, one bash a test, over a table of cases with the readings given as shell functions; the guard's decide is asked on the git held in memory",
+     "class": "within",
+     "why": "FR-001 bars git and make subprocesses from unit tests, not bash; the readings are handed in as values, as the task line asks, and any test still over the lower bar is owed its row and reason (T25-7)."
+    },
+    {
+     "id": "T25-5",
+     "summary": "Five end-to-end tests kept in tests/e2e.rs, each with a comment saying why",
+     "class": "within",
+     "why": "FR-003 and D4: at most KEPT_E2E (5) a module, in its e2e module, each with its reason."
+    },
+    {
+     "id": "T25-6",
+     "summary": "Two lane flow tests that run the script whole and one rustc test that runs its --state are left as they are",
+     "class": "within",
+     "why": "D4 counts the flow test apart from every module, and the third is another task's kept test; T25's line names last_run_hooks alone."
+    },
+    {
+     "id": "T25-7",
+     "summary": "The map is kept-slow/T25.tsv: a row for each test over the census's lower bar with its reason, and one for each removed test naming what checks its decision now",
+     "class": "within",
+     "why": "FR-004, SC-002 and D4 ask for exactly these rows; the lower bar is the GM's 10 ms."
+    },
+    {
+     "id": "T25-exits",
+     "summary": "One hand-in; on red the failure is recorded and the task set down, a claim that it cannot be done going to the arbiter; the after timing is taken by the census's command when built",
+     "class": "within",
+     "why": "Drops no test from the work and keeps FR-006's before and after."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -13117,6 +13259,68 @@
      "summary": "On failure the result is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
      "class": "within",
      "why": "Leaves no test unfixed on the builder's own word."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T25": {
+   "section_sha256": "34b0c152b08606915e1e895c89a37d3429bc303e8e8c53b3fef8d7d3be5cd6fb",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T25-2",
+     "summary": "last-run.sh's decisions become functions that a main runs only where the file is run, not sourced; the second look's pause becomes a knob at its present value",
+     "class": "within",
+     "why": "FR-001's decisions asked on a description of the state, applied where the decisions are made; the constant does not move."
+    },
+    {
+     "id": "T25-3a",
+     "summary": "The script stays a shell script, not ported to Rust; no message, exit or file changes",
+     "class": "within",
+     "why": "FR-004 asks for behavior unchanged; neither the request nor the spec asks for a port, and the reason given (it answers before its tree has a built tool) keeps what it does today."
+    },
+    {
+     "id": "T25-3b",
+     "summary": "The function named cut, which hid the program of that name, is renamed, so a followed end that nothing moved is told as it stands: a green is not asked once more, a red is not said to be perhaps mended",
+     "class": "within",
+     "why": "A wrong outcome (a green re-run and a red mistold with no file changed) mended when found, as the GM's fix-as-we-go rule of 2026-11-18 asks. FR-004's 'behavior is unchanged' protects what the module is meant to do, which CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run states and the fault broke. It is declared, and a test shown red on the old script holds it. It takes away nothing asked for."
+    },
+    {
+     "id": "T25-3c",
+     "summary": "Short lists are sorted and one-line files read by the shell itself; the earlier text's promise that no key changes is dropped",
+     "class": "within",
+     "why": "Fewer program starts is the request's purpose. An internal key that differs from the old script's is a difference, not a defect, so long as the same ask gives the same key."
+    },
+    {
+     "id": "T25-4",
+     "summary": "Unit tests source the real script, one bash a test, over a table of cases with the readings given as shell functions; the guard's decide is asked on the git held in memory",
+     "class": "within",
+     "why": "FR-001 bars git and make subprocesses from unit tests, not bash; the readings are handed in as values, as the task line asks, and any test still over the lower bar is owed its row and reason (T25-7)."
+    },
+    {
+     "id": "T25-5",
+     "summary": "Five end-to-end tests kept in tests/e2e.rs, each with a comment saying why",
+     "class": "within",
+     "why": "FR-003 and D4: at most KEPT_E2E (5) a module, in its e2e module, each with its reason."
+    },
+    {
+     "id": "T25-6",
+     "summary": "Two lane flow tests that run the script whole and one rustc test that runs its --state are left as they are",
+     "class": "within",
+     "why": "D4 counts the flow test apart from every module, and the third is another task's kept test; T25's line names last_run_hooks alone."
+    },
+    {
+     "id": "T25-7",
+     "summary": "The map is kept-slow/T25.tsv: a row for each test over the census's lower bar with its reason, and one for each removed test naming what checks its decision now",
+     "class": "within",
+     "why": "FR-004, SC-002 and D4 ask for exactly these rows; the lower bar is the GM's 10 ms."
+    },
+    {
+     "id": "T25-exits",
+     "summary": "One hand-in; on red the failure is recorded and the task set down, a claim that it cannot be done going to the arbiter; the after timing is taken by the census's command when built",
+     "class": "within",
+     "why": "Drops no test from the work and keeps FR-006's before and after."
     }
    ],
    "verdict": "CLEAR"

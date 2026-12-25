@@ -1,0 +1,59 @@
+# 491 T25: last_run_hooks (rust/guard/builders; rust/guard/session at the census). Before: 38 tests in 391 s one at a time, 37 of 100 ms or more, one pass, load 79 to 54. After: 30 tests in 15.6 s, 5 of 100 ms or more and 17 of 10 to 99 ms, the lesser of three passes, load 74 to 66. Both by the census's run-binaries.sh (its binary given this module's name as a filter) and tests-tsv.sh, 2026-12-25. Milliseconds below are after. Names stand under `guards::last_run_hooks::tests::`; a removed test's row names what checks its decision now
+test	status	ms	why, or checked by
+e2e::a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask	kept	8449	real processes (plan D4): a session of its own that outlives its killed call, followed, kept and told, is the kernel's to show; five whole calls of the script
+e2e::a_followed_green_whose_text_moved_is_asked_once_more_and_kept_for_the_code_it_left	kept	3068	real processes (plan D4): the second ask is the script started over by itself, over a check that rewrites its own code
+e2e::what_git_says_moves_the_code_or_what_stands_beside_it	kept	1831	real git (plan D4): what an edit, a repack's longer names or a moved base does to the two hashes is git's to say, twelve readings
+e2e::a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words	kept	1042	real processes (plan D4): the words of the make above are read from /proc, by the real Makefile's line
+e2e::a_run_no_call_follows_ends_itself_once_its_code_moved	kept	871	real processes (plan D4): the run's own watch, its locks and its signal
+decisions::the_last_kept_check_is_told_with_its_exit_and_whether_the_code_stands	kept	49	one bash that sources the real script, and the few programs the decision itself starts
+decisions::a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line	kept	32	one bash that sources the real script, and the few programs the decision itself starts
+decisions::a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved	kept	26	one bash that sources the real script, and the few programs the decision itself starts
+decisions::a_hand_in_is_found_by_its_own_words_and_one_in_other_words_while_it_lives	kept	26	one bash that sources the real script, and the few programs the decision itself starts
+decisions::a_run_s_code_has_moved_only_where_two_looks_or_the_ask_say_so	kept	26	one bash that sources the real script, and the few programs the decision itself starts
+decisions::the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused	kept	25	one bash that sources the real script, and the few programs the decision itself starts
+decisions::a_crate_the_check_neither_names_nor_builds_is_set_apart	kept	23	one bash that sources the real script, and the few programs the decision itself starts
+decisions::the_state_a_check_says_is_read_three_times_before_it_is_unread	kept	22	one bash that sources the real script, and the few programs the decision itself starts
+decisions::crates_in_another_order_or_named_twice_are_the_same_ask	kept	18	one bash that sources the real script, and the few programs the decision itself starts
+decisions::a_hand_in_s_words_hold_what_was_exported_for_it_and_no_knob_of_a_check	kept	17	one bash that sources the real script, and the few programs the decision itself starts
+decisions::the_command_is_told_as_it_can_be_asked_again	kept	17	one bash that sources the real script, and the few programs the decision itself starts
+decisions::the_launcher_s_own_variables_are_no_knob_of_a_check	kept	13	one bash that sources the real script, and the few programs the decision itself starts
+a_builder_s_check_is_given_the_stand_in_and_an_escape_a_new_run	kept	13	a pool tree on disk, its git held in memory; the first of its process to read the guard's patterns
+decisions::the_last_kept_check_is_the_first_tier_s_or_a_later_red	kept	13	one bash that sources the real script, and the few programs the decision itself starts
+decisions::a_followed_end_is_told_by_what_moved_beside_its_code	kept	13	one bash that sources the real script, and the few programs the decision itself starts
+decisions::an_ask_follows_tells_leaves_stops_or_begins_by_how_the_last_run_stands	kept	11	one bash that sources the real script, and the few programs the decision itself starts
+decisions::a_file_is_code_unless_it_is_placed_beside_it	kept	11	one bash that sources the real script, and the few programs the decision itself starts
+a_second_grep_reads_the_first_run_s_output_and_the_session_is_told_once	removed	-	e2e::a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask (the second grep, the guard's word); decisions::a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line; tests::an_answer_from_a_kept_output_is_told_once
+an_edit_other_words_or_the_escape_runs_it	removed	-	decisions::the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused (FRESH=), ::the_launcher_s_own_variables_are_no_knob_of_a_check (a knob), ::an_ask_follows_tells_leaves_stops_or_begins_by_how_the_last_run_stands and ::a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line (the escape); e2e::what_git_says_moves_the_code_or_what_stands_beside_it (an edit)
+a_run_cut_or_whose_tree_moved_is_not_kept	removed	-	decisions::a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved
+a_run_its_own_format_moved_is_kept_for_the_code_it_left	removed	-	decisions::a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved; e2e::a_followed_green_whose_text_moved_is_asked_once_more_and_kept_for_the_code_it_left (a real rewrite)
+a_revision_a_flag_and_two_checks_are_answered_too	removed	-	decisions::the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused
+the_same_crates_in_another_order_or_named_twice_are_the_same_check	removed	-	decisions::crates_in_another_order_or_named_twice_are_the_same_ask
+the_launcher_s_own_variables_are_no_part_of_the_check	removed	-	decisions::the_launcher_s_own_variables_are_no_knob_of_a_check
+the_last_kept_check_is_told_with_its_command_its_exit_and_whether_the_code_stands	removed	-	decisions::the_last_kept_check_is_the_first_tier_s_or_a_later_red, ::the_last_kept_check_is_told_with_its_exit_and_whether_the_code_stands, ::the_command_is_told_as_it_can_be_asked_again; e2e::a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask (a real --last)
+another_tree_s_stand_in_on_the_path_is_no_make	removed	-	decisions::every_tree_s_stand_in_leaves_the_path_and_a_make_s_words_leave_its_directory
+detached::a_cut_call_s_check_goes_on_and_the_same_command_follows_it_to_its_end	removed	-	e2e::a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask
+detached::a_check_whose_test_is_gone_ends_and_leaves_no_process	removed	-	no decision of the script: the fixture's own loop, whose condition l7r_base::poll::stands has its own tests
+detached::a_check_that_ended_after_its_call_was_cut_is_answered_from_its_output	removed	-	decisions::an_ask_follows_tells_leaves_stops_or_begins_by_how_the_last_run_stands (an ended run); e2e::a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words (its end told)
+detached::a_cut_call_s_check_whose_code_moved_is_stopped_by_the_next_ask	removed	-	decisions::an_ask_follows_tells_leaves_stops_or_begins_by_how_the_last_run_stands, ::a_run_is_stopped_only_unread_and_moved_and_by_its_own_group
+detached::a_check_no_call_follows_stops_itself_once_its_code_moved	removed	-	e2e::a_run_no_call_follows_ends_itself_once_its_code_moved
+detached::a_check_another_call_follows_is_left_to_make_where_the_code_moved	removed	-	decisions::an_ask_follows_tells_leaves_stops_or_begins_by_how_the_last_run_stands, ::a_run_is_stopped_only_unread_and_moved_and_by_its_own_group
+detached::a_cut_call_s_check_is_followed_where_only_text_moved	removed	-	decisions::a_file_is_code_unless_it_is_placed_beside_it, ::a_followed_end_is_told_by_what_moved_beside_its_code; e2e::what_git_says_moves_the_code_or_what_stands_beside_it
+detached::a_followed_green_whose_text_moved_is_asked_once_more_for_what_reads_it	removed	-	e2e::a_followed_green_whose_text_moved_is_asked_once_more_and_kept_for_the_code_it_left
+detached::a_setting_is_no_text	removed	-	decisions::a_file_is_code_unless_it_is_placed_beside_it; e2e::what_git_says_moves_the_code_or_what_stands_beside_it
+detached::a_check_asked_under_timeout_again_and_again_is_one_run	removed	-	e2e::a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask (cut twice, one run)
+detached::a_crate_the_check_does_not_read_stops_no_run	removed	-	decisions::a_crate_the_check_neither_names_nor_builds_is_set_apart; e2e::what_git_says_moves_the_code_or_what_stands_beside_it (a crate set apart)
+detached::hand_in::a_cut_hand_in_goes_on_whatever_it_moves_and_the_same_command_follows_it	removed	-	e2e::a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words; decisions::a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved (never kept)
+detached::hand_in::a_hand_in_that_freed_its_tree_before_the_next_ask_is_told_once	removed	-	tests::a_hand_in_that_freed_its_tree_is_given_the_stand_in_and_a_check_is_not; e2e::a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words (told once)
+detached::hand_in::a_hand_in_in_other_words_starts_none_beside_the_one_under_way	removed	-	decisions::a_hand_in_is_found_by_its_own_words_and_one_in_other_words_while_it_lives, ::a_hand_in_s_words_hold_what_was_exported_for_it_and_no_knob_of_a_check
+detached::hand_in::a_hand_in_another_version_of_the_script_began_is_followed_by_the_same_words	removed	-	decisions::a_hand_in_is_found_by_its_own_words_and_one_in_other_words_while_it_lives, ::a_hand_in_s_words_hold_what_was_exported_for_it_and_no_knob_of_a_check
+detached::hand_in::a_hand_in_beside_another_goal_is_refused_naming_it	removed	-	decisions::the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused
+detached::hand_in::a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words	removed	-	e2e::a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words
+detached::hand_in::a_check_in_a_script_file_is_given_the_stand_in	removed	-	tests::a_check_in_a_script_file_is_given_the_stand_in, by the command the guard leaves
+detached::plan_review::a_cut_decide_goes_on_and_the_same_words_follow_it_then_read_its_answer	removed	-	tests::the_guard_takes_a_bash_call_before_and_after (the goals are the script's), ::a_builder_s_check_is_given_the_stand_in_and_an_escape_a_new_run; decisions::the_launcher_s_own_variables_are_no_knob_of_a_check (DEFER_FORM_OK)
+detached::plan_review::a_cut_process_refs_goes_on_and_is_asked_once_more_for_what_it_wrote	removed	-	tests::the_guard_takes_a_bash_call_before_and_after; decisions::a_followed_end_is_told_by_what_moved_beside_its_code
+detached::unread::a_key_that_cannot_be_read_ends_no_run	removed	-	decisions::a_run_s_code_has_moved_only_where_two_looks_or_the_ask_say_so; e2e::what_git_says_moves_the_code_or_what_stands_beside_it (a git that fails)
+detached::unread::an_ask_whose_later_looks_fail_goes_by_the_code_it_read	removed	-	decisions::a_run_s_code_has_moved_only_where_two_looks_or_the_ask_say_so
+detached::unread::the_state_a_check_says_is_read_again_where_a_git_call_fails	removed	-	decisions::the_state_a_check_says_is_read_three_times_before_it_is_unread
+detached::unread::a_run_whose_code_is_unread_ends_by_itself_and_answers_no_ask	removed	-	decisions::a_run_s_code_has_moved_only_where_two_looks_or_the_ask_say_so, ::an_ask_follows_tells_leaves_stops_or_begins_by_how_the_last_run_stands, ::a_followed_end_is_told_by_what_moved_beside_its_code
+detached::unread::a_base_that_moves_under_the_same_files_stops_no_run	removed	-	e2e::what_git_says_moves_the_code_or_what_stands_beside_it
+detached::unread::object_names_spelled_longer_stop_no_run_and_lose_no_kept_answer	removed	-	e2e::what_git_says_moves_the_code_or_what_stands_beside_it

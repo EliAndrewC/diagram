@@ -16,6 +16,8 @@ directory can be read by mistake however the tools avoid it, so the count of tas
 - `moved_only_at_close`: a closed feature's directory is read by no live work, so its open tasks must leave it first. That the tool
   stays, for a close the GM asks for, is a choice of the spec, not his words.
   - The tool does not ask whether he asked: nothing refuses a move of a feature that is only full.
+- `general_to_standalone`: such a feature is no one piece of work, and its cap, its successors and its shared files cost time without
+  saying anything of the tasks in it. A held task stays, since the tree that works it names it by its old id.
 - `successor_part_filled`: the 50, `TASK_FILL`, is half the cap, a GUESS. No source says why half. The most a successor is given is the
   lesser of the fill and 99, so that a larger fill cannot carry one to the cap. A queue entry's
   tasks are one handout, so they are not split between two features.

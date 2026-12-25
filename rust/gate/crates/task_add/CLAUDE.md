@@ -21,3 +21,5 @@ In `src/task_add/`:
   `parents.rs`: whose follow-up it is. `close_out.rs`: a close-out's fix round, held from the run list.
 - `task_move.rs` and `task_move/`: `make task-move`, a closing feature's open tasks carried into its successors. `gather.rs` reads them,
   `fill.rs` shares them out, `rewrite.rs` renumbers their text, `records.rs` copies the rulings and repairs that name them.
+  `TO=standalone` makes them standalone tasks. `layout.rs` is `make specs-move`, the one move of `specs/` to `open/` and `closed/`:
+  `layout/refs.rs` makes references by path numbers, `layout/types.rs` the types given it by hand (the signs: `l7r_records::features::work_type`).

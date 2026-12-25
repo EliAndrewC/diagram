@@ -1,0 +1,15 @@
+make guard-log GUARD=last-run > rows.txt    # 2026-12-19 to 2026-12-25; the rows are not versioned
+awk '{print $4}' rows.txt | sort | uniq -c    # reminded/answered-from-last-run, escaped/last-run-ok
+G=$(git rev-parse --path-format=absolute --git-common-dir) python3 - <<'PY'    # the lane's log is in the common git directory
+import json, os
+held, formed = set(), set()
+for line in open(os.environ["G"] + "/l7r-lane/lane.jsonl"):
+    if not line.startswith("{"):
+        continue
+    d = json.loads(line)
+    if d.get("event") == "owed" and isinstance(d.get("repeat"), int):
+        held.add(d["batch"])
+    if d.get("event") == "batch" and d["utc"] > "2026-12-20":
+        formed.add(d["batch"])
+print(len(held), len(formed))    # 6 29
+PY

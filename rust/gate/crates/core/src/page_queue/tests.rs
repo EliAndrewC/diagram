@@ -4,6 +4,7 @@ use std::path::Path;
 
 use super::{hold, mark, marker, occupied, running, Running, MARKER};
 
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held.
 #[test]
 fn a_mark_names_a_running_queue_only_where_its_process_holds_its_run_log() {
     let d = crate::ci::fixtures::scratch("page-queue");

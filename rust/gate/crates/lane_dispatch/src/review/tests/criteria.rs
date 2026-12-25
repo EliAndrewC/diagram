@@ -36,6 +36,7 @@ fn ident(tree: &Path, criterion: &str) {
     );
 }
 
+// Asserts REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria.
 #[test]
 fn a_change_citing_an_ident_with_a_criterion_bundles_it_and_one_citing_none_bundles_nothing_new() {
     let dir = repo("lane-review-criteria");

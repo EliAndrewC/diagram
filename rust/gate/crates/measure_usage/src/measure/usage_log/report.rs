@@ -836,6 +836,7 @@ fn run(root: &Path, (since, until): (&str, &str), now: u64) -> Result<String, St
 
 // `l7r-gate measure task-time-turns-and-tokens [--root <tree>] [--since 24h|last|ISO] [--until ISO]`. `last` starts where the last
 // `make task-time SINCE=last` ended, and leaves that marker where it is.
+// PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone
 #[must_use]
 pub fn cli(args: &[String], now: u64) -> Reply {
     let specs = ["--since", "--until", "--root"].map(Spec::value);

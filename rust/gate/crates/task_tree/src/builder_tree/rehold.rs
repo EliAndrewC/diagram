@@ -40,6 +40,7 @@ fn carries(tree: &Path, env: &Env) -> bool {
 
 // The tree `trees` holds for `tasks` of `feature` again, where one was freed from them by hand and still carries work: its
 // registry entry and start put back and said; none where no tree is so.
+// PROCESS: BUILDER_TREES_FROM_POOL.freed_work_held_again
 pub(super) fn rehold(
     p: &Pool,
     trees: &mut [Tree],

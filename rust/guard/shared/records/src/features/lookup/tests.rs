@@ -134,6 +134,7 @@ fn miss<T: fmt::Debug>(asked: Result<T, Missed<T>>) -> String {
 
 #[test]
 fn a_feature_is_found_by_every_form_of_its_reference_in_each_layout() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     for (tree, home) in [(flat(), "specs"), (moved(), "specs/open/features")] {
         for reference in [
             "498",
@@ -163,6 +164,7 @@ fn a_feature_is_found_by_every_form_of_its_reference_in_each_layout() {
 
 #[test]
 fn a_number_found_twice_or_nowhere_is_said_and_a_name_tells_two_apart() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     let flat = flat();
     let twice = "feature 196 is found twice: 196-grove, 196-ratchets";
     assert_eq!(both(&flat, |at| miss(feature(at, "196"))), twice);
@@ -190,6 +192,7 @@ fn a_number_found_twice_or_nowhere_is_said_and_a_name_tells_two_apart() {
 
 #[test]
 fn a_file_in_a_feature_is_named_by_its_number() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     let want = Word::Feature {
         key: "498".to_owned(),
         file: "spec.md".to_owned(),
@@ -238,6 +241,7 @@ fn what_is_no_reference_of_the_kind_asked_is_said() {
 
 #[test]
 fn a_task_is_found_as_a_line_of_each_list() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     let flat = flat();
     for (reference, at, open) in [
         (
@@ -300,6 +304,7 @@ fn a_task_is_found_as_a_line_of_each_list() {
 
 #[test]
 fn a_task_is_found_as_its_own_file_and_by_its_old_reference() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     let moved = moved();
     let home = "specs/open/features/498-tasks/tasks";
     let open = format!("{home}/F498.T06.md");
@@ -356,6 +361,7 @@ fn a_task_is_found_as_its_own_file_and_by_its_old_reference() {
 
 #[test]
 fn a_file_is_found_by_its_feature_s_number_and_its_name() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     for (tree, home) in [
         (flat(), "specs/498-tasks"),
         (moved(), "specs/open/features/498-tasks"),
@@ -442,6 +448,7 @@ fn a_state_that_cannot_be_read_is_said() {
 
 #[test]
 fn a_path_is_read_by_its_own_words() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     let at = |p: &'static str| read(p).map(|r| (r.unit.name(), r.home, r.file, r.folder));
     let (open, closed) = (Some(Folder::Open), Some(Folder::Closed));
     assert_eq!(
@@ -505,6 +512,7 @@ fn a_new_feature_or_task_is_written_where_the_tree_keeps_them() {
 
 #[test]
 fn a_directory_s_name_or_a_kept_path_finds_it_after_the_move() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     let (flat, moved) = (flat(), moved());
     assert_eq!(
         dir_named(&flat, "498-tasks"),

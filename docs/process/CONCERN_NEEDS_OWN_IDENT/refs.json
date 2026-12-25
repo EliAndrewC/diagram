@@ -20,7 +20,15 @@
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/CLAUDE.md",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
+    "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
+    "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/refs.json",
+    "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+    "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/audits/citation-trials/519-T88.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -96,6 +104,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
+      "rule": "CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident"

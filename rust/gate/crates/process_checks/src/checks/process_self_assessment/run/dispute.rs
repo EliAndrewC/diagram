@@ -19,8 +19,10 @@ use serde_json::{json, Value};
 use super::{run_of, Run};
 use crate::checks::process_self_assessment::VERDICTS;
 
-// The rounds of author answer and assessor ruling a dispute runs before the round arbiter is asked.
-pub const DISPUTE_CAP: usize = 2; // PROCESS: GUESS - no dispute yet measured
+// The rounds of author answer and assessor ruling a dispute runs before the round arbiter is asked. A guess: no
+// source sizes it.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.assessment_dispute_capped
+pub const DISPUTE_CAP: usize = 2;
 
 // One disputed item as `findings.jsonl` reads: its words, its place among the differences, each side's verdict now, the rounds
 // answered, and the ask and ruling where made.

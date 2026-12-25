@@ -14,8 +14,8 @@ That no work lands on a red gate was already the rule, but the push never knew w
   just gated. The kept suite's own key stays unmarked, so its next run runs it. `make hooks-changed` writes no stamp in that case.
 - The code also falls short for the page: `make page-check` runs no test since the page's Python tests were deleted, and stamps all the
   same. Its stamp says that somebody ran the command. A task is filed for it.
-- The code also falls short for the guards: `make hooks-test` hashes the hook paths at its end, so a file edited while the suites ran is
-  stamped without having been run. A task is filed for it.
+- `make hooks-test` runs for minutes, so it hashes the hook paths before it picks a suite and stamps them only where they hash the same at
+  its end. The run stays green, since no suite failed, and says that it wrote no stamp. An edit put back before the suites end is not seen.
 - It has no escape of its own.
 
 ## `unstamped_refused`

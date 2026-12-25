@@ -15,6 +15,7 @@ fn part(section: &str) -> String {
     format!("# part\n\n<!-- plan-archive: archived 2026-12-13 -->\n{section}")
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn a_section_one_side_archived_and_the_other_edited_is_archived_by_the_merge_tree_its_edit_in_the_part(
 ) {
@@ -60,6 +61,7 @@ fn a_section_one_side_archived_and_the_other_edited_is_archived_by_the_merge_tre
 
 // A part that holds the archived heading twice cannot take the open side's words: the merge-tree's settling says so with the plan's
 // path, and writes no tree.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn a_part_holding_the_archived_heading_twice_is_said_with_the_plan_s_path() {
     let (_d, root) = tiers("fast-track-archived-twice");

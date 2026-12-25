@@ -22,6 +22,7 @@ pub(super) fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
     (!done.is_empty()).then(|| format!("builder-brief: refused - {} is ticked: its work has landed, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
 }
 
+// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed
 // The refusal of a task whose wait has not landed: the first task of `lines` (its feature's, not another's) whose line's `(waits: ...)`
 // clause names a task whose box `all` (the feature's tasks) holds open, the bundle's own tasks aside, said with what it waits on; none
 // where every wait has landed. The clause is read by `l7r_records::features::waits::landing`, as the ranking reads it. It is asked
@@ -48,8 +49,10 @@ pub(super) fn unlanded(all: &str, lines: &[(&String, String)]) -> Option<String>
     })
 }
 
+// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed
 // The refusal of a task whose time has not come: the first task of `lines` whose line's `(waits: <UTC time>)` clause
 // (`until_waits`, the ranking's own reading) names a time still ahead; none where every one has come. Asked as [`unlanded`] is.
+// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
 pub(super) fn untimely(lines: &[(&String, String)]) -> Option<String> {
     lines.iter().find_map(|(t, line)| {
         let rest = line.trim_start().strip_prefix("- [ ] ")?;

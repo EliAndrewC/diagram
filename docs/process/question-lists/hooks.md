@@ -24,6 +24,7 @@ review nobody asked for. The rules are in [answering.md](answering.md). A bar ma
 | 9 | What will show whether it works, and when do we look? | yes | yes | yes |
 | 10 | Does it leave correct work alone? | yes | yes | yes |
 
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->
 **A small change to a hook** answers question 1 and the questions the change touches, not the whole column. It names the ones it
 touches: a change to how the hook recognizes a command, for instance, touches 10.
 

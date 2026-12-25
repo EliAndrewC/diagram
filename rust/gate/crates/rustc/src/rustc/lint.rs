@@ -155,6 +155,7 @@ pub(super) fn linted(
 
 // What a red pass that names a function too long adds: how it is mended, which clippy's own words do not say, and the bar it then
 // passes at. Empty for any other.
+// PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps
 pub(super) fn too_long(ran: &Ran) -> String {
     let lower = super::fn_length::split::LOWER;
     let how = super::fn_length::split::HOW;

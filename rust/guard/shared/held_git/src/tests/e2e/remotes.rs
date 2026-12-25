@@ -65,6 +65,7 @@ a remote remove far
 a for-each-ref --format=%(refname)%09%(subject)
 a fetch -q far";
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_pushes_and_fetches_as_the_real_git_does() {
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];

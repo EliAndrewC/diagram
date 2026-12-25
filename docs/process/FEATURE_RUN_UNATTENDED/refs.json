@@ -23,12 +23,15 @@
     }
   ],
   "named_by": [
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
     "docs/process/TASK_APPROACH_ANSWERED/history.md",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
+    "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/feature-work/part-1.md",
     "rust/gate/crates/task_tick/src/set_down.rs",

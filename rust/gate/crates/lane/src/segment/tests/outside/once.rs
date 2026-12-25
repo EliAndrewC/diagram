@@ -24,6 +24,7 @@ fn brief(root: &Path, i: usize, repair: &str) -> Value {
     json!({"utc": "2026-12-18T15:02:00Z", "event": "brief", "tree": format!("{}/b{i}", root.display()), "repair": repair, "kind": "fix"})
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.said_once.
 #[test]
 fn a_repair_the_stuck_phrase_names_as_running_has_no_mark_and_another_keeps_its_own() {
     let dir = repo("lane-segment-once-repair");
@@ -46,6 +47,7 @@ fn a_repair_the_stuck_phrase_names_as_running_has_no_mark_and_another_keeps_its_
     assert_eq!(head(root), "1 + 1fix");
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.said_once.
 #[test]
 fn the_fix_up_the_open_batch_s_state_names_has_no_mark_and_a_parked_batch_s_keeps_it() {
     let dir = repo("lane-segment-once-fix-up");
@@ -66,6 +68,7 @@ fn the_fix_up_the_open_batch_s_state_names_has_no_mark_and_a_parked_batch_s_keep
 
 // A red merge's entry answered as the same red as an open repair is no repair of its own. Read as one, the phrase would name the
 // answered entry, `r5 queued`, while the head's mark said that the builder of the red's one repair, r4, was at work.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.said_once.
 #[test]
 fn a_red_filed_twice_names_the_one_open_repair_and_its_builder_once() {
     let dir = repo("lane-segment-once-duplicate");
@@ -94,6 +97,7 @@ fn a_red_filed_twice_names_the_one_open_repair_and_its_builder_once() {
 
 // Each stage names the repair that holds it, once: here a conflict of main's merge holds validation, and an ejected change's
 // repair can hold promotion at the same time.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.said_once.
 #[test]
 fn a_taking_of_main_the_lane_declines_for_is_said_by_validation_and_not_by_promotion() {
     let dir = repo("lane-segment-once-validation");

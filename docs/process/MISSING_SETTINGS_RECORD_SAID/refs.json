@@ -1,0 +1,248 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/settings/CLAUDE.md",
+      "citation": "<!-- PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset -->"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/gate/crates/core/src/cohort.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/guard/shared/base/src/settings.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/switches.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    }
+  ],
+  "named_by": [
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/settings/CLAUDE.md",
+    "rust/gate/crates/ci/src/ci/switches.rs",
+    "rust/gate/crates/ci/src/ci/switches/tests.rs",
+    "rust/gate/crates/core/src/cohort.rs",
+    "rust/gate/crates/core/src/cohort/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/form/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+    "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+    "rust/guard/shared/base/src/settings.rs",
+    "rust/guard/shared/base/src/settings/tests.rs",
+    "rust/guard/shared/lane_facts/src/knobs.rs",
+    "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+    "rust/guard/shared/lane_facts/src/switches.rs",
+    "rust/guard/shared/lane_facts/src/switches/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/CLAUDE.md",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/CLAUDE.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "477 T174"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "477 T179"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "484 T13"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "528 T89"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/switches/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/core/src/cohort/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/guard/shared/base/src/settings.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/knobs.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/switches/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/readers.py",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "docs/settings/builder-policy.txt"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "docs/settings/step-back.json"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/gate/crates/ci/src/ci/switches.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/gate/crates/claims/src/claims/carry.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/gate/crates/claims/src/claims/carry/more.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/gate/crates/core/src/cohort.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/gate/crates/lane_tier/src/tiers.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/gate/crates/reviews/src/reviews/checkpoint.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/gate/crates/task_brief/src/builder_queue.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/gate/crates/task_tick/src/task_start.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/guard/shared/lane/src/tiers.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/guard/shared/lane_facts/src/knobs.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/guard/shared/lane_facts/src/switches.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/guard/shared/paths/src/guard_files.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "scripts/gates/claims-gate.sh"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "scripts/hooks/lib/tool-source.sh"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/why.md",
+      "name": "rust/Cargo.toml"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/settings/CLAUDE.md",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/gate/crates/core/src/cohort.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/gate/crates/core/src/cohort/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/guard/shared/base/src/settings.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/base/src/settings/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/switches.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/switches/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    }
+  ]
+}

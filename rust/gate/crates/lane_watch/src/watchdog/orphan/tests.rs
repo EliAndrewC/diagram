@@ -145,6 +145,7 @@ fn a_tree_waits_where_all_it_is_held_for_is_on_hold() {
             reason: "until T39 lands".to_owned(),
             utc: "2026-12-13T14:00:00Z".to_owned(),
             until: None,
+            on: Vec::new(),
         };
         names.iter().map(one).collect()
     };

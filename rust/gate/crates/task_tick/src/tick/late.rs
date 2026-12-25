@@ -1,3 +1,4 @@
+// PROCESS: SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open
 // A late note kept open at its task's tick. `make task-add FOLD_INTO=T<n>` marks a note late where T<n> had a builder at work when it was
 // filed (`l7r_gate_plan::plan::folded::LATE`): that builder took its tree and read its plan section before the note was there, so its
 // hand-in may not hold it. The archive moves T<n>'s whole block to tasks-done.md, and such a note would go with it unbuilt.
@@ -146,12 +147,16 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
     }
     let own = task_view::file_of(dir, task).filter(|(_, open)| *open);
     let mut files = Vec::new();
+    let mut work = String::new();
     if let Some((path, _)) = &own {
         let left: String = folded::notes(&out, task)
             .into_iter()
             .flat_map(|note| [folded::FOLDED, note, "\n"])
             .collect();
         let whole = crate::read_strict(path)?;
+        let (fields, _) = task_file::split(&whole).map_err(|why| why.join("; "))?;
+        let types = fields.iter().find(|(key, _)| *key == task_file::TYPE);
+        work = types.map_or(work, |(_, types)| (*types).to_owned());
         let whole = task_view::with_notes(&whole, &left).map_err(|why| why.join("; "))?;
         files.push((path.clone(), whole));
     }
@@ -163,7 +168,7 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
         match &own {
             // its line at the end, where the lines of the task files stand, to be counted open; its file is what is kept
             Some((path, _)) => {
-                let (file, text) = own_file(path, id, &title);
+                let (file, text) = own_file(path, id, (&title, &work));
                 out += &format!("- [ ] {id} {title}\n");
                 files.push((file, text));
             }
@@ -179,8 +184,8 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
     })
 }
 
-// The file of the new task `id`, `title` its title, beside its host's at `host`: where it goes and what it holds.
-fn own_file(host: &Path, id: &str, title: &str) -> (PathBuf, String) {
+// The file of the new task `id`, `title` its title and `work` its host's type, beside its host's at `host`: where it goes and what it holds.
+fn own_file(host: &Path, id: &str, (title, work): (&str, &str)) -> (PathBuf, String) {
     let name = host.file_name().unwrap_or_default().to_string_lossy();
     // `F498.T06.md` gives `F498.T06a`, and a standalone task's file is named by its id alone
     let id = name
@@ -190,6 +195,7 @@ fn own_file(host: &Path, id: &str, title: &str) -> (PathBuf, String) {
     let fields = [
         ("id", id.as_str()),
         ("title", title),
+        (task_file::TYPE, work),
         ("research", "rendering"),
     ];
     let text = task_file::written(&fields, "");

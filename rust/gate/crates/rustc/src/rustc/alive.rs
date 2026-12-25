@@ -36,7 +36,7 @@ const KNOB: &str = "L7R_RUST_ALIVE_MS";
 
 // How long a test program runs before it is killed and read red: a GUESS knob. The slowest honest run of a crate's tests took about 12.6
 // minutes, all its binaries together, so 15 is about 1.2 times the slowest honest crate, and one program's run is shorter still.
-// PROCESS: `COMPILER_RUNS_SUPERVISED`
+// PROCESS: `COMPILER_RUNS_SUPERVISED.overlong_run_killed`
 const CEILING: Duration = Duration::from_secs(15 * 60);
 
 // The variable that moves `CEILING`, in milliseconds (a test's short ceiling).

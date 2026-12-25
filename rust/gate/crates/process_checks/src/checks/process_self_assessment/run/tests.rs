@@ -120,6 +120,7 @@ fn start_makes_the_run_s_directory_and_copies_the_checklist_into_author_md() {
     has(&none, "holds no self-assessment.md");
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.bundles_name_it.
 #[test]
 fn the_measurer_s_bundle_holds_the_commands_and_each_requirement_never_a_value_or_a_verdict() {
     let root = authored("psa-measurer");
@@ -169,6 +170,7 @@ fn the_assessor_s_bundle_is_refused_before_author_md_is_committed_and_complete()
     assert!(!out.exists());
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.bundles_name_it.
 #[test]
 fn the_assessor_s_bundle_holds_the_checklist_the_directory_and_the_figures_never_author_md() {
     let root = authored("psa-assessor");

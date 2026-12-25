@@ -1,0 +1,222 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/lookup.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_view.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_still_read"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_view.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/work_type.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.type_owed"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
+    "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+    "docs/process/FEATURE_NAMED_BY_NUMBER/refs.json",
+    "docs/process/FEATURE_TASK_CAP/refs.json",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
+    "rust/gate/crates/task_add/src/task_add/own_file.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+    "rust/guard/shared/records/src/features/lookup.rs",
+    "rust/guard/shared/records/src/features/task_file.rs",
+    "rust/guard/shared/records/src/features/task_file/tests.rs",
+    "rust/guard/shared/records/src/features/task_view.rs",
+    "rust/guard/shared/records/src/features/task_view/tests.rs",
+    "rust/guard/shared/records/src/features/work_type.rs",
+    "rust/guard/shared/records/src/features/work_type/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
+      "name": "docs/process/question-lists/types.md"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
+      "name": "S118"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
+      "name": "S123"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "498 T06"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "498 T33"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "498 T37"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "528 T44"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/own_file.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/guard/shared/records/src/features/lookup/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/guard/shared/records/src/features/lookup/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/guard/shared/records/src/features/task_file.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/guard/shared/records/src/features/task_file/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/guard/shared/records/src/features/task_view/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "498 T13"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "TASK_IS_ITS_OWN_FILE.one_file_a_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.one_file_a_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.standalone_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.header_fields_read"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.line_still_read"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.malformed_reported"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.one_file_a_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.standalone_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/lookup.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.standalone_task"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.header_fields_read"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.malformed_reported"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.header_fields_read"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.malformed_reported"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_file/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_view.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.line_still_read"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_view.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.malformed_reported"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.line_still_read"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.one_file_a_task"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.standalone_task"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/work_type.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/work_type/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    }
+  ]
+}

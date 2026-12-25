@@ -49,9 +49,19 @@
   "named_by": [
     ".claude/agents/builder-step-check.md",
     "Makefile",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/audits/builder-steps.md",
     "docs/process/builder-step-checklist.md",
     "rust/gate/crates/checks/src/checks/builder_steps.rs",
@@ -73,14 +83,6 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
       "name": "scripts/container/builder"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "research/source-attempts.jsonl"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "scripts/gates/meets-staging.sh"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",

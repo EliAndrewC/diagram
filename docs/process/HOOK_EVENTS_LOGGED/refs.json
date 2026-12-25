@@ -127,6 +127,8 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -134,6 +136,8 @@
     "docs/process/STATIC_RUNS_PER_TASK/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/history.md",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/audits/citation-trials/522-T64.md",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -343,6 +347,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
+      "rule": "HOOK_EVENTS_LOGGED.event_a_line"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "HOOK_EVENTS_LOGGED.computed_write_counted"

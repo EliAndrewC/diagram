@@ -35,6 +35,9 @@
     "docs/guidance/engine/rust-code.md",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/refs.json",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/why.md",
     "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
     "rust/Cargo.toml",
@@ -108,6 +111,10 @@
     },
     {
       "file": "docs/guidance/engine/rust-code.md",
+      "rule": "CODE_COMMENT_SAYS_WHY.why_never_history"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/why.md",
       "rule": "CODE_COMMENT_SAYS_WHY.why_never_history"
     },
     {

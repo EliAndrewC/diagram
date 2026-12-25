@@ -208,6 +208,7 @@ pub fn merge_as(
     subject: &str,
     sides: Sides,
 ) -> Result<Merged, String> {
+    // PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks
     let steps = copies::steps(tree, main, old)?;
     let mut kept = Vec::new();
     if steps.is_empty() {
@@ -220,8 +221,10 @@ pub fn merge_as(
         for s in &steps {
             at = if s.copies > 0 {
                 kept.push(copies::said(s, sides.onto));
+                // PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.branch_side_kept
                 copies::joined(tree, &at, [&at, &s.to], subject)?
             } else {
+                // PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged
                 match one(tree, &s.to, &at, subject)? {
                     Ok((to, done)) => {
                         kept.extend(done);
@@ -234,6 +237,7 @@ pub fn merge_as(
                 }
             };
         }
+        // PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.one_commit_at_end
         detached(tree, &copies::joined(tree, &at, [old, main], subject)?)?;
     }
     // a copy at main's tip is held by its twin, whose lines `onto` may have changed since, so its files are not asked for again

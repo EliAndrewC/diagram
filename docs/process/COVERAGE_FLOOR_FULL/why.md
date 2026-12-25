@@ -59,10 +59,7 @@ decided to let off.
   binary with the files its tests declare they read, because the count can only change with those.
 - It stands on any of the crate's last 8 clean results (a GUESS), so an edit tried and taken back finds its earlier one. A red
   result is never kept.
-- When a batch's gate goes red, the attempt after its fix-up does not cover again a crate that was clean at the red attempt: any
-  crate after a lint or format fix; after a fix of a test, a coverage gap or a review finding, one the fix does not edit; after
-  any other, one the fix does not reach. Which red keeps what is a GUESS table. So a line a lint fix leaves unrun can reach main:
-  that was accepted as unlikely, and no clean result is kept for the fixed code, so the next landing's gate runs it.
+- What the attempt after a red batch's fix-up keeps, coverage among it, is `CHECKS_RERUN_ONLY_WHAT_CHANGED`'s.
 - `make static FRESH=1 REASON="<why>"` is for a result doubted; it runs every crate again and is recorded.
 
 ## `cut_profile_rerun`

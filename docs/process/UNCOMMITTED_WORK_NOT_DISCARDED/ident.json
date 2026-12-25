@@ -1,17 +1,19 @@
 {
-  "summary": "A git command that would throw uncommitted work away is refused until the session says it means it",
+  "summary": "Uncommitted work is not lost: a git command that would discard it is refused, and a hand-in commits it first",
   "label": "RULED",
   "values": [],
   "triggers": [
     {"kind": "event", "case": "uncommitted work is lost to a git command the guard let through, or the guard refuses a command that would have lost nothing"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "the hook discard-hooks (rust/guard/tree_rules/src/guards/discard_hooks.rs) refuses the command before it runs"}
+    {"kind": "tool", "what": "the hook discard-hooks (rust/guard/tree_rules/src/guards/discard_hooks.rs) refuses the command before it runs"},
+    {"kind": "tool", "what": "make builder-done commits the tree's work to a ref of its own before anything else (rust/gate/crates/land_hand_in/src/hand_in/kept_work.rs)"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the guard's refusals and escapes, counted from its log by the commands in a run's commands.txt"}
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/kept_work/tests.rs::the_work_written_from_its_paths_alone_is_the_whole_works_tree", "why": "a quicker way to write the same git tree, a reading's cost and no rule of the card"},
     {"tests": "tests/hooks/test-discard-hooks.sh::posttool mode should be a no-op", "why": "the hook's call before a command alone is judged: the hook event, no rule of the card"},
     {"tests": "tests/hooks/test-discard-hooks.sh::empty input should be a no-op", "why": "a call holding no command: the hook's input, no rule of the card"}
   ]

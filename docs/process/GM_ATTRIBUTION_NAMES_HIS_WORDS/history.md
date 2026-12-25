@@ -31,3 +31,43 @@
 - **Taken**: `record_named` takes `F498/request.md` as it takes the path; the record must still exist, and which files hold his words is
   unchanged.
 - **Reopens**: 498 T12, which makes the paths written before into numbers.
+
+## Where the GM's words stand (2026-12-07, 484 T06, 484 T53)
+
+- **Weighed**: his words quoted wherever a rule of his is applied, or kept in one place and pointed at (his words:
+  `specs/484-docs-dev-cleanup/request.md`, "On the inventory, and on his words in the docs (2026-12-07)").
+- **Taken**: `words_kept_at_one_home`, the home a feature's request or, for a ruling no feature recorded, `docs/gm-rulings.md`.
+- **Taken**: `note_pointer_followed`, for the 94 passages the reviewer's notes held, which both readers of the notes had read in place.
+- **Reopens**: a reader of a document misled for want of the words it points to.
+
+## A dated file for words no feature recorded (2026-12-22, 503 T25)
+
+- **Weighed**: a new note's words entered in `docs/gm-rulings.md`, or in the feature then at work.
+- **Taken**: a dated rulings file of that feature, in `words_kept_at_one_home`, since the GM ruled that `docs/gm-rulings.md` goes
+  (`specs/503-top-level-tidy/request.md`, "2026-12-22, about 10:45 AM Eastern: docs/gm-rulings.md goes, its rulings process decisions").
+- **Reopens**: 503 T73, which deletes the old file.
+
+## The home of his words, in this decision (2026-12-25, 528 T79)
+
+- **Weighed**: this ident, `GM_SOURCE_BLOCKS_UNEDITABLE`, `DECISION_FILES_HELD_TO_FORMAT`, `DOCS_IN_ONE_TREE_BY_KIND`, or an ident of
+  its own.
+- **Taken**: this ident, by the second question: the homes are the records `record_named` accepts, so moving one means weighing that
+  list again, as 503 T63 and T91 do. No behavior changed.
+- **Rejected**: `GM_SOURCE_BLOCKS_UNEDITABLE`: it keeps a block of his from being edited in whatever file it stands, and says
+  nothing of how many files hold it.
+- **Rejected**: `DECISION_FILES_HELD_TO_FORMAT`: it holds a decision's own files to their format, not the other documents.
+- **Rejected**: `DOCS_IN_ONE_TREE_BY_KIND`: it places a document by its kind, whatever the document quotes.
+- **Rejected**: an ident of its own, since this one fits.
+- **Measurements**: what still quotes him, and the attributions still unbacked
+  - `2026-12-25T06-39-31Z`: 98 quotations at most, in 66 files; the baseline still empty
+- **Reopens**: a rule of where his words are kept found in the code or a document that this card does not hold.
+
+## The long quotations made pointers (2026-12-25, 527 T79)
+
+- **Weighed**: words that stood only in the document quoting them, left there or moved to a dated rulings file.
+- **Taken**: moved, by `words_kept_at_one_home`, to the dated files that already hold such words. No behavior changed.
+- **Taken**: three quotations of his stay in `docs/guidance/research/research-record-rules/part-1.md`, their wording being the rule: what a
+  deviation is, what a map drawing convention is, and the form of a convention's note.
+- **Measurements**: what the count still finds, and the attributions still unbacked
+  - `2026-12-25T07-02-28Z`: 25 quotations in 17 files, 3 of them his; the baseline still empty
+- **Reopens**: the count finding a long quotation of his beyond those three.

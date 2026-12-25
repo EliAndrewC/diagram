@@ -1,5 +1,5 @@
 // `l7r-gate pool-hold`: the picks the session holds for the GM's go. `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]"
-// REASON="<why>" [UNTIL=<UTC time>]` sets a hold, which lifts itself at that time where one is given; `make pool-hold CLEAR=1 [TASKS=...]` lifts it and a bare `make pool-hold` lists it.
+// REASON="<why>" [UNTIL=<UTC time>]` sets a hold, which lifts itself at that time where one is given; `ON="GM:<f>#<row> lane:<id> F<n> session"` in place of `UNTIL=` ends it once each is met ([`on`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts it and a bare `make pool-hold` lists it.
 //
 // A hold is recorded once, in the git common directory (`l7r_lane::pool_hold`), so that the pool-idle Stop does not ask about the same
 // waiting task at every freed tree. The scheduling policy passes a held task over, for `make builder-next` and the pool-idle Stop
@@ -38,7 +38,13 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     let clear = !var("CLEAR").is_empty();
     let (tasks, reason) = (var("TASKS"), var("REASON"));
     let utc = l7r_gate_core::record::repo::utc_now();
-    let word = var("UNTIL");
+    let (word, on) = (var("UNTIL"), var("ON"));
+    if !on.trim().is_empty() {
+        if clear || tasks.trim().is_empty() || !word.trim().is_empty() {
+            return refused("pool-hold: ON= goes with the tasks it holds, and with no UNTIL= - make pool-hold TASKS=\"<F> [T<n> ...]\" ON=\"<GM:<f>#<row> lane:<id> F<n> session>\" REASON=\"<why>\"\n".to_owned());
+        }
+        return on::cli(cwd, (&tasks, &on, &reason), &utc);
+    }
     if word.trim().is_empty() {
         return run(cwd, &tasks, &reason, clear, &utc);
     }
@@ -161,6 +167,11 @@ fn list(common: &Path) -> Reply {
         let until = h
             .until
             .map_or_else(String::new, |t| format!(" until {}", l7r_base::iso::utc(t)));
+        let until = if h.on.is_empty() {
+            until
+        } else {
+            format!(" on {}", h.on.join(", "))
+        };
         let _ = writeln!(
             out,
             "pool-hold: {} held since {}{until} - {}",
@@ -187,7 +198,7 @@ fn undated(common: &Path, names: &[String]) -> Option<String> {
     let held = pool_hold::read(common);
     let h = held
         .iter()
-        .find(|h| h.until.is_none() && names.contains(&h.name))?;
+        .find(|h| h.until.is_none() && h.on.is_empty() && names.contains(&h.name))?;
     Some(format!(
         "pool-hold: {0} is already held with no time ({1}), and UNTIL= would lift that hold by the clock - nothing changed; where its go is given, make pool-hold CLEAR=1 TASKS=\"{0}\" first\n",
         h.name, h.reason
@@ -475,6 +486,7 @@ fn resume_pause(common: &Path) -> Reply {
 
 // the tree a task just held still holds, and how its builder is stopped
 mod in_tree;
+pub mod on;
 // the run list, `make pool-run`
 pub mod run;
 

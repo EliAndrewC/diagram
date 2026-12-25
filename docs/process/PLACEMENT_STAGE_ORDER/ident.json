@@ -1,7 +1,7 @@
 {
   "label": "RULED",
   "about": "maps",
-  "summary": "A map is laid in the order the place came to be: water and fields, then farmhouses, then every lane",
+  "summary": "A map's stages run in the order its place came to be, each where what it needs and must avoid puts it",
   "triggers": [
     {
       "kind": "event",

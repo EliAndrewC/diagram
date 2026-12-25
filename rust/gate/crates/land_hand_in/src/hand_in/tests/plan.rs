@@ -189,7 +189,7 @@ fn index(rows: &str) -> String {
 // A builder's rows carry a crate's row-index CLAUDE.md past the md-size bar. The hand-in moves them by topic from where they were
 // written: a row of a topic that a guide/ part lists into that part, the largest other topic into a new part that the index lists. So
 // the commit holds the index within the bar and every row once.
-// Asserts MARKDOWN_SIZE_CAPPED.appender_rolls.
+// Asserts MARKDOWN_SIZE_CAPPED.row_index_rolled_by_topic.
 #[test]
 fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
     let (_dir, root, tree) = pool("hand-in-guide-roll");

@@ -1,0 +1,728 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->"
+    },
+    {
+      "file": "docs/guidance/engine/test-cost.md",
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->"
+    },
+    {
+      "file": "docs/process/process-decisions/part-10.md",
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test -->"
+    },
+    {
+      "file": "rust/guard/shared/base/src/spawn.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/base/src/testkit/git.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/lib.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/lib.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/state.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    }
+  ],
+  "named_by": [
+    "docs/guidance/engine/rust-code.md",
+    "docs/guidance/engine/test-cost.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
+    "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "docs/process/process-decisions/part-10.md",
+    "rust/guard/guide/04-writing-a-guard.md",
+    "rust/guard/shared/base/src/spawn.rs",
+    "rust/guard/shared/base/src/spawn/tests.rs",
+    "rust/guard/shared/base/src/testkit/git.rs",
+    "rust/guard/shared/base/src/testkit/git/tests.rs",
+    "rust/guard/shared/held_git/src/lib.rs",
+    "rust/guard/shared/held_git/src/state.rs",
+    "rust/guard/shared/held_git/src/tests.rs",
+    "rust/guard/shared/held_git/src/tests/e2e.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/carries.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/clones.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/filing.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/forms.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/logs.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/marks.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/own_index.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/picks.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/pool.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/remotes.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/store.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "specs/491-fast-tests/request.md"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "477 T647"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "491 T24"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "491 T37"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "491 T58"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "528 T46"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "docs/guidance/engine/rust-code.md"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "docs/records/measurements/2026-12-21/test-census"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/guard/guide/04-writing-a-guard.md"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/guard/shared/base/src/spawn/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/guard/shared/held_git/src/state.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/guard/shared/held_git/src/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/CLAUDE.md",
+      "name": "docs/records/measurements/2026-12-21/test-census"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/archive/src/store/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/claims/src/claims/report/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/cohort/src/cohort/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/diffrun/src/reuse/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/diffrun/src/tests/checkout.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/diffrun/src/tests/reuse.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/diffrun/src/tests/stand_in.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_base/src/backup/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_base/src/branches/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_base/src/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_carry/src/carry/pull_plan/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_carry/src/carry/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_carry/src/eject_revert/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_carry/src/pull_archive/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_carry/src/take_main/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_filing/src/file_staged/carried/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/replay/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/staging/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/branch/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/fixup/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_run/src/take_tip/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/land_run/src/tests/bundle/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane/src/asks/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane/src/end/fixup_tree/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane/src/end/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane/src/hold/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane/src/lane/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane/src/lane/ticked_ejected/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane/src/segment/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_batch/src/fixup_carry/stands/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_batch/src/fixup_carry/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_batch/src/run/repeat/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_dispatch/src/review/own/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_dispatch/src/review/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_runner/src/runner/start_tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_snapshot/src/run/tests/fixup/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_snapshot/src/run/tests/stream/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/measure/src/measure/spec/runs/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/measure_lane/src/measure/crate_split/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/measure_lane/src/measure/tier_counts/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/owed/src/record/delta/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/plan/src/plan/history/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/record/src/record/fragment_move/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/reviews/src/reviews/glyph/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests/recipe.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/reviews/src/reviews/owed/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/reviews/src/reviews/readings/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/alive/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/changed/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/cover/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/fmtfile/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/kept/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/left/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/orphan/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/own_writes/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/side/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_add/src/task_withdraw/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_base/src/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_brief/src/builder_done/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_brief/src/tree_tests/grow/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_brief/src/tree_tests/rehand/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_tick/src/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/filed/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/held_filing/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/rehanded/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/task_tree/src/told/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/tree/src/checks/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/base/src/tool.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/carries.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/clones.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/filing.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/forms.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/logs.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/marks.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/own_index.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/picks.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/pool.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/remotes.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/store.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/lane/src/lane_wake/ancestry/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/lane/src/pool_hold/reviewer/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/lane/src/task_refs/deleted/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/lane/src/task_refs/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/lane/src/wait_for/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/paths/src/behind/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/shared/records/src/features/lookup/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/src/suite_tools/bench/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
+      "name": "rust/guard/tree_rules/src/guards/ledger_hooks/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/why.md",
+      "name": "specs/491-fast-tests/kept-slow"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "docs/guidance/engine/test-cost.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
+      "file": "docs/process/process-decisions/part-10.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/base/src/spawn.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/base/src/spawn/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/base/src/testkit/git.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/base/src/testkit/git/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/lib.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/lib.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/state.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/carries.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/clones.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/filing.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/forms.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/logs.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/marks.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/own_index.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/picks.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/pool.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/remotes.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/store.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    }
+  ]
+}

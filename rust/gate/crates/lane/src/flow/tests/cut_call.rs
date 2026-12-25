@@ -88,10 +88,10 @@ fn a_cut_hand_in_begun_by_an_older_script_answers_the_same_words_from_the_new_on
     let w = World::new("flow-cut-call-older");
     let asked = Asked::of(&w);
     let now = std::fs::read_to_string(&asked.stand_in).unwrap();
-    let drops = "|| asked=$(hand_words <<< \"$asked\")";
+    let drops = "then hand_words; else cat; fi";
     assert!(now.contains(drops));
     let older = asked.side.join("older.sh");
-    let then = now.replace(drops, "|| asked+=$'\\nL7R_GATE_STARTED=1'");
+    let then = now.replace(drops, "then cat; echo L7R_GATE_STARTED=1; else cat; fi");
     std::fs::write(&older, then).unwrap();
     let began = asked.cut(&older);
     let before = w.tip(STAGING);

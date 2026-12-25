@@ -315,3 +315,19 @@ fn the_wave_transcripts_are_listed_once_a_run() {
     std::fs::remove_dir_all(&root).unwrap();
     assert_eq!(index.wave("w1"), Some(last));
 }
+
+// The transcript of an agent the costing has found is answered with no wave listed for it.
+#[test]
+fn a_transcript_the_costing_found_lists_no_wave() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
+    let (_d, env) = world("settle-known", &[]);
+    let root = Path::new(&env.home).join("known");
+    let at = "p/s/subagents/agent-h1.jsonl";
+    put(&root, at, "");
+    let mut index = Transcripts::new(&root);
+    assert_eq!(index.find("h1"), Some(root.join(at)));
+    put(&root, "p/s/subagents/workflows/wf_a/agent-w1.jsonl", "");
+    assert_eq!(index.any("h1"), Some(root.join(at)));
+    // the waves are listed only now, so one put there since is found
+    assert!(index.wave("w1").is_some());
+}

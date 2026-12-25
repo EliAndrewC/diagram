@@ -161,6 +161,7 @@ The run's stop rule held 18 follow-ups. The GM, asked which to release, `specs/5
 
 ## Every launch puts what never changes first and what changes last, for the prompt cache (the GM, 2026-12-04)
 
+<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first -->
 **DECIDED** (the GM, 2026-12-04, in conversation), `specs/503-top-level-tidy/rulings-2026-12-04.md`, "Every launch puts what never changes first and what changes last, for the prompt cache (2026-12-04)" (his dictation lightly corrected.) The prompt cache matches an exact prefix, so per-launch content (a tree's path, git status, the date, a task id) placed early makes every later byte a cache write. It applies to every launch path: in-session subagents, the lane's headless `claude -p` agents, workflow agents and check waves. First case under measurement: headless agents start in their own trees, whose working directory and git status sit in the system prompt (scratchpad cache-headless-vs-subagent.md; 470 T103 filed). The process reviewer's measure and questions: docs/process/reviewer-notes.md, his fifty-second message. No measurement yet; reopens on none (it is a rule, its fixes are tasks).
 
 ## The 5-builder trial, judged on task throughput alone (the GM, 2026-12-04)

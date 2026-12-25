@@ -25,3 +25,9 @@ finished work waited.
     the difference.
   - Nothing does the same for validation's runner: with its supervisor gone it waits for the next hand-in or `make lane-start`, and the
     session's wait says that it is dead.
+- `left_attempt_ended_from_its_log`: a kill leaves the gate running to its end, but the line that ends the attempt was the dead runner's
+  to write. Without it the batch reads as waiting for its fix-up while that fix-up waits for the gate, so neither moves.
+  - The log is enough: the fix-up answers the attempt whatever else the gate shows, so its reds are all the end needs.
+  - With no end in the log it waits only while a gate still holds the lane's tree. After that the gate died too, and the attempt ends as
+    one that showed no end.
+  - A batch with no fix-up asked for is not stuck: it reads as still in its gate, which a restarted runner runs again anyway.

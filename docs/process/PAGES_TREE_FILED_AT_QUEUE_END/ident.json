@@ -1,0 +1,36 @@
+{
+  "label": "CONVENTION",
+  "summary": "A page-session queue files its own tree onto `staging` when its last session ends, and nobody files that tree under it",
+  "values": [
+    {"name": "WHY_CHARS", "value": 200, "date": "2026-12-23", "measurement": null, "at": "rust/gate/crates/pages/src/runner/work.rs:WHY_CHARS"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a queue's end that could not run its filing at all, a checkout moved under a running page session, or page sessions given a hand-in of their own"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/pages/src/runner/work.rs marks the queue running, files its tree at its end and says how that went"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_filing/src/file_staged/pages.rs files and syncs the tree, and refuses it while its queue runs; file_staged.rs beside it refuses each tree the other's door"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/queue-ends.sh counts, by day, how each queue's own filing went, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/land_filing/src/file_staged/tests.rs", "why": "the coordinator's own filing: which trees may file, what it commits, its lost swap and its command line"},
+    {"tests": "rust/gate/crates/land_filing/src/file_staged/tests/", "why": "what a filing commits, holds back, rolls over, replays and locks, each another decision's rule or plumbing, and not when a pages tree is filed or by whom"},
+    {"tests": "rust/gate/crates/pages/src/runner/tests.rs", "why": "how a page session is planned, admitted and launched, before any queue ends"},
+    {"tests": "rust/gate/crates/pages/src/runner/work/tests.rs", "why": "the queue's sessions, retries, environment and ledger rows, not what its end does with the tree"},
+    {"tests": "rust/gate/crates/core/src/page_queue/tests.rs::a_tree_is_occupied_by_its_queue_or_by_a_session_standing_in_it", "why": "which tree a new queue may take, not when a tree may be filed"}
+  ]
+}

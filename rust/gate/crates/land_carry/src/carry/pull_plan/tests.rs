@@ -58,6 +58,7 @@ fn drive(root: &Path, texts: [&str; 3], heads: &[&str]) -> (i32, String, String)
     (got.code, got.stderr, after)
 }
 
+// Asserts PLAN_MERGED_BY_SECTION.rest_left_to_git and PLAN_MERGED_BY_SECTION.git_merge_alone.
 #[test]
 fn what_the_driver_does_not_settle_is_left_to_git_untouched() {
     let base = format!("# Plan\n\n{}", stub("T30"));
@@ -92,6 +93,7 @@ fn what_the_driver_does_not_settle_is_left_to_git_untouched() {
     );
 }
 
+// Asserts PLAN_MERGED_BY_SECTION.rest_left_to_git.
 #[test]
 fn a_section_theirs_archived_and_ours_changed_is_left_to_the_archive_s_rule() {
     let base = format!("# Plan\n\n{}{}", stub("T29"), stub("T30"));
@@ -113,6 +115,7 @@ fn a_section_theirs_archived_and_ours_changed_is_left_to_the_archive_s_rule() {
     assert!(said.contains("one side archived `### T29 (<why"), "{said}");
 }
 
+// Asserts PLAN_MERGED_BY_SECTION.rest_left_to_git.
 #[test]
 fn a_wrong_call_and_a_side_that_cannot_be_read_are_refused() {
     let (_dir, root) = repo("plan-driver-call");

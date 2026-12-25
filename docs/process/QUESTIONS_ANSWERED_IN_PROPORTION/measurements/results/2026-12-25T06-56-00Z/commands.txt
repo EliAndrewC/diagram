@@ -1,0 +1,9 @@
+# at 62ef69de28, 2026-12-25T06-56-00Z; run at the repository's root
+Q=docs/process/question-lists
+for l in hooks measurements overhaul changeover; do
+  printf '%s: questions\t%s\n' $l "$(grep -cE '^## [0-9]+\. ' $Q/$l.md)"
+  printf '%s: with a SETTLED BY line\t%s\n' $l "$(grep -c '^- \*\*SETTLED BY\*\*' $Q/$l.md)"
+  printf '%s: with a DEEPER WHEN line\t%s\n' $l "$(grep -c '^- \*\*DEEPER WHEN\*\*' $Q/$l.md)"
+done
+printf 'files of the tooling that name the lists\t%s\n' "$(git grep -l question-lists -- rust scripts .claude Makefile | wc -l)"
+printf 'of 502 T04 to T07, still open\t%s\n' "$(git grep -hE '^- \[ \] T0[4-7] ' -- specs/502-lane-builder-followups-9 | wc -l)"

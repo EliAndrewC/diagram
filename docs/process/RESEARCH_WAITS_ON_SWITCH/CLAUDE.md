@@ -15,7 +15,7 @@ The switch is the `research` entry of `docs/settings/switches.json`, `open` or `
   own reads that tree's record, and any other the main checkout's.
 - `thrown_with_reason`: `make research-deferred REASON="<the GM's words>"` puts research off and `make research-open
   REASON="<the GM's words>"` reopens it. Each is refused without a reason, with no escape, and commits the change with who and when.
-- `escape_with_reason`: `RESEARCH_OK="<why>"`, two words or more (a GUESS), lets one start through, by `starts_refused` or
-  `missing_record_refused`, and is recorded: in the prompt of a dispatch, in the command of a `make page-session`. The bare token
-  is refused. It is for the one search that cannot wait: one the GM asks for. A decision that other
+- `escape_with_reason`: `RESEARCH_OK="<why>"`, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, lets one start through, by
+  `starts_refused` or `missing_record_refused`, and is recorded: in the prompt of a dispatch, in the command of a `make page-session`.
+  The bare token is refused. It is for the one search that cannot wait: one the GM asks for. A decision that other
   code builds on, or whose guess is likely to look wrong, is drawn `UNRESEARCHED` like any other.

@@ -10,7 +10,7 @@ The command line `l7r-gate reviews <verb>` is `rust/gate/programs/reviews/src/re
 | `prereq.rs`, `prereq/` | may a review be dispatched now; `make review-verdict` (`verdict.rs`), `make review-fixed` (`scoped.rs`), a verdict that still stands (`stands.rs`) |
 | `snapshot.rs` | what `make verify` copies for a reviewer, and the dispatch prompts |
 | `tier_review.rs`, `tier_review/` | the batched review of the builders' `Decisions:` lists: its findings, carried or folded into a fix-up |
-| `ledger.rs`, `ledger_passes.rs`, `ledger_passes/` | the review ledger: its lint and costs; `make ledger-owed`, a pass with no row, whose it is (`left.rs`, `left/`) and the commit that writes it (`own_commit.rs`) |
+| `ledger.rs`, `ledger_passes.rs`, `ledger_passes/` | the review ledger: its lint and costs; `make ledger-owed`, a pass with no row, whose it is (`left.rs`, `left/`; what its transcript says of that, kept: `facts.rs`) and the commit that writes it (`own_commit.rs`) |
 | `census.rs`, `calibration.rs` | `make review-census`; `make reviewer-calibration`, whether a reviewer is too harsh or too lenient (`docs/process/REVIEWER_CALIBRATION/`) |
 | `coverage.rs`, `coverage/` | `make coverage-bundle` and `coverage-checked`, over the process reviewer notes |
 | `gm_review.rs`, `gm_review/` | the GM-review queue: the one writer of `gm-review.jsonl` |

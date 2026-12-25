@@ -1,0 +1,77 @@
+## One change put out by hand (2026-12-07, 477 T146 and 477 T156)
+
+- **Weighed**: a batch held, ended and formed again, or one change of it ejected by a command; and which words of a ruling allow it.
+- **Rejected**: held and formed again by hand: it took 13 minutes at lane-292.
+- **Rejected**: the task's id anywhere in the ruling: the ruling that led to the command would have let through the changes it kept.
+- **Taken**: `hand_eject_on_ruling_alone`.
+- **Reopens**: a change ejected by the command that its ruling kept.
+
+## The failing line, not the cited document (2026-12-08, 477 T194)
+
+- **Weighed**: a refusal read by every path in its words, or by its failing line's file.
+- **Rejected**: every path: lane-328 ejected 484 T28, which had only moved the document the message named.
+- **Taken**: `failing_line_names_change`.
+- **Reopens**: a change ejected for a file another change wrote last.
+
+## A red already mended on staging (2026-12-18, 489 T77; 2026-12-22, 501 T72)
+
+- **Weighed**: a repair's builder left to find nothing to do, or the red's tests run on `staging`'s tip first; and which repairs to ask.
+- **Rejected**: the builder: 16 of 102 single repairs since 2026-12-14 had ended with nothing to build, 443 minutes.
+- **Rejected**: asking of a change its revert took out, and of a red merge of `main`.
+- **Taken**: `mended_red_starts_no_builder`.
+- **Reopens**: a repair closed so whose red came back.
+
+## A red already charged, and one already mended (2026-12-20, 497 T44, 497 T61 and 497 T78)
+
+- **Weighed**: a red matched to an open repair by its suite, or by its failing case; and a search that reads `staging`, or runs to its end.
+- **Rejected**: by its suite: another change may be red in the same one.
+- **Rejected**: to its end: check-3370's was still running with its fix on `staging`.
+- **Taken**: `known_red_charged_once`, after check-3359 ejected 497 T09 for 494 T22's case, and `mended_red_ends_search`.
+- **Reopens**: a second change ejected for a case an open repair names.
+
+## Reds that blame no change of the set (2026-12-21, 501 T03, 501 T59 and 501 T60)
+
+- **Weighed**: what a red prefix proves, on the round arbiter's rulings `ask:check-3479-frozen` and `ask:501-tier-51ae244124-stuck`.
+- **Rejected**: any red prefix as a hit: two searches ended on one mended change, and 142 changes stood about 7 hours.
+- **Rejected**: searching on over a suite whose failing case moves: it froze promotion about 8 hours.
+- **Rejected**: a kept green keyed by more of what a test depends on: no key over the tree holds the machine's state.
+- **Taken**: `cured_red_passed_over`, `moving_suite_red_run_again` and `asked_afresh`.
+- **Reopens**: a red promoted by the second run that then stood on `develop`.
+
+## Every refused change in one attempt (2026-12-22, 501 T15)
+
+- **Weighed**: the refusals asked again at once after an ejection, by the next attempt, or already at the hand-in; on the round arbiter's
+  ruling `ask:lane-634-bar`.
+- **Rejected**: the next attempt: lane-634 spent 4 attempts and 126 minutes so.
+- **Rejected**: the hand-in: each of its later refusals stood only once an ejection had taken away what hid it.
+- **Taken**: `refused_changes_ejected_together`.
+- **Reopens**: the review gate refusing an attempt after an ejection.
+
+## A fix that names nothing (2026-12-23, 519 T29)
+
+- **Weighed**: a fix known by its words alone, or by the red's tests passing on `staging` too.
+- **Rejected**: its words alone: a fix filed by hand had none, its change was ejected all the same, and the fix then turned check-3773 red.
+- **Taken**: the second half of `mended_red_ends_search`.
+- **Reopens**: a change ejected with its mend on `staging`.
+
+## The base asked, and what a prefix lacks (2026-12-24, 519 T31, 526 T35, 526 T46, 526 T59, 526 T91, 526 T93 and 526 T94)
+
+- **Weighed**: `develop` asked for crates' tests alone, or for any red about to be charged; and a `[blocking]` fix left out of a prefix that
+  lacks its base, or run and then run without.
+- **Rejected**: crates' tests alone: a lint or a check's finding of `develop`'s own would fall on whoever last edited its file.
+- **Rejected**: the fix left out: nearly every prefix lacks something it was built on, and the red it cures would fall on the first change.
+- **Taken**: `develop_asked_first` and `absence_not_charged`. Most of these cases were read in the code and not seen to happen.
+- **Reopens**: a change ejected for a red that `develop`, or a lack of the prefix, explains.
+
+## An ident of its own (2026-12-25, 528 T36)
+
+- **Weighed**: which decision owns the charge, which cited none: `DEPENDENT_WAITS_FOR_REPAIR`, `FOREIGN_RED_EJECTS_NOTHING`,
+  `EJECTED_COMMITS_ONE_REPAIR`, `RED_CHANGE_TAKEN_OFF_STAGING`, or an ident of its own.
+- **Rejected**: `DEPENDENT_WAITS_FOR_REPAIR`: it says what becomes of work once a change is out, not whether the change should be.
+- **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: it says how a stopped batch ends and forms again, which could change with every charge the same.
+- **Rejected**: `EJECTED_COMMITS_ONE_REPAIR` and `RED_CHANGE_TAKEN_OFF_STAGING`: they begin once the change to put out is known.
+- **Taken**: this ident, each rule as the code has it; no behavior changed.
+- **Reopens**: the share of changes put out for a red whose repair had nothing to build not falling below the first run's.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T07-15-51Z/` - from 2026-11-28 to 2026-12-25, 239 changes were put out for a red, 165 by promotion and 74 by
+    validation, and the repairs of 37 (15%) had nothing to build: 16 of the 59 since 2026-12-18. `make lane-eject` was never used.

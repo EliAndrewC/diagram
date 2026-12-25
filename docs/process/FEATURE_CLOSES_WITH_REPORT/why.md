@@ -12,6 +12,12 @@ can meet them: `docs/process/LANDING_TAKES_FINISHED_WORK/`, `filing_holds_back`.
 `report_stands`: every feature owes one, however small. The check asks that the file is there and reads nothing in it: the command
 that writes it takes its figures from the logs and git, and no source asks for a check of its contents.
 
+`hand_in_writes_report`: the hand-in's own tick asks the closing check, which would refuse it until its builder wrote the report by
+hand. The work and its report have one writer and one commit. A report that already stands is left as it is.
+`make builder-done ALREADY_BUILT=` also writes the report before it ticks a feature's last boxes, but there it writes over one that
+stands; no reason is recorded. Where that command answers a lane repair as already done, a report that cannot be written
+stops the tick alone, and the answer stands. A `make tick` run by hand writes none and is refused by `report_stands`.
+
 `carried_key_held`: a criterion measured in another feature's work would otherwise be held by nobody once its own feature closes.
 The check looks for the key alone. It does not judge the value under it, and no source explains that limit. A key moves to another
 feature by an amendment because the promise is the declaring spec's. `l7r-gate close-check --carries` lists every carry.

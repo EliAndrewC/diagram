@@ -22,6 +22,7 @@ pub const POST_BUFFER: u64 = 512 << 20;
 
 // The environment that authenticates git to GitHub with the access token, as an extra header. [`Archive::git`] sets it in place of every
 // `GIT_CONFIG_*` entry of the process's own.
+// PROCESS: SECRET_NEVER_COMMITTED.token_through_environment
 #[must_use]
 pub fn git_env(token: &str) -> Vec<(String, String)> {
     let basic = b64(format!("x-access-token:{token}").as_bytes());

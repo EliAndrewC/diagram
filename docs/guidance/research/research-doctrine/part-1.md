@@ -101,10 +101,9 @@ starts one rung earlier - OUR DOCS, then the record, then a knob or the easier r
    the seed and the knob's name alone (`roll` in `rust/phases/src/pyrand.rs`). Its range and the evidence for it are
    recorded where the knob lives. Two attested forms are a gift, not an obstacle: they are a place two maps can honestly differ.
 4. **If the record is silent or contradicts itself, take a knob or whatever is easier to build, and say which.** It is not put to the
-   GM (2026-10-25): *"if our research findings do not indicate that things were any particular way, then we can either make it a
-   tunable knob, or we can just do whatever is algorithmically easier."* What stays the GM's is taste, canon and what only they
-   can price (`.claude/agents/escalation-check.md`); such an ask states what was searched, what was found, and why it is
-   still unsettled.
+   GM (2026-10-25, `F417/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). What stays the GM's is taste, canon
+   and what only they can price (`.claude/agents/escalation-check.md`); such an ask states what was searched, what was found, and
+   why it is still unsettled.
 
 **The worked example** is the back-rank lane question: the research came back decisive on one axis and two-formed on the
 other in the same pass. *Access* is non-negotiable ("every house in the nucleated village is accessible via the

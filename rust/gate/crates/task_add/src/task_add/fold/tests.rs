@@ -16,6 +16,7 @@ const TASKS: &str = "- [x] T01 done in rust/gate/crates/task_tick/src/tick.rs\n\
                      - [ ] GM review (make gm-reviewed F=9001)\n";
 const QUEUE: &str = "T03 fix crates=- files=scripts/gates\n";
 
+// Asserts SMALL_FILING_TOLD_TO_FOLD.told_never_refused.
 #[test]
 fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     let (_dir, root) = quick_repo("task-add-fold");
@@ -73,6 +74,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     assert_eq!(tasks.matches("- [ ] T").count(), 6, "{tasks}");
 }
 
+// Asserts SMALL_FILING_TOLD_TO_FOLD.told_never_refused.
 #[test]
 fn a_refused_filing_or_one_naming_no_path_is_said_as_before_and_a_long_list_is_cut() {
     let dir = crate::held::repo("task-add-fold-told");
@@ -100,6 +102,7 @@ fn a_refused_filing_or_one_naming_no_path_is_said_as_before_and_a_long_list_is_c
 
 // `FOLD_INTO=` writes the finding as a note under the open task's box, after the box's own lines, and files no box, no plan section and
 // no id. It is refused, nothing written, where the task it names is no open box of the feature.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.note_adds_no_task.
 #[test]
 fn fold_into_writes_a_note_under_the_open_task_s_box_and_files_no_box() {
     let (_dir, root) = quick_repo("task-add-fold-into");
@@ -228,6 +231,7 @@ fn a_note_or_a_box_gone_while_quick_ran_is_said() {
 
 // Where the task is a file of its own the note goes into that file's text, before what a plan review judges; a red `make quick` takes it
 // out again, and a finished task or one whose file cannot be read takes none.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.note_adds_no_task.
 #[test]
 fn a_finding_is_folded_into_a_task_s_own_file() {
     let (_dir, root) = quick_repo("task-add-fold-file");

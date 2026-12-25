@@ -1,0 +1,9 @@
+# at 7102bfd944, 2026-12-25T06:37Z
+# run at the repository's root
+guides() { git ls-files 'CLAUDE.md' '*/CLAUDE.md' | grep -vE '^docs/process/[A-Z][A-Z0-9_]*/'; }    # the decisions' own cards left out
+printf 'guides\t%s\n' "$(guides | wc -l)"
+printf 'their bytes\t%s\n' "$(guides | xargs cat | wc -c)"
+printf 'median bytes\t%s\n' "$(guides | xargs -n1 wc -c | sort -n | awk '{a[NR]=$1} END{print a[int((NR+1)/2)]}')"
+guides | xargs -n1 wc -c | sort -rn | awk '$1>5000{print "over 5,000 bytes\t" $2 "\t" $1}'
+printf 'gate crates\t%s\n' "$(git ls-files 'rust/gate/crates/*/Cargo.toml' | wc -l)"
+git ls-files 'rust/gate/crates/*/Cargo.toml' | while read -r f; do d=${f%/Cargo.toml}; git ls-files --error-unmatch "$d/CLAUDE.md" >/dev/null 2>&1 || printf 'gate crate with no guide\t%s\n' "$d"; done

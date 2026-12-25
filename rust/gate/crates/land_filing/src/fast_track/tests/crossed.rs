@@ -36,6 +36,7 @@ fn merge(root: &std::path::Path, a: &str, b: &str, files: &[(&str, &str)]) -> St
     git(root, &["rev-parse", "HEAD"])
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_criss_cross_s_section_unchanged_at_a_real_base_or_in_the_other_side_s_part_is_not_changed() {
     let (_d, root) = tiers("fast-track-crossed");
@@ -79,6 +80,7 @@ fn a_criss_cross_s_section_unchanged_at_a_real_base_or_in_the_other_side_s_part_
 // tasks.md in the same shape: the virtual base holds the bases' conflict, whose `=======` the union would read as an added line. A box
 // that one real base holds as green does (develop's edit of it taken) and the other lacks (both sides "added" it differently: a
 // refusal) is merged by the base that resolves.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_criss_cross_s_tasks_md_is_merged_by_the_real_bases_that_resolve() {
     let tasks = super::TASKS_MD;
@@ -113,6 +115,7 @@ fn a_criss_cross_s_tasks_md_is_merged_by_the_real_bases_that_resolve() {
 
 // Would catch a criss-cross's tasks.md whose real bases both resolve, and agree, merged by git's virtual base: develop's edit of a
 // box both bases hold is taken by each.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_criss_cross_s_tasks_md_both_real_bases_resolve_alike_is_merged_by_them() {
     let tasks = super::TASKS_MD;

@@ -30,3 +30,16 @@ certificate wrote no further record, and its session took it to be running for t
   back from the file's end, 4 KiB first and each further step twice the last, up to 64 KiB a step, until the line is whole. Both
   step sizes are GUESSes: 4 KiB is about two of the median last line (2.1 KB, measured 2026-12-09), and 64 KiB is the fixed step
   used before (`history.md`, 2026-12-21).
+- `stalled_builder_named`: a watch can end without its notice reaching the builder that started it. The builder has ended its turn,
+  so its transcript ends on its own reply and `stall_shape` takes it for finished; only its live work tells the two apart. The
+  session gets no prompt while it waits, so the check that runs after its Stop is what speaks.
+  - A hold does not silence it, because a hold stops new tasks and this builder was started already.
+  - The 600 s is about twice the longest silence measured of an agent at work, 281 s. A longer foreground call is no stall: the
+    harness lists an agent in mid-turn as running.
+  - Only a builder of a task in progress is named: its box open, started since it last landed, not waiting on another task, not held by
+    name, its feature not set down since. Most other agents that read as running so had ended rightly, with no final notice.
+  - Where the harness gives no list of running work, or a file cannot be read, nobody is named.
+- `looks_outlast_a_watch`: when the builder is the last thing running, no later Stop starts another check, so this one has to last.
+  `WAIT_SECS` is the 1,800 s after which the harness ends a `Monitor` and the 600 s of silence after it. The end of a background
+  shell reaches only the builder that started it, so the check has to look. A background shell can outlast any wait, and the check
+  can wake the session only by its own exit; hence the wake that hands the work on. A turn of the session's own ends the check.

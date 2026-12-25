@@ -7,15 +7,17 @@ Feature 485 T132 (spec US1 scenarios 1, 4 and 5, FR-001, FR-004). A format fix r
 close-outs each round took 14-59 turns, 0.9-7.2M cache reads and 220k-1,142k weighted tokens (485 T65's round 2: 16 min,
 1,142k), 35% of the close-outs' cost, reading the builder rules, writing a plan section, running `make decide`, a plan review
 and claims-triage, the builder checks and `make builder-done`, though the verdict already quotes each broken passage and its
-rule (485 T132's line; scratchpad `closeout-cost.md`). The GM (2026-12-16): it "fits into our general approach for different
-types of tasks getting different processes, right?" - so it is a kind of this feature's framework, its procedure this file, as
-`spec-amend` applies a `spec-fidelity` verdict. A step of this kind is no task: nothing is filed or briefed, so no `[procedure:
-verdict-apply]` line exists, and `make task-add` refuses one (485 T132).
+rule (485 T132's line; scratchpad `closeout-cost.md`). The GM agreed (`F485/request.md`, "2026-12-16: the format fix round as a task
+kind (485 T132)"), so it is a kind of this feature's framework, its procedure this file, as `spec-amend` applies a `spec-fidelity`
+verdict. A step of this kind is no task: nothing is filed or briefed, so no `[procedure: verdict-apply]` line exists, and `make
+task-add` refuses one (485 T132).
 
 <!-- PROCESS: NONE - 485 T132's kind, which no process decision holds yet. -->
 
 ## Opening check
 
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review -->
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first -->
 replaces: plan review
 
 The verdict it applies and the ident's files, checked before the first edit by `make procedure-apply IDENT=<IDENT>

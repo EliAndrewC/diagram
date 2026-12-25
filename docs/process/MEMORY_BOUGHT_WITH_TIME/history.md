@@ -33,3 +33,24 @@
 - **Rejected**: `WAIT_BOUNDED_BY_PRODUCER`: it bounds a session's shell loops, by whether their writer lives.
 - **Rejected**: `RECORD_CHECKS_OWED_BY_WORDS`: which checks are owed does not change with how many run at once.
 - **Reopens**: a process killed for memory while the places are held, or a landing's wait that reaches its end.
+
+## One search model for the machine (2026-12-22, 501 T97 and 502 T27; placed 2026-12-25, 528 T59)
+
+- **Weighed**: a model for each search, one search at a time behind a lock, or one model that answers every search. A model held 1.13 GB
+  for a question and 1.34 GB for a batch of 8 passages, and the guard on memory killed a copy on 2026-12-21 and on 2026-12-22.
+- **Weighed**: which decision owns it: this one, `MEASURED_MAX_BUILDERS`, `COMPILER_PLACES_SHARED`, or an ident of its own.
+- **Taken**: `search_model_one`, here: time given up for memory, as `record_takes_turns` does. The count of 1 is the GM's
+  (`specs/501-lane-builder-followups-8/request.md`, "2026-12-22: several research sessions at once, the archive search one at a time").
+- **Rejected**: the lock round the whole search: one search held it for 1,260 s while its tree waited to compile, and no other tree could
+  search.
+- **Rejected**: `MEASURED_MAX_BUILDERS`: it counts builders, by what lands. `COMPILER_PLACES_SHARED`: it rations compilers, and would stand
+  unchanged with two models.
+- **Reopens**: the model's memory falls under what one of the record's heavy commands holds.
+
+## Tools that wait give their freed memory back (2026-12-22, 502 T26; placed 2026-12-25, 528 T59)
+
+- **Weighed**: freed memory left with the tool that waits, against given back first. Over 40 s on 2026-12-22 our own tools held about 2.4
+  of the 7.6 GiB in use, most of them waiting; a test run's parent held 318 MB with 13 MB of it live.
+- **Taken**: `waiting_gives_memory_back`, here: a little time at each wait for memory the others need.
+- **Rejected**: `MEASURED_MAX_BUILDERS` as its owner: the count could stay as it is with or without this.
+- **Reopens**: the looks at a program's start are measured to cost more than a hundredth of a landed task's time, over the last 50 (a GUESS).

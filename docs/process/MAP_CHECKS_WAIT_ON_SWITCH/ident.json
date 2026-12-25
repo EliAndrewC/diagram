@@ -1,0 +1,19 @@
+{
+  "label": "RULED",
+  "summary": "While the map work is on hold, the checks of the process work neither build, test nor run the code that only draws maps",
+  "values": [],
+  "triggers": [
+    {"kind": "event", "case": "the GM taking up the maps again; or, while the switch is off, a check that builds or tests a map crate, or a process command that fails because one was skipped"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/rustc/src/rustc/map_work.rs leaves the map crates out of every run of the Rust checks"},
+    {"kind": "tool", "what": "l7r-gate switches map-skip (rust/gate/crates/ci/src/ci/switches.rs), asked by the Makefile's three map steps"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the lane's attempt logs since the switch went off searched for the skip's line and for a build of a map program, recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/ci/src/ci/switches/tests.rs", "why": "the other switches, the idle timer's mark, the knobs and how the command line answers"},
+    {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "how every knob is read, set and shown, whichever it is"}
+  ]
+}

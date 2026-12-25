@@ -89,6 +89,7 @@ fn stepped_while(w: &World, step_name: &str, crates: &[&str], meanwhile: &dyn Fn
 
 // Develop is red alone in the snapshot's red unit: nothing is ejected or bisected, one `develop` repair is filed, and the next
 // snapshot holds every staging change.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
     let w = world(
@@ -180,6 +181,7 @@ fn mended(w: &World) -> String {
 // Develop's repair is handed in on `staging` after the snapshot was cut and before its red is owed. No repair is then open, so the
 // red would file a second one for the same fault; it joins the repair handed in since, and the next snapshot, which holds it, is
 // green.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_red_whose_develop_repair_was_handed_in_since_the_snapshot_joins_it() {
     let w = world(
@@ -212,6 +214,7 @@ fn a_red_whose_develop_repair_was_handed_in_since_the_snapshot_joins_it() {
 
 // A repair whose hand-in the red snapshot holds mended nothing, and one `staging` does not hold, or ejected since, will reach no
 // next snapshot: each leaves the red a repair of its own.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_develop_repair_the_snapshot_holds_or_staging_lacks_joins_no_red() {
     let held = world(
@@ -255,6 +258,7 @@ fn a_develop_repair_the_snapshot_holds_or_staging_lacks_joins_no_red() {
 }
 
 // A red no change's files place, which is bisected otherwise, is probed on develop first: red there, nothing is bisected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_red_develop_shows_alone_is_not_bisected() {
     let w = world(
@@ -270,6 +274,7 @@ fn a_red_develop_shows_alone_is_not_bisected() {
     assert_eq!(crate::repairs::read(&w.common)[0]["why"], "develop");
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_red_develop_does_not_show_alone_is_the_change_s_own() {
     let w = world("check-develop-green", &["crate_b/lib.rs"]);
@@ -282,6 +287,7 @@ fn a_red_develop_does_not_show_alone_is_the_change_s_own() {
     assert_eq!(crate::repairs::read(&w.common)[0]["why"], "red");
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_crate_develop_does_not_hold_is_probed_green_without_a_run() {
     let w = world("check-develop-new", &[]);
@@ -294,6 +300,7 @@ fn a_crate_develop_does_not_hold_is_probed_green_without_a_run() {
 
 // A crate that does not build on `develop` either: the change that edited it is not ejected. It stands here rather than a red `lint`, which
 // is only reported and never reaches the attribution.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_red_build_develop_shows_too_ejects_nothing() {
     let w = world(
@@ -311,6 +318,7 @@ fn a_red_build_develop_shows_too_ejects_nothing() {
 }
 
 // A red `test` line over two crates: each probed on develop alone, in one tree brought once.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_red_over_two_crates_probes_each_in_one_tree() {
     let w = world(
@@ -330,6 +338,7 @@ fn a_red_over_two_crates_probes_each_in_one_tree() {
 
 // Develop red in another test of the snapshot's red crate, one a change of the snapshot cures, is not the snapshot's red: no
 // `develop` repair, the bisection run, and the change that broke the snapshot's test ejected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over.
 #[test]
 fn a_develop_red_in_another_test_of_the_crate_is_not_the_snapshot_s_red() {
     let w = world("check-develop-another", &["rust/crate_b/lib.rs"]);
@@ -377,6 +386,7 @@ fn a_develop_red_in_another_test_of_the_crate_is_not_the_snapshot_s_red() {
 // `develop` is red in a test whose cause is outside the tree (the host's process table, say), while its crate's kept green stands,
 // so any run but a fresh one says green. The probe is fresh: develop's one repair is owed, nothing bisected or ejected. Asked of
 // the kept green it would find `develop` green and blame a change of the batch.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_afresh.
 #[test]
 fn a_develop_red_a_kept_green_hides_is_found_by_the_fresh_probe() {
     let w = world("check-develop-kept", &["crate_b/lib.rs"]);
@@ -457,6 +467,7 @@ fn a_test_s_file(
 
 // The record charges a failing test's file in place of its crate: the change that edited the file is not ejected for a test `develop`
 // fails too, nor for the path the test's message names.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_test_s_file_develop_fails_too_ejects_no_change_that_edited_it() {
     let (w, _) = a_test_s_file("check-develop-file", &|_| vec![("holds", "x.rs")]);
@@ -468,6 +479,7 @@ fn a_test_s_file_develop_fails_too_ejects_no_change_that_edited_it() {
 }
 
 // `develop` red in the crate, in another file's test alone: the failing test's file is the change's.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_test_s_file_develop_passes_is_charged_though_its_crate_is_red_there() {
     let (w, change) = a_test_s_file("check-develop-file-else", &|has| {
@@ -485,6 +497,7 @@ fn a_test_s_file_develop_passes_is_charged_though_its_crate_is_red_there() {
 }
 
 // A `build` red in the snapshot, `develop`'s crate red in a test that ran: the crate builds there, and the change is ejected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_red_build_of_a_crate_develop_builds_is_the_change_s() {
     let w = world("check-develop-builds", &["rust/crate_b/lib.rs"]);

@@ -32,10 +32,10 @@ use crate::left::same;
 
 // The red attempts a batch runs before the round arbiter is asked. A guess: in the batch that showed the need the first refusal
 // came at the fourth attempt, and every later attempt repeated an earlier one.
-// PROCESS: GUESS
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped
 pub const RUNS: usize = 6;
 // The minutes from a batch's first red attempt until the round arbiter is asked, a guess.
-// PROCESS: GUESS
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped
 pub const MINUTES: f64 = 90.0;
 // The field of a stop's `owed` line that names the attempt a refusal stopped the runner at. It is a field and not an event of its
 // own, because the events the lane's log takes are listed in `rust/guard/shared/lane/src/lane_log/write.rs`.
@@ -118,6 +118,7 @@ fn runner_line(x: &Value) -> bool {
 
 // Whether a runner was started by hand after `lines[at]`: a `start` line of the lane's runner that no supervisor's `restart` led
 // to.
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun
 #[must_use]
 pub fn answered(lines: &[Value], at: usize) -> bool {
     let mut restarted = false;
@@ -156,6 +157,7 @@ fn standing(lines: &[Value], own: &[(usize, &Value)]) -> Option<(u64, bool)> {
 }
 
 // What batch `id`'s attempt over `set` on `content` meets, at `now` (seconds since the epoch), from the lane's `lines`.
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun
 #[must_use]
 pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64) -> Before {
     let own = window(lines, id);

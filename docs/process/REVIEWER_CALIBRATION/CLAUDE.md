@@ -10,9 +10,9 @@ A reviewer's adversarialness is read by one measure for every reviewer, too hars
   `[regresses: <ref>]` marks naming a change a run it passed names.
 - `min_runs`: under `MIN_RUNS` (20) runs a reviewer reads `too few runs`, neither harsh nor lenient.
 - `unread_said`: what the records cannot give is printed as such, with its count, never guessed into either measure.
-- `remeasured`: once 100 tasks have landed on `origin/main` after the last `measurements.jsonl` line's base, `make
-  reviewer-calibration JSON=1` is run and its line added with its date, command and base; until the trigger counts
-  promotions, the `promoted onto develop` ticks since the last line's base are counted by hand and the command is run at 100.
+- `remeasured`: once 100 tasks have landed on `develop` after the last `measurements.jsonl` line's base, `make
+  reviewer-calibration JSON=1` is run and its line added with its date, command and base; `make
+  process-owed` counts them and says when it is due.
 - `acts_on_nothing`: no reading tunes a reviewer while every line is a GUESS; the step that first acts on one is declared here
   before it acts.
 

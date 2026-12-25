@@ -263,6 +263,7 @@ fn a_filing_staging_will_not_take_or_whose_swaps_are_lost_waits_and_develop_stay
 }
 
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_caller_s_error() {
     let (_d, root) = tiers("fast-track-promote-edges");
@@ -341,6 +342,7 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
 // replaced develop's last task. Would catch the filing going back into `staging` twice: a merge that takes develop's tip as its base
 // keeps both `staging`'s append, before the shared closing line, and the laid commit's, after it.
 // Asserts FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_filing_laid_onto_develop_goes_back_into_staging_once() {
     let (_d, root) = tiers("fast-track-once");
@@ -386,6 +388,7 @@ fn a_filing_laid_onto_develop_goes_back_into_staging_once() {
 // text conflict in tasks.md and plan.md each, at which a plain git merge would leave the promoted tasks unticked. The carry's own rules
 // merge the two files under `staging`: tasks.md by the union, plan.md by section, the tick standing as the clone whose archive markers
 // it writes.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
     let (_d, root) = tiers("fast-track-tick-beside");
@@ -462,6 +465,7 @@ fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
 
 // What the spec files' rules leave is said with its path - a tasks.md one side deleted, two edits of one box (the union's own stop) -
 // and a merge git cannot run names the git call that failed.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
     let (_d, root) = tiers("fast-track-spec-files");
@@ -516,6 +520,7 @@ fn blocks(ids: &[&str]) -> String {
 // The correctness tier's merge of a snapshot with a filing laid onto develop goes under `staging` once. `staging` holds both the
 // snapshot and develop's tip, so the tip's own tree stands, and a later hand-in's replacement of a block beside the filing's is kept.
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn the_tier_s_merge_with_a_filing_goes_under_staging_without_laying_its_block_twice() {
     let (_d, root) = tiers("fast-track-promote-once");
@@ -583,6 +588,7 @@ fn a_filing_that_would_take_a_task_line_staging_still_holds_off_develop_waits() 
 // A block both sides hold and the base lacks, one side having archived the box before it, is put under `staging` as commits. git's
 // merge-tree can lay the block twice with no conflict in the tasks.md, and then `tasks_union` never runs. Would catch the doubled
 // block going under `staging` as it stood.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() {
     let (_d, root) = tiers("fast-track-clean-once");
@@ -656,6 +662,7 @@ fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() 
 
 // The same shapes through `fast_track`'s own merges: a filing's lay onto develop (its base given) and the tier's merge of a snapshot
 // with develop's tip (git's base). Each lays the block both sides hold once, and the union settles the two shapes git conflicts on.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_block_both_sides_hold_is_laid_once_by_the_filing_s_and_the_tier_s_merge() {
     let (_d, root) = tiers("fast-track-merged-once");
@@ -731,6 +738,7 @@ fn sections(ids: &[&str]) -> String {
 // filing's, its edit of the line beside it, its archived box, its plan section before the filing's. The spec files' rules, `tip` as
 // the base, lay the filing's change alone.
 // Asserts FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_filing_whose_lay_conflicts_beside_a_hand_in_is_laid_by_the_spec_files_rules() {
     let (_d, root) = tiers("fast-track-filed-ruled");
@@ -806,6 +814,7 @@ fn a_filing_whose_lay_conflicts_beside_a_hand_in_is_laid_by_the_spec_files_rules
 // Two shapes of a block both sides hold, on which git conflicts, through the correctness tier's move of `develop` over a filing it took
 // meanwhile: merged by `tasks_union`, not returned as the caller's error.
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_union() {
     let (_d, root) = tiers("fast-track-promote-ruled");

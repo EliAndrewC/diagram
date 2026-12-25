@@ -187,6 +187,7 @@ const SCRIPT: &[Step] = &[
     Remove(".git/HEAD.lock"),
 ];
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_answers_a_filing_as_the_real_git_does() {
     compared(SCRIPT);
@@ -256,6 +257,7 @@ fn scratch_asked(at: &str, run: impl Fn(&mut Command, &str) -> Output) -> Vec<St
     said
 }
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_answers_a_scratch_index_and_the_questions_on_stdin_as_the_real_git_does() {
     let (real, held) = (top("real"), top("held"));

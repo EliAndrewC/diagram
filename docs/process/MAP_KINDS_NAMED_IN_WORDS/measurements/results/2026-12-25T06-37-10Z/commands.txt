@@ -1,0 +1,10 @@
+# at 7102bfd944, 2026-12-25T06:37Z
+# run at the repository's root; a line counts once
+S="git grep -hwE [Mm](ode|ODE)[[:space:]][AB]"
+printf 'docs, but for docs/records\t%s\n' "$($S -- docs ':!docs/records' | wc -l)"
+printf 'rust\t%s\n' "$($S -- rust | wc -l)"
+printf 'research\t%s\n' "$($S -- research | wc -l)"
+printf 'pool and l7r\t%s\n' "$($S -- pool l7r | wc -l)"
+printf 'Makefile\t%s\n' "$($S -- Makefile | wc -l)"
+printf 'every CLAUDE.md\t%s\n' "$($S -- CLAUDE.md '*/CLAUDE.md' | wc -l)"
+printf 'left out: specs, docs/records, tests, the frozen maps\t%s\n' "$($S -- specs docs/records tests legacy-hand-authored-pool | wc -l)"

@@ -1,0 +1,6 @@
+# 2026-12-25T07:30Z, in a tree of the repository
+git grep -hE '^      folded in: ' develop -- specs | wc -l    # the notes that stand
+git grep -hE 'kept open at its tick, 477 T37' develop -- specs | wc -l    # the late notes made tasks
+# the task lines at a commit, run on develop and on the last commit before the rule reached it
+lines() { git grep -hoE '^- \[[ xX]\] T[0-9]+[a-z]?' "$1" -- 'specs/*/tasks.md' 'specs/*/tasks/*.md' 'specs/*/tasks-done.md' 'specs/*/archive/tasks-done/*.md' | wc -l; }
+lines develop; lines "$(git rev-list -1 --before=2026-12-07T02:00:00Z develop)"

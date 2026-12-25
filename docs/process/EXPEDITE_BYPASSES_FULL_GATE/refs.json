@@ -17,6 +17,8 @@
   "named_by": [
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/PAID_CI_RUN_CONDITIONS/CLAUDE.md",
     "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
     "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",

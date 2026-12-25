@@ -278,6 +278,8 @@ pub(crate) fn judge(
     let w = read(path, field(&event.input, "tool_use_id"));
     let said = l7r_base::once::file(&common_git_dir(clone), &event.input);
     // Said below the bar too, and ahead of the wake's count: the GM waits on it.
+    // PROCESS: GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told
+    // PROCESS: GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar
     let mut answers = Vec::new();
     if !w.heard.is_empty()
         && l7r_base::once::repeat(said.as_deref(), "gm-mid-turn", &w.heard, 0).is_none()

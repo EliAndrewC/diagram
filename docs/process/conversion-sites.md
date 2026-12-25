@@ -6,19 +6,17 @@ decision's rules (its Working checklist's site step), or you judge whether a sit
 Moved out of `docs/process/procedures/process-decision-conversion.md` (495 T24, T25), which stood 16 bytes under the 20,000-byte
 bar. It stands here and not in `procedures/`, where every page is read as a procedure of three parts.
 
-- List every SITE of the decision's rules and cite each (485 T23; the GM 2026-12-13, `specs/486-one-writer-one-home/request.md`
-  lines 38-82: "find all of the places where a process decision is referenced and add rule references as well"). A site is code
-  that enforces or decides a rule, or a doc that instructs - an agent file, the builder rules, a skill, a procedure; a
-  descriptive doc, a test and a spec are no site (the GM: "tests and specs should be excluded"). Search by the ident, by each
-  rule's own words and by the commands and paths the decision names, never by the ident alone - file names and
-  counts first (`git grep -c`), then the lines of the files chosen (495 T61) - and write the list into the
-  source notes, each site with its path and line, the rule it carries and whether it was cited before. A site that lacks one
-  gets its citation in a comment, the bare `PROCESS: <IDENT>[.<rule>]` (`//` in `.rs`, `#` in a shell, Makefile, Python,
-  TOML or YAML file, a shell or Python script with no extension known by its `#!` line, `<!--` in `.md`),
-  its comment lines alone changed; the file then cites the ident, so the close-out's scope holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), one rule a line, and no summary follows it (485 T54,
-  the GM 2026-12-15: "it's the wrong level of detail"): `check process-idents` (`summary.rs`) refuses a citation carrying its
-  ident's summary, `make process-cite` strips every copy, and `make process-rule RULES="<IDENT>.<rule>"` prints what a bare
-  citation names.
+- List every SITE of the decision's rules and cite each (485 T23; the GM, `F486/request.md`, "The GM's words, 2026-12-13"). A site
+  is code that enforces or decides a rule, or a doc that instructs - an agent file, the builder rules, a skill, a procedure; a
+  descriptive doc, a test and a spec are no site (the GM: "tests and specs should be excluded"). Search by the ident, by each rule's
+  own words and by the commands and paths the decision names, never by the ident alone - file names and counts first (`git grep
+  -c`), then the lines of the files chosen (495 T61) - and write the list into the source notes, each site with its path and line,
+  the rule it carries and whether it was cited before. A site that lacks one gets its citation in a comment, the bare `PROCESS:
+  <IDENT>[.<rule>]` (`//` in `.rs`, `#` in a shell, Makefile, Python, TOML or YAML file, a shell or Python script with no extension
+  known by its `#!` line, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident, so the close-out's scope
+  holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), one rule a line, and no summary follows it (485 T54, the GM
+  2026-12-15: "it's the wrong level of detail"): `check process-idents` (`summary.rs`) refuses a citation carrying its ident's
+  summary, `make process-cite` strips every copy, and `make process-rule RULES="<IDENT>.<rule>"` prints what a bare citation names.
 
 - Pitfall: a comment with words before `PROCESS:` is no citation (`cite.rs` reads the marker, then `PROCESS:`): 485 T24 found
   the two rule citations `GATE_PREFLIGHT_FIRST` had, `(477 T409; PROCESS: ...)` in the Makefile and `derived_quick.rs`,
@@ -43,8 +41,7 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   the two names on one line only where neither has one): the close-out's scope holds a file that cites this ident. Where the
   owner is converted, name the duplicate for the GM's deduplication; where it is unconverted, file the note against the
   owner's conversion, `make task-add` naming both idents and the site, since the owner's directory is outside this task's
-  scope (the GM 2026-12-13: "we probably will end up with rules recorded across multiple process decisions which are
-  actually just the same").
+  scope (the GM expected such duplicates, `F486/request.md`, "The GM's words, 2026-12-13").
 - A POINTER RULE - a rule saying a behavior is another ident's (`NO_POLLING.producer_elsewhere` names
   `WAIT_BOUNDED_BY_PRODUCER`'s proof of life, ceiling and self-match refusal) - is cited at each site of what it points to,
   the owner first and the pointer rule after, a line each, as a duplicate is. It records nothing a second time, so no

@@ -25,6 +25,7 @@ use super::{claims_rows, feature_dir, ident_json, refs_ident, resolve_all, Form,
 
 // A plan's driver set to its own fallback (`scripts/container/setup-dev-env.sh`): outside a `git merge` it leaves every plan to that
 // (`pull_plan.rs`), after a start of the gate for each.
+// PROCESS: PLAN_MERGED_BY_SECTION.git_merge_alone
 const PLAN_AS_TEXT: &str = "merge.plan.driver=git merge-file --diff-algorithm histogram %A %O %B";
 // Which merge a file takes: read by the merge where it runs, and asked of the scratch index (`ledger::is_union`).
 const ATTRIBUTES: &str = ".gitattributes";

@@ -8,10 +8,12 @@ Work lands before the GM reviews it, and what waits for him reaches one queue th
 - `question_judged`: a question (`make gm-question F= Q= SOURCE=`, `for_gm`, a declined fix) is written owed `escalation-check`.
   `make gm-escalated F= ROW= VERDICT=KEEP|CUT REASON=` records the verdict: KEEP makes it the GM's decision, CUT closes it.
 - `kept_superseded`: a kept question he has not reviewed is cut only with `SUPERSEDED_BY=<a later question row of the feature>`.
-- `owed_question_holds`: a push, a hand-in or a filing that carries an owed question is refused. No escape: judge the
-  question.
+- `owed_question_holds`: a push or a hand-in that carries an owed question is refused; a filing leaves that feature's directory
+  behind (`LANDING_TAKES_FINISHED_WORK.filing_holds_back`). No escape: judge the question.
 - `kept_named`: a final message that does not name a question kept since the GM's last message is refused once. Name its id,
   `<feature>#<row>`, with the question.
+- `ready_task_named`: a task held for the GM becomes his when the tasks it waits on have landed and his open question is all that holds
+  it. A final message that does not name it is refused once a task. Name its id, `<feature> T<n>`, and that it is his now. No escape.
 - `box_follows_rows`: an unreviewed row gives its feature one `GM review` box, opened again if ticked. It holds no landing, and
   the feature's last `make tick` ticks it where no row waits.
 - `pending_state`: with that box the one open and a row unreviewed, `make open-features` reads `done - GM review pending`.

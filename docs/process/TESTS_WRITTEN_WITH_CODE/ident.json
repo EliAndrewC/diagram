@@ -1,0 +1,33 @@
+{
+  "label": "RULED",
+  "summary": "A builder writes its tests with the code and runs both together; only a bug not yet seen happen is tested first",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "2 in 100 landed code tasks with no early run whose tests are found to test nothing, or whose fix did not mend its fault (a GUESS)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "scripts/container/builder/common.md's Code item and fix.md, which every fix builder reads; the brief's STOP POINT line says it again"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the RED-FIRST fields of the builders' reports, and the task lines telling of a test that tests nothing, counted by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "why": "the brief's marker, sizing, picks, trees, repairs, procedures and hand-offs, not when a builder's tests are run; the ones that assert the words on that say so"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/",
+      "why": "the brief's marker, sizing, picks, trees, repairs, procedures and hand-offs, not when a builder's tests are run; the ones that assert the words on that say so"
+    }
+  ]
+}

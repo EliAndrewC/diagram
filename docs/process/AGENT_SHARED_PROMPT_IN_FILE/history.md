@@ -67,3 +67,15 @@
 - **Taken**: `shared_text_in_agent_file`, for every launch and not the checks' alone. The GM ruled it:
   `specs/503-top-level-tidy/rulings-2026-12-04.md`; `docs/process/process-decisions/part-8.md` holds what was built on it.
 - **Reopens**: a launch found to write again text that an earlier one had left in the cache.
+
+## What never changes goes first: a rule of its own (2026-12-25, 528 T65)
+
+- **Weighed**: the GM's ruling of 2026-12-04 (RN-071; `specs/503-top-level-tidy/rulings-2026-12-04.md`) left under
+  `shared_text_in_agent_file`, as 503 T43 placed it, against a rule of its own.
+- **Taken**: `unchanging_first`: it reaches the lane's headless launches, whose flags (470 T109) no agent file holds.
+- **Rejected**: `shared_text_in_agent_file` for both: it says where an agent type's own text stands, and nothing of the user's
+  CLAUDE.md, the skills list or the connectors.
+- **Rejected**: launching from one fixed directory, ordering the brief's lines, and Claude Code's flag that moves its own changing
+  sections: the first two read no more from the cache, and the third read less, 12,672 tokens against 12,967 (470 T105).
+- **Reopens**: a version of Claude Code whose launches share a cache point after the system prompt.
+- **Measurements**: 470 T105, `docs/records/measurements/2026-12-04/470-t105-prompt-cache-order/results.md`.

@@ -176,6 +176,7 @@ fn stood(lane: &[Value], why: &str, now: f64) -> Option<f64> {
 
 // The taking of main `main` over `develop`'s tip `d`, which has stood `stood` seconds, past the bound. `files` gives the
 // conflicting paths (`git merge-tree`'s lines) and is asked only where an entry is filed.
+// PROCESS: LANE_CARRIED_PAST_A_STICK.stalled_main_owned
 fn stalled(
     l: &Lane,
     lane: &[Value],

@@ -22,17 +22,20 @@ use super::{functions, Fun, BAR};
 
 // The lines a function refused once, and each one split from it, may hold. A GUESS knob: function lengths do not bunch just under
 // clippy's bar, so the lengths in the tree suggest no value of their own.
-// PROCESS: GUESS
+// PROCESS: FUNCTION_SPLIT_BY_STEPS.lower_bar_once_refused
 pub(in crate::rustc) const LOWER: usize = 70;
 
 // What states, directly above a function, why it is truly one step.
+// PROCESS: FUNCTION_SPLIT_BY_STEPS.one_step_reason
 pub(super) const ONE_STEP: &str = "// ONE STEP:";
 
 // What a refusal tells its reader to do, the lint's and this check's.
+// PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps
 pub(in crate::rustc) const HOW: &str =
     "name its steps and give each its own function; do not trim it to just under the bar";
 
 // The file of the refusals, under the tree's git directory.
+// PROCESS: FUNCTION_SPLIT_BY_STEPS.refusal_remembered
 const FILE: &str = "rust-checks/fn-refused.json";
 
 // A function refused as too long: its file, its name, and its body's lines as they stood at each refusal.
@@ -148,6 +151,7 @@ impl Memory {
     }
 
     // The name of the refused function `f` of `path` is, or was split from; none where it is neither.
+    // PROCESS: FUNCTION_SPLIT_BY_STEPS.pieces_held_too
     pub(super) fn origin(&self, path: &str, f: &Fun) -> Option<&str> {
         let itself = self.refused.iter().find(|r| r.is(path, f));
         let stood = self.stood.contains(&(path.to_owned(), f.name.clone()));

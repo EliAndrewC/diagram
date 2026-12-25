@@ -137,3 +137,29 @@
     45 `make under-load` runs from 2026-11-28 to 2026-12-12, 42 ending with every loop run, 1 at its bound and 2 at the
     caller's going, 2 asking the 60-minute cap; the 50th landed task back on 2026-12-13, so none of the 45 fell in the last 50
     landed tasks' span (0 of 50, an upper bound).
+
+## A test that never ends: recorded, or killed (2026-11-28, 461 T107)
+
+- **Weighed**: the live record alone, which a hung run outlives, against a ceiling past which the run is killed and read red, after
+  batch 461-4's gate stood 4 h 51 min on the lane crate's coverage test binary (461 T107's line).
+- **Rejected**: a process group of the run's own, killed whole: `make land-stop` would no longer reach a test run (461 T107's audit
+  entry, `docs/process/audits/test-run-ceiling.md`).
+- **Taken**: `overlong_run_killed`, `CEILING` 15 minutes, a GUESS, for the reason why.md gives. The coverage binary, the one that hung
+  and until then unwatched, is watched as the others are (commit 5f63243115).
+- **Reopens**: an honest run killed at the ceiling, its named tests still making progress.
+
+## A slow run: recorded, or named in the check's output too (2026-12-20, 497 T10)
+
+- **Weighed**: the record in `alive/` alone, against a line in the check's output as well, after a test of the lane crate ran past its
+  bound four times on 2026-12-19 and which test it was stayed unknown (497 T10's line).
+- **Rejected**: a stack of each thread: this container refuses to let one process read another's (497 T10's plan section).
+- **Taken**: the `SLOW` line, on a green crate too, `SLOWEST` 3 a GUESS (commit 0391246a89), for the reason why.md's
+  `slow_runs_recorded` gives. `AFTER` was kept, though 14 of 40 runs under load passed it: the line is never a red.
+- **Reopens**: a hung test that its line does not name.
+
+## Where the ceiling belongs (2026-12-25, 528 T62)
+
+- **Weighed**: this decision and `LANE_HOLD_RELEASED`, for the kill of a test program that never ends.
+- **Taken**: this one, by the same rule: it says when a crate's test run ends and what is said of a slow one.
+- **Rejected**: `LANE_HOLD_RELEASED`: it is about a hold someone sets on the lane's runner, and no test program sets one.
+- **Reopens**: a ceiling set on a run that is not a crate's tests.

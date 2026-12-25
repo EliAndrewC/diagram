@@ -32,6 +32,17 @@ is paid for.
   a known drift, is filed and the gate asked again; it ends nothing.
 - **`stop_names_cure`**: a stop made at once but printed as "did not finish in 20 min" reads as a 20-minute wait, so "did not
   finish" is said only of a wait that ran out.
+- **`owing_change_held_out`**: the landing's refusal would come within an attempt, and an attempt lost is lost for every change in
+  the batch, not only the one that owes. A claim bears on a change by its unit's file or by a question page its check reads and the
+  change edited. A claim being judged holds nothing: the landing waits for that check, and holding the change out would hold the one
+  the round is answering. Here, unlike in `in_flight_waits`, the check is matched to the claim, by the keys its bundle names: the
+  landing would wait for an unrelated check to its end and find this claim still owed. A bundle whose keys cannot be read covers no claim, since holding a
+  change costs one batch's wait at most and letting it through costs the attempt. Where the owed claims themselves cannot be read
+  nothing is held, and the claims gate still refuses behind it.
+- **`staged_hand_in_told`**: by the GM's ruling the claims gate belongs to the promotion to main, not to the builder. The round is
+  the session's to run, so the builder is told and never refused. The session is told by the lane's log and not by the builder's report
+  alone, where an owed claim could be put off until it stopped a whole batch. Where the line cannot be written, the notice asks the
+  builder to name the claims in the report.
 - **`hand_in_asks_too`**: the builder can answer for the claims its work left owed or wrongly written before the work reaches a
   landing. A check already in flight is left to the landing because the landing is what waits; a hand-in does not. The code falls
   short of the rule: a claim written in a wrong form, printed beside an owed claim with a check in flight, is left to the landing

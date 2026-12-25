@@ -1,0 +1,144 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.handed_in_trees_asked"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.resolution_tested"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    },
+    {
+      "file": "scripts/gates/meets-staging.sh",
+      "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "scripts/gates/meets-staging.sh",
+      "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.silence_refused"
+    },
+    {
+      "file": "scripts/gates/meets-staging.sh",
+      "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/COMPILER_PLACES_SHARED/refs.json",
+    "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
+    "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+    "scripts/gates/meets-staging.sh",
+    "tests/hooks/test-makefile-layout.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S8"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "528 T70"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
+      "name": "scripts/gates/meets-staging.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.handed_in_trees_asked"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.resolution_tested"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.handed_in_trees_asked"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.resolution_tested"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.silence_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    },
+    {
+      "file": "scripts/gates/meets-staging.sh",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "scripts/gates/meets-staging.sh",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.silence_refused"
+    },
+    {
+      "file": "scripts/gates/meets-staging.sh",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.silence_refused"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    }
+  ]
+}

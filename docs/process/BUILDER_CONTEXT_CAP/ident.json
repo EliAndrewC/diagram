@@ -1,5 +1,5 @@
 {
-  "summary": "A builder past 300,000 tokens of context is refused all but its handoff, after a band to 340,000 for its stop point.",
+  "summary": "A builder reads files in parts; past 300,000 tokens of context it may only write its handoff, after a band to 340,000.",
   "label": "MEASURED",
   "values": [
     {
@@ -38,6 +38,14 @@
     {
       "kind": "tool",
       "what": "rust/guard/shared/lane_facts/src/context.rs holds the cap and reads a builder's context"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs sizes a call's file reads against the knob builder-read-bar"
+    },
+    {
+      "kind": "checklist",
+      "what": "docs/process/conversion-reading.md and the conversion procedure's working checklist say how a conversion's sources are read"
     }
   ],
   "self_assessment": [
@@ -47,6 +55,14 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "why": "every other setting of the record, read, set and refused; only the read bar's is this card's, asserted as call_reads_barred"
+    },
+    {
+      "tests": "tests/hooks/test-builder-confine-hooks.sh",
+      "why": "where a builder may write, its plan reads, its waits and a light tree, other decisions' behavior; the read bar's section is asserted as call_reads_barred"
+    },
     {
       "tests": "rust/guard/command_rules/src/guards/context_cap_hooks/own.rs::a_feature_word_reads_as_its_one_directory",
       "why": "a parser's corner: a feature word resolved to its spec directory, which no rule of the card states"

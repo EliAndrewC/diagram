@@ -53,6 +53,7 @@ pub(super) fn staged(t: &TempDir) -> String {
 // Closed and then reopened, it moves over and back, each move staged; in the folder of its state it stays.
 #[test]
 fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_again() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.folder_follows_state.
     let t = tree(OPEN, " ");
     let tasks = format!("{OPEN}/tasks.md");
     let baseline = archive::size_row::BASELINE;
@@ -90,6 +91,7 @@ fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_aga
 // Its Status line closes it too, whatever its boxes.
 #[test]
 fn a_status_that_closes_the_feature_moves_it() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.folder_follows_state.
     let t = tree(OPEN, " ");
     let spec = format!("{OPEN}/spec.md");
     put(&t, &spec, "# X\n\n**Status**: Withdrawn - no need\n");
@@ -100,6 +102,7 @@ fn a_status_that_closes_the_feature_moves_it() {
 // Nothing is moved in the flat layout, for a path of no feature, a standalone task's, or a feature the change took away.
 #[test]
 fn what_has_no_folder_to_change_stays() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.folder_follows_state.
     let t = tree("specs/498-x", "x");
     let changed = [
         "specs/498-x/tasks.md",
@@ -115,6 +118,7 @@ fn what_has_no_folder_to_change_stays() {
 // One that stands in both folders is named and neither copy touched; a move git refuses gives git's words.
 #[test]
 fn a_feature_in_both_folders_and_a_move_git_refuses_are_said() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.folder_follows_state.
     let t = tree(OPEN, "x");
     let tasks = format!("{OPEN}/tasks.md");
     put(&t, &format!("{CLOSED}/spec.md"), "# X\n");

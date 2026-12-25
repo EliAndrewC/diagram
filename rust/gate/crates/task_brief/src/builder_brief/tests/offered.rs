@@ -17,8 +17,8 @@ fn given(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
         &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n"),
     );
     put(
-        &root,
-        "docs/settings/builder-policy.txt",
+        &common_of(&root),
+        "pool-features.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
     (dir, root)

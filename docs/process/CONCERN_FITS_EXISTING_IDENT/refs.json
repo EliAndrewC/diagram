@@ -11,7 +11,7 @@
     },
     {
       "file": "docs/process/process-idents/part-1.md",
-      "citation": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used -->"
+      "citation": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used, SETTING_CITES_ITS_DECISION.new_setting_cites -->"
     }
   ],
   "named_by": [
@@ -21,16 +21,23 @@
     "docs/process/CONCERN_NEEDS_OWN_IDENT/why.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/CLAUDE.md",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/history.md",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/audits/citation-trials/519-T87.md",
     "docs/process/claims-blocks.json",
@@ -98,6 +105,10 @@
       "name": "522 T50"
     },
     {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
+      "name": "528 T93"
+    },
+    {
       "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/ident.json",
       "name": "docs/process/placement-checklist.md"
     },
@@ -151,6 +162,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
+      "rule": "CONCERN_FITS_EXISTING_IDENT.existing_ident_used"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "CONCERN_FITS_EXISTING_IDENT.existing_ident_used"

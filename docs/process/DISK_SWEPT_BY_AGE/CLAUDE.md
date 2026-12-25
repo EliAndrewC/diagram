@@ -13,6 +13,7 @@ or `make disk-sweep DRY=0` (without it, a list), which builds elsewhere do not h
 - `dead_builds`: a build its tree's `Cargo.lock` or `Cargo.toml` files prove unusable goes at once, whatever its age.
 - `incremental_by_age`: an incremental directory goes 48 h unwritten before its profile's last build; a build unit never goes by age alone.
 - `idle_profiles`: past the 100 GB cache budget, or below 20% free, profiles idle 12 h go, idle trees' first.
+- `pool_cap_kept_warm`: `idle_profiles` passes over as many pool trees as the pool holds: the builder count plus the knob `tree-spare`.
 - `variants_last`: where that falls short, units past a kind's newest 16 (4 for coverage) go, oldest written first.
 - `low_disk`: below 20% of the disk free, a prompt starts these removals, at most hourly.
 - `swept_hourly`: a lane runner starts a sweep each hour, or at once below 40 GB free, for at most 15 minutes, by the rules below and

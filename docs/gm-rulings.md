@@ -3,6 +3,7 @@
 **Load this file when:** you are about to cite one of the GM's rulings and cannot find his words in a
 `specs/*/request.md`, an `**Approved**:` line or a spec, or `escalation-check` asks where a ruling came from.
 
+<!-- PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home -->
 These were held only in session memories until 2026-10-26, when the GM retired project memories (*"anything that would
 go into a memory probably either needs to be a tooling fix or it needs to live in the documentation"*). Each entry is his
 words, verbatim, with the place the rule is now applied. Since 484 T06 (spec 484 FR-010) his words live in a feature's

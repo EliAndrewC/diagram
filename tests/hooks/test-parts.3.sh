@@ -164,6 +164,7 @@ check "... and stamped at its real key: the full run skips it" '[ "$(runs "$A" f
 stub "$A/scripts/hooks/sx-hooks.sh"; suite "$A" sx-hooks.1 "the wording of the first shard"; suite "$A" sx-hooks.2 "the wording of the second shard"
 out=$(mk "$A" guard-messages SUITE=sx-hooks.sh)
 check "a split suite's every shard runs and is judged" '[ "$(runs "$A" sx-hooks.1)" = 1 ] && [ "$(runs "$A" sx-hooks.2)" = 1 ] && [ "$(printf "%s\n" "$out" | grep -c "NOT REVIEWED: sx-hooks\.[12] ")" = 2 ]'
+check "... and it is stamped at its key with its shards, that key asked again as it went green (524 T92)" 'grep -q "^[0-9a-f]* test-sx-hooks.1.sh test-sx-hooks.2.sh$" "$A/.git/hooks-test/sx-hooks.sh"'
 stub "$A/scripts/hooks/nr-hooks.sh"; suite "$A" nr-hooks "a wording never run here"
 out=$(mk "$A" guard-messages SUITE=nr-hooks BUNDLE=1); rc=$?
 check "a bundle of a suite not yet run here is refused with the run to make first" '[ "$rc" != 0 ] && [ "$(runs "$A" nr-hooks)" = 0 ] && case $out in *"fix: make guard-messages SUITE=nr-hooks (BUNDLE=1 after it)"*) true ;; *) echo "$out"; false ;; esac'
@@ -242,6 +243,32 @@ check "... and no other" '[ "$(runs "$A" state-sync)" = "$s0" ]'
 out=$(mk "$A" hooks-test SUITE=no-such-hooks); rc=$?
 check "... and refuses a guard with no suite, naming the form" '[ "$rc" != 0 ] && case $out in *"hooks-test: no tests/hooks/test-no-such-hooks.sh"*"fix: SUITE=<a guard"*) true ;; *) echo "$out"; false ;; esac'
 
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content.
+# Asserts PUSH_NEEDS_GREEN_GATE.stamped_on_green.
+# 524 T92: A FILE EDITED WHILE THE SUITES RUN IS STAMPED GREEN BY NEITHER STAMP. The suites were keyed as the run started and the hook
+# paths hashed as it ended, so an edit in between was stamped with no suite run on it. fx-hooks' suite here appends to the file that
+# `edit-fx` names as it runs; the gate's launcher answers `stamp` as the real one does, its key every script's content.
+printf '#!/bin/sh\ncd "$(dirname "$0")/../.." || exit 1\nk=$(cat scripts/*.sh scripts/*/*.sh tests/hooks/*.sh | sha256sum | cut -c1-16)\ncase "$1 $2" in "stamp --key") echo "$k" ;; "stamp --write") [ "$#" -lt 4 ] || [ "$4" = "$k" ] || exit 1; echo "$k" > .git/area-stamp ;; esac\nexit 0\n' > "$A/scripts/gates/l7r-gate.sh"
+suite "$A" fx-hooks "the old wording of fx"
+for k in $(mk "$A" hooks-test | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p'); do mk "$A" guard-messages KEY="$k" VERDICT=PASS BY=fixture > /dev/null; done
+printf 'r="$(dirname "$0")/../.."; [ ! -f "$r/edit-fx" ] || echo "# edited" >> "$r/$(cat "$r/edit-fx")"\n' >> "$A/tests/hooks/test-fx-hooks.sh"
+cp "$A/scripts/hooks/fx-hooks.sh" "$D/fx-kept"; cp "$A/scripts/state-sync.sh" "$D/sync-kept"; rm -f "$A/.git/area-stamp"
+echo scripts/state-sync.sh > "$A/edit-fx"
+out=$(mk "$A" hooks-test)
+check "a hook edited after its suite was decided leaves the hooks area unstamped, and says so" '[ ! -e "$A/.git/area-stamp" ] && case $out in *"no hooks stamp written: a hook path changed while the suites ran"*) true ;; *) echo "$out"; false ;; esac'
+cp "$D/sync-kept" "$A/scripts/state-sync.sh"; echo scripts/hooks/fx-hooks.sh > "$A/edit-fx"
+echo "# this run's own content" >> "$A/scripts/hooks/fx-hooks.sh"; cp "$A/scripts/hooks/fx-hooks.sh" "$D/fx-kept"
+out=$(mk "$A" hooks-test); f0=$(runs "$A" fx-hooks)
+check "a hook edited while its own suite runs leaves the area unstamped too" '[ ! -e "$A/.git/area-stamp" ] && case $out in *"no hooks stamp written"*) true ;; *) echo "$out"; false ;; esac'
+cp "$D/fx-kept" "$A/scripts/hooks/fx-hooks.sh"; rm "$A/edit-fx"
+out=$(mk "$A" hooks-test)
+check "... and its suite runs again once the edit is put back, never skipped as green" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ]'
+check "a run whose files held still stamps the area" '[ -s "$A/.git/area-stamp" ] && case $out in *"(hooks area stamped)"*) true ;; *) echo "$out"; false ;; esac'
+echo scripts/hooks/fx-hooks.sh > "$A/edit-fx"
+out=$(mk "$A" hooks-test SUITE=fx-hooks)
+check "a run of the one suite stamps nothing either, and says so" 'case $out in *"changed while it ran, so nothing is stamped"*) true ;; *) echo "$out"; false ;; esac'
+cp "$D/fx-kept" "$A/scripts/hooks/fx-hooks.sh"; rm "$A/edit-fx"
+
 # repair r599 (batch lane-567): A SKIPPED SUITE'S RENDERING IS TAKEN WHEN THE SKIP IS DECIDED. The run checked a skipped suite's keyed
 # rendering was there, then read it only after the fan-out, minutes on; another tree's green run in between wrote its own rendering of
 # that suite and removed the oldest past the bound (hookrun.sh, stamp_keep), and gather failed "no rendering at its stamp's key is
@@ -253,6 +280,7 @@ out=$(mk "$A" hooks-test)
 check "a rendering removed by another run during the fan-out does not fail the skipped suite's gather" '[ "$(runs "$A" state-sync)" = "$s0" ] && [ "$(runs "$A" land-tooling)" -ge 2 ] && case $out in *"no rendering at its stamp"*|*"guard-messages-store"*) echo "$out"; false ;; *) true ;; esac'
 check "... and the skipped suite's wording is still in the tree's store" 'grep -q "the wording of state-sync" "$A/.git/hooks-test/messages/state-sync.sh.jsonl"'
 
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused.
 # 496 T31: A ROSTER NAME THAT IS NO FILE RUNS ITS SUITE. The loop passed over every roster path the tree lacks (475 T03), and so each name
 # that stands for a suite alone: test-queue-and-wait-layout.sh last ran on 2026-12-02, test-makefile-layout.sh never. And a suite no name
 # runs is refused by the run itself, its other suites run all the same.

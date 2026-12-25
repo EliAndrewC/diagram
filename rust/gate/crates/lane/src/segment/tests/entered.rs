@@ -10,6 +10,7 @@ use super::{lines, local, segment};
 const FIRST: &str = "2026-12-21T14:00:30Z";
 const AGAIN: &str = "2026-12-21T15:36:11Z";
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.since_first_entry.
 #[test]
 fn a_red_run_then_a_re_snapshot_reads_promoting_since_the_first() {
     let dir = repo("lane-segment-entered");
@@ -47,6 +48,7 @@ fn a_red_run_then_a_re_snapshot_reads_promoting_since_the_first() {
     assert!(segment(root).starts_with(&after), "{}", segment(root));
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.since_first_entry.
 #[test]
 fn a_batch_formed_again_on_its_hand_ins_reads_validating_since_the_first() {
     let dir = repo("lane-segment-entered-batch");

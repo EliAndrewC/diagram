@@ -119,6 +119,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
   refuses it.
 - **A check whose inputs have not moved is not run again**: its last green result stands, kept in `/diagram/.git/rust-checks/`.
   `FRESH=1 REASON="<why>"` on `make rust-test` or `make static` runs it all.
+<!-- PROCESS: FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open, FOLDER_GUIDE_IS_AN_INDEX.module_explains_itself -->
 - **How a module works, and why, is the comment at the top of its own file.** A crate's `CLAUDE.md` gets one line for a new module, not the
   account of it.
 

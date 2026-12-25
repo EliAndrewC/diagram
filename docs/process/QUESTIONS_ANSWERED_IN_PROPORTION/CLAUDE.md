@@ -1,0 +1,19 @@
+A question list is answered with as much care as each question asks for, and a feature's own questions once a phase
+
+The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED BY` line, the cheap look, and a `DEEPER WHEN` line.
+
+- `cheap_look_first`: whoever answers does the cheap look, writes a sentence or two on what they saw, and stops if that settles it.
+- `deeper_for_a_listed_reason`: they go further only for a reason the question's `DEEPER WHEN` gives, only as far as it says, and write
+  down which reason it was.
+- `agent_only_where_asked`: they start no other agent unless the question itself says so.
+- `answer_can_be_looked_up`: an answer names a decision, a test, a line in a log. "Yes" or "no" alone is not one.
+- `unsettled_is_said`: where the cheap look does not settle it and no reason to go deeper fits, the answer is "not settled" and what
+  is missing. The reviewer decides.
+- `small_work_asked_less`: a small change to a hook answers question 1 and those it touches; a quick count answers 1, 3, 4 and 10; a
+  figure told to the GM in a message is asked question 3 alone.
+- `shape_asked_once_a_phase`: the ten questions of an overhaul or of a changeover are answered once for the feature, at the gate where
+  each phase ends. A task answers its own types' questions and what the phase adds.
+- `overhaul_proven_before_rollout`: an overhaul, one change made many times over, goes design, one reference change the GM has said yes
+  to, trials one at a time under a stopping rule agreed before the first, then the rollout on his word.
+
+No tool attaches a list or refuses an answer yet, so there is no escape: whoever answers holds to the rules.

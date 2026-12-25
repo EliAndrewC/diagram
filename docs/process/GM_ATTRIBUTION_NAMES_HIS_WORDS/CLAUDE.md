@@ -1,4 +1,4 @@
-A rule said to be the GM's names the file that holds his own words
+The GM's words are kept in one place, and a rule said to be the GM's names the file that holds them
 
 **Refused** by `l7r-gate check gm-attributions`, in `make quick` and at the push:
 
@@ -10,12 +10,22 @@ A rule said to be the GM's names the file that holds his own words
 - `baseline_shrinks`: an attribution that stood unbacked when the check was made is listed in
   `docs/settings/gm-attribution-baseline.jsonl`, which only shrinks.
 
+**Refused** by `l7r-gate check process-coverage`, in `make quick` and at the push:
+
+- `note_pointer_followed`: in the process reviewer's notes a pointer line of one fixed form stands in place of the GM's words, and the
+  notes' two readers, that check and `make coverage-bundle`, read it as those words. One that finds no words is refused, and so is a line
+  under an item's id line that opens as a pointer and is not in the form. Instead: write it as the refusal shows, with the heading and
+  the opening words as their file has them.
+
 **Passes**:
 
 - `disclaimer_passes`: a text that says no record of the GM's words backs it, which claims no ruling.
 
 **Held by no check**:
 
+- `words_kept_at_one_home`: the GM's words stand once, in the `request.md` of the feature that recorded them, or, where none did, in the
+  dated rulings file of the feature then at work, by the day they were given. Any other document under `docs/` names that file and the
+  heading, and quotes a short phrase only where its exact wording is the rule.
 - `not_his_said`: with no record found, the rule is not the GM's. It says whose it is, the record's or a session's, and is held to
   what the research shows.
 

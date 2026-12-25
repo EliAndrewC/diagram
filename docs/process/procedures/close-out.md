@@ -3,7 +3,7 @@
 Load this file when: your task line carries `[procedure: close-out]` (you close out one process-decision conversion another
 builder handed in), or you change how a conversion is closed out.
 
-Feature 500 T62 (the GM 2026-12-22: "making close-outs their own type of task as a top priority task"). A conversion's
+Feature 500 T62 (the GM, `F500/request.md`, "2026-12-22: close-outs their own type of task; the full rollout approved"). A conversion's
 `make builder-done` files this task itself (`land_hand_in`'s `hand_in/closing.rs`) and leaves the conversion open to it
 (`Leaves open: T50 -> T71`). It stands in the conversion's feature or, where that one is at its task cap, in the last successor
 its spec names with room (`-> 504:T3`; with none the hand-in is refused, naming the claim of one). The scheduler offers it to a
@@ -13,6 +13,8 @@ light builder as any docs task, a fresh one, never the conversion's. The one han
 
 ## Opening check
 
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review -->
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first -->
 replaces: plan review
 
 Run by `make builder-brief` before the tree is taken; a refusal names what stands in the way.

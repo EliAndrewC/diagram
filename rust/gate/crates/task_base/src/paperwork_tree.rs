@@ -158,6 +158,7 @@ pub fn git(dir: &Path, args: &[&str]) -> Result<String, String> {
     }
 }
 
+// PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree
 fn made(at: &Home, name: &str, now: &str) -> Result<Reply, String> {
     let tree = tree_of(at, name);
     if tree.exists() {
@@ -205,6 +206,7 @@ fn unfiled(tree: &Path) -> Result<Vec<String>, String> {
     Ok(held)
 }
 
+// PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree
 fn dropped(at: &Home, name: &str, reason: &str) -> Result<Reply, String> {
     let tree = tree_of(at, name);
     if of(&tree).is_none_or(|p| p.dispatch != name) {

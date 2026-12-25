@@ -20,5 +20,5 @@ A file holding an unresolved conflict's markers is never staged or committed, ju
 **Escape**: `CONFLICT_MARKERS_OK="<reason>"` in the command, two words and eight characters or more, logged; it opens the guard's
 two rules alone.
 
-- `file_declares`: a file that must show a conflict says `CONFLICT_MARKERS_OK: <reason>`, two words or more, at the start of a
+- `file_declares`: a file that must show a conflict says `CONFLICT_MARKERS_OK: <reason>`, held to the same floor, at the start of a
   line (after a comment's marks) in its first 40 lines (a convention); every check here then passes it, and `make audit` lists it.

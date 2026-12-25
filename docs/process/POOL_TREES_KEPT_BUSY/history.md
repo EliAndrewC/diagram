@@ -1,62 +1,3 @@
-## Filings during a run: held, or joined (2026-12-03, 468 T146; 2026-12-10 to 12-13, 477 T344, T360, T436, T464)
-
-- **Weighed**: filings held only under a pause, which stops handouts, against held as filed while handouts run (468 T146).
-- **Rejected**: the pause alone: 4 of 11 Stop blocks on 2026-12-03 afternoon were filings (468 T146).
-- **Taken**: `make pool-hold FILINGS=on`, in `pause_silences`.
-- **Weighed**: every filing held under a run list, against the session's tooling or bug filing joining its end (477 T464).
-- **Rejected**: all held: 15 session filings sat unworked overnight on 2026-12-13, against the GM's rule that filed fixes are
-  worked at once (477 T464).
-- **Weighed**: priority by hand re-sets, against `make prioritize` (477 T436, the GM's words of 2026-12-12 on its line).
-- **Rejected**: by hand: 477 T416's prerequisites sat 27th and 28th ~2 h over six re-sets (477 T436).
-- **Weighed**: one follow depth and cap, against each kind's (477 T360; the GM's per-kind defaults on 477 T344's line).
-- **Weighed**: past the cap the run stopping (477 T344's line), against the follow-up held and the run going on.
-- **Taken**: these in `run_list`, the run going on (477 T344's plan review, the head of `pool_hold/run.rs`).
-- **Reopens**: a held filing briefed by hand, or a run list overrun by follow-ups.
-
-## A resumed builder's end: summed up at the next wake, or in the log alone (2026-12-24, in no task; the commit that adds this entry)
-
-- **Weighed**: every resumed end written `info`, against one that left a handoff kept out of the wake's summary too.
-- **Rejected**: every one `info`: 491 T68, 491 T70 and 498 T23 were told the session as "it wrote no report" on 2026-12-24, each with
-  its handoff written and its next builder at work.
-- **Taken**: in the log alone where a handoff was left, a wake where neither that nor a report was, in `runner_dispatches`: 1 of the 57
-  resumed ends since 2026-12-22T19:24Z.
-- **Reopens**: work lost at a resume whose end said nothing.
-
-## The runner's builders: tried once, or retried, resumed and ended (2026-12-13 to 12-15, 477 T453, T509, T522, T546, T556)
-
-- **Weighed**: a refused brief retried only when a tree frees, against on each sweep and once its cause clears (477 T453).
-- **Rejected**: on a freed tree: a refusal at 04:39Z on 2026-12-13 left five trees idle, 26 tasks listed (477 T453).
-- **Taken**: `LANE_RUN_RETRY_S` 60 s, a GUESS of twelve polls.
-- **Weighed**: a builder outliving its report left, against ended by the runner and said (477 T509).
-- **Rejected**: left: session 59455a97 lived 4 h 46 min past its report on 2026-12-13, its tree held (477 T509).
-- **Weighed**: a builder stopped with work uncommitted left to the session, against briefed again in its tree (477 T522).
-- **Rejected**: left: 486 T09 and T16 each needed a hand brief on 2026-12-14 (477 T522).
-- **Taken**: `RESUMES` 2, a GUESS: each of those needed one more builder.
-- **Weighed**: any launch, against none into a tree a live builder works (477 T556).
-- **Rejected**: any: repair r530 ran as two processes on one tree on 2026-12-15 (477 T556).
-- **Weighed**: every lane line waking the session, against only a line asking it something (477 T546).
-- **Rejected**: every line: ~15% of the coordinator's turns on 2026-12-14 and 15 were wakes with nothing to do (477 T546).
-- **Taken**: each in `runner_dispatches`, the list's end said twice in `run_list`.
-- **Reopens**: a listed task unbriefed with a tree free past the back-off, or a builder launched or woken twice.
-
-## A third stop of a run-list task: a count, the session, or a reviewer (2026-12-18, 489 T98)
-
-- **Weighed**: the runner's restarts of one task ended by the count of two, against a reviewer deciding each from the third on.
-- **Rejected**: the count: 494 T35 was stopped by it on 2026-12-18 with its work built and a short list left.
-- **Weighed**: the session deciding each further restart, or an arbiter between it and the reviewer.
-- **Rejected**: the session each time: a wake and a read of every attempt for a restart the evidence settles; it keeps the override.
-- **Rejected**: an arbiter: the session's override, its reason recorded, already settles a disagreement.
-- **Taken**: the `restart-review` agent, no fixed maximum, in `runner_dispatches`; a failed review wakes, never restarts.
-- **Reopens**: `make restart-reviews` showing overrides common, or a task restarted again and again on CONTINUE with nothing landed.
-
-## An owed lane repair off the run list: confined, or the lane's own (2026-12-13, 477 T493)
-
-- **Weighed**: the list confining picks to its tasks and their repairs, against an owed repair offered first whatever it.
-- **Rejected**: confined: fix-up r499 (lane-447) was passed over as off the list from 14:56Z on 2026-12-13, refused at
-  15:35:15Z with 3 of 3 trees held by run-list picks, `origin/main` still 4 h (477 T493, its test's comment).
-- **Taken**: the repair offered first, in `run_list`.
-- **Reopens**: a run list whose picks wait behind repairs offered ahead of them.
-
 ## A handout past the memory line or the yield: a measurement, an arbiter fix (2026-12-02 to 12-08, 470 T47, T146; 477 T230, T236)
 
 - **Weighed**: a measurement refused at the line as any handout, against a warm tree on a share past it (470 T47).
@@ -213,3 +154,66 @@
 - **Rejected**: the loop: it lived in the session's own folder, and its list was made by hand until it ran out with seven that could start.
 - **Taken**: `runner_dispatches`, one start a sweep; a refused start is made again ten minutes on (GUESS).
 - **Reopens**: a place empty past ten minutes with the runner alive, or a task worked by two sessions at once.
+
+## What left a free tree empty beside work to brief (2026-12-13 to 12-21, 477 T477; 489 T73; 499 T17, T39, T73; 501 T16)
+
+- **Weighed**: a refused task left off the next run list dropped, or named once, against carried onto its end (477 T477).
+- **Rejected**: dropped: 477 T450, refused for memory at 07:42:51Z on 2026-12-13, was in neither later list, with nothing said.
+- **Weighed**: the session told only that a run list has landed whole, against told as it runs dry (489 T73).
+- **Rejected**: landed alone: 2,700 of 3,727 free tree-minutes to 2026-12-18T15:05Z stood with every listed task started or done.
+- **Weighed**: a task whose builder stopped as too early offered again at once, against passed over until its reason can have changed.
+- **Rejected**: at once: 499 T63 was briefed three times in 7 minutes on 2026-12-21 (499 T73).
+- **Weighed**: a task over a brief's size kept as the pick, against set aside as a queue entry was already (499 T17).
+- **Rejected**: kept: 494 T98 was refused 10 times and 494 T99, below it, 9 times from 15:36Z to 15:49Z on 2026-12-20, a tree free.
+- **Weighed**: the runner ended by a batch's error, against the batch parked and the runner living on (499 T39, the GM's words of
+  2026-12-20 in 499's `request.md`).
+- **Rejected**: ended: lane-628's refusals ended it until its supervisor gave up at 21:07:09Z on 2026-12-20, and no builder was briefed after.
+- **Weighed**: a handout refused while the coordinator holds a commit `staging` lacks, against served from the tip (501 T16).
+- **Rejected**: refused: one unfiled commit turned away 501 T03, T09 and T12 on 2026-12-21 with three trees free.
+- **Taken**: `refused_task_carried`, `dry_list_said`, `too_early_held_off`, `oversized_set_aside`, `parked_batch_still_dispatches` and
+  `unfiled_commits_hold_no_tree`.
+- **Reopens**: a tree free past ten minutes with a task to brief and neither a builder started nor a line saying why.
+
+## What the runner may start: the soft cap, one path a repair, a wait it can read (2026-12-18 to 12-20, 489 T60; 494 T60; 499 T10)
+
+- **Weighed**: the pause at the weekly soft cap left to a session's command, against written by the runner (499 T10, the GM's words of
+  2026-12-20 in 499's `request.md`).
+- **Rejected**: the command: only a session that typed it paused, and the runner briefed the run list on past the cap.
+- **Weighed**: a repair briefed by whichever path reaches it, against one path holding its lock (489 T60).
+- **Rejected**: either: on 2026-12-18 the correctness tier and the run list both briefed r621 into b2, and the second, refused, freed the
+  tree under the first's builder.
+- **Weighed**: a wait clause no tool reads taken as no wait, against refused where it is written (494 T60).
+- **Rejected**: taken as none: 490 T92's builder started with T91, which its line named, still open.
+- **Taken**: `soft_cap_starts_nothing`, `repair_one_dispatcher` and `unread_wait_refused`.
+- **Reopens**: a new task started past the cap on the login, two builders of one repair, or a task started before a wait its line names.
+
+## The overlap's unit: a file, or the crate (2026-12-02, 470 T27; 2026-12-18, RN-209)
+
+- **Weighed**: two tasks held apart only by a file both name, against by a crate both name.
+- **Rejected**: the file: on 2026-12-01 and 02 eight tasks edited one crate's `tree` files side by side, and 5 of that night's 8 regressions
+  came from that crate: a file's size, a format, a lint, a regex limit, a compile break (470 T27).
+- **Taken**: `overlap_by_crate`. RN-209 records the GM's words that it is too broad and hands its unit to the process reviewer; 489 T59, a
+  narrower overlap for a task that edits comment lines alone, is open.
+- **Reopens**: the process reviewer's ruling on RN-209.
+
+## Eleven behaviors no rule named: this decision's, or others' (2026-12-25, 528 T51)
+
+- **Weighed**: `BUILDER_BRIEF_FROM_TOOLING`, `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, `BUILDER_TREES_FROM_POOL`,
+  `BUILDER_ACCOUNT_BY_KNOB`, an ident for the runner's dispatch, or this one.
+- **Taken**: this one: each says when a free tree is filled and by what task, or when it is not, weighed with `run_list`, `ready_entry` and
+  `runner_dispatches`. The date a hold lifts at was weighed under `decision_clears` already and stays there.
+- **Rejected**: `BUILDER_BRIEF_FROM_TOOLING`: its `sized_first` refuses a brief and says nothing of the next pick. `MEASURED_MAX_BUILDERS`: how
+  many, never which. `BUILDER_SCHEDULING_POLICY`: the order of what is offered, never whether. `BUILDER_TREES_FROM_POOL`: where a tree
+  comes from. `BUILDER_ACCOUNT_BY_KNOB`: who pays, and only its exception to the soft cap.
+- **Rejected**: an ident for the runner's dispatch: `runner_dispatches` and the run list's rules would have to be weighed in both.
+- **Reopens**: this decision split under `IDENT_SPLIT_WHEN_OVERGROWN`.
+
+## A wait on the GM, the lane or the session kept outside git (2026-12-25, 498 T08)
+
+- **Weighed**: such a wait a word of the queue's line, or `ON HOLD` in a spec's Status, against a hold with conditions in `pool-hold.json`:
+  each was a commit to set and another to lift (498 T01's count).
+- **Taken**: the hold, `make pool-hold ON=`, ended by the ranking once every condition is met; a feature held whole by its number
+  (`decision_clears`). A wait on a task stays in the line, being what the task is (`queue_file`).
+- **Weighed**: a condition that names nothing later holding for good, against holding nothing.
+- **Taken**: nothing, as a queue line's word did; one that names nothing when set is refused.
+- **Reopens**: a task handed out while what its hold names was still open.

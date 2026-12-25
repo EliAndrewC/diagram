@@ -46,3 +46,11 @@
     directories hold 0.34 MB at the smallest, 0.68 at the median and 2.25 at the largest, so none is under the 200 KB. What claiming
     a successor costs was not timed.
 - **Reopens**: a rule about how many tasks a feature holds, or where its tasks go, found in the code that this card does not hold.
+
+## The general features' tasks made standalone (2026-12-25, 498 T12)
+
+- **Weighed**: the open tasks of the follow-up and procedure features left in them at the move of `specs/`, or made standalone tasks, which
+  498's spec asks (FR-008), the GM wanting them in a backlog of single files.
+- **Rejected**: leaving them: each such feature reaches its cap and needs a successor, though nothing but the filing joins its tasks.
+- **Taken**: `general_to_standalone`. `moved_only_at_close` stands for a move into a successor.
+- **Reopens**: a general feature filed again after the move.

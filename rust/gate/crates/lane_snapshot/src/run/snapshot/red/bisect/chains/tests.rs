@@ -33,6 +33,7 @@ fn chain_at(first: usize, repair: usize, last: usize) -> Chain {
 
 // The places [x, E (the change r9 ejected), R (its revert), r (r9's hand-in), y, m (mends r), z] make one chain from E to m. A
 // repair whose entry and revert are off the chain, and which nothing mends, is a chain of one place, which cuts nothing.
+// Asserts RED_BATCH_SEARCH.cut_at_chain_ends.
 #[test]
 fn a_repair_is_one_chain_with_its_ejected_change_its_revert_and_the_commits_that_mend_it() {
     let mut repair = hand_in("495", &["T77"], "r");
@@ -117,6 +118,7 @@ fn answers(args: &[&str]) -> String {
 
 // The repair writes two lines. A commit that rewrites one of them mends it; one that only adds a line or touches another file does
 // not, nor does a merge. A repair that touched nothing is mended by nothing.
+// Asserts RED_BATCH_SEARCH.cut_at_chain_ends.
 #[test]
 fn a_later_commit_mends_a_repair_where_it_rewrites_a_line_the_repair_wrote() {
     let chain: Vec<Point> = ["b", "c", "d", "a", "e", "e"]

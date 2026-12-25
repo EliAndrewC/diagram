@@ -107,6 +107,7 @@ run "" Bash "$(bg "cd $T && make crate-checks CRATE=rust/guard")"
 
 # --- 477 T413: a call that only sleeps while its plan review is unanswered names make wait-reply; a wait on a process passes, and
 # once the review's notification has come the sleep passes
+# Asserts NO_POLLING.review_waited_by_reply.
 O=/tmp/claude-1000/x/tasks/abc123.output
 jq -nc '{type:"assistant",message:{content:[{type:"tool_use",id:"tu1",name:"Agent",input:{subagent_type:"spec-fidelity"}}]}}' >> "$W/s/subagents/agent-a1.jsonl"
 jq -nc --arg t "Async agent launched successfully.
@@ -122,6 +123,7 @@ expect_allow a1 Bash "$(b 'sleep 150')"
 
 # --- 499 T20, 501 T84: a call's reads over the bar together (builder-read-bar, 8,000 bytes) name each file's bytes and the ranged
 # read; a part under it passes
+# Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 head -c 9000 /dev/zero | tr '\0' 'x' > "$T/big.txt"
 expect_block a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')" '9000 of its 9000 bytes, 0 lines'
 expect_block a1 Bash "$(b "cd $T && cat big.txt")" "sed -n '<a>,<b>p'"

@@ -29,6 +29,7 @@ fn none(_: &str) -> String {
     String::new()
 }
 
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_one.
 #[test]
 fn one_host_holds_the_model_and_answers_until_it_is_idle() {
     let dir = TempDir::new("embed-host");
@@ -100,6 +101,7 @@ impl Drop for Counted {
 
 // Two trees whose embedders differ (here in an option): the second's server loads its model only once the first's is gone, which goes
 // as the second waits, not after its idle minute.
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_one.
 #[test]
 fn servers_of_different_code_never_hold_two_models() {
     let dir = TempDir::new("embed-slot");
@@ -142,6 +144,7 @@ fn servers_of_different_code_never_hold_two_models() {
 }
 
 // A search killed as its server waited for a place: nobody takes an answer, so the model goes at once, not after its idle minute.
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_one.
 #[test]
 fn a_model_no_caller_waits_for_any_more_is_let_go_at_once() {
     let dir = TempDir::new("embed-orphan");
@@ -159,6 +162,7 @@ fn a_model_no_caller_waits_for_any_more_is_let_go_at_once() {
     assert!(began.elapsed() < Duration::from_secs(30));
 }
 
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_one.
 #[test]
 fn a_server_is_named_by_everything_its_vectors_rest_on() {
     let dir = TempDir::new("embed-name");

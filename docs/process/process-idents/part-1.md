@@ -4,22 +4,22 @@ Part 1 of [process-idents.md](../process-idents.md), which lists every part; spl
 
 ## The rule (plan D15, D5; the root `CLAUDE.md`'s "Process idents" points here)
 
-<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used -->
+<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used, SETTING_CITES_ITS_DECISION.new_setting_cites -->
 - New and changed tooling - a setting, a check, a hook, an agent file - cites the process idents it carries out, in a comment
   opening `PROCESS:` (below), or `GUESS` where no ident stands yet, or `NONE` where no process decision is behind it. Which ident,
   or a new one: `docs/process/placement-checklist.md`.
 - A checklist carries the ident of the process it encapsulates, and work done by a checklist cites that ident and any others
   relevant ("Checklists", below).
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->
 - A new note for the process reviewer is written in `docs/process/reviewer-notes.md` alone; any other file that needs it points at
   it there, never copies it.
 - `l7r-gate check process-idents`, in `make quick` and the push, holds the citations and the checklists' tags.
 
 ## The ident names the decision, not its outcome
 
-The GM, 2026-12-07, `specs/479-process-idents/request.md`, "The GM's request". His
-example: `MEASURED_MAX_BUILDERS` for "Max builder count is set based on measured capacity and throughput." (`specs/479-process-idents/request.md`, "The GM's request"), never a name like "the
-max number of builders is 5". The ident stays while the value it governs, and how that value is measured, change. Several settings
-may cite one ident.
+The GM, 2026-12-07, `specs/479-process-idents/request.md`, "The GM's request". His example: `MEASURED_MAX_BUILDERS` for the decision
+that measured capacity and throughput set the most builders at once, never a name like "the max number of builders is 5". The ident
+stays while the value it governs, and how that value is measured, change. Several settings may cite one ident.
 
 <!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident -->
 A CHANGED RULE, like a changed value, stays in its ident, with an entry in its `history.md` (`docs/process/process-format.md`,
@@ -84,8 +84,9 @@ checklist is now tagged or gone is refused until taken out, and so is a row the 
 | `criteria.md` | the adversarial reviewer criteria (plan D17) | where a reviewer criterion is declared |
 | `assessments/<YYYY-MM-DD>/` | each self-assessment run's record (plan D20) | where one has run |
 | `history/<nn>.md` | `history.md`'s oldest entries, moved whole when an entry would carry it past the md-size bar, numbered from 01, oldest first; every reader of the history reads them before `history.md` (477 T695) | where it rolled over |
-| `measurements/<YYYY-MM-DD>/<unit>/` | a measurement unit the decision cites, moved from `docs/records/measurements/` (484 T10) | where one is cited |
+| `measurements/<YYYY-MM-DD>/<unit>/` | a measurement unit the decision rests on, kept here and not in `docs/records/measurements/` (484 T10) | where there is one |
 
+<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision -->
 The checker refuses a missing or empty required file and a file of any other name: the names are predictable so that a reader and
 a tool find them, and a misspelled `measurement.jsonl` would hide a record. The coverage ledger's files (`reviewer-notes.md`,
 `coverage.jsonl` and the rest) sit at `docs/process/`'s top level and are no ident. A directory there whose name is not an ident's
@@ -119,11 +120,14 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
   - `CONVENTION`: a choice made for consistency, with no figure behind it.
   - `GUESS`: a value stands with no measurement behind it.
   - `UNMEASURED`: no value stands yet, or there is nothing to measure yet (a meta-ident with no procedure yet).
+<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked -->
+- `about`, `"maps"` on a decision about how maps are drawn and left out of every other; no tool reads it.
 - `values`, where a value stands: each `{name, value, date, measurement, at}`. `measurement` is its line in `measurements.jsonl`, or
   `null`. `at` is the code item that holds it (plan D13).
+<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed -->
 - `triggers`, one or more (plan D12), each of four kinds:
   - `{"kind": "date", "due": "YYYY-MM-DD"}`: due on that day.
-  - `{"kind": "landings", "count": <n>, "since": "YYYY-MM-DD"}`: due once n tasks have landed on `origin/main` since that day.
+  - `{"kind": "landings", "count": <n>, "since": "YYYY-MM-DD"}`: due once n tasks have landed on `develop` since that day.
   - `{"kind": "figure", "target": "<make target>", "figure": "<a pattern whose first group is the number>", "above": <n>}`, or
     `"below"`: due when the target's printed figure crosses the line.
 <!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->
@@ -193,12 +197,14 @@ NEEDS-MEASUREMENT included. The lines under the open question are not read.
 
 ## A reviewer criterion and the reviewer it goes to (479 T11; spec FR-020, SC-013; plan D17)
 
+<!-- PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision, REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion -->
 An `enforcement` entry of kind `reviewer` is `{"kind": "reviewer", "what": "<the criterion>", "agent": "<the agent>"}`. `what`
 names a criterion of the ident's own `criteria.md`, which holds each criterion as a `## <the criterion>` heading and the text under
 it; `agent` names the existing agent that applies it, a file `.claude/agents/<agent>.md` (no new reviewer is made for a criterion).
 The checker refuses such an entry with no `agent`, an `agent` with no file, and a criterion `criteria.md` has no heading for. A
 `self_assessment` entry of kind `reviewer` is the assessor's (plan D18) and names no agent.
 
+<!-- PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria -->
 The criterion reaches its reviewer in that reviewer's bundle, never its brief: the GM asked (2026-12-07) whether the shared standard subagents get a detailed structural brief and are then fed each decision's context (`specs/479-process-idents/request.md`, "Amendment 1: enforcement and self-assessment (2026-12-07)"), and the session's answer he
 approved was a few shared agents fed each decision's criteria with the work. The lane's tier review (`make tier-review DO=bundle`,
 and a fix-up's check) reads each change's diff for its `PROCESS:` lines - added, removed or context, under the paths and in the

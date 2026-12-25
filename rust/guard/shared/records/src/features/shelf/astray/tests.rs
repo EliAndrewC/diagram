@@ -8,7 +8,7 @@ const S_OPEN: &str = "specs/open/standalone-tasks";
 const S_CLOSED: &str = "specs/closed/standalone-tasks";
 
 fn task(id: &str, field: &str) -> String {
-    format!("---\nid: {id}\ntitle: a task\n{field}---\n\ntext\n")
+    format!("---\nid: {id}\ntitle: a task\ntype: Map\n{field}---\n\ntext\n")
 }
 
 fn found(root: &Path) -> Vec<Stray> {
@@ -26,6 +26,7 @@ fn stray(at: &str, why: &str, to: &str) -> Stray {
 // A feature whose files nobody touched since its state turned is found in either folder and moved; then nothing is astray.
 #[test]
 fn a_feature_in_the_other_folder_is_found_and_moved_with_no_change_named() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.wrong_folder_refused.
     for (home, mark, why, to) in [
         (OPEN, "x", "closed: every task ticked", CLOSED),
         (CLOSED, " ", "planned", OPEN),
@@ -47,6 +48,7 @@ fn a_feature_in_the_other_folder_is_found_and_moved_with_no_change_named() {
 // whose header agrees with its folder, an open one that says what to run, and a file that is no task's are left.
 #[test]
 fn a_task_file_that_its_header_puts_elsewhere_is_moved_and_its_feature_after_it() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.wrong_folder_refused.
     let t = tree(OPEN, "x");
     let own = format!("{OPEN}/tasks");
     for (at, id, field) in [
@@ -98,6 +100,7 @@ fn a_task_file_that_its_header_puts_elsewhere_is_moved_and_its_feature_after_it(
 // What stands in both folders is named at each place and never moved; a move git refuses gives git's words.
 #[test]
 fn what_stands_in_both_folders_is_left_and_a_refused_move_is_said() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.wrong_folder_refused.
     let t = tree(OPEN, "x");
     put(&t, &format!("{CLOSED}/spec.md"), "# X\n");
     for at in [S_OPEN, S_CLOSED] {
@@ -120,6 +123,7 @@ fn what_stands_in_both_folders_is_left_and_a_refused_move_is_said() {
 // The flat layout has no folder to be wrong about.
 #[test]
 fn a_feature_in_the_flat_layout_is_never_astray() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.wrong_folder_refused.
     let t = tree("specs/498-x", "x");
     assert_eq!(found(t.path()), []);
 }

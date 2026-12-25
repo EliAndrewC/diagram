@@ -360,6 +360,8 @@ fn block(
             FIXUP_STOP.to_owned(),
             repair_lines::fixup_checks(fixing, crates, wait),
         ),
+        // PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code
+        // PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first
         // the tests run with the code, shown failing first only for a bug nobody has seen happen (`common.md`, Code). The block's
         // lines are kept trimmed so that the longest kind's stays under 2,000 characters on a real pool tree's path. A procedure
         // that replaces the plan review hands in after its checklist, its close-out the session's.

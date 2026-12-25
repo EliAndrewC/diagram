@@ -1,7 +1,7 @@
 A crate's test run is the slowest and most repeated step of every builder's checks and of the batch gate, and before these rules
 a process a test left behind could stretch it unseen, and a load made by hand could hold the machine for an hour: nine `sleep 5` processes from the guard
 crate's stand-in sessions held its run's output open for about 3 s a run, and nothing said so. So the checks end a run when its
-program ends, fail a crate on what its tests leave, record a run that is slow, and bound a load a builder makes on purpose. Each
+program ends, fail a crate on what its tests leave, record a run that is slow, end one that never would, and bound a load a builder makes on purpose. Each
 limit is a GUESS, as `ident.json` says.
 
 - **`pipes_drained`: a run ends at its program's exit, not at the end of a pipe another process holds.** Reading output until
@@ -36,7 +36,17 @@ limit is a GUESS, as `ident.json` says.
   and, once more, the per-test times appended to it, slowest first, so a record reaches about twice `CAP`. `KEEP`, 50, a
   GUESS sized on slow runs being rare, which the measurement of 2026-12-15 contradicts (its 50 records spanned 2.5 hours,
   with 8 to 256 written a day), bounds a store nothing else
-  prunes, and a record is read only when someone investigates a run.
+  prunes, and a record is read only when someone investigates a run. So the check's own output names a slow run too, whoever reads
+  it. The kernel cuts a thread's name to 15 characters, which 23 of the lane crate's tests can share, so the binary is asked for its
+  list and the tests are named in full. The wait each thread stands in is given because a stack cannot be read in this container.
+  `SLOWEST`, 3, a GUESS, is the hung test and two that ran slow beside it.
+- **`overlong_run_killed`: a record ends nothing, so a test that never ends is ended.** A gate stood on one coverage test binary
+  for 4 h 51 min, two of its threads hung, and nobody was told. `CEILING`, 15 minutes, a GUESS, is about 1.2 times the slowest
+  green run of a crate's tests, 757 s over all its binaries, and one program's run is shorter still. It covers every way the checks
+  run a crate's tests: its built binary, its `cargo test` and its coverage binary. The processes killed are those found under the
+  program at that instant, and not a process group of the run's own, since a landing that is stopped ends the groups it holds and
+  would miss that one. A process that had left the tree by then is `leaks_named`'s. `L7R_RUST_CEILING_MS` moves the ceiling for the
+  tests of this rule, and is no escape: an honest run killed here means the figure is wrong.
 - **`heal_lock_bounded`: the heal waits for a build it must not cut, but not for ever.** A rustc killed mid-write leaves a
   crate's incremental session mixed and every later link fails, so the heal drops the named crates' incremental directories
   and builds once more, never a third time, under cargo's own lock of each build directory. `LOCK_S`, 120 s, sits past the

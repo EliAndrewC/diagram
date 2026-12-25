@@ -13,6 +13,7 @@ use super::{git, line, nothing, owed, run, tick, HOLD_S};
 use crate::log;
 
 // A landed batch's line, written `info`, wakes nothing; the next owed line wakes the wait, the landed one summed up before it.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn an_informational_line_wakes_nothing_and_rides_with_the_next_owed_line() {
     let t = told::dir("lane-wake-info");
@@ -108,6 +109,7 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        heartbeat: None,
         settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
@@ -130,6 +132,7 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
 // `staging` untaken past the heartbeat's ceiling while the lane's batches still move (a line of the runner's own within
 // `LANE_STALL_S`, here a take of main) is written `info` and wakes nothing, since the lane is working. Once the log has been
 // silent past that bound, the next ceiling's heartbeat wakes the wait, the first summed up before it.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
     let (beats, got) = heartbeat_after("take-main", "lane-wake-info-heartbeat");
@@ -147,6 +150,7 @@ fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
 // A line of the lane's log that is no batch's, such as the `backup-push` of every filing or the `knob` of `make tiers`, is no
 // move: the heartbeat over it wakes the wait at the first ceiling. Counted as a move, such lines would hide a lane at a
 // standstill.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_heartbeat_over_lines_that_are_no_batch_s_still_wakes() {
     for event in ["backup-push", "knob", "tree-held", "hold", "release"] {

@@ -1,6 +1,6 @@
 // A light tree's block says what the tree cannot do, and stays under the block's cap; a Rust tree's says nothing of it.
 
-use super::{checked, env, put, real_length, words, world, HINT};
+use super::{checked, common_of, env, put, real_length, words, world, HINT};
 
 #[test]
 fn a_light_tree_s_block_says_that_nothing_compiles_there() {
@@ -98,8 +98,8 @@ fn a_brief_departs_only_from_a_pick_its_own_builders_could_take() {
         "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T03 [kind: local/tooling] code\n",
     );
     put(
-        &root,
-        "docs/settings/builder-policy.txt",
+        &common_of(&root),
+        "pool-features.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
     let first = |line: &str| put(&root, "specs/9002-y/tasks.md", line);

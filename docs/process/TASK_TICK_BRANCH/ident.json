@@ -19,6 +19,10 @@
     },
     {
       "kind": "tool",
+      "what": "rust/gate/crates/land_hand_in/src/hand_in/completes.rs cites it: a hand-in that leaves work filed accounts for each of its tasks"
+    },
+    {
+      "kind": "tool",
       "what": "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs cites it: what a hand-in's CLEAR plan section names as built here is ticked with it"
     },
     {

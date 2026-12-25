@@ -1,0 +1,79 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+      "citation": "// PROCESS: GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+      "citation": "// PROCESS: GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/FINISHED_RUN_REPORTED/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+    "docs/process/TOOL_CALLS_BATCHED/ident.json",
+    "docs/process/TOOL_CALLS_BATCHED/refs.json",
+    "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+    "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
+    "tests/hooks/test-wake-calls-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
+      "name": "specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md"
+    },
+    {
+      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
+      "name": "477 T353"
+    },
+    {
+      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
+      "name": "527 T82"
+    },
+    {
+      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
+      "name": "528 T29"
+    },
+    {
+      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/ident.json",
+      "name": "rust/guard/questions/src/guards/wake_calls_hooks.rs"
+    },
+    {
+      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/ident.json",
+      "name": "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/ident.json",
+      "name": "tests/hooks/test-wake-calls-hooks.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+      "rule": "GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+      "rule": "GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
+      "rule": "GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
+      "rule": "GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar"
+    },
+    {
+      "file": "tests/hooks/test-wake-calls-hooks.sh",
+      "rule": "GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told"
+    },
+    {
+      "file": "tests/hooks/test-wake-calls-hooks.sh",
+      "rule": "GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar"
+    }
+  ]
+}

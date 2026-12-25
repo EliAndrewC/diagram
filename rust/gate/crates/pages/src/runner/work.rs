@@ -398,6 +398,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
     let began_at = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0.0, |d| d.as_secs_f64());
+    // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held
     // THE QUEUE MARKED RUNNING: held to its end, finished or raised, so a hand filing of the tree is refused meanwhile
     let _held = l7r_gate_core::page_queue::hold(
         Path::new(ctx.root.trim_end_matches('/')),
@@ -483,6 +484,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
     say(&mut log, &end)
 }
 
+// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.current_build_at_end
 // The gate the end of a queue in the tree `root` runs, its runner being `exe`: the tree's launcher, which finds the tools' build that
 // stands then ([`gate_line`]), or `exe` itself where it is no gate (a test's stand-in). WHY never the gate's own binary: a queue runs
 // for hours, and by its end the kept build it started on is old, or removed, and its commits then stay unfiled.
@@ -530,6 +532,8 @@ fn rows_committed(run: &Run) {
     let _ = git(&["add", "--", ROWS]) && git(&["commit", "-q", "-m", SAID, "--", ROWS]);
 }
 
+// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end
+// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line
 // THE QUEUE'S END FILES ITS TREE: once its last session has ended, the gate's `land --file-pages` is run in the tree - its commits filed
 // onto `staging`, the tree synced to `staging`'s tip for the next queue - and its words, both streams, said on one `filed rc=<code>` line
 // before the log's last; a gate that cannot start is said too, and the queue ends either way. The last line is returned: `ALL DONE`, and
@@ -546,8 +550,8 @@ fn filed(run: &Run, log: &mut File) -> Result<String, String> {
     Ok(format!("ALL DONE - NOT FILED: {why}"))
 }
 
-// The most characters of the `filed` line that the log's last line repeats: its code and a refusal's first clause.
-// PROCESS: GUESS
+// The most characters of the `filed` line that the log's last line repeats: its code and a refusal's first clause. The number is a guess.
+// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line
 const WHY_CHARS: usize = 200;
 
 // The gate run with `args` in the tree and its words, both streams, on one `<label> rc=<code>` line, and whether it ended 0. It is

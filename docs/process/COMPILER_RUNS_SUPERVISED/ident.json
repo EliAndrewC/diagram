@@ -1,6 +1,6 @@
 {
   "label": "GUESS",
-  "summary": "A crate's test run ends at its program's exit, fails on what it leaves, is recorded when slow and bounded when loaded",
+  "summary": "A crate's test run ends at its program's exit or a ceiling, fails on what it leaves, recorded if slow, bounded if loaded",
   "values": [
     {
       "name": "DRAIN",
@@ -59,6 +59,20 @@
       "at": "rust/gate/crates/rustc/src/rustc/alive.rs:CAP#1"
     },
     {
+      "name": "SLOWEST",
+      "value": 3,
+      "date": "2026-12-20",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/alive.rs:SLOWEST"
+    },
+    {
+      "name": "CEILING",
+      "value": 15,
+      "date": "2026-11-28",
+      "measurement": 4,
+      "at": "rust/gate/crates/rustc/src/rustc/alive.rs:CEILING#1"
+    },
+    {
       "name": "PER_CORE",
       "value": 3,
       "date": "2026-12-15",
@@ -90,7 +104,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/alive.rs cites it: a slow test program recorded once, the records pruned"
+      "what": "rust/gate/crates/rustc/src/rustc/alive.rs cites it: a slow test program recorded once and named, the records pruned, and one past the ceiling killed"
     },
     {
       "kind": "tool",

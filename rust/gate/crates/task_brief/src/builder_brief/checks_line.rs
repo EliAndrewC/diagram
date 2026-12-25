@@ -49,6 +49,7 @@ pub(super) fn first_tier(
     // held builder. A check the stand-in keeps is waited on by itself, `timeout 170 make ...` again: never moved, so never cut.
     let wait =
         " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.";
+    // PROCESS: `NO_POLLING.review_waited_by_reply`
     // Where a plan review stands (a fix or closing half at review-tier builder), its reply is waited on by `make wait-reply
     // FORM=plan-review`, which ends as the reply lands, where a fixed sleep often outlasts it by a minute or more. The line is
     // short for the block's cap; common.md says it whole.

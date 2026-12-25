@@ -16,6 +16,7 @@ fn units() -> Vec<String> {
     ]
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again.
 #[test]
 fn a_prefix_strays_only_in_a_red_hook_suite_with_none_of_the_snapshot_s_cases() {
     let (first, other) = (cases(SUITE_1), cases(SUITE_12));
@@ -62,6 +63,7 @@ fn ran(output: &str, code: i32) -> Ran {
     }
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again.
 #[test]
 fn a_run_again_holds_on_a_case_twice_a_red_beyond_its_suites_or_a_taken_id_or_revert() {
     assert_eq!(

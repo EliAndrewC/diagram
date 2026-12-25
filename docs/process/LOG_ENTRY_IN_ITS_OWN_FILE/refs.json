@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry -->"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/ledger.rs",
+      "citation": "// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union"
+    },
+    {
       "file": "rust/guard/shared/records/src/records.rs",
       "citation": "// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.month_folders"
     },
@@ -23,9 +27,23 @@
     }
   ],
   "named_by": [
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
+    "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/GUARD_FIRINGS_LOGGED/CLAUDE.md",
+    "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
+    "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/HOOK_EVENTS_LOGGED/why.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/records/perf-log.md",
+    "rust/gate/crates/land_carry/src/carry/ledger.rs",
+    "rust/gate/crates/land_carry/src/carry/ledger/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/appended.rs",
     "rust/guard/shared/records/src/records.rs"
   ],
   "names": [
@@ -39,11 +57,31 @@
     },
     {
       "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
+      "name": "451 T229"
+    },
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
       "name": "462 T595"
     },
     {
       "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
+      "name": "477 T565"
+    },
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
+      "name": "528 T63"
+    },
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
+      "name": "528 T93"
+    },
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/ident.json",
+      "name": "rust/gate/crates/land_carry/src/carry/ledger/tests.rs"
     },
     {
       "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/ident.json",
@@ -52,8 +90,24 @@
   ],
   "rules": [
     {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/CLAUDE.md",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry"
+    },
+    {
       "file": "docs/records/perf-log.md",
       "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/ledger.rs",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/ledger/tests.rs",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/appended.rs",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union"
     },
     {
       "file": "rust/guard/shared/records/src/records.rs",

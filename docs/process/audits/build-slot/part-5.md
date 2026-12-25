@@ -47,12 +47,12 @@ crate-split measurement starts a plain `cargo -j 3` on its own pipe jobserver (f
 
 ## No places, and the idle tokens lent (494 T22)
 
-Adopted 2026-12-20 as a live trial (the GM, 2026-12-19: "just using the compiler limits, with the ability to designate priority (short)
-compiles, etc."). `rustc/slot/policy.rs` and `build-slot.sh`'s `_build_slot_lent` read one word for the machine. At `tokens`, the default,
-the room slots are 14, so no build waits for a place. A running build grows by the lane's and the critical path's idle tokens, each
-while no call that may take it waits for its first (`token-want`, `token-want-lane`, `token-want-critical`); a first token is never a lent
-one, since it is held to the build's end. A long build's first waits while a short or critical build waits for its own. A pre-warm
-starts only with a second common token free. The pool stays at eight.
+Adopted 2026-12-20 as a live trial (the GM, 2026-12-19, `F494/request.md`, "2026-12-19: why build slots at all, and the compiler
+limit alone (494 T22)"). `rustc/slot/policy.rs` and `build-slot.sh`'s `_build_slot_lent` read one word for the machine. At `tokens`,
+the default, the room slots are 14, so no build waits for a place. A running build grows by the lane's and the critical path's idle
+tokens, each while no call that may take it waits for its first (`token-want`, `token-want-lane`, `token-want-critical`); a first
+token is never a lent one, since it is held to the build's end. A long build's first waits while a short or critical build waits for
+its own. A pre-warm starts only with a second common token free. The pool stays at eight.
 
 Measured by a replay of 9 h (`docs/records/measurements/2026-12-20/494-t22-slots-or-tokens/results.md`): places retired alone gain nothing, a
 fifth place with a ninth token gains less than lending, and lending takes the long builds' time from asked to done down by 58 to 76%.
@@ -97,9 +97,10 @@ tokens are better not lent at all.
 
 ## A ninth token, for short builds alone (497 T96)
 
-Adopted 2026-12-20 (the GM: "increasing the max simulataneous compilers but only for quick compiles"), to be judged live. Over
-2026-12-20T05:25Z to 11:40Z the builders' 1,126 builds and checks that ran under 15 s waited 24 minutes an hour, and 21.8% of them
-waited longer than they ran. A replay gave a ninth token 0.8 of those minutes, but it counts too coarsely to rank the choice.
+Adopted 2026-12-20 (the GM, `F497/request.md`, "2026-12-20, the morning: stop and start of each runner, tool builds, crates, quick
+builds (the GM)"), to be judged live. Over 2026-12-20T05:25Z to 11:40Z the builders' 1,126 builds and checks that ran under 15 s
+waited 24 minutes an hour, and 21.8% of them waited longer than they ran. A replay gave a ninth token 0.8 of those minutes, but it
+counts too coarsely to rank the choice.
 
 One more token, `token-quick`, is the first token of a build of the short lane, where every other it may start on is held. It is never
 lent and no build grows by it; the eight stand as they are. It is left untaken:

@@ -28,7 +28,7 @@ fn a_gm_wait_with_no_open_question_holds_nothing_and_is_flagged() {
     assert!(flag.starts_with(want), "{flag}");
     // a lane condition is sent to its own word, never to `waits=session`, which only an edit ends
     assert!(
-        flag.contains("a lane wait is waits=lane:lane-<n> or waits=lane:r<n>"),
+        flag.contains("a lane wait is ON=lane:lane-<n> or ON=lane:r<n>"),
         "{flag}"
     );
     // the idle verdict names it, flagged

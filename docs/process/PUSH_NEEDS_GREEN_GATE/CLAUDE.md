@@ -1,6 +1,7 @@
 A push to main carries only code that a green gate has seen
 
-- `stamped_on_green`: a gate that goes green keeps a stamp of what it ran over, an area at a time. A red one keeps none.
+- `stamped_on_green`: a gate that goes green keeps a stamp of what it ran over, an area at a time. A red one keeps none,
+  nor does a `make hooks-test` whose hook paths changed while it ran: run it again.
 - `unstamped_refused`: the push refuses each area whose files changed since `origin/main` with no stamp of their content. Run the gate
   it names, then push again: `make done` for engine code, `make hooks-test` for the guards and their tools, `make page-check` for
   the page's assets.

@@ -1,0 +1,15 @@
+{
+  "label": "RULED",
+  "summary": "A question list is answered with as much care as each question asks for, and a feature's own questions once a phase",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the trial of the first twenty tasks that carry a list reports; or a second overhaul begins"
+    }
+  ],
+  "enforcement": {"none": "no tool attaches a list or checks its answers yet; whoever answers holds to the rules"},
+  "self_assessment": [
+    {"kind": "tool", "what": "the questions of the four lists that hold both lines, the tooling's files that name the lists, and the open tasks that would attach, check and try them, by a run's commands.txt"}
+  ]
+}

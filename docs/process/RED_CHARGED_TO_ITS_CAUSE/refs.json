@@ -1,0 +1,621 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/afresh.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/afresh.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/another.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/eject_ask.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/last_wrote.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/asked.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/base.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/base.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/beyond.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/brought.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/placed.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/fixed.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/on_top.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.known_red_charged_once"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/stands.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/stray.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/stray.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/tip.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/tip.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    }
+  ],
+  "named_by": [
+    "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
+    "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
+    "rust/gate/crates/lane_base/src/attribute/afresh.rs",
+    "rust/gate/crates/lane_base/src/attribute/another.rs",
+    "rust/gate/crates/lane_base/src/attribute/another/tests.rs",
+    "rust/gate/crates/lane_base/src/attribute/tests/answers.rs",
+    "rust/gate/crates/lane_base/src/attribute/tests/located.rs",
+    "rust/gate/crates/lane_batch/src/eject_ask.rs",
+    "rust/gate/crates/lane_batch/src/eject_ask/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/last_wrote.rs",
+    "rust/gate/crates/lane_batch/src/run/last_wrote/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/asked.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/step/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/base.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/base/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect/base.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect/beyond.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect/brought.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect/brought/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect/placed.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/bisect/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/fixed.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/fixed/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/on_top.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/stands.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/stray.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/stray/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/tip.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/tip/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/another.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/base.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/cures.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/develop.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/mended.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/placed.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/stray.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/tip.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "477 T146"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "477 T156"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "477 T194"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "484 T28"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "489 T77"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "494 T22"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "497 T09"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "497 T44"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "497 T61"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "497 T78"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "501 T03"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "501 T15"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "501 T59"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "501 T60"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "501 T72"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "519 T29"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "519 T31"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "526 T35"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "526 T46"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "526 T59"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "526 T91"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "526 T93"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "526 T94"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "528 T36"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_base/src/attribute/another/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_base/src/attribute/tests/answers.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_base/src/attribute/tests/located.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/eject_ask.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/eject_ask/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/step/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/red.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/red/tip/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/placed.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/stray.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "docs/records/measurement-ruled-out.jsonl"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "tests/hooks/cited-idents.sh"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "473 T08"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "474 T23"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "476 T12"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "477 T455"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "477 T573"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "481 T07"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "485 T17"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "485 T76"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "490 T56"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "490 T65"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "491 T37"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "491 T49"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "495 T95"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "498 T07"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "501 T49"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "501 T91"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "509 T19"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
+      "name": "522 T02"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/afresh.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/another.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/another/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/another/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/tests/answers.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/tests/located.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/eject_ask.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/eject_ask/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/last_wrote.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/last_wrote/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/asked.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/step/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/base.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/base/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/base.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/beyond.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/brought.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/brought/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/placed.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/fixed.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/fixed/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/on_top.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.known_red_charged_once"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/stands.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/stray.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/stray/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/tip.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/tip.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/tip/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/another.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/base.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/cures.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/develop.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/develop.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/develop.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/develop.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/mended.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.known_red_charged_once"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/placed.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/placed.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/stray.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/tip.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# 2026-12-25, in the git common directory; 2026-12-17 14:41 (local) is the first log holding the skip's line
+F=$(find l7r-lane/attempts -name '*.log' -newermt "2026-12-17 14:41")
+echo "$F" | wc -l
+grep -l "map-work off:" $F | wc -l
+grep -hoE "\[tool build\] [a-z0-9-]+ \(pid [0-9]+\): cargo build --profile tool -p l7r_mode_a" $F | sort -u

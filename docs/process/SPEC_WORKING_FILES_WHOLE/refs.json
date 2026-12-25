@@ -1,0 +1,175 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "citation": "// PROCESS: SPEC_WORKING_FILES_WHOLE.archive_entry_has_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "citation": "// PROCESS: SPEC_WORKING_FILES_WHOLE.task_id_on_one_line"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/appended.rs",
+      "citation": "// PROCESS: SPEC_WORKING_FILES_WHOLE.research_line_ends_at_value"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/plan_gutted.rs",
+      "citation": "// PROCESS: SPEC_WORKING_FILES_WHOLE.stub_keeps_its_body"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/plan_twice.rs",
+      "citation": "// PROCESS: SPEC_WORKING_FILES_WHOLE.plan_section_stands_once"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/taken_ids.rs",
+      "citation": "// PROCESS: SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move"
+    }
+  ],
+  "named_by": [
+    "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/PLAN_READ_BY_SECTION/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
+    "rust/gate/crates/checks/src/checks/spec_lint.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/appended.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/appended/tests.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/plan_gutted.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/plan_twice.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
+    "rust/gate/crates/land_base/src/taken_ids.rs",
+    "rust/gate/crates/land_base/src/taken_ids/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/CLAUDE.md",
+      "name": "docs/process/SPEC_LINTED_BEFORE_REVIEW"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "405 T100"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "449 T142"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "464 T126"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "464 T131"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "474 T23"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "477 T183"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "477 T381"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "477 T479"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "477 T520"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "495 T78"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "500 T17"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "501 T43"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+      "name": "528 T42"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint.rs"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
+      "name": "rust/gate/crates/land_base/src/taken_ids.rs"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/measurements/damage.sh",
+      "name": "scripts/gates/l7r-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.archive_entry_has_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.task_id_on_one_line"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/appended.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.research_line_ends_at_value"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/appended/tests.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.research_line_ends_at_value"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/plan_gutted.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.stub_keeps_its_body"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/plan_twice.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.plan_section_stands_once"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.archive_entry_has_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.plan_section_stands_once"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.stub_keeps_its_body"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.task_id_on_one_line"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/taken_ids.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/taken_ids/tests.rs",
+      "rule": "SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move"
+    }
+  ]
+}

@@ -206,6 +206,7 @@ fn a_red_on_no_change_begins_a_halving_whose_ejection_names_the_run_its_red_rest
 
 // A red that names no unit, such as cargo failing to load the workspace, is never halved. Every change that ran is filed as one
 // `integrate` repair a feature, `why` `unnamed`, each is ejected, and the batch is over with its one `owed` line.
+// Asserts RED_BATCH_SEARCH.unnamed_red_not_split.
 #[test]
 fn a_red_in_no_unit_is_one_integrate_repair_a_feature_never_a_halving() {
     let b = bare("lane-sets-unnamed");

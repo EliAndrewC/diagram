@@ -506,6 +506,7 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String
     let up = "the feature's hour is up and its step-back is not open: run `make step-back` and dispatch `round-arbiter` on the bundle it \
               builds, then carry on (feature 383; the round arbiter's tooling fix on hour:374@2)";
     // with the switch's file missing it reads as on, so the refusal says that first: else the reader looks for the fault in the hour
+    // PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
     match moved {
         Some(why) => format!("{why}; so the step-back reads on, and {up}"),
         None => up.to_owned(),

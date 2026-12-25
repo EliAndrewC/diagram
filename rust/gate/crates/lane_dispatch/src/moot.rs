@@ -75,6 +75,7 @@ const STAGING: &str = l7r_gate_land_base::branches::STAGING;
 // The two bases as a reader names them, in a refusal and a moot line's `on`.
 const ON_MAIN: &str = "origin/main";
 const ON_STAGING: &str = "staging";
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.change_stands
 // GUESS knob: the share of a change's added code lines that must stand on main. Seven ejected changes were measured: at least 88.5%
 // of their lines stood once restored, and at most 14.6% while reverted. The value lies between.
 pub const SURVIVES: f64 = 0.75;
@@ -286,6 +287,7 @@ fn named(files: &[String]) -> String {
     format!("{}{rest}", files[..files.len().min(NAMED)].join(", "))
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.change_stands
 // One change of the entry on `base` (`origin/main` or `staging`, `name` as a reader says it): its evidence, or what is missing.
 fn on_base(dir: &Path, sha: &str, base: &str, name: &str) -> Result<Value, String> {
     if git(
@@ -389,6 +391,7 @@ fn green_since(dir: &Path, lane: &[Value], filed: &str, merge: &str) -> Option<S
         .map(str::to_owned)
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed
 // The evidence that a `why` `main` entry `r`, filed at `filed`, is answered, or what is missing. The file's opening comment gives the
 // rule for each writer of such an entry.
 fn main_evidence(
@@ -439,6 +442,7 @@ fn main_evidence(
     }
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed
 // The evidence that a `why` `develop` entry `r`, filed at `filed`, is answered: a green full correctness run after the filing, of a
 // snapshot holding the red one its batch names (the lane's `run` line of that id). Else what is missing.
 fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String> {
@@ -465,6 +469,7 @@ fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String
 // `recheck.rs`), the correctness tier for a repair's (`lane_tier`'s `red/tip.rs`), which names its `repair`.
 pub const RECHECK: &str = "recheck";
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed
 // The evidence that an entry `r` naming no change, filed at `filed`, is answered: the last run of its red tests on `staging`'s tip
 // since the filing ([`RECHECK`]) was green. None where there is no such run or it was red.
 fn recheck_evidence(dir: &Path, r: &Repair, filed: &str) -> Option<Value> {
@@ -527,6 +532,7 @@ fn handed(common: &Path, r: &Repair) -> Vec<String> {
     out
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done
 // Whether an arbiter's repair `entry` asks nothing that a commit on main does not answer: it holds a ruling, and every unit of it is
 // one the change's own standing answers ([`staged::unit_answered_by_its_change`], which the queue's offer reads too). The evidence
 // still has to show that change. Refusing every arbiter's repair would leave open one ruled "resubmit, with no repair" whose change
@@ -565,6 +571,7 @@ pub(crate) fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, 
     Ok(file)
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch
 // A FIX-UP WHOSE BATCH ENDED is moot on the ending alone, since the lane owes it nothing more. The moot line names the batch. Each done
 // ref or task branch still at a commit the fix-up was handed in as is deleted and that commit parked at
 // `refs/l7r/fixup-ended/<batch>` (`folded::park`), so it is kept for a carry by hand. A repair already answered or never handed in parks
@@ -630,6 +637,7 @@ pub struct Closed {
     pub said: String,
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases
 // THE RUNNER'S ROUTINE MOOT (`crate::moves`): closes on `reason` at `now` every fix-up entry of the lane under `common` that leaves the
 // session nothing to decide. All of these hold for it:
 // - its batch has ended;

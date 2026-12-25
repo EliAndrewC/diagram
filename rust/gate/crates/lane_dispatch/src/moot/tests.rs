@@ -95,6 +95,7 @@ impl World {
     }
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn a_restored_change_s_repair_is_answered_moot_and_closes() {
     let w = world("moot-restored", true);
@@ -125,6 +126,7 @@ fn a_restored_change_s_repair_is_answered_moot_and_closes() {
     w.refused("r51", REASON, 1, "r51 is not open");
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn a_change_only_reverted_is_refused_naming_its_lines() {
     let w = world("moot-reverted", false);
@@ -169,6 +171,7 @@ fn the_usage_an_unknown_entry_a_fixup_and_an_arbiter_s_are_refused() {
     w.refused("r54", REASON, 1, "r54 is not open");
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn a_change_main_holds_no_patch_of_is_refused_and_a_copy_is_found_by_patch_id() {
     let w = world("moot-patch", true);
@@ -210,6 +213,7 @@ fn a_change_main_holds_no_patch_of_is_refused_and_a_copy_is_found_by_patch_id() 
     assert_ne!(copy, side);
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn a_change_of_the_record_alone_needs_its_patch_only() {
     let w = world("moot-record", true);
@@ -244,6 +248,7 @@ fn an_entry_naming_no_change_is_refused() {
 }
 
 // Two ejected changes of one task: both found, the task said once.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn two_changes_of_one_task_name_it_once() {
     let w = world("moot-two", true);
@@ -272,6 +277,7 @@ fn two_changes_of_one_task_name_it_once() {
     assert_eq!(line["handed"], json!(["464 T01"]));
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn a_change_this_repository_does_not_hold_is_refused() {
     let w = world("moot-gone", true);
@@ -307,6 +313,7 @@ fn check_run(utc: &str, snapshot: &str, green: bool) -> Value {
 
 // The bisection's red merge is on main the moment it is filed (it took main), so main holding it is no evidence. A green correctness
 // run after the filing, of a snapshot holding it, is. Here the merge is main's very tip at the filing.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed.
 #[test]
 fn a_red_merge_s_entry_is_moot_only_on_a_later_green_run_holding_it() {
     let w = world("moot-main-red", true);
@@ -343,6 +350,7 @@ fn a_red_merge_s_entry_is_moot_only_on_a_later_green_run_holding_it() {
 
 // A red merge that has not reached origin/main (develop short of main, the merge on staging alone) is moot on a later green run of a
 // snapshot holding it, without waiting on main. Before that run it is refused, naming the run.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed.
 #[test]
 fn a_red_merge_not_yet_on_main_is_moot_on_a_later_green_run() {
     let w = world("moot-main-red-staging", true);
@@ -378,6 +386,7 @@ fn develop_entry(id: &str, utc: &str, batch: &str) -> Value {
 
 // Develop's own red, cured by another task's hand-in, names no change to find. It is moot on a later green correctness run of a
 // snapshot holding the red one, never on one from before the filing, a red one, or one of a snapshot without the red one.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed.
 #[test]
 fn a_develop_red_is_moot_on_a_later_green_run_holding_its_snapshot() {
     let w = world("moot-develop-red", true);
@@ -416,6 +425,7 @@ fn a_develop_red_is_moot_on_a_later_green_run_holding_its_snapshot() {
 }
 
 // A `develop` entry whose snapshot run the lane's log does not hold has no red snapshot to find a later green run over.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed.
 #[test]
 fn a_develop_red_with_no_snapshot_run_is_refused() {
     let w = world("moot-develop-none", true);
@@ -434,6 +444,7 @@ fn a_develop_red_with_no_snapshot_run_is_refused() {
 }
 
 // The taking of main names main's own tip, an ancestor of every later main: refused whatever the runs say.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed.
 #[test]
 fn a_taking_s_entry_is_refused_as_answered_by_its_hand_in() {
     let w = world("moot-main-take", true);
@@ -458,6 +469,7 @@ fn a_taking_s_entry_is_refused_as_answered_by_its_hand_in() {
 
 // Develop's snapshot that did not merge clean with main is moot once main holds the snapshot, never where the snapshot end is main's
 // own (or under it), which main held from the filing.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed.
 #[test]
 fn an_unmerged_entry_is_moot_once_main_holds_a_snapshot_it_lacked() {
     let w = world("moot-main-unmerged", true);
@@ -526,6 +538,7 @@ fn an_unmerged_entry_is_moot_once_main_holds_a_snapshot_it_lacked() {
 
 // A code change that only deletes adds no line to measure, and its patch on main would pass it reverted or not, so it is refused
 // naming its files.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn a_deleting_change_reverted_is_refused_naming_its_files() {
     let w = world("moot-delete", true);
@@ -542,6 +555,7 @@ fn a_deleting_change_reverted_is_refused_naming_its_files() {
 }
 
 // A rename with an edit, reverted: its new file's lines are counted (no rename detection), and are not on main.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn a_renaming_change_reverted_is_refused_on_its_lines() {
     let w = world("moot-rename", true);
@@ -568,6 +582,7 @@ fn a_renaming_change_reverted_is_refused_on_its_lines() {
 
 // A change on main that no revert names, three of its five lines reworded by a later landed task: the reworded lines stand, so it is
 // moot, though only two of the five are there word for word.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn a_change_reworded_by_later_work_stands_and_is_moot() {
     let w = world("moot-reworded", true);
@@ -593,6 +608,7 @@ fn a_change_reworded_by_later_work_stands_and_is_moot() {
 }
 
 // A line its revert took out is not credited, though a later commit put back a reworded line in its place.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn a_reverted_change_put_back_reworded_is_still_refused() {
     let w = world("moot-revert-reworded", false);
@@ -640,6 +656,7 @@ fn the_verb_reads_r_and_reason_from_the_environment() {
 
 // An arbiter's repair ruled `continue`, to resubmit the change as it stands, whose change a later task put back on main. Its ruling
 // asks nothing of the process, so it closes moot like any other; a ruling naming a process fault does not.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn an_arbiter_s_continue_repair_whose_change_stands_on_main_is_moot() {
     let w = world("moot-arbiter-continue", true);
@@ -661,6 +678,7 @@ fn an_arbiter_s_continue_repair_whose_change_stands_on_main_is_moot() {
 }
 
 // An arbiter's repair ruled `accept:` asks nothing of the change or the process: it closes moot once its change stands on main.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn an_arbiter_s_accept_repair_whose_change_stands_on_main_is_moot() {
     let w = world("moot-arbiter-accept", true);
@@ -675,6 +693,7 @@ fn an_arbiter_s_accept_repair_whose_change_stands_on_main_is_moot() {
 
 // A change reverted on main but put back on `staging` alone (develop not yet on main) is moot on staging's evidence, its line saying
 // where. It is refused while staging too holds it only reverted.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.change_stands.
 #[test]
 fn a_change_restored_on_staging_alone_is_moot_there() {
     let w = world("moot-staging", false);
@@ -708,6 +727,7 @@ fn a_change_restored_on_staging_alone_is_moot_there() {
 
 // A fix-up handed in after the lane ended its batch is moot on the ending alone: a moot line, and its done refs parked at
 // `refs/l7r/fixup-ended/<batch>`. One whose batch still runs is refused.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch.
 #[test]
 fn a_fix_up_whose_batch_ended_is_answered_moot_and_its_done_refs_parked() {
     let w = world("moot-ended-fixup", true);
@@ -752,6 +772,7 @@ fn a_fix_up_whose_batch_ended_is_answered_moot_and_its_done_refs_parked() {
 }
 
 // An ended batch's fix-up never handed in parks nothing and says so; an unwritable log writes nothing.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch.
 #[test]
 fn an_ended_fix_up_never_handed_in_parks_nothing_and_an_unwritable_log_refuses() {
     use std::os::unix::fs::PermissionsExt;
@@ -868,6 +889,7 @@ fn a_moot_by_change_with_an_unwritable_log_refuses() {
 
 // The round arbiter's `continue` asked another route of the change, and a hand-in had carried it out before the repair was filed.
 // `make repair-moot` alone refuses it as a ruling asking work of the change; `BY=<the hand-in's commit>` closes it on that hand-in.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn the_verb_closes_an_arbiter_s_repair_by_the_hand_in_named_in_by() {
     let w = world("moot-cli-by", false);
@@ -896,6 +918,7 @@ fn the_verb_closes_an_arbiter_s_repair_by_the_hand_in_named_in_by() {
 }
 
 // A fix-up whose stopped carry its batch's end filed is answered moot by that filing; a repair that is no fix-up is not.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch.
 #[test]
 fn a_fix_up_filed_by_its_batch_s_end_is_answered_by_the_filing() {
     let w = world("moot-filed", true);
@@ -910,6 +933,7 @@ fn a_fix_up_filed_by_its_batch_s_end_is_answered_by_the_filing() {
 
 // The same entry is moot on its red tests run green on `staging`'s tip since its filing: never on a run of another repair, one from
 // before the filing, or one a later red run follows.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed.
 #[test]
 fn a_develop_red_is_moot_on_its_own_tests_run_green_on_the_tip_since_its_filing() {
     let w = world("moot-develop-tip", true);

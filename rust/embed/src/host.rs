@@ -41,7 +41,7 @@ const LOOK: Duration = Duration::from_millis(20);
 // How long a server goes on waiting for a caller where another server waits for its place, or where no caller has had an answer from it
 // yet: a GUESS knob, longer than the pause between two batches of one build, so that a build does not lose the model at each. The second
 // case is a search killed as its server waited for a place: nobody wants that model any more, and it is let go without its idle time.
-// PROCESS: GUESS
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one
 const YIELD: Duration = Duration::from_secs(2);
 
 // What the vectors and the protocol are made by: a server answers only callers built from the same.
@@ -103,6 +103,7 @@ fn take(name: &str) -> Result<Option<UnixListener>, String> {
 //
 // # Errors
 // The name could not be taken for another reason, or `load`'s own.
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one
 pub fn host(
     o: &Options,
     var: &dyn Fn(&str) -> String,

@@ -1,0 +1,41 @@
+# at f7b9607b3b, 2026-12-25T07:20Z
+# the pool's log and the lane's log are in the common git directory and not versioned
+G=$(git rev-parse --path-format=absolute --git-common-dir) python3 - <<'PY'
+import json, os
+from collections import Counter
+g = os.environ["G"]
+def rows(p):
+    for l in open(p, errors="replace"):
+        try:
+            d = json.loads(l)
+        except ValueError:
+            continue
+        if isinstance(d, dict):
+            yield d
+pool = list(rows(g + "/builder-pool.log"))
+lane = list(rows(g + "/l7r-lane/lane.jsonl"))
+filed = {d["repair"] for d in rows(g + "/l7r-lane/repairs.jsonl") if d.get("repair")}
+def by(d):
+    on = d.get("on_main") or []
+    if d.get("change_of"): return "by its change (C=)"
+    if d.get("duplicate_of"): return "duplicate of an open red"
+    if d.get("carried_by"): return "a named hand-in (BY=)"
+    if d.get("cited_by"): return "a commit citing a ruling"
+    if d.get("ruling"): return "a ruling that it is moot (RULING=)"
+    if any("green" in e for e in on): return "a later green run"
+    if "parked" in d: return "a fix-up whose batch ended"
+    if on: return "its change stands on " + "+".join(sorted({e.get("on", "origin/main") for e in on}))
+    return "other: " + str(d.get("repair_of"))
+moots = [d for d in pool if d.get("event") == "moot"]
+print("repairs filed", len(filed), sep="\t")
+print("repairs closed without a build", len({d["repair_of"] for d in moots if d.get("repair_of")}), sep="\t")
+for k, n in Counter(by(d) for d in moots).most_common():
+    print("  " + k, n, sep="\t")
+again = 0
+for d in moots:
+    if by(d).startswith("its change stands"):
+        if any(l.get("event") == "eject" and l.get("change") in d["changes"] and l["utc"] > d["utc"] for l in lane):
+            again += 1
+print("closed as standing, then ejected again", again, sep="\t")
+print("from", moots[0]["utc"], "to", moots[-1]["utc"], sep="\t")
+PY

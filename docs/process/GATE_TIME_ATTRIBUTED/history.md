@@ -79,3 +79,20 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T13-48-19Z`: 747 of 29,872 compile lines had no count, 50 to 210 a day (1.7 to 4.4%), none of a run that exited 0,
     20 under 1.0 s.
+
+## Minutes the work waits on: summed with the rest, or told apart (2026-12-23, 516 T27)
+
+- **Weighed**: each report stating a sum, as all but `make task-time` and `make measure-compare` did, against each figure saying its kind,
+  after the GM was given a conclusion drawn from mixed sums, though a note of 2026-11-28 had warned of them (RN-243, RN-036).
+- **Taken**: `blocking_told_apart`, the GM's ruling (516 T27, RN-243), for the reason why.md gives: one list of the reports and one
+  place that prints it, with a test that a new report is in it (commit c4ab3ddc9a).
+- **Rejected**: past audit entries rewritten at once: each states its kinds at its next audit (516 T27's plan section).
+- **Reopens**: a cut proposed on minutes that no report had said the work waits on.
+
+## Where the kinds of minutes belong (2026-12-25, 528 T62)
+
+- **Weighed**: this decision, `BUILDER_STEP_WEIGHED` and `TIME_THE_GOAL_COUNT_THE_GATE`.
+- **Taken**: this one, by the same rule: a time figure is booked so that a tuning aimed by it goes to the right place.
+- **Rejected**: `BUILDER_STEP_WEIGHED`: its `waits_apart` applies this to the list of builder steps alone.
+- **Rejected**: `TIME_THE_GOAL_COUNT_THE_GATE`: it says what a speed change aims at and what may refuse, not what a figure must say.
+- **Reopens**: a rule on what a time figure must say that has nothing to do with where the time went.

@@ -1,0 +1,17 @@
+# at f7b9607b3b, from the repository's root; the reports are the common git directory's, read 2026-12-25T07-03-48Z
+# fields: one line a report written after 2026-12-20 13:00Z - its name, whether it holds the field, the field's words joined (fields.awk below)
+cd $(git rev-parse --git-common-dir)/l7r-reports && find . -maxdepth 1 -name "*.md" -newermt "2026-12-20 13:00Z" | sort | xargs awk -f fields.awk > fields.tsv
+# shown or not: a field opening none, n/a, not owed or nothing shows no early run
+awk -F'\t' '{r++} !$2{m++;next} tolower($3)~/^[-* ]*(none|n\/a|not owed|nothing)/{n++;next}{o++} END{print r,m,n,o}' fields.tsv
+# skipped: fields that say the fault was read, not seen, or the run owed and not made; the 18 found were then read by hand
+awk -F'\t' '$2&&(tolower($3)~/read (in|from) the (code|source)|reading (the|of the) (old )?code|by reading|owed and not/)' fields.tsv
+# emptytests: task lines that tell of a test that tests nothing; the 7 found were read by hand
+git grep -hiE '^- \[.\] T[0-9]+.*(tests? (that )?(tests|tested|asserts?|asserted|proves?|holds?|held) nothing|tests?[^.]{0,60}(could|can) ?(not|never) fail|vacuous|passes? (with|without) the fix (taken out|removed)|passed on the old code)' -- 'specs/*/tasks*' 'specs/*/archive/tasks-done'
+# fields.awk:
+#   # one line a report: name, and the words of its RED-FIRST field (up to the next field), joined
+#   FNR==1{ if(f!="") out(); f=FILENAME; t=""; on=0; seen=0 }
+#   /^[-*# ]*\**(CHECKS|PLAN REVIEW|CLAIMS|COMMIT|FOR THE SESSION|CANDIDATES|MEASURED|NOT BUILT|BUILT|STATE)\**[ :]/{on=0}
+#   /^[-*# ]*\**RED-FIRST/{on=1;seen=1}
+#   on{t=t " " $0}
+#   function out(){ sub(/^[-*# ]*\**RED-FIRST[:* ]*/,"",t); gsub(/\t/," ",t); print f "\t" seen "\t" t }
+#   END{out()}

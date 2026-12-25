@@ -44,24 +44,24 @@ const WORDS: &str = " note=the GM 2026-11-28: \"his words\"";
 #[test]
 fn the_record_is_read_line_by_line_and_each_malformed_line_is_named() {
     let text = format!("# the policy\n\nclass bugfix{WORDS}\nclass perf{WORDS}\n461 all{WORDS}\n462 floor 2{WORDS}\n451 share{WORDS}\n");
-    let p = parse(&text).unwrap();
+    let p = policy(&text);
     assert_eq!(p.classes, vec![Class::Bugfix, Class::Perf]);
     assert_eq!(
         (p.form("461"), p.form("462"), p.form("451"), p.form("9")),
         (Form::All, Form::Floor(2), Form::Share, Form::Share)
     );
-    let bad = format!("461 all\nclass speed{WORDS}\nclass perf{WORDS}\nclass perf{WORDS}\n462 floor 0{WORDS}\n462 floor x{WORDS}\n463 most{WORDS}\nfeature 461 all{WORDS}\n464 all{WORDS}\n464 share{WORDS}\n");
+    let bad = format!("461 all\nclass speed{WORDS}\nclass perf{WORDS}\nclass perf{WORDS}\n461 all{WORDS}\nfeature 461 all{WORDS}\n");
     let why = parse(&bad).unwrap_err();
     let lines: Vec<&str> = why.lines().collect();
-    assert_eq!(lines.len(), 8, "{why}");
+    assert_eq!(lines.len(), 5, "{why}");
     assert!(lines[0].starts_with("docs/settings/builder-policy.txt line 1: it carries no note="));
     assert!(lines[1].contains("line 2: `speed` is no class"));
     assert!(lines[2].contains("line 4: class perf is given twice"));
-    assert!(lines[3].contains("line 5: `floor 0`: a floor is a count"));
-    assert!(lines[4].contains("line 6: `floor x`"));
-    assert!(lines[5].contains("line 7: `most` is no form"));
-    assert!(lines[6].contains("line 8: no line of the policy"));
-    assert!(lines[7].contains("line 10: feature 464 is given twice"));
+    // a feature's form is not git's to hold: the line is refused with the command that keeps it
+    assert!(
+        lines[3].contains("line 5: a feature's form is not kept in git: make feature-rank F=461")
+    );
+    assert!(lines[4].contains("line 6: no line of the policy"));
 }
 
 #[test]
@@ -80,7 +80,11 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
     assert_eq!(r.policy, Policy::default());
     assert!(r.why.contains("line 1: it carries no note="));
     assert!(r.why.ends_with("every feature share)"));
-    put(&dir.join(FILE), &format!("461 all{WORDS}\n"));
+    put(&dir.join(FILE), "# no class line\n");
+    put(
+        &dir.join(".git").join(forms::FILE),
+        &format!("461 all{WORDS}\n"),
+    );
     let r = read(&dir);
     assert_eq!((r.why.as_str(), r.absent), ("", false));
     // no class line: the default's three stand
@@ -89,6 +93,44 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
         vec![Class::Measurement, Class::Perf, Class::Bugfix]
     );
     assert_eq!(r.policy.form("461"), Form::All);
+    // a form that does not read is said, the others kept
+    put(
+        &dir.join(".git").join(forms::FILE),
+        &format!("461 all{WORDS}\n462 most{WORDS}\n"),
+    );
+    let r = read(&dir);
+    assert_eq!(r.policy.form("461"), Form::All);
+    assert!(
+        r.why.starts_with("pool-features.txt: `most` is no form"),
+        "{}",
+        r.why
+    );
+}
+
+// `text`'s class lines, and its features' lines.
+fn split(text: &str) -> (String, String) {
+    let feature = |l: &&str| l.starts_with(|c: char| c.is_ascii_digit());
+    let (forms, classes): (Vec<&str>, Vec<&str>) = text.lines().partition(feature);
+    let joined = |l: &[&str]| l.iter().fold(String::new(), |t, l| t + l + "\n");
+    (joined(&classes), joined(&forms))
+}
+
+// The policy whose class lines and features' lines `text` gives together.
+fn policy(text: &str) -> Policy {
+    let dir = TempDir::new("policy-of");
+    let (classes, forms) = split(text);
+    put(&dir.join(forms::FILE), &forms);
+    Policy {
+        features: forms::read(&dir).0,
+        ..parse(&classes).unwrap()
+    }
+}
+
+// `text`'s class lines written to the record of `clone` and its features' lines beside the pool.
+fn record(clone: &Path, text: &str) {
+    let (classes, forms) = split(text);
+    put(&clone.join(FILE), &classes);
+    put(&clone.join(".git").join(forms::FILE), &forms);
 }
 
 // The repository's own record parses.
@@ -103,7 +145,7 @@ fn the_repository_s_record_parses() {
 
 #[test]
 fn class_none_ranks_no_class_and_stands_alone() {
-    let p = parse(&format!("class none{WORDS}\n461 all{WORDS}\n")).unwrap();
+    let p = policy(&format!("class none{WORDS}\n461 all{WORDS}\n"));
     assert!(p.classes.is_empty());
     let w = vec![
         work("462", "T1", Source::Entry(1), true, true),
@@ -124,10 +166,9 @@ fn class_none_ranks_no_class_and_stands_alone() {
 // stands ready, and a performance or bugfix task of any feature goes ahead of both.
 #[test]
 fn the_2026_11_28_case_a_feature_given_every_builder_is_picked_over_the_caller_s_queue() {
-    let p = parse(&format!(
+    let p = policy(&format!(
         "class perf{WORDS}\nclass bugfix{WORDS}\n461 all{WORDS}\n"
-    ))
-    .unwrap();
+    ));
     let ready = || {
         vec![
             work("462", "T533", Source::Entry(1), false, false),
@@ -138,7 +179,7 @@ fn the_2026_11_28_case_a_feature_given_every_builder_is_picked_over_the_caller_s
     };
     for prefer in ["462", ""] {
         let r = rank(&p, ready(), &[], prefer);
-        let want = ["461 T77", "461 T81", "462 T533", "462 T301"];
+        let want = ["461 T77", "461 T81", "462 T301", "462 T533"];
         assert_eq!(
             (prefer, names(&r)),
             (prefer, want.map(str::to_owned).to_vec())
@@ -155,7 +196,7 @@ fn the_2026_11_28_case_a_feature_given_every_builder_is_picked_over_the_caller_s
     assert_eq!(r[0].class, Some(Class::Perf));
     // with no policy line for 461, the caller's own queue is preferred
     let r = rank(&Policy::default(), ready(), &[], "462");
-    assert_eq!(names(&r)[0], "462 T533");
+    assert_eq!(names(&r)[0], "462 T301");
     let r = rank(&Policy::default(), ready(), &[], "");
     assert_eq!(names(&r)[0], "461 T77");
 }
@@ -163,7 +204,7 @@ fn the_2026_11_28_case_a_feature_given_every_builder_is_picked_over_the_caller_s
 // A floor not yet met ranks first, even over `all`; met, its feature fills only what no other contends for.
 #[test]
 fn a_floor_is_a_guarantee_until_met_and_then_ranks_last() {
-    let p = parse(&format!("461 all{WORDS}\n462 floor 1{WORDS}\n")).unwrap();
+    let p = policy(&format!("461 all{WORDS}\n462 floor 1{WORDS}\n"));
     let w = || {
         vec![
             work("451", "T1", Source::Entry(1), false, false),
@@ -299,7 +340,7 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
         "{\"feature\": \"462-efficiency-backlog\", \"task\": \"T533\", \"utc\": \"2026-11-28T00:38:50Z\"}\n{\"feature\": \"461-landing-lane\", \"task\": \"T76\", \"utc\": \"2026-11-28T03:17:45Z\"}\n",
     );
     if !policy.is_empty() {
-        put(&clone.join(FILE), policy);
+        record(&clone, policy);
     }
     (dir, clone)
 }
@@ -330,19 +371,20 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
             "462 T550 Unlisted(2) make builder-brief T=T550 F=462 KIND=fix",
             "461 T82 Unlisted(2) make builder-brief T=T82 F=461 KIND=fix",
             "461 T81 Unlisted(1) make builder-brief T=T81 F=461 KIND=fix",
-            "462 T533 Entry(2) make builder-brief T=T533 F=462 KIND=fix ENTRY=1",
             "462 T301 Entry(3) make builder-brief T=T301 F=462 KIND=fix ENTRY=1",
+            "462 T533 Entry(2) make builder-brief T=T533 F=462 KIND=fix ENTRY=1",
         ]
     );
     // the record absent: the default, the caller's own queue next after the classes - 461's unlisted T81 is no longer put
     // forward, but its unlisted bugfix still is, with its class, though 461 is a share feature (the class ranks across every
     // feature, as it does for performance work)
     std::fs::remove_file(clone.join(FILE)).unwrap();
+    std::fs::remove_file(clone.join(".git").join(forms::FILE)).unwrap();
     let r = ranked(&clone, "462");
     assert!(r.read.absent);
     assert_eq!(
         names(&r.work),
-        vec!["462 T301", "462 T550", "461 T82", "462 T533", "462 T301"]
+        vec!["462 T301", "462 T550", "461 T82", "462 T301", "462 T533"]
     );
     assert_eq!(r.work[2].class, Some(Class::Bugfix));
     // an unreadable queue is said; its feature's tasks are not named unlisted, since its lines cannot be read
@@ -430,10 +472,7 @@ fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half
         "make builder-brief T=T81 F=461 KIND=build-half"
     );
     // met, and a feature the record names with no directory: neither names an unlisted task
-    put(
-        &clone.join(FILE),
-        &format!("461 floor 1{WORDS}\n999 all{WORDS}\n"),
-    );
+    record(&clone, &format!("461 floor 1{WORDS}\n999 all{WORDS}\n"));
     let r = ranked(&clone, "");
     assert!(names(&r.work).iter().all(|n| n.starts_with("462")));
 }
@@ -600,12 +639,12 @@ fn a_departure_is_work_ranked_below_the_pick_by_class_or_form_and_never_by_a_tie
     assert_eq!(departs(&r, "461", &["T82", "T81"]), None);
     assert_eq!(departs(&r, "461", &["T82"]), None);
     // two `share` features: the name order is a tie-break, no departure
-    put(&clone.join(FILE), "");
+    record(&clone, "");
     let r = ranked(&clone, "");
     assert_eq!(r.work[0].work.key, "462");
     assert_eq!(departs(&r, "461", &["T81"]), None);
     // a class task outranks a feature's form: a perf box of 462 is no departure from 461's `all`, and 461's work departs from it
-    put(&clone.join(FILE), &format!("461 all{WORDS}\n"));
+    record(&clone, &format!("461 all{WORDS}\n"));
     put(
         &clone.join("specs/462-efficiency-backlog/tasks.md"),
         "- [ ] T533 [perf] disk, faster\n- [ ] T301 [bugfix] disk\n- [ ] T534 [perf] more disk\n",
@@ -740,10 +779,9 @@ fn a_blocking_task_ranks_above_every_class_and_every_form() {
         blocking: true,
         ..work(key, task, Source::Unlisted(9), false, false)
     };
-    let p = parse(&format!(
+    let p = policy(&format!(
         "class perf{WORDS}\nclass bugfix{WORDS}\n461 all{WORDS}\n462 floor 1{WORDS}\n"
-    ))
-    .unwrap();
+    ));
     let w = || {
         vec![
             work("462", "T1", Source::Entry(1), false, false),

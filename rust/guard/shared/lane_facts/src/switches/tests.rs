@@ -51,6 +51,7 @@ fn read_from_a_tree() {
 }
 
 // Asserts RESEARCH_WAITS_ON_SWITCH.missing_record_refused.
+// Asserts MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile.
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_reads_open_and_says_it_is_missing() {
     let dir = l7r_base::tempdir::TempDir::new("switches-missing");

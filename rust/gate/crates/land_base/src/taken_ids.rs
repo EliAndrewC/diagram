@@ -53,6 +53,7 @@ pub fn number(dir: &str) -> &str {
 // # Errors
 //
 // A diff git cannot make (a commit missing).
+// PROCESS: SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move
 pub fn introduced(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, String> {
     let mut out = Vec::new();
     for dir in features(tree, from, to)? {

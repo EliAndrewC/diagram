@@ -88,10 +88,24 @@
   ],
   "named_by": [
     ".claude/agents/process-format.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+    "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+    "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
+    "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
+    "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+    "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/conversion-sites.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-format.md",
@@ -256,6 +270,10 @@
     {
       "file": ".claude/agents/process-format.md",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.two_fix_rounds"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.format_before_citations"
     },
     {
       "file": "docs/process/conversion-sites.md",

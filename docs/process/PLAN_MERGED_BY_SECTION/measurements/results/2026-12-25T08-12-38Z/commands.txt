@@ -1,0 +1,4 @@
+# develop at d02eff062e, staging at b76c662ca8; from the commit that set the driver, 8d87a18d86
+LIST=1 bash docs/process/PLAN_MERGED_BY_SECTION/measurements/plan-merges.sh 2026-12-24T04:16:53Z 2026-12-25T08:00:00Z d02eff062e b76c662ca8 > merges.tsv
+tail -1 merges.tsv
+grep ^left merges.tsv    # the files the driver left, counted by the reason each line gives

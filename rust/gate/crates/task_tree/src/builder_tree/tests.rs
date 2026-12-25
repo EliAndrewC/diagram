@@ -473,16 +473,17 @@ fn a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it() {
 }
 
 #[test]
-fn a_warm_handout_empties_the_tree_s_store_of_rendered_messages() {
+fn a_warm_handout_drops_the_tree_s_rendered_messages_and_its_greens() {
     // the wordings a guard's suite rendered in an earlier hold (`<git dir>/hooks-test/messages`) go at the next handout, or `make
     // guard-messages` would name some that the new HEAD does not render
     let (dir, root) = layout_world("pool-messages");
     let e = env(&dir);
     let b1 = dir.join("repo/.worktrees/b1");
     assert_eq!(run(&words(&["take", "T01", "9001-x"]), &root, &e).code, 0);
-    let store = super::tree_git_dir(&b1)
-        .unwrap()
-        .join("hooks-test/messages");
+    let own = super::tree_git_dir(&b1).unwrap();
+    let store = own.join("hooks-test/messages");
+    // the greens of the task before stand for nothing the next one hands in, which would read each of them
+    put(&own, "builder-green", "0123abcd rust/gate/crates/core\n");
     put(
         &store,
         "escalation-hooks.sh.jsonl",
@@ -491,6 +492,7 @@ fn a_warm_handout_empties_the_tree_s_store_of_rendered_messages() {
     assert_eq!(run(&words(&["release", "T01", "9001"]), &root, &e).code, 0);
     assert_eq!(run(&words(&["take", "T02", "9001-x"]), &root, &e).code, 0);
     assert!(!store.join("escalation-hooks.sh.jsonl").exists());
+    assert!(!own.join("builder-green").exists());
 }
 
 #[test]

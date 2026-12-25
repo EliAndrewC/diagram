@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "Where many sessions share one machine, renders, tests and heavy record commands give up time to use less memory",
+  "summary": "Where many sessions share one machine, renders, tests, record commands and searches give up time to use less memory",
   "triggers": [
     {
       "kind": "event",
@@ -23,6 +23,26 @@
     {
       "tests": "rust/mode_a/src/raster/tests.rs",
       "why": "the host read, a render's refusals and the id map's, which share a file with the worker setting; no rule of this card"
+    },
+    {
+      "tests": "rust/embed/src/tests.rs",
+      "why": "the embedder's command line and where it finds its model, plumbing; the server's and the places' tests name the rule"
+    },
+    {
+      "tests": "rust/gate/crates/measure/src/preflight/tests.rs",
+      "why": "the preflight's own steps, GATE_PREFLIGHT_FIRST's; the test of a landing's bounded wait names its rule"
+    },
+    {
+      "tests": "rust/guard/shared/base/src/arena/tests.rs",
+      "why": "the arenas' cap, the trim's own call, how often a start looks and how the kernel's figures are read, plumbing under the rule its two other tests name"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "why": "the switch record's other knobs read and set; the tests of the places' counts name their rules"
+    },
+    {
+      "tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+      "why": "the other knobs read and refused; the test of the search model's count names its rule"
     }
   ]
 }

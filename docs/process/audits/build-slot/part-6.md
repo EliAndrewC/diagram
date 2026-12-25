@@ -36,11 +36,12 @@ Taken out 2026-12-23 with the step itself (516 T19, [builder-steps-taken-out.md]
 
 ## A lane build gives up no token yet (497 T94)
 
-Measured 2026-12-20, nothing built; left for more data. The GM: "are we sure that our quick builds are no longer queued behind slow builds?" They
-still are. Of the quick builds in the short lane from 05:25Z to 11:40Z, 62 of 812 waited past 30 s, and the tokens they could have started on were held
-most often by what running builds had grown by (the most in 43 waits), then by a long build's first token (19). The task's own guess, a lane
-build whose one crate compiles long, was the main holder in none (`holders.py 2026-12-20T05:25:00Z 2026-12-20T11:40:00Z`,
-`docs/records/measurements/2026-12-20/497-t94-quick-waits/results.md`).
+Measured 2026-12-20, nothing built; left for more data. The GM asked whether quick builds still queue behind slow ones
+(`F497/request.md`, "2026-12-20, the morning: stop and start of each runner, tool builds, crates, quick builds (the GM)"). They
+still do. Of the quick builds in the short lane from 05:25Z to 11:40Z, 62 of 812 waited past 30 s, and the tokens they could have
+started on were held most often by what running builds had grown by (the most in 43 waits), then by a long build's first token (19).
+The task's own guess, a lane build whose one crate compiles long, was the main holder in none (`holders.py 2026-12-20T05:25:00Z
+2026-12-20T11:40:00Z`, `docs/records/measurements/2026-12-20/497-t94-quick-waits/results.md`).
 
 So the mend is 497 T96's ninth token, which no build grows by. Weighed and not built: a lane build that compiles long trades its first token for
 the next one freed. Without the ninth it answers a holder that was never the main one. With it, a replay that flatters both leaves 11 late
@@ -50,7 +51,7 @@ Reopened by: T96's live figures, where quick waits past 30 s stay and a long lan
 
 ## One build of a tool for every tree that needs it (497 T90)
 
-Adopted 2026-12-20 (the GM: "we need to make it so that tool builds can be skipped when a binary matching that code already exists"). A
+Adopted 2026-12-20 (the GM, the same day and heading as the section above). A
 finished tool is kept under the hash of what it was built from, and a launcher in any tree copies it in place of a build, or waits for the
 tree that is compiling it (`scripts/hooks/lib/tool-store.sh`, whose header holds the key and what is never kept). It covers all seven
 programs and the shared copies; until now only `l7r-gate` and `l7r-rust` were shared, and by commit. Measured: of 147 builds of a night

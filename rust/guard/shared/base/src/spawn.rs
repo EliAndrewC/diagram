@@ -162,7 +162,7 @@ pub type Answers = dyn Fn(&Command, &str) -> Option<Output>;
 
 std::thread_local! {
     // The answers given on this thread; none in every run but a test's ([`answering`]).
-    // PROCESS: NONE - a test's seam, no process decision lies behind it.
+    // PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started
     static ANSWERS: std::cell::RefCell<Option<std::rc::Rc<Answers>>> = const { std::cell::RefCell::new(None) };
 }
 

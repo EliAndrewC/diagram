@@ -84,7 +84,7 @@ impl World {
 
 // The hung `find ... | head` is named past the bound with its owner and the kill of its whole tree, once and then hourly. Each
 // check here is a call of its own, so it also shows that the marks outlive the watchdog that took them.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.still_command_said.
 #[test]
 fn a_command_still_past_the_bound_is_said_with_its_owner_and_its_kill() {
     let w = World::new("lane-watchdog-still");
@@ -121,7 +121,7 @@ fn a_command_still_past_the_bound_is_said_with_its_owner_and_its_kill() {
 }
 
 // CPU spent, a byte written or a process started each starts the clock again.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.still_command_said.
 #[test]
 fn a_command_that_moves_is_not_still() {
     let w = World::new("lane-watchdog-still-moves");
@@ -145,7 +145,7 @@ fn a_command_that_moves_is_not_still() {
 
 // A waiter's tree, a command standing outside the checkout and a zombie's are none; a command whose own cwd left the checkout is
 // still its session's.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.still_command_said.
 #[test]
 fn a_waiter_another_project_and_a_dead_shell_are_passed_over() {
     let w = World::new("lane-watchdog-still-none");
@@ -169,7 +169,7 @@ fn a_waiter_another_project_and_a_dead_shell_are_passed_over() {
 
 // A hung command whose session has ended: the shell's `claude` is gone and its directory has changed to another, but its output
 // file still names the project, the checkout's or one of its worktrees', and no other's.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.still_command_said.
 #[test]
 fn an_orphan_outside_the_checkout_is_known_by_its_output_file() {
     let w = World::new("lane-watchdog-still-orphan");
@@ -189,7 +189,7 @@ fn an_orphan_outside_the_checkout_is_known_by_its_output_file() {
     assert_eq!(found(&format!("{own}/s1/logs/b1.output")), 0);
 }
 
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.still_command_said.
 #[test]
 fn the_owner_is_the_agent_named_else_the_session() {
     let w = World::new("lane-watchdog-still-owner");
@@ -206,7 +206,7 @@ fn the_owner_is_the_agent_named_else_the_session() {
     assert_eq!(owner(&c, Some(&transcript)), "a session it does not name");
 }
 
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.still_command_said.
 #[test]
 fn the_command_is_read_out_of_its_wrapper_and_cut() {
     assert_eq!(given("x && eval ls < /dev/null && pwd"), "ls");

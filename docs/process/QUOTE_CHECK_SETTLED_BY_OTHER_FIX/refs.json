@@ -60,6 +60,7 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/CLAUDE.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
@@ -91,6 +92,10 @@
   "names": [
     {
       "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/CLAUDE.md",
+      "name": "docs/process/RECORD_CHECKS_OWED_BY_WORDS"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/CLAUDE.md",
       "name": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE"
     },
     {
@@ -116,6 +121,10 @@
     {
       "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
       "name": "524 T42"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
+      "name": "528 T93"
     },
     {
       "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
@@ -162,6 +171,10 @@
     {
       "file": "Makefile",
       "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
     },
     {
       "file": "docs/process/claims-index.json",

@@ -80,6 +80,7 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
   (GM 2026-08-26, feature 133 T10): re-read the WHOLE diff for convention misses before the first test run, fix everything a
   failing run lists before re-running, use the scaffold where one exists (`make task-add`, `make builder-brief`) and not a convention
   written by hand, and never write a number into a record that was not measured on the artifact, with the measuring tool where one exists.
+<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code -->
 - **A check before the fix** (GM 2026-08-10, opening eleven defects on the Shiro Daika capital: *"which all need to be
   fixed after we add new automated checks to catch these issues in the future"*): for each defect the GM names, write
   the check and the fix and run both together (494 T94), keeping the diagnosis in the failure message. Prove

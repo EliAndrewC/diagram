@@ -15,6 +15,9 @@ supervisor, a process of its own that does this.
   supervisor writes one `gave-up` line, which wakes the session once, and ends.
 - `unsupervised_promotion_restarted`: where promotion's supervisor is gone too, validation's runner starts promotion's, 30 s (a GUESS)
   after a kill or 120 s (a GUESS) after an error, once memory in use is under the line for starting work. After a `gave-up` it does not.
+- `left_attempt_ended_from_its_log`: where validation's runner was killed while its gate ran on, and that gate had already asked for a
+  fix-up, the next runner waits for the gate's end and ends the attempt from the attempt's own log: red, green or no end shown. It does
+  not run that gate again. A killed attempt that had asked for no fix-up is run again as the batch's next attempt.
 
 Nothing is refused, so there is no escape. After a `gave-up`: mend what the line names, then `make lane-start`. `make lane` shows each
 supervisor and its last restart. The bounds are the settings `restart-max`, `restart-window-s` and `restart-s`.

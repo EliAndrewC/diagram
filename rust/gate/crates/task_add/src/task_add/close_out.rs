@@ -77,7 +77,7 @@ fn put(
 ) -> Result<((String, String), String), String> {
     let own = id::next_id(d)?;
     id::reserve(d, &own)?;
-    task_view::open_new(d, &own, &close_out::title(number, task, ident))?;
+    task_view::open_new(d, &own, &close_out::title(number, task, ident), "Rule text")?;
     let mut said = format!("hand-in: {home} {own} filed, the close-out of {number} {task}\n");
     if let Some(common) = l7r_base::layout::common_dir(root) {
         let parent = [format!("{number} {task}")];

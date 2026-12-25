@@ -9,6 +9,7 @@ use crate::tests::{env_of, held_repo, root_of, REASON};
 
 // A tick of a task with a note folded in late (its builder in flight) keeps that note open as a box of its own, never archived with the
 // task unbuilt; a plain note is archived with it.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
     use l7r_gate_plan::plan::folded::{FOLDED, LATE};
@@ -41,6 +42,7 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
 // A note folded in under T02 after its hand-in's commit was made is not in that commit's tasks.md, so its builder never saw it, and the
 // tick keeps it open as a box of its own. Its filing wrote no late mark, because the carry had deleted the task's refs and it found no one
 // in flight. A note the commit held rides with T02.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
     use l7r_gate_plan::plan::folded::FOLDED;

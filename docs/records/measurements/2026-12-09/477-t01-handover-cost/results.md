@@ -26,9 +26,10 @@ the GM's `/clear`).
 
 ## Why the "after" side is empty
 
-1. The GM chose compaction over the restart (the GM, 2026-12-03, carried in the first handover's `gm` list: "Okay, forget starting
-   again - I changed the /autocompact settings to autocompact at 40%"). Compaction keeps the session id, so every window after a
-   handover is still the same session, re-reading what it compacted, not a fresh session reading a ~9k-token handover.
+1. The GM chose compaction over the restart (the GM, 2026-12-03, carried in the first handover's `gm` list;
+   `F503/rulings-2026-12-03.md`, "Autocompact chosen over the restart (2026-12-03)"). Compaction keeps the session id, so every
+   window after a handover is still the same session, re-reading what it compacted, not a fresh session reading a ~9k-token
+   handover.
 2. The rule is silent for the life of a session once it has handed over: `shared::handover::handed_over` (rust/guard/shared/src/
    handover.rs) is true for any log line of the session at or past `handover-at`, and `pool_idle_hooks/handover.rs` returns Quiet
    on it. Under compaction the session never changes, so the 17 passes of 200k since 2026-12-04T05:40Z drew no hold. The second

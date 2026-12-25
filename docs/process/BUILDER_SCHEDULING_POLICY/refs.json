@@ -19,7 +19,15 @@
     },
     {
       "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.policy_record"
+    },
+    {
+      "file": "Makefile",
       "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/first.rs",
@@ -35,7 +43,7 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/rank.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit, BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
@@ -50,8 +58,20 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/feature_rank.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.policy_record"
     },
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold.rs",
@@ -166,6 +186,8 @@
     "Makefile",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_PRE_REVIEW/history.md",
     "docs/process/BUILDER_PRE_REVIEW/ident.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
@@ -174,6 +196,8 @@
     "docs/process/COMPILER_PLACES_SHARED/history.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
@@ -192,10 +216,14 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
@@ -230,7 +258,11 @@
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
     "rust/gate/crates/task_brief/src/builder_brief/departure.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
+    "rust/gate/crates/task_brief/src/feature_rank.rs",
+    "rust/gate/crates/task_brief/src/feature_rank/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run.rs",
     "rust/gate/crates/task_tick/src/task_start.rs",
@@ -281,6 +313,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "docs/settings/builder-policy.txt"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -384,11 +420,31 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "498 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "498 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "499 T37"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "499 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "501 T09"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "501 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "501 T51"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -409,6 +465,18 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "516 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "519 T34"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "526 T14"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "528 T73"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
@@ -701,6 +769,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/traced.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/waits.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -2866,7 +2938,15 @@
     },
     {
       "file": "Makefile",
+      "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
+    },
+    {
+      "file": "Makefile",
       "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "Makefile",
+      "rule": "BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/CLAUDE.md",
@@ -2929,6 +3009,10 @@
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/rank.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
@@ -2953,8 +3037,24 @@
       "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/feature_rank.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/feature_rank/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
     },
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold.rs",

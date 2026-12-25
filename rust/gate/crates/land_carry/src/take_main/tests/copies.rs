@@ -32,6 +32,8 @@ fn relaid(tag: &str) -> (World, String, String) {
     (w, two, copy)
 }
 
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.branch_side_kept.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.one_commit_at_end.
 #[test]
 fn a_copy_staging_has_built_on_is_taken_as_stagings_own_in_one_merge() {
     let (w, _, copy) = relaid("take-main-copy");
@@ -51,6 +53,7 @@ fn a_copy_staging_has_built_on_is_taken_as_stagings_own_in_one_merge() {
 }
 
 // Main's own commits between and after the copies still reach `staging`.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged.
 #[test]
 fn mains_own_commits_among_the_copies_are_merged() {
     let (w, ..) = relaid("take-main-copy-own");
@@ -79,6 +82,7 @@ fn mains_own_commits_among_the_copies_are_merged() {
 }
 
 // One of main's own commits that truly conflicts still stops the merge, `staging` and the tree where they stood, the repair filed.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged.
 #[test]
 fn a_true_conflict_after_a_copy_is_filed_and_nothing_moved() {
     let (w, ..) = relaid("take-main-copy-conflict");
@@ -106,6 +110,7 @@ fn ejected(w: &World, two: &str, revert: Option<&str>) {
 }
 
 // A change reverted on `staging` is there by its history alone: main's copy of it is no copy of what `staging` holds, and stops.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.reverted_is_no_copy.
 #[test]
 fn a_change_reverted_on_staging_is_read_as_mains_own() {
     let (w, two, _) = relaid("take-main-copy-reverted");
@@ -116,6 +121,7 @@ fn a_change_reverted_on_staging_is_read_as_mains_own() {
 }
 
 // ...and is `staging`'s own again once the repair's hand-in puts it back.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.reverted_is_no_copy.
 #[test]
 fn a_reverted_change_its_repair_put_back_is_a_copy_again() {
     let (w, two, _) = relaid("take-main-copy-back");
@@ -131,6 +137,7 @@ fn a_reverted_change_its_repair_put_back_is_a_copy_again() {
 }
 
 // An ejection that reverted nothing, as when `develop` holds the change and the red is fixed on top, leaves the change `staging`'s own.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.reverted_is_no_copy.
 #[test]
 fn a_change_ejected_with_nothing_reverted_is_still_a_copy() {
     let (w, two, _) = relaid("take-main-copy-on-top");
@@ -141,6 +148,7 @@ fn a_change_ejected_with_nothing_reverted_is_still_a_copy() {
 }
 
 // Main merged onto a commit with no branch moved takes the copies by the same steps.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks.
 #[test]
 fn a_merge_onto_a_commit_takes_the_copies_too() {
     let (w, _, copy) = relaid("take-main-copy-base");
@@ -169,6 +177,7 @@ fn a_joining_git_refuses_is_an_error() {
 }
 
 // Copies that follow each other on main are one step, and only a main holding one is taken by steps.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.copy_known_by_pick.
 #[test]
 fn copies_in_a_row_are_one_step_and_a_main_with_none_is_no_copy() {
     let w = World::new("take-main-copy-row", &[(CODE, "fn code() { 1 }\n")]);
@@ -185,6 +194,7 @@ fn copies_in_a_row_are_one_step_and_a_main_with_none_is_no_copy() {
 }
 
 // A revert `staging` does not hold (one made on another branch) reverted nothing there.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.reverted_is_no_copy.
 #[test]
 fn a_revert_staging_does_not_hold_leaves_the_change_a_copy() {
     let (w, two, copy) = relaid("take-main-copy-elsewhere");

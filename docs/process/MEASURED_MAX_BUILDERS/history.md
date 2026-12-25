@@ -176,3 +176,29 @@
 - **Rejected**: the kill as an exception because it ends work under way: the one of that morning cost 30 seconds and no builder, and
   the same load had shown three faults.
 - **Reopens**: kills by the memory guard are measured to cost more landed tasks than the higher count adds.
+
+## 2026-12-24: a count is raised several builders at once (RN-254, narrowed by RN-255)
+
+- **Weighed**: a lowered count raised one builder at a time, twenty minutes apart, against a return in one change to what the machine
+  had carried; and a limit never to be reached, against one reached now and then. After a morning short of memory the session held 4
+  builders, against 9 the day before, with 4 GB to spare.
+- **Taken**: `raised_quickly`, on the GM's words of that day (`specs/524-lane-builder-followups-15/request.md`, "2026-12-24: limits are
+  raised quickly and backed off, a limit never hit being a fault too (RN-254)").
+- **Rejected**: the slow climb: most of a day would pass under a count already known to fit.
+- **Reopens**: a count gone back to in one change lands fewer of the last 50 landed tasks an hour than the lower one did (a GUESS).
+
+## 2026-12-25: which held trees the count leaves out is this decision's (477 T698, 499 T81, 497 T08, T21 and T40, 501 T09; placed by 528 T59)
+
+- **Weighed**: a held tree always counted, against one passed over once its builder has ended. On 2026-12-17 a tree held for finished
+  work filled the last of 5 places while the task it waited on was refused a tree (477 T698); on 2026-12-21 another stood so for about an
+  hour (501 T09).
+- **Weighed**: a repair's tree counted where it was briefed by hand, against outside the count by either route. On 2026-12-21 one briefed
+  by hand kept a sixth builder out for hours, and the GM said that repairs do not count (499 T81).
+- **Weighed**: which decision states it: this one, or `POOL_TREES_KEPT_BUSY`, whose reasons for `idle_pick` named the trees left out though
+  neither card did.
+- **Taken**: `idle_hold_uncounted` and `repair_tree_uncounted`, here: what one place of the count is would be weighed again with the
+  count itself. `idle_pick` points here.
+- **Rejected**: a restart under review given its place away at once: a sixth builder started 31 seconds after such an end, and the resume
+  would have made a seventh (497 T21).
+- **Rejected**: `POOL_TREES_KEPT_BUSY`: it says when a free tree is offered a task, and reads the count as this decision gives it.
+- **Reopens**: a builder at work is read as ended, so that one more than the count is at work.

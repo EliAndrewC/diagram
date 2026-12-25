@@ -25,8 +25,13 @@
   "named_by": [
     "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
     "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "rust/guard/guide/03-guards.md",

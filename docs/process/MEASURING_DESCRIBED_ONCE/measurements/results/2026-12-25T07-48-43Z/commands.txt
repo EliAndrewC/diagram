@@ -1,0 +1,12 @@
+# at c0ec45cbd5, 2026-12-25T07:48Z, from the repository root in bash, before 528 T87 ruled out the two targets in no set
+all() { awk '/^[a-z][a-z0-9-]*:/ && !/:=/ && !/: *export/{t=$1; sub(/:.*/,"",t); print t}' Makefile | sort -u; }
+recipe() { awk '/^[a-z][a-z0-9-]*:/{t=$1} /^\t/ && (/l7r-gate.sh" measure / || /scripts\/measure\//){sub(/:.*/,"",t); print t}' Makefile | sort -u; }
+named() { printf '%s\n' agent-census budget-sheets review-census review-cost reviewer-calibration test-times builder-steps-cost watchdog-report restart-reviews; }
+out() { jq -r .target docs/records/measurement-ruled-out.jsonl; }
+modules() { ls rust/gate/crates/measure{,_lane,_sampler,_session,_time,_usage,_where}/src/measure/*.rs; }
+doc() { cat docs/process/measurement.md docs/process/measurement/*.md; }
+printf 'targets\t%s\nby_recipe\t%s\nby_NAMED\t%s\nruled_out\t%s\n' "$(all | wc -l)" "$(recipe | wc -l)" "$(named | wc -l)" "$(out | wc -l)"
+printf 'in_no_set\t%s\n' "$(comm -23 <(all) <({ recipe; named; out; } | sort -u) | paste -sd' ')"
+printf 'measurements_not_in_document\t%s\n' "$({ recipe; named; } | while read -r t; do doc | grep -qE "make $t([^a-zA-Z0-9_-]|$)" || echo "$t"; done | wc -l)"
+printf 'modules\t%s\nmodules_not_in_document\t%s\n' "$(modules | wc -l)" "$(modules | while read -r m; do doc | grep -qF "$m" || echo "$m"; done | wc -l)"
+printf 'ruled_out_sharing_one_reason\t%s\n' "$(jq -r .reason docs/records/measurement-ruled-out.jsonl | sort | uniq -c | sort -rn | awk 'NR==1{print $1}')"

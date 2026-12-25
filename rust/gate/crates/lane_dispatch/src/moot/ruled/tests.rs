@@ -77,6 +77,7 @@ impl World {
 }
 
 // Refused by `R=` alone (no patch-id on any base), closed by `RULING=`: one moot line naming the ruling, the repair no longer open.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.arbiter_ruled_moot.
 #[test]
 fn a_repair_the_arbiter_ruled_moot_is_closed_on_its_ruling() {
     let w = world("moot-ruled-r521", &[row(TRIGGER, "continue", WHAT)]);
@@ -101,6 +102,7 @@ fn a_repair_the_arbiter_ruled_moot_is_closed_on_its_ruling() {
 
 // Each refusal names what is missing and writes nothing: the usage, an entry not open, no ruling, a process-fault, a ruling that
 // names the repair but not as moot, one that names another repair.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.arbiter_ruled_moot.
 #[test]
 fn each_refusal_names_what_is_missing_and_writes_nothing() {
     let rows = [
@@ -215,6 +217,7 @@ fn its_handed_tasks_are_named_and_an_unwritable_log_refuses() {
     assert!(refused.stderr.contains("builder-pool.log"), "{refused:?}");
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.arbiter_ruled_moot.
 #[test]
 fn the_word_moot_is_read_whole_and_any_case() {
     assert!(super::says_moot("Close it as Moot."));

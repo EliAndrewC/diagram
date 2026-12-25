@@ -34,6 +34,18 @@
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
     },
     {
+      "file": "rust/gate/crates/lane_batch/src/run/repeat.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/repeat.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded"
     },
@@ -76,15 +88,26 @@
     {
       "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
       "citation": "// PROCESS: `EXPENSIVE_RUN_NOT_REPEATED`"
+    },
+    {
+      "file": "scripts/gates/last-run.sh",
+      "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
+      "file": "scripts/gates/last-run.sh",
+      "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
     }
   ],
   "named_by": [
     "Makefile",
     "docs/guidance/engine/loop.md",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
@@ -94,6 +117,10 @@
     "docs/process/ONE_AGENT_PER_JOB/history.md",
     "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/STATIC_RUNS_PER_TASK/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -109,11 +136,23 @@
     "docs/records/review-ledger/2026-12-50.md",
     "docs/records/review-ledger/2026-12-51.md",
     "rust/gate/crates/land_run/src/ticks.rs",
+    "rust/gate/crates/lane_batch/src/run/repeat.rs",
+    "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/repeat/tests/e2e.rs",
+    "rust/guard/builders/src/guards/last_run_hooks.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
     "rust/guard/run_state/src/guards/measure_hooks.rs",
     "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
+    "scripts/gates/last-run.sh",
+    "tests/hooks/test-last-run-hooks.sh",
     "tests/hooks/test-measure-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
+      "name": "rust/gate/crates/lane_batch/src/run/repeat.rs"
+    },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
       "name": "rust/guard/run_state/src/guards/measure_hooks.rs"
@@ -121,6 +160,10 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
       "name": "rust/guard/shared/records/src/records.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
+      "name": "scripts/gates/last-run.sh"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
@@ -192,6 +235,18 @@
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "489 T86"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "497 T64"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "499 T36"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "500 T58"
     },
     {
@@ -216,7 +271,47 @@
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "500 T89"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "527 T90"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "528 T57"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "528 T93"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/repeat.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/repeat/tests.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "rust/guard/builders/src/guards/last_run_hooks.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "rust/guard/builders/src/guards/last_run_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
@@ -225,6 +320,10 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
       "name": "rust/guard/run_state/src/guards/measure_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "scripts/gates/last-run.sh"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
@@ -249,6 +348,10 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
       "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
+      "name": "docs/process/STATIC_RUNS_PER_TASK"
     }
   ],
   "rules": [
@@ -313,6 +416,30 @@
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
     },
     {
+      "file": "rust/gate/crates/lane_batch/src/run/repeat.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/repeat/tests/e2e.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded"
     },
@@ -367,6 +494,14 @@
     {
       "file": "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_reset"
+    },
+    {
+      "file": "scripts/gates/last-run.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
+      "file": "tests/hooks/test-last-run-hooks.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
     },
     {
       "file": "tests/hooks/test-measure-hooks.sh",

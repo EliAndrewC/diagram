@@ -104,7 +104,6 @@ pub(super) fn steps(root: &Path) -> Result<Ran, String> {
 }
 
 // The bytes of `text` without its lines that only cite a process decision.
-// PROCESS: BUILDER_STEP_WEIGHED.row_judged
 fn told_bytes(text: &str) -> u64 {
     let cites = |l: &str| l.starts_with("<!-- PROCESS: ") && l.trim_end().ends_with("-->");
     let told = text.split_inclusive('\n').filter(|l| !cites(l));

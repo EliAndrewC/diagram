@@ -538,6 +538,7 @@ fn the_check_names_a_moved_feature_where_it_stands() {
 // moves it and leaves what stands in both folders to its reader.
 #[test]
 fn the_check_names_what_stands_in_the_wrong_folder_and_settle_moves_it() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.wrong_folder_refused.
     let dir = repo("todo-astray");
     let root = dir.to_string_lossy().into_owned();
     let at = |folder: &str| format!("specs/{folder}/features/8-y/tasks.md");

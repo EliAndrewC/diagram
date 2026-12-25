@@ -52,18 +52,18 @@ fn moved(root: &Path, base: &str) -> String {
     git(root, &["rm", "-rq", "specs"]);
     let two = task(
         "F498.T02",
-        "title: two\ntype: chore\nkind: docs/tooling\nresearch: rendering",
+        "title: two\ntype: Check\nkind: docs/tooling\nresearch: rendering",
         "### T02 (two)\n\nstub\n",
     );
     let files = [
         (
             "specs/open/standalone-tasks/S5.md".to_owned(),
-            task("S5", "title: one\ntype: chore", "### T01 (one)\n\nfirst\n"),
+            task("S5", "title: one\ntype: Check", "### T01 (one)\n\nfirst\n"),
         ),
         (format!("{HOME}/tasks/F498.T02.md"), two),
         (
             format!("{HOME}/tasks/F498.T03.md"),
-            task("F498.T03", "title: three\ntype: chore", ""),
+            task("F498.T03", "title: three\ntype: Check", ""),
         ),
         (format!("{HOME}/tasks.md"), "# Tasks\n".to_owned()),
         (format!("{HOME}/plan.md"), "# Plan\n\nhead\n".to_owned()),
@@ -179,7 +179,7 @@ fn each_change_of_a_feature_arrives_in_its_file() {
         at(&root, "specs/open/standalone-tasks/S5.md"),
         task(
             "S5",
-            "title: one more\ntype: chore",
+            "title: one more\ntype: Check",
             "### T01 (one)\n\nfirst\n"
         )
     );
@@ -187,7 +187,7 @@ fn each_change_of_a_feature_arrives_in_its_file() {
         at(&root, &format!("{HOME}/tasks/F498.T02.md")),
         task(
             "F498.T02",
-            "title: two (F312/spec.md)\ntype: chore\nkind: docs/tooling\nresearch: rendering",
+            "title: two (F312/spec.md)\ntype: Check\nkind: docs/tooling\nresearch: rendering",
             "### T02 (two)\n\nfilled, as F312/spec.md has it\n"
         )
     );
@@ -195,7 +195,7 @@ fn each_change_of_a_feature_arrives_in_its_file() {
         at(&root, &format!("{HOME}/tasks/F498.T04.md")),
         task(
             "F498.T04",
-            "title: four\nwaits-on: F498.T03\nkind: speed/tooling",
+            "title: four\ntype: Speed-up\nwaits-on: F498.T03\nkind: speed/tooling",
             "### T04 (four)\n\nfourth\n"
         )
     );
@@ -228,7 +228,7 @@ fn a_tick_closes_the_task_s_file_and_the_archive_keeps_what_it_held() {
         at(&root, &format!("{HOME}/tasks/closed/F498.T02.md")),
         task(
             "F498.T02",
-            "title: two\ntype: chore\nkind: docs/tooling\nresearch: rendering\nverify: DONE. b",
+            "title: two\ntype: Check\nkind: docs/tooling\nresearch: rendering\nverify: DONE. b",
             "### T02 (two)\n\nstub\n"
         )
     );
@@ -236,7 +236,7 @@ fn a_tick_closes_the_task_s_file_and_the_archive_keeps_what_it_held() {
         at(&root, "specs/closed/standalone-tasks/S5.md"),
         task(
             "S5",
-            "title: one\ntype: chore\nverify: DONE. a",
+            "title: one\ntype: Check\nverify: DONE. a",
             "### T01 (one)\n\nfirst\n"
         )
     );
@@ -288,7 +288,7 @@ fn two_edits_of_one_field_conflict_and_a_task_filed_twice_is_one() {
     let (_dir, root, base) = world("relaid-conflict");
     let three = format!("{HOME}/tasks/F498.T03.md");
     let work = TASKS.replace("three", "trois");
-    let theirs = task("F498.T03", "title: tres\ntype: chore", "");
+    let theirs = task("F498.T03", "title: tres\ntype: Check", "");
     assert_eq!(
         stopped(
             &root,
@@ -334,7 +334,7 @@ fn a_task_closed_at_the_tip_stays_closed_and_a_reopened_one_opens() {
         format!("{HOME}/tasks/F498.T03.md"),
         format!("{HOME}/tasks/closed/F498.T03.md"),
     );
-    let done = task("F498.T03", "title: three\ntype: chore\nverify: DONE.", "");
+    let done = task("F498.T03", "title: three\ntype: Check\nverify: DONE.", "");
     let work = TASKS.replace("three", "three more");
     let later = [(three.as_str(), ""), (closed.as_str(), done.as_str())];
     let none: [String; 0] = [];
@@ -428,3 +428,62 @@ fn a_commit_written_again_keeps_all_but_its_tree_its_parent_and_its_signature() 
 }
 
 mod copies;
+
+// Would catch: a task filed before the move that arrives with no type, or a line without what it touches; and an edit or a tick of a
+// standalone task's file, to which the move gave a type, that conflicts with that or loses it.
+#[test]
+fn a_task_filed_before_the_move_arrives_typed_and_a_standalone_one_s_file_is_laid_over_the_tip_s() {
+    let (_dir, root, base) = world("relaid-types");
+    let path = |id: &str| format!("specs/open/standalone-tasks/{id}.md");
+    let shut = "specs/closed/standalone-tasks/S9.md";
+    let [eight, nine, ten, eleven] = ["S8", "S9", "S10", "S11"].map(path);
+    let plain = |id: &str| task(id, "title: a thing", "Why.\n");
+    let typed = |id: &str| task(id, "title: a thing\ntype: Map", "Why.\n");
+    git(&root, &["checkout", "-q", "--detach", &base]);
+    let base = commit(
+        &root,
+        "two",
+        &[(&eight, &plain("S8")), (&nine, &plain("S9"))],
+    );
+    let edited = plain("S8").replace("Why.", "As specs/312-b/spec.md says.");
+    let ticked = task("S9", "title: a thing\nverify: DONE. seen", "Why.\n");
+    let lines = format!("{TASKS}- [ ] T04 a hook, rust/x/a.rs, specs/498-a/plan.md\n");
+    let sha = commit(
+        &root,
+        "the work",
+        &[
+            (&eight, &edited),
+            (&nine, ""),
+            (shut, &ticked),
+            (&ten, &task("S10", "title: a flaky test", "")),
+            (&eleven, "no header\n"),
+            ("specs/498-a/tasks.md", &lines),
+        ],
+    );
+    moved(&root, &base);
+    commit(
+        &root,
+        "the move's types",
+        &[(&eight, &typed("S8")), (&nine, &typed("S9"))],
+    );
+    let picked = pick(&root, &sha, Lines::Dropped).unwrap();
+    assert!(matches!(picked, Picked::Done { .. }));
+    assert_eq!(
+        at(&root, &eight),
+        typed("S8").replace("Why.", "As F312/spec.md says.")
+    );
+    assert!(!root.join(&nine).exists());
+    let fields = "title: a thing\ntype: Map\nverify: DONE. seen";
+    assert_eq!(at(&root, shut), task("S9", fields, "Why.\n"));
+    assert_eq!(
+        at(&root, &ten),
+        task("S10", "title: a flaky test\ntype: Check", "")
+    );
+    assert_eq!(at(&root, &eleven), "no header\n");
+    let four =
+        "title: a hook, rust/x/a.rs, F498/plan.md\ntype: Hook\ntouches: rust/x/a.rs, F498/plan.md";
+    assert_eq!(
+        at(&root, &format!("{HOME}/tasks/F498.T04.md")),
+        task("F498.T04", four, "")
+    );
+}

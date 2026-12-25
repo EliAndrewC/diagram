@@ -445,11 +445,13 @@ fn named_in(dirs: &str, feature: &str) -> Option<String> {
 
 // The lane log's event of a batch ended by [`whole`]: `batch`, `snapshot` (the tip it froze) and `repair`, which the next snapshot
 // waits for.
+// PROCESS: RED_BATCH_SEARCH.unnamed_red_not_split
 pub(in crate::run) const WHOLE: &str = "whole";
 
 // A red that names no unit: one `integrate` repair, `why` `develop`, on the whole candidate (its `batch` `whole-<id>`, no task,
 // nothing ejected), its [`WHOLE`] line, and its builder started as a red merge's is ([`main_repair`]). Returns the batch's end
 // line.
+// PROCESS: RED_BATCH_SEARCH.unnamed_red_not_split
 pub(in crate::run) fn whole(
     l: &Lane,
     s: &Snap,

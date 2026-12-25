@@ -431,6 +431,7 @@ fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
 
 // A fix-up's head start names each fix-up the lane's end carried onto staging that its batch lacks - none of its own batch's, none
 // whose copy the batch already holds - taken first, then the red run again before anything is fixed.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first.
 #[test]
 fn a_fix_up_takes_first_each_fix_up_carried_onto_staging_that_its_batch_lacks() {
     let (_dir, root) = world("brief-fixup-carried");

@@ -30,7 +30,7 @@ use l7r_base::layout::common_git_dir;
 use l7r_event_log::agents::builder_brief;
 use l7r_event_log::guards::event_log_hooks::{started, starts, Start};
 use l7r_gate_core::spec_dir;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::super::settle::Transcripts;
 use super::super::{text, Pass};
@@ -129,7 +129,9 @@ impl<'a, 'b> Clues<'a, 'b> {
             return Some(hit);
         }
         let transcript = self.transcripts.find(text(p, "agent"))?;
-        let meta = meta_of(&transcript);
+        let own = transcript.to_string_lossy().into_owned();
+        let facts = &mut self.transcripts.facts;
+        let meta = facts.or(&format!("meta {own}"), || meta_of(&transcript));
         let field = |k: &str| {
             meta.get(k)
                 .and_then(Value::as_str)
@@ -147,22 +149,35 @@ impl<'a, 'b> Clues<'a, 'b> {
                     .and_then(|n| self.served(n))
             })
             .or_else(|| {
-                builder_brief(&dir, &field("parentAgentId")).and_then(|(feature, tasks)| {
-                    self.served(Named {
-                        feature: Some(feature),
-                        tasks,
-                        held: false,
-                    })
+                let (feature, tasks) = self.briefed(&dir, &field("parentAgentId"))?;
+                self.served(Named {
+                    feature: Some(feature),
+                    tasks,
+                    held: false,
                 })
             })
             .or_else(|| self.page_session(&dir).and_then(|n| self.served(n)))
     }
 
+    // The feature and tasks the brief of the agent `parent` names ([`builder_brief`]), kept between runs.
+    fn briefed(&mut self, dir: &Path, parent: &str) -> Option<(String, Vec<String>)> {
+        let key = format!("brief {}/{parent}", dir.display());
+        let brief = || json!(builder_brief(dir, parent));
+        serde_json::from_value(self.transcripts.facts.or(&key, brief)).ok()
+    }
+
+    // [`first_record`] of `transcript`, kept between runs.
+    fn opens(&mut self, transcript: &Path) -> (Option<f64>, String) {
+        let key = format!("opens {}", transcript.display());
+        let first = || json!(first_record(transcript));
+        serde_json::from_value(self.transcripts.facts.or(&key, first)).unwrap_or_default()
+    }
+
     // The tasks that held, when the pass's transcript opens, the pool tree its subject names, else the one the first line of its
     // dispatching agent's brief names. None where neither names a tree held then.
-    fn pooled(&self, p: &Pass, transcript: &Path, dir: &Path, parent: &str) -> Option<Named> {
-        let at = first_record(transcript).0?;
-        let brief = first_record(&dir.join(format!("agent-{parent}.jsonl"))).1;
+    fn pooled(&mut self, p: &Pass, transcript: &Path, dir: &Path, parent: &str) -> Option<Named> {
+        let at = self.opens(transcript).0?;
+        let brief = self.opens(&dir.join(format!("agent-{parent}.jsonl"))).1;
         let pool = self
             .pool
             .get_or_init(|| Holds::read(&common_git_dir(self.repo)));

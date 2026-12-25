@@ -1,0 +1,239 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane/src/validation.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.switch_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moves.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moves.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/work_loop.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.batch_parked"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/work_loop.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.rest_goes_on"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/wake/step.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/stall.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/heartbeat.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/validation.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/validation.rs",
+      "citation": "// PROCESS: VALIDATION_STOPS_APART.switch_said"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "rust/gate/crates/lane/src/validation.rs",
+    "rust/gate/crates/lane/src/validation/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/moves.rs",
+    "rust/gate/crates/lane_runner/src/runner/validation_tests.rs",
+    "rust/gate/crates/lane_runner/src/runner/work_loop.rs",
+    "rust/gate/crates/lane_snapshot/src/run.rs",
+    "rust/gate/crates/lane_snapshot/src/run/form/tests.rs",
+    "rust/gate/crates/lane_watch/src/wake/step.rs",
+    "rust/gate/crates/lane_watch/src/wake/tests/live.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/stall.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/stall/tests.rs",
+    "rust/guard/shared/lane/src/lane_wake.rs",
+    "rust/guard/shared/lane/src/lane_wake/heartbeat.rs",
+    "rust/guard/shared/lane/src/lane_wake/heartbeat/tests.rs",
+    "rust/guard/shared/lane/src/lane_wake/holds_tests.rs",
+    "rust/guard/shared/lane/src/tiers.rs",
+    "rust/guard/shared/lane/src/validation.rs",
+    "rust/guard/shared/lane/src/validation/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/history.md",
+      "name": "489 T08"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/history.md",
+      "name": "489 T23"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/history.md",
+      "name": "489 T25"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/history.md",
+      "name": "528 T33"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/moves/tests"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/moves/tests.rs"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/work_loop.rs"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run.rs"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/tests"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/wake/tests"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/stall/tests.rs"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/guard/shared/lane/src/lane_wake/heartbeat/tests"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/guard/shared/lane/src/lane_wake/heartbeat/tests.rs"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/guard/shared/lane/src/lane_wake/holds_tests.rs"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/guard/shared/lane/src/lane_wake/tests.rs"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
+      "name": "rust/guard/shared/lane/src/validation.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane/src/validation.rs",
+      "rule": "VALIDATION_STOPS_APART.switch_said"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/validation/tests.rs",
+      "rule": "VALIDATION_STOPS_APART.switch_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moves.rs",
+      "rule": "VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/validation_tests.rs",
+      "rule": "VALIDATION_STOPS_APART.batch_parked"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/work_loop.rs",
+      "rule": "VALIDATION_STOPS_APART.batch_parked"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/work_loop.rs",
+      "rule": "VALIDATION_STOPS_APART.rest_goes_on"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run.rs",
+      "rule": "VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs",
+      "rule": "VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/wake/step.rs",
+      "rule": "VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/wake/tests/live.rs",
+      "rule": "VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/stall.rs",
+      "rule": "VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/stall/tests.rs",
+      "rule": "VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake.rs",
+      "rule": "VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/heartbeat.rs",
+      "rule": "VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/heartbeat/tests.rs",
+      "rule": "VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/holds_tests.rs",
+      "rule": "VALIDATION_STOPS_APART.no_stall_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/validation.rs",
+      "rule": "VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/validation.rs",
+      "rule": "VALIDATION_STOPS_APART.switch_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/validation/tests.rs",
+      "rule": "VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/validation/tests.rs",
+      "rule": "VALIDATION_STOPS_APART.switch_said"
+    }
+  ]
+}

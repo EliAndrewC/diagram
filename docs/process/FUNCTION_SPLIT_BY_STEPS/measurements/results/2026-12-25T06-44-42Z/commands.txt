@@ -1,0 +1,15 @@
+# at 7102bfd944, from the repository's root
+# refused: what each pool tree still remembers (the last hold that refused a function in it)
+for f in $(git rev-parse --git-common-dir)/worktrees/*/rust-checks/fn-refused.json; do jq -r '.hold as $h | .refused[] | [$h, .path, .name] | @tsv' $f; done
+# lengths: every function of the tree, by the awk program below (kept as lengths.awk; an estimate of clippy's count, block comments not seen)
+git ls-files 'rust/*.rs' | grep -v parked | xargs awk -f lengths.awk > lengths.txt
+awk '{t++; if($1>100)a++; else if($1>95)b++; else if($1>90)c++; else if($1>80)d++; else if($1>70)e++} END{print t,a,b,c,d,e}' lengths.txt
+# reasons: functions that take the escape, the check's own tests left out
+git grep -nE '^ *// ONE STEP: ' -- 'rust/*.rs' ':!*/rustc/tests/fn_split.rs'
+# lengths.awk:
+#   # the counted lines of each rustfmt'd function: from its `fn` line to the `}` at its own indent, blank and //-only lines left out
+#   FNR==1{on=0}
+#   !on && /^ *(pub(\([^)]*\))? )?(const )?(async )?(unsafe )?fn [a-z_0-9]+/ && !/;$/ {match($0,/^ */);ind=RLENGTH;s=$0;sub(/.*fn /,"",s);sub(/[^a-z_0-9].*/,"",s);name=s;n=0;open=/\{$/;on=1;if($0~/\}$/)on=0;next}
+#   on{ if(!open){ if($0~/\{$/)open=1; next}
+#    match($0,/^ */); if(RLENGTH==ind && $0~/^ *\}/){print n,FILENAME,name;on=0;next}
+#    if($0!~/^ *$/ && $0!~/^ *\/\//)n++ }

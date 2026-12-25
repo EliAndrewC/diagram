@@ -19,3 +19,21 @@
 - **Reopens**: a third kind of choice found that leaves no trace and that neither rule names.
 - **Measurements**: what the audit register holds
   - `2026-12-23T17-31-51Z`: 196 entries say how they were decided: 182 adopted, 14 declined
+
+## A refusal changed: its decision asked for by hand, or by the tools (2026-12-12, 483 T19)
+
+- **Weighed**: whoever changes a refusal left to remember its decision, against a tool that asks; and, for the tool, the plan review
+  against the hand-in.
+- **Taken**: `changed_exit_cites_rule` and `changed_rule_in_same_hand_in`. The GM asked whether such work updates its decision by
+  itself (477 `request.md`, 2026-12-12), and 483 T19 was filed from that. Of the two places its task line allows, the hand-in, because
+  it is a check in code.
+- **Reopens**: a rule found to differ from its code after a hand-in that said `Rule unchanged`.
+
+## Where the rule on a changed refusal belongs (2026-12-25, 528 T66)
+
+- **Weighed**: this decision, `DECISION_FILES_HELD_TO_FORMAT`, `CONCERN_FITS_EXISTING_IDENT`, and an ident of its own.
+- **Taken**: this decision: it is the same rule as `same_landing`, the record landing with the work it decides, asked of a refusal.
+- **Rejected**: `DECISION_FILES_HELD_TO_FORMAT`: it says how a decision's files are written, not when they must change, and either could
+  change without the other.
+- **Rejected**: `CONCERN_FITS_EXISTING_IDENT`: it says which decision takes a concern, for another reason, and is worked by hand.
+- **Reopens**: a change to `same_landing` that would not hold for a changed refusal.

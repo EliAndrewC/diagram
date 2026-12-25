@@ -25,6 +25,13 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   `staging` and its closing half's hand-in carries the tick. Where the ticks close their feature, its report is written into
   the same commit (`FEATURE_CLOSES_WITH_REPORT`'s). Two hand-ins ticking one `tasks.md` meet at the carry's rules as two edits
   of one file do, the pointer line a feature's first tick writes laid on each side so they differ in their boxes alone.
+- **`hand_in_accounts_for_tasks`: a tick must not close work that was only filed.** A hand-in ticks every task it carries, so a task
+  whose rest was filed as another would be ticked with that rest unbuilt. The message is asked because the builder alone knows
+  which it is; whether a `Completes:` is true is the tier review's to judge. A measurement is always asked, since its record often
+  finds only that something must be built. Another kind is asked only where its message says "filed as" and a task id, since it
+  otherwise completes its task. A fix that filed only a defect it found answers with one `Completes:` line. A task whose procedure replaces
+  the plan review is left out, since its recorded close-out completes it. There is no escape: on a refusal nothing is committed, so
+  file the rest with `make task-add`, add the line the refusal prints and run `make builder-done` again.
 - **`tick_filed_to_staging`: a tick with no hand-in takes the hand-ins' route.** A session's own task or a research box has no
   hand-in to ride, so the tick's writes are one commit filed by the filing's own by-ref door, which merges as every filing does.
   Only the tick's own writes (`tasks.md`, `plan.md`, their parts, the archive) go in the commit; any other tracked change in the

@@ -8,6 +8,7 @@ use l7r_base::state::field;
 // A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS READY FOR HIM. The list names it once its landing clause is met, the open
 // question holding it alone; not while its wait is open, not a named task with no clause, not one no question names, not after
 // `make gm-reviewed`, and nothing of a closed feature.
+// Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
 #[test]
 fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
     l7r_base::log::quiet();

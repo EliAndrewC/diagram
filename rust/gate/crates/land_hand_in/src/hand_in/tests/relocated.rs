@@ -62,6 +62,7 @@ fn moved_world(
     (dir, root, tree)
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
 fn a_change_its_resolver_moved_and_named_is_held() {
     let (_dir, root, tree) = moved_world("relocated-named");
@@ -79,6 +80,7 @@ fn a_change_its_resolver_moved_and_named_is_held() {
     assert!(verbs.contains(ARM.trim()), "{verbs}");
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
 fn a_name_that_does_not_hold_is_refused_with_the_stop_standing() {
     let (_dir, root, tree) = moved_world("relocated-refused");

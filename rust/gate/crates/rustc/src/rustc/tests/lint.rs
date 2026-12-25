@@ -303,6 +303,7 @@ fn a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count() {
     std::fs::write(world.target.join("said"), hard).unwrap();
     assert_eq!(line("two"), (1, serde_json::json!({})));
     // a function too long is told how it is mended, which clippy's words do not say, and no other lint is
+    // Asserts FUNCTION_SPLIT_BY_STEPS.split_by_steps.
     std::fs::write(
         world.target.join("said"),
         "= help: for further information visit https://x/index.html#too_many_lines\n",

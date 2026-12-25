@@ -58,6 +58,7 @@ the review ledger (`docs/records/review-ledger/`, each review's cost cells); the
 (`<git common dir>/builder-pool.log`); the memory and load sampler's samples (`<git common dir>/l7r-events/samples/`); and git
 itself, for when a task's box was ticked and what a landing carried.
 
+<!-- PROCESS: TASK_USAGE_LOGGED -->
 **The usage log.** `<git common dir>/l7r-events/usage/usage.jsonl`, never committed. Its lines, written by rule and by no agent
 (`rust/gate/crates/measure_usage/src/measure/usage_log.rs`, whose header defines each field):
 
@@ -79,6 +80,7 @@ itself, for when a task's box was ticked and what a landing carried.
 What could not be read is `unknown`. The minutes here are booked once each, where `make task-time`'s may overlap, so the two reports'
 minutes for a task differ.
 
+<!-- PROCESS: TASK_USAGE_LOGGED.spend_by_rule -->
 **What a turn was for.** Each model turn is put in one class by its tool calls alone (`usage_log/activity.rs`, changed with this
 table). A turn that answers a refused or failed call is `after a refusal or a red`, whatever it does. Any other is the first class
 below that one of its calls falls in; a turn of no call is `words alone`.

@@ -5,6 +5,10 @@ A page of the research record is written for a casual reader; a note to a sessio
   fetched - stands in an HTML comment, never in visible text or a footnote.
 - `history_not_told`: visible text does not say what the page used to say or when it was corrected. Git keeps that.
 
-**Judged by `record-format`** on each question whose visible words changed; no guard refuses a page, so there is no escape:
+**Held by two checks**, neither with an escape:
 
-- `format_checked`: its VOCABULARY, SESSION NOTE and HISTORY verdicts. A finding is mended on the page before it lands.
+- `format_checked`: the `record-format` agent judges each question whose visible words changed: its VOCABULARY, SESSION NOTE and HISTORY
+  verdicts. A finding is mended on the page before it lands.
+- `shape_refused_at_build`: the record's build (`make record`, and the push by `make record CHECK=1`) refuses a question that shows
+  `Grounds:` or `Evidence:`, carries a `<strong>Sources:</strong>` roster, or has an intro (`<p class="intro">`) that is not a paragraph,
+  not the only one, not the first paragraph or that cites a note. The refusal names the file and what to write.

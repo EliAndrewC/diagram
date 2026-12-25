@@ -90,8 +90,11 @@
     "docs/guidance/maps/modals/page-moved.md",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/guidance/research/research-record-rules/part-4.md",
+    "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+    "docs/process/DOCUMENT_LINKS_RESOLVE/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/CLAUDE.md",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
     "docs/process/audits/citation-trials/524-T46.md",
     "docs/process/claims-index.json",
@@ -100,6 +103,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/RESEARCH_POINTER_NAMES_FRAGMENT.md",
+    "docs/records/review-ledger/2026-12-139.md",
+    "docs/records/review-ledger/2026-12-140.md",
     "l7r/diagram/interactive/CLAUDE.md",
     "research/CLAUDE.md",
     "research/editing-the-record.md",
@@ -291,6 +296,10 @@
     {
       "file": "docs/guidance/research/research-record-rules/part-4.md",
       "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/CLAUDE.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
     },
     {
       "file": "docs/process/claims-index.json",

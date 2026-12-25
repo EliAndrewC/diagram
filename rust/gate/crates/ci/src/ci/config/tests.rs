@@ -57,6 +57,7 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
 // resolver.
 #[test]
 fn a_worktree_of_the_develop_branch_layout_finds_the_checkout_s_file() {
+    // Asserts SECRET_NEVER_COMMITTED.kept_in_ignored_file.
     let dir = scratch("layout");
     let checkout = std::fs::canonicalize(&*dir).unwrap().join("diagram");
     let common = checkout.join(".git");

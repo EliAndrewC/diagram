@@ -1,0 +1,34 @@
+## How a question is answered, and how much care it gets (2026-12-22, 495 T43; carried out by 502 T03)
+
+- **Weighed**: whether a question should carry directions for how it is settled, and which: a cheap test, a further question, an agent's
+  check, a written justification. The GM raised it, unsure himself, in 495's request, under 2026-12-21 (RN-231).
+- **Taken**: `cheap_look_first`, `deeper_for_a_listed_reason`, `agent_only_where_asked`, `answer_can_be_looked_up` and
+  `unsettled_is_said`: two lines on every question and four rules for whoever answers, signed off in the same request under 2026-12-22,
+  round 4.
+- **Taken**: `small_work_asked_less`, on which the draft had made no suggestion: his acceptance left the unanswered points to the session.
+- **Reopens**: the trial of the first twenty tasks that carry a list (502 T07) finding a question always settled one way that changes
+  nothing, or one that often goes deeper and finds nothing.
+
+## The questions of a whole feature (2026-12-22, 495 T43; drafted by 500 T37, T54 and T63)
+
+- **Weighed**: whether the overhaul is a type of task or of feature, and which other shapes a feature has.
+- **Rejected**: a sweep, an incident and an experiment as shapes: the first two are done as standalone tasks, and no recent feature was
+  the third.
+- **Taken**: `shape_asked_once_a_phase`, for the overhaul and the changeover, and `overhaul_proven_before_rollout`, whose phases are the
+  GM's own account in 500's request, under 2026-12-21 (RN-227). Its stopping rule set beforehand comes of the trials' own record.
+- **Reopens**: a second overhaul, the first these questions would be tried on that they were not written from.
+
+## An ident of its own (2026-12-25, 528 T82)
+
+- **Weighed**: which decision owns these rules: `TASK_APPROACH_ANSWERED`, `HAND_EDIT_CHECKLIST_ANSWERED`, `BUILDER_STEP_WEIGHED`, the
+  procedures by kind of task (528 T35), or an ident of its own; and whether the overhaul's phases need a second one.
+- **Rejected**: `TASK_APPROACH_ANSWERED` and `HAND_EDIT_CHECKLIST_ANSWERED`: each says which checklist is owed and when, and refuses work
+  without it; neither says how much care an answer gets, and either could change without these rules.
+- **Rejected**: `BUILDER_STEP_WEIGHED`: it weighs what a step costs every builder, not what an answer costs whoever gives it.
+- **Rejected**: the procedures by kind of task: a procedure is the steps of work already known, a list what must be considered.
+- **Rejected**: a second ident for the overhaul: its phases are the gates its questions are asked at, so neither changes without the other.
+- **Taken**: this ident. No behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-56-00Z/` - all 40 questions of the four lists hold both lines; no file of the tooling names the lists; the
+    four tasks that would attach, check and try them are open.
+- **Reopens**: a rule on answering a list found in the tree that this card does not hold.

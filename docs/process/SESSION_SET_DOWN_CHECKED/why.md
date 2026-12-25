@@ -22,10 +22,9 @@ check speaks once the session is idle, so a session that is rightly waiting spen
   never end and wake the session. The producer is known to be dead where the entry's process is a loop holding a `sleep` and a file it
   names has no live writer, by `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported` (`docs/process/WAIT_BOUNDED_BY_PRODUCER/`). Where the
   process table cannot be read, every entry counts as running.
-  - Running work silences the block alone; a turn silences the whole check. While a builder's work runs the check looks
-    again each 60 s (`RECHECK_SECS`, a GUESS), and wakes the session once if that work still runs 2,400 s after the 300 s
-    wait of `idle_check_says` (`WAIT_SECS`: the 1,800 s a Monitor may run and the 600 s after which a quiet builder is stalled). It also
-    names a stalled builder. None of the three is placed in a decision yet, and a hold silences none of them.
+  - Running work silences the block alone; a turn silences the whole check. The same check also
+    names a stalled builder and looks again while a builder's work runs, by `AGENT_STALL_REPORTED.stalled_builder_named` and
+    `AGENT_STALL_REPORTED.looks_outlast_a_watch` (`docs/process/AGENT_STALL_REPORTED/`); a hold silences neither.
 - **`runner_counted`: a builder the lane's runner starts is a process of its own**, in no list of the session's. It counts while it holds
   a pool tree and the process its launch record names is alive; one that ended, or gave its tree back, does not.
 - **`running_read_in_order`: a resumed agent has an old final notice behind it**, and a resume after a final notice

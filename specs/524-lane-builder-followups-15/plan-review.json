@@ -825,6 +825,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T92": {
+   "section_sha256": "ce8bd7e84409e45038f66d1bafbe9c262ad4eccb728492435b03972a60da1881",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-area-key",
+     "summary": "The hooks area is stamped only where its key at the end is the key taken before any suite was keyed, for both writers; an unread key stamps nothing",
+     "class": "within",
+     "why": "This is the fix the task line asks for: the stamp names only content that held still while the suites ran."
+    },
+    {
+     "id": "D2-suites-too",
+     "summary": "Each suite's own green is likewise kept only where its key has not moved once it is green, on the full run, HOOKS_OWN and SUITE= runs, at one more deps --keys a job",
+     "class": "within",
+     "why": "Same cause and same effect as the line's: a suite marked green on content it did not run on is skipped later and the area stamped over it. It widens the fix and narrows nothing."
+    },
+    {
+     "id": "D3-green-without-stamp",
+     "summary": "A run whose files moved exits green, writes no stamp and says so",
+     "class": "within",
+     "why": "The decided text governs what is stamped, and nothing is; by the plan the push refuses the unstamped area, so the named effect (pushed untested) cannot follow."
+    },
+    {
+     "id": "D4-bound",
+     "summary": "An edit made and put back within one suite's run is not seen",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The spec (FR-001) has the task worked as its line says, and the line asks for a check that the tree held still, naming make done's tree check as the one that comes too late; a start-against-end comparison is that check and has this limit. The line's effect, an edit still in the tree when the stamp is written, is wholly closed. No instance of the residue is shown. The same reasoning covers an edit made while the suite was queued and put back during its run, which the bound's wording leaves out."
+    },
+    {
+     "id": "D5-other-gates-left",
+     "summary": "make done's engine, page and browser stamps and make page-check are left as they are",
+     "class": "within",
+     "why": "The line names hooks-test alone. By the plan make done hashes directly after its tree check, and page-check is held by 524 T32."
+    },
+    {
+     "id": "D6-r259-left",
+     "summary": "A suite kept across a fix-up (repair r259) goes on being stamped over, with no code change",
+     "class": "within",
+     "why": "The line gives this as something the text leaves out, not as the code fault to fix; its fix and effect are the moved tree only. The plan says why.md already tells it."
+    },
+    {
+     "id": "D7-record",
+     "summary": "The card says a moved run keeps no stamp; why.md loses the line saying the code falls short; history entries; the suites' half recorded under green_kept_by_content",
+     "class": "within",
+     "why": "The decided text stands and is made more explicit in the same direction; the line dropped is untrue once the code is fixed."
+    },
+    {
+     "id": "D8-tests",
+     "summary": "Rust unit cases and fixture-tree cases of the real recipe, the latter run red on the old code first",
+     "class": "within",
+     "why": "They exercise the line's effect and the suites' half, and show the check catches what it is for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -968,6 +1025,42 @@
   },
   "### T66 Approach (checklist part A)": {
    "sha256": "f6c957519203877af134107f620672715eff6f802fa26af9157ce248eae68646",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T71 (`l7r-gate check research-pointers` red on develop: found by the run of 2026-12-25 over the whole tree, this tree at 0ad38b8b00)": {
+   "sha256": "6f2918d586dac2d0b616843c19ba504b08bcf72e7c2c9bc9f049198eea8e1eec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "8c51d217e3885c3fff4108f6f175598e903d75003bc67f2ceff47a08b314b0fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T91 (format rounds of the close-out of 523 T88: a recipe comment that does not open its line goes unread)": {
+   "sha256": "f98758ef1a3ac62d22fd497a14c7dae1ed62d10273554b78b70a04e15e0cc713",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "70a5f58190a051cdc795c49df9df7a76cd890cc52533bd43c0ab39f185ba5d5c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T92 (process-drift in 523 T83's close-out: a hook edited while `make hooks-test` runs is stamped green unrun)": {
+   "sha256": "7ec1c07e84399c556c66f2c27f47ac79eeb5115142aa5ebf584d14fe0433e4df",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T92 Approach (checklist part A)": {
+   "sha256": "623392a7cbe00b316930879e8566f282f8996cfa3413fb4b45afd7a98793845b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1936,6 +2029,250 @@
      "summary": "Whether any of the past direct pushes carried a mechanism with no entry was not looked at",
      "class": "within",
      "why": "Said openly; the task line itself says found by reading, not seen to happen, and asks for no sweep of past pushes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T71 (`l7r-gate check research-pointers` red on develop: found by the run of 2026-12-25 over the whole tree, this tree at 0ad38b8b00)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T71-D1",
+     "summary": "List the one test file scan/tests.rs in FIXTURES, not the directory rust/gate/crates/registry/src/ the task line names",
+     "class": "within",
+     "why": "The task line is the session's wording, not the GM's, and FR-001 works a task as its line and plan section say. The false red is cleared all the same, and the check goes on reading the crate's own code, so the exemption is smaller than the one the line asked for."
+    },
+    {
+     "id": "T71-D2",
+     "summary": "Also mend docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md:35 by saying its retired-form example in words",
+     "class": "within",
+     "why": "The task is that the check is red on develop; the plan's run names this second line, and the row stays red without it. It carries out the task's purpose, mends the line instead of exempting it, and changes no rule."
+    },
+    {
+     "id": "T71-D3",
+     "summary": "No pointer check is added to the hand-in or to make builder-checks; the push table and the preflight go on asking before main",
+     "class": "within",
+     "why": "The task line asks only why the hand-in of 491 T30 passed, and the plan answers it with the commit and the mechanism. Nothing in the request or spec asks for a check at the hand-in, and by the plan's account the stage was already decided (516 T01) and main is still guarded."
+    },
+    {
+     "id": "T71-D4",
+     "summary": "One test: the listed test file passes with a made-up question, registry/src/scan.rs with the same line is refused",
+     "class": "within",
+     "why": "It tests both sides of D1, that the exemption works and that the check still catches a dead pointer beside it."
+    },
+    {
+     "id": "T71-D5",
+     "summary": "Done is the check, built from the tree's own code, exiting 0 over the whole tree; a red is recorded and the task set down, a claim that it cannot be done going to the arbiter",
+     "class": "within",
+     "why": "The measure of done is the fault the task names, gone over the whole tree; the red exit leaves the task open and drops nothing asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T91 (format rounds of the close-out of 523 T88: a recipe comment that does not open its line goes unread)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 the walk",
+     "summary": "Judge the string of every : that stands where a command begins, over the joined recipe command.",
+     "class": "within",
+     "why": "The fix the task line asks for: comments behind make prefixes or later in the command are read."
+    },
+    {
+     "id": "D2 where a command begins",
+     "summary": "Prefixes, separators, keywords, assignments, case patterns, make references, substitutions, one-line recipes.",
+     "class": "within",
+     "why": "Covers both positions the task line names and the further ones its words any recipe comment reach."
+    },
+    {
+     "id": "D3 what is no comment",
+     "summary": "A colon string inside quotes, in a parameter expansion or after a shell # passes.",
+     "class": "within",
+     "why": "Such text is not a comment of the recipe; a quoted form under echo was run in this review and its backtick did not run. Refusing it would refuse correct work."
+    },
+    {
+     "id": "D4 nothing refused today passes",
+     "summary": "A line opening with the comment is judged as before; each line is told once.",
+     "class": "within",
+     "why": "Keeps the present coverage whole."
+    },
+    {
+     "id": "D5 both callers",
+     "summary": "The guard and the tree scan both take the change; a tracked comment found to run is mended here.",
+     "class": "within",
+     "why": "The task line names both the guard and the tree scan."
+    },
+    {
+     "id": "D6a a variable value stays out",
+     "summary": "A comment written as the value of a make variable is not judged.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task is about a recipe comment. A variable value is not one where it is written, and the line does not say whether a recipe, a message or nothing uses it."
+    },
+    {
+     "id": "D6b an untabbed line of a define stays out",
+     "summary": "A comment on an untabbed line of a define is neither judged nor filed.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A define used as a recipe is a canned recipe in make itself, so its lines are recipe lines, and the task line says the decision covers any recipe comment. Run in this review (GNU Make 4.4.1, 2026-12-25): in an untabbed define, a comment opening its line behind @ and one after true; both ran the command in their backticks. The guard would pass bad work, the effect the task exists to end. That the tracked Makefile holds none today is no ground: the guard is for later writes, and this task itself rests on no missed refusal seen. Nothing says it cannot be covered, and unlike the Edit-fragment case it is not filed. Repair: cover these lines, or file the gap as its own task as was done for T87 and list it under Found and left, with the reason it is not covered here."
+    },
+    {
+     "id": "D7 the decision record",
+     "summary": "The meaning of no rule changes; the card and history say the places are covered.",
+     "class": "within",
+     "why": "Records the coverage the task line already says the decision has."
+    },
+    {
+     "id": "D8 tests",
+     "summary": "Each place fires, shown failing on the old pattern first; safe forms pass.",
+     "class": "within",
+     "why": "Shows the check catches what it is meant to catch."
+    },
+    {
+     "id": "D9 Edit fragment left to T87",
+     "summary": "A comment in an Edit whose new text is a fragment within a line is not placed in its recipe; filed as T87, before T94.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The fragment does not hold the facts the detector needs; the cause is in judge, not the pattern the task names, and it is filed with its place in the order."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T91 (format rounds of the close-out of 523 T88: a recipe comment that does not open its line goes unread)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The detector walks each joined recipe command and judges the string of every : standing where a command begins, in a new module.",
+     "class": "within",
+     "why": "This is what the task line asks: a comment that does not open its line is read."
+    },
+    {
+     "id": "D2",
+     "summary": "The list of places a command begins: make's prefixes, separators, keywords, assignments, case patterns, make references, substitutions, one-line recipes.",
+     "class": "within",
+     "why": "Covers both places the task names (prefixes, after ; or &&) and more. The shell forms and make's prefixes, reference and one-line recipe ran their backtick when I ran them in a scratch Makefile."
+    },
+    {
+     "id": "D3",
+     "summary": "Each line of a define is judged, tabbed or not.",
+     "class": "within",
+     "why": "Mends the item the last round blocked (D6b). A scratch run confirms an untabbed define line used by a recipe runs its comment."
+    },
+    {
+     "id": "D4",
+     "summary": "A : inside quotes, in a parameter expansion or after a shell # is no comment and passes.",
+     "class": "within",
+     "why": "Such text is not a recipe comment; the single-quoted and # forms ran nothing in my run. It keeps safe_forms_pass."
+    },
+    {
+     "id": "D5",
+     "summary": "A line opening with the comment is still judged as before, whatever the walk makes of the lines before it; each line told once.",
+     "class": "within",
+     "why": "Keeps every refusal made today; loosens nothing."
+    },
+    {
+     "id": "D6a",
+     "summary": "A comment written in the value of a make variable is not judged.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task covers a recipe comment, and a one-line variable's value is not recipe text where it stands: nothing on the line says a recipe runs it, so judging it would refuse values no recipe uses. A define is different and is now covered: it is make's own form for a canned recipe. The plan says openly that a used value would run its comment (confirmed in a scratch run) and that the tracked Makefile holds none, so no bad write stands."
+    },
+    {
+     "id": "D7",
+     "summary": "Both callers, the guard's judge and the tree scan, take the change; a tracked comment found to run is mended here.",
+     "class": "within",
+     "why": "The task names the guard and the tree scan both, and nothing found is left."
+    },
+    {
+     "id": "D8",
+     "summary": "No rule of the decision changes in meaning; its card and history say these places are covered.",
+     "class": "within",
+     "why": "The task line says the decision already covers any recipe comment."
+    },
+    {
+     "id": "D9",
+     "summary": "An Edit whose new text is a fragment within a line is not placed in its recipe here; filed as T87, before T94.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The detector cannot place a fragment without the file the edit leaves, which is a change to judge. It is filed as its own task with an order, not dropped, and the tree scan still reads the line once it is in the Makefile."
+    },
+    {
+     "id": "D10",
+     "summary": "Tests: each place fires, shown failing on the old pattern first; safe forms pass; the guard refuses one; the scan reads the tree.",
+     "class": "within",
+     "why": "Shows the check catches what it is meant to catch and still passes good work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T92 (process-drift in 523 T83's close-out: a hook edited while `make hooks-test` runs is stamped green unrun)",
+    "### T92 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-area-key",
+     "summary": "The hooks area is stamped only where its key at the end is the key taken before any suite was keyed, for both writers; an unread key stamps nothing",
+     "class": "within",
+     "why": "This is the fix the task line asks for: the stamp names only content that held still while the suites ran."
+    },
+    {
+     "id": "D2-suites-too",
+     "summary": "Each suite's own green is likewise kept only where its key has not moved once it is green, on the full run, HOOKS_OWN and SUITE= runs, at one more deps --keys a job",
+     "class": "within",
+     "why": "Same cause and same effect as the line's: a suite marked green on content it did not run on is skipped later and the area stamped over it. It widens the fix and narrows nothing."
+    },
+    {
+     "id": "D3-green-without-stamp",
+     "summary": "A run whose files moved exits green, writes no stamp and says so",
+     "class": "within",
+     "why": "The decided text governs what is stamped, and nothing is; by the plan the push refuses the unstamped area, so the named effect (pushed untested) cannot follow."
+    },
+    {
+     "id": "D4-bound",
+     "summary": "An edit made and put back within one suite's run is not seen",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The spec (FR-001) has the task worked as its line says, and the line asks for a check that the tree held still, naming make done's tree check as the one that comes too late; a start-against-end comparison is that check and has this limit. The line's effect, an edit still in the tree when the stamp is written, is wholly closed. No instance of the residue is shown. The same reasoning covers an edit made while the suite was queued and put back during its run, which the bound's wording leaves out."
+    },
+    {
+     "id": "D5-other-gates-left",
+     "summary": "make done's engine, page and browser stamps and make page-check are left as they are",
+     "class": "within",
+     "why": "The line names hooks-test alone. By the plan make done hashes directly after its tree check, and page-check is held by 524 T32."
+    },
+    {
+     "id": "D6-r259-left",
+     "summary": "A suite kept across a fix-up (repair r259) goes on being stamped over, with no code change",
+     "class": "within",
+     "why": "The line gives this as something the text leaves out, not as the code fault to fix; its fix and effect are the moved tree only. The plan says why.md already tells it."
+    },
+    {
+     "id": "D7-record",
+     "summary": "The card says a moved run keeps no stamp; why.md loses the line saying the code falls short; history entries; the suites' half recorded under green_kept_by_content",
+     "class": "within",
+     "why": "The decided text stands and is made more explicit in the same direction; the line dropped is untrue once the code is fixed."
+    },
+    {
+     "id": "D8-tests",
+     "summary": "Rust unit cases and fixture-tree cases of the real recipe, the latter run red on the old code first",
+     "class": "within",
+     "why": "They exercise the line's effect and the suites' half, and show the check catches what it is for."
     }
    ]
   }

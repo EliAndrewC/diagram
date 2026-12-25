@@ -4,6 +4,7 @@
 # slow commands also put their output somewhere else ... if we run the slow command a second time, then we ... instead just print the
 # output from the previous time"). Run as `make` by a pool builder's Bash call alone (`last_run_hooks.rs`), never by the lane or a tier.
 #
+# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 # GOALS run to their end keep their whole output and exit code in the tree's own git directory, `last-run/<key>.log` and `.rc`. The
 # key is make's words, the directory, the knobs in the environment, the code ([state]): HEAD, the diff and each untracked file, and what
 # stands beside it ([beside]), the merge base with develop too. The same key again prints the kept output and exits with its code, so `| grep` for another thing reads it all.
@@ -57,17 +58,22 @@
 # A HAND-IN COMES HERE HOWEVER IT IS ASKED (500 T89): the guard reads a call's words, so three builders' hand-ins run from a script file on
 # 2026-12-22 (498 T06, 500 T58, T59) were make's own and were killed with their call. The target's recipe asks `--from-make`, which starts
 # this script over with make's own words and environment, so either way of asking is the same words; L7R_HAND_IN_HELD says it is held.
+# WHAT IT DECIDES IS SPLIT FROM WHAT IT READS AND STARTS (491 T25): each decision is a function of this file, and [main] alone runs them,
+# so a test sources the file, which starts nothing, and hands a decision its readings - the code, the locks, the pauses - as functions
+# of its own (`last_run_hooks/tests/decisions.rs`). A whole run of it, some 0.5 s on a loaded host, is what a test need not pay.
 # MAKE ITSELF: FRESH= (a new run asked for by name); a goal beside GOALS, which may write; a flag but for -C, -j and those that change
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
 GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta process-refs '
+# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
 WATCH=${L7R_LAST_RUN_WATCH_S:-30}  # PROCESS: GUESS - the seconds between a run's looks at whether a call follows it or its code stands
+LOOK=${L7R_LAST_RUN_LOOK_S:-2}  # PROCESS: GUESS - the seconds before the second look at code that reads as moved
 
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run
 # The files beside the code, as git's own path words, and the code, all else but docs/settings, which [state] asks by itself; each
 # crate of [apart] joins them.
-# PROCESS: CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run
 BESIDE=(specs docs ':(glob)rust/**/CLAUDE.md' ':(glob)rust/**/guide/*.md' ':(exclude)docs/settings')
 CODE=(. ':(exclude)specs' ':(exclude)docs' ':(exclude,glob)rust/**/CLAUDE.md' ':(exclude,glob)rust/**/guide/*.md')
 TEXTS=("${BESIDE[@]}") ALL=("${CODE[@]}")
@@ -143,122 +149,166 @@ beside() {
   local files from new
   new=$(untracked) && files=$(hashed "$new" "${BESIDE[@]}") && from=$(bases "${1:-}") && printf '%s\n' "$files" "$from" | sha256sum | cut -c1-32
 }
+# The words given, in byte order, each once, in `sorted`: by the shell, for a short list, since a `sort` started on a busy host takes some
+# 60 ms (measured 2026-12-25, ten starts in a row, load 60), six times another program's.
+in_byte_order() {
+  local w i LC_ALL=C
+  sorted=()
+  for w in "$@"; do
+    for ((i = ${#sorted[@]}; i > 0; i--)); do [[ $w < ${sorted[i - 1]} ]] || break; done
+    [ "$i" -gt 0 ] && [ "${sorted[i - 1]}" = "$w" ] || sorted=("${sorted[@]:0:i}" "$w" "${sorted[@]:i}")
+  done
+}
 # The last kept check since $1, its words on one line, tabs between: the goals, the exit, when it ended, whether what it read `stands`,
 # what stands `beside` the code alone moved or the code `moved` - a crate the check did not read too, since nothing checked that edit -, its
 # output, its command. One of the whole first tier before a later green `rust-test`, a part of it, but a later red one before either;
 # nothing where none is kept.
 last() {
-  local f rc goals='' at='' code='' side='' cmd='' found='' now=moved
-  local -a part
-  while read -r at f; do
-    [ "${at%.*}" -ge "${1%.*}" ] && [ -f "${f%.rc}.ran" ] || continue
-    mapfile -t part < "${f%.rc}.ran"
-    [[ ${part[0]} != *-checks* ]] && [ "$(cat "$f")" = 0 ] || { found=$f; break; }
-    found=${found:-$f}
-  done < <(find "$(git rev-parse --absolute-git-dir)/last-run" -maxdepth 1 -name '*.rc' -printf '%T@ %p\n' 2>/dev/null | sort -rn)
-  [ -n "$found" ] || return 0
-  { read -r goals; read -r code; read -r side; IFS= read -r cmd; } < "${found%.rc}.ran"
-  if [ "$(state)" = "$code" ]; then now=beside; [ "$(beside)" != "$side" ] || now=stands; fi
-  rc=$(cat "$found")
-  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$goals" "$rc" "$(date -u -r "$found" +%FT%TZ)" "$now" "${found%.rc}.log" "$cmd"
+  local found=''
+  local -a runs
+  mapfile -t runs < <(find "$(git rev-parse --absolute-git-dir)/last-run" -maxdepth 1 -name '*.rc' -printf '%T@ %p\n' 2>/dev/null)
+  last_of "$1" "${runs[@]}"
+  [ -z "$found" ] || last_said "$found"
 }
-[ "${1:-}" != --last ] || { last "${2:-0}"; exit; }
+# `found`: of the runs after $1, each the time it ended and its exit's file, the one that tells most.
+last_of() {
+  local f i line since=$1 at
+  local -a part sorted
+  found=''
+  shift
+  in_byte_order "$@"  # a time's digits are as many in each
+  for ((i = ${#sorted[@]} - 1; i >= 0; i--)); do
+    at=${sorted[i]%% *} f=${sorted[i]#* }
+    [ "${at%.*}" -ge "${since%.*}" ] && [ -f "${f%.rc}.ran" ] || continue
+    mapfile -t part < "${f%.rc}.ran"
+    line_of "$f"
+    [[ ${part[0]} != *-checks* ]] && [ "$line" = 0 ] || { found=$f; break; }
+    found=${found:-$f}
+  done
+}
+# The kept run whose exit's file is $1, as `--last` says it.
+last_said() {
+  local line goals='' code='' side='' cmd='' now=moved
+  { read -r goals; read -r code; read -r side; IFS= read -r cmd; } < "${1%.rc}.ran"
+  if [ "$(state)" = "$code" ]; then now=beside; [ "$(beside)" != "$side" ] || now=stands; fi
+  line_of "$1"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$goals" "$line" "$(date -u -r "$1" +%FT%TZ)" "$now" "${1%.rc}.log" "$cmd"
+}
 # A rewrite of the checks' own is said once, so a read that fails is made again, three in all: PROCESS: GUESS - a second apart.
-[ "${1:-}" != --state ] || { aside "${L7R_LAST_RUN_BESIDE:-}"; state || { sleep 1; state; } || { sleep 1; state; }; exit; }
+state_said() { state || { sleep 1; state; } || { sleep 1; state; }; }
 
-# The words and the environment the make above was started with; its -C is behind it, its recipes standing in that directory.
-if [ "${1:-}" = --from-make ]; then
-  mapfile -d '' -t given < "/proc/$PPID/cmdline"
-  mapfile -d '' -t had < <(grep -zE '^[A-Za-z_][^=]*=' "/proc/$PPID/environ")
-  words=() skip=1
-  for w in "${given[@]}"; do
+# The PATH with every tree's stand-in off it, not this one's alone: another's `make` would follow the very run it is in (494 T95).
+bare_path() {
+  local dir rest=$PATH: bare=''
+  while [ -n "$rest" ]; do
+    dir=${rest%%:*} rest=${rest#*:}
+    [[ $dir =~ /scripts/gates/last-run/*$ ]] || bare=$bare:$dir
+  done
+  printf '%s' "${bare#:}"
+}
+
+# `words`: those a make was started with, $@ its command line, but for its name and its -C, its recipes standing in that directory.
+make_words() {
+  local w skip=1
+  words=()
+  for w in "$@"; do
     if [ -n "$skip" ]; then skip=''; continue; fi
     case $w in -C | --directory) skip=1 ;; -C* | --directory=*) ;; *) words+=("$w") ;; esac
   done
-  exec env -i "${had[@]}" bash "${BASH_SOURCE[0]}" "${words[@]}"
-fi
+}
 
-# Every tree's stand-in off the PATH, not this one's alone: another's `make` would follow the very run it is in (494 T95).
-PATH=$(printf '%s' "$PATH" | tr : '\n' | grep -v '/scripts/gates/last-run/*$' | paste -sd:); export PATH
-id=${L7R_LAST_RUN:-} again=${L7R_LAST_RUN_AGAIN:-} worker=${L7R_LAST_RUN_WORKER:-} apart=${L7R_LAST_RUN_APART:-}
-unset L7R_LAST_RUN L7R_LAST_RUN_AGAIN L7R_LAST_RUN_WORKER L7R_LAST_RUN_APART L7R_LAST_RUN_WATCH_S L7R_LAST_RUN_BESIDE
-hand='' what='its check'
-for w in "$@"; do [ "$w" != builder-done ] || hand=1 what='the hand-in'; done
-[ -z "$hand" ] || export L7R_HAND_IN_HELD=1
-goals='' at=. own='' takes='' crates=${CRATE:-}
-for w in "$@"; do
-  if [ "$takes" = dir ]; then at=$w takes=''; continue; fi
-  if [ "$takes" = number ]; then takes=''; [[ $w =~ ^[0-9]+$ ]] && continue; fi
-  case $w in
-    FRESH=?*) [ -n "$hand" ] || exec make "$@" ;;
-    RUST_OWN=?*) own=${w#*=} ;;
-    CRATE=*) crates=${w#*=} ;;
-    *=*) case $w in --directory=*) at=${w#*=} ;; --jobs=*) ;; -*) exec make "$@" ;; esac ;;
-    -C | --directory) takes=dir ;;
-    -C*) at=${w#-C} ;;
-    -j | --jobs) takes=number ;;
-    -j* | --no-print-directory | --print-directory | --silent | --quiet | --keep-going) ;;
-    -*) [[ $w =~ ^-[skw]+$ ]] || exec make "$@" ;;
-    *)
-      if [ -n "$hand" ] && [ "$w" != builder-done ]; then
-        echo "last-run: REFUSED - a hand-in is asked alone, so a cut call leaves it running; nothing was started. Run \`make $w\` first, then \`make builder-done\` with its own words" >&2
-        exit 2
-      fi
-      [[ $GOALS == *" $w "* ]] || exec make "$@"; goals="$goals${goals:+ }$w" ;;
-  esac
-done
-[ -n "$goals" ] || exec make "$@"
-dir=$(git -C "$at" rev-parse --absolute-git-dir 2>/dev/null) || exec make "$@"
+# What the words ask: `how` is `check` where the run is kept and followed, `make` where make itself runs them, and `refused` for a hand-in
+# beside the goal `other`; with the `goals`, the directory `at`, the revision `own`, the `crates` named, and `hand` for a hand-in.
+read_words() {
+  local w takes=''
+  goals='' at=. own='' crates=${CRATE:-} hand='' what='its check' how=make other=''
+  for w in "$@"; do [ "$w" != builder-done ] || hand=1 what='the hand-in'; done
+  for w in "$@"; do
+    if [ "$takes" = dir ]; then at=$w takes=''; continue; fi
+    if [ "$takes" = number ]; then takes=''; [[ $w =~ ^[0-9]+$ ]] && continue; fi
+    case $w in
+      FRESH=?*) [ -n "$hand" ] || return 0 ;;
+      RUST_OWN=?*) own=${w#*=} ;;
+      CRATE=*) crates=${w#*=} ;;
+      *=*) case $w in --directory=*) at=${w#*=} ;; --jobs=*) ;; -*) return 0 ;; esac ;;
+      -C | --directory) takes=dir ;;
+      -C*) at=${w#-C} ;;
+      -j | --jobs) takes=number ;;
+      -j* | --no-print-directory | --print-directory | --silent | --quiet | --keep-going) ;;
+      -*) [[ $w =~ ^-[skw]+$ ]] || return 0 ;;
+      *)
+        if [ -n "$hand" ] && [ "$w" != builder-done ]; then how=refused other=$w; return 0; fi
+        [[ $GOALS == *" $w "* ]] || return 0
+        goals="$goals${goals:+ }$w" ;;
+    esac
+  done
+  [ -z "$goals" ] || how=check
+}
 # The crates under rust/ the check the words ask for does not read, a directory a line: none where a word names no crate, which
 # leaves all of rust/ code. It reads the crates named and what they build from; builder-checks the crates built on them and what those
 # build from too, which it compiles and tests. A directory holding a crate it reads stays.
 apart() {
-  ( cd "$(git -C "$at" rev-parse --show-toplevel)" && { git ls-files -- 'rust/*Cargo.toml'; untracked | grep -E '^rust/.*Cargo\.toml$'; } | sort -u | while IFS= read -r m; do [ ! -f "$m" ] || printf '%s\n' "$m"; done |
-    xargs -r awk -v named="$crates" -v up="$([[ " $goals " == *' builder-checks '* ]] && echo 1)" '
-      function at(dir, rel,   n, i, out, part, top) {
-        n = split(dir "/" rel, part, "/"); top = 0
-        for (i = 1; i <= n; i++) if (part[i] == "..") top--; else if (part[i] != "." && part[i] != "") out[++top] = part[i]
-        dir = out[1]; for (i = 2; i <= top; i++) dir = dir "/" out[i]
-        return dir
-      }
-      FNR == 1 { dir = FILENAME; sub(/\/?Cargo\.toml$/, "", dir); package = 0 }
-      /^\[package\]/ && !(dir in crate) { crate[dir]; order[++all] = dir }
-      { line = $0; while (match(line, /path *= *"[^"]+"/)) {
-          rel = substr(line, RSTART, RLENGTH); gsub(/^path *= *"|"$/, "", rel); line = substr(line, RSTART + RLENGTH)
-          on[++edges] = at(dir, rel); by[edges] = dir } }
-      function closed(set, from, to,   i, more) {
-        do { more = 0; for (i = 1; i <= edges; i++) if ((from[i] in set) && !(to[i] in set)) { set[to[i]]; more = 1 } } while (more)
-      }
-      END {
-        n = split(named, word, " "); if (!n) exit
-        for (i = 1; i <= n; i++) { hit = 0
-          for (d in crate) if (d == word[i] || d == "rust/" word[i]) { reads[d]; hit = 1 }
-          if (!hit) exit }
-        if (up) closed(reads, on, by)
-        closed(reads, by, on)
-        for (i = 1; i <= all; i++) { d = order[i]; keep = (d in reads)
-          for (r in reads) if (index(r "/", d "/") == 1) keep = 1
-          if (!keep) print d }
-      }' )
+  ( cd "$(git -C "$at" rev-parse --show-toplevel)" && { git ls-files -- 'rust/*Cargo.toml'; untracked | grep -E '^rust/.*Cargo\.toml$'; } | sort -u | apart_of )
 }
-set_apart=$(apart)
-aside "$set_apart"
-code() { (cd "$at" && state); }
-side() { (cd "$at" && beside "$own"); }
-# a hand-in reads as one code whatever moves
-[ -z "$hand" ] || { code() { echo hand-in; }; side() { echo hand-in; }; }
+# Those of the manifests on stdin, a path a line, read from the directory the paths start at.
+apart_of() {
+  local m
+  local -a manifests=()
+  while IFS= read -r m; do [ ! -f "$m" ] || manifests+=("$m"); done
+  [ ${#manifests[@]} -eq 0 ] || awk -v named="$crates" -v up="$([[ " $goals " == *' builder-checks '* ]] && echo 1)" '
+    function at(dir, rel,   n, i, out, part, top) {
+      n = split(dir "/" rel, part, "/"); top = 0
+      for (i = 1; i <= n; i++) if (part[i] == "..") top--; else if (part[i] != "." && part[i] != "") out[++top] = part[i]
+      dir = out[1]; for (i = 2; i <= top; i++) dir = dir "/" out[i]
+      return dir
+    }
+    FNR == 1 { dir = FILENAME; sub(/\/?Cargo\.toml$/, "", dir); package = 0 }
+    /^\[package\]/ && !(dir in crate) { crate[dir]; order[++all] = dir }
+    { line = $0; while (match(line, /path *= *"[^"]+"/)) {
+        rel = substr(line, RSTART, RLENGTH); gsub(/^path *= *"|"$/, "", rel); line = substr(line, RSTART + RLENGTH)
+        on[++edges] = at(dir, rel); by[edges] = dir } }
+    function closed(set, from, to,   i, more) {
+      do { more = 0; for (i = 1; i <= edges; i++) if ((from[i] in set) && !(to[i] in set)) { set[to[i]]; more = 1 } } while (more)
+    }
+    END {
+      n = split(named, word, " "); if (!n) exit
+      for (i = 1; i <= n; i++) { hit = 0
+        for (d in crate) if (d == word[i] || d == "rust/" word[i]) { reads[d]; hit = 1 }
+        if (!hit) exit }
+      if (up) closed(reads, on, by)
+      closed(reads, by, on)
+      for (i = 1; i <= all; i++) { d = order[i]; keep = (d in reads)
+        for (r in reads) if (index(r "/", d "/") == 1) keep = 1
+        if (!keep) print d }
+    }' "${manifests[@]}"
+}
+# The code the words are asked of, and what stands beside it; a hand-in reads as one code whatever moves.
+code() { if [ -n "$hand" ]; then echo hand-in; else (cd "$at" && state); fi; }
+side() { if [ -n "$hand" ]; then echo hand-in; else (cd "$at" && beside "$own"); fi; }
 
 # The names of the knobs in the environment: the checks' own, not the launcher's, which says only what binary it ran, nor the fresh-run
 # knob left empty, which `make rust-test` exports to all it starts where no new run was asked (497 r658).
 knobs() {
-  local none='L7R_GATE_(BUILD|FRESH|KEPT|STARTED|TREE)'
-  [ -n "${L7R_RUST_FRESH:-}" ] || none="$none|L7R_RUST_FRESH"
-  compgen -e | grep -E '^(BUILDER_.*|CRATE|ONLY|RUST_OWN|DEFER_FORM_OK|L7R_(RUST|TESTS|GATE)_.*)$' | grep -vxE "$none" | sort
+  local n
+  local -a names found=() sorted
+  mapfile -t names < <(compgen -e)
+  for n in "${names[@]}"; do
+    case $n in
+      L7R_GATE_BUILD | L7R_GATE_FRESH | L7R_GATE_KEPT | L7R_GATE_STARTED | L7R_GATE_TREE) ;;
+      L7R_RUST_FRESH) [ -z "$L7R_RUST_FRESH" ] || found+=("$n") ;;
+      BUILDER_* | CRATE | ONLY | RUST_OWN | DEFER_FORM_OK | L7R_RUST_* | L7R_TESTS_* | L7R_GATE_*) found+=("$n") ;;
+    esac
+  done
+  in_byte_order "${found[@]}"
+  [ ${#sorted[@]} -eq 0 ] || printf '%s\n' "${sorted[@]}"
 }
 # The crates $1 names, sorted, each once; as typed for a hand-in, or where make works the value out.
 in_order() {
   if [ -n "$hand" ] || [[ $1 == *'$'* ]]; then printf '%s' "$1"; return; fi
-  printf '%s' "$1" | tr -s '[:space:]' '\n' | grep . | LC_ALL=C sort -u | paste -sd' '
+  local -a named sorted
+  read -rd '' -a named <<< "$1"
+  in_byte_order "${named[@]}"
+  printf '%s' "${sorted[*]}"
 }
 # The command as it was asked, to be asked again: its knobs, its words, each quoted where a shell would read it otherwise.
 command_asked() {
@@ -274,77 +324,136 @@ command_asked() {
 # A hand-in's own words, of those on stdin: its directory, what it was asked with and the names exported for it, no knob of a check.
 # Another version of this script wrote some of what is read here, its knobs among them: what is kept must stay as it is said.
 hand_words() { grep -vE '^(BUILDER_[A-Z0-9_]*|CRATE|ONLY|RUST_OWN|DEFER_FORM_OK|L7R_(RUST|TESTS|GATE)_[A-Z0-9_]*)='; }
-# The words, the directory and the knobs, with the code and the files beside it they ran on: the key's parts.
-asked=$(
-  printf '%q\n' "$PWD"
-  for w in "$@"; do case $w in CRATE=*) w="CRATE=$(in_order "${w#*=}")" ;; esac; printf '%q\n' "$w"; done
-  for n in $(knobs); do case $n in CRATE) v=$(in_order "$CRATE") ;; *) v=${!n} ;; esac; printf '%s=%q\n' "$n" "$v"; done
-  [ -z "$hand" ] || env -0 | grep -zE '^(T|F|MSG|GUARD|ALSO|MOVED|RULED|REVERTED|ARBITER_FIX|NOTE|TEST|ALREADY_BUILT|WAITS|ONTO_STAGING|SPECIFY_FEATURE)=' | sort -z | tr '\0' '\n'
-)
-[ -z "$hand" ] || asked=$(hand_words <<< "$asked")
+# The words $@, the directory and the knobs: with the code and the files beside it they ran on, the key's parts.
+asked_as() {
+  local n v w
+  local -a had sorted
+  {
+    printf '%q\n' "$PWD"
+    for w in "$@"; do case $w in CRATE=*) w="CRATE=$(in_order "${w#*=}")" ;; esac; printf '%q\n' "$w"; done
+    for n in $(knobs); do case $n in CRATE) v=$(in_order "$CRATE") ;; *) v=${!n} ;; esac; printf '%s=%q\n' "$n" "$v"; done
+    if [ -n "$hand" ]; then
+      mapfile -d '' -t had < <(env -0 | grep -zE '^(T|F|MSG|GUARD|ALSO|MOVED|RULED|REVERTED|ARBITER_FIX|NOTE|TEST|ALREADY_BUILT|WAITS|ONTO_STAGING|SPECIFY_FEATURE)=')
+      in_byte_order "${had[@]}"
+      [ ${#sorted[@]} -eq 0 ] || printf '%s\n' "${sorted[@]}"
+    fi
+  } | if [ -n "$hand" ]; then hand_words; else cat; fi
+}
 key() { printf '%s\n%s\n%s' "$asked" "$1" "$2" | sha256sum | cut -c1-32; }
 
 # The run in directory $1. Its locks go with the processes holding them, so a killed one's are free: `run` the worker's, `callers`
 # each call's that follows it.
 lives() { [ -f "$1/run" ] && ! flock -n -s "$1/run" true; }
 followed() { ! flock -n -x "$1/callers" true; }
-unread() { [ "$(cat "$1/state")" = unread ]; }
+# The one line of the file $1, in `line`, empty where it has none: read by the shell, since a program started waits its turn on a busy host.
+line_of() { line=''; { read -r line < "$1"; } 2>/dev/null || :; }
+unread() { local line; line_of "$1/state"; [ "$line" = unread ]; }
+# PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
 # Its code is still what it checks: a second look where it is not, since a rewrite of the checks' own may be under way. A look that
 # cannot read the code goes by $2, what the ask read of it; with none, the run's own watch, it says nothing and the run stands.
-# PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
 stands() {
-  local now
+  local now line
   ! unread "$1" || return 0
   now=$(code) || now=${2:-}
-  [ -n "$now" ] && [ "$now" != "$(cat "$1/state")" ] || return 0
-  sleep 2
+  line_of "$1/state"
+  [ -n "$now" ] && [ "$now" != "$line" ] || return 0
+  sleep "$LOOK"
   now=$(code) || now=${2:-}
-  [ -z "$now" ] || [ "$now" = "$(cat "$1/state")" ]
+  line_of "$1/state"
+  [ -z "$now" ] || [ "$now" = "$line" ]
 }
 # Its process group ended, by the pid the worker wrote - never 0 or 1, and only while its lock says it lives.
 stopped() {
-  local pid
-  pid=$(cat "$1/pid" 2>/dev/null)
+  local pid line
+  line_of "$1/pid"
+  pid=$line
   [[ $pid =~ ^[0-9]+$ ]] && [ "$pid" -gt 1 ] && lives "$1" || return 0
   kill -TERM -- "-$pid" 2>/dev/null
   flock -w 10 -s "$1/run" true || kill -KILL -- "-$pid" 2>/dev/null
 }
 
+# One look of the run's own watch: a run no call follows, whose code has moved, answers nobody.
+looked() { followed "$1" || stands "$1" || stopped "$1"; }
+
+# What an ask does with the run in $1, $2 the code it read: `follow` it, tell the end no call read (`over`), leave it to the call that
+# follows it over code since moved (`left`), `stop` it, or begin a `new` one. A run that ended with no call to read it answers the next ask
+# as a live one does, once: its red may be mended by what moved since.
+pick() {
+  local as=follow
+  if [ -z "$again" ] && [ -f "$1/rc" ] && [ ! -e "$1/given" ] && ! unread "$1"; then as=over; elif ! lives "$1"; then echo new; return; fi
+  if stands "$1" "$2"; then echo "$as"; elif followed "$1"; then echo left; else echo stop; fi
+}
+# How a run another call began is told once it ended with exit $2: `unread`, its code not known; `green` or `red` over files beside the
+# code that moved since; `whole`, as it stands.
+told_as() {
+  local line
+  line_of "$1/beside"
+  if unread "$1"; then echo unread
+  elif [ "$(side)" = "$line" ]; then echo whole
+  elif [ "$2" -eq 0 ]; then echo green
+  else echo red; fi
+}
+# The key the run in $1, ended with exit $2, is kept by: for the code it left, where the checks alone moved it, the files beside it as
+# they were. Nothing for one that is not kept: a hand-in, a run killed, one whose tree anything else moved.
+kept_by() {
+  local left line
+  line_of "$1/state"
+  left=$line
+  line_of "$1/beside"
+  [ -z "$hand" ] && [ "$2" -lt 128 ] && [ -n "$left" ] && [ "$(code)" = "$left" ] && [ -n "$line" ] && [ "$(side)" = "$line" ] || return 0
+  ! grep -qE '^make.*(Terminated|Killed|Interrupt|Hangup|No child processes)' "$1/part" || return 0
+  key "$left" "$line"
+}
+# The newest hand-in of the same words under $1, whichever version of this script began it; `none` where there is none.
+own_hand_in() {
+  local other newest=$1/none
+  for other in "$1"/*/; do
+    other=${other%/}
+    [ -f "$other/hand" ] && [ "$(hand_words < "$other/hand")" = "$asked" ] || continue
+    [ "$other/hand" -nt "$newest/hand" ] && newest=$other
+  done
+  printf '%s\n' "$newest"
+}
+# The words of a hand-in under way under $1 that is not the one in $2; nothing where there is none.
+other_hand_in() {
+  local other
+  for other in "$1"/*/; do
+    other=${other%/}
+    [ "$other" != "$2" ] && [ -f "$other/hand" ] && lives "$other" || continue
+    cat "$other/hand"
+    return
+  done
+}
+
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted
 # THE WORKER: make to its end. Its lock is fd 9, taken by the call that started it and closed in everything it starts.
-if [ -n "$worker" ]; then
-  store=${worker%/live/*} part=$worker/part
+work() {
+  local store=${worker%/live/*} printed=$worker/part watch whole k
   echo $$ > "$worker/pid"
   # a hand-in's own checks write no state of it: it would read as moved
   [ -n "$hand" ] || export L7R_LAST_RUN_STATE=$worker/state L7R_LAST_RUN_BESIDE=$set_apart
   # its wait is the shell's own read of a pipe nothing writes: a `sleep` would outlive the watch
-  { exec 5<> <(:); while :; do read -rt "$WATCH" -u 5; followed "$worker" || stands "$worker" || stopped "$worker"; done; } 9>&- &
+  { exec 5<> <(:); while :; do read -rt "$WATCH" -u 5; looked "$worker"; done; } 9>&- &
   watch=$!
   if [ -z "$apart" ]; then
-    make "$@" > "$part" 2>&1 9>&-
+    make "$@" > "$printed" 2>&1 9>&-
     rc=$?
   else
-    { { make "$@" | tee -a "$part" > "$worker/out"; exit "${PIPESTATUS[0]}"; } 2>&1 >&3 | tee -a "$part" > "$worker/err"; rc=${PIPESTATUS[0]}; } 3>&1 9>&-
+    { { make "$@" | tee -a "$printed" > "$worker/out"; exit "${PIPESTATUS[0]}"; } 2>&1 >&3 | tee -a "$printed" > "$worker/err"; rc=${PIPESTATUS[0]}; } 3>&1 9>&-
   fi
   kill "$watch" 2>/dev/null
   wait "$watch" 2>/dev/null
-  # the code the run left, where the checks alone moved it, the files beside it as they were
   whole=$(BESIDE=("${TEXTS[@]}") CODE=("${ALL[@]}") own=''; code && side)  # no crate set apart, no revision named: what --last compares
-  left=$(cat "$worker/state" 2>/dev/null) wrote=$(cat "$worker/beside" 2>/dev/null)
-  if [ -z "$hand" ] && [ "$rc" -lt 128 ] && [ -n "$left" ] && [ "$(code)" = "$left" ] && [ -n "$wrote" ] && [ "$(side)" = "$wrote" ] && ! grep -qE '^make.*(Terminated|Killed|Interrupt|Hangup|No child processes)' "$part"; then
-    k=$(key "$left" "$wrote")
-    printf '%s\n' "$rc" > "$store/$k.rc" && ln -f "$part" "$store/$k.log"
+  k=$(kept_by "$worker" "$rc")
+  if [ -n "$k" ]; then
+    printf '%s\n' "$rc" > "$store/$k.rc" && ln -f "$printed" "$store/$k.log"
     { printf '%s\n' "$goals" "$whole"; command_asked "$@"; } > "$store/$k.ran"
     find "$store" -maxdepth 1 -name '*.log' -printf '%T@ %p\n' | sort -rn | tail -n +$((KEEP + 1)) | while read -r _ old; do rm -f "$old" "${old%.log}.rc" "${old%.log}.ran"; done
   fi
   printf '%s\n' "$rc" > "$worker/rc"
   exit 0
-fi
+}
 
-store=$dir/last-run
-mkdir -p "$store/live" && exec 8> "$store/live/lock" && flock 8 || exec make "$@"  # one call at a time finds or starts a run
-began=$(code) && [ -n "$began" ] && wrote=$(side) && [ -n "$wrote" ] || exec make "$@" 8>&-
-k=$(key "$began" "$wrote")
 # What the call was answered with where it started nothing, for the guard: the code, when, the output's file.
 said() { [ -z "$id" ] || [ -n "$hand" ] || printf '%s\t%s\t%s\t%s\n' "$goals" "$1" "$(date -u -r "$2" +%FT%TZ)" "$2" >> "$store/said-$id"; }
 # The call answered from the output kept for its words and code, where there is one.
@@ -355,89 +464,115 @@ kept() {
   cat "$store/$k.log"
   exit "$rc"
 }
-for old in "$store"/live/*/; do  # an ended run's files, two hours old
-  [ -z "$(find "$old" -maxdepth 0 -mmin +120 2>/dev/null)" ] || lives "${old%/}" || rm -rf "$old"
-done
-name=$(printf '%s' "$asked" | sha256sum | cut -c1-32)
-d=$store/live/$(cat "$store/live/$name" 2>/dev/null || echo none)
-if [ -n "$hand" ]; then
-  d=$store/live/none  # the newest hand-in of the same words, whichever version of this script began it
-  for other in "$store"/live/*/; do
-    other=${other%/}
-    [ -f "$other/hand" ] && [ "$(hand_words < "$other/hand")" = "$asked" ] || continue
-    [ "$other/hand" -nt "$d/hand" ] && d=$other
-  done
-  for other in "$store"/live/*/; do
-    other=${other%/}
-    [ "$other" != "$d" ] && [ -f "$other/hand" ] && lives "$other" || continue
-    printf 'last-run: REFUSED - a hand-in asked in other words goes on in this tree; nothing was started. The same words again follow it to its end:\n%s\n' "$(cat "$other/hand")" >&2
-    exit 1
-  done
-fi
-joined='' over=''
-# a run that ended with no call to read it answers the next ask as a live one does, once: its red may be mended by what moved since
-[ -z "$again" ] && [ -f "$d/rc" ] && [ ! -e "$d/given" ] && ! unread "$d" && over=1
-if [ -n "$over" ] || lives "$d"; then
-  if stands "$d" "$began"; then
-    joined=1
-  elif followed "$d"; then
-    kept
-    exec make "$@" 8>&-  # another call still reads it, over code since moved: the checks name it and how to stop it
-  else
-    stopped "$d"
-  fi
-fi
-if [ -z "$joined" ]; then
-  over=''
-  kept  # asked after the live run: one that ended meanwhile has kept its output by then
-  d=$store/live/$name.$$.$(date +%s)
-  { mkdir "$d" && touch "$d/part" "$d/out" "$d/err" "$d/callers" && printf '%s\n' "$began" > "$d/state" && printf '%s\n' "$wrote" > "$d/beside"; } || exec make "$@" 8>&-
-  [ -z "$hand" ] || printf '%s\n' "$asked" > "$d/hand"
-  # stdout and stderr apart where the caller has them apart
-  [ /proc/self/fd/1 -ef /proc/self/fd/2 ] || apart=1
-fi
-exec 7> "$d/callers" && flock -s 7
-if [ -z "$joined" ]; then
-  exec 9> "$d/run" && flock 9
-  # started by a shell that ends, so no child of this call: the harness ends a call's whole tree of processes
-  (L7R_LAST_RUN_WORKER=$d L7R_LAST_RUN_APART=$apart L7R_LAST_RUN_WATCH_S=$WATCH setsid bash "${BASH_SOURCE[0]}" "$@" < /dev/null > /dev/null 2>&1 7>&- 8>&- &)
-  exec 9>&-
-  printf '%s\n' "${d##*/}" > "$store/live/$name"
-fi
-exec 8>&-
-cut() {
+stopped_call() {
   kill $(jobs -p) 2>/dev/null
   local stop=''
   [ -n "$hand" ] || stop="; to stop it: kill -- -$(cat "$d/pid")"
   echo "last-run: this call was stopped, $what goes on - the same command again follows it to its end$stop" >&2
   exit 143
 }
-trap cut TERM INT HUP
-until [ -s "$d/pid" ] || ! lives "$d"; do sleep 0.05; done
-pid=$(cat "$d/pid" 2>/dev/null)
 follow() { [ -z "$over" ] || { cat "$d/$1"; return; }; tail -n +1 -s 0.1 -f --pid="$pid" "$d/$1" 7>&-; }
-if [ -z "$pid" ]; then :
-elif [ -n "$apart" ]; then follow out & follow err >&2 &
-else follow part &
-fi
-wait
-flock -s "$d/run" true 7>&- &  # a reader that stopped early (`| head`) ends no check: its end is still waited for
-wait
-rc=$(cat "$d/rc" 2>/dev/null) || { echo "last-run: ${what/its/the} was stopped before its end" >&2; exit 143; }
-touch "$d/given"
-[ -n "$joined" ] || exit "$rc"
 once_more() {
   echo "last-run: $1" >&2
   shift
   exec 7>&-
-  L7R_LAST_RUN=$id L7R_LAST_RUN_WATCH_S=$WATCH exec bash "${BASH_SOURCE[0]}" "$@"
+  L7R_LAST_RUN=$id L7R_LAST_RUN_WATCH_S=$WATCH L7R_LAST_RUN_LOOK_S=$LOOK exec bash "${BASH_SOURCE[0]}" "$@"
 }
-! unread "$d" || once_more "the code could not be read while this ran, so its answer may be another code's - asked once more, the rest from its kept greens" "$@"
-if [ "$(side)" != "$(cat "$d/beside")" ]; then
-  if [ "$rc" -eq 0 ]; then
-    once_more "green, but specs/, docs/, a crate's notes, a crate it does not build or the base with develop moved since it began - asked once more for what reads them, the rest from its kept greens" "$@"
+
+# The run the call follows, in `d`, found or begun: `joined` where another call began it, `over` where it has ended. Its words' last run is
+# named by them in `live/`.
+taken() {
+  local old name other began wrote
+  mkdir -p "$store/live" && exec 8> "$store/live/lock" && flock 8 || exec make "$@"  # one call at a time finds or starts a run
+  began=$(code) && [ -n "$began" ] && wrote=$(side) && [ -n "$wrote" ] || exec make "$@" 8>&-
+  k=$(key "$began" "$wrote")
+  for old in "$store"/live/*/; do  # an ended run's files, two hours old
+    [ -z "$(find "$old" -maxdepth 0 -mmin +120 2>/dev/null)" ] || lives "${old%/}" || rm -rf "$old"
+  done
+  name=$(printf '%s' "$asked" | sha256sum | cut -c1-32)
+  d=$store/live/$(cat "$store/live/$name" 2>/dev/null || echo none)
+  if [ -n "$hand" ]; then
+    d=$(own_hand_in "$store/live")
+    other=$(other_hand_in "$store/live" "$d")
+    if [ -n "$other" ]; then
+      printf 'last-run: REFUSED - a hand-in asked in other words goes on in this tree; nothing was started. The same words again follow it to its end:\n%s\n' "$other" >&2
+      exit 1
+    fi
   fi
-  echo "last-run: specs/, docs/, a crate's notes, a crate it does not build or the base with develop moved since it began - a red above that names one of them may be mended already" >&2
-fi
-said "$rc" "$d/part"
-exit "$rc"
+  case $(pick "$d" "$began") in
+    follow) joined=1 ;;
+    over) joined=1 over=1 ;;
+    left)
+      kept
+      exec make "$@" 8>&- ;;  # another call still reads it, over code since moved: the checks name it and how to stop it
+    stop) stopped "$d" ;;
+  esac
+  if [ -z "$joined" ]; then
+    kept  # asked after the live run: one that ended meanwhile has kept its output by then
+    d=$store/live/$name.$$.$(date +%s)
+    { mkdir "$d" && touch "$d/part" "$d/out" "$d/err" "$d/callers" && printf '%s\n' "$began" > "$d/state" && printf '%s\n' "$wrote" > "$d/beside"; } || exec make "$@" 8>&-
+    [ -z "$hand" ] || printf '%s\n' "$asked" > "$d/hand"
+    # stdout and stderr apart where the caller has them apart
+    [ /proc/self/fd/1 -ef /proc/self/fd/2 ] || apart=1
+  fi
+  exec 7> "$d/callers" && flock -s 7
+  if [ -z "$joined" ]; then
+    exec 9> "$d/run" && flock 9
+    # started by a shell that ends, so no child of this call: the harness ends a call's whole tree of processes
+    (L7R_LAST_RUN_WORKER=$d L7R_LAST_RUN_APART=$apart L7R_LAST_RUN_WATCH_S=$WATCH L7R_LAST_RUN_LOOK_S=$LOOK setsid bash "${BASH_SOURCE[0]}" "$@" < /dev/null > /dev/null 2>&1 7>&- 8>&- &)
+    exec 9>&-
+    printf '%s\n' "${d##*/}" > "$store/live/$name"
+  fi
+  exec 8>&-
+}
+
+main() {
+  local dir given had
+  [ "${1:-}" != --last ] || { last "${2:-0}"; exit; }
+  [ "${1:-}" != --state ] || { aside "${L7R_LAST_RUN_BESIDE:-}"; state_said; exit; }
+  if [ "${1:-}" = --from-make ]; then  # with the words and the environment the make above was started with
+    mapfile -d '' -t given < "/proc/$PPID/cmdline"
+    mapfile -d '' -t had < <(grep -zE '^[A-Za-z_][^=]*=' "/proc/$PPID/environ")
+    make_words "${given[@]}"
+    exec env -i "${had[@]}" bash "${BASH_SOURCE[0]}" "${words[@]}"
+  fi
+  PATH=$(bare_path); export PATH
+  id=${L7R_LAST_RUN:-} again=${L7R_LAST_RUN_AGAIN:-} worker=${L7R_LAST_RUN_WORKER:-} apart=${L7R_LAST_RUN_APART:-}
+  unset L7R_LAST_RUN L7R_LAST_RUN_AGAIN L7R_LAST_RUN_WORKER L7R_LAST_RUN_APART L7R_LAST_RUN_WATCH_S L7R_LAST_RUN_LOOK_S L7R_LAST_RUN_BESIDE
+  read_words "$@"
+  [ -z "$hand" ] || export L7R_HAND_IN_HELD=1
+  if [ "$how" = refused ]; then
+    echo "last-run: REFUSED - a hand-in is asked alone, so a cut call leaves it running; nothing was started. Run \`make $other\` first, then \`make builder-done\` with its own words" >&2
+    exit 2
+  fi
+  [ "$how" = check ] && dir=$(git -C "$at" rev-parse --absolute-git-dir 2>/dev/null) || exec make "$@"
+  set_apart=$(apart)
+  aside "$set_apart"
+  asked=$(asked_as "$@")
+  [ -z "$worker" ] || work "$@"
+
+  store=$dir/last-run joined='' over=''
+  taken "$@"
+  trap stopped_call TERM INT HUP
+  until [ -s "$d/pid" ] || ! lives "$d"; do sleep 0.05; done
+  pid=$(cat "$d/pid" 2>/dev/null)
+  if [ -z "$pid" ]; then :
+  elif [ -n "$apart" ]; then follow out & follow err >&2 &
+  else follow part &
+  fi
+  wait
+  flock -s "$d/run" true 7>&- &  # a reader that stopped early (`| head`) ends no check: its end is still waited for
+  wait
+  rc=$(cat "$d/rc" 2>/dev/null) || { echo "last-run: ${what/its/the} was stopped before its end" >&2; exit 143; }
+  touch "$d/given"
+  [ -n "$joined" ] || exit "$rc"
+  case $(told_as "$d" "$rc") in
+    unread) once_more "the code could not be read while this ran, so its answer may be another code's - asked once more, the rest from its kept greens" "$@" ;;
+    green) once_more "green, but specs/, docs/, a crate's notes, a crate it does not build or the base with develop moved since it began - asked once more for what reads them, the rest from its kept greens" "$@" ;;
+    red) echo "last-run: specs/, docs/, a crate's notes, a crate it does not build or the base with develop moved since it began - a red above that names one of them may be mended already" >&2 ;;
+  esac
+  said "$rc" "$d/part"
+  exit "$rc"
+}
+
+[ "${BASH_SOURCE[0]}" != "$0" ] || main "$@"

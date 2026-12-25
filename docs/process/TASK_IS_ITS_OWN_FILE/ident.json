@@ -1,0 +1,36 @@
+{
+  "label": "RULED",
+  "summary": "A new task is a file of its own, named by its id alone, with a header that tools read",
+  "values": [
+    {"name": "HEADER_LINES", "value": 40, "date": "2026-12-22", "measurement": null, "at": "rust/guard/shared/records/src/features/task_file.rs:HEADER_LINES"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the one move of the open tasks into files (498 T13), after which no task is a line; or a sound file refused for its header's length"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make task-add (rust/gate/crates/task_add/src/task_add/own_file.rs) files a task as a file and refuses one that would be malformed"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/records/src/features/task_file.rs reads every task file, and task_view.rs beside it gives it to the readers of lines and plan sections"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the task files standing, the malformed ones, and the tasks new as a file and as a line since the default changed, by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/shared/records/src/features/task_file/tests.rs::no_feature_asks_git_nothing", "why": "that the reader spares git a listing nobody asked for, a cost and no card rule"},
+    {"tests": "rust/guard/shared/records/src/features/task_view/tests.rs", "why": "how a file is worded as the line and the plan section its readers know, plumbing no card rule states"},
+    {"tests": "rust/guard/shared/records/src/features/lookup/tests.rs", "why": "the finding of a feature or a task by its number, FEATURE_NAMED_BY_NUMBER.one_lookup"},
+    {"tests": "rust/guard/shared/records/src/features/lookup/tests/e2e.rs", "why": "the pathspecs git takes for a file of every feature, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs", "why": "what a filed file shares with a filed line - its waits, hint, hold, a conversion's directory, and how a red or late one is taken out - and not what a task's file is"}
+  ]
+}

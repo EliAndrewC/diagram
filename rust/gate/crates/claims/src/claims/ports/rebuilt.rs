@@ -14,6 +14,7 @@
 // the merge base, so it gives none. `claims rekey` drops those rows and their deferred entries. No old claim is matched to the new code:
 // the derivation was written from the research pages and documents, and they hold the findings.
 
+use l7r_gate_core::spec_dir::resolve;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -89,7 +90,7 @@ pub(super) fn load_rebuilt(root: &Path, doc: &Value) -> Result<Rebuilds, Fail> {
         if let Some(gone) = to.iter().find(|p| !root.join(p).exists()) {
             return Err(format!("{PORTS}: the rebuilt entry `{file}` names `as` {gone}, which is no file or directory in the tree: name the Rust module that does the file's job now"));
         }
-        if !root.join(derivation).is_file() {
+        if !resolve(root, derivation).is_file() {
             return Err(format!("{PORTS}: the rebuilt entry `{file}` names the derivation {derivation}, which is no file in the tree: name the derivation {by} was rebuilt from"));
         }
         tied(root, file, by, derivation)?;

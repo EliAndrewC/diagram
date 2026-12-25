@@ -6,6 +6,7 @@ use l7r_gate_core::ci::fixtures::put;
 
 use super::{checked, common_of, env, world, SHAPE};
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.source_notes_named.
 #[test]
 fn a_fix_round_of_a_conversion_is_pointed_at_its_source_notes() {
     let (dir, root) = world("brief-sources");

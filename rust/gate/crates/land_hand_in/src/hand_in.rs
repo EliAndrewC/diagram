@@ -312,6 +312,7 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
             .fixup_refusals(&d, asked.base)
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")]);
     }
+    // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told
     // At `staged` the landing's own first pass is not asked: the push table, the claims gate, the record step and the review and
     // entry gates are asked once, for main, by the promotion of develop to main, and a task's own tick checks by the hand-in's tick
     // (`own_tick.rs`). What stays here is what the commit itself must answer and `make builder-checks` cannot know: its message, its
@@ -438,6 +439,8 @@ struct Hand<'a> {
     base: String,
     // The base this run last wrote the generated records on, "" until written (`generated.rs`).
     listed: String,
+    // What the write of the ledger rows said, once this run has written them (`rows.rs`).
+    rows: Option<String>,
     // The knob's value this hand-in runs under.
     knob: Base,
     // How many times a lost swap of `staging` was carried onto its new tip in this run.
@@ -593,7 +596,7 @@ pub(super) fn run_named(
         // a repair of a merge or a revert on `staging`: its own commit there, its base the repair's (`integrate.rs`)
         integrate::handed(&f)
     } else {
-        handed(&f, base, first, named)
+        handed(&f, base, first, (named, work.as_deref()))
     };
     let mut done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
     let told = aside.said() + &scratch.said();
@@ -612,7 +615,13 @@ pub(super) fn run_named(
     done
 }
 
-fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply, String> {
+// The hand-in of a task's work, `kept` its commit where this run made one ([`kept_work::keep`]).
+fn handed(
+    f: &Found,
+    base: Base,
+    first: FirstPass,
+    (named, kept): (Named, Option<&str>),
+) -> Result<Reply, String> {
     let began = SystemTime::now();
     let base = followed(f, base);
     let tree = f.tree().to_path_buf();
@@ -629,6 +638,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
         held: String::new(),
         base: String::new(),
         listed: String::new(),
+        rows: None,
         knob: base,
         tries: 0,
         carried: false,
@@ -647,7 +657,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
     } else if named.bring {
         f.unfit()
     } else {
-        unready(f, &hand.tree, base)?
+        unready(f, (&hand.tree, kept), base)?
     };
     stepped(f, "ready", began, if unready.is_some() { 2 } else { 0 });
     if let Some(why) = unready {
@@ -669,12 +679,16 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
 }
 
 // Why the tree's work may not be handed in as it stands, its scratch commit not yet made.
-fn unready(f: &Found, tree: &Path, base: Base) -> Result<Option<String>, String> {
-    let why = f.unready().or_else(|| procedure::refused(f, tree));
+fn unready(
+    f: &Found,
+    (tree, kept): (&Path, Option<&str>),
+    base: Base,
+) -> Result<Option<String>, String> {
+    let why = f.unready().or_else(|| procedure::refused(f, tree, kept));
     if why.is_some() || base != Base::Staged {
         return Ok(why);
     }
-    confirmed::refused(tree)
+    confirmed::refused(tree, kept)
 }
 
 // Steps 3 and 4: the tree's work, uncommitted on its HEAD, committed as the scratch commit and placed on `hand.base`. A resume
@@ -697,10 +711,10 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
         must(&hand.tree, &["checkout", "-q", "--detach"])?;
     }
     staging::all(&hand.tree)?;
-    let (rc, out) = git(
-        &hand.tree,
-        &["commit", "-q", "-F", &message.to_string_lossy()],
-    )?;
+    // no hook has any business on a commit that is thrown away: its files are formatted once, at the commit that stays
+    let message = message.to_string_lossy();
+    let commit = ["commit", "-q", "--no-verify", "-F", &message];
+    let (rc, out) = git(&hand.tree, &commit)?;
     if rc != 0 {
         must(&hand.tree, &["reset", "-q"])?;
         let _ = std::fs::remove_dir_all(&hand.files);
@@ -810,7 +824,7 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
     if !matches!(end, Applied::Verified { .. }) {
         return outcome(hand, end, first);
     }
-    if let Some(why) = untested.or_else(|| procedure::refused(hand.f, &hand.tree)) {
+    if let Some(why) = untested.or_else(|| procedure::refused(hand.f, &hand.tree, None)) {
         return Ok(said(why, 2));
     }
     // the work stands resolved and verified on the base this hand-in stopped on, and a commit there is stale on arrival where the
@@ -899,6 +913,7 @@ mod copied;
 mod decisions;
 mod direct;
 mod fixup;
+mod formatted;
 pub use fixup::lane_pass;
 pub mod foreseen;
 mod generated;

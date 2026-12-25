@@ -5,7 +5,7 @@
 use super::*;
 use std::fmt::Write as _;
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
 #[test]
 fn a_task_its_builder_found_too_early_is_passed_over_till_its_time() {
@@ -45,7 +45,7 @@ fn a_task_its_builder_found_too_early_is_passed_over_till_its_time() {
 }
 
 // A repair of a held task is still offered: the lane's own entry.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
 #[test]
 fn a_repair_of_a_task_held_off_is_still_offered() {
@@ -66,7 +66,7 @@ fn a_repair_of_a_task_held_off_is_still_offered() {
 }
 
 // A task waiting on a lane repair is held off while that repair is open, and offered once it is not.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
 #[test]
 fn a_task_waiting_on_a_repair_is_held_off_while_the_repair_is_open() {

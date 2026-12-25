@@ -64,6 +64,7 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     made.extend(on_main(common, now));
     let env = |k: &str| l7r_base::env::opt(k);
     // With validation switched off the landing tier dispatches nothing, so no fix-up builder is started.
+    // PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
     if !l7r_lane::validation::off(common) {
         // A fix-up that came owed under a wind-down, briefed once the hold is lifted.
         made.extend(crate::dispatch::builder::wound::rewind(common, &env));
@@ -126,6 +127,7 @@ pub fn fixups(
 ) -> Vec<Value> {
     use crate::dispatch::{builder, silent};
     // With validation switched off the landing tier dispatches nothing, so no fix-up builder is started again.
+    // PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
     let mut made = if l7r_lane::validation::off(common) {
         Vec::new()
     } else {

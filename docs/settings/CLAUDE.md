@@ -3,14 +3,19 @@
 Look here when a check or target behaves by a list, switch or baseline and you need to see or change it; most change through
 their own make target, named in each entry.
 
+<!-- PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset -->
+Move or delete one that holds a setting (`switches.json`, `step-back.json`, `builder-policy.txt`) and a tool built before finds no
+file: it is to say so, never to take the setting as unset.
+
 - `switches.json` - the iteration switches (`claims`, `port`, `research`): `make switches`.
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->
 - `knobs.json` - the list of the tiers' knobs whose values `switches.json` holds: what each takes, its default, what it sets and why the
   default. A knob is added or reworded here, with no Rust but its reader's, which gives the name as text to `l7r_lane_facts::knobs::value`
   (`whole`, `seconds`). A changed default or `takes` of a knob in `rust/guard/shared/lane_facts/src/knobs/built_in.json` is changed there too.
-- `builder-policy.txt` - who gets a free builder (the scheduling policy); only the GM's words set it.
+- `builder-policy.txt` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
 - `builder-steps.json` - every step a builder pays for, what it catches and costs and who approved it: `make builder-steps`; a new row
   answers `docs/process/builder-step-checklist.md`, its verdict written by `make builder-step-judged`.
+<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->
 - `status-line.jinja` - the status line's format (499 T44, 502 T02): a Jinja template holding its every word, over the fields `l7r-gate
   lane segment` fills; the coordinating session edits it directly, no Rust, a draft tried by `make status-line DRAFT=<file>`
   (`rust/gate/crates/lane/src/segment/format.rs`).

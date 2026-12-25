@@ -1,0 +1,163 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code -->"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "citation": "// PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "citation": "// PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code, TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.says_what_it_catches, TESTS_WRITTEN_WITH_CODE.no_logic_covered_only -->"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal -->"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
+    }
+  ],
+  "named_by": [
+    "docs/guidance/engine/rust-code.md",
+    "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
+    "docs/process/CONTAINER_KILL_REFUSED/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
+    "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
+    "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "l7r/diagram/CLAUDE.md",
+    "rust/gate/crates/task_brief/src/builder_brief.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+    "scripts/container/builder-report-format.md",
+    "scripts/container/builder/common.md",
+    "scripts/container/builder/fix.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+      "name": "468 T189"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+      "name": "468 T190"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+      "name": "489 T99"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+      "name": "494 T94"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+      "name": "528 T47"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+      "name": "528 T104"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/ident.json",
+      "name": "scripts/container/builder/common.md"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-19/red-first/results.md"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
+      "name": "docs/process/feature-work.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.no_logic_covered_only"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.says_what_it_catches"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    }
+  ]
+}

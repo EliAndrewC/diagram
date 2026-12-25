@@ -106,6 +106,7 @@ const PANIC: &str = "thread 'a::b' panicked at crate_b/src/a.rs:3:5:\nrust/x.rs 
 const TEST: &str = "rust/crate_b/src/a.rs test";
 const RUN: &str = "rust-test CRATE=rust/crate_b L7R_RUST_FRESH=1";
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_repair_s_reds_are_run_by_crate_and_by_suite_each_once() {
     let suite = "HOOK TESTS FAILED: l7r-gate.sh.5 (whole log kept: /x)\n";
@@ -127,6 +128,7 @@ fn a_repair_s_reds_are_run_by_crate_and_by_suite_each_once() {
     assert_eq!(of(&both, &[]), None);
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_target_none_of_whose_reds_was_read_or_a_red_no_run_answers_runs_nothing() {
     let w = world("tip-unread", PANIC);
@@ -144,6 +146,7 @@ fn a_target_none_of_whose_reds_was_read_or_a_red_no_run_answers_runs_nothing() {
     assert_eq!(of(&w, &["rust-changed"]), None);
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_develop_repair_green_on_the_tip_is_closed_on_the_run_and_one_red_there_is_owed() {
     let w = world("tip-develop", PANIC);

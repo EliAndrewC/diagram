@@ -202,6 +202,7 @@ fn a_repair_answered_moot_holds_nothing() {
     assert_eq!(snapshots(&w).len(), ran + 1);
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.known_red_charged_once.
 #[test]
 fn a_case_an_open_repair_names_ejects_no_other_change_and_a_red_of_its_own_still_does() {
     let (w, x) = filed("on-top-case", &[]);
@@ -224,6 +225,7 @@ fn a_case_an_open_repair_names_ejects_no_other_change_and_a_red_of_its_own_still
 
 // A snapshot red for two changes, each placed by the record: the entry filed for T22 names its own unit, so the other's case, in the
 // same output, is never read as T22's.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.known_red_charged_once.
 #[test]
 fn another_change_s_case_in_the_same_red_output_is_not_the_unreverted_change_s() {
     let w = world("on-top-two");
@@ -238,6 +240,7 @@ fn another_change_s_case_in_the_same_red_output_is_not_the_unreverted_change_s()
     assert_eq!(ejected(&w), [x, z, again]);
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_red_no_change_is_named_for_is_not_bisected_over_an_unreverted_red_change() {
     let (w, x) = filed("on-top-unplaced", &[]);
@@ -254,6 +257,7 @@ fn a_red_no_change_is_named_for_is_not_bisected_over_an_unreverted_red_change() 
     );
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_bisection_runs_the_prefixes_before_the_repair_with_it_and_finds_the_red_change() {
     let (w, x) = filed("on-top-bisect", &[]);
@@ -289,6 +293,7 @@ fn halved(tag: &str) -> (World, [String; 3]) {
 
 // A mend fixed on top of an ejected repair that was never reverted: a prefix that lacks both runs with both, the repair first. With the
 // mend alone it is red, and the mend is charged for it in place of the red change behind it.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_prefix_before_an_ejected_repair_runs_with_it_and_the_mend_on_top_of_it() {
     let (w, [x, half, mend]) = halved("on-top-both");
@@ -303,6 +308,7 @@ fn a_prefix_before_an_ejected_repair_runs_with_it_and_the_mend_on_top_of_it() {
 }
 
 // Asserts DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.known_red_charged_once.
 #[test]
 fn a_repair_that_leaves_the_case_red_is_the_one_ejected_and_the_hold_stands_until_the_next() {
     let (w, x) = filed("on-top-no-cure", &[]);
@@ -349,6 +355,7 @@ fn an_ejected_repair_answered_moot_holds_nothing() {
 }
 
 // The repair mended the case and a later change broke it again: that change is ejected, the good repair stands.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.known_red_charged_once.
 #[test]
 fn a_later_change_that_breaks_the_mended_case_again_is_ejected_and_the_repair_stands() {
     let (w, x) = filed("on-top-broke", &[]);
@@ -379,6 +386,7 @@ fn cut_at_the_change(tag: &str) -> (World, String, String, String) {
     (w, module, uses, fix)
 }
 
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
 #[test]
 fn a_cut_before_the_repair_of_an_unreverted_change_is_carried_through_it_and_the_reverts_it_meets()
 {
@@ -423,6 +431,7 @@ fn raced(tag: &str) -> (World, String) {
 
 // Its second snapshot, holding the change: the same check's finding on the same file and line is the repair's - named so, nothing
 // ejected or bisected - and once the repair is in the whole tip is promoted.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.known_red_charged_once.
 #[test]
 fn a_check_s_finding_on_an_unreverted_change_s_file_and_line_is_its_repair_s_and_not_bisected() {
     let (w, x) = raced("on-top-race");
@@ -447,6 +456,7 @@ fn a_check_s_finding_on_an_unreverted_change_s_file_and_line_is_its_repair_s_and
 }
 
 // The same check finding another file in the same snapshot is that file's change's own red: placed and ejected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.known_red_charged_once.
 #[test]
 fn the_same_check_s_finding_on_another_file_is_still_its_own_change_s() {
     let (w, x) = raced("on-top-race-other");

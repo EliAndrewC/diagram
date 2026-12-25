@@ -67,6 +67,38 @@ pub fn resolve(root: &Path, rel: &str) -> PathBuf {
     root.join(found(root, rel))
 }
 
+// Where the file `rel` names stands among the features `homes`, for a reader with many to place: [`found`]'s forms, and the number form of
+// one of two features that share a number (`196-x/plan.md`). Any other path, and one of a feature not there or not told apart, is itself.
+#[must_use]
+pub fn placed(homes: &[lookup::Feature], rel: &str) -> String {
+    let (key, file) = match lookup::in_numbered(rel).or_else(|| feature_of(rel)) {
+        Some(found) => found,
+        None => rel.split_once('/').unwrap_or_default(),
+    };
+    let mut found = homes.iter().filter(|h| {
+        h.name == key
+            || h.name
+                .split_once('-')
+                .is_some_and(|(number, _)| number == key)
+    });
+    match (found.next(), found.next()) {
+        (Some(home), None) if !file.is_empty() => format!("{}/{file}", home.path),
+        _ => rel.to_owned(),
+    }
+}
+
+// Whether `said` names the file at `path`, both from the root: its path, or its number form.
+#[must_use]
+pub fn names(said: &str, path: &str) -> bool {
+    said == path
+        || feature_of(path).is_some_and(|(name, file)| {
+            let (key, at) = lookup::in_numbered(said)
+                .or_else(|| said.split_once('/'))
+                .unwrap_or_default();
+            at == file && (key == name || name.split('-').next() == Some(key))
+        })
+}
+
 // [`resolve`]'s path from `root`, `/`-joined.
 #[must_use]
 pub fn found(root: &Path, rel: &str) -> String {

@@ -31,6 +31,7 @@ fn refs(f: &Found) -> impl Iterator<Item = String> + '_ {
 }
 
 // The tree's work committed and kept: its commit, none where there is nothing to keep.
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept
 pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
     let tree = f.tree();
     if !must(tree, &["ls-files", "-u"])?.is_empty()
@@ -47,6 +48,15 @@ pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
         must(tree, &["update-ref", &name, &sha])?;
     }
     Ok(Some(sha))
+}
+
+// The git tree of the work `kept` ([`keep`]), else [`snapshot`]: what this run has just written is not staged and written again for each of
+// its questions.
+pub(super) fn tree_of(tree: &Path, kept: Option<&str>) -> Result<String, String> {
+    kept.map_or_else(
+        || snapshot(tree),
+        |sha| must(tree, &["rev-parse", &format!("{sha}^{{tree}}")]),
+    )
 }
 
 // The git tree of all `tree` holds now, new files too, its own index untouched.

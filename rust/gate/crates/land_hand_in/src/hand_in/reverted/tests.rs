@@ -20,6 +20,7 @@ fn text(two: &str, eighteen: &str) -> String {
         .collect()
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
 fn only_a_revert_of_the_code_the_work_changes_accounts_for_it() {
     let (_dir, root, _tree) = pool("reverted-lines");
@@ -57,6 +58,7 @@ fn only_a_revert_of_the_code_the_work_changes_accounts_for_it() {
     has(&told(&root, &work, &fails).unwrap(), "\"Revert\"");
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
 fn the_message_names_the_reverts_before_its_decisions() {
     assert_eq!(into_msg("s", " "), "s");

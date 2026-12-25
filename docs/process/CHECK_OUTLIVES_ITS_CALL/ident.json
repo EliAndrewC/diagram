@@ -31,13 +31,9 @@
     }
   ],
   "untested_by_design": [
-    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests.rs::a_second_grep_reads_the_first_run_s_output_and_the_session_is_told_once", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
-    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests.rs::an_edit_other_words_or_the_escape_runs_it", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
-    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests.rs::a_run_cut_or_whose_tree_moved_is_not_kept", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
-    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests.rs::a_run_its_own_format_moved_is_kept_for_the_code_it_left", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
-    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests.rs::a_revision_a_flag_and_two_checks_are_answered_too", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
-    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests.rs::the_launcher_s_own_variables_are_no_part_of_the_check", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
-    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests/detached.rs::a_check_whose_test_is_gone_ends_and_leaves_no_process", "why": "that this test's own detached run ends when the test dies, a care of the tests no card rule states"},
+    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests.rs::an_answer_from_a_kept_output_is_told_once", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
+    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs::a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
+    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs::a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
     {"tests": "rust/gate/crates/lane/src/flow/tests/cut_call.rs::a_cut_hand_in_whose_test_is_gone_ends_and_leaves_no_process", "why": "that this test's own detached run ends when the test dies, a care of the tests no card rule states"},
     {"tests": "tests/hooks/test-last-run-hooks.sh", "why": "the guard wired up as a hook, shown by what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_words.rs::a_handoff_an_earlier_attempt_named_is_among_those_of_every_attempt", "why": "which handoffs the restart review's bundle lists, not what a resumed builder is told of the last check"}

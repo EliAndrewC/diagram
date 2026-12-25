@@ -234,3 +234,37 @@ fn a_move_that_keeps_the_closing_feature_s_directory_passes_the_push_s_plan_gate
     );
     assert!(w.tree.join(SPEC).join("tasks/closed/F900.T07.md").is_file());
 }
+
+// A task built under its old reference and moved with its box still open (493 T34, built as 477 T622): its builder finds `staging` holding
+// the code and closes it by `ALREADY_BUILT=`, the box ticked under its new id with the old commit named and its plan section kept.
+#[test]
+fn a_task_moved_after_its_code_landed_closes_as_already_built() {
+    let w = World::new("flow-moved-built");
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    put(&w.tree, WORK, "the flow's work\n");
+    git(&w.tree, &["add", "-A"]);
+    git(&w.tree, &["commit", "-qm", "900 T01: the flow's work"]);
+    let code = git(&w.tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &code]);
+    let (feature, task, _) = moved_box(&w, true);
+    taken(&w, &feature, &task);
+    let var = |name: &str| match name {
+        "ALREADY_BUILT" => "landed before the move".to_owned(),
+        _ => String::new(),
+    };
+    let args = [task.clone(), feature];
+    let said = l7r_gate_land::hand_in_with(&args, &w.tree, &var);
+    handed(&said);
+    let kept = format!("{task} ticked, its plan section kept");
+    assert!(said.stdout.contains(&kept), "{}", said.stdout);
+    let tip = w.tip(STAGING);
+    let tasks = l7r_records::features::tasks::all_text_at(&w.root, &tip, "901");
+    let box_line = format!("- [x] {task} (moved from 900 T01)");
+    let ticked = tasks
+        .split("- [")
+        .find(|b| format!("- [{b}").starts_with(&box_line));
+    let named = format!("(its code: {})", &code[..10]);
+    assert!(ticked.is_some_and(|b| b.contains(&named)), "{tasks}");
+    let at = ["grep", "-h", "the flow's work, reviewed", &tip, "--", TO];
+    assert!(!git(&w.root, &at).is_empty());
+}

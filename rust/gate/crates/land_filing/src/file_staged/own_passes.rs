@@ -16,8 +16,8 @@ use std::path::Path;
 use l7r_base::log::Entry;
 use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
 
-// The days a pass is left to whatever ran it before the session's filing refuses on it.
-// PROCESS: GUESS
+// The days a pass is left to whatever ran it before the session's filing refuses on it. The day is a GUESS.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
 const FILING_WAIT_DAYS: u32 = 1;
 
 // Why the filing of `tree` stops on the session's own passes, none where it does not; `escape` is `LEDGER_ROWS_OK`'s value and `log` the

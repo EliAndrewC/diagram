@@ -15,6 +15,7 @@ use super::{freed, git, holds, occupied, refused, start, stopped_merge, text, En
 // out, because a take at a ref records it too.
 const PLAIN: [&str; 2] = ["develop", "staging"];
 
+// PROCESS: REPAIR_TREE_AT_ITS_REF.plain_hold_handed_out_again
 // For a take of `tasks` of `feature` at `at` (a repair's; a batch's fix-up's is [`merging`]): what its release of a plain hold of those tasks
 // said, the take then going on as a new handout; none where no such hold stands; or the refusal where that tree carries work.
 pub fn stale(

@@ -6,6 +6,22 @@
       "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.clock_read -->"
     },
     {
+      "file": "docs/process/measurement/part-1.md",
+      "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->"
+    },
+    {
+      "file": "rust/gate/crates/core/src/measure/time_kind.rs",
+      "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`"
+    },
+    {
+      "file": "rust/gate/crates/core/src/measure/time_kind.rs",
+      "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
@@ -43,16 +59,26 @@
     }
   ],
   "named_by": [
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+    "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/history.md",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/audits/citation-trials/522-T04.md",
     "docs/process/audits/compile-noop-threshold.md",
     "docs/process/claims-index.json",
     "docs/process/iteration-loop/part-2.md",
+    "docs/process/measurement/part-1.md",
+    "docs/process/performance-checklist.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
     "docs/records/review-ledger/2026-12-102.md",
+    "rust/gate/crates/core/src/measure/time_kind.rs",
+    "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/listed_tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time.rs",
@@ -118,6 +144,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "516 T27"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "516 T76"
     },
     {
@@ -131,6 +161,18 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "523 T04"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "528 T62"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/core/src/measure/time_kind.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/measure/src/measure.rs"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -179,6 +221,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
       "name": "451 T522"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/why.md",
+      "name": "docs/process/process-decisions/part-3.md"
     }
   ],
   "rules": [
@@ -201,6 +247,22 @@
     {
       "file": "docs/process/iteration-loop/part-2.md",
       "rule": "GATE_TIME_ATTRIBUTED.clock_read"
+    },
+    {
+      "file": "docs/process/measurement/part-1.md",
+      "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
+    },
+    {
+      "file": "rust/gate/crates/core/src/measure/time_kind.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
     {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",

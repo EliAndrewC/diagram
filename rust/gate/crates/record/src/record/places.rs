@@ -45,7 +45,7 @@ pub const DIR_VAR: &str = "L7R_RECORD_PLACES_DIR";
 pub const MOST_VAR: &str = "L7R_RECORD_PLACES_MOST";
 
 // The longest wait of a landing's push checks, in seconds: 15 minutes, as `scripts/gates/entry-gate.sh`'s.
-// PROCESS: GUESS
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 const PUSH_MOST: &str = "900";
 
 // How a call waits: its looks, its notices, its longest wait (None: no end), where it says so, and what passes the time between two looks.

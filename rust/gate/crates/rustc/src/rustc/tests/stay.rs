@@ -85,7 +85,7 @@ fn a_run_takes_one_place_for_all_its_builds_a_red_one_s_included_and_none_for_it
 }
 
 // Catches a few short builds sent to the common line, whose wait is several times the lane's.
-// Asserts COMPILER_PLACES_SHARED.one_wait_a_run.
+// Asserts COMPILER_PLACES_SHARED.one_wait_a_run and COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_few_crates_told_alone_build_in_turn_on_one_lane_place() {
     let (root, world) = two_families();
@@ -113,7 +113,7 @@ fn a_few_crates_told_alone_build_in_turn_on_one_lane_place() {
 }
 
 // Catches a long row of short builds, or a long build, let into the lane.
-// Asserts COMPILER_PLACES_SHARED.one_wait_a_run.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_long_row_of_short_builds_and_one_told_wide_are_joined() {
     assert!(few_short(&[true; 8]));

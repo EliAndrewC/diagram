@@ -113,13 +113,14 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     hand.listed.clone_from(&hand.base);
     // each is named in the resolved list, so that a resume after a refusal below holds it as a rule's
     hand.noted(&regenerated)?;
-    // its ledger rows are written into the tree before the first pass reads the ledger, and committed with the work
-    let rows = rows::written(
-        &hand.tree,
-        hand.f.feature(),
-        hand.f.tasks(),
-        hand.named.home,
-    );
+    // its ledger rows are written into the tree before the first pass reads the ledger, and committed with the work; a lost swap's
+    // carry brings the rows already in its commit, so they are written once a run
+    if hand.rows.is_none() {
+        let (feature, tasks) = (hand.f.feature(), hand.f.tasks());
+        let said = rows::written(&hand.tree, feature, tasks, hand.named.home);
+        hand.rows = Some(said);
+    }
+    let rows = hand.rows.clone().unwrap_or_default();
     // the commit is marked where every such write ran, so that the landing files none for it (`rows_filed.rs`)
     let message = rows::stamped(&message, rows.is_empty());
     Ok(Written {

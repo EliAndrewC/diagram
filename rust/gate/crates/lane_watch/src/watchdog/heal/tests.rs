@@ -59,6 +59,7 @@ fn run(owes: bool) -> Vec<Value> {
     ]
 }
 
+// Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn the_end_read_is_the_run_builder_s_in_that_tree_since_its_hold() {
     let at = |s: &str| l7r_base::iso::parse(s).unwrap();
@@ -105,6 +106,7 @@ fn the_end_read_is_the_run_builder_s_in_that_tree_since_its_hold() {
     assert_eq!(ended_in(&bare, &b1()), None);
 }
 
+// Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn a_clean_tree_with_its_report_written_is_freed_a_working_one_left_to_its_end() {
     let at = |s: &str| l7r_base::iso::parse(s).unwrap();
@@ -129,6 +131,7 @@ fn a_clean_tree_with_its_report_written_is_freed_a_working_one_left_to_its_end()
     );
 }
 
+// Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn a_tree_is_clean_where_git_lists_nothing_untracked_files_included() {
     let t = told::dir("lane-watchdog-heal-clean");
@@ -202,6 +205,7 @@ fn r521_pool() -> Vec<Value> {
     ]
 }
 
+// Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn a_repair_s_run_builder_ends_under_its_hold_s_holder() {
     let at = |s: &str| l7r_base::iso::parse(s).unwrap();
@@ -219,6 +223,7 @@ fn a_repair_s_run_builder_ends_under_its_hold_s_holder() {
     assert_eq!(heal((&r521_run(), &[]), &b2(), &yes, &after), Heal::Release);
 }
 
+// Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn a_hold_whose_repair_closed_is_freed_clean_whatever_its_end() {
     let pool = r521_pool();
@@ -254,6 +259,7 @@ fn a_hold_whose_repair_closed_is_freed_clean_whatever_its_end() {
     assert_eq!(heal((&[], &pool[..4]), &b2(), &yes, &none), Heal::Wake);
 }
 
+// Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
     let t = told::dir("lane-watchdog-heal-free-closed");
@@ -319,6 +325,7 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
 
 // A fix-up's stopped merge into `staging`, its builder gone, is no work, since the release puts it back. An unmarked merge is
 // work.
+// Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn a_tree_stopped_in_a_fix_up_s_merge_is_clean_and_an_unmarked_merge_is_not() {
     use l7r_gate_core::ci::fixtures::{commit, git};

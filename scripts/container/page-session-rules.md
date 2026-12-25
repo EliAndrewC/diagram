@@ -64,6 +64,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   question in hand, write the items you have not reached to `$L7R_CONTINUE` as a brief of the same shape (the same
   header, a `## Your items` list of just those items, the same handoff path), commit and stop; the runner starts it
   next in a fresh session.
+<!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->
 - **A feature, a task or a file in a feature is written by number**, `F498`, `F498.T09`, `F498/briefs/shared.md`, never by its path, in
   a handoff, a checks file and a continuation's brief too, even where the brief you copy has the path: they move between folders, and the
   landing refuses a new path (498 T09). No folder has such a name: `scripts/gates/l7r-gate.sh find F498/briefs/shared.md` prints the path to

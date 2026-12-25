@@ -90,6 +90,8 @@ fn one_grep_finds_what_each_ident_s_own_greps_found() {
         "ONE_RULE.carries and TWO_RULE here\nXONE_RULE.carries ONE_RULE.Carries ONE_RULE.carriesX\nONE_RULE.json twice ONE_RULE.carries, ONE_RULE.carries\n",
     );
     std::fs::write(root.join("docs/b.bin"), b"ONE_RULE.carries\0TWO_RULEX\n").unwrap();
+    // a link's text is the file's it leads to, which is read under its own name
+    std::os::unix::fs::symlink("a.md", root.join("docs/link.md")).unwrap();
     put(&root, "docs/c.md", "ONE_RULE_TWO and XTWO_RULE alone\n");
     put(&root, "docs/d.md", "x\nTWO_RULE.nothing\n");
     for name in ["ONE_RULE", "TWO_RULE"] {

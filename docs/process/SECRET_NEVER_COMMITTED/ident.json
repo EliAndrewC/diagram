@@ -1,0 +1,49 @@
+{
+  "label": "CONVENTION",
+  "summary": "No secret's value is ever committed, and the GitHub token reaches git through the environment alone",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a secret is found in a commit, or a tool is given a new secret to hold or to hand on"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": ".gitignore names development-secrets.ini, so git adds it only when forced; no check reads a commit for a secret"
+    },
+    {
+      "kind": "tool",
+      "what": "scripts/git-askpass-token.sh answers git from the environment, for scripts/sync-with-main.sh, scripts/state-sync.sh and the backup push; the archive's store.rs hands the token as a header in the environment"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/scan.sh run from the repository root: the tracked files holding a string of a known secret's form, and the commits that added a file of a secrets file's name, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/archive/src/store/tests.rs",
+      "why": "the archive's lock, copies, captures and failures, not how the token reaches git"
+    },
+    {
+      "tests": "rust/gate/crates/archive/src/store/tests/e2e.rs",
+      "why": "an empty remote's first copy and push, with no token in it"
+    },
+    {
+      "tests": "rust/gate/crates/ci/src/ci/config/tests.rs",
+      "why": "the file's form, the order of the places looked in and a missing file's words"
+    },
+    {
+      "tests": "rust/gate/crates/land_base/src/backup/tests.rs",
+      "why": "when the backup push runs, its lock, its kept entry and its log line's cause, which UNLANDED_WORK_BACKED_UP holds"
+    },
+    {
+      "tests": "rust/gate/crates/land_base/src/backup/tests/e2e.rs",
+      "why": "a failing origin and an unreadable history, not how the token reaches git"
+    }
+  ]
+}

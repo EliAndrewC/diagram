@@ -151,6 +151,7 @@ fn asked(git: &dyn Fn(&str, &[&str]) -> (i32, String)) -> Vec<String> {
     said
 }
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_clones_and_carries_as_the_real_git_does() {
     let real = asked(&|at, words| {

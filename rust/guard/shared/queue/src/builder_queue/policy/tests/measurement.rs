@@ -79,10 +79,9 @@ fn a_measurement_ranks_above_perf_and_bugfix_and_below_first_and_blocking() {
         ]
     };
     let record = |head: &str| {
-        parse(&format!(
+        policy(&format!(
             "{head}class perf{WORDS}\nclass bugfix{WORDS}\n491 first{WORDS}\n"
         ))
-        .unwrap()
     };
     let r = rank(
         &record(&format!("class measurement{WORDS}\n")),
@@ -159,10 +158,9 @@ fn a_kind_measurement_entry_below_another_is_no_departure() {
 // Asserts BUILDER_SCHEDULING_POLICY.rank_order.
 #[test]
 fn a_first_feature_s_measurement_ranks_as_first() {
-    let p = parse(&format!(
+    let p = policy(&format!(
         "class measurement{WORDS}\nclass perf{WORDS}\n500 first{WORDS}\n"
-    ))
-    .unwrap();
+    ));
     let r = rank(
         &p,
         vec![measured("461", "T84"), measured("500", "T15")],

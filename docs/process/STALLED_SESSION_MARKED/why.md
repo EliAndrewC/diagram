@@ -55,5 +55,7 @@ Nothing inside a session can report that the session has stopped, so the watch s
   down and the hourly repeat, are conventions, taken from the line of the task that added the rule. A session's turn after a wake
   runs with the watchdog down by design, and 16 of 725 such gaps ran past 10 minutes (measured 2026-12-22), so a long turn is told
   about twice a day at most. A runner is validation's or promotion's. The condition that one lives comes from the same task line
-  ("down over 10 min while the lane runs"); why a watchdog down with no runner alive goes unsaid is unexplained. The
-  reasons for the stand-in and for the stop that stands are in `docs/process/COORDINATOR_KEPT_AWAKE/`.
+  ("down over 10 min while the lane runs"); why a watchdog down with no runner alive goes unsaid is unexplained. A stop
+  that stands is said because one forgotten while the lane runs is as silent as an outage. The stand-in has no session to wake: it
+  writes what it finds as the lane's owed lines, read at the next prompt or by the session's own watchdog, which takes its lock
+  over. Its limit: an idle session is not woken by one. What the watchdog itself watches is `COORDINATOR_KEPT_AWAKE`'s.

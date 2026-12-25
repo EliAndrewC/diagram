@@ -2,6 +2,7 @@
 
 A draft for the GM's review (500 T63, 2026-12-22). Nothing reads this file, and nothing is in force until he signs it off.
 
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->
 A changeover replaces the way something works with a new way, while work goes on ([shapes.md](shapes.md)). It goes through four
 phases, and a phase's questions are answered **once, for the feature**, at the gate where that phase ends. A task answers only what
 the section "What a phase adds" gives it.

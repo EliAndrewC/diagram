@@ -1,7 +1,7 @@
 {
   "label": "RULED",
   "about": "maps",
-  "summary": "The hand-drawn settlement maps are frozen exhibits, never drawn again and never mended",
+  "summary": "The hand-drawn settlement maps are frozen exhibits, never drawn again and never judged",
   "triggers": [
     {
       "kind": "event",

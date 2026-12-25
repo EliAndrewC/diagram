@@ -4,6 +4,7 @@ use std::path::Path;
 
 use super::check_appended;
 
+// Asserts SPEC_WORKING_FILES_WHOLE.research_line_ends_at_value.
 #[test]
 fn a_research_line_carrying_an_appended_sentence_is_named_at_its_line() {
     let text = "# Tasks - feature 500 - the fix the GM named (2026-12-21 ~05:30Z): a light tree\n - the fix the GM named\n\
@@ -16,6 +17,7 @@ fn a_research_line_carrying_an_appended_sentence_is_named_at_its_line() {
     assert!(said.starts_with(want), "{said}");
 }
 
+// Asserts SPEC_WORKING_FILES_WHOLE.research_line_ends_at_value.
 #[test]
 fn a_value_alone_or_with_its_note_passes() {
     // the forms the record's task files hold: a value alone, or with a note, in two spacings

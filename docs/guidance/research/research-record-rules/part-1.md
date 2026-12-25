@@ -190,5 +190,5 @@ DEVIATIONS. A convention's modal note is written in the GM's form - *"Note: we h
 beans as larger and darker in color than they actually are, in order to make them visible on the map at this scale"* (the same request) - and ends with the real size or
 color from the record, or says in so many words that it was searched for and not found. Write the word
 the same way in the entry, the rule file, the code comment and the map's notes: since feature 183 the
-record says "a map drawing convention" wherever it used to say "a deviation for legibility", on the GM's word (2026-09-05): *"this is not a 'deviation', This is a
-map rendering convention, and we should distinguish in our write up between these."*
+record says "a map drawing convention" wherever it used to say "a deviation for legibility", on the GM's
+word (2026-09-05, the same request).

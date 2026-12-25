@@ -75,6 +75,7 @@ fn a_red_the_fix_up_s_own_delta_holds_reforms_the_candidate_without_it_and_runs_
     assert_eq!(end, Fin::Again);
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_red_staging_s_tip_no_longer_has_ends_the_batch_with_its_line_and_asks_no_fix_up() {
     let (asked, end) = walk(
@@ -101,6 +102,7 @@ fn no_re_check_where_the_fix_up_was_owed_while_the_gate_ran() {
     );
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_red_staging_s_tip_still_has_goes_on_to_the_fix_up() {
     let outs = [
@@ -188,6 +190,7 @@ fn a_red_placed_on_no_change_and_no_review_is_bisected_unless_its_content_is_no_
 // A red that names no unit, as when cargo cannot load the workspace, is never bisected, since it points at no change and a search
 // cannot find a fault that no change holds alone: one repair on the whole candidate, whose line ends the batch. A red on content no
 // change wrote still ends it first where `develop` is past the snapshot.
+// Asserts RED_BATCH_SEARCH.unnamed_red_not_split.
 #[test]
 fn a_red_that_names_no_unit_files_one_repair_on_the_whole_candidate_and_is_not_bisected() {
     let unnamed = Desc {
@@ -244,6 +247,7 @@ fn ask(of: &[&str]) -> Do {
 
 // A change is not ejected for a red `origin/main` has without it: each placed change is asked of in turn, and where the base is red
 // in every unit the batch ends with main's repair over them, nothing ejected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_placed_red_the_base_has_too_files_main_s_repair_and_ejects_nothing() {
     let mut script = asking(vec![(0, units(&["a test"])), (2, units(&["b test"]))]);
@@ -266,6 +270,7 @@ fn a_placed_red_the_base_has_too_files_main_s_repair_and_ejects_nothing() {
 }
 
 // A red the base does not have still ejects its change, and a unit the base is red in is taken off a change that has another.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn what_the_base_does_not_have_of_a_placed_red_is_ejected() {
     let on = || vec![(0, units(&["a test"])), (1, units(&["b lint", "b test"]))];
@@ -292,6 +297,7 @@ fn what_the_base_does_not_have_of_a_placed_red_is_ejected() {
 }
 
 // `staging` may have moved since the first re-check, so it is asked again before anything is ejected or bisected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_red_staging_s_tip_mended_since_its_re_check_ends_the_batch_before_any_ejection() {
     let (asked, end) = walk(

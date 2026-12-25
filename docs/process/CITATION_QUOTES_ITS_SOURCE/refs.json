@@ -15,11 +15,23 @@
     },
     {
       "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
       "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->"
     },
     {
       "file": "docs/guidance/research/research-record-rules/part-2.md",
       "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.readable_page -->"
+    },
+    {
+      "file": "rust/gate/crates/research/src/record/rules.rs",
+      "citation": "// PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
+    },
+    {
+      "file": "rust/gate/crates/research/src/record/rules.rs",
+      "citation": "// PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
     }
   ],
   "named_by": [
@@ -27,7 +39,13 @@
     "docs/guidance/research/research-doctrine.md",
     "docs/guidance/research/research-record-rules/part-2.md",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
-    "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md"
+    "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
+    "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
+    "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
+    "rust/gate/crates/research/src/record/rules.rs",
+    "rust/gate/crates/research/src/record/rules/tests.rs"
   ],
   "names": [
     {
@@ -44,7 +62,23 @@
     },
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
+      "name": "496 T26"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
+      "name": "528 T64"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/ident.json",
+      "name": "rust/gate/crates/research/src/record/rules.rs"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/ident.json",
+      "name": "rust/gate/crates/research/src/record/rules/tests.rs"
     },
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/measurements/results/2026-12-23T17-31-51Z/commands.txt",
@@ -66,11 +100,27 @@
     },
     {
       "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
       "rule": "CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted"
     },
     {
       "file": "docs/guidance/research/research-record-rules/part-2.md",
       "rule": "CITATION_QUOTES_ITS_SOURCE.readable_page"
+    },
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
+    },
+    {
+      "file": "rust/gate/crates/research/src/record/rules.rs",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
+    },
+    {
+      "file": "rust/gate/crates/research/src/record/rules/tests.rs",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
     }
   ]
 }

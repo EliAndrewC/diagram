@@ -9,20 +9,36 @@
 // A pass is tied to nothing here where it was made while the tree was free, before the log begins or under a hold naming no
 // feature, or where its transcript carries no time.
 
+use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 use serde_json::Value;
 
-// One line of the pool's log: the tree, when, and who held it from then (None: free).
+// A tree's holder from a time on: the event's place in the log, when, and who held the tree from then (None: free).
 struct Event {
-    tree: String,
+    place: usize,
     at: f64,
     hold: Option<(String, Vec<String>)>,
 }
 
-// The pool's log, read once a run.
-pub(super) struct Holds(Vec<Event>);
+// The pool's log, read once a run: each tree's events, in the log's order. By tree, since every owed pass asks (hundreds a hand-in) and
+// the trees are a few dozen where the events are tens of thousands.
+pub(super) struct Holds(BTreeMap<String, Vec<Event>>);
+
+// The events that change who holds a tree.
+const TAKES: [&str; 3] = ["take", "make", "adopt"];
+const FREES: [&str; 3] = ["release", "landed", "drop"];
+
+// Whether `line` is one of those events, told by the word after its first `"event"` key and without reading the rest: a `done` line
+// runs to tens of kilobytes, and they are most of the log.
+fn holds(line: &str) -> bool {
+    let word = line.split_once("\"event\"").map_or("", |(_, rest)| {
+        rest.trim_start_matches([' ', ':']).trim_start_matches('"')
+    });
+    let word = word.split('"').next().unwrap_or_default();
+    TAKES.contains(&word) || FREES.contains(&word)
+}
 
 // A log line's holder (`451 T285,T286`) as its feature and tasks; None for `free` and for a hold naming no feature.
 fn hold(detail: &str) -> Option<(String, Vec<String>)> {
@@ -47,30 +63,31 @@ impl Holds {
     pub(super) fn read(common: &Path) -> Self {
         let text = std::fs::read_to_string(common.join("builder-pool.log")).unwrap_or_default();
         let field = |e: &Value, k: &str| e[k].as_str().unwrap_or_default().to_owned();
-        let events = text
-            .lines()
-            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-            .filter_map(|e| {
-                let hold = match field(&e, "event").as_str() {
-                    "take" | "make" | "adopt" => hold(&field(&e, "detail")),
-                    "release" | "landed" | "drop" => None,
-                    _ => return None,
-                };
-                Some(Event {
-                    tree: field(&e, "tree"),
-                    at: l7r_base::iso::parse(&field(&e, "utc"))?,
-                    hold,
-                })
-            })
-            .collect();
-        Self(events)
+        let mut trees: BTreeMap<String, Vec<Event>> = BTreeMap::new();
+        for (place, line) in text.lines().enumerate().filter(|(_, l)| holds(l)) {
+            let Ok(e) = serde_json::from_str::<Value>(line) else {
+                continue;
+            };
+            let Some(at) = l7r_base::iso::parse(&field(&e, "utc")) else {
+                continue;
+            };
+            let hold = TAKES
+                .contains(&field(&e, "event").as_str())
+                .then(|| hold(&field(&e, "detail")))
+                .flatten();
+            let event = Event { place, at, hold };
+            trees.entry(field(&e, "tree")).or_default().push(event);
+        }
+        Self(trees)
     }
 
     // The feature and tasks holding, at `at`, the pool tree `text` names: the last event by then of a tree named there.
     pub(super) fn holder(&self, text: &str, at: f64) -> Option<(String, Vec<String>)> {
         self.0
             .iter()
-            .rfind(|e| e.at <= at && names(text, &e.tree))?
+            .filter(|(tree, _)| names(text, tree))
+            .filter_map(|(_, events)| events.iter().rfind(|e| e.at <= at))
+            .max_by_key(|e| e.place)?
             .hold
             .clone()
     }

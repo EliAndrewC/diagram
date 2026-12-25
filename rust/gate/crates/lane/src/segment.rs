@@ -85,6 +85,7 @@ pub(crate) fn cli(cwd: &Path, asks: &dyn Asks) -> Reply {
     }
 }
 
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.said_once
 // What the stages' phrases say, which no other part of the line says again.
 #[derive(Default)]
 struct Said {
@@ -281,6 +282,8 @@ fn clock(asks: &dyn Asks, utc: &str) -> Option<String> {
     asks.date(utc, "+%-I:%M")
 }
 
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart
 // The fields of the line's head, of which the built-in template makes `6 + 2doc + 1fix / 6 builders, 17 queued`: `n` the builders
 // allowed, `queued` the tasks that wait for one. `fix` is the sum of `lr`, `fu` and `cr`, the kinds of builder outside the count,
 // each of which is a field too.
@@ -578,6 +581,7 @@ fn parked(open: Option<&LastBatch>) -> usize {
         .map_or(0, Vec::len)
 }
 
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.since_first_entry
 // When the open batch `batch` started: the earliest entry of its hand-ins into a batch ([`entered`]), from the lane's log `lines`
 // (newest first).
 fn validating_since(lines: &[&str], batch: &Value) -> Option<String> {

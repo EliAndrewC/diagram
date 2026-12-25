@@ -29,6 +29,7 @@ fn homes(dir: &Path) -> Homes {
 }
 
 // NOW is 14:00:00Z on the hour.
+// Asserts TASK_USAGE_LOGGED.week_and_hours_logged.
 #[test]
 fn each_finished_hour_has_one_line_of_its_tokens_by_source_and_model() {
     let dir = TempDir::new("usage-sources");
@@ -135,6 +136,7 @@ fn each_finished_hour_has_one_line_of_its_tokens_by_source_and_model() {
     );
 }
 
+// Asserts TASK_USAGE_LOGGED.filled_and_marked.
 #[test]
 fn the_hours_before_the_first_sweep_are_filled_in_from_the_oldest_transcript_on() {
     let dir = TempDir::new("usage-sources-fill");

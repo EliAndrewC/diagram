@@ -26,7 +26,8 @@
 //                                           feature, but none of another open task (`left.rs`)
 // ledger-owed --write-plan-reviews [--landing <feature dir> --tasks "<ids>"]
 //                                           append the row of each owed plan review that recorded its verdict, but
-//                                           none of another open task (`left.rs`)
+//                                           none of another open task (`left.rs`); with `--write` beside it, that
+//                                           write follows in the same run, so the log and the ledger are read once
 // ledger-owed ... --refuse [--landing <feature dir> --tasks "<ids>"]
 //                                           exit 1 while any is unanswered: the push, or with --landing a landing's
 //                                           first pass. Another open task's passes are left (`left.rs`). For the lane
@@ -41,6 +42,7 @@
 //
 // The escape of the push and of the session's filing is `LEDGER_ROWS_OK="<reason>"` in its environment, each use recorded.
 
+mod facts;
 mod left;
 mod on_staging;
 mod own_commit;
@@ -56,6 +58,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use l7r_records::ledger::MEASURED_HEADING;
 use serde_json::{Map, Value};
 
 use super::ledger::raised;
@@ -359,27 +362,46 @@ struct Opts<'a> {
     filing: bool,
 }
 
-// `ledger-owed`, its arguments read.
+// `ledger-owed`, its arguments read; what the run learned of the owed passes' transcripts is kept for the next (`facts.rs`).
 fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     let ledger = env.at(o.ledger);
+    // the ledger is `docs/records/review-ledger/`, so the repository is three up
+    let repo = resolve(&ledger)
+        .parent()
+        .and_then(Path::parent)
+        .and_then(Path::parent)
+        .map(Path::to_path_buf)
+        .unwrap_or_default();
+    // the transcripts' directory as given, not joined to the working directory: the kept costs record each transcript's path as it
+    // stands under this one, relative where this one is
+    let transcripts = py_path(o.transcripts);
+    // one index of each agent's transcript for the whole run, since listing them all takes most of its time
+    let mut found = settle::Transcripts::with_facts(&transcripts, env.kept_file());
+    let said = answered(o, env, (&ledger, &repo), &mut found);
+    found.facts.keep();
+    said
+}
+
+// The passes of the log that no row of the ledger answers.
+fn still_owed(
+    o: &Opts,
+    env: &Env,
+    ledger: &Path,
+    found: &mut settle::Transcripts,
+) -> Result<Vec<Pass>, String> {
     let log = if o.log.is_empty() {
         env.default_log()
     } else {
         env.at(o.log)
     };
-    // the transcripts' directory as given, not joined to the working directory: the kept costs record each transcript's path as it
-    // stands under this one, relative where this one is
-    let transcripts = py_path(o.transcripts);
-    // one index of each agent's transcript for the whole run, since listing them all takes most of its time
-    let mut found = settle::Transcripts::new(&transcripts);
     let kept_file = env.kept_file();
     let passes = settle::distinct_owned(settle::costed(
         settle::load_passes(&log)?,
-        &mut found,
+        found,
         kept_file.as_deref(),
     )?);
     let text = if ledger.exists() {
-        l7r_records::ledger::folder::read(&ledger)
+        l7r_records::ledger::folder::read(ledger)
             .map_err(|e| format!("{}: {e}", ledger.display()))?
     } else {
         String::new()
@@ -388,79 +410,120 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         .into_iter()
         .filter(|p| pick::dated_before(p, o.before))
         .collect();
-    let owed = trace::told(owed, &mut found)?;
-    // the ledger is `docs/records/review-ledger/`, so the repository is three up
-    let repo = resolve(&ledger)
-        .parent()
-        .and_then(Path::parent)
-        .and_then(Path::parent)
-        .map(Path::to_path_buf)
-        .unwrap_or_default();
-    let lane = o.refuse && env.lane.runs(&repo);
+    trace::told(owed, found)
+}
+
+// What the run was asked, answered: the write of the rows, or the refusal, the listing or the notice of those owed.
+fn answered<'a>(
+    o: &Opts,
+    env: &Env,
+    (ledger, repo): (&Path, &'a Path),
+    found: &mut settle::Transcripts<'a>,
+) -> Result<Reply, String> {
+    let owed = still_owed(o, env, ledger, found)?;
+    let lane = o.refuse && env.lane.runs(repo);
     let landing = landing_of(o, env, lane);
     // a landing's, the lane's or a filing's refusal reads `staging`'s rows too: a row that a landing files goes there, never onto
     // main, and the session's tree can stand behind it
     let owed = if o.refuse && (lane || o.filing || !o.landing.is_empty()) {
-        on_staging::still_owed(owed, &repo)?
+        on_staging::still_owed(owed, repo)?
     } else {
         owed
     };
-    if o.plan_reviews {
-        // another open task's plan review is left to that task's own hand-in (`left.rs`); the note names only the plan reviews
-        // left, since the refusal's own note names the rest
-        let reviews: Vec<Pass> = owed
-            .iter()
-            .filter(|p| field(p, "subject").is_some_and(|s| s.starts_with(rows::PLAN_REVIEW)))
-            .cloned()
-            .collect();
-        let (kept, whose) = left::split(&reviews, &repo, &mut found, &landing);
-        let made = rows::plan_review_rows(&kept, &mut found, &repo)?;
-        if !made.is_empty() {
-            for row in &made {
-                write_row(&ledger, row)?;
-            }
+    let (owed, reviews_said) = if o.plan_reviews {
+        let (left, said) = reviews_written(env, &owed, (ledger, repo), found, &landing)?;
+        if o.write.is_empty() {
+            return Ok(reply(said, String::new(), 0));
         }
-        record_usage(env, outcome(made.is_empty()));
-        return Ok(reply(
-            format!(
-                "ledger-owed: {} plan review row(s) written\n{}",
-                made.len(),
-                left::note(&whose)
-            ),
-            String::new(),
-            0,
-        ));
-    }
+        (left, said)
+    } else {
+        (owed, String::new())
+    };
     if !o.write.is_empty() {
-        return write_owed(o, env, &owed, (&ledger, &repo), &mut found);
+        let mut wrote = write_owed(o, env, &owed, (ledger, repo), found)?;
+        wrote.stdout.insert_str(0, &reviews_said);
+        return Ok(wrote);
     }
     // the refusal, the listing and a commit's notice all leave an open task's pass to that task (`left.rs`). A listing that named
     // such a row as owed would send the session to `WRITE=`, which refuses it.
-    let (kept, mut note) = kept_of(o, env, &owed, (&repo, &mut found), &landing, lane);
+    let (kept, mut note) = kept_of(o, env, &owed, (repo, found), &landing, lane);
     let owed = if o.refuse {
         kept
     } else {
-        // a recorded plan review that is nobody's to hand in is written by the next filing, never by `WRITE=`, so the listing only
-        // counts it
-        let mut listed = Vec::new();
-        let mut pushed = 0;
-        let mut records = rows::Records::default();
-        for p in kept {
-            if rows::recorded_plan_review_in(&p, (&mut found, &mut records), &repo)? {
-                pushed += 1;
-            } else {
-                listed.push(p);
-            }
-        }
-        settle::keep_learned(&mut found, kept_file.as_deref());
-        if pushed > 0 {
-            let _ = writeln!(note, "ledger-owed: {pushed} recorded plan review row(s) the next filing writes (make file-staged's --write-plan-reviews, 486 T09; 451 T231)");
-        }
+        let (listed, said) = to_list(kept, repo, found, env)?;
+        note += &said;
         listed
     };
     if owed.is_empty() {
         return Ok(reply(note, String::new(), 0));
     }
+    let said = owed_lines(o, &owed);
+    // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
+    Ok(if o.refuse {
+        reply(note, said, 1)
+    } else {
+        reply(note + &said, String::new(), 0)
+    })
+}
+
+// The plan reviews' rows written, each one another open task's left to that task's own hand-in (`left.rs`): what they leave owed for a
+// write beside them, and what is said. The note names only the plan reviews left, since the refusal's own note names the rest.
+fn reviews_written<'a>(
+    env: &Env,
+    owed: &[Pass],
+    (ledger, repo): (&Path, &'a Path),
+    found: &mut settle::Transcripts<'a>,
+    landing: &left::Landing,
+) -> Result<(Vec<Pass>, String), String> {
+    let reviews: Vec<Pass> = owed
+        .iter()
+        .filter(|p| field(p, "subject").is_some_and(|s| s.starts_with(rows::PLAN_REVIEW)))
+        .cloned()
+        .collect();
+    let (kept, whose) = left::split(&reviews, repo, found, landing);
+    let made = rows::plan_review_rows(&kept, found, repo)?;
+    for row in &made {
+        write_row(ledger, row)?;
+    }
+    record_usage(env, outcome(made.is_empty()));
+    let said = format!(
+        "ledger-owed: {} plan review row(s) written\n{}",
+        made.len(),
+        left::note(&whose)
+    );
+    let table = format!("{MEASURED_HEADING}\n{}\n", made.join("\n"));
+    Ok((settle::unanswered(owed, &table)?, said))
+}
+
+// The passes a listing names, and the note of those it only counts.
+fn to_list(
+    kept: Vec<Pass>,
+    repo: &Path,
+    found: &mut settle::Transcripts,
+    env: &Env,
+) -> Result<(Vec<Pass>, String), String> {
+    // a recorded plan review that is nobody's to hand in is written by the next filing, never by `WRITE=`, so the listing only
+    // counts it
+    let mut listed = Vec::new();
+    let mut pushed = 0;
+    let mut records = rows::Records::default();
+    for p in kept {
+        if rows::recorded_plan_review_in(&p, (&mut *found, &mut records), repo)? {
+            pushed += 1;
+        } else {
+            listed.push(p);
+        }
+    }
+    settle::keep_learned(found, env.kept_file().as_deref());
+    let mut note = String::new();
+    if pushed > 0 {
+        let _ = writeln!(note, "ledger-owed: {pushed} recorded plan review row(s) the next filing writes (make file-staged's --write-plan-reviews, 486 T09; 451 T231)");
+    }
+    Ok((listed, note))
+}
+
+// The lines that name the owed passes, their count first.
+fn owed_lines(o: &Opts, owed: &[Pass]) -> String {
     let mut said = format!("ledger-owed: {} check pass(es) have no row in docs/records/review-ledger.md's measured table - write them from each agent's reply: make ledger-owed WRITE=\"<where you recorded what you did>\"; or add each by hand, filling the ?s:\n", owed.len());
     // PROCESS: GUARD_MESSAGE_TERSE.list_capped
     // Under `--brief` the notice is the count, the first row and the command for the rest: a commit shows it each time, and every
@@ -484,12 +547,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         );
     }
     said += "  (its cost cells: `make review-cost`; the push refuses until each pass has its row, or LEDGER_ROWS_OK=\"<reason>\")\n";
-    // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
-    Ok(if o.refuse {
-        reply(note, said, 1)
-    } else {
-        reply(note + &said, String::new(), 0)
-    })
+    said
 }
 
 // The owed passes a reader counts, and the note of those it leaves (`left.rs`):

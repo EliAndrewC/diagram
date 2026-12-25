@@ -46,6 +46,7 @@ const AGENT_TOOLS: [&str; 2] = ["Agent", "Task"];
 
 // The fields of a line over `range` (a moment past its start, up to its end), or none where no turn falls in it. `fix_round` is
 // whether a close-out sent the task's builders.
+// PROCESS: TASK_USAGE_LOGGED.spend_by_rule
 pub fn fields(
     agents: &[Agent],
     range: (f64, f64),

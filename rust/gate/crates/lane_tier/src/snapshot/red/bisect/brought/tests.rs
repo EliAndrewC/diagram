@@ -5,6 +5,7 @@ use super::{cases, fewer};
 
 const UNIT: &str = "rust/gate/crates/checks test";
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.absence_not_charged.
 #[test]
 fn a_run_shows_less_red_only_where_it_names_some_of_the_whole_s_cases_and_hides_none() {
     let said = |tests: &[&str]| {

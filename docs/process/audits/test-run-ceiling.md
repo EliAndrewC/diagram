@@ -14,6 +14,7 @@ covers: CEILING
 covers: STALL_S
 ---
 
+<!-- PROCESS: COMPILER_RUNS_SUPERVISED.overlong_run_killed -->
 461 T107 (`rust/gate/crates/rustc/src/rustc/alive.rs`, `rust/gate/crates/rustc/src/rustc/cover.rs`, `rust/gate/crates/lane_watch/src/wake.rs`):
 batch 461-4's gate ran the lane crate's coverage test binary for 4 h 51 min (06:42Z to 11:33Z 2026-11-28) with two test threads
 hung, and neither the lane nor the coordinator learned of it until the GM asked how it was going, the lane idle since 3am (2026-11-28; his words stand in `specs/461-landing-lane/request.md`, "The sketch the GM called "very sensible" (the session's words, 2026-11-27, not his)", its 2026-11-28 note on the hung test). Both knobs are GUESSes chosen by the task's builder: CEILING at 1.2

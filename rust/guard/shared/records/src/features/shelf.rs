@@ -9,6 +9,7 @@
 //
 // A feature in the flat layout has no folder to change, and stays where it is until the one move of 498 T13. A task's own file is moved by
 // its tick, its withdrawal and its eject (`task_view::close`).
+// PROCESS: FEATURE_NAMED_BY_NUMBER.folder_follows_state
 
 use std::collections::BTreeSet;
 use std::path::Path;

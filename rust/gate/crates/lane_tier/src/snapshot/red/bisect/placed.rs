@@ -24,6 +24,7 @@ use crate::tier::DEVELOP_RED;
 
 // The placed `units` that are `develop`'s own, their one repair owed; none of them where `develop` does not show them. Nothing at all
 // where a fix on `staging` names the red meanwhile, its line said: the snapshot's red ends there.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first
 pub(in crate::snapshot::red) fn develops(
     t: &Tier,
     snap: &Snap,

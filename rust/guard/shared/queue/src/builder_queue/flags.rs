@@ -37,7 +37,7 @@ pub fn flag(
         kind: "build-half".to_owned(),
         ..e.clone()
     };
-    format!("{pad}FLAG: {t} is typed fix but names a new mechanism ({what}), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then\n{pad}  {}\n{pad}  or, where the test misreads the line (a quoted refusal phrase, `make -C`):\n{pad}  {} SIZING_OK=\"<why, two words or more>\"\n", half.command(key), e.command(key))
+    format!("{pad}FLAG: {t} is typed fix but names a new mechanism ({what}), which KIND=fix refuses. Retype its line in queue.txt build-half (its closing half is offered once that is handed in), then\n{pad}  {}\n{pad}  or, where the test misreads the line (a quoted refusal phrase, `make -C`):\n{pad}  {} SIZING_OK=\"<why, two words or more>\"\n", half.command(key), e.command(key))
 }
 
 // [`flag`] for entry `i` of `b`, read from its open boxes; only an entry not yet in flight, built or landed is flagged.

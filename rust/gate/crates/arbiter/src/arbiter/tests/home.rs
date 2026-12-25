@@ -25,6 +25,7 @@ pub(super) fn accept() -> Value {
     json!({"ruling": "accept", "why": "fine", "reviewer": "upheld"})
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature.
 #[test]
 fn a_trigger_naming_its_feature_by_path_is_refused_and_nothing_is_written() {
     let root = clone_at("home-path");
@@ -78,6 +79,7 @@ fn a_trigger_naming_its_feature_by_path_is_refused_and_nothing_is_written() {
     assert!(!d.join("plan-review.json").exists());
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature.
 #[test]
 fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
     let root = clone_at("home-filed");
@@ -185,6 +187,7 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
     );
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature.
 #[test]
 fn an_ask_is_filed_under_its_feature_or_refused() {
     let root = clone_at("home-ask");
@@ -250,6 +253,7 @@ fn an_ask_is_filed_under_its_feature_or_refused() {
 
 // An ask that names no feature is refused where the active one is closed: its ruling's open fix would be filed in the closed feature's
 // `arbiter.jsonl` and hold that folder back from filing. A filed ask says the feature it went to.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature.
 #[test]
 fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_feature() {
     let root = clone_at("home-ask-closed");
@@ -289,6 +293,7 @@ fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_fea
 
 // An ask given its feature (`--feature`, `make arbiter-ask F=`) is filed, bundled and ruled there, so that its open fix holds that
 // feature's ticks alone. In the active feature it would refuse every tick of work it has nothing to do with.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature.
 #[test]
 fn an_ask_given_its_feature_is_filed_and_ruled_there_never_in_the_active_one() {
     let root = clone_at("home-ask-given");
@@ -675,6 +680,7 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
 
 // A lane batch's ask goes to the lane's record where the tree has one, not to the active feature: asked in the lane's tree, recorded
 // in the coordinator's lane feature.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature.
 #[test]
 fn a_lane_batch_s_ask_is_ruled_in_the_lane_s_feature() {
     let (_held, m, coord, check) = coordinator_and_check("t36-lane");

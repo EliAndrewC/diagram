@@ -43,6 +43,7 @@ pub struct Keys<'a> {
     pub entries: &'a BTreeMap<String, Entry>,
 }
 
+// PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build
 // A note's refusals, `place` naming it (`<page> note <key>`).
 #[must_use]
 pub fn note_refusals(place: &str, body: &str, keys: &Keys) -> Vec<String> {
@@ -139,6 +140,7 @@ fn key_refusals(place: &str, shown: &str, keys: &Keys) -> Vec<String> {
     out
 }
 
+// PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build
 // A registry entry's refusals (rows 16 and 19).
 #[must_use]
 pub fn entry_refusals(key: &str, entry: &Entry, canon: &BTreeSet<String>) -> Vec<String> {
@@ -157,6 +159,7 @@ pub fn entry_refusals(key: &str, entry: &Entry, canon: &BTreeSet<String>) -> Vec
     out
 }
 
+// PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build
 // A question fragment's refusals (rows 45, 46 and 57), `place` its file.
 #[must_use]
 pub fn fragment_refusals(place: &str, fragment: &str) -> Vec<String> {

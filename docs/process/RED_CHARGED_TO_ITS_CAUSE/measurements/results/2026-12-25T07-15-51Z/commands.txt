@@ -1,0 +1,2 @@
+# at f7b9607b3b, 2026-12-25T07-15-51Z; the logs are in the common git directory and not versioned
+python3 -I docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/charged.py "$(git rev-parse --path-format=absolute --git-common-dir)" 2026-11-28 2026-12-25T07:15

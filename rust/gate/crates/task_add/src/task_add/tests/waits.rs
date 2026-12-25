@@ -6,6 +6,7 @@ use l7r_gate_core::ci::fixtures::put;
 use super::{landed, quick_repo, words};
 use crate::tests::env_of;
 
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
 #[test]
 fn a_waits_clause_no_tool_can_read_is_refused_with_the_forms_and_a_list_is_filed() {
     let (_dir, root) = quick_repo("task-add-waits");
@@ -38,6 +39,7 @@ fn a_waits_clause_no_tool_can_read_is_refused_with_the_forms_and_a_list_is_filed
 }
 
 // A wait until a UTC time ahead is filed as written; one past, or on a performance task, is refused with the forms.
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
 #[test]
 fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused() {
     let (_dir, root) = quick_repo("task-add-waits-time");

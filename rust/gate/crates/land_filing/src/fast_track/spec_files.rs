@@ -1,3 +1,4 @@
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike
 // Two commits merged by the spec files' own rules, where git's text merge would stop or go wrong. A tick archives its tasks' boxes and
 // plan sections; a task the other side filed after the last of them is then a text conflict in that feature's tasks.md and plan.md,
 // though the two changes have nothing to do with each other. The rules, the carry's own:

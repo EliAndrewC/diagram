@@ -4,16 +4,26 @@
   "values": [
     {"name": "AGENT_STALE_S", "value": 300, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"},
     {"name": "AGENT_RECENT_S", "value": 172800, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"},
-    {"name": "AGENT_TICK_S", "value": 30, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"}
+    {"name": "AGENT_TICK_S", "value": 30, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"},
+    {"name": "STALL_SECS", "value": 600, "date": "2026-11-23", "measurement": 1, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs:STALL_SECS"},
+    {"name": "RECHECK_SECS", "value": 60, "date": "2026-11-23", "measurement": null, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:RECHECK_SECS"},
+    {"name": "WAIT_SECS", "value": 2400, "date": "2026-11-23", "measurement": null, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:WAIT_SECS"}
   ],
   "triggers": [
     {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 1 agent reported as stalled that then went on by itself, each taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS)"},
-    {"kind": "event", "case": "a stalled agent found by hand that neither the prompt nor a running watch reported"}
+    {"kind": "event", "case": "a stalled agent found by hand that neither the prompt, a running watch nor the idle check reported"},
+    {"kind": "event", "case": "a builder the idle check named as stalled while it was at work"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/guard/run_state/src/guards/agent_stall_hooks.rs finds the stalls and reports them at a prompt; its watch, pending and ack modes run through scripts/hooks/agent-stall-hooks.sh"}
+    {"kind": "tool", "what": "rust/guard/run_state/src/guards/agent_stall_hooks.rs finds the stalls and reports them at a prompt; its watch, pending and ack modes run through scripts/hooks/agent-stall-hooks.sh"},
+    {"kind": "tool", "what": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs finds the stalled builders and the idle check beside it, idle.rs, names them"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the guard log's agent-stall reports since the last run, each agent's transcript read for a record written after its report; recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs", "why": "the idle check's block over open tasks and when it is silent, which are SESSION_SET_DOWN_CHECKED's"},
+    {"tests": "tests/hooks/test-set-down-hooks.sh", "why": "the set-down guard's suite, SESSION_SET_DOWN_CHECKED's behavior; a stalled builder is tested in Rust, in tests/stalls.rs"},
+    {"tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs::the_status_probe_says_each_builder_working_or_stalled", "why": "make builder-status's own reading, which no rule of the card holds yet; a filed task places it"}
   ]
 }

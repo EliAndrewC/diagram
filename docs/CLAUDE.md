@@ -1,5 +1,8 @@
 # `docs/` - the project's documentation, one folder a kind
 
+<!-- PROCESS: FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open, FOLDER_GUIDE_IS_AN_INDEX.kept_where_needed -->
+<!-- PROCESS: FOLDER_GUIDE_IS_AN_INDEX.given_where_names_do_not_tell -->
+<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind -->
 Each folder below has its own index: read it before you write there, and add a line to it with a new file. A folder with the name of
 an `.md` beside it (`gm-rulings/` beside `gm-rulings.md`) holds that file's parts, listed in the file. A document points to what
 another holds and does not copy it.

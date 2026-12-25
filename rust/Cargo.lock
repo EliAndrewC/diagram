@@ -996,6 +996,7 @@ dependencies = [
  "l7r_gate_task_tree",
  "l7r_lane",
  "l7r_lane_facts",
+ "l7r_queue",
  "l7r_records",
  "serde_json",
 ]

@@ -60,7 +60,7 @@ struct Walk<'a> {
     reads: Reads,
     trees: Vec<Tree>,
     listed: BTreeSet<String>,
-    holds: BTreeSet<String>,
+    holds: Vec<pool_hold::Held>,
     // The tasks handed in, their box open, owed their tick or promotion; and those left open to their rests.
     owed: BTreeSet<String>,
     left: BTreeMap<String, Left>,
@@ -73,6 +73,7 @@ struct Walk<'a> {
     steps: BTreeSet<String>,
 }
 
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held
 // The run list's tasks queued for a builder (the module's doc), in its order, over the clone `clone` and its logs' reading `logs`;
 // where no run list stands, the ranking's ready tasks ([`ready`]).
 #[must_use]
@@ -104,10 +105,9 @@ pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> 
         clone,
         trees: l7r_base::builder_pool::read(common),
         listed: list.tasks.iter().cloned().collect(),
-        holds: super::passed::holds(common)
+        holds: super::passed::holds(clone, common)
             .into_iter()
             .chain(pool_hold::reviewer::read(clone))
-            .map(|h| h.name)
             .collect(),
         owed: owed.iter().map(on_main::Owed::name).collect(),
         left: left.into_iter().map(|l| (l.name(), l)).collect(),
@@ -225,11 +225,14 @@ impl Walk<'_> {
             };
             lined::joined(&[bare], &f.facts).remove(0)
         };
+        let over = |t: &String| pool_hold::holding(&holds, &format!("{key} {t}"));
+        // the session's own work is a step of its own, not a hold: what waits on it clears
+        let own = |h: &pool_hold::Held| h.on == [pool_hold::on::SESSION];
+        step |= entry.tasks.iter().filter_map(over).any(own);
         if step {
             self.steps.insert(name.to_owned());
         }
-        let held = |t: &String| holds.contains(&format!("{key} {t}"));
-        if entry.tasks.iter().any(held) {
+        if entry.tasks.iter().filter_map(over).any(|h| !own(h)) {
             return None;
         }
         let mut on: Vec<String> = entry.waits.iter().map(|w| full(key, w)).collect();

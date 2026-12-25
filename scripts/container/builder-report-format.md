@@ -31,6 +31,7 @@ names the handoff.
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held -->
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named -->
+<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->
 The file, in this FIXED FORMAT (agenda item 14, measured 2026-11-26 on 38 reports) - these fields, this order, a field with nothing to say written `none`:
  STATE: one line - the task and what it now does; `STOP POINT met` | `NOT met: <what is open>` | `stopped before building: <why>`; the tree; a `stopped before building` for any reason but `already built` holds the task off the run list (499 T73, the lane crate's `dispatch/run/early.rs`) until the time it names as `not before <YYYY-MM-DDTHH:MMZ>` or the task or lane repair it names as `until <feature> T<n> lands` or `until r<n> lands`, else for four hours - write whichever is so in this line; the hand-in's outcome if your block says HAND IN (`handed in: <the done ref> <its commit>` | `refused: <each reason, verbatim>` | `conflict: <the paths>`), else "nothing staged or committed"; the handoff file's absolute path if you wrote one.
  BUILT: at most 8 bullets of at most 400 characters - the cause as proved, the rule as built, each deviation from the brief with its reason, each defect fixed in passing. A figure the session will repeat to the GM is given; what the plan section says at length is not repeated.
@@ -42,7 +43,7 @@ The file, in this FIXED FORMAT (agenda item 14, measured 2026-11-26 on 38 report
  CLAIMS: `none owed, none touched`, or the keys touched or restated, what `make claims-owed` lists, and the bundle's path.
  COMMIT: handed in, `make builder-done`'s next-dispatch line as it printed it, and nothing else; otherwise the tree; each NEW (untracked) file or directory by path; `modified: <n> tracked files` (not listed: `git add -u` takes them); a file to leave out, with why; words the commit message must carry.
  FOR THE SESSION: one line for each thing the session must do, decide or know that no other field says - a command to run after the landing, a section not to edit again, words to confirm, a friction for the parallel-work notes, a note addressed to it. A task built inside yours is none of these: the hand-in ticked it (494 T79). No cap.
- CANDIDATES: one line for each thing you found and left, which YOU FILED from your tree (`make task-add F=<feature> TITLE="..."`, 451 T289: its id is one no other worktree of the repository can take) - `filed: T<n>`, then its title with its paths and figures. One the command refused is `NOT filed: <its refusal>`, then the title. No cap.
+ CANDIDATES: one line for each thing you found and left, which YOU FILED from your tree (`make task-add F=<feature> TITLE="..."`, 451 T289: its id is one no other worktree of the repository can take) - `filed: <its id>` (`T<n>` of your feature, or `S<n>`, a standalone task), then its title with its paths and figures. One the command refused is `NOT filed: <its refusal>`, then the title. No cap.
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unused_left_out -->
 <!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named -->
 No other section in the file: no "how to test", no list of modified paths, no passing check, no restatement of the plan section.

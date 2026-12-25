@@ -22,6 +22,10 @@
       "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->"
     },
     {
+      "file": "docs/process/process-format.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.source_notes_named -->"
+    },
+    {
       "file": "rust/gate/crates/task_base/src/run_held.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
     },
@@ -52,6 +56,22 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/alive.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/built.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.built_already_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/built.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.built_already_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/built.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.built_already_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.source_notes_named"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/repair_fit.rs",
@@ -170,19 +190,36 @@
     ".claude/agents/builder.md",
     "Makefile",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
+    "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/CLAUDE.md",
+    "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/refs.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
+    "docs/process/BUILDER_CONTEXT_CAP/history.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+    "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/why.md",
     "docs/process/audits/citation-trials/502-T63.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-7.md",
+    "docs/process/process-format.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -196,13 +233,17 @@
     "rust/gate/crates/task_base/src/run_held/held_tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/alive.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/built.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
     "rust/gate/crates/task_brief/src/builder_brief/repair_fit.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/alive.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/built.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/cap.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/sources.rs",
     "rust/guard/session/src/guards/builder_brief_hooks.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/tests/agent.rs",
@@ -296,7 +337,23 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T159"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T314"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T333"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "477 T386"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T410"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
@@ -308,11 +365,23 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T586"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "477 T598"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "477 T611"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "481 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "485 T123"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
@@ -328,6 +397,10 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "501 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "501 T68"
     },
     {
@@ -337,6 +410,10 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "502 T99"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "528 T55"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
@@ -361,10 +438,6 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/arbiter.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/built.rs"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
@@ -413,10 +486,6 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/sources.rs"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
@@ -1764,6 +1833,14 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
+      "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
+      "name": "docs/records/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
       "name": "scripts/container/builder"
     }
   ],
@@ -1778,6 +1855,18 @@
     },
     {
       "file": "Makefile",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/CLAUDE.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/why.md",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {
@@ -1837,6 +1926,10 @@
       "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {
+      "file": "docs/process/process-format.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.source_notes_named"
+    },
+    {
       "file": "rust/gate/crates/task_base/src/run_held.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
     },
@@ -1863,6 +1956,14 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/alive.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/built.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.built_already_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.source_notes_named"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/repair_fit.rs",
@@ -1893,6 +1994,10 @@
       "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/built.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.built_already_refused"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/cap.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.block_short"
     },
@@ -1903,6 +2008,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/sources.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.source_notes_named"
     },
     {
       "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",

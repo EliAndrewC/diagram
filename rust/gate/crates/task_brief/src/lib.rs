@@ -3,6 +3,7 @@
 pub mod builder_brief;
 pub mod builder_done;
 pub mod builder_queue;
+pub mod feature_rank;
 pub mod pool_hold;
 
 use l7r_gate_task_base::run_held;

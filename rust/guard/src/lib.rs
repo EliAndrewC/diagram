@@ -341,6 +341,7 @@ mod tests {
         }
     }
 
+    // Asserts HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused.
     // Every guard has its suite: `make hooks-test` finds a guard by its link in `tests/hooks/`, so a guard with no link runs no suite
     // and is not named as one without a test.
     #[test]

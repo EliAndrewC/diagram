@@ -79,3 +79,11 @@
 - **Rejected**: waiting for 490 T14: the measure goes unread until it lands; moving `since`: the trigger still counts only
   `(make land)` subjects, so no `since` makes it owed.
 - **Reopens**: 490 T14 landing.
+
+## The hand count dropped, the trigger counting by itself (2026-12-25, 528 T65)
+
+- **Weighed**: the hand count of the entry above, reopened since 490 T14 landed, against the count `make process-owed` now makes.
+- **Taken**: `remeasured` by that count, for the reason why.md gives, read on `develop`, as the tool reads it
+  (`WORK_COMPARED_WITH_DEVELOP`), where the card said `origin/main`.
+- **Rejected**: the hand count kept beside it: it reads one commit subject, and so misses each box ticked another way.
+- **Reopens**: `make process-owed` names no landings owed though 100 tasks have landed since the last line's base.

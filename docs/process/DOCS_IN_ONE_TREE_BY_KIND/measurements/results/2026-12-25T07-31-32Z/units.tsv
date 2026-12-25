@@ -1,0 +1,71 @@
+records	2026-11-25/talk-measures	present
+records	2026-11-26/builder-brief-replay	absent
+records	2026-11-26/carry-replay	present
+records	2026-11-26/feature-unify	present
+records	2026-11-26/report-format	present
+records	2026-11-26/test-run-split	present
+records	2026-11-27/builder-brief-clone	absent
+records	2026-11-27/edit-hook	present
+records	2026-11-27/t536-record-readers	present
+records	2026-11-27/tree-idle	present
+records	2026-11-30/461-t243-like-restated	present
+records	2026-12-01/470-t10-brief-sizing-week	absent
+records	2026-12-12/483-t31	present
+records	2026-12-15/477-t577-merge-stops	present
+records	2026-12-16/477-t658-format-reds	absent
+records	2026-12-16/477-t672-first-attempt-reds	present
+records	2026-12-16/rust-opt-level-0	present
+records	2026-12-18/489-t70-own-crate-selection	present
+records	2026-12-18/489-t82-task-reviews	absent
+records	2026-12-18/489-t90-reviews-after-clear	absent
+records	2026-12-18/489-t93-fixed-cost	absent
+records	2026-12-18/494-t16-shared-guard-split	present
+records	2026-12-22/501-t89-dead-units	present
+records	2026-12-22/502-t44-checks-state-lock	present
+records	2026-12-23/502-t47-cut-waits	present
+records	2026-12-23/511-t22-priority-scripts	present
+records	2026-12-23/516-t01-hand-in-steps	present
+records	2026-12-24/498-t38-lane-hold	present
+records	2026-12-24/501-t24-builder-memory	present
+records	2026-12-24/519-t35-two-crate-cuts	present
+records	2026-12-24/word-origin	present
+own folder	2026-11-25/ctxcap	present
+own folder	2026-11-26/builder-brief-replay	present
+own folder	2026-11-26/escalation-levers	present
+own folder	2026-11-26/plan-review-rounds	present
+own folder	2026-11-27/builder-brief-clone	present
+own folder	2026-11-27/hung-test-runs	present
+own folder	2026-11-27/land-test-time	present
+own folder	2026-11-27/plan-reads	present
+own folder	2026-11-27/prewarm-keys	present
+own folder	2026-11-27/t278-variants	present
+own folder	2026-11-27/t387-hold-writes	present
+own folder	2026-11-27/t488-wave-marks	present
+own folder	2026-11-27/t489-dead-hold	present
+own folder	2026-11-27/t505-wave-wait	present
+own folder	2026-11-27/t515-prune	present
+own folder	2026-11-28/review-blocks-classified	present
+own folder	2026-11-28/t35-builders	present
+own folder	2026-11-28/t575-load-flakes	present
+own folder	2026-12-01/470-t10-brief-sizing-week	present
+own folder	2026-12-01/472-t01-close	present
+own folder	2026-12-03/468-t115-hook-cost-after	present
+own folder	2026-12-03/468-t129-wake-bytes	present
+own folder	2026-12-04/468-t134-pool-idle-after-t130	present
+own folder	2026-12-05/468-t235-fixup-cover-prewarm	present
+own folder	2026-12-06/468-t257-cover-prewarm	present
+own folder	2026-12-07/479-t39-reviewer-calibration	present
+own folder	2026-12-09/477-t289-builder-pre-review-baseline	present
+own folder	2026-12-10/477-t339-pool-idle-miss	present
+own folder	2026-12-12/477-t390-spec-amend-rounds	present
+own folder	2026-12-12/477-t391-frozen-spec-cycles	present
+own folder	2026-12-13/477-t486-owed-wakes	present
+own folder	2026-12-16/477-t658-format-reds	present
+own folder	2026-12-18/489-t82-task-reviews	present
+own folder	2026-12-18/489-t90-reviews-after-clear	present
+own folder	2026-12-18/489-t93-fixed-cost	present
+own folder	2026-12-19/dead-builds	present
+own folder	2026-12-20/499-t09-pids-line	present
+own folder	2026-12-20/499-t15-builder-context	present
+own folder	2026-12-20/499-t16-context-cut	present
+own folder	2026-12-22/501-t80-context-cap-causes	present

@@ -58,6 +58,7 @@ fn line_of(made: &[Value]) -> String {
     made[0]["line"].as_str().unwrap_or_default().to_owned()
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.dry_list_said.
 #[test]
 fn a_list_with_fewer_tasks_to_start_than_free_trees_is_said_once_and_wakes() {
     let (_t, common) = world("t73-dry", 0);
@@ -87,6 +88,7 @@ fn a_list_with_fewer_tasks_to_start_than_free_trees_is_said_once_and_wakes() {
     assert_eq!(moves_named(&common, DRY).len(), 2);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.dry_list_said.
 #[test]
 fn trees_past_the_count_no_tree_free_a_pause_or_a_landed_list_say_nothing() {
     let (t, common) = world("t73-quiet", 3);
@@ -127,6 +129,7 @@ fn trees_past_the_count_no_tree_free_a_pause_or_a_landed_list_say_nothing() {
 }
 
 // A light task fills no Rust tree where light builders stand.
+// Asserts POOL_TREES_KEPT_BUSY.dry_list_said.
 #[test]
 fn a_light_task_is_no_rust_tree_s_next() {
     let (_t, common) = world("t73-light", 0);
@@ -136,6 +139,7 @@ fn a_light_task_is_no_rust_tree_s_next() {
 }
 
 // The runner's sweep says it, at the knob, after its briefs.
+// Asserts POOL_TREES_KEPT_BUSY.dry_list_said.
 #[test]
 fn the_sweep_says_a_list_running_dry() {
     let (t, common) = world("t73-sweep", 0);

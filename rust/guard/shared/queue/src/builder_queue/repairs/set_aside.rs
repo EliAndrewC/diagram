@@ -54,7 +54,10 @@ impl<'a> Reader<'a> {
     pub(in crate::builder_queue) fn new(common: &'a Path) -> Self {
         Self {
             common,
-            hold: crate::builder_queue::policy::passed::holds(common),
+            hold: crate::builder_queue::policy::passed::holds(
+                common.parent().unwrap_or(common),
+                common,
+            ),
             passes: sched_pass::read(common),
             open: BTreeMap::new(),
             rows: BTreeMap::new(),
@@ -106,6 +109,7 @@ impl<'a> Reader<'a> {
     // them - or its task is being worked and none of `tasks` is the ruling's own ([`Self::spared`]). `staged` (a task's handout,
     // applied onto `staging`'s tip, whose `arbiter.jsonl` its tick reads) asks only the fixes `staging` holds open too: one a
     // hand-in settled there refuses no tick.
+    // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits
     pub(in crate::builder_queue) fn waits(
         &mut self,
         key: &str,

@@ -192,7 +192,10 @@ pub(crate) fn judge_staging<'m>(
             continue;
         }
         let dir = Path::new(&path).parent().unwrap_or(Path::new(base));
-        let parent = if dir.is_dir() { dir } else { Path::new(base) };
+        // a feature moved or removed left no directory at its old path: the nearest one above it stands in the same repository, where
+        // the session's own may be another, which holds no such spec and so read each old path as a new feature (498 T12)
+        let parent = dir.ancestors().find(|d| d.is_dir());
+        let parent = parent.unwrap_or(Path::new(base));
         let top = git(&parent.to_string_lossy(), &["rev-parse", "--show-toplevel"]).out;
         let full = realpath(Path::new(&path));
         let rel = full

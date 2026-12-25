@@ -82,6 +82,7 @@ fn staged_keep(r: &Repair) -> Option<Vec<String>> {
     }
 }
 
+// PROCESS: REPAIR_TREE_AT_ITS_REF.change_applied_at_staging
 // The keep of a repair's ejected changes at `staged`: `keep=pick:<sha>,...`, none for an integrate entry (its own keep or its
 // conflict-kept build), a fix-up (at its batch) or an entry ejecting nothing.
 fn staged_pick(r: &Repair) -> Option<String> {

@@ -1,0 +1,31 @@
+{
+  "label": "RULED",
+  "summary": "Damage to a feature's task, plan or archive files is refused by a script, before a later reader takes it for the record",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "one of these checks refuses a sound file, or damage of a form none of them reads is met on develop"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "l7r-gate check spec-lint refuses each form of damage (rust/gate/crates/checks/src/checks/spec_lint.rs and its modules)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_base/src/taken_ids.rs names a task id that a move of staging or develop puts on a second line"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/damage.sh counts the damage standing in specs/ by rule, and the snapshots held for a second task line by day, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs", "why": "the lint's other checks, which SPEC_LINTED_BEFORE_REVIEW, FEATURE_FILED_WITH_GM_APPROVAL and POOL_TREES_KEPT_BUSY rule, and its command line and file reads"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs", "why": "what SPEC_LINTED_BEFORE_REVIEW's own rules read and set aside, no rule of this card"}
+  ]
+}

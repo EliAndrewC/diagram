@@ -6,6 +6,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.since_first_entry
 // The `utc` of the earliest entry of any change that `set` names. `newest_first` holds the stage's lines, `set` among them. A
 // change enters at the first line that names it (`is_set`), and an ejection of it (`is_eject`) drops that entry. Where no change
 // has one, `set`'s own `utc`.

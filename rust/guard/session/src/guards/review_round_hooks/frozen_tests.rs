@@ -47,6 +47,7 @@ fn later_prompt(tag: &str, frozen: &str) -> String {
         .to_owned()
 }
 
+// Asserts SPEC_AMENDMENT_ONE_CYCLE.request_frozen.
 #[test]
 fn a_frozen_cycle_s_later_round_is_handed_no_request_hunk() {
     let sent = later_prompt("frozen", " REQUEST_AT=abc1234");
@@ -58,6 +59,7 @@ fn a_frozen_cycle_s_later_round_is_handed_no_request_hunk() {
     assert!(sent.contains("frozen at abc1234"));
 }
 
+// Asserts SPEC_AMENDMENT_ONE_CYCLE.request_frozen.
 #[test]
 fn an_unfrozen_round_still_shows_the_request_s_change() {
     let sent = later_prompt("open", "");

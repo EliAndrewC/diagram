@@ -135,6 +135,7 @@ fn plain(text: &str) -> String {
     kept.collect::<Vec<_>>().join("\n")
 }
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_answers_a_report_s_history_as_the_real_git_does() {
     let (real, held) = (told(false), told(true));

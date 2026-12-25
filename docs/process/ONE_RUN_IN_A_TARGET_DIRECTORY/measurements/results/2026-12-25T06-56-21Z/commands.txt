@@ -1,0 +1,7 @@
+# every session's and builder's transcript kept on the machine; about two minutes
+cd ~/.claude/projects
+grep -rhoE --include='*.jsonl' "rust-checks: (waiting 0 s for [^ ,]+, held by pid [0-9]+ \(\`rust [a-z -]+\`\), of the run \`[^\`]{0,80}|REFUSED - \`[^\`]{0,80}\` \(pid [0-9]+\) is already running in this tree as pid [0-9]+|REFUSED - /[^ ]+ is still held after [0-9]+ s by pid [0-9]+)" . | sort -u > lines.txt
+grep -c 'waiting 0 s' lines.txt
+grep 'already running' lines.txt | grep -vc 'CRATE=\.\.\.'    # one line is a message quoted with its crates left out
+grep 'already running' lines.txt | grep -v 'CRATE=\.\.\.' | grep -c builder-checks
+grep -c 'still held' lines.txt

@@ -135,6 +135,7 @@ pub(super) fn waits(lane: &[Value], d: &str) -> bool {
 // # Errors
 //
 // `staging` unreadable, or a line that could not be written.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder
 pub(super) fn dropped(
     l: &Lane,
     id: &str,

@@ -39,6 +39,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
+      "citation": "// PROCESS: FEATURE_TASK_CAP.general_to_standalone"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
       "citation": "// PROCESS: FEATURE_TASK_CAP.moved_only_at_close"
     },
     {
@@ -67,8 +71,14 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
+    "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+    "docs/process/FEATURE_NAMED_BY_NUMBER/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
+    "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+    "docs/process/TASK_ID_FROM_ONE_WRITER/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/audits/feature-task-cap.md",
     "rust/gate/crates/task_add/src/task_add/cap.rs",
     "rust/gate/crates/task_add/src/task_add/closed.rs",
@@ -115,6 +125,10 @@
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
       "name": "494 T99"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "498 T12"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
@@ -200,6 +214,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
+      "rule": "FEATURE_TASK_CAP.general_to_standalone"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
       "rule": "FEATURE_TASK_CAP.moved_only_at_close"
     },
     {
@@ -209,6 +227,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/fill.rs",
       "rule": "FEATURE_TASK_CAP.successor_part_filled"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs",
+      "rule": "FEATURE_TASK_CAP.general_to_standalone"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs",

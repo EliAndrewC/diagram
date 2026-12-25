@@ -55,7 +55,7 @@ fn the_code_faults_of_one_file_are_filed_as_one_task() {
     let cmd = prompt_of(&calls, "runner drift1 code 1 file");
     has(
         &cmd,
-        "make task-add F=485 KIND=local/tooling DETECTION=1 PRIORITY=no TITLE=\"X: ",
+        "make task-add F=485 KIND=local/tooling DETECTION=1 PRIORITY=no TYPE=\"Rule text\" TITLE=\"X: ",
     );
     // each fault is named to the second pass and in history.md with the one task, whose id the result gives once
     let judge = prompt_of(&calls, "process-drift drift2");
@@ -87,7 +87,10 @@ fn the_code_faults_of_one_file_are_filed_as_one_task() {
     let (_, calls) = drift_run(&json!([two]), &json!({}));
     assert_eq!(filings(&calls).len(), 2);
     let second = prompt_of(&calls, "runner drift1 code 2 file");
-    has(&second, "KIND=local/tooling BLOCKING=0 PRIORITY=no TITLE=");
+    has(
+        &second,
+        "KIND=local/tooling BLOCKING=0 PRIORITY=no TYPE=\"Rule text\" TITLE=",
+    );
 }
 
 // Refused at the cap, or as Closed, the filing is made again in the successor named, and every later one is made there.
@@ -184,7 +187,7 @@ fn a_fix_round_refused_at_the_cap_is_the_successor_s_to_the_end() {
     let (result, calls) = run(&filed, &json!({}));
     ends(&result, "; fallback none");
     let cmd = prompt_of(&calls, &format!("runner {again}"));
-    has(&cmd, "make task-add F=486 KIND=docs/tooling CLOSE_OUT=485:T136 TITLE=\"X process-format fix round 1 of 485 T136: ");
+    has(&cmd, "make task-add F=486 KIND=docs/tooling CLOSE_OUT=485:T136 TYPE=\"Rule text\" TITLE=\"X process-format fix round 1 of 485 T136: ");
     let ask = "F=486 KIND=fix CLOSE_OUT=485:T136";
     has(&cmd, ask);
     let told = prompt_of(&calls, "builder process-format fix round 1");

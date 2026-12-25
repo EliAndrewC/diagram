@@ -73,6 +73,7 @@ fn dropped_world(
     (dir, root, tree)
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
 fn a_file_the_ruling_names_dropped_is_held_and_the_rest_handed_in() {
     let what =
@@ -91,6 +92,7 @@ fn a_file_the_ruling_names_dropped_is_held_and_the_rest_handed_in() {
     assert_eq!(done(&root).1, "rust/own.rs");
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
 fn a_ruling_that_does_not_hold_is_refused_with_the_stop_standing() {
     let rows = [
@@ -122,6 +124,7 @@ fn a_ruling_that_does_not_hold_is_refused_with_the_stop_standing() {
     landed(&handed(&tree, "ask:good"));
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
 fn a_file_is_named_by_its_path_or_a_tail_of_two_components_standing_alone() {
     let file = "rust/gate/crates/checks/src/checks/spec_lint/tests.rs";
@@ -141,6 +144,7 @@ fn a_file_is_named_by_its_path_or_a_tail_of_two_components_standing_alone() {
     assert!(!names_file("the Makefiles", "Makefile"));
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named.
 #[test]
 fn the_message_names_the_ruling_after_its_subject() {
     let line = "Handed in under the round arbiter's ask:t (RULED=): each file its ruling names held at the verified end, its change the base's already; every other check asked";

@@ -129,6 +129,14 @@
     {
       "tests": "rust/guard/shared/queue/src/builder_queue/tests/",
       "why": "the queue's waits, readings and ranking, POOL_TREES_KEPT_BUSY's and BUILDER_SCHEDULING_POLICY's; no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/repairs/tests/runner.rs",
+      "why": "which repairs the lane's runner owns, offers and is owed a tree for, and how often the logs are read, POOL_TREES_KEPT_BUSY's; the tests of a tree left out of the count name the rule"
+    },
+    {
+      "tests": "rust/guard/shared/base/src/pids.rs",
+      "why": "the process slots read and said; what they step is asserted by the sampler's tests"
     }
   ]
 }

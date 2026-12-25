@@ -20,25 +20,25 @@ use super::Finding;
 
 // GUESS knob (`LANE_WATCHDOG_SLOW_X`): how many times its tier's recent median a run may take before it is said. Three leaves
 // room for a slow but sound run; the slow check it was set against ran over six times the usual 9 to 14 minutes.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.progress_judged`
 pub const SLOW_X: f64 = 3.0;
 pub const SLOW_KNOB: &str = "LANE_WATCHDOG_SLOW_X";
 // GUESS knob (`LANE_WATCHDOG_SLOW_S`): the least time a run must take before it is said, whatever the median. Over 2026-12-22T19:24Z to
 // 2026-12-25T01:55Z promotion's median fell to 1.4 to 6.5 minutes, since most of its checks compile little, and 48 of its runs passed three
 // times it: 40 ended within 30 minutes, most of them green in 8 to 20, and nothing was to be done about them.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.progress_judged`
 pub const SLOW_S: f64 = 30.0 * 60.0;
 pub const SLOW_S_KNOB: &str = "LANE_WATCHDOG_SLOW_S";
 // GUESS knob (`LANE_WATCHDOG_UNMOVED_S`): how long `develop` or `origin/main` may stand unmoved with work queued for it. An hour
 // is at least four of promotion's usual checks of 9 to 14 minutes.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.progress_judged`
 pub const UNMOVED_S: f64 = 60.0 * 60.0;
 pub const UNMOVED_KNOB: &str = "LANE_WATCHDOG_UNMOVED_S";
 // GUESS: a tier's median is taken over its last `MEDIAN_N` green runs; with fewer than `MEDIAN_MIN` there is no median and no
 // finding.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.progress_judged`
 pub const MEDIAN_N: usize = 10;
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.progress_judged`
 pub const MEDIAN_MIN: usize = 3;
 // The variable of the token count (`TOKENS` in `rust/gate/crates/rustc/src/rustc/slot/pool.rs`).
 pub const TOKENS_VAR: &str = "L7R_BUILD_TOKENS";
@@ -460,7 +460,7 @@ pub struct Seen {
 // Every progress finding of `seen` at `now` that `log` has not said this period, in the order of the module's comment. `reads`
 // gives what a slow run's line needs.
 #[must_use]
-// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.progress_judged`
 pub fn found(seen: &Seen, log: &[Value], now: f64, b: &Bounds, reads: &Reads) -> Vec<Finding> {
     let mut out: Vec<Finding> = [CHECK, LAND]
         .iter()

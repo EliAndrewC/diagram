@@ -329,6 +329,7 @@ fn judged(meta: &Value, top: &str) -> Vec<String> {
     let pkgs = graph(meta, top);
     let mut bad = problems(&pkgs);
     let gate = pkgs.iter().filter(|p| of_the_gate(&p.dir)).count();
+    // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
     if gate <= 30 {
         bad.push(format!("only {gate} crates of the gate are in cargo's metadata - the repository's root resolved wrong"));
     }

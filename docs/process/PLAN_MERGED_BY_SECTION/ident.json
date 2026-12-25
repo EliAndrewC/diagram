@@ -1,0 +1,24 @@
+{
+  "label": "CONVENTION",
+  "summary": "Git merges a feature's `plan.md` section by section, a merge run by hand included, or leaves it to its text merge",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a task's plan section lost, doubled or left without its body by a git merge that the driver settled"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_carry/src/carry/pull_plan.rs is the driver, named in .gitattributes and set by scripts/container/setup-dev-env.sh"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/plan-merges.sh merges again each plan file both sides of a merge changed, by the driver and by git's text merge, and counts what each settles, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": []
+}

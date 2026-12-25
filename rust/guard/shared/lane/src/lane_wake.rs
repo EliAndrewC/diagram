@@ -58,6 +58,7 @@ pub fn take_unread(common: &Path) -> Vec<String> {
 // fast-forwarded or a heartbeat while the lane's log still moves.
 // `make lane-wait` ends on none of them ([`owes`]), since a wake costs the session a turn; each is kept past the mark and summed up
 // in one line before the next line that owes an action ([`wake_lines`]). The prompt's reader shows it whole.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
 pub const INFO: &str = "info";
 
 // [`take_unread`] with each line's [`INFO`] mark beside it.
@@ -238,6 +239,7 @@ pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
 fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     let common = r.common();
     // under validation off a batch is parked, and a hand-in's work is done once it is on develop
+    // PROCESS: VALIDATION_STOPS_APART.no_stall_said
     let off = crate::validation::off(common);
     if let Some(b) = r.batches().iter().find(|b| b.open()).filter(|_| !off) {
         return Some(format!("batch {} is open", b.id));

@@ -82,6 +82,7 @@ fn an_error_names_its_line_in_the_file() {
     assert_eq!(why("# only a comment\n"), "it prints nothing");
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.words_in_template.
 #[test]
 fn a_file_that_does_not_read_gives_way_to_the_last_that_did_saying_so() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-segment-format");

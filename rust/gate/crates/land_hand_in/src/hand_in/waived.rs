@@ -1,3 +1,4 @@
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named
 // Hands in a change that was dropped under the round arbiter's ruling. Where the base already holds a file's change in a form of its
 // own, the conflict is resolved by taking the base's side whole, and the verified end (`carry::apply::verified`) reads that as the
 // change dropped. Without a way through, such work could only be committed onto `staging` by hand, past every check that `make

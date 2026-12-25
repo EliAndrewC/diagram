@@ -29,6 +29,7 @@ use super::promotion;
 use crate::lines::STOPPED;
 
 // The `why` of each `owed` line that reports a stall, which wakes a quiet wait only with nothing alive working the lane.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
 pub const STALLS: [&str; 1] = [l7r_lane::lane_wake::heartbeat::WHY];
 
 // What a quiet wait asks beside the log, handed in so a test drives it.
@@ -73,21 +74,27 @@ pub fn on(common: &Path) -> bool {
         && l7r_lane::pool_hold::run::dispatching(common).is_some()
 }
 
-// Whether anything alive works the lane of `common`: the lane's runner, the correctness tier's, a supervisor about to start
-// either again, a run-list builder the runner started, or a repair's builder the runner started. The builders are read by their
-// pid and marker under `proc` (`/proc`).
-//
-// A repair's builder counts because its repair is work under way whether or not a runner lives. Only a builder whose process the
-// lane knows counts. A pool tree's hold alone is no sign of life, since a holder that died would mute the alarm until its tree is
-// freed; so a repair builder that the session briefed by hand, whose pid the lane does not know, leaves the alarm waking.
+// Whether anything alive works the lane of `common`: a runner by its lock - the lane's, the correctness tier's, or a supervisor about to
+// start either again - or a builder, which `builds` ([`builds`]) is asked only where no runner lives.
 #[must_use]
-pub fn alive(common: &Path, proc: &Path) -> bool {
+pub fn alive(common: &Path, builds: &dyn Fn() -> bool) -> bool {
     crate::locks::held(common)
         // a supervisor holds its lock while it waits to start its runner again
         || crate::supervised::held(common, crate::supervised::Which::Lane)
         || crate::supervised::held(common, crate::supervised::Which::Check)
         || (promotion::tier_alive_of(common))()
-        || crate::dispatch::run::in_flight(common, proc)
+        || builds()
+}
+
+// Whether a builder the runner started lives, of the run list or of a repair, read by its pid and marker under `proc` (`/proc`). It reads
+// the lane's log whole, so the watchdog asks it of a child (`crate::watchdog::apart`).
+//
+// A repair's builder counts because its repair is work under way whether or not a runner lives. Only a builder whose process the
+// lane knows counts. A pool tree's hold alone is no sign of life, since a holder that died would mute the alarm until its tree is
+// freed; so a repair builder that the session briefed by hand, whose pid the lane does not know, leaves the alarm waking.
+#[must_use]
+pub fn builds(common: &Path, proc: &Path) -> bool {
+    crate::dispatch::run::in_flight(common, proc)
         || crate::dispatch::builder::running(common, proc)
         || crate::dispatch::builder::tier::running(common, proc)
 }

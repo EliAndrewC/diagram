@@ -144,6 +144,7 @@ fn lock_of(root: &std::path::Path) -> std::path::PathBuf {
 
 // Another filing holding the feature's lock past the wait (`L7R_TASK_ADD_LOCK_WAIT`): refused, nothing written, the lock file named;
 // a lock file that cannot be opened raises, nothing written either.
+// Asserts TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time.
 #[test]
 fn a_filing_that_cannot_take_the_lock_writes_nothing() {
     let (dir, root) = quick_repo("task-add-lock-held");
@@ -246,6 +247,7 @@ fn a_tree_outside_git_locks_in_its_own_git_directory() {
 // Two trees of one checkout, each filing a task of one feature with nothing committed between, take two ids: the second tree reads
 // the first's reservation in the shared git directory, not only its own tasks.md. A withdrawn filing gives its id back; an id only
 // `main` holds is taken too.
+// Asserts TASK_ID_FROM_ONE_WRITER.reserved_before_written, TASK_ID_FROM_ONE_WRITER.unfiled_id_given_back.
 #[test]
 fn two_worktrees_never_take_one_id() {
     let (_dir, root) = quick_repo("task-add-two-trees");
@@ -269,6 +271,7 @@ fn two_worktrees_never_take_one_id() {
 // A worktree that git does not answer for (its `.git` a FILE, and git failing or not started) still locks and reserves in the one
 // shared common directory, which the layout resolver reads from the files. A lock at `<tree>/.git` would be under a file, and an id
 // reserved there would be seen by no other tree.
+// Asserts TASK_ID_FROM_ONE_WRITER.reserved_before_written.
 #[test]
 fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory() {
     let (_dir, root) = quick_repo("task-add-tree-unanswered");
@@ -289,6 +292,7 @@ fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory()
 
 // The reservation's two edges: a tree git does not know keeps none and gives none back, and a reservation file that cannot be
 // written refuses the filing by its path.
+// Asserts TASK_ID_FROM_ONE_WRITER.reserved_before_written.
 #[test]
 fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() {
     let (_dir, root) = quick_repo("task-add-unwritable");
@@ -303,6 +307,7 @@ fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() 
 // A filing never moves the coordinator's tree to staging's tip, so an id a builder filed on `staging`, or one `develop` took since
 // the tree was last brought up to it, is not in the tree's tasks.md. The next id is past both branches' ids too, since the next
 // `make file-staged` would stop on one already taken.
+// Asserts TASK_ID_FROM_ONE_WRITER.id_past_every_branch.
 #[test]
 fn the_next_id_is_past_staging_s_and_develop_s_ids() {
     let (_dir, root) = quick_repo("task-add-staging");

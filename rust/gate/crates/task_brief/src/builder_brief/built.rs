@@ -77,6 +77,7 @@ fn head(line: &str) -> &str {
         .map_or(rest, |at| &rest[..at])
 }
 
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.built_already_refused
 // The repairs `line` says are its own work: `repair r<n>` in its [`head`] (`T07's rebuild (repair r341)`, a plan heading's `T76
 // repair r554`), or `fix r<n>` anywhere - not a `repair r<n>` named after the head, which is evidence. Each with whether it is a
 // `fix r<n>`.
@@ -160,6 +161,7 @@ struct Reads<'a> {
     reviewed: &'a dyn Fn(&str) -> bool,
 }
 
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.built_already_refused
 // The evidence `line` (of `task`, the feature keyed `key`) names that stands, in one clause: a repair answered by a done commit on
 // a branch (`pool` the pool's log, `at` what is read of the clone), or a key recorded `PASS`. A repair is none where the line says
 // what it names left it open ([`LEFT_OPEN`]); where its commit touches none of the files the line names, if it names any, since it
@@ -247,6 +249,7 @@ fn passed(clone: &Path, staged: bool) -> Vec<String> {
         .collect()
 }
 
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.built_already_refused
 // The brief's refusal for the first of `lines` (each task and its line, of the feature keyed `key`) whose evidence stands, in the
 // clone at `clone` whose git common directory is `common`; with `ok` (`BUILT_OK`) of two words or more, its note instead. None where
 // no line names standing evidence.

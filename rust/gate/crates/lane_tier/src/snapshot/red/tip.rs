@@ -41,6 +41,7 @@ use crate::place::Place;
 // # Errors
 //
 // A line that could not be written.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder
 pub(super) fn owe(t: &Tier, snap: &Snap, units: &[String], fields: &Value) -> Result<(), String> {
     let repair = fields["repair"].as_str().unwrap_or_default();
     let Some(said) = answered(t, snap, units, repair)? else {
@@ -84,6 +85,7 @@ fn answered(
 // # Errors
 //
 // A line that could not be written.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search
 pub(super) fn mends(t: &Tier, snap: &Snap) -> Result<Option<Fixed>, String> {
     let Some(tip) = git(snap.tree, &["rev-parse", "-q", "--verify", STAGING]) else {
         return Ok(None);

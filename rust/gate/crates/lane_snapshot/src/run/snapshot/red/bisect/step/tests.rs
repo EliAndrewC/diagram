@@ -246,6 +246,7 @@ fn chain(first: usize, repair: usize, last: usize) -> Chain {
 }
 
 // The cuts a split may take are a chain's ends: none inside a repair chain, the whole always one.
+// Asserts RED_BATCH_SEARCH.cut_at_chain_ends.
 #[test]
 fn a_split_cuts_only_at_a_chain_s_ends() {
     assert_eq!(cuts(6, &[]), [1, 2, 3, 4, 5, 6]);
@@ -258,6 +259,7 @@ fn a_split_cuts_only_at_a_chain_s_ends() {
 // A chain of [b, c, d] (a change, its repair, the commit that mends it) is never cut: the search runs no prefix ending at b or c,
 // and a red in it is read on its repair, never on the mender that closes it. A chain at the front asks the base, as the first
 // change does.
+// Asserts RED_BATCH_SEARCH.cut_at_chain_ends.
 #[test]
 fn a_red_inside_a_repair_chain_is_searched_by_the_chain_s_ends_alone() {
     let mut d = desc(&["a", "b", "c", "d", "e", "f"]);
@@ -278,6 +280,7 @@ fn a_red_inside_a_repair_chain_is_searched_by_the_chain_s_ends_alone() {
 
 // Which change of a red chain is ejected. The chain [E, R, r, y, m] (an ejected change, its revert, the repair, a bystander, the
 // mender) stands after the green `x`, a lone `z` past it.
+// Asserts RED_BATCH_SEARCH.chain_red_read_on_repair.
 #[test]
 fn a_red_over_a_repair_chain_is_read_on_its_repair_or_the_changes_its_units_name() {
     let mut d = desc(&["x", "E", "R", "r", "y", "m", "z"]);

@@ -31,7 +31,7 @@
   "untested_by_design": [
     {
       "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
-      "why": "the naming of a stalled builder, which no rule of the card holds yet; a filed task places it"
+      "why": "the naming of a stalled builder and the looks for one, which are AGENT_STALL_REPORTED's"
     },
     {
       "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/kept.rs",

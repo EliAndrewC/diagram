@@ -1,0 +1,100 @@
+## The builders at work over the number allowed (2026-12-12, 477 T417)
+
+- **Weighed**: the head as a count of build slots, or the builders at work over the slots; and how a builder is known to be at work. The
+  GM's words are in `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`.
+- **Rejected**: the session's transcript as the sign of a builder at work: the line's refresh has no session to name.
+- **Taken**: `at_work_over_allowed`.
+- **Reopens**: the GM, or a session, reading more or fewer builders than are at work.
+
+## The builders outside the count, and the tasks queued (2026-12-18, 489 T72)
+
+- **Weighed**: every builder in one number, or those the limit does not bound apart from it; and which tasks a queued count takes in. The
+  GM's words are in `specs/489-lane-builder-followups-2/request/04-2026-12-18-the-status-line-s-builders.md`.
+- **Rejected**: one number: it read 7 of 6 builders with one lane repair running.
+- **Rejected**: the whole ranking as the queued count: it also passes over work for overlaps that end by themselves.
+- **Taken**: `outside_count_apart`, a mark for each of the three kinds, and `queued_leaves_out_held`.
+- **Reopens**: a queued count that differs from the run list's tasks open, not held and not in a tree.
+
+## Each thing said once (2026-12-18, 489 T87)
+
+- **Weighed**: a running repair or fix-up in its stage's phrase and beside the builders, or in the phrase alone.
+- **Rejected**: both places: the GM asked that no information stand in two.
+- **Taken**: `said_once`. A hand-in in both stages' counts was read then as two facts, and kept.
+- **Reopens**: a fact found in two places of the line.
+
+## A waiting hand-in in one stage's count (2026-12-19, 494 T47)
+
+- **Weighed**: a hand-in on `staging` alone counted for both stages, as 489 T87 had left it, or for promotion alone.
+- **Rejected**: both: the line gave 5 queued for validation when 4 had reached `develop`.
+- **Taken**: `one_stage_at_a_time`.
+- **Reopens**: the line's two counts and `make lane`'s split found to disagree.
+
+## What holds a queued task (2026-12-19, 494 T48)
+
+- **Weighed**: a step of the session's own as a hold on what waits for it, or as none.
+- **Rejected**: a hold: 14 of 38 listed tasks fell off the count.
+- **Taken**: the step holds nothing, in `queued_leaves_out_held`; a step off the list, or itself held, still does.
+- **Reopens**: a listed task that nobody holds, missing from the count.
+
+## The words in a settings file (2026-12-20, 499 T44)
+
+- **Weighed**: the line's phrases joined in the code, or a format in a file that the code fills. The GM's words are in
+  `specs/499-lane-builder-followups-7/request.md`.
+- **Rejected**: the code: each change of wording needed a change of the tool.
+- **Taken**: `words_in_template`, with a small syntax of our own; the word "active" went from the head the same day.
+- **Reopens**: superseded by the entry of 2026-12-22 below, as to the syntax.
+
+## The three kinds of fix as one sum (2026-12-21, 499 T81)
+
+- **Weighed**: a mark for each kind of builder outside the count, or one sum. The GM's form is in
+  `specs/499-lane-builder-followups-7/request.md`.
+- **Rejected**: the three marks, for the GM's form; he gave no reason.
+- **Taken**: one `fix` in `outside_count_apart`. A repair briefed by hand is outside the count from then on, as one the lane's runner
+  starts is.
+- **Reopens**: the GM's word.
+
+## The queued count with no run list (2026-12-21, 499 T85)
+
+- **Weighed**: no count where no run list stands, or the tasks the ranking has ready.
+- **Rejected**: no count: the GM noticed that the number had gone.
+- **Taken**: the ready tasks, in `queued_leaves_out_held`, repairs left out since the builders' part of the line says those.
+- **Reopens**: the GM reading the count as too low while tasks wait in a chain.
+
+## When a stage began (2026-12-21, 501 T27)
+
+- **Weighed**: the newest snapshot's or batch's own time, or the earliest entry of a change still in it.
+- **Rejected**: the newest one's: a snapshot cut a third time on the same leading changes read 11:57, where they had entered at 9:00.
+- **Taken**: `since_first_entry`, the GM's rule (`specs/501-lane-builder-followups-8/request.md`).
+- **Reopens**: a time on the line that is later than the entry of a change still in the stage.
+
+## A builder at work is a live one in the tree (2026-12-22, 501 T68)
+
+- **Weighed**: a held tree counted for a recent line of its task or any process in it, or only for a live builder.
+- **Rejected**: the wider reading: the line gave 6 builders with 3 at work, four having stopped at their context cap.
+- **Taken**: the live builder alone, in `at_work_over_allowed`.
+- **Reopens**: as the entry of 2026-12-12.
+
+## Conditions and arithmetic in the template (2026-12-22, 502 T02)
+
+- **Weighed**: the syntax of our own grown to hold conditions and sums, or a template language that has them. The GM's words are in
+  `specs/502-lane-builder-followups-9/request.md`.
+- **Rejected**: our own, for the reason under `words_in_template`; it would have built sooner, the crate costing 67 s once a target
+  directory.
+- **Taken**: Jinja, by the `minijinja` crate; each state's own word moved to the template too.
+- **Reopens**: a change of wording alone that needed a change of the code.
+
+## An ident of its own (2026-12-25, 528 T43)
+
+- **Weighed**: which decision owns what the line says: `STATUS_SEGMENT_KEPT`, `POOL_TREES_KEPT_BUSY`, `COORDINATOR_ONLY_ORCHESTRATES`, or
+  one, two or three idents of their own, as the survey's readers variously named them.
+- **Rejected**: `STATUS_SEGMENT_KEPT`: it keeps the line from dropping out while it is made. Its bounds could all change with no word of
+  the line weighed again. Its rule on a tree read as empty stays with it, moved by nothing here.
+- **Rejected**: `POOL_TREES_KEPT_BUSY`: it rules which work a tree is given. The queued count reads its run list and hands out nothing.
+- **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it owns who edits the template, and not that the words stand in one.
+- **Rejected**: an ident for the counts, one for the template: a word on the line is weighed with what it counts and with what the rest
+  of the line says already.
+- **Taken**: this ident; no behavior changed.
+- **Reopens**: a rule of this card changed for a reason no other of its rules shares.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T07-03-46Z/` - the line and `make lane` agreed on the hand-ins waiting, 28 for promotion and 698 for
+    validation beside a parked batch of 118; of the 10 commits that changed the template since it became Jinja, 9 changed code too.

@@ -1,0 +1,4 @@
+# at f7b9607b3b, 2026-12-25T07-29-31Z, before this decision's own directory was written
+jq -r '.about // "(no field)"' docs/process/*/ident.json | sort | uniq -c
+jq -r 'select(.about == null and (.summary | test("\\bmaps?\\b"; "i"))) | "\(input_filename)\t\(.summary)"' docs/process/*/ident.json
+git grep -n '"about"' -- rust/gate/crates/process_checks rust/gate/crates/claims    # what reads the field

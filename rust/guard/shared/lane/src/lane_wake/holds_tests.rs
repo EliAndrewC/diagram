@@ -285,6 +285,7 @@ fn a_hand_in_kept_on_a_task_branch_waits_as_one_under_a_done_ref() {
 
 // Validation switched off, an open batch is parked - no hold - and a hand-in waits only until `develop` holds it, main not moving
 // no stall; its line names the switch.
+// Asserts VALIDATION_STOPS_APART.no_stall_said.
 #[test]
 fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
     let t = TempDir::new("lane-holds-validation");

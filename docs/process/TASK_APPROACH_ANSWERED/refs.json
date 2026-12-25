@@ -161,6 +161,8 @@
   "named_by": [
     "Makefile",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
     "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/refs.json",
@@ -171,6 +173,8 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/approach-checklist.md",

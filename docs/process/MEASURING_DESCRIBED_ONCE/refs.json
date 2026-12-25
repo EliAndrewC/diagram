@@ -1,0 +1,209 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/measurement.md",
+      "citation": "<!-- PROCESS: MEASURING_DESCRIBED_ONCE.one_document, MEASURING_DESCRIBED_ONCE.code_is_right -->"
+    },
+    {
+      "file": "docs/process/measurement/part-3.md",
+      "citation": "<!-- PROCESS: MEASURING_DESCRIBED_ONCE.others_ruled_out -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "citation": "// PROCESS: MEASURING_DESCRIBED_ONCE.measured_tree_only"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "citation": "// PROCESS: MEASURING_DESCRIBED_ONCE.module_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "citation": "// PROCESS: MEASURING_DESCRIBED_ONCE.one_document, MEASURING_DESCRIBED_ONCE.asked_late"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "citation": "// PROCESS: MEASURING_DESCRIBED_ONCE.others_ruled_out, MEASURING_DESCRIBED_ONCE.lists_kept_true"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "citation": "// PROCESS: MEASURING_DESCRIBED_ONCE.report_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "citation": "// PROCESS: MEASURING_DESCRIBED_ONCE.report_named, MEASURING_DESCRIBED_ONCE.lists_kept_true"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "citation": "// PROCESS: MEASURING_DESCRIBED_ONCE.bundles_name_it"
+    }
+  ],
+  "named_by": [
+    "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
+    "docs/process/measurement.md",
+    "docs/process/measurement/part-3.md",
+    "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+    "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+    "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
+      "name": "docs/process/measurement"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
+      "name": "docs/process/measurement.md"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
+      "name": "docs/records/measurement-ruled-out.jsonl"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
+      "name": "scripts/measure"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "docs/process/audits/measurement-doc.md"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "479 T32"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "479 T33"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "479 T34"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "479 T35"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "528 T87"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/measurement_doc.rs"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/results/2026-12-25T07-48-43Z/commands.txt",
+      "name": "docs/process/measurement"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/results/2026-12-25T07-48-43Z/commands.txt",
+      "name": "docs/process/measurement.md"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/results/2026-12-25T07-48-43Z/commands.txt",
+      "name": "docs/records/measurement-ruled-out.jsonl"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/results/2026-12-25T07-48-43Z/commands.txt",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/results/2026-12-25T07-48-43Z/commands.txt",
+      "name": "528 T87"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/measurement.md",
+      "rule": "MEASURING_DESCRIBED_ONCE.code_is_right"
+    },
+    {
+      "file": "docs/process/measurement.md",
+      "rule": "MEASURING_DESCRIBED_ONCE.one_document"
+    },
+    {
+      "file": "docs/process/measurement/part-3.md",
+      "rule": "MEASURING_DESCRIBED_ONCE.others_ruled_out"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.asked_late"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.lists_kept_true"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.measured_tree_only"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.module_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.one_document"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.others_ruled_out"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.report_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.lists_kept_true"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.measured_tree_only"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.module_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.one_document"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.others_ruled_out"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.report_named"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.bundles_name_it"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs",
+      "rule": "MEASURING_DESCRIBED_ONCE.bundles_name_it"
+    }
+  ]
+}

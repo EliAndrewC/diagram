@@ -246,6 +246,7 @@ const SCRIPT: &[Step] = &[
     Git("grep -n -z -w -E --untracked -e (DAY|NIGHT) -- . :(exclude)old/"),
 ];
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_carries_as_the_real_git_does() {
     compared(SCRIPT);

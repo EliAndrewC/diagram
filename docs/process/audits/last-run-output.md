@@ -27,11 +27,12 @@ check now runs in a session of its own and the same command follows it to its en
 follows still working over code since moved, past two of its looks (30 s each, GUESS), or a same-command rerun after a stopped call
 that starts the check from its beginning, the code unmoved.
 
-494 T95 (the GM 2026-12-19: "some of our builds were timing out and then having to be rerun") took out of that code what the
-check does not read: a plan section written beside a running check had stopped it. `specs/`, `docs/` but `docs/settings/`, the
-crates' own notes and the crates it does not build stop no run; a followed green is then asked once more, for what reads them. Its falsifier: a check started over within a
-day with nothing it reads changed, or an old answer given for changed code. This goes with 489
-T61's amendment in `docs/process/process-decisions/part-2.md`, whose kept greens spare the work a rerun does.
+494 T95 (the GM, `F494/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-19: the builds that timed out and were rerun
+(494 T95)") took out of that code what the check does not read: a plan section written beside a running check had stopped it.
+`specs/`, `docs/` but `docs/settings/`, the crates' own notes and the crates it does not build stop no run; a followed green is then
+asked once more, for what reads them. Its falsifier: a check started over within a day with nothing it reads changed, or an old
+answer given for changed code. This goes with 489 T61's amendment in `docs/process/process-decisions/part-2.md`, whose kept greens
+spare the work a rerun does.
 
 494 T72: the falsifier fired once, on 2026-12-19 - 494 T40's repair r638 was given an old red for code it had mended while `crate-checks`
 waited on a build slot. The fix pass had said that edit was its own rewrite. Now a pass takes its slot before the code is read, and

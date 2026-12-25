@@ -266,6 +266,7 @@ fn settled(root: &Path) -> Result<Reply, String> {
 
 // The refusal naming each feature and task that stands in the wrong folder, with what moves it; empty where none does. It refuses
 // because the tools read a moved feature's state, and any task file's, from its folder.
+// PROCESS: FEATURE_NAMED_BY_NUMBER.wrong_folder_refused
 fn astray_message(strays: &[Stray]) -> String {
     let named = |twice: bool| -> Vec<String> {
         strays

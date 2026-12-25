@@ -62,6 +62,7 @@ fn ran_before(w: &World) -> Vec<String> {
         .collect()
 }
 
+// Asserts RED_BATCH_SEARCH.red_suite_run_on_prefix.
 #[test]
 fn a_suite_red_before_the_hook_s_change_charges_the_change_that_broke_it() {
     let w = World::new("check-spared");
@@ -97,6 +98,7 @@ fn a_suite_red_before_the_hook_s_change_charges_the_change_that_broke_it() {
     assert!(!ejected.contains(&hook));
 }
 
+// Asserts RED_BATCH_SEARCH.red_suite_run_on_prefix.
 #[test]
 fn a_suite_red_the_prefix_before_does_not_show_charges_the_hook_s_change_as_before() {
     let w = World::new("check-not-spared");
@@ -127,6 +129,7 @@ fn a_suite_red_the_prefix_before_does_not_show_charges_the_hook_s_change_as_befo
     assert_eq!(before["code"], 0);
 }
 
+// Asserts RED_BATCH_SEARCH.red_suite_run_on_prefix.
 #[test]
 fn a_suite_red_standing_on_develop_ejects_nothing_and_owes_develop_s_repair() {
     let w = World::new("check-spared-develop");
@@ -157,6 +160,7 @@ fn a_suite_red_standing_on_develop_ejects_nothing_and_owes_develop_s_repair() {
     );
 }
 
+// Asserts RED_BATCH_SEARCH.red_suite_run_on_prefix.
 #[test]
 fn a_spared_suite_red_on_develop_too_charges_no_change_of_the_chain() {
     let w = World::new("check-spared-develop-too");
@@ -182,6 +186,7 @@ fn a_spared_suite_red_on_develop_too_charges_no_change_of_the_chain() {
 
 // The run before a placed change that a fix handed in meanwhile answers spares nothing, the record's charge standing; one whose tree
 // cannot be brought is the step's error.
+// Asserts RED_BATCH_SEARCH.red_suite_run_on_prefix.
 #[test]
 fn a_prefix_before_mended_meanwhile_spares_nothing_and_one_with_no_tree_is_an_error() {
     let w = World::new("check-spared-mended");

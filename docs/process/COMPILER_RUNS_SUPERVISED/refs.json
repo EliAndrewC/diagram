@@ -6,8 +6,12 @@
       "citation": "# PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
     },
     {
+      "file": "docs/process/audits/test-run-ceiling.md",
+      "citation": "<!-- PROCESS: COMPILER_RUNS_SUPERVISED.overlong_run_killed -->"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
-      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.overlong_run_killed`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
@@ -23,7 +27,7 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
-      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/cover.rs",
@@ -80,14 +84,18 @@
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/POOL_TREE_PREWARMED/history.md",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
     "docs/process/POOL_TREE_PREWARMED/why.md",
     "docs/process/RUST_BUILD_SETTINGS/history.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
+    "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+    "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/test-run-ceiling.md",
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
     "docs/process/reviewer-notes/part-17.md",
@@ -108,6 +116,7 @@
     "rust/gate/crates/rustc/src/rustc/stale.rs",
     "rust/gate/crates/rustc/src/rustc/tests/alive.rs",
     "rust/gate/crates/rustc/src/rustc/tests/alive/e2e.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/ceiling.rs",
     "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
     "rust/gate/crates/rustc/src/rustc/tests/drain.rs",
     "rust/gate/crates/rustc/src/rustc/tests/left.rs",
@@ -136,6 +145,10 @@
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
       "name": "docs/process/audits/builder-prewarm.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "docs/process/audits/test-run-ceiling.md"
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
@@ -230,6 +243,14 @@
       "name": "490 T49"
     },
     {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "497 T10"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "528 T62"
+    },
+    {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/alive.rs"
     },
@@ -275,6 +296,18 @@
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements.jsonl",
+      "name": "docs/process/audits/test-run-ceiling.md"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements.jsonl",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements.jsonl",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements.jsonl",
       "name": "451 T316"
     },
     {
@@ -284,6 +317,10 @@
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements.jsonl",
       "name": "451 T455"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements.jsonl",
+      "name": "461 T107"
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/failures.txt",
@@ -612,6 +649,10 @@
       "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
     },
     {
+      "file": "docs/process/audits/test-run-ceiling.md",
+      "rule": "COMPILER_RUNS_SUPERVISED.overlong_run_killed"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
     },
@@ -634,6 +675,10 @@
     {
       "file": "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
       "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.overlong_run_killed"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
@@ -666,6 +711,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/alive/e2e.rs",
       "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/ceiling.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.overlong_run_killed"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/cover.rs",

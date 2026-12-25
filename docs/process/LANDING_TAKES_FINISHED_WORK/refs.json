@@ -82,6 +82,8 @@
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/CLAUDE.md",
+    "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
@@ -297,6 +299,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/CLAUDE.md",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
       "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"

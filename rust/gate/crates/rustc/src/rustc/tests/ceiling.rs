@@ -76,6 +76,7 @@ fn sleeper_gone(secs: &str) -> bool {
     true
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.overlong_run_killed.
 #[test]
 fn a_built_binary_past_its_ceiling_is_killed_and_read_red_naming_what_still_ran() {
     let (root, _, _) = kept_crates();
@@ -95,6 +96,7 @@ fn a_built_binary_past_its_ceiling_is_killed_and_read_red_naming_what_still_ran(
     assert!(!err.contains("left 1 process"), "{err}");
 }
 
+// Asserts COMPILER_RUNS_SUPERVISED.overlong_run_killed.
 #[test]
 fn the_coverage_run_s_binary_past_its_ceiling_is_killed_and_its_crate_failed() {
     let (root, a, _) = two_crates();

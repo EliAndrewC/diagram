@@ -1,11 +1,14 @@
-// A TASK WHOSE BUILD HALF IS HANDED IN WAITS ON ITS CLOSING HALF: the session briefs that, or queues its line. The pool's log is
+// A TASK WHOSE BUILD HALF IS HANDED IN IS OFFERED AS ITS CLOSING HALF, from the pool's log: no queue line says it, since that a half is
+// in is status and git keeps none. An old line that names the closing half still ranks as its own. The pool's log is
 // read here, whatever the refs say: passed over for its hand-in's ref alone ([`super::Ground::uncarried`]), a task whose ref is
 // lost would have its build half briefed a second time.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use l7r_base::names::own;
 use l7r_lane::lane_log::HandIn;
+
+use crate::builder_queue::State;
 
 // The tasks, as (feature, task), whose last hand-in of `all` is a build half's, each with that hand-in's commit.
 pub(super) fn open(all: &[HandIn]) -> BTreeMap<(&str, &str), &str> {
@@ -23,8 +26,25 @@ pub(super) fn open(all: &[HandIn]) -> BTreeMap<(&str, &str), &str> {
     out
 }
 
-// Why the task `id` of the feature keyed `key` is passed over, its build half handed in at `commit`.
-pub(super) fn why(key: &str, id: &str, commit: &str) -> String {
-    let short = commit.get(..10).unwrap_or(commit);
-    format!("its build half is handed in ({short}) and waits on its closing half: make builder-brief T={id} F={key} KIND=closing-half")
+// The command that hands out the closing half of the task `id` of the feature keyed `key`.
+pub(super) fn command(key: &str, id: &str) -> String {
+    format!("make builder-brief T={id} F={key} KIND=closing-half")
+}
+
+// The tasks of `boards`' queues whose line says nothing of what is left: each entry naming one is built or landed.
+pub(super) fn spent(boards: &[super::Board]) -> BTreeSet<(&str, &str)> {
+    let (mut all, mut open) = (BTreeSet::new(), BTreeSet::new());
+    for b in boards {
+        for (e, s) in b.entries.iter().zip(&b.states) {
+            let ended = matches!(s, State::Landed | State::Built(_));
+            for t in &e.tasks {
+                let task = (b.key.as_str(), t.as_str());
+                all.insert(task);
+                if !ended {
+                    open.insert(task);
+                }
+            }
+        }
+    }
+    &all - &open
 }

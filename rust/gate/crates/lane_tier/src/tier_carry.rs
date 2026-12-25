@@ -20,6 +20,7 @@ const USAGE: &str = "lane: make tier-carry C=<commit> REASON=\"<why, two words o
 
 // `make tier-carry`: the correctness tier of the lane under `common` carried past `change` on `reason`, run from `cwd` (the file's
 // opening comment).
+// PROCESS: LANE_CARRIED_PAST_A_STICK.carried_by_hand_on_ruling
 #[must_use]
 pub fn carry(common: &Path, cwd: &Path, change: Option<&str>, reason: Option<&str>) -> Reply {
     let change = change.map(str::trim).unwrap_or_default();

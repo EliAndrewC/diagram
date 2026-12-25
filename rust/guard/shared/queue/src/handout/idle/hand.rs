@@ -27,7 +27,7 @@ pub const EVENT: &str = "builder-ended";
 
 // How far past its recorded end a builder's transcript may move and the end still stand, in seconds: a guess. Of some 190 builders'
 // transcripts none moved after its last stop, so any small allowance does.
-// PROCESS: GUESS
+// PROCESS: MEASURED_MAX_BUILDERS.idle_hold_uncounted
 pub const MOVED_S: f64 = 30.0;
 
 // The builder whose own transcript is `transcript` stopped at `now` (seconds since the epoch): its [`EVENT`] line appended to the

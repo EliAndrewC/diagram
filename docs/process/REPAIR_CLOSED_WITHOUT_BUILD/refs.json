@@ -1,0 +1,274 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.change_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.change_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/carried.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/cited.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/duplicate.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.same_red_kept_once"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/on_main.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/ruled.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.arbiter_ruled_moot"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    }
+  ],
+  "named_by": [
+    "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+    "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "rust/gate/crates/lane_dispatch/src/moot.rs",
+    "rust/gate/crates/lane_dispatch/src/moot/carried.rs",
+    "rust/gate/crates/lane_dispatch/src/moot/carried/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/moot/cited.rs",
+    "rust/gate/crates/lane_dispatch/src/moot/cited/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/moot/duplicate.rs",
+    "rust/gate/crates/lane_dispatch/src/moot/duplicate/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/moot/on_main.rs",
+    "rust/gate/crates/lane_dispatch/src/moot/ruled.rs",
+    "rust/gate/crates/lane_dispatch/src/moot/ruled/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/moot/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/moves/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/moves/tests/on_main.rs",
+    "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "462 T624"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "464 T97"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "464 T114"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "468 T52"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "468 T53"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "468 T62"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "468 T77"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "468 T141"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "470 T71"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "477 T115"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "477 T135"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "477 T166"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "477 T531"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "477 T532"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "477 T653"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "501 T72"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "528 T39"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/moot.rs"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/moot/carried/tests.rs"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/moot/cited/tests.rs"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/moot/duplicate/tests.rs"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/moot/ruled/tests.rs"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/moot/tests.rs"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/moves/tests.rs"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/repairs/tests/staged.rs"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/measurements.jsonl",
+      "name": "464 T97"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.change_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/carried.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/carried/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/cited.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/cited/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/duplicate.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.same_red_kept_once"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/duplicate/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.same_red_kept_once"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/on_main.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/ruled.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.arbiter_ruled_moot"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/ruled/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.arbiter_ruled_moot"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.change_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.red_since_passed"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moves/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moves/tests/on_main.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done"
+    }
+  ]
+}

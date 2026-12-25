@@ -368,6 +368,7 @@ pub fn promote(
             if !holds(tree, base, &now)? || not_spec(tree, base, &now)?.is_some() {
                 return Ok(Err(Unmoved::Moved(now)));
             }
+            // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike
             let of = match refs::merged(tree, green, &now)? {
                 Ok(of) => of,
                 Err(why) => return Ok(Err(Unmoved::Conflict { stands: now, why })),

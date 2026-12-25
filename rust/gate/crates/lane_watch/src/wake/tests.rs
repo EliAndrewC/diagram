@@ -93,6 +93,7 @@ fn run_on(
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        heartbeat: None,
         settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
@@ -380,6 +381,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        heartbeat: None,
         settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
@@ -721,7 +723,14 @@ fn the_live_wait_s_seams_each_answer() {
     l7r_lane::tiers::set(t.path(), l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let names = l7r_lane::pool_hold::run::parse("489 T73").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let asked = super::live(&common, &|_| None, &mut |w| {
+    let reads = super::Reads {
+        pick: &Vec::new,
+        unheld: &Vec::new,
+        waiting: &Vec::new,
+        builds: &|| false,
+        heartbeat: None,
+    };
+    let asked = super::live(&common, &|_| None, &reads, &mut |w| {
         let began = std::time::Instant::now();
         (w.sleep)(0.01);
         let slept = began.elapsed() >= std::time::Duration::from_millis(10);

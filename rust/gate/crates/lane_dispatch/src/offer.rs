@@ -76,16 +76,21 @@ fn line(before: &[String], pick: &str, stood: f64) -> String {
     )
 }
 
+// Whether no tree of the pool is held and no pause stands on it: [`pick`] offers nothing of any other pool, and ranks nothing.
+#[must_use]
+pub fn idle_pool(common: &Path) -> bool {
+    let trees = l7r_base::builder_pool::read(common);
+    trees.iter().all(l7r_base::builder_pool::Tree::free)
+        && l7r_lane::pool_hold::paused(common).is_none()
+}
+
 // The pick `make builder-next` would offer in the coordinator's tree ([`crate::git::pool_tree`]) with no tree of the pool held and no
 // pause: the name the pool-idle Stop names (an unlisted pick's from its brief list). It is walked as the Stop walks it
 // (`builder_queue::idle_walk_in`): the first ranked pick the handout serves, or the ranking's first where it refuses every one.
 // Naming the ranking's first unasked would hide a lower pick the handout would serve.
 pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
     move || {
-        let in_flight = l7r_base::builder_pool::read(common)
-            .iter()
-            .any(|t| !t.free());
-        if in_flight || l7r_lane::pool_hold::paused(common).is_some() {
+        if !idle_pool(common) {
             return Vec::new();
         }
         // No builder in flight: no tree held, none counted.

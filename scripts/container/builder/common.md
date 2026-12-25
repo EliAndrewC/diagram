@@ -29,6 +29,8 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 <!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->
 <!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
+<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code, TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->
+<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.says_what_it_catches, TESTS_WRITTEN_WITH_CODE.no_logic_covered_only -->
 - Code: write the tests with the code and run both together, with no run of the new tests before the code (494 T94, the GM
   2026-12-19; `docs/process/audits/red-first-dropped.md`). THE ONE CASE KEPT: a bug fix whose fault you have not seen happen, in a
   log, a transcript or a run, shows its test failing on the old code first. A test still states what it would catch. A task line
@@ -62,6 +64,7 @@ one a line with its why, or `Decisions: none` - and writes no plan section, runs
 hand-in refuses a message with no list, and the tier's batched review reads the lists (461 T172). At `builder` every step in these
 files stands as written. The block's STOP POINT and HAND IN lines follow the setting.
 
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->
 THE PROCEDURE (485 T03, plan D3): a task line's `[procedure: <name>]` names `docs/process/procedures/<name>.md`, its opening
 check, working checklist and close-out. `make builder-brief` runs the opening check before the tree is taken (a refusal: the
 task runs the default, re-filed without the tag) and prints a `PROCEDURE` line. Where its opening check `replaces: plan review`,
@@ -88,12 +91,14 @@ kind that changes source stops at the FIRST TIER's checks.
 <!-- PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named -->
 - An assertion's failure MESSAGE stays on the assertion's own line or is left out: on a line of its own it is never reached while
   the assertion holds, and the batch gate's coverage refuses it (451 T343).
+<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->
 - A FUNCTION REFUSED AS TOO LONG IS SPLIT BY ITS STEPS, not trimmed to just under the bar (497 T37, the GM 2026-12-19): name its steps,
   give each its own function. Once refused, it and each function split from it pass only at 70 lines or fewer, or under `// ONE STEP:
   <reason>` directly above it where it is truly one step; a function no check refused keeps 100.
 <!-- PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only -->
 <!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->
 <!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->
+<!-- PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first -->
 - TWO TIERS (`docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
   builder-checks CRATE="<the crates it changed>"` (format applied, then every check that compiles nothing - spec-lint, process citations,
   comment form -, asked of a tool there is, none built or waited for, a red there ending the run, 497 T36, 516 T21; then your crates' tests; a crate built on them is tested at the develop-to-main gate, 516 T03)
@@ -112,6 +117,7 @@ kind that changes source stops at the FIRST TIER's checks.
 <!-- PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused -->
 <!-- PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted -->
 <!-- PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed -->
+<!-- PROCESS: NO_POLLING.review_waited_by_reply -->
 - FOREGROUND (464 T68, T86): a builder runs its checks in the foreground, never in the background with its turn ended - each
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, and STOPS it 10 minutes after the move. THE ONE WAIT FOR A CHECK (494 T95): ask `builder-checks`,

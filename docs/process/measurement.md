@@ -2,6 +2,7 @@
 
 **Load this file when:** you measure something, read a measurement, or judge the process.
 
+<!-- PROCESS: MEASURING_DESCRIBED_ONCE.one_document, MEASURING_DESCRIBED_ONCE.code_is_right -->
 This is the one place that says how this repository measures the time, turns, tokens and tool calls its work costs: what is
 counted, how the data is captured, which report answers which question, what the figures are used for, where they are known to be
 weak, and how to build the same thing in another workflow. It is written for three readers: a later session of this project, the

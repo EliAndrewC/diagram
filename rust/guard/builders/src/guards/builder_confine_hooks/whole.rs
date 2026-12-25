@@ -482,6 +482,7 @@ pub(crate) struct Counted {
     lines: u64,
 }
 
+// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
 // The files of the call's reads `reads`, the most read first, where together they print over `bar` bytes; none where they do not. A
 // file the brief `brief` orders read whole, an image and a file that does not stand count nothing.
 pub(crate) fn over(reads: &[(PathBuf, Part)], bar: u64, brief: &str) -> Vec<Counted> {
@@ -545,6 +546,7 @@ fn named(path: &Path, brief: &str) -> bool {
 // The files a refusal names; the rest it counts.
 const NAMED: usize = 5;
 
+// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
 // The refusal of a call whose reads of the files `over` print more than `bar` bytes, `shell` whether a Bash command made them.
 pub(crate) fn refusal(over: &[Counted], bar: u64, shell: bool) -> String {
     let total: u64 = over.iter().map(|f| f.read).sum();

@@ -8,10 +8,12 @@
 # there is, one older than the question, git failing - is one line, exit 0. AN ANSWER THAT DOES NOT COME IN LIMIT IS A REFUSAL TOO (the
 # GM, 2026-12-24): it says what the time went to, for the coordinating session to mend. The limit is not to be raised.
 set -uo pipefail
+# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.silence_refused
 LIMIT=10  # PROCESS: GUESS - the seconds the answer is waited for
 here=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
 gate="$here/l7r-gate.sh"
 
+# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused
 if [ -n "${STAGING_CONFLICT_OK:-}" ]; then
   if ! printf '%s' "$STAGING_CONFLICT_OK" | L7R_GATE_AS_BUILT=1 "$gate" escape reason-ok > /dev/null; then
     echo "meets-staging: STAGING_CONFLICT_OK needs a reason of two words or more" >&2
@@ -39,6 +41,7 @@ To compile first all the same: STAGING_CONFLICT_OK="<reason, two words or more>"
 EOF
     exit 3
     ;;
+  # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on
   *) echo "meets-staging: not asked whether this work conflicts with staging (exit $rc), the checks go on: ${said%%$'\n'*}" >&2 ;;
 esac
 exit 0

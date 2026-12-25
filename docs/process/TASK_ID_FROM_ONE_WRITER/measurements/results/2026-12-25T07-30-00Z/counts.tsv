@@ -1,0 +1,11 @@
+figure	value
+task lines on develop	10957
+ids on two lines of one feature	1 (147-test-suite-cost T10)
+reservations	4854
+reservations given twice	0
+filings timed, since 2026-12-21	152
+their calls, seconds, median	45.5
+the same, p90	106.2
+the same, longest	603.9
+the same, past 120 s	9
+filings refused at the wait, since 2026-12-21	12

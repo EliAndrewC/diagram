@@ -74,6 +74,7 @@ fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
 // Two `make task-add` of one feature at once, its quick red already and slow. The second starts a tenth of a second into the
 // first's run of quick, which takes three tenths: both are kept, the second under the next id. The second waits on the feature's
 // filing lock until the first's end; without it, each could write over the other's box and section.
+// Asserts TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time.
 #[test]
 fn two_filings_at_once_keep_both_boxes_and_both_sections() {
     let (_dir, root) = quick_repo("task-add-two-at-once");
@@ -110,6 +111,7 @@ fn two_filings_at_once_keep_both_boxes_and_both_sections() {
 // Two trees of one checkout filing AT ONCE, the second starting while the first holds the filing lock through its slow quick, take
 // two ids, and each writes its box and its section into its own tree only: the lock and the reservations are both in the git common
 // directory.
+// Asserts TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time, TASK_ID_FROM_ONE_WRITER.reserved_before_written.
 #[test]
 fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
     let (_dir, root) = quick_repo("task-add-two-trees-at-once");
@@ -138,6 +140,7 @@ fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
 }
 
 // Two trees filing at once, tasks of each kind, and an id that stands only on `staging`.
+// Asserts TASK_ID_FROM_ONE_WRITER.id_past_every_branch, TASK_ID_FROM_ONE_WRITER.standing_id_refused.
 #[test]
 fn two_trees_filing_at_once_never_get_one_id() {
     let (_dir, root) = quick_repo("own-file-two");

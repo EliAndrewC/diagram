@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 
 use super::super::tests::{tick, HOLD_S};
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S, STOPPED};
-use super::{alive, on, owes, wakes, Quiet};
+use super::{alive, builds, on, owes, wakes, Quiet};
 use crate::log;
 
 const RED: &str = "lane: batch lane-437 red again in what one pass fixes (rust/guard lint) - appended to its one fix-up (repair r483) while the runner's builder works on it";
@@ -67,6 +67,7 @@ fn run(
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        heartbeat: None,
         settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
@@ -82,6 +83,7 @@ fn run(
 
 // A red, a heartbeat and the correctness tier's red wake nothing while the lane works. The run list landing on `develop` ends the
 // wait, the held lines printed ahead of it in the log's order.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_quiet_wait_holds_the_lane_s_reds_and_a_worked_stall_and_wakes_on_the_run_list_landed() {
     let t = told::dir("lane-wake-quiet");
@@ -113,6 +115,7 @@ fn a_quiet_wait_holds_the_lane_s_reds_and_a_worked_stall_and_wakes_on_the_run_li
 }
 
 // A stall line held while the lane works wakes at the first poll that finds nothing alive working it.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_held_stall_wakes_the_quiet_wait_once_nothing_alive_works_the_lane() {
     let t = told::dir("lane-wake-quiet-still");
@@ -124,6 +127,7 @@ fn a_held_stall_wakes_the_quiet_wait_once_nothing_alive_works_the_lane() {
 }
 
 // A line owed the session wakes at once, though the lane is at work: a tick the lane could not make is the session's to settle.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_tick_the_lane_could_not_make_wakes_the_quiet_wait_at_once() {
     let t = told::dir("lane-wake-quiet-tick");
@@ -139,6 +143,7 @@ fn a_tick_the_lane_could_not_make_wakes_the_quiet_wait_at_once() {
 }
 
 // A line the runner wrote as it stopped with its batch open wakes at once, the lane alive or not.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn the_runner_s_stopped_line_wakes_the_quiet_wait_at_once() {
     let t = told::dir("lane-wake-quiet-stopped");
@@ -151,6 +156,7 @@ fn the_runner_s_stopped_line_wakes_the_quiet_wait_at_once() {
 }
 
 // The lane drained wakes no quiet wait: the run list's landing says it.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn the_lane_drained_wakes_no_quiet_wait() {
     let t = told::dir("lane-wake-quiet-drained");
@@ -175,6 +181,7 @@ fn the_lane_drained_wakes_no_quiet_wait() {
     assert_eq!(sleeps, 5);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn each_why_is_read_as_the_quiet_wait_reads_it() {
     // a batch silent past its bound wakes whether a runner lives or not
@@ -223,6 +230,7 @@ fn each_why_is_read_as_the_quiet_wait_reads_it() {
     assert_eq!(asked.get(), 1);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_or_none() {
     let t = told::dir("lane-wake-quiet-on");
@@ -257,24 +265,26 @@ fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_or_none() {
     assert_eq!((got.code, got.stdout.lines().last()), (0, Some(BEAT)));
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn the_lane_is_alive_while_a_run_list_builder_is_in_flight() {
     let t = told::dir("lane-wake-quiet-alive");
     let common = t.path().join(".git");
     let proc = t.path().join("proc");
     std::fs::create_dir_all(&common).unwrap();
-    assert!(!alive(&common, &proc));
+    assert!(!alive(&common, &|| builds(&common, &proc)));
     let pid = proc.join("4242");
     std::fs::create_dir_all(&pid).unwrap();
     std::fs::write(pid.join("stat"), "4242 (claude) S 1").unwrap();
     std::fs::write(pid.join("environ"), "L7R_LANE_AGENT=run-477-T446\0").unwrap();
     let mv = json!({"move": "run-dispatch", "task": "477 T446", "pid": 4242, "agent_log": "/a/1.log", "marker": "run-477-T446"});
     log::append(&common, "2026-12-13T00:00:00Z", crate::moves::MOVE, &mv).unwrap();
-    assert!(alive(&common, &proc));
+    assert!(alive(&common, &|| builds(&common, &proc)));
 }
 
 // A repair's builder that the runner started, for a batch's fix-up or for the correctness tier's repair, is the lane at work
 // while its process lives (its pid and marker under `proc`), so a stall line is held; once it is gone, not.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
     let t = told::dir("lane-wake-quiet-repair");
@@ -300,16 +310,16 @@ fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
         "owed",
         json!({"batch": "lane-9", "repair": "r7", "line": "brief it", "moved": true, "pid": 4242, "agent_log": "/a/9.log", "builder": "/pool/b1"}),
     );
-    assert!(!alive(&common, &proc));
+    assert!(!alive(&common, &|| builds(&common, &proc)));
     live(4242, "lane-9");
-    assert!(alive(&common, &proc));
+    assert!(alive(&common, &|| builds(&common, &proc)));
     std::fs::remove_dir_all(proc.join("4242")).unwrap();
     // the correctness tier's repair builder, by its own marker
     at(
         "owed",
         json!({"tier": "check", "id": "check-9", "repair": "r8", "line": "red", "moved": true, "pid": 4343, "agent": "check-9-r8", "builder": "/pool/b2"}),
     );
-    assert!(!alive(&common, &proc));
+    assert!(!alive(&common, &|| builds(&common, &proc)));
     live(4343, "check-9-r8");
-    assert!(alive(&common, &proc));
+    assert!(alive(&common, &|| builds(&common, &proc)));
 }

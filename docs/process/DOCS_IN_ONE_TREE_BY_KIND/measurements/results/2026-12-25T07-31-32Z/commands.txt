@@ -1,0 +1,3 @@
+# at f7b9607b3b, 2026-12-25T07:31Z, from the repository root
+python3 docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py | cut -f1-3 > units.tsv    # the decisions are left out, so that no other refs.json names this file
+ls docs; ls -d dev

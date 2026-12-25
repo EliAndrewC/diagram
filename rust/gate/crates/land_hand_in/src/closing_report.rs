@@ -37,6 +37,7 @@ pub fn write(tree: &Path, feature: &str, home: &str) -> Result<(), String> {
 //
 // # Errors
 // The writer's refusal.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report
 pub fn written(
     tree: &Path,
     feature: &str,

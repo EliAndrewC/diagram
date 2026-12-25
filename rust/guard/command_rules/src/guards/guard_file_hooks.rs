@@ -5,6 +5,7 @@
 // before an edit is written, which costs less than a refused edit. A recipe comment that would run a command is refused
 // in any Makefile, with no escape: that it runs is a fact of the shell, not a policy.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -19,6 +20,8 @@ use l7r_base::shape::executing_backticks;
 use l7r_base::state::field;
 use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+
+mod recipe;
 
 pub const GUARD: Guard = Guard {
     name: "guard-file-hooks",
@@ -41,8 +44,10 @@ fn hit(pattern: &Regex, text: &str) -> bool {
 }
 
 static RECIPE_COMMENT_OPENS: LazyLock<Regex> = LazyLock::new(|| re(r"^\t\s*@?\s*:"));
-static RECIPE_COMMENT: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"^\t\s*@?\s*:\s+"((?:[^"\\]|\\.)*)("|\z)"#));
+static RECIPE_COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r#"^:\s+"((?:[^"\\]|\\.)*)("|\z)"#));
+// A rule with its first command on the target's own line, up to that command.
+static RECIPE_ON_THE_TARGET: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^[^\t\s#:=;][^#:=;]*::?[^#:=;]*;"));
 static ONE_SHELL: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\.ONESHELL\s*:"));
 static UNESCAPED_SUBST: LazyLock<Regex> = LazyLock::new(|| re(r"(?<!\\)\$\$[({]"));
 
@@ -210,57 +215,129 @@ pub(crate) fn read_context(path: &str) -> Option<&'static str> {
     })
 }
 
-// The command the shell is handed from `lines[0]` on, and whether it runs to the end of the text. Make hands over a line
+// The command the shell is handed from `lines[0]` on.
+struct Command {
+    text: String,
+    // Where in `text` each of its lines begins.
+    begins: Vec<usize>,
+    // Whether it runs to the end of the Makefile's text.
+    to_the_end: bool,
+}
+
+// The command from `lines[0]` on. Make hands over a line
 // ending in an odd run of backslashes with the next, whose leading tab it takes off, and inside a double-quoted string
 // the shell drops the backslash and the newline. Under `.ONESHELL` every line of a recipe goes to one shell.
-fn shell_command(lines: &[&str], one_shell: bool) -> (String, bool) {
-    let mut out = String::new();
+fn shell_command(lines: &[&str], one_shell: bool) -> Command {
+    let (mut text, mut begins) = (String::new(), Vec::new());
     for (i, line) in lines.iter().enumerate() {
         let line = line.strip_prefix('\t').filter(|_| i > 0).unwrap_or(line);
-        let backslashes = line.bytes().rev().take_while(|b| *b == b'\\').count();
-        if backslashes % 2 == 1 {
-            out.push_str(&line[..line.len() - 1]);
+        begins.push(text.len());
+        if continues(line) {
+            text.push_str(&line[..line.len() - 1]);
             continue;
         }
-        out.push_str(line);
+        text.push_str(line);
         match lines.get(i + 1) {
-            Some(next) if one_shell && next.starts_with('\t') => out.push('\n'),
-            Some(_) => return (out, false),
+            Some(next) if one_shell && next.starts_with('\t') => text.push('\n'),
+            Some(_) => {
+                return Command {
+                    text,
+                    begins,
+                    to_the_end: false,
+                };
+            }
             None => {}
         }
     }
-    (out, true)
+    Command {
+        text,
+        begins,
+        to_the_end: true,
+    }
+}
+
+// Whether make reads the next line as part of this one: it ends in an odd run of backslashes.
+fn continues(line: &str) -> bool {
+    line.bytes().rev().take_while(|b| *b == b'\\').count() % 2 == 1
+}
+
+// Whether the comment opening at `at`, its `:`, has a string that would run something.
+fn runs(command: &Command, at: usize) -> bool {
+    let Ok(Some(m)) = RECIPE_COMMENT.captures(&command.text[at..]) else {
+        return false;
+    };
+    let body = m.get(1).map_or("", |g| g.as_str());
+    let closed = m.get(2).is_some_and(|g| !g.as_str().is_empty());
+    (closed || command.to_the_end)
+        && (!executing_backticks(body, true).is_empty() || hit(&UNESCAPED_SUBST, body))
+}
+
+// Where the commands of `lines[n]` begin in it, if a recipe's command opens there: past its tab, or past the `;` of a rule
+// on one line. A line of a `define` is a recipe's with no tab too, since a recipe can use it whole. A line that carries on a recipe's command opens none; one that carries on anything else may, since an Edit's
+// new text can begin inside a command.
+fn opens_a_command(lines: &[&str], n: usize, one_shell: bool, defined: &[bool]) -> Option<usize> {
+    let tabbed = lines[n].starts_with('\t');
+    if !tabbed && !defined[n] {
+        let rule = RECIPE_ON_THE_TARGET.find(lines[n]).ok().flatten();
+        return rule.map(|m| m.end());
+    }
+    let carried = n > 0
+        && (one_shell || continues(lines[n - 1]))
+        && (lines[n - 1].starts_with('\t')
+            || defined[n - 1]
+            || hit(&RECIPE_ON_THE_TARGET, lines[n - 1]));
+    (!carried).then_some(usize::from(tabbed))
+}
+
+// Whether each line stands in a `define`, between its opening line and its `endef`.
+fn in_a_define(lines: &[&str]) -> Vec<bool> {
+    let mut within = false;
+    let stands = |line: &&str| match line.split_whitespace().find(|w| *w != "override") {
+        Some("define") => {
+            within = true;
+            false
+        }
+        Some("endef") => {
+            within = false;
+            false
+        }
+        _ => within,
+    };
+    lines.iter().map(stands).collect()
 }
 
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.tree_scanned
-// (1-based line, the line) of every `: "..."` recipe comment whose string would RUN something, whichever line the
-// string closes on; the line given is the one the comment opens on. A string the text ends inside is read as far as it
+// (1-based line, the line) of every `: "..."` recipe comment whose string would RUN something, wherever in its recipe it
+// stands and whichever line the string closes on; the line given is the one the comment opens on, once however many it
+// holds. A comment that opens its line is judged whatever the walk makes of the lines before it. A string the text ends inside is read as far as it
 // goes, since an Edit's new text can stop before the closing quote. One its finished command leaves open is a syntax
 // error to the shell, which runs none of it.
 pub(crate) fn recipe_hazards(text: &str) -> Vec<String> {
     let lines: Vec<&str> = text.split('\n').collect();
     let one_shell = hit(&ONE_SHELL, text);
-    let mut out = Vec::new();
+    let defined = in_a_define(&lines);
+    let mut found = BTreeSet::new();
     for (n, line) in lines.iter().enumerate() {
-        if !hit(&RECIPE_COMMENT_OPENS, line) {
-            continue;
+        if let Ok(Some(opening)) = RECIPE_COMMENT_OPENS.find(line) {
+            let command = shell_command(&lines[n..], one_shell);
+            if runs(&command, opening.end() - 1) {
+                found.insert(n);
+            }
         }
-        let (command, to_the_end) = shell_command(&lines[n..], one_shell);
-        let Ok(Some(m)) = RECIPE_COMMENT.captures(&command) else {
-            continue;
-        };
-        let body = m.get(1).map_or("", |g| g.as_str());
-        let closed = m.get(2).is_some_and(|g| !g.as_str().is_empty());
-        if !closed && !to_the_end {
-            continue;
-        }
-        if !executing_backticks(body, true).is_empty() || hit(&UNESCAPED_SUBST, body) {
-            out.push(format!("{}: {}", n + 1, line.trim()));
+        if let Some(from) = opens_a_command(&lines, n, one_shell, &defined) {
+            let command = shell_command(&lines[n..], one_shell);
+            let from = from.min(command.text.len());
+            for at in recipe::colons(&command.text[from..]) {
+                if runs(&command, from + at) {
+                    found.insert(n + command.begins.partition_point(|b| *b <= from + at) - 1);
+                }
+            }
         }
     }
-    out
+    let told = |n: usize| format!("{}: {}", n + 1, lines[n].trim());
+    found.into_iter().map(told).collect()
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held

@@ -1,7 +1,8 @@
 A Makefile recipe comment never runs what it names
 
 - `comment_runs_nothing`: an Edit or Write is refused where it leaves an unescaped backtick, `$$(` or `$${` inside a `: "..."`
-  recipe comment, on whichever line its string closes and whether or not its new text holds the `: "`, of any Makefile, a path ending
+  recipe comment, wherever in its recipe the comment stands (behind make's prefixes, after a `;` or `&&`), on whichever line
+  its string closes and whether or not its new text holds the `: "`, of any Makefile, a path ending
   `/Makefile` or `.mk`, scratch included.
   Write the name bare, escape it (`` \` ``, `\$$(`), or put the comment in single quotes.
 - `no_escape`: that refusal comes before any marker or permit is read, and nothing opens it.

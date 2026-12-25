@@ -1,0 +1,204 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
+      "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
+      "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.lower_bar_once_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+      "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.lower_bar_once_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+      "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.one_step_reason"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+      "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.pieces_held_too"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+      "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.refusal_remembered"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+      "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/lint.rs",
+      "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
+    },
+    {
+      "file": "scripts/container/builder/fixup.md",
+      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender -->"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/guidance/engine/rust-code.md",
+    "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
+    "rust/gate/crates/rustc/src/rustc/fn_length.rs",
+    "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+    "rust/gate/crates/rustc/src/rustc/lint.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/fn_split.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/lint.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
+    "scripts/container/builder/common.md",
+    "scripts/container/builder/fixup.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/CLAUDE.md",
+      "name": "docs/guidance/engine/rust-code.md"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+      "name": "477 T677"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+      "name": "494 T63"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+      "name": "497 T37"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+      "name": "516 T21"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+      "name": "524 T34"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+      "name": "528 T28"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/fn_length.rs"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/fn_length.rs"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/lint.rs"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/measurements.jsonl",
+      "name": "497 T37"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.lower_bar_once_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.lower_bar_once_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.one_step_reason"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.pieces_held_too"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.refusal_remembered"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/lint.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/fn_split.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/fn_split.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.lower_bar_once_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/fn_split.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.one_step_reason"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/fn_split.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.pieces_held_too"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/fn_split.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.refusal_remembered"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/lint.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
+    },
+    {
+      "file": "scripts/container/builder/fixup.md",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    }
+  ]
+}

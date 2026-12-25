@@ -6,6 +6,7 @@ use l7r_records::procedure::of;
 
 // The procedure the entry of `tasks` carries, read from their lines in `boxes` (the open tasks' text): the lines' one name, or
 // empty for none; `given` (`PROCEDURE=`) must be empty or that name.
+// PROCESS: PROCEDURE_BY_TASK_KIND.one_procedure_a_brief
 pub fn copied(boxes: &str, tasks: &[String], given: &str) -> Result<String, String> {
     let mut named: Vec<(&str, String)> = Vec::new();
     for t in tasks {

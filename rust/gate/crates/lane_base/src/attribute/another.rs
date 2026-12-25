@@ -29,6 +29,7 @@ fn cased(read: &[Case], units: &[String]) -> bool {
 
 // Whether the part whose output is `now` is red only in failing cases the `whole` does not have. `red` is the whole's red units;
 // the part's own are asked of `units` only where its cases do not settle it.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.cured_red_passed_over
 #[must_use]
 pub fn another(
     (whole, red): (&str, &[String]),

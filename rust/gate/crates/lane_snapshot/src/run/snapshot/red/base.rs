@@ -51,6 +51,7 @@ fn over(r: &Redden, units: &[String]) -> Redden {
 
 // Those of one change's `units` that the base, at `main` in the lane's tree, is red in too: one run, counted in `runs`, or none
 // where no unit can be asked.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first
 pub(super) fn asked(
     l: &Lane,
     s: &Snap,

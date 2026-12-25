@@ -39,6 +39,7 @@ This file is split by its own headings into 11 parts, each within the 20,000-byt
   - A free pool tree is not left idle: the builders' queue is a file code reads, and a Stop over a free tree and a READY task is refused (decided 2026-11-27)
   - make task-time's lane booking reads its tagged lines once (adopted 2026-12-02, 472 T26)
   - make task-time's batch listings and pool holds are read once (adopted 2026-12-02, 472 T29)
+  - Every task is a file of its own, and general improvements are standalone tasks (decided by the GM, 2026-12-19, F498)
 - [part-5.md](process-decisions/part-5.md): Decided (continued); What counts as a regression in the regression rate (471 T18, decided by the coordinating session, 2026-12-02); The memory line reserves less than the runners' whole peaks; the count is not the peak's lever (470 T40, decided by the measuring session, 2026-12-02); The workspace coverage build is the one holder past the wide slot's budget; the slot count stays (470 T45, decided by the measuring session, 2026-12-02); The build-slot line moves to 6.0; reading only builder-caused waits waits on a live holder census (470 T65, decided by its builder, 2026-12-02)
   - The direct route lands over a batch awaiting its fix-up; the fix-up is folded, not waited for (decided 2026-12-02, 468 T61)
   - For the process reviewer: kinds of new task, counted apart - four examples, the reviewer's own categories (the GM, 2026-12-05)

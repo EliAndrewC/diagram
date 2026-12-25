@@ -231,7 +231,7 @@ fn the_owed_report_never_builds_the_gate() {
 // told its words. Past the hour they are asked for again, and a listing that ends in time leaves nothing kept.
 #[test]
 fn a_slow_owed_report_is_told_by_a_later_commit() {
-    // Asserts CHECK_PASS_OWES_LEDGER_ROW.commit_told.
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late.
     let (_dir, at, tree) = world("slow");
     let gates = format!("{at}/scripts/gates");
     let write = |body: &str| std::fs::write(format!("{gates}/l7r-gate.sh"), body).unwrap();

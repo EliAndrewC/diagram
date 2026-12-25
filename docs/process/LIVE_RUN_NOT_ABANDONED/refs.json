@@ -111,6 +111,8 @@
     }
   ],
   "named_by": [
+    "docs/process/AGENT_STALL_REPORTED/history.md",
+    "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",

@@ -450,6 +450,7 @@ fn an_https_origin_with_the_token_or_a_credential_file_is_pushed() {
 
 #[test]
 fn the_push_s_environment_hands_the_token_to_git_askpass_never_a_prompt() {
+    // Asserts SECRET_NEVER_COMMITTED.token_through_environment.
     let root = Path::new("/t");
     let env = super::push_env(root, "dummy-token");
     let get = |k: &str| env.iter().find(|(a, _)| a == k).map(|(_, v)| v.clone());
@@ -550,6 +551,7 @@ fn the_cause_line_is_the_rejected_then_fatal_then_remote_then_the_last() {
 
 #[test]
 fn the_cause_line_carries_no_credential() {
+    // Asserts SECRET_NEVER_COMMITTED.token_through_environment.
     let out = "fatal: unable to access 'https://x-access-token:s3cret@github.com/o/r/': The requested URL returned error: 403";
     let line = super::cause_line(out, "");
     assert_eq!(

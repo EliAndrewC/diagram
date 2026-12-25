@@ -1,0 +1,57 @@
+## Each item of the notes is counted until it is answered (2026-12-07, 479 T02, 479 T03)
+
+- **Weighed**: what one item is, a section or a quoted passage; and how a count that should only fall meets notes that keep arriving
+  (479 D3, 479 D5, 479 D6; the GM's request, `specs/479-process-idents/request.md`, "The GM's request").
+- **Taken**: `every_item_ledgered`, `coverage_lost_with_reason` and `row_never_removed`, the last two read per item: the session's
+  ruling, not the GM's.
+- **Rejected**: whole sections as items, which would hide uncovered concerns.
+- **Rejected**: a bare count that only falls, which would refuse every new note.
+- **Rejected**: a covered passage split into uncovered parts with no reason, which loses coverage with nothing on record.
+- **Reopens**: a concern of the notes found with no row.
+
+## The filing asks too (2026-12-07, 479 T03)
+
+- **Weighed**: the check at the push alone, or at the session's filing as well (479 D5).
+- **Taken**: both, `asked_at_filing`.
+- **Rejected**: the push alone, which the session's filings do not pass before `develop`.
+- **Reopens**: the session's filings gain a gate of their own.
+
+## New notes go to one file (2026-12-07, 479 T01)
+
+- **Weighed**: a rule that notes are written in one file, or a search that reports any mention of the reviewer with no row (479 D5).
+- **Taken**: the rule, `one_place_for_notes`, as the simpler of the two.
+- **Rejected**: the search: most of its hits are pointers, which a tool cannot tell from a concern.
+- **Reopens**: a note for the reviewer found written elsewhere.
+
+## An agent reads the coverage when asked (2026-12-07, 479 T04)
+
+- **Weighed**: an agent of its own, or `quote-check` or `impl-drift` in its place (479 D7).
+- **Taken**: its own, `coverage_judged_when_asked`, on Opus at high effort (a GUESS) and 8 items a bundle (a GUESS).
+- **Rejected**: the two agents that stood: their verdicts and what they read are different.
+- **Reopens**: of its first 30 rulings, fewer than 1 in 10 acted on, or over half of those finding a lack dismissed (both GUESSES).
+
+## The filing judges the commit `staging` takes (2026-12-12, 477 T415)
+
+- **Weighed**: the check asked of the merged commit, or of the one left once held directories are taken out.
+- **Taken**: the one left, in `asked_at_filing`, a note that points into a held directory waiting with it.
+- **Rejected**: the merged commit: a note passed there and then pointed at nothing on `staging`, and two batches were refused for it.
+- **Reopens**: a batch refused for a note that its filing passed.
+
+## A change to what a note points at is asked too (2026-12-23, 501 T32)
+
+- **Weighed**: the filing asking only where the notes or the ledger change, or also where a file they point at does.
+- **Taken**: both, in `asked_at_filing`, reporting only what the filing itself brings.
+- **Rejected**: the notes and the ledger alone: a filing could then bring a refusal that stops every later batch.
+- **Reopens**: a batch refused for a note that its filing passed.
+
+## An ident of its own (2026-12-25, 528 T78)
+
+- **Weighed**: `CONCERN_FITS_EXISTING_IDENT`, `CONCERN_NEEDS_OWN_IDENT`, `DECISION_RECORDED_WHERE_MADE`, or an ident for the notes that wait.
+- **Rejected**: `CONCERN_FITS_EXISTING_IDENT` and `CONCERN_NEEDS_OWN_IDENT`: they say which decision takes a concern, once someone places
+  it; how it is kept until then could change without weighing them again.
+- **Rejected**: `DECISION_RECORDED_WHERE_MADE`: it holds a decision already made, and a note is not one yet.
+- **Taken**: this ident, each rule as the code and its sources have it; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-38-00Z/` - over 79 commits of the ledger 184 rows became 263, none was removed and no status changed, so every item
+    is still `UNCOVERED`.
+- **Reopens**: a rule of how the notes are kept found in the code that this card does not hold.

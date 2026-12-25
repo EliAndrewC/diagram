@@ -1,0 +1,33 @@
+{
+  "label": "RULED",
+  "summary": "A small finding can ride on an open task over the same files: its filer is told which, and is never refused",
+  "values": [
+    {"name": "MOST", "value": 5, "date": "2026-12-06", "measurement": null, "at": "rust/gate/crates/task_add/src/task_add/fold.rs:MOST"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the process review's answer on when folding is required or the default (RN-094, RN-118, RN-182), or a folded note archived unbuilt"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_add/src/task_add/fold.rs tells the filer, and fold/into.rs writes the note and marks a late one"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_tick/src/tick/late.rs keeps a late note open as a task, and rust/gate/crates/land_hand_in/src/hand_in/late.rs takes the mark off one the builder's tree held"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the folded notes on develop, the late ones kept open and the task lines added since the rule was made, counted by git grep and recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/late.rs::a_stop_with_no_held_file_resumes_from_its_scratch_commit", "why": "which commit a stopped hand-in resumes from, the hand-in's own"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/fold/tests.rs", "why": "a note checked by make quick, and one another writer took out meanwhile, as any filing is"}
+  ]
+}

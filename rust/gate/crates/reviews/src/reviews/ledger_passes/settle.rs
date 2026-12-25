@@ -87,6 +87,8 @@ pub(super) struct Transcripts<'a> {
     keys: HashMap<PathBuf, Vec<String>>,
     // the kept costs as the costing left them, for that second write
     kept: Map<String, Value>,
+    // what the transcripts said of whose the owed passes are, kept between runs
+    pub(super) facts: super::facts::Facts,
     // a reading was learned this run (`learn`), so the kept costs are written again (`keep_learned`)
     learned: bool,
 }
@@ -102,7 +104,17 @@ impl<'a> Transcripts<'a> {
             said: HashMap::new(),
             keys: HashMap::new(),
             kept: Map::new(),
+            facts: super::facts::Facts::default(),
             learned: false,
+        }
+    }
+
+    // As [`Transcripts::new`], the facts kept beside the kept costs `kept_file` read, for [`Facts::keep`](super::facts::Facts::keep).
+    pub(super) fn with_facts(root: &'a Path, kept_file: Option<PathBuf>) -> Self {
+        let facts = super::facts::Facts::beside(kept_file, &root.to_string_lossy());
+        Self {
+            facts,
+            ..Self::new(root)
         }
     }
 
@@ -181,10 +193,14 @@ impl<'a> Transcripts<'a> {
             .cloned()
     }
 
-    // An agent's transcript wherever it is kept, a wave unit's before a hand-dispatched one's.
+    // An agent's transcript wherever it is kept: where the costing found it, else a wave unit's, else a hand-dispatched one's. No run
+    // is listed for an agent already found, whose id no wave's unit has.
     pub(super) fn any(&mut self, agent: &str) -> Option<PathBuf> {
         if agent.is_empty() {
             return None;
+        }
+        if let Some(Some(path)) = self.known.get(agent) {
+            return Some(path.clone());
         }
         self.wave(agent).or_else(|| self.find(agent))
     }

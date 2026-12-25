@@ -2,6 +2,13 @@ The suites run a guard as a session would, in scratch repositories, so they are 
 each time made them the longest phase of the gate. Skipping too much is the worse mistake, though: a suite wrongly run costs seconds,
 and a suite wrongly skipped reports green on a guard the change broke. Each rule below takes the first cost to avoid the second.
 
+**Which suites there are.** `suite_on_no_roster_refused` is there because a test that nothing runs cannot fail: three suites once stood on
+no roster, and one of them was red for 18 days with nothing to say so. The roster is worked out from the scripts of `scripts/hooks/`, the
+links in `tests/hooks/` and the names in the `hooks-test` recipe, so a guard outside all three would be missed there. The guard crate's
+own test covers that: each guard the binary holds needs its link and its suite. A roster name that is no file still runs the suite of that
+name. The other suites run all the same when one is refused. What to do: link the guard to `guard-shim.sh` under the suite's name, add the
+name to the recipe, or remove the suite. `SUITE=<guard>` runs one guard's suite and does not ask.
+
 **What a suite depends on.** `affected_alone` compares a digest of the suite's inputs with those it went green at. A suite with no
 digest runs, and so does one whose rendered messages were not kept. Those are the messages its guards printed in its last green run,
 kept by digest in `<git common dir>/hooks-test/rendered/`. The full run holds every suite's messages to their word budget and their
@@ -52,6 +59,8 @@ lowering the check.
 trees of different content would otherwise replace each other's green: one for each tree thought to run suites at once (a GUESS; nothing
 measured set it). Past 6 the oldest goes, and its content runs once more.
 `HOOKS_STAMP_KEEP=<n>` changes the number.
+A suite may wait minutes for its turn, so its content is taken again as it goes green, and no green is kept where that moved: the one it
+was keyed at was never run. An edit put back before the suite ends, made during its run or while it was queued, is not seen.
 
 **The correctness tier.** By their full inputs nearly every suite runs at each promotion, since nearly every promotion changes some
 guard's Rust. `own_hook_at_tier` asks the narrower question of whether the hook itself changed: its script, its suite and fixtures, its

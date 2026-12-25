@@ -436,6 +436,7 @@ mod develop;
 // Validation switched off, a batch left open is parked - no stall however long it stands - while the promotion's own work (staging
 // ahead of develop) still stands, the switch named beside it.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
+// Asserts VALIDATION_STOPS_APART.no_stall_said.
 #[test]
 fn validation_off_parks_an_open_batch_and_names_the_switch_beside_the_promotion_s_work() {
     let t = TempDir::new("heartbeat-validation");

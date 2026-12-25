@@ -31,6 +31,7 @@ fn show(tree: &Path, at: &str, path: &str) -> Option<String> {
         .map(|(_, text)| text)
 }
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.asked_at_filing
 // The refusals of the commit `to` that `staging`, at `tip`, would move to - where `tip..to` changes neither the notes (head
 // or part) nor the ledger, [`pointed_at`]'s alone.
 pub fn refusals(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
@@ -110,6 +111,7 @@ pub fn judged(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
     .problems)
 }
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.asked_at_filing
 // The notes' and ledger's files `tip..merged` changes, each held back beside `dirs`, the feature directories the filing holds. It is
 // asked where `refused` - this check's refusals of the commit with those directories held - came only of that hold, so that a note or a
 // row whose pointer reaches a held directory waits with it, and the next filing files both.

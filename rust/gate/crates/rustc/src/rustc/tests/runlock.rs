@@ -96,6 +96,7 @@ impl Clock for Frees {
     }
 }
 
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns.
 #[test]
 fn two_runs_in_one_target_directory_take_turns() {
     let dir = scratch("runlock-turns");
@@ -127,6 +128,7 @@ fn two_runs_in_one_target_directory_take_turns() {
     assert_eq!(members(), r#"{"members":[]}"#);
 }
 
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.run_is_outermost_make.
 #[test]
 fn a_check_of_the_same_run_joins_without_waiting() {
     let dir = scratch("runlock-join");
@@ -148,6 +150,7 @@ fn a_check_of_the_same_run_joins_without_waiting() {
     );
 }
 
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns and ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded.
 #[test]
 fn another_runs_holder_is_waited_for_named_and_past_the_ceiling_refused() {
     let dir = scratch("runlock-wait");
@@ -179,6 +182,7 @@ fn another_runs_holder_is_waited_for_named_and_past_the_ceiling_refused() {
 }
 
 // The check's run stands in the record for as long as its cargo runs, and is gone from it after.
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns.
 #[test]
 fn a_check_holds_the_directory_while_its_cargo_runs() {
     let (root, _, _) = two_crates();
@@ -195,6 +199,7 @@ fn a_check_holds_the_directory_while_its_cargo_runs() {
     assert_eq!(record, r#"{"members":[]}"#);
 }
 
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns.
 #[test]
 fn a_member_whose_process_is_gone_holds_nothing() {
     let dir = scratch("runlock-dead");
@@ -204,6 +209,7 @@ fn a_member_whose_process_is_gone_holds_nothing() {
     assert!(take(&[dir.to_path_buf()], &t, "lint", &mut |_| {}).is_ok());
 }
 
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns and ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded.
 #[test]
 fn a_refusal_is_the_checks_reply_and_a_usage_error_takes_no_lock() {
     let (root, _, _) = two_crates();
@@ -229,6 +235,7 @@ fn a_refusal_is_the_checks_reply_and_a_usage_error_takes_no_lock() {
     assert_eq!(reply.code, 2);
 }
 
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.run_is_outermost_make.
 #[test]
 fn the_run_is_the_outermost_make_above_the_process() {
     let proc_root = scratch("runlock-proc");
@@ -267,6 +274,7 @@ fn the_run_is_the_outermost_make_above_the_process() {
     assert_eq!((run.pid, run.start), (99, 0));
 }
 
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns.
 #[test]
 fn every_directory_a_run_writes_is_taken_once_in_order() {
     let (root, _, _) = two_crates();
@@ -285,6 +293,7 @@ fn every_directory_a_run_writes_is_taken_once_in_order() {
 // A run given `CARGO_TARGET_DIR` takes that directory as its target, with its run lock and record there and its coverage families under
 // it, and the home cache only where none (or an empty one) is given. A test run with a scratch target would otherwise write both files
 // under HOME's `.cache/l7r-cargo-target/<tree>/`.
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns.
 #[test]
 fn a_target_directory_given_is_the_run_s_target() {
     let home = Path::new("/h");
@@ -324,6 +333,7 @@ fn a_directory_that_cannot_be_made_or_locked_is_said() {
     assert!(why.contains("was held past 0.05 s"), "{why}");
 }
 
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded.
 #[test]
 fn the_ceiling_is_a_knob_in_seconds() {
     assert_eq!(ceiling_of(Some("90")), Duration::from_secs(90));
@@ -331,6 +341,7 @@ fn the_ceiling_is_a_knob_in_seconds() {
     assert_eq!(ceiling_of(None), Duration::from_secs(1800));
 }
 
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns.
 #[test]
 fn a_one_file_format_takes_no_lock_and_never_waits_on_another_run() {
     let (root, _, _) = two_crates();
@@ -366,6 +377,7 @@ fn fake_proc(proc_root: &Path, pid: u64, comm: &str, parent: u64, line: &str, cw
 
 // A second run of one make command in one tree is refused at once, naming the first. Left to take turns with it step by step, the two
 // wait on each other for minutes and read as a deadlock. The first run is not refused, nor a run of another command or in another tree.
+// Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.second_same_run_refused.
 #[test]
 fn a_second_run_of_the_same_make_in_one_tree_is_refused_naming_the_first() {
     let proc_root = scratch("runlock-twin");

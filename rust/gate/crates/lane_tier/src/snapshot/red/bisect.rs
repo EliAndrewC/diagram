@@ -358,6 +358,7 @@ type Prefixed = (Ran, PathBuf, Vec<String>, String);
 // One prefix of length `k` run (step 2), each repair it wants applied (step 2b) and each cure it lacks (step 2a), as `run` says
 // ([`Run`]), or answered without a run (`known.rs`): what it came to ([`Ran`]), the tier's tree, left clean at the prefix, the
 // repairs applied, and the commit its tree was run at. Length 0 is `develop`, run with every repair `with` holds.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged
 fn prefix(t: &Tier, snap: &Snap, with: &With, k: usize, run: Run) -> Result<Prefixed, End> {
     let With {
         spans,
@@ -586,6 +587,7 @@ fn checked(
 // where no unit is a suite's, or where a fix on `staging` mends the red meanwhile; the record's charge then stands. A prefix that lacks
 // what a cure was built on is run once more without its cures, and a suite counts only where it is red both times and
 // not for two reasons (`cures.rs`).
+// PROCESS: RED_BATCH_SEARCH.red_suite_run_on_prefix
 pub(super) fn stands_before(
     t: &Tier,
     snap: &Snap,

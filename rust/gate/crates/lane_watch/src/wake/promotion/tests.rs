@@ -20,6 +20,7 @@ fn at(common: &Path, utc: &str, event: &str, fields: &Value) {
 
 // An open repair no builder holds, filed past its bound, wakes the wait with one line that names it and why it is passed over. It
 // is said once a stall, so a wait started again waits for what comes next, and the repairs are asked at most once each `ASK_S`.
+// Asserts COORDINATOR_KEPT_AWAKE.unheld_repair_said.
 #[test]
 fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
     let t = told::dir("lane-wake-unheld");
@@ -62,6 +63,7 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        heartbeat: None,
         settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
@@ -102,6 +104,7 @@ fn stands(id: &str, why: &str, since: Option<f64>) -> Open {
 }
 
 // A repair filed within its bound, one whose filing time does not read, one with no entry and one already said are not said.
+// Asserts COORDINATOR_KEPT_AWAKE.unheld_repair_said.
 #[test]
 fn an_unheld_repair_is_said_past_its_bound_and_once() {
     let entries = [
@@ -123,6 +126,7 @@ fn an_unheld_repair_is_said_past_its_bound_and_once() {
 
 // Catches a repair said once and then left for hours after a later builder of it stopped, and one named the moment its builder ends,
 // its filing hours old.
+// Asserts COORDINATOR_KEPT_AWAKE.unheld_repair_said.
 #[test]
 fn a_repair_left_again_is_said_again_and_its_clock_is_the_stall_s() {
     let entries = [json!({"repair": "r1", "utc": "1970-01-01T00:00:00Z"})];
@@ -143,6 +147,7 @@ fn a_repair_left_again_is_said_again_and_its_clock_is_the_stall_s() {
 }
 
 // Catches a clock held back by the refused briefs of a repair no builder starts on, and one started early by an end that is not read.
+// Asserts COORDINATOR_KEPT_AWAKE.unheld_repair_said.
 #[test]
 fn the_last_sign_of_a_builder_is_its_brief_end_release_or_move() {
     let line = |s: u32, event: &str, tree: &str, repair: &str| json!({"utc": format!("1970-01-01T00:00:{s:02}Z"), "event": event, "tree": tree, "repair": repair});
@@ -172,6 +177,7 @@ fn the_last_sign_of_a_builder_is_its_brief_end_release_or_move() {
 
 // Catches a repair whose tree is held with no builder in it passed over as in flight: its runner killed before the builder's start, or
 // its builder ended, whether or not the runner lived to read that end. A tree held for a task is no repair.
+// Asserts COORDINATOR_KEPT_AWAKE.unheld_repair_said.
 #[test]
 fn a_repair_whose_held_tree_has_no_builder_is_open() {
     let t = told::dir("lane-wake-empty");
@@ -230,6 +236,7 @@ fn a_repair_whose_held_tree_has_no_builder_is_open() {
 }
 
 // The production readers on a clone with no repairs: nothing unheld.
+// Asserts COORDINATOR_KEPT_AWAKE.unheld_repair_said.
 #[test]
 fn the_readers_on_a_bare_clone_find_nothing() {
     let t = told::dir("lane-wake-promotion-bare");
@@ -260,6 +267,7 @@ fn the_readers_on_a_bare_clone_find_nothing() {
 
 // Under a recorded lane hold an unheld repair's line is still written, but as `info`, so it wakes no one. Under a pause of the pool
 // alone, which stops handouts and not the lane, it owes. The repairs are not asked again within `ASK_S`.
+// Asserts COORDINATOR_KEPT_AWAKE.unheld_repair_said.
 #[test]
 fn an_unheld_repair_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause_alone_owes() {
     let t = told::dir("lane-wake-unheld-stopped");

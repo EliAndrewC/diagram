@@ -86,6 +86,7 @@ impl World {
     }
 }
 
+// Asserts MEASURED_MAX_BUILDERS.idle_hold_uncounted.
 #[test]
 fn a_hand_builder_s_end_leaves_its_held_tree_idle_until_it_goes_on_or_is_briefed_again() {
     let w = World::new("idle");
@@ -118,6 +119,7 @@ fn a_hand_builder_s_end_leaves_its_held_tree_idle_until_it_goes_on_or_is_briefed
     assert_eq!(idle(), "");
 }
 
+// Asserts MEASURED_MAX_BUILDERS.idle_hold_uncounted.
 #[test]
 fn an_end_that_is_not_the_hold_s_own_is_neither_written_nor_read() {
     let w = World::new("own");

@@ -65,6 +65,7 @@ fn size_check(w: &World, base: &str) {
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge.
 #[test]
 fn two_trees_rows_for_one_part_roll_over_and_a_third_filing_passes() {
     let (w, first) = world("file-staged-ledger-two");
@@ -98,6 +99,7 @@ fn two_trees_rows_for_one_part_roll_over_and_a_third_filing_passes() {
 }
 
 // The clone started the next part itself, so the rows its replay rolls over join it: the replay's end is no change dropped.
+// Asserts MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge.
 #[test]
 fn a_clone_that_started_the_next_part_takes_the_rolled_rows_into_it() {
     let (w, first) = world("file-staged-ledger-next");
@@ -114,6 +116,7 @@ fn a_clone_that_started_the_next_part_takes_the_rolled_rows_into_it() {
 }
 
 // A pull's merge in the clone, whose driver writes one path alone, left the part past the bar: the filing's one writer rolls it over.
+// Asserts MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge.
 #[test]
 fn a_part_a_pull_left_past_the_bar_is_rolled_over_by_the_one_writer() {
     let (w, first) = world("file-staged-ledger-pull");

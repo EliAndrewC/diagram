@@ -15,6 +15,7 @@ fn entry(id: &str, batch: &str, units: &str) -> String {
     )
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.same_red_kept_once.
 #[test]
 fn a_red_merge_filed_while_an_earlier_one_is_open_is_mooted_as_its_duplicate() {
     let dir = repo("lane-moot-duplicate");

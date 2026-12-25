@@ -1,8 +1,9 @@
 # 485 T59: what a comment-only change costs a builder, split
 
 Measured 2026-12-15, 14:43Z-14:52Z, by 485 T59's builder in pool tree b1 (task branch `task/485-T59`, HEAD `81322e07ad`,
-staging's tip, 15 commits past develop). The GM, 2026-12-15: "does it take 4 to 9 minutes for the Rust compiler to run on our
-codebase?! Like just for updating comment?!"
+staging's tip, 15 commits past develop). The GM asked whether a comment's change alone takes the
+compiler 4 to 9 minutes (`F485/request.md`, "2026-12-15: what a comment-only change costs a builder (485
+T59)").
 
 ## Method
 

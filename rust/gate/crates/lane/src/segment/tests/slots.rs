@@ -38,6 +38,7 @@ fn me() -> String {
     format!("{pid} {start}")
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed.
 #[test]
 fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_living_sampler_s_step(
 ) {
@@ -126,6 +127,7 @@ fn slots(active: &super::super::active::Active, n: usize, queued: usize) -> Stri
     line.split_once(super::super::SEP).unwrap().0.to_owned()
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed.
 #[test]
 fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
     use super::super::active::Active;

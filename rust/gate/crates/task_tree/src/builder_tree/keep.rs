@@ -31,6 +31,8 @@ pub const PICK: &str = "pick";
 // The land door's form that resolves a stopped no-commit apply's conflicts by the carry's rules, leaving the rest.
 const RESOLVE: &str = "resolve";
 
+// PROCESS: REPAIR_TREE_AT_ITS_REF.change_applied_at_staging
+// PROCESS: REPAIR_TREE_AT_ITS_REF.conflict_handed_out
 // `keep`'s door run in the held `tree`, held for `holder`: what was said, or why the handout is refused. None asked, nothing done.
 pub(super) fn keep_in(
     p: &Pool,

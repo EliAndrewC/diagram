@@ -50,6 +50,9 @@ hold() { local n=0; [ -n "${HOLD:-}" ] || { sleep "$1"; return; }; until [ -e "$
 [ "$BUILD" = slowbroken ] && { hold "${SLOW_SECS:-1}"; echo "error[E0308]: mismatched types" >&2; exit 101; }
 # slowok: a build that outlasts a short limit, its last line written as it ends
 [ "$BUILD" = slowok ] && { hold "${SLOW_SECS:-1}"; echo "Finished late" >&2; }
+# steady: a build slower than a hung one's limit that writes as it goes; hung: one that holds its token and writes nothing (60 s at most)
+[ "$BUILD" = steady ] && { mkdir -p "$CARGO_TARGET_DIR/tool/deps"; for i in $(seq 20); do sleep 0.2; echo "$i" > "$CARGO_TARGET_DIR/tool/deps/part-$i"; done; }
+[ "$BUILD" = hung ] && { echo $$ > "$CALLS.pid"; sleep 60; }
 # BUILD=link*: rust-lld's undefined hidden symbol while the stale rlib is there (linkalways: whatever is there); linkslow's rebuild sleeps
 case $BUILD in link*)
   if [ "$BUILD" = linkalways ] || [ -e "$CARGO_TARGET_DIR/tool/deps/libl7r_guard-0bad.rlib" ]; then
@@ -312,7 +315,7 @@ settle
 # ...ONCE A SOURCE CHANGE, not once a call: a heal whose rebuild is cut and leaves the link broken is not tried again until the sources
 # move - the second call's failed link is stamped, the third builds nothing (without the mark: two builds a call, the limit each time)
 rm -f "$W/target/guard.failed"; seed_bad; touch_sources; : > "$CALLS"
-# (the rebuild cut as at the detached build's ceiling, L7R_GUARD_DETACHED_SECS, the one cut left (451 T452): the fake's exit 124)
+# (the rebuild cut as a hung build is, L7R_GUARD_DETACHED_SECS, the one cut left (451 T452): the fake's exit 124)
 for _ in 1 2 3; do L7R_GUARD_BUILD_SECS=1 run linkloop v15 >/dev/null 2>&1; settle; done
 check "link failure, heal that never takes: three builds over three calls" "$(calls)" 3
 [ -e "$W/target/guard.failed" ] && ok || bad "link failure, heal that never takes: stamped failed"
@@ -377,6 +380,26 @@ check "edited mid-build, the build failed: the next call builds again" "$(run ok
 # ...the ceiling is never under the call's own limit: a caller that waits longer (`make builder-tree`'s 1800 s) is not cut at it
 touch_sources
 check "a ceiling under the call's limit: the call's limit stands" "$(SLOW_SECS=1 L7R_GUARD_BUILD_SECS=5 L7R_GUARD_DETACHED_SECS=0.3 run slowok v27)" "v27 PreToolUse"
+
+# 6h. ONLY A HUNG BUILD IS CUT (527 T73): the limit counted the wait for a compiler token with the build, so on 2026-12-25 builds that
+# had waited most of 600 s were cut a minute or two into their work, or never started. Catches: a clock that runs while the build waits
+touch_sources; SL="$W/slots"; mkdir -p "$SL"; : > "$CALLS"
+hold_lock "$SL/token-0"
+L7R_BUILD_SLOT_DIR="$SL" L7R_BUILD_TOKENS=1 L7R_GUARD_BUILD_SECS=0.3 L7R_GUARD_DETACHED_SECS=1 run ok v28 > /dev/null 2>&1
+sleep 2.5  # past the limit, the token still held
+check "hung limit: a build waiting for its token is still there past the limit, cargo not started" "$(building "$W/target" && echo waiting):$(calls)" "waiting:0"
+let_go; settle
+check "hung limit: the wait not counted, the build made once its token came" "$(run broken v28b 2>/dev/null):$(calls)" "v28 PreToolUse:1"
+# ...a build that writes as it goes runs past the limit (4 s of work, a 2 s limit). Catches: a limit on the build's whole length
+touch_sources; L7R_GUARD_BUILD_SECS=0.3 L7R_GUARD_DETACHED_SECS=2 run steady v29 > /dev/null 2>&1; settle
+check "hung limit: a slow build that writes files is not cut" "$(run broken v29b 2>/dev/null)" "v29 PreToolUse"
+# ...one that writes nothing is ended, its cargo with it, said, and not stamped failed: the next call builds again
+touch_sources; rm -f "$CALLS.pid"; L7R_GUARD_BUILD_SECS=0.3 L7R_GUARD_DETACHED_SECS=1 run hung v30 > /dev/null 2>&1; settle
+hung=$(cat "$CALLS.pid" 2>/dev/null)
+[ -n "$hung" ] && ! kill -0 "$hung" 2>/dev/null && ok || bad "hung limit: the hung cargo ended [$hung]"
+grep -q "the build was cut: it wrote no file for 1 s" "$W/target/build.log" && ok || bad "hung limit: said [$(cat "$W/target/build.log")]"
+[ ! -e "$W/target/guard.failed" ] && ok || bad "hung limit: not stamped failed"
+check "hung limit: the next call builds again" "$(run ok v31)" "v31 PreToolUse"
 
 # 6h. A HOOK'S CALL BESIDE A GOOD BINARY DOES NOT WAIT FOR ITS BUILD (462 T573; the GM 2026-11-28: "Waiting 45 seconds for a 63-second
 # compilation seems like the worst of both worlds"): a hook's call waited 45 s on a 67.9 s build and then ran the last good binary. A call

@@ -95,3 +95,23 @@ written meanwhile reopens nothing; only a decision changed in the section owes t
 builder when validation is on again: 13% of 631 passes were BLOCKED, three quarters of those followed changing source or filing a
 task (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t82-task-reviews/results.md`).
 **Reopens** if second reviews of a changed section cost more than the early verdicts save: 516 T28 compares both.
+
+### Every task is a file of its own, and general improvements are standalone tasks (decided by the GM, 2026-12-19, F498)
+
+**Question.** General improvements were filed in features with no end of their own, each with a spec, a task cap and successors, and every
+task was a line of its feature's shared `tasks.md`. One file a task was declined on 2026-11-26 ([part-1.md](part-1.md), "Declined so far")
+as a matter of layout and not of conflicts. Should the layout change?
+**Decided** - the GM (`F498/request.md`, "2026-12-19: one backlog for general improvements, a file a task" and "2026-12-19: a feature's
+task is a file of its own too"): each task is one file, a standalone one's and a feature's, named by its id alone, so that "there's no
+overhead and it doesn't matter how large the backlog gets". General improvements are `standalone tasks`, his name for them. `specs/` is split
+into `open/` and `closed/`; closing moves the file, so features and tasks are referred to by id and never by path. A filing that only adds
+files goes onto `develop` at once; any other change of a feature goes through `staging`.
+**Numbers** (2026-12-19, counted on the coordinator's tree, copied from the proposal in `F498/request.md`): 413 features, 39 of them open;
+308 to 311 open tasks to move; about 18,500 mentions of a feature's path outside `specs/`, 10,817 of them in `docs/records`, and 13,145
+inside; about 170 Rust files that look spec folders up, and 189 that name `tasks.md`, tests apart.
+**Weighed**: the title in the file's name, refused by the GM since a changed title would break every reference; `ticket` as the name, refused
+since it could mean a feature or a task; subfolders in `closed/standalone-tasks/`, not made, since he was not worried about its size.
+**Followed**: the rules a session and a builder follow are in `docs/process/feature-work/part-1.md`, "A standalone task or a feature". The
+one move of `specs/` is F498.T13; until it runs, tasks filed as lines are still worked as lines.
+**Reopens** if builders come to run on several machines, since ids are given under one clone's lock; if others join the
+project; or if filings still meet conflicts often once each only adds a file.

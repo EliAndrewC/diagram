@@ -11,7 +11,7 @@ use super::{check, floor_for};
 // The two green runs of `make done` that were dry runs, by their start.
 const DRY_RUNS: [&str; 2] = ["2026-09-05T18:01:45", "2026-09-05T18:07:40"];
 // Fewer green full runs than this, and the store is not the record.
-// PROCESS: GUESS - no process decision owns this scan yet.
+// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
 const RUNS_LEAST: usize = 100;
 // A run under this share of its day's median is implausible.
 // PROCESS: GUESS - no process decision owns this scan yet.
@@ -121,6 +121,7 @@ mod tests {
     }
 
     // Would catch a floor that no longer refuses the known dry runs, a new run as fast as they were, and a store with no record in it.
+    // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
     #[test]
     fn the_known_dry_runs_are_refused_and_a_new_one_or_a_low_floor_is_named() {
         let dir = tree(400);

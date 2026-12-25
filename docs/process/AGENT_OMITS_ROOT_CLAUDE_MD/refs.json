@@ -12,6 +12,11 @@
   ],
   "named_by": [
     ".claude/agents/builder.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/CLAUDE.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/refs.json",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
   ],
   "names": [
@@ -43,6 +48,10 @@
   "rules": [
     {
       "file": ".claude/agents/builder.md",
+      "rule": "AGENT_OMITS_ROOT_CLAUDE_MD.launched_as_defined"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/CLAUDE.md",
       "rule": "AGENT_OMITS_ROOT_CLAUDE_MD.launched_as_defined"
     },
     {

@@ -42,6 +42,8 @@ const REFUSED: &str = "    if n > 3 {\n        refuse(n);\n    }\n";
 
 // Would catch a new refusal citing its decision bare passed by the builder's checks, or one naming a rule refused, or the question
 // of the hand-in not said there.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
 #[test]
 fn a_new_refusal_citing_its_decision_bare_is_refused_until_it_names_a_rule() {
     let root = at_base("pi-exits-bare", &[(CODE, &rust("NEW_RULE", ""))]);
@@ -72,6 +74,7 @@ fn a_new_refusal_citing_its_decision_bare_is_refused_until_it_names_a_rule() {
 
 // Would catch a changed condition over a standing refusal missed (on one line, over several, an `else` or a match arm), or a change
 // elsewhere in the function, a comment, a moved or re-indented line read as one.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
 #[test]
 fn a_refusal_is_changed_by_its_own_line_or_its_condition_alone() {
     let body = "    let a = n;\n    if a\n        > 3\n        && a < 9\n    {\n        let why = a;\n        // refused(\n        return refuse(\n            why,\n        );\n    }\n    done(a);\n";
@@ -110,6 +113,7 @@ fn a_refusal_is_changed_by_its_own_line_or_its_condition_alone() {
 }
 
 // Would catch a citation of the file's opening comments, or of another item of the file, not read for a refusal citing nothing.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
 #[test]
 fn a_refusal_citing_nothing_is_governed_by_its_file() {
     let bare = "fn f() {\n    refuse(1);\n}\n";
@@ -137,6 +141,7 @@ fn a_refusal_citing_nothing_is_governed_by_its_file() {
 
 // Would catch a changed setting, a make target's exit or a script's missed, one moved unchanged read as changed, or a recipe line
 // with no exit read as one.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
 #[test]
 fn a_setting_and_a_shell_exit_are_read_as_a_refusal_is() {
     let cited = cite("//", "NEW_RULE.bites");
@@ -172,6 +177,7 @@ fn a_setting_and_a_shell_exit_are_read_as_a_refusal_is() {
 
 // Would catch the question answered by a history.md entry naming another task or by a line with no reason or of another ident, or
 // not answered by the entry naming the task or by the line with its reason.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
 #[test]
 fn the_question_is_answered_by_the_history_entry_or_the_message_s_line() {
     let root = at_base("pi-exits-owed", &[]);
@@ -208,6 +214,7 @@ fn the_question_is_answered_by_the_history_entry_or_the_message_s_line() {
 
 // Would catch a merge asked for the exits its other parent brings, or not for the one its resolution wrote; and a repair, naming no
 // task, not answered by the entry its work carries.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
 #[test]
 fn a_merge_is_asked_of_the_exits_neither_parent_holds() {
     let root = at_base("pi-exits-merge", &[]);
@@ -230,6 +237,7 @@ fn a_merge_is_asked_of_the_exits_neither_parent_holds() {
 
 // Would catch a change made by taking lines out asked of nobody: a line of a refusal's condition, the refusal, its whole function or
 // file, a script's exit, a setting; or a line taken out that is no part of one asked for.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
 #[test]
 fn a_refusal_changed_by_a_line_taken_out_is_asked_for() {
     let body =

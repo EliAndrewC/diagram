@@ -93,7 +93,7 @@ pub const RETRY_S: f64 = 60.0;
 // GUESS knob ([`resume`]): how many times the runner briefs a run-list task again in the tree it still holds after its builder
 // stopped there with the work uncommitted, unreviewed; past it each restart is a reviewer's to decide ([`restart`]). The two
 // stopped tasks it was set from each needed one fresh builder.
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub const RESUMES: usize = l7r_queue::handout::idle::stopped::RESUMES;
 
 // The run list's next task as `make builder-next` would hand it a free tree now: its name and its `make builder-brief` command,

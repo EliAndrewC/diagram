@@ -104,6 +104,8 @@ pub struct Wait<'a> {
     pub settle_s: f64,
     // Seconds since the epoch.
     pub now: &'a dyn Fn() -> f64,
+    // The fields of the heartbeat's `owed` line where one is due and not said, asked of a child; none where the wait reads it itself.
+    pub heartbeat: Option<&'a dyn Fn() -> Option<serde_json::Value>>,
     pub sleep: &'a dyn Fn(f64),
     // Whether a runner holds the lane's lock, or a supervisor is about to start one again.
     pub alive: &'a dyn Fn() -> bool,
@@ -518,13 +520,14 @@ fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Resu
     if crate::watchdog::idle::said_since(w.common, full) {
         return Ok(false);
     }
-    let Some(s) =
-        heartbeat::stall(w.common, (w.now)(), w.heartbeat_s).filter(|s| !s.quiet.said(all))
-    else {
+    let own = || {
+        let stall = heartbeat::stall(w.common, (w.now)(), w.heartbeat_s);
+        Some(stall.filter(|s| !s.quiet.said(all))?.fields())
+    };
+    let Some(mut fields) = w.heartbeat.map_or_else(own, |asked| asked()) else {
         return Ok(false);
     };
     let now = l7r_gate_core::record::repo::utc_now();
-    let mut fields = s.fields();
     // a lane whose log still moves is working, and promotion under a hold of its own rests by choice: the line is kept but wakes no one
     if moving(all, (w.now)(), w.stall_s) || stopped(w.common) {
         fields[INFO] = json!(true);
@@ -553,7 +556,14 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             code: 2,
         };
     }
-    match live(common, env, &mut |w| wait(w)) {
+    let reads = Reads {
+        pick: &offer::pick(common),
+        unheld: &promotion::unheld_of(common),
+        waiting: &|| waiting_on(common),
+        builds: &|| quiet::builds(common, &real::proc()),
+        heartbeat: None,
+    };
+    match live(common, env, &reads, &mut |w| wait(w)) {
         Ok(got) => replied(got),
         Err(stderr) => Reply {
             stdout: String::new(),
@@ -563,8 +573,23 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     }
 }
 
+// The readings of [`live`]'s wait that rank the open tasks or read both logs. `make lane-wait` makes them itself; the watchdog, which
+// lives for days, asks each of a child (`crate::watchdog::apart`).
+pub struct Reads<'a> {
+    // What the pool would be offered with no builder in flight ([`offer::pick`]).
+    pub pick: &'a dyn Fn() -> Vec<String>,
+    // The repairs no builder holds ([`promotion::unheld_of`]).
+    pub unheld: &'a dyn Fn() -> Vec<promotion::Open>,
+    // The hand-ins waiting on the lane ([`waiting_on`]).
+    pub waiting: &'a dyn Fn() -> Vec<HandIn>,
+    // Whether a builder the runner started lives ([`quiet::builds`]).
+    pub builds: &'a dyn Fn() -> bool,
+    // [`Wait::heartbeat`].
+    pub heartbeat: Option<&'a dyn Fn() -> Option<serde_json::Value>>,
+}
+
 // Calls `f` with the [`Wait`] that `make lane-wait` runs on, over the live clone: its knobs read from `env`, its other readings taken
-// from `common`. The watchdog calls it too, so that both step the same wait ([`step::Waiter`]).
+// from `common`, or by `reads`. The watchdog calls it too, so that both step the same wait ([`step::Waiter`]).
 //
 // # Errors
 //
@@ -572,6 +597,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
 pub fn live<R>(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
+    reads: &Reads,
     f: &mut dyn FnMut(&Wait) -> R,
 ) -> Result<R, String> {
     // a log is parsed on several threads, and each new thread's own arena would keep what its part took
@@ -602,12 +628,9 @@ pub fn live<R>(
     ) = knobs?;
     // a supervisor holds its own lock while it waits to restart a dead runner, so no death is said beside its restart
     let alive = || locks::held(common) || supervised::held(common, supervised::Which::Lane);
-    let waiting = || waiting_on(common);
-    let pick = offer::pick(common);
-    let idle_lane = || drained::idle(common, &pick);
-    let unheld = promotion::unheld_of(common);
+    let idle_lane = || drained::idle(common, reads.pick);
     let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(common));
-    let working = || quiet::alive(common, &real::proc());
+    let working = || quiet::alive(common, reads.builds);
     let w = Wait {
         common,
         poll_s,
@@ -616,19 +639,20 @@ pub fn live<R>(
         fixup_stall_s,
         hold_s,
         heartbeat_s,
+        heartbeat: reads.heartbeat,
         settle_s,
         now: &real::now,
         sleep: &real::sleep,
         alive: &alive,
-        waiting: origin.then_some(&waiting as &dyn Fn() -> Vec<HandIn>),
+        waiting: origin.then_some(reads.waiting),
         offer: Some(offer::Offer {
-            pick: &pick,
+            pick: reads.pick,
             grace_s: offer_grace_s,
         }),
         drained: Some(&idle_lane),
         promotion: Some(promotion::Watch {
             unheld_s,
-            unheld: &unheld,
+            unheld: reads.unheld,
         }),
         quiet: quiet::on(common).then_some(quiet::Quiet { alive: &working }),
     };

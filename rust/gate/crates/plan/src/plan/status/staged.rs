@@ -17,6 +17,7 @@ const STAGING: &str = "refs/heads/staging";
 
 // `review` (the tree's record, as JSON) with staging's matching verdicts read in ([`overlay`]); as it was where staging holds no
 // record of the feature or it is no JSON.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.staged_verdicts_read
 pub(super) fn with_staged(spec_dir: &Path, review: &str, plan: &[u8]) -> String {
     let (Ok(mut own), Some(staged)) = (
         serde_json::from_str::<Value>(review),

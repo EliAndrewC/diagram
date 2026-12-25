@@ -33,6 +33,8 @@ use crate::Reply;
 // started (`repairs::runner_held`), and not held idle (`handout::idle`: its run-list builder ended, no brief since, no launched builder
 // alive under `proc`). `make builder-next` counts them too.
 // PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
+// PROCESS: MEASURED_MAX_BUILDERS.idle_hold_uncounted
+// PROCESS: MEASURED_MAX_BUILDERS.repair_tree_uncounted
 #[must_use]
 pub fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
     let theirs = repairs::runner_held(common, trees);

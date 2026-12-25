@@ -1,0 +1,82 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/process-idents.md",
+      "citation": "<!-- PROCESS: DISAGREEING_DOCUMENTS_SETTLED.gm_words_first, DISAGREEING_DOCUMENTS_SETTLED.owning_decision_next, DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
+    "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
+    "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+    "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
+    "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/refs.json",
+    "docs/process/process-idents.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/CLAUDE.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/opening-and-governance.md"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "specs/496-retire-spec-kit/request.md"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "496 T08"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "496 T11"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "528 T27"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "528 T84"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "528 T92"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "528 T93"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/results/2026-12-25T07-32-00Z/commands.txt",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/results/2026-12-25T07-32-00Z/commands.txt",
+      "name": "research/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/results/2026-12-25T07-32-00Z/commands.txt",
+      "name": "specs/528-undocumented-process-decisions/findings"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/process-idents.md",
+      "rule": "DISAGREEING_DOCUMENTS_SETTLED.gm_words_first"
+    },
+    {
+      "file": "docs/process/process-idents.md",
+      "rule": "DISAGREEING_DOCUMENTS_SETTLED.owning_decision_next"
+    },
+    {
+      "file": "docs/process/process-idents.md",
+      "rule": "DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected"
+    }
+  ]
+}

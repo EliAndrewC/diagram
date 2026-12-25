@@ -453,6 +453,7 @@ fn found(
 }
 
 // Each changed exit citing a new-layout ident bare, refused.
+// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule
 pub(super) fn bare(root: &Path, exits: &[Exit]) -> Vec<String> {
     let mut out = Vec::new();
     for e in exits.iter().filter(|e| !e.gone) {
@@ -522,6 +523,7 @@ fn unanswered(
 // The hand-in's question: for each decision whose exits or settings the work in `root` changes, which rule it adds or changes, its
 // files owed in the same hand-in; none where each is answered. `feature` is its number; with no `tasks` (a lane's repair) an entry
 // of any task answers. `merged` is the other parent of a merge handed in, whose own exits are those neither parent holds.
+// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in
 #[must_use]
 pub fn owed(
     root: &Path,

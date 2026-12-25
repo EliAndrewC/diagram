@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "summary": "An unattended tooling run is held to a rule that stops it for not converging only while the GM has put one in place",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM's word that such a rule is to hold for every unattended run, or work held or a check owed on one he had not put in place"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "docs/process/process-decisions/part-9.md, the tooling run under stop rules, says when a window reopens; a session reads it, and no tool does"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the owed list's items that ask for a check of a tooling run, counted by jq before and after the ruling, recorded under measurements/results/"
+    }
+  ]
+}

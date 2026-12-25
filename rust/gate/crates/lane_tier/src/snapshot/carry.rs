@@ -35,6 +35,8 @@ use crate::tier::EVENT;
 
 // The commit that the snapshot `develop` `d`..`whole`, cut at `to` by a wait, runs to (the module's doc): `to` where no case
 // holds.
+// PROCESS: LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair
+// PROCESS: LANE_CARRIED_PAST_A_STICK.carried_by_hand_on_ruling
 pub(super) fn past(
     common: &Path,
     tree: &Path,

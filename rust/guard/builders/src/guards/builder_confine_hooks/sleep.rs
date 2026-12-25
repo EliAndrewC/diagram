@@ -1,3 +1,5 @@
+// PROCESS: `NO_POLLING.review_waited_by_reply`
+//
 // A BUILDER WAITS ON ITS PLAN REVIEW BY ITS REPLY, NEVER BY A FIXED SLEEP: a builder's Bash call that only sleeps is refused while the
 // spec-fidelity review it launched has sent no notification (`builder_stop_hooks::review_in_flight`). A fixed sleep often outlasts the
 // reply, and the builder then stands idle for minutes. `make wait-reply FORM=plan-review`, which the refusal names with the launch's own

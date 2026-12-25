@@ -30,9 +30,9 @@ pub(super) fn section_for(kind: &str, dir: &Path, tasks: &[String]) -> Section {
 }
 
 // The refusal of a hand-in whose work, uncommitted on `tree`'s HEAD, holds a file out of the scope of one of its tasks
-// ([`out_of_scope`]), nothing done; none where each is within it.
-pub fn refused(f: &Found, tree: &Path) -> Option<String> {
-    let why = out_of_scope(tree, f.feature(), f.tasks());
+// ([`out_of_scope`]), nothing done; none where each is within it. `kept` is the work's commit where this run made one.
+pub fn refused(f: &Found, tree: &Path, kept: Option<&str>) -> Option<String> {
+    let why = out_of_scope((tree, kept), f.feature(), f.tasks());
     (!why.is_empty()).then(|| format!("hand-in: refused - nothing done: the work reaches past what its procedure's close-out takes (make procedure-close, 495 T60); answer each in {}, then run make builder-done again:\n  {}\n", tree.display(), why.join("\n  ")))
 }
 
@@ -40,14 +40,18 @@ pub fn refused(f: &Found, tree: &Path) -> Option<String> {
 // the close-out's own refusal ([`l7r_gate_plan_procedure::procedure::scope_at_hand_in`]); none where no such task is handed in. A work that cannot
 // be read is a refusal, never a clear.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
-pub(super) fn out_of_scope(tree: &Path, feature: &str, tasks: &[String]) -> Vec<String> {
+pub(super) fn out_of_scope(
+    (tree, kept): (&Path, Option<&str>),
+    feature: &str,
+    tasks: &[String],
+) -> Vec<String> {
     let mut why = Vec::new();
     for task in tasks {
         let (feature, id) = l7r_base::names::own(feature, task);
         let dir =
             spec_dir(tree, feature).filter(|d| l7r_gate_plan::plan::replaces_plan_review(d, id));
         let Some(dir) = dir else { continue };
-        let said = match kept_work::snapshot(tree) {
+        let said = match kept_work::tree_of(tree, kept) {
             Ok(work) => l7r_gate_plan_procedure::procedure::scope_at_hand_in(
                 tree,
                 &dir,

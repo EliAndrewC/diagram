@@ -11,10 +11,13 @@ and the plan review; the close-out below is what replaces the plan review's judg
 scenarios 4 and 5). The lane's mechanical checks (`make quick`, the batch gate) stand as for every task. The figures are 483
 T33's trial (`NO_POLLING`, 2026-12-12, 50.5 min of wall clock; `specs/485-task-procedures-by-kind/request.md`, the measurement).
 
-<!-- PROCESS: GUESS -->
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->
 
 ## Opening check
 
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review -->
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first -->
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope -->
 replaces: plan review
 
 Run by `make builder-brief` before it takes the pool tree, so before any edit (plan D4, 485 T03); a refusal names the task and
@@ -31,6 +34,7 @@ the check would then refuse (485 T155, `builder_brief/procedure.rs`); `make proc
     kind: it runs the default, or is split into a conversion task and a default task (spec US2 scenario 5). The close-out's record
     refuses a diff that reaches past the scope, built again at the task's commits (`make procedure-close`, plan D6), and
     `make builder-done` asks the same of the work first, naming each file out of scope (495 T60).
+  <!-- PROCESS: PROCEDURE_BY_TASK_KIND.queued_at_filing -->
   - `make task-add PROCEDURE=process-decision-conversion` queues the task when it files it (485 T18), `files=` the ident's directory
     alone; filed outside the coordinator's tree, it prints the `make queue-add` to run there.
 - Before the first edit the builder reads `docs/process/process-format.md` whole: its checked rules, judged rules, stopping
@@ -48,6 +52,8 @@ passing reply, or the round arbiter's ruling on the format trigger, is saved as 
 with no bundle ever written for it, so its close-out judged the old text with the citations (T42).
 
 ## Working checklist
+
+<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->
 
 - List the sources before reading any, in the source notes: `<git common dir>/l7r-handoffs/<feature>-<task>-sources.md`
   (process-format.md's `source_notes`; 477 T410), a bullet a source - the commit, the feature and task with its spec, plan or

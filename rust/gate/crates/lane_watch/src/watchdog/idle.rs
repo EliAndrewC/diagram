@@ -25,11 +25,11 @@ use crate::tier::TIER;
 // GUESS knob (`LANE_PROMOTION_IDLE_S`): how long changes may wait on `staging` with no batch in test before it is said. Over the 392
 // gaps between batches of 2026-12-21T18:33Z to 2026-12-24T18:31Z the median was 28 seconds, the 95th percentile 130 and the 97th 392;
 // 17 were 3 minutes or longer, each a real stop.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.promotion_idle`
 pub const IDLE_S: f64 = 3.0 * 60.0;
 pub const IDLE_KNOB: &str = "LANE_PROMOTION_IDLE_S";
 // GUESS knob (`LANE_PROMOTION_IDLE_AGAIN_S`): the period at which a freeze that lasts is said again.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.promotion_idle`
 pub const AGAIN_S: f64 = 10.0 * 60.0;
 pub const AGAIN_KNOB: &str = "LANE_PROMOTION_IDLE_AGAIN_S";
 

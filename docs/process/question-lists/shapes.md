@@ -85,6 +85,7 @@ the type Measurement.
 ## How a task gets its feature's shape
 
 1. **The feature names its shape and the phase it is in**, or says it has none. A successor that takes over the work takes both over.
+   <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->
 2. **Each phase ends at a gate.** The shape's questions for that phase are answered there once, for the feature. No task answers them
    again. A shape with no questions is only a label.
 3. **A task inherits the shape and the phase.** The phase may add a question or two of its own to the task, after those of its types.

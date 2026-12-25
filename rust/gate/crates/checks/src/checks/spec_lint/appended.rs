@@ -2,7 +2,7 @@
 // It is the mark of one sentence appended to every line of a tasks.md, as a `sed` does whose line address came out empty. The sentence
 // then reads as part of each task, and an archive or a tick carries it on. `shell-check-hooks` refuses that `sed` command; this finds
 // the damage, whatever wrote it.
-// PROCESS: GUESS - no process decision owns this check yet.
+// PROCESS: SPEC_WORKING_FILES_WHOLE.research_line_ends_at_value
 
 use std::path::Path;
 use std::sync::LazyLock;

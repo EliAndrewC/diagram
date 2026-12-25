@@ -1,0 +1,45 @@
+{
+  "label": "RULED",
+  "summary": "A function refused as too long is split by its steps, not trimmed to just under the bar",
+  "values": [
+    {
+      "name": "LOWER",
+      "value": 70,
+      "date": "2026-12-19",
+      "measurement": 1,
+      "at": "rust/gate/crates/rustc/src/rustc/fn_length/split.rs:LOWER"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "more than 5% of the refused functions a self-assessment run counts taking the ONE STEP reason, or a split a reviewer finds made the code harder to read (each a GUESS)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/fn_length.rs refuses a held tree's function past the lower bar, in make lint-fix and make crate-checks; fn_length/split.rs keeps the refusals"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the refused functions the pool trees remember, each one's length now, the lengths of all functions by band, and the ONE STEP reasons in use, by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/fn_length.rs",
+      "why": "the 100-line bar itself: clippy's count, which functions a file holds, the lint's allowance and the verb's base, none of them what a refused function must come back as"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/lint.rs",
+      "why": "the lint's passes, slots, keys and lint names; the one that asserts what a function too long is told says so"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs::builder_checks_runs_the_tests_the_change_reaches",
+      "why": "which tests a builder's own checks run, no function's length"
+    }
+  ]
+}

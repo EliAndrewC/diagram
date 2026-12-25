@@ -695,7 +695,7 @@ fn a_missing_base_owes_no_key() {
 // A builder's tree starts at develop, which lacks the verdicts a sibling task's review wrote on staging. `make plan-delta` reads staging's
 // record as its own for every block and task section whose digest matches the plan's: a matching CLEAR is taken, a block staging judged at
 // another digest is still owed, and the tree's own verdict at the plan's digest stands over staging's.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.staged_verdicts_read.
 #[test]
 fn plan_delta_takes_staging_s_verdicts_on_blocks_whose_digests_match() {
     let plan = "# p\n\n## Shared\n\nthe well\n\n## D3 - a rule\n\nz\n\n## D4 - another\n\ny\n\n### T05 the bath\n\n- a tub\n";

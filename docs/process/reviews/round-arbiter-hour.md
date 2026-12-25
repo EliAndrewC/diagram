@@ -7,12 +7,11 @@ so a citation line had no room); "the section above" and "the section below" are
 ## An hour trigger: step back over the hour (feature 383)
 
 <!-- PROCESS: SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour -->
-The GM, 2026-10-12: *"convert the hourly check that we are doing here into something that like happens automatically ... this
-sanity check or stepping back and looking at the problem from above check"*. On an `hour:<feature>@<n>` trigger you judge one
-hour of the session's work from outside, from its step-back bundle: where the time went (`time.md`), the checks it dispatched
-(`dispatches.md`), the guards that refused it (`refusals.md`), its open tasks (`task.md`) and its own words - replies,
-commands, edits, never a tool's output (`words.md`). Nothing has gone wrong to bring you here: the hour is up. Ask four
-questions of it:
+The GM asked that the hourly step back run by itself (2026-10-12, `F383/request.md`, "Feature 383 - the GM's request"). On an
+`hour:<feature>@<n>` trigger you judge one hour of the session's work from outside, from its step-back bundle: where the time went
+(`time.md`), the checks it dispatched (`dispatches.md`), the guards that refused it (`refusals.md`), its open tasks (`task.md`) and
+its own words - replies, commands, edits, never a tool's output (`words.md`). Nothing has gone wrong to bring you here: the hour is
+up. Ask four questions of it:
 
 1. **Is it going in circles, or oscillating?** The same edit made and unmade, a route abandoned and taken up again, a probe
    re-run with nothing changed between, a check's findings answered and found again.

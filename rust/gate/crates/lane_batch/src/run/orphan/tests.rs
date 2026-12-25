@@ -8,6 +8,7 @@ use super::*;
 
 const RED: &str = "lib/a.txt - lines no test reaches: 3\nGATE FAILED: rust\n";
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
 #[test]
 fn an_attempt_s_code_is_its_own_end_s_and_none_while_a_gate_still_holds_the_tree() {
     for held in [true, false] {
@@ -44,6 +45,7 @@ fn left(l: &Lane, name: &str, text: &str) -> (Batch, Value) {
     (b, line)
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
 #[test]
 fn a_dead_runner_s_attempt_is_ended_from_its_file_its_fix_up_s_ended_line_after_its_run_line() {
     for (text, held, code) in [(RED, true, 2), ("first lines\n", false, -1)] {
@@ -78,6 +80,7 @@ fn a_dead_runner_s_attempt_is_ended_from_its_file_its_fix_up_s_ended_line_after_
     }
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
 #[test]
 fn an_attempt_whose_gate_still_holds_the_tree_is_left_for_a_later_poll() {
     let t = TempDir::new("lane-orphan-held");
@@ -88,6 +91,7 @@ fn an_attempt_whose_gate_still_holds_the_tree_is_left_for_a_later_poll() {
     assert_eq!(log::read(t.path()).len(), before);
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
 #[test]
 fn a_gate_beside_the_review_is_ended_by_its_beside_line_alone() {
     let t = TempDir::new("lane-orphan-beside-line");
@@ -107,6 +111,7 @@ fn a_gate_beside_the_review_is_ended_by_its_beside_line_alone() {
     }
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
 #[test]
 fn an_attempt_of_this_runner_or_none_early_or_of_another_file_is_no_orphan() {
     let me = std::process::id();
@@ -156,6 +161,7 @@ fn an_attempt_of_this_runner_or_none_early_or_of_another_file_is_no_orphan() {
     assert_eq!(orphan(&lines, &b(&lines), me).map(|x| x.1), Some(0));
 }
 
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
 #[test]
 fn an_orphan_with_no_lane_tree_in_the_pool_is_left_for_a_later_poll() {
     let t = TempDir::new("lane-orphan-no-tree");

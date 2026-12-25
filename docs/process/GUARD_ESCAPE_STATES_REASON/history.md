@@ -100,3 +100,11 @@
 - **Rejected**: a blank opening a reason outside a comment too, ended at an operator: `make done GATE_OK -j 4 MODE=fast` would still
   escape on `-j 4 MODE=fast`.
 - **Reopens**: an escape typed as a token, a blank and a true reason outside a comment, and refused, once.
+
+## Cards that asked less than the floor (2026-12-25, 528 T93)
+
+- **Weighed**: nine cards gave two words as the least of their own token's reason, three of them with the code asking no more. A floor of
+  each decision's own, against this one for all.
+- **Taken**: `reason_floor` for all, each of the nine cards pointing to it; the code that asks two words is to follow (527 T89).
+- **Rejected**: a lower floor for some: no source weighs one for any of these tokens.
+- **Reopens**: a token whose true reasons are found refused for want of eight characters, once.

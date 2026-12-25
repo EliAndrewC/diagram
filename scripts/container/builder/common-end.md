@@ -12,21 +12,22 @@ bar split before the conversion rollout). Every builder reads both.
   for a builder after you go to `<git common dir>/l7r-handoffs/<feature>-<task>-notes.md`, which a resume names (497 T22); the final message is STATE, one
   FOR THE SESSION line (or `nothing owed`) and that path. WHY: on 2026-11-30 the 30+ reports of 40-80 lines in chat, re-read on
   every later turn, were the session's largest share of tokens.
-<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too -->
+<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too, CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told -->
 - THE BUILDER HANDS IN ITSELF (461 T43): a `fix` or `closing-half` builder's last step, its checks clean (and at review-tier
   `builder` its plan review CLEAR), is `make builder-done T=<task(s)> F=<feature> MSG="<the commit's subject>" [GUARD="<guard-edit
   reason>"]`; when a `build-half` or a `measurement` hands in is in its kind's file, every other ask stands, and the landing
   asks all three whatever the kind. It applies the tree onto the switch's
-  `hand-in-base` (`staging`'s tip), asks the landing's first pass there, commits, keeps the commit on its task branch
-  `task/<feature>-<tasks>` (463 T159), releases the tree and prints `handed in to the lane` and the next dispatch.
+  `hand-in-base` (`staging`'s tip), asks what the commit must answer (`MSG`, its tasks, their ticks and plan sections), commits, keeps
+  the commit on its task branch `task/<feature>-<tasks>` (463 T159), releases the tree and prints `handed in to the lane` and the next dispatch.
   - It tests and builds nothing (516 T01): it confirms a green `make builder-checks` of exactly what the tree holds, and refuses at once
     where none stands. Anything written since the last green, your plan section too, wants `make builder-checks` once more just before the
     hand-in, with no `CRATE=` where no code moved: that compiles nothing. After a conflict you resolved in code, the refusal names its crates.
   - A conflict no rule resolves is left in the tree, its paths named: resolve them, `git add` those paths (the one hand `git add`
     in a pool tree) and run it again. A resume whose base moved meanwhile is applied again and names only what is new (461 T146).
   - To compile on `staging`'s tip before the hand-in: `make builder-done T= F= ONTO_STAGING=1` brings the tree's work there uncommitted and hands nothing in (494 T56).
-  - A first-pass refusal: answer it in the tree (each prints its fixing command) and run it again. One that is the session's (an
-    owed claims round, which a builder never dispatches): report it verbatim and stop, the tree held.
+  - A refusal: answer it in the tree (each prints its fixing command) and run it again. An owed claims check is
+    no refusal: the session is told.
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->
   - Asked which rule of a process decision the work adds or changes (483 T19): a changed refusal or setting takes that rule in the
     decision's card, its history.md entry naming the task and `<IDENT>.<rule>` above the exit, in the same hand-in; where no rule's
     behavior changed, MSG's body says `Rule unchanged: <IDENT> - <why>`. `make builder-checks` says beforehand what will be asked.
@@ -54,11 +55,14 @@ bar split before the conversion rollout). Every builder reads both.
   (494 T79): the session owes nothing for it, so FOR THE SESSION does not name it. WHY: without it T<n>'s tick is refused for its
   stub (451 T393, T398, T366, T395, T410), or T<n> stays the pool-idle Stop's pick (470 T115); left to the session, 496 T25 stood
   open for 5 h 26 min on 2026-12-19.
+- WHERE A FIND IS FILED (498 T15): one that serves your feature's goal goes to it, `F=<feature>`; any other improvement is a standalone
+  task, `make task-add FORM=file KIND= TITLE=` with no `F=`, its id `S118`. Either is one new file, never a line you write. Name a task by its id,
+  `S118` or `F123.T118`, never by its path (`docs/process/feature-work/part-1.md`, "A standalone task or a feature").
 <!-- PROCESS: BUILDER_PRE_REVIEW.kind_tagged -->
 <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.deferral_formed -->
 - A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> KIND=<kind>/<domain> PRIORITY=no TITLE="<title,
   its paths and figures>"` prints its id (a `local`, `speed` or BUGFIX=1 one also says its rank: `BLOCKING=0`, or 1 where it stops all work, 501 T23) (`PRIORITY=no`: the GM's words do not call it a priority; where they do, `first`, 511 T22) (a gap a tool missed and you found by hand - a stall, a deadlock - adds `DETECTION=1`:
   tagged `[detection]`, held by no filing hold and ranked first after owed repairs, 477 T626) (KIND, asked of every box, 477 T343: structural, mechanism, local, speed or docs, and
-  tooling or map - the kind of change the FOLLOW-UP makes; it is counted under yours as its parent; a measurement or `docs` one adds `FIGURES=`, `POPULATION=`, `BEFORE=`, or `LANDS_CODE=`, 489 T89); list it in the report's CANDIDATES as `filed: T<n>`, and at review-tier `builder` write `Not fixed
+  tooling or map - the kind of change the FOLLOW-UP makes; it is counted under yours as its parent; a measurement or `docs` one adds `FIGURES=`, `POPULATION=`, `BEFORE=`, or `LANDS_CODE=`, 489 T89); list it in the report's CANDIDATES as `filed: <its id>`, and at review-tier `builder` write `Not fixed
   here: <why>. Filed as T<n>; lands before T<m>.` in the plan section's item. WHY: on 2026-11-26 unfiled finds cost eight plan
   review rounds, 23.0 minutes (`docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-results.md`).

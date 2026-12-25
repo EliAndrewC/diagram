@@ -1,0 +1,77 @@
+{
+  "summary": "A red batch is searched only where a change can be the cause, and the end is read on the change that laid the red",
+  "label": "CONVENTION",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a change ejected by a search and found not to be the cause, or a batch split over a red that names no unit"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs and its bisect/ modules end or search a red snapshot batch; rust/gate/crates/lane_batch/src/run/red.rs a carried one"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_tier/src/snapshot/red/named.rs and bisect.rs name the red suites to promotion's runs, and ask the one before a charged change"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "validation's runs red in no unit, its batches ended whole, and promotion's runs that named a suite with the changes spared, counted from the lane's log by the script in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane/src/flow/tests/bisect.rs",
+      "why": "a fix-up's file where a part lacks its directory; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/red/tests.rs",
+      "why": "a carried batch's other ends of a red: the re-run, the fix-up, a placed ejection, a split over a red that names a unit"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/sets/tests.rs",
+      "why": "how a carried batch's end is carried out, whatever the end: its runs counted, its pushes, its refusals, its fix-up"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/chains/tests.rs",
+      "why": "how git's diff and blame are read, the parsers under a chain's menders"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step/tests.rs",
+      "why": "the search over a candidate with no repair chain: its landings, spans, merges and the base asked"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
+      "why": "the red step's other ends, in their order: the re-run, the fix-up, a placed red, a review, the search's readings"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests.rs",
+      "why": "main's own repair and the batch's edges; how a red that names no unit is worded, not what is done with it"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/e2e.rs",
+      "why": "how a candidate, a part and a hold-out are made on real git; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/ejection.rs",
+      "why": "how an ejection is carried out once a change is charged"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/spent/tests.rs",
+      "why": "the same wait for a spent fix-up's repair, which is not a red in no unit"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/tests.rs",
+      "why": "a mend applied to a part that lacks it; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/named/tests.rs",
+      "why": "how a suite's unit and a hook target are known, the readings under the rule"
+    }
+  ]
+}

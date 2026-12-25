@@ -65,6 +65,7 @@ pub fn dir(var: &dyn Fn(&str) -> String) -> Option<PathBuf> {
 }
 
 // The places by the environment: `L7R_EMBED_PLACES`, 1 where it is unset or no count.
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one
 #[must_use]
 pub fn count(var: &dyn Fn(&str) -> String) -> usize {
     var("L7R_EMBED_PLACES").parse().unwrap_or(1).max(1)
@@ -97,6 +98,7 @@ fn look(dir: &Path, count: usize, who: &str) -> std::io::Result<Result<File, Vec
 }
 
 // One of `dir`'s `count` places held as `who` until the file is dropped, waited for as `wait` says; None where the directory holds none.
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one
 pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Option<File> {
     let mut said: Option<Instant> = None;
     loop {

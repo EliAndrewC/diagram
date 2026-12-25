@@ -27,6 +27,7 @@ The cap is 100 lines, clippy's `too_many_lines` (the GM, 2026-10-10, feature 370
 - **The cap is not a call for small functions.** The rule that a function should be ten lines is rejected: cutting a design too small
   damages it more than length does, and a long function that does one thing is sound. Split where the parts stand on their own; where
   the body must stay whole, say why at its definition. No check can judge this.
+<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->
 - **A function a check has refused as too long is split by its steps, not trimmed to just under the cap** (the GM, 2026-12-19, 497 T37):
   name the steps it takes and give each its own function. The builder's tree remembers the refusal, and the function, and each one split
   from it, passes again only at 70 lines or fewer (a GUESS knob, `LOWER` in `rust/gate/crates/rustc/src/rustc/fn_length/split.rs`). One
@@ -35,11 +36,17 @@ The cap is 100 lines, clippy's `too_many_lines` (the GM, 2026-10-10, feature 370
 
 ## Tests
 
+<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code -->
 Tests are written with the code and both run together; the one case that runs a test first: `scripts/container/builder/common.md`.
 
 - **A test's name says the behavior, not the implementation**: `picks_a_random_name_when_no_filter_is_given`, not `pick_name_1`. The
   intent reads off the name. No check.
 - **One test over a table of its variant inputs**, not a family of near-identical tests: the table shows what varies. No check.
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->
+<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->
+- **A unit test of the tooling starts no process and takes milliseconds**: the code decides on values the test hands in. The bars, and the
+  few tests kept on a real program: `docs/process/TESTS_DECIDE_ON_VALUES/`. No check.
 - **A module at an external boundary is tested on saved responses**, not on a mock of the transport: an HTTP client, a browser session,
   an API call, files read from an outside service. The responses are real ones, kept in a `fixtures/` directory beside the tests that
   read them. No check.

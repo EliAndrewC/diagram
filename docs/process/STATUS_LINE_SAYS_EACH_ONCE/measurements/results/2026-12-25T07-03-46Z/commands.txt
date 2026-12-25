@@ -1,0 +1,5 @@
+# at f7b9607b3b, 2026-12-25T07:03:46Z; C is the git common directory
+cat $C/l7r-lane/segment.txt
+make lane | grep 'waiting ('
+make lane | grep -c 'in batch lane-648'
+for h in $(git log --format=%h f7dceac2d7..f7b9607b3b -- docs/settings/status-line.jinja); do git show --name-only --format= $h | grep -c '\.rs$'; done

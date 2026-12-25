@@ -10,15 +10,16 @@ that reading.
   - In the shared floor a hyphen or a slash parts two words, so `read-only` passes. No source says why. One at either end also counts
     as parting a word, so `required-` passes.
   - The checks' own reader splits on whitespace alone, so it refuses `read-only`. The reason for the difference is not recorded.
-  - A decision may ask more of its own token, as `docs/process/FILE_LINE_CAP/` does. What each token opens, and for which cases, is
-    the decision's whose guard reads it.
+  - A decision may ask more of its own token, as `docs/process/FILE_LINE_CAP/` does, and never less. What each token opens, and for
+    which cases, is the decision's whose guard reads it.
   - The code falls short of the rule. `PAIR_OK` in an agent's prompt passes with no reason, and so does
-    `ESCALATION_OK`. `EXPEDITE_OK` and `CHECK_ORDER_OK` are asked for two words and not for the eight characters.
+    `ESCALATION_OK`. `EXPEDITE_OK`, `CHECK_ORDER_OK`, `AGENT_PREFIX_OK`, `WAVE_OK`, `GP_OK` and a file's own
+    `CONFLICT_MARKERS_OK` are asked for two words and not for the eight characters.
+    `make land` takes any `ARBITER_OK`, a single word too, and logs none.
   - In a command, words after a bare token are a reason only in a comment. Elsewhere they are the command's own, so
     `make done GATE_OK && git push` and `make done GATE_OK -j 4` are refused. After `=` the reason is the value as the
     shell ends it, at its closing quote or first unquoted blank. After `:` outside a comment it ends at an unquoted shell operator.
-- **`escape_recorded`: the reason is what is recorded, not only the command.** The later reader is judging reasons. The rule is held to each
-  branch that lets work through.
+- **`escape_recorded`: the reason is what is recorded, not only the command.** The later reader is judging reasons.
   - An escape a hook takes goes to the guard log. One a gate or a `make` recipe takes goes there too, and some go also to the bypass
     records. `make audit` prints the newest with their reasons, and `make guard-log EVENT=escaped` lists every one.
   - What else an entry holds is `docs/process/GUARD_FIRINGS_LOGGED/`'s.

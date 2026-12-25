@@ -9,7 +9,7 @@ use std::path::Path;
 use l7r_gate_core::Reply;
 use l7r_gate_task_add::{task_add, task_tag, task_withdraw};
 use l7r_gate_task_base::paperwork_tree;
-use l7r_gate_task_brief::{builder_brief, builder_done, builder_queue, pool_hold};
+use l7r_gate_task_brief::{builder_brief, builder_done, builder_queue, feature_rank, pool_hold};
 use l7r_gate_task_tick::{
     closing_split, own_split, phase_sources, set_down, task_start, task_unstart, tick,
 };
@@ -36,12 +36,15 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "task-tag" => task_tag::cli(args, cwd),
         // a closing feature's open tasks carried into its successors
         "task-move" => task_add::task_move::cli(args, cwd),
+        "specs-move" => task_add::task_move::layout::cli(args, cwd),
         "task-add" => task_add::cli(args, cwd, &std::env::var("TASK_TITLE").unwrap_or_default()),
         "set-down" => set_down::cli(args, cwd),
         // the picks held for the GM's go, which the scheduling policy passes over
         "pool-hold" => pool_hold::cli(cwd),
         // the pool's pause, under which the Stop hook that reports idle trees names no task to hand out and each filing is held as it is
         // filed
+        // which feature ranks over the others, kept outside git
+        "feature-rank" => feature_rank::cli(cwd),
         "pool-pause" => pool_hold::pause_cli(cwd),
         "pool-resume" => pool_hold::resume(cwd),
         // the run list, an allow-list the scheduling policy offers alone, in its order

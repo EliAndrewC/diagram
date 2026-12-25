@@ -42,7 +42,7 @@ fn a_detection_task_ranks_first_after_an_owed_repair_above_blocking() {
     assert_eq!(r[1].class, Some(Class::Detection));
     assert_eq!(r[1].why, "class detection first, then feature 477 (share)");
     assert_eq!(r[1].short, "class detection first, then share");
-    let none = parse(&format!("class none{WORDS}\n461 all{WORDS}\n")).unwrap();
+    let none = policy(&format!("class none{WORDS}\n461 all{WORDS}\n"));
     assert_eq!(names(&rank(&none, w(), &[], ""))[..4], want[..4]);
 }
 

@@ -61,6 +61,7 @@ fn told(answers: &[Answer]) -> Option<&str> {
     })
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
 #[test]
 fn a_known_slow_target_starts_in_the_background_with_no_timeout_to_stop_it() {
     let (_dir, clone) = world("slow");
@@ -83,6 +84,7 @@ fn a_known_slow_target_starts_in_the_background_with_no_timeout_to_stop_it() {
     );
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
 #[test]
 fn a_slow_target_is_backgrounded_with_the_cap_lifted_too() {
     let (_dir, clone) = world("slow-uncapped");
@@ -91,6 +93,7 @@ fn a_slow_target_is_backgrounded_with_the_cap_lifted_too() {
     assert_eq!(rewritten(&got).unwrap()["run_in_background"], true);
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
 #[test]
 fn any_other_foreground_call_is_capped_at_the_knob() {
     let (_dir, clone) = world("cap");
@@ -108,6 +111,7 @@ fn any_other_foreground_call_is_capped_at_the_knob() {
     assert_eq!(timeout(long), None);
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
 #[test]
 fn the_cap_is_said_once_until_it_changes() {
     let (_dir, clone) = world("once");
@@ -121,6 +125,7 @@ fn the_cap_is_said_once_until_it_changes() {
     assert!(told(&ask(&clone, &ls)).unwrap().contains("capped at 30 s"));
 }
 
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
 #[test]
 fn a_background_call_and_everyone_but_the_coordinating_session_pass() {
     let (dir, clone) = world("others");

@@ -7,6 +7,7 @@ fn units(of: &[&str]) -> Vec<String> {
     of.iter().map(|u| (*u).to_owned()).collect()
 }
 
+// Asserts RED_BATCH_SEARCH.red_suite_run_on_prefix.
 #[test]
 fn hooks_changed_names_every_red_suite_and_nothing_else_does() {
     let red = units(&[

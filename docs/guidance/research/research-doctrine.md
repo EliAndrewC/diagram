@@ -34,17 +34,12 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   is a pointer to sources, never a source.
 - **Read what you cite.** A source is cited only after the page or paper itself has been fetched
   and read - a search summary or another page's paraphrase can state the opposite of what the source
-  found. A claim taken from a summary of a source that could not be read is NOT cited (GM
-  2026-09-06: *"If we are linking to online sources whose content which is quotable from public
-  sources does not support our claims then we should not cite it. For example, even if a given
-  source is "known" to support a point we are making, if we are not able to simultaneously quote a
-  relevant passage with a quote which actually backs up our assertion and then link to a page on the
-  public internet where that quote can be read, then we should NOT be claiming that the source
-  supports us."*) - the claim may still be asserted, its footnote an ABSENCE note (no key, no link,
-  what was searched and when), the registry entry kept as the record of the search. Dispatch the
-  reading to the `source-reader` agent, in the background: give it each claim verbatim with its
-  pointer and it returns READ with a quote, SUMMARY-ONLY, CONTRADICTED or NOT-FOUND; the session then
-  writes the entry from the quotes.
+  found. A claim taken from a summary of a source that could not be read is NOT cited, however well
+  "known" its support (GM 2026-09-06, `F195/request.md`, "The GM's request, verbatim") - the claim may
+  still be asserted, its footnote an ABSENCE note (no key, no link, what was searched and when), the
+  registry entry kept as the record of the search. Dispatch the reading to the `source-reader` agent, in
+  the background: give it each claim verbatim with its pointer and it returns READ with a quote,
+  SUMMARY-ONLY, CONTRADICTED or NOT-FOUND; the session then writes the entry from the quotes.
 <!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.passage_quoted -->
 <!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->
 - **Quote what you cite** (GM 2026-09-06, `specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the GM's request, verbatim (2026-09-06, via /goal)"). A citation is a FOOTNOTE at the assertion carrying the key, its link and the
@@ -122,30 +117,23 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   keeping true size, and the ruling plus both declined numbers are recorded where the next reader
   will meet the map.
 - **RESEARCH BEFORE YOU ASK FOR A RULING (REQUIRED)** (GM 2026-08-18). A question
-  about how a place was actually built, farmed or lived in is a RESEARCH question. Run the search
-  pass FIRST: *"This is a category of question which should ALWAYS be based on historical research
-  when possible, so I should only be asked for a ruling on this kind of question when a research pass
-  has already been done and has turned out to be inconclusive."* A record silent on a choice is no
-  question for the GM either (the knob ladder's last rung, below). An ask that does reach them, on
-  taste or canon, says what was searched, what was found, and why it does not settle the matter. This binds the
-  review loop hardest, because that is where these surface: a reviewer writing *"this wants a
-  one-line ruling"* has identified a QUESTION, not delegated it.
+  about how a place was actually built, farmed or lived in is a RESEARCH question. Run the search pass FIRST; the GM is asked only
+  where it was inconclusive (`F503/rulings-2026-08-18.md`, "Research before a ruling is asked for (2026-08-18)"). A record silent on
+  a choice is no question for the GM either (the knob ladder's last rung, below). An ask that does reach them, on taste or canon,
+  says what was searched, what was found, and why it does not settle the matter. This binds the review loop hardest, because that is
+  where these surface: a reviewer writing *"this wants a one-line ruling"* has identified a QUESTION, not delegated it.
 - **A GUESS IS THE LAST RESORT - RUN THE RESEARCH PASS FIRST, ALWAYS (REQUIRED)** (GM 2026-08-26).
   Not only before asking the GM: before making ANY decision about how a place was built, farmed,
   planted or lived in whose answer you do not know - from the GM, a reviewer, a test or your own
-  doubt, however small. The "guess" label is for a record that was searched and found silent. *"if a
-  question came up where we had to make this kind of a decision and we didn't know what the research
-  would show, we should just always do the research. because that is the kind of project that this is."*
-  **Restated 2026-11-25 (feature 451 T236): a RESEARCH BACKLOG.** Told that of eight hamlet searches in
-  two days two changed what is drawn, the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess": *"maybe the procedural change here is to not stop and kick off research. In all of these situations
-  right away, but rather to have some kind of research backlog. Where we make a best guess about what to render, and then note it
-  as being something that is unresearched ... unresearched would mean that we know we have not yet checked"*; offered the rule, *"yes please"*. So a NEW rendering decision may be drawn as a best guess
-  labeled **UNRESEARCHED** with no search and no absence note - on its page item (`data-label="UNRESEARCHED"`)
-  or its code claim (`<label> - UNRESEARCHED`) - and the research is a backlog, not a stop: `make
-  research-backlog [STAGE=]` lists every UNRESEARCHED claim and page item by the code it belongs to, and each
-  port stage's end searches the ones it touched. A GUESS still means searched and silent, and still owes its
-  absence note. The search still runs FIRST where the decision is foundational (other code builds on it) or a
-  guess is likely visibly wrong; and still before the GM is asked.
+  doubt, however small. The "guess" label is for a record that was searched and found silent (`F503/rulings-2026-08-26.md`, "A guess
+  is the last resort (2026-08-26)"). **Restated 2026-11-25 (feature 451 T236): a RESEARCH BACKLOG.** Told that of eight hamlet
+  searches in two days two changed what is drawn, the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research
+  backlog: UNRESEARCHED, no search before a guess", proposed the backlog and approved this rule. So a NEW rendering decision may be
+  drawn as a best guess labeled **UNRESEARCHED** with no search and no absence note - on its page item (`data-label="UNRESEARCHED"`)
+  or its code claim (`<label> - UNRESEARCHED`) - and the research is a backlog, not a stop: `make research-backlog [STAGE=]` lists
+  every UNRESEARCHED claim and page item by the code it belongs to, and each port stage's end searches the ones it touched. A GUESS
+  still means searched and silent, and still owes its absence note. The search still runs FIRST where the decision is foundational
+  (other code builds on it) or a guess is likely visibly wrong; and still before the GM is asked.
   <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused -->
   <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason -->
   <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason -->

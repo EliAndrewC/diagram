@@ -1,3 +1,14 @@
+## A small defect dropped for its cost, or kept to be fixed (2026-12-23, 528 T80)
+
+- **Weighed**: twelve real but small faults closed for good, an audit having called each not worth a builder's time, against keeping
+  them to be fixed. For the rule's place: this decision, `DEFECT_IS_WRONG_OUTCOME` and `EDGE_FINDING_CARRIED_AS_TASK`.
+- **Taken**: `cost_is_no_reason_to_leave`. The GM ruled it: `specs/516-lane-builder-followups-11/request.md`, "2026-12-23: small fixes must
+  be quick enough to make, and small representative tasks test that (RN-245)". The twelve left the open tasks and were kept whole.
+  It stands here because it is weighed together with `filed_same_turn`: both say what a defect not fixed at once is owed.
+- **Rejected**: `DEFECT_IS_WRONG_OUTCOME`: it says what a defect is, and these were agreed to be defects. `EDGE_FINDING_CARRIED_AS_TASK`: it
+  says what a batch's review holds up, not whether a filed task may be dropped.
+- **Reopens**: kept defects still unfixed once a small fix is cheap to make.
+
 ## Another's defect left, or fixed here (2026-08-17, 2026-10-01)
 
 - **Weighed**: a defect with nothing to do with the work at hand left for its own feature, against mending it as part of that work; and an older

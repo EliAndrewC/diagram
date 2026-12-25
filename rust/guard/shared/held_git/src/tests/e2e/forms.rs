@@ -210,6 +210,7 @@ const SCRIPT: &[Step] = &[
     Git("diff --cached --name-only"),
 ];
 
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_answers_a_hand_in_as_the_real_git_does() {
     compared(SCRIPT);
@@ -217,6 +218,7 @@ fn it_answers_a_hand_in_as_the_real_git_does() {
 
 // A work tree made by hand, as the hand-in's foresight makes one: three files, no entry in the repository's list. Its index is filled from a
 // tree and given the stages a merge left.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn a_tree_made_by_hand_answers_as_the_real_one_does() {
     let answers = |held: bool| {
@@ -286,6 +288,7 @@ fn a_tree_made_by_hand_answers_as_the_real_one_does() {
 }
 
 // An index of the command's own (`GIT_INDEX_FILE`): written, read back and committed from, the tree's own left as it stood.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn an_index_file_given_is_the_one_read_and_written() {
     let answers = |real: bool| {

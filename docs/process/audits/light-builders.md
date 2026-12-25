@@ -14,10 +14,10 @@ covers: LIGHT
 covers: make _doc-checks
 ---
 
-The GM, 2026-12-19, `specs/497-lane-builder-followups-6/request.md`, "builders set aside that cannot compile": "if we had a couple of
-builders set aside that were for that category of task, then that would allow us to have higher throughput on tasks, because we are
-mostly right now, today, limiting our builders because of concerns about RAM and CPU that are almost entirely concerns driven by our
-Rust tooling". The same day, of the status line: "can we represent it in the status line as e.g. `6 + 2doc / 6`?"
+The GM, 2026-12-19, `specs/497-lane-builder-followups-6/request.md`, "builders set aside that cannot
+compile": the count of builders is limited by RAM and CPU, which the Rust tooling takes, so builders
+that run none of it add throughput. The same day, of the status line: "can we represent it in the status
+line as e.g. `6 + 2doc / 6`?"
 
 Which tasks: the kind tag `docs`, or `[procedure: process-decision-conversion]`, read by one function
 (`rust/guard/shared/queue/src/builder_queue/light.rs`) that the walk, the handout and the take all ask; never the prose. A light

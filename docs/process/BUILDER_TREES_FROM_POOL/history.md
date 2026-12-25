@@ -125,3 +125,47 @@
   `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`. The session's half was given up on 2026-12-02 (463 T140).
 - **Rejected**: the sessions moved to worktrees too, at that time: a large change to the tooling to save 300 MB and under a second.
 - **Reopens**: a builder's copy that shares no build cache with the pool's.
+
+## A tree freed under its working builder (2026-12-15, 477 T554)
+
+- **Weighed**: a release by hand that asks nothing, against one that looks for the tree's builder; from 2026-12-15, when the
+  coordinator meant another tree and freed the one 486 T17's builder was finishing in. Its hand-in was refused for holding no tree,
+  holding it again was refused by the memory and builder-count gates, and the pool's file was mended by hand.
+- **Taken**: both halves of the task: `working_tree_not_released`, and `freed_work_held_again` for a tree freed all the same.
+- **Reopens**: a hand-in refused because its tree was freed under it, once; or `RELEASE_OK` given over a builder that was gone, in more
+  than 5 of the last 50 landed tasks (a GUESS, an upper bound, each taken as a task of its own).
+
+## Held trees that nobody works in (2026-12-15, 477 T547, 477 T582)
+
+- **Weighed**: the watchdog waking the session for every held tree with no live builder, against freeing those that need nobody. About
+  25% of the coordinator's turns on 2026-12-14 and -15 were a read and a restart of the watchdog, mostly for states that mend themselves
+  (477 T547). A closed repair's tree stood held over 21 hours, counted against the builders, while an urgent fix could get none (477 T582).
+- **Taken**: `ended_builders_tree_freed`, for a run-list builder's end first and then for a closed repair, freed at its close as well.
+- **Reopens**: work lost in a tree the watchdog freed, once.
+
+## A close-out's tree handed out under it (2026-12-21, 500 T06)
+
+- **Weighed**: how the pool knows a close-out's tree: a hold in the registry, against one kept beside it. The tree 495 T97's close-out
+  ran in read as free, was handed to 500 T04, and the uncommitted record was moved to a keep ref under another task's name.
+- **Rejected**: a hold in the registry: the landing of the closed task would end it before the record, and a word added to a hold's tasks
+  would move its base ref, its task branch and the holder its hand-in reads (`builder_tree/close_out.rs`, its opening comment).
+- **Taken**: `close_out_holds_tree`.
+- **Reopens**: a close-out's hold left standing after its close-out ended, in more than 1 of the last 50 close-outs (a GUESS).
+
+## The three trees past the builder count (2026-12-21, 499 T89)
+
+- **Weighed**: the cap at the builder count alone, which `shed_past_count` first read, against the count and three more.
+- **Taken**: the count plus the knob `tree-spare`, default 3. The figure is the GM's, by 499 T89's line; no measurement was taken of it.
+- **Reopens**: a tree dropped and made cold again for a repair or a fix-up while no more than three trees stood past the count.
+
+## Where four more behaviors belong (2026-12-25, 528 T56)
+
+- **Weighed**: this decision, `COORDINATOR_KEPT_AWAKE`, `POOL_TREES_KEPT_BUSY`, `WHO_MAY_WRITE_WHERE` and `UNCOMMITTED_WORK_NOT_DISCARDED`, for
+  the refused release, the tree held again, the ended builder's tree and the close-out's hold.
+- **Taken**: this one, as weighed together: each says when a pool tree is held or free, which the handout behind `made_by_pool` reads.
+  The summary now says so too.
+- **Rejected**: `COORDINATOR_KEPT_AWAKE`: it says what wakes the session, and these trees wake nobody.
+- **Rejected**: `POOL_TREES_KEPT_BUSY`: it says which task a free tree takes, not whether the tree is free.
+- **Rejected**: `WHO_MAY_WRITE_WHERE`: it says who may write in a tree, not who holds it.
+- **Rejected**: `UNCOMMITTED_WORK_NOT_DISCARDED`: it guards work from being thrown away; here the work stands and its builder loses the tree.
+- **Reopens**: one of the four changed for a reason that leaves the handout as it was.

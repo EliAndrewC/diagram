@@ -138,7 +138,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let (paused, lifted) = part("paused", || paused::read(event, session, clone));
     // a pause silences the hold's stale bound; a soft cap's pause silences the lane rule too, below
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
-    // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
+    // PROCESS: `LANE_HOLD_RELEASED.stale_bound`
     let ruled = clone.filter(|_| paused.is_none());
     // one reading of the clone's lane and pool logs for every rule of the Stop, so each log is parsed once
     let read = part("reading", || {
@@ -158,7 +158,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         deliberate::read(&event.input, clone, read.as_ref(), now)
     });
     // a soft cap's pause ends the turn quietly: the lane rule is not asked while it stands
-    // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
+    // PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake`
     let capped = paused.as_ref().is_some_and(|z| z.soft_cap.is_some());
     let lane = if capped {
         Lane::Quiet

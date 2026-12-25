@@ -18,6 +18,8 @@ fn held(status: &str) -> bool {
     matches!(status, "COVERED" | "DECLINED")
 }
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.row_never_removed
 // The ratchet's problems: `now` the rows as they stand, `base` the base's.
 pub(super) fn judge(
     now: &[Row],

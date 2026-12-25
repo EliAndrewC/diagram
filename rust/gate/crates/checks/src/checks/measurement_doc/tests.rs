@@ -64,6 +64,7 @@ fn doc_without(dir: &Path, gone: &str) {
     put(dir, "docs/process/measurement.md", &DOC.replace(gone, "x"));
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.report_named and MEASURING_DESCRIBED_ONCE.module_named.
 #[test]
 fn naming_every_target_and_module_passes() {
     let dir = fixture("pass");
@@ -72,6 +73,7 @@ fn naming_every_target_and_module_passes() {
     assert_eq!(v.summary, "4 measurement targets named (3 by rule 1, 1 by rule 2), 2 modules named, 5 targets ruled out");
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.report_named.
 #[test]
 fn a_rule_one_target_missing_from_the_document_fails() {
     let dir = fixture("rule1");
@@ -79,6 +81,7 @@ fn a_rule_one_target_missing_from_the_document_fails() {
     assert_eq!(problems(&dir, &SIX), ["`make measure-a` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.report_named.
 #[test]
 fn make_review_census_missing_from_the_document_fails() {
     let dir = fixture("census");
@@ -86,6 +89,7 @@ fn make_review_census_missing_from_the_document_fails() {
     assert_eq!(problems(&dir, &SIX), ["`make review-census` (rule 2: its recipe runs the gate subcommand `reviews census`) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.module_named.
 #[test]
 fn a_module_missing_from_the_document_fails_and_a_submodule_is_not_asked() {
     let dir = fixture("module");
@@ -95,6 +99,7 @@ fn a_module_missing_from_the_document_fails_and_a_submodule_is_not_asked() {
 
 // The measure crate's time half is a crate of its own (`measure_time`), its modules still measurement modules, so one of them missing
 // from the document fails as one of `measure`'s does.
+// Asserts MEASURING_DESCRIBED_ONCE.module_named.
 #[test]
 fn a_module_of_the_time_half_missing_from_the_document_fails() {
     let dir = fixture("time-half");
@@ -111,6 +116,7 @@ fn a_module_of_the_time_half_missing_from_the_document_fails() {
 
 // The document is split into a head and its parts (`docs/process/measurement/part-N.md`), so a target or a module named in a part alone is
 // named, as one in the head is; a file there that is not `.md` names nothing.
+// Asserts MEASURING_DESCRIBED_ONCE.one_document.
 #[test]
 fn a_target_or_module_named_in_a_part_of_the_document_is_named() {
     let dir = fixture("parts");
@@ -140,6 +146,7 @@ fn a_target_or_module_named_in_a_part_of_the_document_is_named() {
     assert_eq!(problems(&dir, &SIX), ["rust/gate/crates/measure/src/measure/two.rs is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - name it by that path in the reference table, or in its report's line"]);
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.report_named.
 #[test]
 fn naming_only_a_longer_target_does_not_name_the_shorter() {
     let dir = fixture("longer");
@@ -159,6 +166,7 @@ fn naming_only_a_longer_target_does_not_name_the_shorter() {
     assert_eq!(problems(&dir, &SIX).len(), 1);
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.lists_kept_true.
 #[test]
 fn a_listed_entry_no_recipe_or_target_answers_is_stale() {
     let dir = fixture("stale");
@@ -175,6 +183,7 @@ fn a_listed_entry_no_recipe_or_target_answers_is_stale() {
     ]);
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.report_named.
 #[test]
 fn a_target_entered_by_name_passes_named_and_fails_dropped() {
     let dir = fixture("name");
@@ -207,6 +216,7 @@ fn a_target_entered_by_name_passes_named_and_fails_dropped() {
     assert_eq!(problems(&dir, &named), ["`make hand-count` (rule 2: a target entered by its name) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.report_named.
 #[test]
 fn a_script_entry_finds_the_targets_running_it() {
     let dir = fixture("script");
@@ -222,6 +232,7 @@ fn a_script_entry_finds_the_targets_running_it() {
     assert_eq!(problems(&dir, &named), ["`make cost` (rule 2: its recipe runs the script `scripts/gates/review-cost.sh`) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.others_ruled_out.
 #[test]
 fn a_new_target_neither_placed_nor_ruled_out_fails_named_or_not() {
     let dir = fixture("new");
@@ -240,6 +251,7 @@ fn a_new_target_neither_placed_nor_ruled_out_fails_named_or_not() {
     assert_eq!(problems(&dir, &SIX), said);
 }
 
+// Asserts MEASURING_DESCRIBED_ONCE.lists_kept_true.
 #[test]
 fn a_bad_ruled_out_entry_fails() {
     let dir = fixture("list");
@@ -262,6 +274,7 @@ fn a_bad_ruled_out_entry_fails() {
 
 // The measured tree (the measure crate there) with no Makefile, no document and no module: each named, the document's loss never
 // passed quietly.
+// Asserts MEASURING_DESCRIBED_ONCE.measured_tree_only.
 #[test]
 fn a_missing_file_or_directory_is_named() {
     let dir = crate::checks::scratch("measurement-doc-missing");
@@ -274,6 +287,7 @@ fn a_missing_file_or_directory_is_named() {
 }
 
 // The fixture with its document gone fails on that and on every target and module the document named.
+// Asserts MEASURING_DESCRIBED_ONCE.measured_tree_only.
 #[test]
 fn the_measured_tree_without_its_document_fails() {
     let dir = fixture("no-doc");
@@ -288,6 +302,7 @@ fn the_measured_tree_without_its_document_fails() {
 // A tree with no measure crate is not this project's measured tree - a hook suite's fixture repository
 // (`tests/hooks/test-sync-with-main.sh`: no Makefile, or one of two targets, and no document) - and the whole check stands down
 // there, a stale rule 2 entry, a missing module and an unplaced target included.
+// Asserts MEASURING_DESCRIBED_ONCE.measured_tree_only.
 #[test]
 fn a_tree_without_the_measure_crate_is_nothing_to_check() {
     let dir = crate::checks::scratch("measurement-doc-foreign");

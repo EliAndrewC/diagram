@@ -1,0 +1,366 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/CLAUDE.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->"
+    },
+    {
+      "file": "docs/process/procedures/close-out.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review -->"
+    },
+    {
+      "file": "docs/process/procedures/close-out.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.queued_at_filing -->"
+    },
+    {
+      "file": "docs/process/procedures/verdict-apply.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review -->"
+    },
+    {
+      "file": "docs/process/procedures/verdict-apply.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/procedures.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/ident_scope.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.ident_held_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.queued_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.queued_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.one_procedure_a_brief"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.one_procedure_a_brief"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/CLAUDE.md",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/procedures/close-out.md",
+    "docs/process/procedures/process-decision-conversion.md",
+    "docs/process/procedures/verdict-apply.md",
+    "rust/gate/crates/checks/src/checks/procedures.rs",
+    "rust/gate/crates/checks/src/checks/procedures/tests.rs",
+    "rust/gate/crates/comments/src/ident_scope.rs",
+    "rust/gate/crates/task_add/src/task_add/procedure.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+    "rust/gate/crates/task_brief/src/builder_queue/procedure.rs",
+    "rust/gate/crates/task_brief/src/builder_queue/tests/procedure.rs",
+    "rust/guard/shared/records/src/procedure.rs",
+    "rust/guard/shared/records/src/procedure/tests.rs",
+    "scripts/container/builder/common.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/CLAUDE.md",
+      "name": "docs/process/procedures"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "483 T33"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "483 T59"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "485 T02"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "485 T03"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "485 T10"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "485 T17"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "485 T18"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "485 T136"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "485 T155"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "490 T72"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "528 T35"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/results/2026-12-25T07-09-02Z/commands.txt",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
+      "name": "docs/process/PLAN_REVIEWED_BEFORE_TICK"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/CLAUDE.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "docs/process/procedures/close-out.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "docs/process/procedures/close-out.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.opening_check_first"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.opening_check_first"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.queued_at_filing"
+    },
+    {
+      "file": "docs/process/procedures/verdict-apply.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "docs/process/procedures/verdict-apply.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.opening_check_first"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/procedures.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/procedures/tests.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/ident_scope.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.ident_held_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.queued_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.ident_held_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.queued_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.one_procedure_a_brief"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.opening_check_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.one_procedure_a_brief"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.opening_check_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.one_procedure_a_brief"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue/tests/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.one_procedure_a_brief"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure/tests.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure/tests.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure/tests.rs",
+      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    }
+  ]
+}

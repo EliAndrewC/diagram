@@ -354,6 +354,60 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T12 (the script that moves everything once: FR-008, FR-009, SC-005)": {
+   "sha256": "f7c201ef5fbfb99347610faf16e99ea086d7758e97583d273962bda3949cb4fc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "95f6788f8c7efde6ac978bd1d55b6cdcea6938698b41681dd80ebc7b8f85966d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  },
+  "### T15 (the guidance describes filing a task as a line; the tools have made each a file since T33)": {
+   "sha256": "f8b6d4c0cdfc1135d834d75b6279313165298018da63cd3a7cd717c8ebe68d42",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "25be507cb7360b5d38f945e37e5642deffed858163e04038d048358f63ed8c84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T41 (two texts split so that the move does not stop)": {
+   "sha256": "5a836f1b3f3273d13306f61f0b5d9e664a8caaec3622fadcf047590080b5281a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "191ca506870eb0e2ad875b197f7d181a5e9af16c220c5124d294f1e35279be34",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T08 (what changes fast is written outside git: plan T01's part 3, its table of the status still in git)": {
+   "sha256": "7486d5de94e613c2710c1ebb852c667eee43a2c858ee757d3b6732dc9679cd6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "d91f8ae6cb1de861658ca1fdfc541726c677f1915e808c0936faaf1c814444dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "f1955b4705ada56af6ec055dd3100b4c3a7e00d36842ef4545b355293be98419",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3373,6 +3427,628 @@
      "why": "Pins both sides of the choice; red with the delta read against main."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T12 (the script that moves everything once: FR-008, FR-009, SC-005)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T12-type-deferred",
+     "summary": "Found and left: no filing asks for a type; T37 adds the refusal and is ordered only before T14, so not before the move (T13)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-002 says tasks are labeled at the move and 'from then on type is required'. T14 comes after the move, so an order of 'before T14' alone lets tasks be filed with no type between T13 and T37. The reasons given are that a filing before the move needs no type, which does not bear on filings after it, and that the refusal needs its own wording and tests, which is cost. Splitting the work into T37 is fine; it must land before or with T13, for example with the refusal taking effect on the new layout."
+    },
+    {
+     "id": "T12-closed-leftovers",
+     "summary": "Open boxes in closed features stay as written and are not turned into files",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "SC-005 read literally covers every open task, but the GM drew closed/ for finished features, the proposal he answered leaves historical records as written, and FR-009 names closed features' text among them. The text stays where the lookup finds it."
+    },
+    {
+     "id": "T12-general-list",
+     "summary": "The general features are the open ones named lane-builder-followups or task-procedures-by-kind; 452, 476, 478, 483, 486, 491, 505, 509 are real",
+     "class": "within",
+     "why": "FR-008 leaves to the plan which features are which, and the test given, an end of its own, is the request's. That each of the eight has such an end is the plan's statement, not checked from the bundle."
+    },
+    {
+     "id": "T12-dry-run-clone",
+     "summary": "The dry run is the same move in a throwaway clone; the real run makes it first, commits nothing and leaves the move staged",
+     "class": "within",
+     "why": "How the one-time script is run; FR-008 asks for a single move and the task line for a dry run that counts."
+    },
+    {
+     "id": "T12-held-stays",
+     "summary": "A held task stays in its feature as a file under its old id, and make task-move makes it standalone when let go",
+     "class": "within",
+     "why": "FR-010's first point."
+    },
+    {
+     "id": "T12-old-file-removed",
+     "summary": "A moved task's old file is removed, not closed, and the map says where it went; its old plan-review entry leaves too",
+     "class": "within",
+     "why": "FR-008 asks that the old reference go on working, which the map does, and SC-005 that each task be there once."
+    },
+    {
+     "id": "T12-type-by-signs",
+     "summary": "Type is set by the signs of types.md, several where several fit; the move waits for a line of TYPES= where none fits",
+     "class": "within",
+     "why": "FR-008 and SC-005 ask that every open task be labeled; none is left without."
+    },
+    {
+     "id": "T12-touches-waits",
+     "summary": "touches and waits-on are filled from the old line and the queue entry",
+     "class": "within",
+     "why": "FR-008 keeps the waits, and D1's table maps the queue entry to these fields."
+    },
+    {
+     "id": "T12-order-place",
+     "summary": "The place in the order stays in queue.txt until T08 takes it out of git",
+     "class": "within",
+     "why": "FR-008 keeps the place in the order; FR-013's removal from git is T08's work and is not dropped."
+    },
+    {
+     "id": "T12-review-digest",
+     "summary": "A review verdict that matched is recorded under the new text's digest; a stale one stays stale",
+     "class": "within",
+     "why": "FR-008 keeps the review record; this neither grants nor loses a verdict."
+    },
+    {
+     "id": "T12-settings-keys",
+     "summary": "Settings' keys become numbers; two settings compare by either form, the others' paths are read through the lookup",
+     "class": "within",
+     "why": "FR-009 and FR-006. Read as saying how the tools resolve a setting, not that a path stays in one: step 4 and SC-004 still bind."
+    },
+    {
+     "id": "T12-unresolved-reference",
+     "summary": "A reference already broken before the move is listed, turned into its number and does not stop the move",
+     "class": "within",
+     "why": "The task line asks that each be named. SC-005 covers references to moved tasks, and these reach nothing today."
+    },
+    {
+     "id": "T12-stops",
+     "summary": "What stops the move: changes in the tree, a layout already moved, a task lost or doubled, a task with no type, a file no tool reads, a box that cannot be placed",
+     "class": "within",
+     "why": "Guards for SC-005's each task once and every task typed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T12 (the script that moves everything once: FR-008, FR-009, SC-005)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-dry-run-clone",
+     "summary": "One command; DRY=1 makes the same move in a throwaway clone; the real run makes it first and does nothing where a reason to stop is found; the result is left staged",
+     "class": "within",
+     "why": "FR-008 asks for a script that moves everything once; how it rehearses is open, and nothing is left out by it."
+    },
+    {
+     "id": "T12-general-by-name",
+     "summary": "The general features are every open one named lane-builder-followups or task-procedures-by-kind, numbered or not, later claims included",
+     "class": "within",
+     "why": "FR-008 has the plan list which features are which; the list covers the follow-up and procedure streams and any new number of either."
+    },
+    {
+     "id": "T12-452-real",
+     "summary": "452-building-plan-followups, a follow-up list by its name, counts as a real feature, so its open tasks stay in it as files",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request says the open tasks of 'the follow-up and procedure features' move, and 452 is called follow-ups, so on the bare words this leaves one out. The same request keeps features for work with a real goal and an end and moves 'general improvements'; 452 is bounded to one subject, the building plans, not one of the two numbered general streams, and FR-008 gives the plan the listing. Its tasks still become typed files, so nothing stays in a shared list. The reason 'ends when its list does' carries no weight alone, being true of any list. The quotation of the spec's Why is not in the bundle and was not verified here."
+    },
+    {
+     "id": "T12-held-stays",
+     "summary": "A held task keeps its old id as a file in its feature and becomes standalone by make task-move when let go",
+     "class": "within",
+     "why": "FR-010 says exactly this."
+    },
+    {
+     "id": "T12-old-file-removed",
+     "summary": "A task moved to standalone leaves no closed copy; the task map says where it went",
+     "class": "within",
+     "why": "SC-005 wants each task there once and every old reference reaching it; the map does that."
+    },
+    {
+     "id": "T12-type-by-signs",
+     "summary": "Each task is typed by the signs of types.md, several where several fit; one no sign fits stops the move until TYPES names it",
+     "class": "within",
+     "why": "FR-008 and SC-005 ask that every open task be labeled with its type; none is let through without."
+    },
+    {
+     "id": "T12-touches-waits",
+     "summary": "touches is what the overlap rule reads today with the queue entry's files; waits-on joins the line's waits and the entry's",
+     "class": "within",
+     "why": "FR-008: a moved task keeps its holds and waits; these are D1's fields."
+    },
+    {
+     "id": "T12-queue-place",
+     "summary": "The place in the order stays in queue.txt until T08 takes it out of git",
+     "class": "within",
+     "why": "FR-008 keeps the place in the order; FR-013's removal is T08's and is not undone here."
+    },
+    {
+     "id": "T12-review-digest",
+     "summary": "A matching review digest is re-recorded for the new text; a stale one stays stale",
+     "class": "within",
+     "why": "FR-008: a moved or turned task keeps its review record."
+    },
+    {
+     "id": "T12-settings-numbers",
+     "summary": "The settings' keys and other paths become numbers, their readers finding the file by the lookup; the md-size baseline and rolling list compare by either form",
+     "class": "within",
+     "why": "FR-009 and FR-006 ask for numbers and one lookup; the earlier text left the other settings' paths standing and this one does not."
+    },
+    {
+     "id": "T12-unresolved-reference",
+     "summary": "A reference already broken before the move is listed with its line, turned into its number and does not stop the move",
+     "class": "within",
+     "why": "FR-009 is still met for it, and the task line asks that each be named."
+    },
+    {
+     "id": "T12-stops",
+     "summary": "What stops the move, now also a reference that found its file before and does not after; one to a removed part becomes one to the list",
+     "class": "within",
+     "why": "Stops guard SC-005 and drop nothing; a removed part's non-task text goes back to the list by D1."
+    },
+    {
+     "id": "T12-closed-leftovers",
+     "summary": "Open boxes in closed features stay as written and are not turned into files",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. FR-008 turns the open tasks of general and real open features, and FR-009 leaves closed features' text as written; a closed feature's leftover box is history, not open work."
+    },
+    {
+     "id": "T12-type-refusal-T37",
+     "summary": "The filing's refusal of a missing type is T37, landing before T13, which waits for it, and in force in the new layout alone",
+     "class": "within",
+     "why": "Answers round 1's block: FR-002 requires a type from the move on, and the refusal now stands before the move, holding from the first filing after it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T12 (the script that moves everything once: FR-008, FR-009, SC-005)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:498-standalone-tasks#T12@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T12's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T12"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T15 (the guidance describes filing a task as a line; the tools have made each a file since T33)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T15-one-place",
+     "summary": "The rules stand in full in feature-work/part-1.md; the root CLAUDE.md and common-end.md say them briefly and point there; contrary passages are corrected in place",
+     "class": "within",
+     "why": "Where the guidance stands is left open by the request and spec; every place and subject the task names (which kind, how filed and worked, ids, what goes straight onto develop) is covered."
+    },
+    {
+     "id": "T15-decision-record",
+     "summary": "The decision, its numbers and what reopens it go in process-decisions/part-11.md; the 2026-11-26 line declining one file a task is closed with a pointer",
+     "class": "within",
+     "why": "The GM: 'we can reevaluate if it ever makes sense to do so'; the record keeps the grounds for that, and the old line contradicts his one-file-a-task words."
+    },
+    {
+     "id": "T15-before-the-move",
+     "summary": "The guidance lands before T13 and not with it, naming only what holds on both sides of the move",
+     "class": "within",
+     "why": "Neither the request nor FR-011's first sentence ties the guidance to the move's own landing; it is in place when the move lands and true after it, so nothing asked for is left out."
+    },
+    {
+     "id": "T15-old-lines",
+     "summary": "That lines filed earlier are worked as lines until T13 is said once, in the decision",
+     "class": "within",
+     "why": "A transitional fact; FR-006 has the tools read both layouts, and new tasks are described as files everywhere."
+    },
+    {
+     "id": "T15-FR-014-as-built",
+     "summary": "The guidance states FR-014's rule and, in one sentence T16 removes, that a clean record-only change is still laid on develop too",
+     "class": "within",
+     "why": "The GM's rule is stated as the rule; the sentence reports what the stopgap still does until T16 removes it, as FR-014 requires, and does not adopt it as an exception."
+    },
+    {
+     "id": "T15-feature-approval",
+     "summary": "A feature is still filed only with the GM's approval",
+     "class": "within",
+     "why": "Carries on a standing rule; his 2026-12-19 words are about which branch a new feature's filing goes to, not who approves one."
+    },
+    {
+     "id": "T15-done-check",
+     "summary": "Done is a git grep finding no line in the three guidance places that says a new task is a line of tasks.md",
+     "class": "within",
+     "why": "A check of the corrections; the Approach still owes the positive guidance and the decision record, so it limits neither."
+    },
+    {
+     "id": "T15-S5",
+     "summary": "why.md's garbled sentence is fixed here; the guard that garbles a here-document's prose is filed as S5, to land before T14",
+     "class": "within",
+     "why": "The guard is outside this request and this documents-only task; the defect is filed with a task to land before, not left, and is filed as the standalone task the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T41 (two texts split so that the move does not stop)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T41-split",
+     "summary": "Split each text rather than cut it: what leaves goes whole and unchanged into a file beside it, with a pointer where it stood",
+     "class": "within",
+     "why": "The task line offers 'cut or split' and forbids losing a decision, figure or word of the GM's; splitting whole is the form that loses nothing."
+    },
+    {
+     "id": "T41-sizes",
+     "summary": "Stop at about 15,030 bytes for 444 T27's section as a file and 16,802 for 385's audit.md",
+     "class": "within",
+     "why": "Both are well under the 20,000 bar after the move, the 14 bytes the move adds to audit.md included, as the task line asks."
+    },
+    {
+     "id": "T41-last-round-stays",
+     "summary": "444 T27's part B round of 2026-11-07T18:14Z stays in the section, placed after its other sections; the five other rounds of that day move",
+     "class": "within",
+     "why": "It keeps make decide from asking again for a round already done; the text is kept and the size target is still met."
+    },
+    {
+     "id": "T41-pitfall-13-stays",
+     "summary": "Pitfall 13 and the addendum's heading stay in audit.md, with the pointer",
+     "class": "within",
+     "why": "Existing citations of audit.md go on leading to what they cite; nothing asked for is left out."
+    },
+    {
+     "id": "T41-baseline-row",
+     "summary": "Remove audit.md's row from the size baseline",
+     "class": "within",
+     "why": "The row allowed a file over the bar; the file is under it now, so removing it follows from the task and loosens nothing."
+    },
+    {
+     "id": "T41-order-and-done",
+     "summary": "One landing after T12 and before T13; done is judged by the sizes, and T13's dry run asks them again",
+     "class": "within",
+     "why": "The task line says it lands before T13 and sets the sizes as the measure."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T08 (what changes fast is written outside git: plan T01's part 3, its table of the status still in git)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Waits on the GM, a lane or the session, and a feature's hold until another closes, become conditional holds in pool-hold.json in the git common directory",
+     "class": "within",
+     "why": "Puts 'what's on hold' outside git, as the GM and FR-013 ask."
+    },
+    {
+     "id": "D2",
+     "summary": "A closing half owed is read from the pool's log; queue-add KIND=closing-half is refused",
+     "class": "within",
+     "why": "Removes a committed status line; the ranking still offers the closing half."
+    },
+    {
+     "id": "D3",
+     "summary": "An entry's line position no longer orders it: a run list, a priority, else task number",
+     "class": "within",
+     "why": "Queue order leaves git; order can still be changed by the untracked run list or priority."
+    },
+    {
+     "id": "D4",
+     "summary": "Feature rankings move to pool-features.txt by make feature-rank; a feature line in builder-policy.txt is refused; the GM's words go to the ranked feature's request.md first",
+     "class": "within",
+     "why": "Queue order leaves git and his words are kept in git."
+    },
+    {
+     "id": "D5",
+     "summary": "The class lines of builder-policy.txt stay in git, being rules",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They bear on queue order, but the GM's words are 'fast-changing status'; a standing rule about classes of work is not status, so his own words imply the exception."
+    },
+    {
+     "id": "D6",
+     "summary": "Hold semantics: ends itself when all conditions are met, session never does; an unknown id refused at setting, one that names nothing later fails open; a feature's hold covers all its tasks, later ones too, and one tree does not lift it",
+     "class": "within",
+     "why": "How a hold works outside git; nothing asked is reduced."
+    },
+    {
+     "id": "D7",
+     "summary": "Old queue lines' GM, lane and session words and closing halves stay in git and are still read until T12 moves them; no command writes a new one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A delay inside the same feature, not a carve-out: no new status is written to git and the plan names T12 as the task that moves the old. Dropping the reading first would release tasks still held."
+    },
+    {
+     "id": "D8",
+     "summary": "alone, waits=T<n>, kinds, crates and files stay in the line; builder-done WAITS= takes tasks alone and still commits",
+     "class": "within",
+     "why": "FR-013 says a wait on another task is part of what the task is and stays in git."
+    },
+    {
+     "id": "D9",
+     "summary": "The ON HOLD text of specs 384 and 372 is left as written and holds nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-013 governs the holding of tasks and neither feature has an open one, so nothing is held by those words; they do not change, and any hold on either feature is set outside git by the table's command."
+    },
+    {
+     "id": "D10",
+     "summary": "417 T55's SET DOWN text is left in git",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D9: the words record an arbiter's ruling, a result, which the split the GM agreed to keeps in git, and no tool reads them as status."
+    },
+    {
+     "id": "D11",
+     "summary": "Step 9's definition of done tests holds, a feature's ranking and a closing half; it leaves out a claim, and never says the tests run on a standalone task",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "SC-009 requires a claim, a hold, a release and a change of order each tested, 'on a feature's task and on a standalone one', and FR-013 covers standalone tasks alike. The plan neither names SC-009 nor gives a reason or another task that tests the rest, so T08 could be done by its own measure with the criterion unmet."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T08 (what changes fast is written outside git: plan T01's part 3, its table of the status still in git)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The five kinds of status T01 found each get an untracked place in the git common directory, written by the command that used to write git; an entry's place in its feature becomes task-number order",
+     "class": "within",
+     "why": "FR-013 and the GM's words: who works it, what is held and the queue order are kept outside git."
+    },
+    {
+     "id": "D2",
+     "summary": "A hold's conditions end it with no command, all of them met; session never ends by itself; a met hold is dropped from the file",
+     "class": "within",
+     "why": "How a hold works outside git; takes nothing from the request."
+    },
+    {
+     "id": "D3",
+     "summary": "An id naming nothing is refused when the hold is set; one that names nothing later holds nothing",
+     "class": "within",
+     "why": "Behavior of the hold tool, the later case as today's; the request says nothing against it."
+    },
+    {
+     "id": "D4",
+     "summary": "A feature's hold is named by the feature alone, covers all its tasks, later ones too, and is not lifted by taking one task",
+     "class": "within",
+     "why": "Moves a feature's hold outside git, as asked. The GM's rule on bare numbers is of task metadata fields, not this command's argument."
+    },
+    {
+     "id": "D5",
+     "summary": "The class lines of builder-policy.txt stay in git, being rules; a feature's ranking line leaves and is refused there",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM named fast-changing status. A standing rule on a class of work is not the order of particular entries; every line that ranks a feature leaves, so the purpose holds, and the task line settles it so."
+    },
+    {
+     "id": "D6",
+     "summary": "The GM's words on a ranking line are kept in the request.md of the feature it ranks before the line goes",
+     "class": "within",
+     "why": "The task line's own instruction."
+    },
+    {
+     "id": "D7",
+     "summary": "Old queue lines' GM, lane and session words and closing halves stay and are still read until T12 moves them; no command writes a new one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A bounded changeover with a named task to end it; dropping the reading now would release held tasks. Nothing new is written to git."
+    },
+    {
+     "id": "D8",
+     "summary": "alone, waits=T<n>, kinds, crates and files stay in the line; builder-done WAITS= takes tasks alone and keeps its commit",
+     "class": "within",
+     "why": "FR-013: what a task is, its waits on another task among it, stays in git."
+    },
+    {
+     "id": "D9",
+     "summary": "The ON HOLD text of specs 384 and 372 is left as written and holds nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Neither has an open task, so the words are no live status and no one will change them; the form's use for a live hold moves to pool-hold.json."
+    },
+    {
+     "id": "D10",
+     "summary": "417 T55's SET DOWN text is left in git",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No code reads the words, the ruling stands in arbiter.jsonl, and the block now says the open task's live hold is in pool-hold.json, outside git, which is what was asked."
+    },
+    {
+     "id": "D11",
+     "summary": "Step 9's definition of done is SC-009 whole: a claim, a hold, a release and a change of order, each on a feature's task and on a standalone one, in tests of the commands, with the kinds of condition, the feature ranking and the closing half besides",
+     "class": "within",
+     "why": "Answers round 1's finding: the claim and the standalone task are both named. SC-009 whole includes its 'write no commit', which git status alone would not show."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (from the move on, a task's file is filed with its type)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "new-layout-only",
+     "summary": "The type is asked for, and its absence a fault, in the new layout alone; a standalone task is judged so once any feature stands in the new folders",
+     "class": "within",
+     "why": "FR-002: from the move on type is required, and it may be absent until then."
+    },
+    {
+     "id": "read-form-alone",
+     "summary": "`read`, given a name and a text with no place, judges the form alone, so history is not judged by today's rule; the lists judge the type",
+     "class": "within",
+     "why": "FR-004 asks that a malformed file be reported in the lists, and listed/listed_at do that."
+    },
+    {
+     "id": "finished-owe-none",
+     "summary": "A finished task with no type is not malformed, in either folder",
+     "class": "within",
+     "why": "SC-005 asks a type of every OPEN task; a task filed after the move had one while it was open."
+    },
+    {
+     "id": "task-add-refuses",
+     "summary": "make task-add refuses a filing with no TYPE=, suggests by the signs, takes any case, and takes the SECTION= file's own type; a note and FORM=line, which make no file, are not asked",
+     "class": "within",
+     "why": "FR-002's requirement is on a task file's header; a note or a line has none."
+    },
+    {
+     "id": "tool-tasks-by-signs",
+     "summary": "A task a tool files takes its type by the signs; with none, a claims carry is Map, a conversion's close-out Rule text, a late note's task its host's type, and the close-out workflow gives Rule text",
+     "class": "within",
+     "why": "Each such task ends up with a type, which is what FR-002 and SC-005 ask."
+    },
+    {
+     "id": "landed-line-untyped",
+     "summary": "A line filed before the move that the landing converts and no sign fits is filed with no type, listed as malformed with the list of types",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-010 has a tree cut before the move land with no hand edit and never be stopped by the move, so the landing can neither ask nor refuse. FR-004 already says what becomes of a file missing a required field: reported and never dropped."
+    },
+    {
+     "id": "tier-finding-untyped",
+     "summary": "A tier review's finding that no sign fits is filed with no type and left malformed, its filing saying so at once",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-002 requires a type from the move on and SC-005 has every open task hold one; here a tool files new work after the move in a form the reader calls malformed. The section's ground is that nobody can be asked, yet it has the filing say so at once, so someone is there to be told and could give the type, as make task-add asks. FR-010, which excuses the landed line, does not cover new work, and the choice is not only between a guess and nothing. One argument was stretched over two unlike cases."
+    },
+    {
+     "id": "move-types-standalone",
+     "summary": "The move also types the standalone tasks filed before it, by the signs or by TYPES= where none fits",
+     "class": "within",
+     "why": "FR-002: at the move the tasks already filed as files are labeled too."
+    },
+    {
+     "id": "conversion-field-by-field",
+     "summary": "The landing gives a converted line its type and its touches, and lays a pre-move tree's change to a standalone file over the tip's file field by field",
+     "class": "within",
+     "why": "FR-010 has such a tree's work arrive in the new layout with no hand edit."
+    },
+    {
+     "id": "guides-left-to-T15",
+     "summary": "The guides that show make task-add do not name TYPE= yet; T15 writes them and the refusal names it until then",
+     "class": "within",
+     "why": "The requirement holds from the first filing whatever the guides say, and the refusal tells the filer what to give."
+    }
+   ],
+   "tasks": [
+    "T37"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (from the move on, a task's file is filed with its type)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "new-layout-only",
+     "summary": "The type is asked, read and given in the new layout alone, a standalone file counting as new layout once any feature stands in specs/open or specs/closed features/",
+     "class": "within",
+     "why": "FR-002: type may be absent until the move and is required from then on; the sign used is the lookup's own."
+    },
+    {
+     "id": "reader-malformed-open",
+     "summary": "An open task with no type or an unknown one is malformed, listed with its fault; read() of a bare text judges the form alone",
+     "class": "within",
+     "why": "FR-002 makes the field required and FR-004 calls a missing required field malformed, reported and never dropped; the lists, which FR-004 speaks of, do judge it."
+    },
+    {
+     "id": "finished-owes-none",
+     "summary": "A finished task without a type is not malformed, in either folder",
+     "class": "within",
+     "why": "SC-005 asks a type of every open task, and FR-012 needs a finished one moved to closed/ with no step to remember."
+    },
+    {
+     "id": "task-add-refuses",
+     "summary": "make task-add refuses a filing with no TYPE=, suggests types by the signs, takes the SECTION= header's type; FORM=line and FOLD_INTO= are not asked",
+     "class": "within",
+     "why": "Type is required; the two forms not asked make no task file, so FR-002's header does not reach them."
+    },
+    {
+     "id": "tool-filed-by-signs",
+     "summary": "A tool's own task takes its type by the signs, else a named one: Map for a claims carry, Rule text for a conversion's close-out, the host's type for a late note",
+     "class": "within",
+     "why": "Each such task gets a type as FR-002 requires; how it is chosen is left open by the spec."
+    },
+    {
+     "id": "tier-finding-asked",
+     "summary": "A tier review's finding that no sign fits is not filed untyped: the filing is refused, the finding stays the batch's red, and the reviewer is given the make task-add to run with TYPE=",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE item: the reader who can name the type is asked, so FR-002 holds for it as for any filing, and the finding is kept."
+    },
+    {
+     "id": "landed-line-untyped",
+     "summary": "A line filed before the move that the landing converts and no sign fits is filed with no type, listed as malformed with the list of types until a hand gives one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-002 and SC-005 want a type, but FR-010 has a tree cut before the move land with no hand edit and unbroken; at the landing there is nobody to ask, and a refusal would defeat FR-010's purpose. The gap is confined to lines filed before the move and is reported by FR-004's own means, not hidden."
+    },
+    {
+     "id": "close-out-workflow-type",
+     "summary": "The saved close-out workflow's three filings give TYPE=\"Rule text\"",
+     "class": "within",
+     "why": "Supplies the required field; each names a process decision, that type's sign."
+    },
+    {
+     "id": "landing-types-and-touches",
+     "summary": "The landing's conversion gives a task open after the work its type by the signs and a line's touches by the overlap rule's paths, as numbers",
+     "class": "within",
+     "why": "FR-010: what a tree cut before the move added arrives in the new layout with no hand edit."
+    },
+    {
+     "id": "move-types-standalone",
+     "summary": "The move types the standalone tasks filed before it, asking in TYPES= where no sign fits",
+     "class": "within",
+     "why": "FR-002: at the move the tasks already filed as files are labeled too."
+    },
+    {
+     "id": "standalone-field-by-field",
+     "summary": "A standalone file changed in an old-layout tree is laid over the tip's field by field, so the tip's type is kept",
+     "class": "within",
+     "why": "FR-010: the work lands with no hand edit and FR-002's type survives it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4116,6 +4792,94 @@
      "summary": "Tests: another tree's edit holds past develop and not once develop holds it, main lacking it both times; and a flow test of a landing going with S3 started elsewhere.",
      "class": "within",
      "why": "Pins both sides of the choice; red with the delta read against main."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T12": {
+   "section_sha256": "07dcda7df539182ae00bfee14d745a8dca456f876b822ccddc1efe73b7b57fbd",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:498-standalone-tasks#T12@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T12's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T37": {
+   "section_sha256": "e55b90e1bf97dca2f5efebd6e702b467758a999c6a2d6a608cd0b5fd1c5fd6a9",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "new-layout-only",
+     "summary": "The type is asked, read and given in the new layout alone, a standalone file counting as new layout once any feature stands in specs/open or specs/closed features/",
+     "class": "within",
+     "why": "FR-002: type may be absent until the move and is required from then on; the sign used is the lookup's own."
+    },
+    {
+     "id": "reader-malformed-open",
+     "summary": "An open task with no type or an unknown one is malformed, listed with its fault; read() of a bare text judges the form alone",
+     "class": "within",
+     "why": "FR-002 makes the field required and FR-004 calls a missing required field malformed, reported and never dropped; the lists, which FR-004 speaks of, do judge it."
+    },
+    {
+     "id": "finished-owes-none",
+     "summary": "A finished task without a type is not malformed, in either folder",
+     "class": "within",
+     "why": "SC-005 asks a type of every open task, and FR-012 needs a finished one moved to closed/ with no step to remember."
+    },
+    {
+     "id": "task-add-refuses",
+     "summary": "make task-add refuses a filing with no TYPE=, suggests types by the signs, takes the SECTION= header's type; FORM=line and FOLD_INTO= are not asked",
+     "class": "within",
+     "why": "Type is required; the two forms not asked make no task file, so FR-002's header does not reach them."
+    },
+    {
+     "id": "tool-filed-by-signs",
+     "summary": "A tool's own task takes its type by the signs, else a named one: Map for a claims carry, Rule text for a conversion's close-out, the host's type for a late note",
+     "class": "within",
+     "why": "Each such task gets a type as FR-002 requires; how it is chosen is left open by the spec."
+    },
+    {
+     "id": "tier-finding-asked",
+     "summary": "A tier review's finding that no sign fits is not filed untyped: the filing is refused, the finding stays the batch's red, and the reviewer is given the make task-add to run with TYPE=",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE item: the reader who can name the type is asked, so FR-002 holds for it as for any filing, and the finding is kept."
+    },
+    {
+     "id": "landed-line-untyped",
+     "summary": "A line filed before the move that the landing converts and no sign fits is filed with no type, listed as malformed with the list of types until a hand gives one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-002 and SC-005 want a type, but FR-010 has a tree cut before the move land with no hand edit and unbroken; at the landing there is nobody to ask, and a refusal would defeat FR-010's purpose. The gap is confined to lines filed before the move and is reported by FR-004's own means, not hidden."
+    },
+    {
+     "id": "close-out-workflow-type",
+     "summary": "The saved close-out workflow's three filings give TYPE=\"Rule text\"",
+     "class": "within",
+     "why": "Supplies the required field; each names a process decision, that type's sign."
+    },
+    {
+     "id": "landing-types-and-touches",
+     "summary": "The landing's conversion gives a task open after the work its type by the signs and a line's touches by the overlap rule's paths, as numbers",
+     "class": "within",
+     "why": "FR-010: what a tree cut before the move added arrives in the new layout with no hand edit."
+    },
+    {
+     "id": "move-types-standalone",
+     "summary": "The move types the standalone tasks filed before it, asking in TYPES= where no sign fits",
+     "class": "within",
+     "why": "FR-002: at the move the tasks already filed as files are labeled too."
+    },
+    {
+     "id": "standalone-field-by-field",
+     "summary": "A standalone file changed in an old-layout tree is laid over the tip's field by field, so the tip's type is kept",
+     "class": "within",
+     "why": "FR-010: the work lands with no hand edit and FR-002's type survives it."
     }
    ],
    "verdict": "CLEAR"

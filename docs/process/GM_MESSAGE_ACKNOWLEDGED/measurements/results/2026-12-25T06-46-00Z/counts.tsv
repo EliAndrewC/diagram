@@ -1,0 +1,13 @@
+since	until	group	messages	a line in time
+2026-12-12T00:00:00Z	2026-12-21T13:30:00Z	the turn ended with no call	4	4
+2026-12-12T00:00:00Z	2026-12-21T13:30:00Z	told	139	114
+2026-12-12T00:00:00Z	2026-12-21T13:30:00Z	not told, the call refused	10	6
+2026-12-12T00:00:00Z	2026-12-21T13:30:00Z	not told, other	2	1
+2026-12-21T13:30:00Z	2026-12-23T16:05:00Z	the turn ended with no call	4	3
+2026-12-21T13:30:00Z	2026-12-23T16:05:00Z	told	0	0
+2026-12-21T13:30:00Z	2026-12-23T16:05:00Z	not told, the call refused	3	1
+2026-12-21T13:30:00Z	2026-12-23T16:05:00Z	not told, other	69	48
+2026-12-23T16:05:00Z	2026-12-25T06:00:00Z	the turn ended with no call	4	4
+2026-12-23T16:05:00Z	2026-12-25T06:00:00Z	told	63	50
+2026-12-23T16:05:00Z	2026-12-25T06:00:00Z	not told, the call refused	5	5
+2026-12-23T16:05:00Z	2026-12-25T06:00:00Z	not told, other	0	0

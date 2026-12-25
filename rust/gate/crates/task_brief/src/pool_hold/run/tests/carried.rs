@@ -30,6 +30,7 @@ fn refused(common: &std::path::Path, moves: &[(&str, &str)]) {
     put(common, "l7r-lane/lane.jsonl", &lines);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.refused_task_carried.
 #[test]
 fn a_new_list_carries_the_standing_list_s_refused_open_tasks() {
     let (_dir, root) = layout_world("pool-run-carried");

@@ -28,6 +28,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
+use l7r_lane::pool_hold;
 use l7r_lane_facts::builder_brief::targets;
 use l7r_queue::builder_queue::{self as queue, flag, flagged, policy, Board, State};
 use l7r_queue::handout;
@@ -38,8 +39,8 @@ use crate::reply;
 
 pub use in_flight::in_flight;
 
-const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> <feature>:T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]; WAITS= on an entry already open (its tasks and kind) adds to its waits, and FILES=\"+<path> -<path>\" adds and drops paths of its files\n";
-const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and with WAITS=\n# on an entry already open adds to its waits, with FILES=\"+<path> -<path>\" adds and drops its files. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/queue/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
+const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> <feature>:T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]; WAITS= on an entry already open (its tasks and kind) adds to its waits, and FILES=\"+<path> -<path>\" adds and drops paths of its files\n";
+const HEADER: &str = "# The builders' queue of this feature: one entry a line; its place ranks nothing (make prioritize puts a task first). make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and on an\n# entry already open WAITS=T<n> adds to its waits (a wait on the GM, the lane or the session is a hold, make pool-hold's, and no line's), and FILES=\"+<path> -<path>\" adds and drops its files. A line STAYS until its task is landed; a closing half needs no line. The format and the\n# rules: rust/guard/shared/queue/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,alone>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
 
 // The feature directories a command reads: the one `feature` names, else every one of the clone that holds a queue.
@@ -167,20 +168,39 @@ fn held(e: &queue::Entry, s: &State, since: Option<u64>, now: u64) -> String {
     }
 }
 // PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`
-fn listing(b: &Board, at: &str, known: &BTreeSet<String>, ages: &[Option<u64>]) -> String {
+fn listing(
+    b: &Board,
+    at: &str,
+    known: &BTreeSet<String>,
+    (ages, holds): (&[Option<u64>], &[pool_hold::Held]),
+) -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let words: Vec<String> = b.states.iter().map(word).collect();
+    // an entry free to hand out but for a hold beside the pool is said held, with why
+    let hold = |e: &queue::Entry| {
+        let name = |t: &String| format!("{} {t}", b.key);
+        e.tasks
+            .iter()
+            .find_map(|t| pool_hold::holding(holds, &name(t)))
+    };
+    let said = |(e, s): (&queue::Entry, &State)| match (s, hold(e)) {
+        (State::Ready, Some(h)) => format!("{} since {}", h.said("held", ""), h.utc),
+        _ => word(s),
+    };
+    let words: Vec<String> = b.entries.iter().zip(&b.states).map(said).collect();
     let count = |opens: &str| words.iter().filter(|w| w.starts_with(opens)).count();
     let mut out = format!(
-        "queue: {at} - {} entries: {} landed, {} built, {} in flight, {} waiting, {} READY\n",
+        "queue: {at} - {} entries: {} landed, {} built, {} in flight, {} waiting, {} READY{}\n",
         words.len(),
         count("landed"),
         count("built"),
         count("in flight"),
         count("waiting"),
-        count("READY")
+        count("READY"),
+        Some(count("held"))
+            .filter(|n| *n > 0)
+            .map_or_else(String::new, |n| format!(", {n} held"))
     );
     for (i, (e, w)) in b.entries.iter().zip(&words).enumerate() {
         let since = ages.get(e.line.wrapping_sub(1)).copied().flatten();
@@ -616,15 +636,28 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     if let Some(why) = waits::refused(p, &key, (&tasks, &done), &at, &entry) {
         return no(why);
     }
-    let mut entry = entry;
-    match procedure::copied(&tasks, &entry.tasks, arg(9)) {
-        Ok(name) => entry.procedure = name,
-        Err(why) => return no(why),
+    if entry.kind == "closing-half" {
+        return no(format!("a closing half needs no line: once the build half of {} is handed in the ranking offers it (make builder-next)", entry.name()));
     }
+    let mut entry = entry;
+    let procedure = match procedure::copied(&tasks, &entry.tasks, arg(9)) {
+        Ok(name) => name,
+        Err(why) => return no(why),
+    };
+    // who it waits on is status, kept with the pool's holds; the line keeps what the task is
+    let words = held::taken(p, &key, &mut entry);
+    let held = match held::set(p, &key, &entry, &words) {
+        Ok(said) => said,
+        Err(why) => return no(why),
+    };
+    if !words.is_empty() && held::says_nothing(p, &dir, &at, &entry) {
+        return reply(held, String::new(), 0);
+    }
+    entry.procedure = procedure;
     let path = dir.join(l7r_base::names::QUEUE_FILE);
     // WAITS= or signed FILES= on an open entry
     match open::amended(p, &dir, &at, &entry) {
-        Some(Ok((text, said))) => return written(&dir, &at, &text, said),
+        Some(Ok((text, said))) => return written(&dir, &at, &text, held + &said),
         Some(Err(why)) => return no(why),
         None => {}
     }
@@ -656,7 +689,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
         flag.insert_str(0, &format!("  written - the FLAG below is a notice, not a refusal: mend line {} in queue.txt as it says, never by a second make queue-add\n", entry.line));
     }
     let said = format!(
-        "queue-add: {at} line {}: {}\n{flag}",
+        "{held}queue-add: {at} line {}: {}\n{flag}",
         entry.line,
         entry.text()
     );
@@ -749,8 +782,10 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize)
     };
     let known = known(&p);
     if verb == "queue" {
+        let mut holds = pool_hold::read(&p.common);
+        holds.retain(|h| queue::hold_on::stands(&p.clone, &p.common, h));
         for (b, at) in &all {
-            out += &listing(b, at, &known, &ages(&p, at));
+            out += &listing(b, at, &known, (&ages(&p, at), &holds));
         }
         out += &handout;
     } else if named {
@@ -824,6 +859,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize)
     )
 }
 
+mod held;
 mod in_flight;
 mod open;
 mod procedure;

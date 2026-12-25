@@ -1,0 +1,127 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/late.rs",
+      "citation": "// PROCESS: SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/fold.rs",
+      "citation": "// PROCESS: SMALL_FILING_TOLD_TO_FOLD.told_never_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/fold.rs",
+      "citation": "// PROCESS: SMALL_FILING_TOLD_TO_FOLD.told_never_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/fold/into.rs",
+      "citation": "// PROCESS: SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/fold/into.rs",
+      "citation": "// PROCESS: SMALL_FILING_TOLD_TO_FOLD.note_adds_no_task"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/late.rs",
+      "citation": "// PROCESS: SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
+    "docs/process/TASK_ID_FROM_ONE_WRITER/refs.json",
+    "rust/gate/crates/land_hand_in/src/hand_in/late.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/late.rs",
+    "rust/gate/crates/task_add/src/task_add/fold.rs",
+    "rust/gate/crates/task_add/src/task_add/fold/into.rs",
+    "rust/gate/crates/task_add/src/task_add/fold/tests.rs",
+    "rust/gate/crates/task_tick/src/tick/late.rs",
+    "rust/gate/crates/task_tick/src/tick/late/tests.rs",
+    "rust/gate/crates/task_tick/src/tick/tests/late.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
+      "name": "477 T25"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
+      "name": "477 T26"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
+      "name": "477 T37"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
+      "name": "528 T40"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/late.rs"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/late.rs"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/fold.rs"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/fold/tests.rs"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/late.rs"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/measurements/results/2026-12-25T07-30-00Z/commands.txt",
+      "name": "477 T37"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/late.rs",
+      "rule": "SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/late.rs",
+      "rule": "SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/fold.rs",
+      "rule": "SMALL_FILING_TOLD_TO_FOLD.told_never_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/fold/into.rs",
+      "rule": "SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/fold/into.rs",
+      "rule": "SMALL_FILING_TOLD_TO_FOLD.note_adds_no_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/fold/tests.rs",
+      "rule": "SMALL_FILING_TOLD_TO_FOLD.note_adds_no_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/fold/tests.rs",
+      "rule": "SMALL_FILING_TOLD_TO_FOLD.told_never_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/late.rs",
+      "rule": "SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/late/tests.rs",
+      "rule": "SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests/late.rs",
+      "rule": "SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open"
+    }
+  ]
+}

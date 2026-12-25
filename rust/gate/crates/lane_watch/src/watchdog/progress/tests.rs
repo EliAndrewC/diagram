@@ -52,7 +52,7 @@ fn reads<'a>(attempt: &'a dyn Fn(&str) -> Option<(String, String)>) -> Reads<'a>
 }
 
 // A slow check that picked every crate: its line says so, with the crates that the build slots' log shows built since its start.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn a_slow_run_s_line_names_the_crates_it_picked_of_how_many() {
     let text = "== make check-tier rust-changed ==\n\
@@ -87,7 +87,7 @@ fn a_slow_run_s_line_names_the_crates_it_picked_of_how_many() {
 // check-3485 (its snapshot at 16:57:06Z) at 18:12Z, 75 minutes in and past three times the median of the green first runs, is
 // said with its log's token waits, no test finished and the command that frees tokens. It is said once a period, and not at
 // 17:05Z. Once check-3486 stands, that is the run read.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn check_3485_is_said_slow_with_its_token_waits_once_a_period() {
     let lines = tier_before("check-3486");
@@ -138,7 +138,7 @@ fn check_3485_is_said_slow_with_its_token_waits_once_a_period() {
 }
 
 // A run past three times a short median is said only once it has also run the least time that is worth a line.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn a_run_past_a_short_median_is_not_said_before_the_floor() {
     let lines = tier_before("check-3486");
@@ -153,7 +153,7 @@ fn a_run_past_a_short_median_is_not_said_before_the_floor() {
 
 // check-3483, which ran 88.4 minutes and ended red, is said 40 minutes in. Its line says that its log is missing and gives the
 // plain command.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn check_3483_is_said_at_forty_minutes_with_no_log() {
     let lines = tier_until("run", "check-3483");
@@ -175,7 +175,7 @@ fn check_3483_is_said_at_forty_minutes_with_no_log() {
 
 // A log's waits counted (a wait's seconds falling back is a new wait), its test runs, its first red and its last line; a red log
 // that waited little is cleared by its red.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn a_log_s_time_is_read_as_waits_tests_and_a_red() {
     let text = "a\nrust-checks: waiting on a compiler token, 60 s so far: x\nrust-checks: waiting on a compiler token, 120 s so far: x\n\
@@ -194,7 +194,7 @@ fn a_log_s_time_is_read_as_waits_tests_and_a_red() {
 
 // Validation's batch: running from its `batch` line until `landed`, not while it awaits its fix-up (a `fixup` line since its last
 // `run`), again once a `run` follows; its median from green ends (a `landed` list not empty), none under three.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn a_batch_runs_until_landed_and_not_while_it_awaits_its_fix_up() {
     let l = |v: Value| v;
@@ -234,7 +234,7 @@ fn a_batch_runs_until_landed_and_not_while_it_awaits_its_fix_up() {
 
 // `develop`, unmoved since 14:00:18Z with `staging` 231 commits ahead, is said past the hour, once a period. It is not said with
 // nothing ahead of it, nor before the hour.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn a_branch_unmoved_with_work_ahead_is_said_once_a_period() {
     let develop = Branch {
@@ -267,7 +267,7 @@ fn taker(pid: u32, comm: &str, tokens: Option<&str>) -> Taker {
 
 // The pool split: the builders' processes at L7R_BUILD_TOKENS=12 and the runners' unset (the pool's default of 8). It is said
 // once an hour, with each side's count and pids; with one count there is no finding.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn the_token_pool_read_at_two_counts_is_said() {
     let takers = [
@@ -290,7 +290,7 @@ fn the_token_pool_read_at_two_counts_is_said() {
 }
 
 // Every finding of what was seen, in order: the slow check, develop and main unmoved, the split.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn found_says_each_in_order_and_the_knobs_read() {
     let moved = Some(at("2026-12-21T06:37:04Z"));
@@ -339,7 +339,7 @@ fn found_says_each_in_order_and_the_knobs_read() {
 mod live;
 
 // A slow run whose log holds a red so far says it, where one with none says `no red`.
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn a_slow_run_says_whether_its_log_is_red() {
     let seen = Seen {

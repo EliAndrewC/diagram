@@ -23,6 +23,7 @@ fn process(proc: &Path, pid: u32, name: &str, cwd: &Path, parent: u32) {
     std::os::unix::fs::symlink(cwd, dir.join("cwd")).unwrap();
 }
 
+// Asserts BUILDER_TREES_FROM_POOL.working_tree_not_released.
 #[test]
 fn a_hand_release_is_refused_while_a_process_stands_in_the_tree() {
     let (dir, root) = layout_world("pool-occupied");
@@ -99,6 +100,7 @@ fn a_hand_release_is_refused_while_a_process_stands_in_the_tree() {
     );
 }
 
+// Asserts BUILDER_TREES_FROM_POOL.working_tree_not_released.
 #[test]
 fn a_hand_release_is_refused_while_a_running_agent_s_brief_names_the_tree() {
     let (dir, root) = layout_world("pool-occupied-brief");
@@ -142,6 +144,7 @@ fn a_hand_release_is_refused_while_a_running_agent_s_brief_names_the_tree() {
     assert!(both.stderr.contains("1 process(es) stand in it (pid 950); a running agent's brief of this session names it."), "{}", both.stderr);
 }
 
+// Asserts BUILDER_TREES_FROM_POOL.freed_work_held_again.
 #[test]
 fn a_tree_freed_by_hand_with_its_work_in_it_is_held_again_by_its_tasks_past_the_gates() {
     let (dir, root) = layout_world("pool-rehold");
@@ -238,6 +241,7 @@ fn a_tree_freed_by_hand_with_its_work_in_it_is_held_again_by_its_tasks_past_the_
 
 // A brief names a tree by its path alone: `b1` followed by an end, a space or a slash is named, `b10`, `b1-x` or `b1_x` is a longer
 // tree's name, not it.
+// Asserts BUILDER_TREES_FROM_POOL.working_tree_not_released.
 #[test]
 fn a_brief_names_a_tree_by_its_whole_path() {
     use crate::builder_tree::occupied::named;

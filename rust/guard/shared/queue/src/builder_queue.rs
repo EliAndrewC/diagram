@@ -71,6 +71,8 @@ pub mod unqueued;
 pub mod memo;
 // a GM wait, held only by an open GM question
 pub mod gm;
+
+pub mod hold_on;
 // a wait on a lane condition, which the tool checks
 pub mod lane;
 // a wait on another feature's task, and the flags on an entry
@@ -353,11 +355,23 @@ pub struct Next {
     pub none: String,
     // The pick is an open performance task's entry.
     pub perf: bool,
-    // Every READY entry that overlaps nothing in flight (`alone` kept), in the queue's order: what [`policy::ranked`] ranks.
+    // Every READY entry that overlaps nothing in flight (`alone` kept), by task number: what [`policy::ranked`] ranks.
     pub free: Vec<usize>,
     // Every READY entry a task in flight holds back, with why, those after the pick too: the run list says why it passed one over.
     #[serde(default)]
     pub clashing: Vec<(usize, String)>,
+}
+
+// The number a piece of work ranks by within its feature: its first task's, `T12a` as 12; the last where none is read.
+#[must_use]
+pub fn number(tasks: &[String]) -> usize {
+    let digits = |t: &String| {
+        let n = t.trim_start_matches(|c: char| c.is_ascii_alphabetic());
+        n.trim_end_matches(|c: char| c.is_ascii_alphabetic())
+            .parse()
+            .ok()
+    };
+    tasks.first().and_then(digits).unwrap_or(usize::MAX)
 }
 
 // The next entry of `entries`, whose states are `states` (the module's overlap rule).
@@ -409,7 +423,9 @@ pub fn next(entries: &[Entry], states: &[State], f: &Facts) -> Next {
     }
     // kept whole, before the cut at the pick
     let clashing = skipped.clone();
-    // an open performance task's entry first, then the queue's order within each class
+    // by task number: a line's place in the file ranks nothing, so no order is kept in git
+    free.sort_by_key(|i| (number(&entries[*i].tasks), *i));
+    // an open performance task's entry first, then the numbers' order within each class
     let is_perf = |i: &&usize| entries[**i].tasks.iter().any(|t| f.perf.contains(t));
     let perf = free.iter().find(is_perf).copied();
     let pick = perf.or_else(|| free.first().copied());

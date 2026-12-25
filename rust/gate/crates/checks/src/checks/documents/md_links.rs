@@ -19,6 +19,7 @@ const NOT_RELATIVE: &str = r"^(?:/|#|[A-Za-z][A-Za-z0-9+.-]*:)";
 
 // Each relative link target in each `.md` file under `docs/` and `pool/` of `root` that resolves to no file or directory from that
 // file's own directory, as `<file>:<line>: <target> ...`, naming its fix.
+// PROCESS: DOCUMENT_LINKS_RESOLVE.relative_link_checked
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let (link, not_relative) = (re(LINK), re(NOT_RELATIVE));
     let mut out = Vec::new();
@@ -45,6 +46,7 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
 mod tests {
     use super::*;
 
+    // Asserts DOCUMENT_LINKS_RESOLVE.relative_link_checked.
     #[test]
     fn a_link_one_level_off_or_to_a_deleted_file_is_caught() {
         let dir = crate::checks::scratch("md-links");

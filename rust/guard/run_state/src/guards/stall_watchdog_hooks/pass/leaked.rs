@@ -19,7 +19,7 @@ use l7r_base::log::civil;
 // GUESS, a knob (`STALL_LEAK_AGE`): six hours. A Bash tool's background run is ended by the harness at 2 h (its cap, 7,200,000
 // ms), a test within minutes, a gate run by 1,300 s in all but one of 1,052 runs (`LONG_RUN`'s figures); six hours is past
 // them all with room, and the leaks met before it was set were 20 hours old and more.
-// PROCESS: GUESS
+// PROCESS: `STALLED_SESSION_MARKED.leak_named`
 pub(crate) const LEAK_AGE: f64 = 21_600.0;
 
 // The shells a session's tool calls run in, by their `comm`.

@@ -1,4 +1,5 @@
 # Small fixes kept for the process reviewer (RN-245)
+<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave -->
 
 Load this file when: the process reviewer takes up RN-245, or a change makes small fixes cheap enough to run these as its test.
 

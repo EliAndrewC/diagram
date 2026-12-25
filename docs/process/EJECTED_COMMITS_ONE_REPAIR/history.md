@@ -18,3 +18,19 @@
 - **Measurements**: how often a repair is joined
   - `2026-12-23T17-31-51Z`: of 72 repairs that promotion's red changes made since the rule was built, 5 took more than one, the largest
     5
+
+## A repair's task briefed without its repair (2026-12-21, 499 T77)
+
+- **Weighed**: a plain brief of such a task let through, given its `REPAIR=` by the tool, or refused.
+- **Rejected**: let through: one repair's tick was refused because its tree had been briefed again without the repair's name.
+- **Rejected**: given it by the tool: the brief then in hand named another task too, and would only have been refused later.
+- **Taken**: `briefed_as_its_repair`, with no escape: the task asks that such a brief carry its repair.
+- **Reopens**: a task of an open repair that must be worked apart from it.
+
+## Which decision owns that refusal (2026-12-25, 528 T57)
+
+- **Weighed**: this one, `REPAIR_TREE_AT_ITS_REF` and `BUILDER_SCHEDULING_POLICY`.
+- **Taken**: this one, by the same rule: one repair, one builder. No behavior changed.
+- **Rejected**: `REPAIR_TREE_AT_ITS_REF`: it says what the repair's tree holds once it is briefed.
+- **Rejected**: `BUILDER_SCHEDULING_POLICY`: it orders tasks, and its departures pass on a reason.
+- **Reopens**: a repair's tasks shared out among builders.

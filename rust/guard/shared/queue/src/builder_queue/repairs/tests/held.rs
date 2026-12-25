@@ -38,6 +38,7 @@ fn a_repair_held_by_its_id_is_passed_over_a_remembered_sched_ok_holds_none() {
     );
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits.
 #[test]
 fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
     let (_dir, common) = world("arbiter-fix");
@@ -130,6 +131,7 @@ fn a_sched_ok_naming_a_repair_passes_it_over_and_keeps_no_pass() {
 // The repair of the task that carries a tooling fix still open on `staging` is not passed over as waiting on that fix: it IS the
 // fix. The lane ejected the task after its landing had ticked it on `develop` and written the fix's done row there (`(landed with
 // <feature> <task>)`), and reopened it on `staging`. What main holds is asked by nobody: here it has the fix open throughout.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits.
 #[test]
 fn the_repair_of_the_task_a_done_row_on_develop_names_carries_its_open_fix() {
     let (_dir, common) = world("arbiter-fix-carried");
@@ -190,6 +192,7 @@ fn the_repair_of_the_task_a_done_row_on_develop_names_carries_its_open_fix() {
 // An arbiter's repair answering ANOTHER ruling waits on its feature's open tooling fix as any repair does, since its hand-in would be
 // refused for that fix. One answering the fix's own ruling, and the repair of a task whose line cites the fix's trigger, are offered:
 // they build it.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits.
 #[test]
 fn an_arbiter_s_repair_of_another_ruling_waits_on_the_open_fix_the_fix_s_own_work_is_offered() {
     let (_dir, common) = world("arbiter-fix-own");

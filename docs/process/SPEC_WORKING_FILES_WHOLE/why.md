@@ -1,0 +1,29 @@
+A feature's working files are written by many hands and joined by git's text merge, which can lay a passage twice, drop one, or keep a
+name whose file is gone, and report no conflict. Nothing looks wrong until someone reads the damaged place, usually on another task's
+work. Each rule holds one form of damage that was met.
+
+- `task_id_on_one_line`: a brief, a tick and a reader find a task by its id, and cannot tell two apart.
+  - The archive is read with the open tasks because an id archived and filed again is taken as surely as one filed twice. Two widths
+    are one id because one feature held both, for two different tasks.
+  - A half of a task, `T93a`, is an id of its own beside `T93`. Why is unexplained, no source giving a reason.
+  - The refusal tells the two causes apart by the words of the lines: the same words are a carry's copy, and filing a new task would
+    not mend that.
+- `new_double_id_stops_a_move`: git's merge lets a second line through as a clean change, and met only at the landing it stops a
+  whole batch. An id already on two lines before the move is not that move's, and passes. The snapshot ejects nothing because an ejection
+  keeps `specs/` as it stands, so it would not take the line away.
+- `plan_section_stands_once`: a tool that reads the stub judges the wrong text and says nothing. What passes:
+  - two written sections of one task in one file: an unsplit plan of the old layout wrote a task's sub-sections apart;
+  - an addition to a section: its Approach, a lettered part, a performance checklist, or a repair's own section
+    (`### T<n> repair r<m>`), which may each be written after other tasks' sections;
+  - a heading inside a code fence, which is quoted. A heading for several tasks counts for each of them.
+- `stub_keeps_its_body`: two unfilled stubs are alike but for their ids, so a merge takes the body once and marks a conflict around the
+  headings alone; keeping both sides of it, the natural answer, leaves one task's headings bare. The next plan review of the feature,
+  another task's, is then refused for the lost items.
+  - Any words under the heading pass, a comment marker aside, so a builder's Approach in prose is not refused.
+  - The check does not put the body back: it writes nothing, and the headings alone do not say whether the task is still open.
+- `archive_entry_has_file`: the index is the one way to a finished task's part. A merge that keeps a part one side renamed or removed
+  sends its reader to no file. An index that is missing or is not JSON says nothing here; why is unexplained, no source giving a reason.
+- `research_line_ends_at_value`: a sentence appended to every line of a task file reads as part of each task, and the archive carries it on.
+  The `research:` line is the one read because its form is fixed, a value alone or with its note, so added text shows there; on a title or
+  in prose it cannot be told from the words. A `sed` whose line address comes out empty does this, and the shell guard refuses that
+  command; this rule finds the damage whatever wrote it.

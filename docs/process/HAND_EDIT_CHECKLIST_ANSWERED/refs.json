@@ -1,0 +1,105 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.branch_users_paused_first -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.kept_exception_told_to_gm -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.seen_working_live -->"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.small_or_not_by_hand -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/process/approach-checklist.md",
+    "docs/process/hand-edit-checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
+      "name": "docs/process/FAULT_FIXED_AT_ITS_CAUSE"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
+      "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+      "name": "specs/524-lane-builder-followups-15/request.md"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+      "name": "specs/526-lane-builder-followups-16/request.md"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+      "name": "528 T25"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/ident.json",
+      "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/why.md",
+      "name": "docs/process/performance-checklist.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.branch_users_paused_first"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.kept_exception_told_to_gm"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.seen_working_live"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.small_or_not_by_hand"
+    }
+  ]
+}

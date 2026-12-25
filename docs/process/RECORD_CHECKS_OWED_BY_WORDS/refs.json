@@ -74,6 +74,10 @@
       "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->"
     },
     {
+      "file": "rust/gate/crates/bundle/src/record/bundle/check/behind.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.stale_tree_bundle_refused"
+    },
+    {
       "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only"
     },
@@ -242,6 +246,8 @@
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
+    "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
@@ -254,8 +260,13 @@
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/why.md",
+    "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/CLAUDE.md",
+    "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/refs.json",
+    "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
+    "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/citation-trials/523-T90.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -270,6 +281,8 @@
     "research/citing.md",
     "research/editing-the-record.md",
     "research/record-checks.md",
+    "rust/gate/crates/bundle/src/record/bundle/check/behind.rs",
+    "rust/gate/crates/bundle/src/record/bundle/check/tests.rs",
     "rust/gate/crates/bundle/src/record/bundle/owed.rs",
     "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs",
     "rust/gate/crates/core/src/build.rs",
@@ -302,6 +315,10 @@
     "tests/hooks/test-entry-gate.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/CLAUDE.md",
+      "name": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX"
+    },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "385 T21"
@@ -356,6 +373,10 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "477 T550"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "502 T88"
     },
     {
@@ -373,6 +394,18 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "524 T63"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "528 T64"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/bundle/src/record/bundle/check/behind.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/bundle/src/record/bundle/check/tests.rs"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
@@ -643,6 +676,14 @@
     {
       "file": "research/record-checks.md",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/check/behind.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.stale_tree_bundle_refused"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/check/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.stale_tree_bundle_refused"
     },
     {
       "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",

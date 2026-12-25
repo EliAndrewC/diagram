@@ -35,8 +35,15 @@ pub fn answered(done: std::io::Result<std::process::Output>) -> (bool, String, S
     )
 }
 
-// The author's-time-and-subject keys of `rev`'s history since `oldest` (a unix time): what a carry keeps of a commit.
+// The author's-time-and-subject keys of `rev`'s history since `oldest` (a unix time): what a carry keeps of a commit. Read from the kept
+// history where `rev` has one (`history.rs`).
 pub fn keys_since(clone: &Path, rev: &str, oldest: u64) -> BTreeSet<String> {
+    if let Some(kept) = crate::history::of(clone, rev) {
+        return crate::history::rows(&kept)
+            .filter(|r| r.committed >= oldest.saturating_sub(1))
+            .map(|r| format!("{}\t{}", r.at, r.subject))
+            .collect();
+    }
     let since = format!("--since=@{}", oldest.saturating_sub(1));
     let (_, held, _) = git(clone, &["log", "--format=%at%x09%s", &since, rev]);
     held.lines().map(str::to_owned).collect()

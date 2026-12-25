@@ -24,6 +24,7 @@ weighted tokens, 35% of the close-outs' cost - its rules read, a plan section, `
 the builder checks and the hand-in - though the verdict already quotes each broken passage and its rule (485 T132's line). The GM (2026-12-16): it "fits into our general approach for different types of tasks getting
 different processes". The prompt carries:
 
+<!-- PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree -->
 - `TREE=<the tree>`: a paperwork tree (`make paperwork-tree FOR=<dispatch>`, 477 T656) or the coordinator's
   (`/diagram/.worktrees/coordinator`), committed in and never filed by you (step 4), or the task's HELD pool tree;
 - `FEATURE=<the number>`, `TASK=T<n>` (the task whose close-out this is), `ROUND=<1 or 2, or 3 for new ground>`;

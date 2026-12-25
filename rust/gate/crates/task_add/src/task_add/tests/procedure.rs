@@ -6,6 +6,7 @@ use l7r_gate_core::ci::fixtures::put;
 use super::{landed, quick_repo, words};
 use crate::tests::env_of;
 
+// Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
 #[test]
 fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is_refused() {
     let (_dir, root) = quick_repo("task-add-procedure");
@@ -97,6 +98,7 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
 
 // A conversion's line is held at its filing to the ident rule of its opening check, which would else refuse its brief: a bare ident
 // with its directory is wrapped in backticks; none, two, or one with no directory is refused.
+// Asserts PROCEDURE_BY_TASK_KIND.ident_held_at_filing.
 #[test]
 fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
     let (_dir, root) = quick_repo("task-add-conversion");
@@ -166,6 +168,7 @@ fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
 // A conversion's filing writes its queue entry with the `files=` its opening check reads: the ident's directory alone, since the
 // rest of the scope is built at the brief and a list of the citing files would be stale by then. The entry names the line's
 // procedure. From a tree that is not the clone, whose queue every reader reads, the entry is not written and its command is said.
+// Asserts PROCEDURE_BY_TASK_KIND.queued_at_filing.
 #[test]
 fn a_conversion_s_filing_queues_it_with_its_files() {
     let (_dir, root) = quick_repo("task-add-conversion-queue");
@@ -271,6 +274,7 @@ fn a_verdict_apply_filing_is_refused_as_no_task() {
 
 // `make task-add WAITS=` writes a conversion's queue entry waiting on the tasks named; without the waits it would be queued ready
 // while they are open. A filing that queues nothing says WAITS= went unused.
+// Asserts PROCEDURE_BY_TASK_KIND.queued_at_filing.
 #[test]
 fn a_conversion_s_filing_queues_it_with_its_waits() {
     let (_dir, root) = quick_repo("task-add-conversion-waits");
@@ -317,6 +321,7 @@ fn a_conversion_s_filing_queues_it_with_its_waits() {
 // The queue line a conversion's filing writes is part of the filing's own text, so that the coordinator's commit of its box takes
 // it: the whole file where the filing made it, its line alone where the queue stood. Left out, it would stand uncommitted in the
 // coordinator's tree and keep that tree behind `staging`.
+// Asserts PROCEDURE_BY_TASK_KIND.queued_at_filing.
 #[test]
 fn a_conversion_s_queue_line_is_in_what_its_filing_wrote() {
     let (_dir, root) = quick_repo("task-add-conversion-wrote");

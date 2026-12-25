@@ -1,0 +1,42 @@
+## The code reads in one place and decides on values (2026-12-16, 491 D1)
+
+- **Weighed**: a plain description of the repository that the deciding code reads, or an interface over git that a test replaces.
+- **Taken**: the description, in `no_process_started`; the guards already read a hand-in's state from one.
+- **Rejected**: the interface: the spec's design was a struct, not a trait over git.
+- **Reopens**: a module whose decisions cannot be told apart from its reads.
+
+## Five real-git tests a module, in a module of their own (2026-12-16, 491 D4)
+
+- **Weighed**: how many tests of a module stay on real git, and where they stand.
+- **Taken**: `real_git_tests_kept_few`, 5 a module, a GUESS.
+- **Rejected**: the lane's flow tests counted toward a module's cap, since they are no module's.
+- **Reopens**: over 5 of the 115 modules past the cap (a GUESS; 2 on 2026-12-25).
+
+## The bars of 100 ms and 10 ms (2026-12-21, 491 T24)
+
+- **Weighed**: the slowest tests alone, or every test over a bar; and slow tests moved to a later stage (477 T647).
+- **Taken**: `slow_test_rewritten`, on the GM's words (491 T24; `specs/491-fast-tests/request.md`, RN-223).
+- **Rejected**: the slowest alone, which the GM ruled out.
+- **Rejected**: the later stage, for now: a slow test's red would be met later, a trade held for the GM's ruling.
+- **Reopens**: the GM's ruling on 477 T647, or the process reviewer's on a check of a test's time as it is written (RN-195, RN-201).
+
+## Git held in memory for every crate (2026-12-22, 491 T58, 491 T37)
+
+- **Weighed**: a parameter for each guard, or answers given at the one place the guards read git from (491 T58); and the guards' own
+  git in memory, or one that every crate's tests reach (491 T37).
+- **Taken**: answers at that one place, from a crate that only tests build: `no_process_started` and `unknown_git_stops_test`.
+- **Rejected**: the guards' own: a gate crate's tests build `l7r_base` without its test parts, so they could not reach it.
+- **Reopens**: a test found green on an answer the real git does not give.
+
+## An ident of its own (2026-12-25, 528 T46)
+
+- **Weighed**: `HOOK_SUITES_RUN_BY_CHANGE`, `COMPILER_RUNS_SUPERVISED`, `COVERAGE_FLOOR_FULL`, `CHECK_RUN_AT_LATEST_STAGE`, or an ident for how
+  a test is written to be fast.
+- **Rejected**: `HOOK_SUITES_RUN_BY_CHANGE`: it picks which shell suites run again, whatever each one costs.
+- **Rejected**: `COMPILER_RUNS_SUPERVISED`: it bounds and records a run of a crate's tests, and asks nothing of how a test is written.
+- **Rejected**: `COVERAGE_FLOOR_FULL`: it asks which lines the tests run, not what the tests start.
+- **Rejected**: `CHECK_RUN_AT_LATEST_STAGE`: it says at which stage a check runs; the bars hold at every stage.
+- **Taken**: this ident, for all four findings, two of which had proposed other names; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-50-00Z/` - 214 tests in 115 `e2e` modules, of 12,692 tests; 2 modules past the cap.
+- **Reopens**: a check that refuses a slow test or a started process, which would be a rule of its own.

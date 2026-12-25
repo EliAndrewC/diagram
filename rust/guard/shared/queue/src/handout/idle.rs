@@ -52,6 +52,7 @@ pub const STOP: &str = "STOP";
 
 // Whether the end of the builder whose output is `log` holds its place by the lane's log `lane` (the module's doc): a restart move
 // of it stands, and its last is no STOP or SPLIT verdict (a brief again that started is counted by its `brief` line as well).
+// PROCESS: MEASURED_MAX_BUILDERS.idle_hold_uncounted
 #[must_use]
 pub fn restarting(lane: &[Value], log: &Value) -> bool {
     let is = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
@@ -118,6 +119,7 @@ fn by_run_list(lane: &[Value], pool: &[Value], t: &Tree) -> bool {
 // The held-idle trees of `trees` (the module's doc) by the logs under the git common directory `common`, each with its end's time.
 // `proc` (`/proc`) is read for a builder the runner's launch record names alive, and for a live `claude` in the tree: a headless
 // builder's background check can wake it after a stop. `lane` and `pool` are those logs' lines.
+// PROCESS: MEASURED_MAX_BUILDERS.idle_hold_uncounted
 #[must_use]
 pub fn held_idle<'a>(
     common: &Path,

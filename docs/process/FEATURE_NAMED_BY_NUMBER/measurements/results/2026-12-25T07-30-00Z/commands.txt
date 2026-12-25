@@ -1,0 +1,5 @@
+# at f7b9607b3b, run at the repository's root in bash; the window opens at the check's landing (498 T09, 2026-12-23T22:50-05:00)
+python3 -I docs/records/measurements/2026-12-23/498-t09-new-path-references/replay.py 2026-12-24T04:00Z | head -1 | sed -E 's/^([0-9]+) commits ([0-9]+) red ([0-9]+) refs$/commits on develop in the window\t\1\ncommits that wrote a new path\t\2\nnew paths they wrote\t\3/'
+printf 'open task files whose header says finished\t%s\n' "$(git grep -lE '^(verify: DONE\.|withdrawn:)' -- 'specs/*/tasks/F*.md' 'specs/open/standalone-tasks/S*.md' | grep -vc /closed/)"
+printf 'closed task files whose header does not\t%s\n' "$(git grep -LE '^(verify|withdrawn|built-inside):' -- 'specs/*/tasks/closed/*.md' 'specs/closed/standalone-tasks/*.md' | wc -l)"
+printf 'features standing in the new layout\t%s\n' "$(git ls-files 'specs/open/features/*' 'specs/closed/features/*' | wc -l)"

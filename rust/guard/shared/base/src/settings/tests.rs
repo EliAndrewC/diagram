@@ -3,6 +3,7 @@
 use super::{missing, PROJECT_MARK};
 use crate::tempdir::TempDir;
 
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_is_said_with_its_path_and_the_build() {
     let t = TempDir::new("settings-missing");

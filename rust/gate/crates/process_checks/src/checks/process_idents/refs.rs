@@ -24,10 +24,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
-use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_claims::claims::process::each::each;
 use serde_json::{json, Value};
 
 use super::rules::Reference;
@@ -72,8 +72,8 @@ impl Named {
     }
 }
 
-// The tree read once a run for its new-layout idents' references: its citations, its files and paths, and one `git grep` for every
-// ident's name, from whose lines each ident's `named_by` and `<IDENT>.<rule>` references are told apart in process. A grep for each
+// The tree read once a run for its new-layout idents' references: its citations, its files and paths, and one search for every
+// ident's name, from whose lines each ident's `named_by` and `<IDENT>.<rule>` references are told apart in process. A search for each
 // list of each ident took many seconds, and its cost would grow with every ident.
 pub(super) struct Scan<'a> {
     cited: &'a [cite::Citation],
@@ -112,46 +112,30 @@ impl<'a> Scan<'a> {
         scan
     }
 
-    // The one grep: every line outside `SPECS` naming any of `names` as a whole word (`-w`, git's own test of a word), each read
-    // for the names it holds. A binary file, which git names but does not print, is read whole for the names and never for a rule.
+    // The one search: every line outside `SPECS` naming any of `names` as a whole word ([`held`], git's `-w`), in the files the scan
+    // lists, side by side (`each`). A binary file, one with a NUL in its first bytes as git tells it, is read whole for the names and
+    // never for a rule. A link and a file gone from the disk are passed over, as `git grep` passes them.
     //
-    // The names are the alternatives of one pattern because git tries each `-e` over every file in turn: a pattern for each name took
-    // over ten times as long for the same output. An ident is letters, digits and `_` alone (`ident_form`), so none needs an escape.
+    // It is not `git grep`: that took 5 s for these names over 180 MB on the machine as it stands, by one pattern of all of them, and
+    // over ten times that by a pattern each, where reading the files and looking their words up takes a fraction of a second.
     fn grep(&mut self, root: &Path, names: &[&str]) {
         #[cfg(test)]
         super::asked("grep");
-        let any = format!("({})", names.join("|"));
-        let mut args = vec!["grep", "-n", "-z", "-w", "-E", "--untracked", "-e", &any];
-        let but = format!(":(exclude){SPECS}");
-        args.extend(["--", ".", &but]);
-        let mut ask = Command::new("git");
-        let out = l7r_base::spawn::output(ask.arg("-C").arg(root).args(&args))
-            .map(|o| o.stdout)
-            .unwrap_or_default();
         let known: BTreeSet<&str> = names.iter().copied().collect();
-        for record in String::from_utf8_lossy(&out).lines() {
-            let mut parts = record.splitn(3, '\0');
-            let (Some(file), Some(line), Some(text)) = (parts.next(), parts.next(), parts.next())
-            else {
-                // git's `Binary file <name> matches`; a record of neither form (a piece of a file name holding a newline) names none
-                let binary = record
-                    .strip_prefix("Binary file ")
-                    .and_then(|r| r.strip_suffix(" matches"));
-                for file in binary.iter().copied() {
-                    let bytes = std::fs::read(root.join(file)).unwrap_or_default();
-                    for name in held(&bytes, &known) {
-                        self.named(name, file);
-                    }
-                }
-                continue;
-            };
-            for name in held(text.as_bytes(), &known) {
+        let files: Vec<String> = self
+            .files
+            .iter()
+            .filter(|f| !f.starts_with(SPECS))
+            .cloned()
+            .collect();
+        let found = each(&files, |file| naming(&root.join(file), &known));
+        for (file, naming) in files.iter().zip(found) {
+            for (line, name, rules) in naming {
                 self.named(name, file);
-                let found = super::rules::in_line(name, text);
                 if let Some(refs) = self.rules.get_mut(name) {
-                    refs.extend(found.into_iter().map(|rule| Reference {
-                        file: file.to_owned(),
-                        line: line.to_owned(),
+                    refs.extend(rules.into_iter().map(|rule| Reference {
+                        file: file.clone(),
+                        line: line.to_string(),
                         rule,
                     }));
                 }
@@ -253,10 +237,42 @@ fn paths_of(files: &[String]) -> BTreeSet<String> {
     paths
 }
 
+// What a file names: each line's number, a name it holds and the rules of that name it writes.
+type Naming<'n> = Vec<(usize, &'n str, Vec<String>)>;
+
+// How many of a file's first bytes tell a binary one, as git reads it (`buffer_is_binary`).
+// PROCESS: NONE (git's own number, no process decision)
+const FIRST: usize = 8000;
+
+// What the file at `path` names of `known`.
+fn naming<'n>(path: &Path, known: &BTreeSet<&'n str>) -> Naming<'n> {
+    if !path.symlink_metadata().is_ok_and(|m| m.is_file()) {
+        return Vec::new();
+    }
+    let bytes = std::fs::read(path).unwrap_or_default();
+    // most files name none, which one look over the whole text tells
+    let whole = held(&bytes, known);
+    if bytes[..bytes.len().min(FIRST)].contains(&0) {
+        return whole.into_iter().map(|n| (0, n, Vec::new())).collect();
+    }
+    let mut out = Vec::new();
+    let lines = bytes.split(|b| *b == b'\n').enumerate();
+    for (at, line) in lines.filter(|_| !whole.is_empty()) {
+        for name in held(line, &whole) {
+            let rules = super::rules::in_line(name, &String::from_utf8_lossy(line));
+            out.push((at + 1, name, rules));
+        }
+    }
+    out
+}
+
 // Each of `known` that `hay` holds as a whole word: no letter, digit or `_` either side, git's `-w`. The text's words are looked up,
-// each once, since searching it for every ident in turn cost more than the grep itself.
+// each once, since searching it for every ident in turn cost more than reading it. An ident opens with a capital (`ident_form`), so most
+// words are passed over with no look-up.
 fn held<'n>(hay: &[u8], known: &BTreeSet<&'n str>) -> BTreeSet<&'n str> {
+    let shortest = known.iter().map(|n| n.len()).min().unwrap_or(usize::MAX);
     hay.split(|b| !(b.is_ascii_alphanumeric() || *b == b'_'))
+        .filter(|w| w.len() >= shortest && w[0].is_ascii_uppercase())
         .filter_map(|w| known.get(std::str::from_utf8(w).ok()?).copied())
         .collect()
 }

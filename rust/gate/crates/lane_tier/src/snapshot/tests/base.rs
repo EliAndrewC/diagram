@@ -21,6 +21,7 @@ fn repairs(w: &World) -> Vec<Value> {
 
 // A red that names nothing, over three sound changes: the first is not ejected, and one repair is filed for the red check. The next
 // snapshot joins it after one run of `develop`, with no prefix run.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_silent_red_of_develop_s_own_ejects_no_change_and_owes_one_repair() {
     let w = broken("base-silent");
@@ -48,6 +49,7 @@ fn a_silent_red_of_develop_s_own_ejects_no_change_and_owes_one_repair() {
 
 // `develop`'s repair is open, and the red of the next snapshot is a change's: `develop` is asked once, before the search, and the change
 // is ejected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_change_s_own_red_is_ejected_though_a_repair_of_develop_s_stands_and_develop_is_asked_once() {
     let w = broken("base-stood");
@@ -62,6 +64,7 @@ fn a_change_s_own_red_is_ejected_though_a_repair_of_develop_s_stands_and_develop
 }
 
 // Only the checks the snapshot is red in are run on `develop`, and a check red only where a change stands is the change's.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn the_snapshot_s_red_checks_alone_are_run_on_develop() {
     let w = World::new("base-checks");
@@ -77,6 +80,7 @@ fn the_snapshot_s_red_checks_alone_are_run_on_develop() {
 }
 
 // A hook suite's red that no change is placed for: the repair names the suite, as the other `develop` repairs do.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_suite_s_red_of_develop_s_own_is_filed_by_its_name() {
     let w = broken("base-suite");
@@ -96,6 +100,7 @@ fn a_suite_s_red_of_develop_s_own_is_filed_by_its_name() {
 }
 
 // The chain opens with a spec-only filing, which takes `develop`'s green unrun: the change after it rests on that too.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn the_change_after_a_filing_that_took_develop_s_answer_is_not_ejected() {
     let w = broken("base-filing");
@@ -113,6 +118,7 @@ fn the_change_after_a_filing_that_took_develop_s_answer_is_not_ejected() {
 }
 
 // A search that passed a prefix it ran knows `develop` is not red, and asks nothing of it.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn develop_is_not_asked_where_a_prefix_before_the_change_was_run() {
     let w = world("base-passed");
@@ -124,6 +130,7 @@ fn develop_is_not_asked_where_a_prefix_before_the_change_was_run() {
 }
 
 // The snapshot holds a cure of another red of `develop`'s: red with the cure and without it, neither the change's nor the cure's.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_red_the_snapshot_s_cure_does_not_mend_is_develop_s_own() {
     let w = broken("base-cured");
@@ -141,6 +148,7 @@ fn a_red_the_snapshot_s_cure_does_not_mend_is_develop_s_own() {
 }
 
 // Red with the cure and not without it: the cure's own red, and the cure is the one ejected.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_cure_red_itself_on_develop_is_ejected() {
     let w = world("base-cure-red");
@@ -173,6 +181,7 @@ fn rootless(tag: &str, says: &dyn Fn(&str) -> String) -> (World, String) {
 }
 
 // `develop` is run without the cure, whose base it lacks, and names the case the snapshot still fails.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_named_red_a_cure_with_an_absent_base_does_not_mend_is_develop_s_own() {
     let (w, _) = rootless("base-absent", &panicked);
@@ -185,6 +194,7 @@ fn a_named_red_a_cure_with_an_absent_base_does_not_mend_is_develop_s_own() {
 }
 
 // With no case named, `develop`'s red may be the one the cure mends: it is told of nothing, and the change is charged as before.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_silent_red_beside_a_cure_with_an_absent_base_is_not_taken_as_develop_s() {
     let (w, d) = rootless("base-absent-silent", &|_| String::new());
@@ -195,6 +205,7 @@ fn a_silent_red_beside_a_cure_with_an_absent_base_is_not_taken_as_develop_s() {
 
 // A cure that does not apply on `develop`, since it edits a file a change of the chain made, was not run there: its red is told as where
 // the cure's base is absent.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_cure_that_does_not_apply_on_develop_leaves_a_silent_red_to_the_change() {
     let w = broken("base-unapplied");

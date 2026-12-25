@@ -4,7 +4,9 @@ clean-up may already have cut. A hook sees each event as it happens and saves it
 `event_a_line`: a line for every tool and not only for the interesting ones, because the gap from one call's end to the next call's
 start is the model's own time, and a call left out would be counted as thinking. A payload that names no event writes nothing: it is
 a test's, and a line of it would read as a session of its own. A call made outside any tree (`/`, `/tmp`) writes nothing either,
-since no tree there says whose it is. Why the list stops at these seven events, and takes no other of the harness's, is unexplained.
+since no tree there says whose it is. One file takes every session's lines:
+`LOG_ENTRY_IN_ITS_OWN_FILE` is for records and leaves this log out. Why the list stops at these seven events, and takes no other of the
+harness's, is unexplained.
 
 `never_refuses`: the hook runs on every call, so a fault in it that refused would stop all work, and a word printed would be read on
 every call. A log that cannot be written, or a payload that does not parse, is passed over in silence. There is nothing to do instead,

@@ -1,0 +1,20 @@
+{
+  "label": "RULED",
+  "summary": "A process decision about how maps are drawn carries a mark that sets it apart from those about the tooling",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the move of the tooling to a repository of its own is begun; or a decision is found whose mark says the wrong side"
+    }
+  ],
+  "enforcement": {
+    "none": "no tool reads the mark: whoever writes a decision sets it, told by docs/process/process-idents.md"
+  },
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "every docs/process/*/ident.json read by jq for the mark, and the unmarked ones whose summary names a map read by hand, by the commands of a run's commands.txt, recorded under measurements/results/"
+    }
+  ]
+}

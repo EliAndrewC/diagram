@@ -33,6 +33,7 @@ const WRITES: [&str; 8] = [
 ];
 
 // A turn's class.
+// PROCESS: TASK_USAGE_LOGGED.spend_by_rule
 pub fn class(turn: &Turn) -> &'static str {
     if turn.after_red {
         return AFTER_RED;
@@ -87,6 +88,7 @@ fn of_command(command: &str) -> &'static str {
 mod tests {
     use super::*;
 
+    // Asserts TASK_USAGE_LOGGED.spend_by_rule.
     #[test]
     fn each_turn_is_put_in_one_class_by_its_tool_calls() {
         let class_of = |uses: &[(&str, &str)], after_red| {

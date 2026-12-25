@@ -41,6 +41,7 @@ pub(super) struct Stray {
 
 // The first of the snapshot's red `units` that is a hook suite the prefix of length `k` strayed in (the module's doc): the snapshot
 // failed `first`, the prefix `here`.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again
 pub(super) fn strayed(units: &[String], first: &[Case], here: &[Case], k: usize) -> Option<Stray> {
     units.iter().filter(|u| u.starts_with(SUITE)).find_map(|u| {
         let of =
@@ -87,6 +88,7 @@ fn run_again(t: &Tier, snap: &Snap, tree: &Path, attempt: &Path) -> Result<Vec<R
 }
 
 // Why the run again holds the snapshot (the module's doc), or none where the red did not reproduce.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again
 fn holds(snap: &Snap, units: &[String], ran: &[Ran]) -> Option<String> {
     let first = cases(&std::fs::read_to_string(snap.attempt).unwrap_or_default());
     let mut twice: Vec<Case> = Vec::new();

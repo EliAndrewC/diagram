@@ -92,6 +92,27 @@
       "date": "2026-12-09",
       "measurement": null,
       "at": "rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs:ENDED_S#1"
+    },
+    {
+      "name": "RUNS",
+      "value": 6,
+      "date": "2026-12-20",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_batch/src/run/repeat.rs:RUNS"
+    },
+    {
+      "name": "MINUTES",
+      "value": 90,
+      "date": "2026-12-20",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_batch/src/run/repeat.rs:MINUTES"
+    },
+    {
+      "name": "DISPUTE_CAP",
+      "value": 2,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute.rs:DISPUTE_CAP"
     }
   ],
   "triggers": [
@@ -128,6 +149,18 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/reviews/src/reviews/closing.rs and closing/landing.rs, rust/gate/crates/task_tick/src/tick/refusal.rs, rust/guard/shared/lane/src/fix_task.rs and rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs cite it: an open tooling fix"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_batch/src/run/repeat.rs and rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute.rs cite it: the lane's batch at its bar and a self-assessment's dispute"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/questions/src/guards/escalation_hooks/owed.rs, rust/gate/crates/arbiter/src/arbiter/home.rs and commands.rs cite it: the triggers a prompt names, and the feature a ruling is filed in"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/arbiter/src/arbiter/fixes.rs, rust/guard/shared/queue/src/builder_queue/policy/fix_wait.rs, repairs/set_aside.rs and rust/guard/shared/queue/src/handout.rs cite it: a tooling fix's row, and the work that waits on it"
     }
   ],
   "self_assessment": [
@@ -143,7 +176,7 @@
     },
     {
       "tests": "rust/gate/crates/arbiter/src/arbiter/tests/home.rs",
-      "why": "where a ruling or an ask is filed and read, by feature and tree: plumbing no card rule states"
+      "why": "the forms a name is read in, a red gate's landing, a record round's home and the one owed file cleared, by layout: plumbing no card rule states; those that assert ruled_in_named_feature say so in their comments"
     },
     {
       "tests": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs::a_plan_round_is_bundled_from_the_builder_s_tree_that_holds_its_task",
@@ -163,7 +196,7 @@
     },
     {
       "tests": "rust/gate/crates/arbiter/src/arbiter/tests/landing.rs",
-      "why": "how a tooling fix is settled with the task that lands it; landing_on_a_ticked_task_settles_the_fix_now asserts fix_held - its rule comment waits on 485 T148"
+      "why": "how a tooling fix is settled with the task that lands it, those that assert fix_state_in_tracked_row saying so in their comments; landing_on_a_ticked_task_settles_the_fix_now asserts fix_held - its rule comment waits on 485 T148"
     },
     {
       "tests": "rust/gate/crates/arbiter/src/arbiter/tests/plan_accept.rs",
@@ -360,6 +393,42 @@
     {
       "tests": "rust/gate/crates/reviews/src/reviews/closing/landing/tests.rs::the_clone_s_directories_a_tree_lacks_are_its_held_homes",
       "why": "where a held-back feature's ruling is found: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/fixes/tests.rs",
+      "why": "a fix row read through the map of moved tasks: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
+      "why": "the other stop, a set refused on the same content not run again, which is EXPENSIVE_RUN_NOT_REPEATED's to state (528 T57), and the lines' seams; those that assert batch_bar_tripped say so in their comments"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/repeat/tests/e2e.rs",
+      "why": "the candidate's content read from git, the other stop's: no card rule of this ident"
+    },
+    {
+      "tests": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute/tests.rs",
+      "why": "the item found by its words, a bad answer or an unwritable file refused, and the command line's forms: plumbing; those that assert assessment_dispute_capped say so in their comments"
+    },
+    {
+      "tests": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute/tests/e2e.rs::the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it",
+      "why": "the arbiter's command line as the recipe passes it: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs",
+      "why": "the owed list and the promise rulings, GM_ESCALATIONS_FILTERED's; the two that assert owed_trigger_named say so in their comments"
+    },
+    {
+      "tests": "tests/hooks/test-escalation-hooks.sh",
+      "why": "the escalation guard's cases, GM_ESCALATIONS_FILTERED's and COORDINATOR_KEPT_AWAKE's; the one that prints the ARBITER OWED line asserts owed_trigger_named, as its Rust tests name it - its rule comment waits on 528 T103"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/repairs/tests/held.rs",
+      "why": "a repair held by its id or passed over by hand, BUILDER_SCHEDULING_POLICY's; those that assert work_a_fix_refuses_waits say so in their comments"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/handout/tests.rs",
+      "why": "the builder count, its words and what a handout reads, MEASURED_MAX_BUILDERS's and BUILDER_SCHEDULING_POLICY's; the one that asserts work_a_fix_refuses_waits says so in its comment"
     }
   ]
 }

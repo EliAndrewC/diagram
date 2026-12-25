@@ -1,0 +1,152 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.agent_only_where_asked -->"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answer_can_be_looked_up -->"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.cheap_look_first -->"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.deeper_for_a_listed_reason -->"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.unsettled_is_said -->"
+    },
+    {
+      "file": "docs/process/question-lists/changeover.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->"
+    },
+    {
+      "file": "docs/process/question-lists/hooks.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->"
+    },
+    {
+      "file": "docs/process/question-lists/measurements.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->"
+    },
+    {
+      "file": "docs/process/question-lists/overhaul.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout -->"
+    },
+    {
+      "file": "docs/process/question-lists/overhaul.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->"
+    },
+    {
+      "file": "docs/process/question-lists/shapes.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/question-lists/answering.md",
+    "docs/process/question-lists/changeover.md",
+    "docs/process/question-lists/hooks.md",
+    "docs/process/question-lists/measurements.md",
+    "docs/process/question-lists/overhaul.md",
+    "docs/process/question-lists/shapes.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+      "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "495 T43"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "500 T37"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "502 T03"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "502 T07"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "528 T35"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "528 T82"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/results/2026-12-25T06-56-00Z/commands.txt",
+      "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/results/2026-12-25T06-56-00Z/commands.txt",
+      "name": "specs/502-lane-builder-followups-9"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/results/2026-12-25T06-56-00Z/commands.txt",
+      "name": "502 T04"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/results/2026-12-25T06-56-00Z/counts.tsv",
+      "name": "502 T04"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.agent_only_where_asked"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answer_can_be_looked_up"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.cheap_look_first"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.deeper_for_a_listed_reason"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.unsettled_is_said"
+    },
+    {
+      "file": "docs/process/question-lists/changeover.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
+    },
+    {
+      "file": "docs/process/question-lists/hooks.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
+      "file": "docs/process/question-lists/measurements.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
+      "file": "docs/process/question-lists/overhaul.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout"
+    },
+    {
+      "file": "docs/process/question-lists/overhaul.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
+    },
+    {
+      "file": "docs/process/question-lists/shapes.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
+    }
+  ]
+}

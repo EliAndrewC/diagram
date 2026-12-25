@@ -1,72 +1,3 @@
-## The GM's waiver or an agent past the cap, and the tripwires (2026-10-10, 375 T16, FR-010, FR-011)
-
-- **Weighed**: a check past its round cap waiting on a waiver in the GM's words (`REVIEW_ROUNDS_OK`), against an agent that
-  rules on the process at the cap, from the GM's request of 2026-10-10 recorded in 375's `request.md` that progress not stop
-  at a round cap and a loop be caught when it happens; and the tripwires firing as a pattern appears, against a timer.
-- **Weighed**: every extra round approved by the GM in advance, as he had done for one feature that ran without him
-  (`specs/503-top-level-tidy/rulings-2026-10-04.md`), against a ruling at each cap.
-- **Rejected**: approval in advance: 375's `request.md` sends the question of another round to an agent first, the GM reviewing
-  after, and no source gives a reason against approving in advance.
-- **Taken**: the round arbiter's one binding ruling (`ruling_binds`) on a round cap (`round_capped`, record checks capped at
-  two like the review checks) and on the A -> B -> A, second red gate and cascade tripwires (`reversal_tripped`,
-  `red_gate_held`, `cascade_tripped`), each holding only what would feed the loop, for the reasons why.md gives; commit
-  6ae1baf407.
-- **Measurements**: the cascade wire's threshold from 372's waves 98 to 111 (`measurements.jsonl` line 1).
-- **Reopens**: a tripwire past 5 of the last 50 landed tasks, each trigger taken as a task (10%, an upper bound, a GUESS), or
-  an `ARBITER_OK` escape in that span.
-
-## The cascade's count and its re-arming (2026-10-10, 375 T16, amendment 1)
-
-- **Weighed**: counting every check dispatch, as the threshold's measurement did through the feature report (375 plan D8,
-  D9), against the dispatches the record-check hook sees, where the wire was built (record, modal and impl-drift); and a ruled
-  cascade left silent, as batch 3 first built it (commit a684fbe80f), against live after
-  any ruling.
-- **Taken**: the hook's own count, commit 6ae1baf407, no source weighing why the review checks are left out; the wire live
-  after any ruling, its trigger advancing and firing again only once `CASCADE_MIN` more dispatches since still pass the ratio,
-  so that a `continue` and an `accept` each allow about one round of checks (375 plan.md's Amendment 1 of 2026-10-10; 375 T16's
-  verify note), commit 2d81ceb0c7.
-- **Rejected**: a ruled cascade silent for the rest of the feature, by amendment 1.
-- **Reopens**: a review-check loop the count misses: more than one review dispatch a changed line over `CASCADE_MIN` with no
-  trigger.
-
-## The escape only where the arbiter is missing (2026-10-10, commit f997b79add; no task records it)
-
-- **Weighed**: `ARBITER_OK` as the arbiter's holds' open escape, as 375 plan.md's Amendment 1 of 2026-10-10 lists it (D10),
-  against taken only where `round-arbiter` is missing from the session's agent list, since Claude Code picks up a new agent
-  file mid-session (it picked up `round-arbiter`'s own on 2026-10-10, as that commit's refusal says), the one case the arbiter
-  cannot be dispatched.
-- **Taken**: the narrowing, in the refusal's words, commit f997b79add, a 375 follow-up; its restart advice cut by 451 T170's
-  message budget (commit a231b80c2c), the limit kept.
-- **Reopens**: an `ARBITER_OK` escape with `round-arbiter` in the agent list.
-
-## A ruling's tooling fix: prose, or an open item (2026-10-10, 379 FR-001 to FR-004)
-
-- **Weighed**: an arbiter's recommended fix stated in its ruling's prose, against a field of its own that holds the
-  feature's ticks until it is made or declined, after a ruling of 2026-10-10 recommended filing its fix as a tooling row
-  and nothing filed it (379's spec).
-- **Rejected**: filing the fix as a tooling row: that is how the first was lost.
-- **Taken**: `fix_held`, made in the feature at hand or declined as an overhaul to the GM's review, the closing check holding
-  it too, for the reason why.md gives.
-- **Reopens**: an open fix holding a feature's ticks for work that cannot make it.
-
-## The arbiter before the GM, and no waiver past a cap (2026-10-10, 379 FR-007, FR-009, FR-010)
-
-- **Weighed**: a session stopping to ask the GM how the process should go (a cap, a waiver, a stuck choice of route), against
-  asking the arbiter first, as the GM's approval of 379's amendment 2 asks; and the review cap's `REVIEW_ROUNDS_OK` kept,
-  against retired.
-- **Taken**: `asked_first`, through one command that records the question as a trigger and builds its bundle; the spec
-  review's cap of five (the GM's ruling of 2026-09-12) to the arbiter too; `REVIEW_ROUNDS_OK` retired, its refusal naming the
-  arbiter.
-- **Reopens**: an ask the arbiter returns as the GM's to answer in more than 5 of the last 50 landed tasks (10%, a GUESS).
-
-## A batch at the cap: a ruling each, or one (2026-10-11, 375 amendment 2, FR-017)
-
-- **Weighed**: a ruling for each unit at its cap, against one for every round trigger owed at once, after 343's 15 pop-ups
-  reached the cap together, from the GM's approval of 375's amendment 2.
-- **Taken**: one ruling with exceptions (`ruling_binds`, `BATCH=1`), a spec review's own rounds ruled alone; rounds the
-  session names ahead of their cap may join it.
-- **Reopens**: a batch ruling whose exceptions outnumber the units it rules alike.
-
 ## A batch: every queue's rounds, or one queue's (2026-12-24, 516 T67 and three rulings' fix)
 
 - **Weighed**: every owed round trigger ruled together, against those of the ruled trigger's own feature and page queue, after
@@ -223,7 +154,8 @@
   T177's fix could not be settled (`make arbiter-fix-done` wanted its test on main) and a batch's ticks were refused for a fix
   already handed in on a task the batch lacked (477 T196).
 - **Taken**: `fix_held` settled by the done row in the hand-in commit that carries the fix (451 T182's settling at the
-  landing retired by 486 T16), its state a tracked row naming its task, read from the tree judged (486 T11, T16).
+  landing retired by 486 T16), its state a tracked row naming its task, read from the tree judged (`fix_state_in_tracked_row`, 486 T11,
+  T16).
 - **Reopens**: a fix held open past the landing that carried it.
 
 ## An open fix's hold: the whole feature, or the ruling's part of it (2026-12-20, 494 T75)
@@ -259,3 +191,56 @@
   the reason why.md gives.
 - **Reopens**: a spec accepted and changed again whose rounds, added up, pass ten, in more than 1 of the last 50 landed tasks (a
   GUESS).
+
+## Rules the code carried and the card did not state (2026-12-25, 528 T52)
+
+- **Weighed**: six rules found in the code, by `docs/process/placement-checklist.md`: against this card, `BUILDER_SCHEDULING_POLICY`
+  (which work is offered), `COORDINATOR_KEPT_AWAKE` (what the session is told), `BUILDER_BRIEF_FROM_TOOLING` (what is briefed) and
+  `EXPENSIVE_RUN_NOT_REPEATED` (a run not made twice).
+- **Taken**: this card, for both questions: `batch_bar_tripped` and `assessment_dispute_capped` are its rule at two more places, and
+  `owed_trigger_named`, `ruled_in_named_feature`, `fix_state_in_tracked_row` and `work_a_fix_refuses_waits` are weighed again
+  whenever `ruling_binds` or `fix_held` is.
+- **Rejected**: the other four, whose ranking, wakes, briefs and gates stand whatever a ruling holds; the lane not repeating a set
+  it was refused is `EXPENSIVE_RUN_NOT_REPEATED`'s, since no ruling is asked there.
+- **Reopens**: one of the six changed with no thought of the arbiter's holds.
+
+## A batch that does not land: run on, or stopped at a bar (2026-12-20, 499 T36)
+
+- **Weighed**: a batch run again for as long as its runner is restarted, against a bar, after lane-628 ran 14 times in two hours
+  and the GM asked for a change of structure (499's `request.md`, the entry of 2026-12-20 on lane-628); and what the bar counts.
+- **Rejected**: every run line counted: it stopped a search for the red change at its seventh attempt, over a gate the lock refused
+  and two changes gated alone (499 T36's plan section).
+- **Rejected**: an owed line that names the command, for the session to ask: the runner's own ask names the attempts once.
+- **Taken**: `batch_bar_tripped`, on red attempts, 6 or 90 minutes, both the task line's starting guesses.
+- **Reopens**: a batch stopped at the bar that would have landed at its next attempt.
+
+## A dispute over a self-assessment: until they agree, or to a cap (2026-12-07, 479 T10, 479 D21)
+
+- **Weighed**: author and assessor answering until they agree, against an arbiter between them, which the GM proposed (479's
+  `request.md`, Amendment 2).
+- **Taken**: `assessment_dispute_capped`, the round arbiter already there and not a new agent, after two rounds, a guess (479 D21).
+- **Reopens**: more than 1 dispute in 3 reaching the arbiter (a GUESS, `docs/process/audits/process-self-assessment-agents.md`).
+
+## Where an ask is filed: the active feature, or the one it names (2026-12-09 to 2026-12-12, 477 T282, T379)
+
+- **Weighed**: an ask filed in the active feature whatever it is about, against the one it names, after
+  `ask:staging-tip-does-not-compile` went into the closed 484 and was moved by hand (477 T282), and `ask:refs-json-cascade`, given
+  `F=483`, was filed in 477, whose every tick was refused until 483 T12 made the fix (477 T379).
+- **Rejected**: the fix settled by another feature's task, the ask left where it was: 477 T379's line offered it, and no source says
+  why the other was chosen.
+- **Taken**: `ruled_in_named_feature`.
+- **Reopens**: a feature's ticks refused for a fix that is about another.
+
+## An owed trigger: waited for, or named at each prompt (2026-12-09, 477 T276)
+
+- **Weighed**: a trigger found by whoever meets it, against one named on the prompt or at a Stop, after `ask:lane-477-T241` stood
+  unruled from 03:53Z to about 11:00Z on 2026-12-09, found by a builder (477 T276).
+- **Taken**: `owed_trigger_named`, on the prompt; no source says why not at a Stop.
+- **Reopens**: a trigger that is the session's to rule and stands more than an hour (a GUESS) in the span of the last 50 landed tasks.
+
+## Work an open fix would refuse: briefed, or waiting (2026-12-16, 477 T643)
+
+- **Weighed**: a repair or task briefed whatever its hand-in would meet, against held until the fix is made, after repair r576 was
+  briefed 3 times on 2026-12-16 for `ask:lane-551-dead-attempt`, while 477 T625, which was to make that fix, got no tree.
+- **Taken**: `work_a_fix_refuses_waits`, the fix's own task past the builder count as a repair is.
+- **Reopens**: a builder's hand-in refused for a fix that was open when it was briefed.

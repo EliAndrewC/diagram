@@ -18,6 +18,7 @@ use crate::log;
 // # Errors
 //
 // An ejection's own.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone
 pub(super) fn eject(l: &Lane, s: &Snap, todo: &[&HandIn]) -> Result<Option<Out>, String> {
     let lane = log::read(l.common);
     let asked: Vec<(usize, &Value)> = lane

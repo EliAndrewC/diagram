@@ -1,0 +1,23 @@
+file	records named	asks missing
+rust/gate/crates/ci/src/ci/switches.rs	switches.json	yes
+rust/gate/crates/claims/src/claims/carry.rs	switches.json	no
+rust/gate/crates/claims/src/claims/carry/more.rs	switches.json	no
+rust/gate/crates/core/src/cohort.rs	switches.json	yes
+rust/gate/crates/lane_tier/src/tiers.rs	switches.json	no
+rust/gate/crates/reviews/src/reviews/checkpoint.rs	step-back.json	yes
+rust/gate/crates/task_brief/src/builder_queue.rs	builder-policy.txt	no
+rust/gate/crates/task_tick/src/task_start.rs	builder-policy.txt	no
+rust/guard/shared/lane/src/tiers.rs	switches.json	no
+rust/guard/shared/lane_facts/src/knobs.rs	by a constant	yes
+rust/guard/shared/lane_facts/src/switches.rs	switches.json	yes
+rust/guard/shared/paths/src/guard_files.rs	switches.json	no
+rust/guard/shared/queue/src/builder_queue/policy.rs	builder-policy.txt	no
+scripts/gates/claims-gate.sh	switches.json	no
+scripts/hooks/lib/tool-source.sh	switches.json	no
+
+moved or deleted
+b39f875c33 2026-12-08
+
+R100	dev/builder-policy.txt	docs/settings/builder-policy.txt
+R100	dev/step-back.json	docs/settings/step-back.json
+R100	dev/switches.json	docs/settings/switches.json

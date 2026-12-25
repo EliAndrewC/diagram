@@ -126,10 +126,6 @@
       "why": "when the runner ends a builder, LANE_AGENT_ENDED_BY_RUNNER's (done_work_ends_it)"
     },
     {
-      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/dry.rs",
-      "why": "the session told once that the run list is running dry (489 T73); the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"
-    },
-    {
       "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/empty.rs",
       "why": "a run builder's end and its report read for what it owes; the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"
     },
@@ -276,6 +272,30 @@
     {
       "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs",
       "why": "when the runner ends a builder, LANE_AGENT_ENDED_BY_RUNNER's; the one that asserts runner_dispatches says so in its comment"
+    },
+    {
+      "tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
+      "why": "spec-lint's other checks (figures, ids, criteria, the delta's reach); the card is cited there for check 10's wait clause alone, which its own test asserts"
+    },
+    {
+      "tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
+      "why": "spec-lint's checks of ids and withdrawn text; the card is cited there for check 10's wait clause alone"
+    },
+    {
+      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/filed.rs::a_develop_start_off_staged_files_nothing_onto_staging",
+      "why": "a handout off hand-in-base staged, where nothing is filed for the coordinator; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/filed.rs::at_staged_a_head_the_door_refuses_to_file_stops_the_handout",
+      "why": "the filing itself failing at its own checks, said with the command; the rule is of commits no filing was asked for"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/sized.rs::the_brief_s_sizing_of_its_own_words_is_one_rule",
+      "why": "which words of a brief the sizing refuses, BUILDER_BRIEF_FROM_TOOLING.sized_first's; what the ranking then does is oversized_set_aside's, its neighbors'"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/handout/idle/stopped/tests.rs::a_tree_whose_restart_is_another_s_stands_all_the_same",
+      "why": "what the coordinator's wait reads of a held tree with no builder, COORDINATOR_KEPT_AWAKE's; no rule of this card"
     }
   ]
 }

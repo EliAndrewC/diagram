@@ -39,10 +39,10 @@ reads the setting once it holds this commit and its tools are built from it; unt
 
 ## A builder's tree runs kept tools
 
-Adopted 2026-12-23, by hand on the GM's expedited route. Their words: "if we change a shared library that our tools use, then we should not
-rebuild the tools in the builder. ... Because if there are bugs, then we will catch them at promotion. ... So let's just literally skip them in
-builders in the same way that we skip linting in builders. Unless we are modifying the code for a tool itself, we do not rebuild the tool in a
-builder." And: "We should **definitely** not have builders use the same fast-running slow-to-build version we all use for tools".
+Adopted 2026-12-23, by hand on the GM's expedited route. Their words: `F503/rulings-2026-12-23.md`, "A
+builder's tree runs kept tools (2026-12-23)". A builder rebuilds a tool only where it changes the tool's
+own code, and never in the fast-running, slow-to-build form; a bug in a shared library is met at
+promotion.
 
 Earlier that day `l7r-rust` alone stopped being built there (ten builds, 39 minutes, in three hours). In the 92 minutes after, builders' trees
 built the other tools nine times, 48 minutes.
@@ -111,10 +111,11 @@ Not taken: leaving files out by name (`tests.rs`, `testkit.rs`). A name does not
 Falsifier: a program built from a commit that took over a kept build, differing from it in more than line numbers and paths.
 
 It was shown the same day: promotion's runner stood 21.8 minutes in the 24 hours to 2026-12-24T18:23Z on that refresh, 20.6 of them with a hand-in
-waiting; the median stayed near 5 s, three waits making most of it. The builds ahead stay out. On the GM's word ("there's no reason to have
-promotion wait on the tooling builds") the runner waits for none: it starts the refresh in its own place at the compiler, tests the next snapshot on
-the kept build that stands, asks again before each step, and takes the new build between two batches. Validation's runner still waits.
-Price: a snapshot formed while the refresh runs is promoted by the tools of the `develop` before. What would reopen it: a wrong promotion laid to that.
+waiting; the median stayed near 5 s, three waits making most of it. The builds ahead stay out. On the GM's word
+(`F503/rulings-2026-12-24.md`, "Promotion does not wait on the tool builds (2026-12-24)") the runner waits for none: it starts the
+refresh in its own place at the compiler, tests the next snapshot on the kept build that stands, asks again before each step, and
+takes the new build between two batches. Validation's runner still waits. Price: a snapshot formed while the refresh runs is
+promoted by the tools of the `develop` before. What would reopen it: a wrong promotion laid to that.
 
 ## One idle place is lent as a first (2026-12-24, by hand)
 

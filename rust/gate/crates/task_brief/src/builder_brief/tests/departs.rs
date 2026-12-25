@@ -21,8 +21,8 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
         "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
     );
     put(
-        &root,
-        "docs/settings/builder-policy.txt",
+        &common_of(&root),
+        "pool-features.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
     let mut e = env(&dir);
@@ -103,16 +103,16 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     assert!(listed.contains(instead), "{listed}");
     // a malformed record ranks as the default and every reader says each bad line
     put(
-        &root,
-        "docs/settings/builder-policy.txt",
+        &common_of(&root),
+        "pool-features.txt",
         "9002 bogus note=a test\n",
     );
     let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
-    let bad = "  docs/settings/builder-policy.txt line 1: `bogus` is no form";
+    let bad = "pool-features.txt: `bogus` is no form";
     assert!(next.contains(bad), "{next}");
     put(
-        &root,
-        "docs/settings/builder-policy.txt",
+        &common_of(&root),
+        "pool-features.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
     let taken = run(
@@ -125,11 +125,10 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     drop(dir);
 }
 
-// A pick that WAITS is quieted for every later brief by one queue line, where `SCHED_OK` would be given again at each. The refusal
-// names that line beside `SCHED_OK` - for an unlisted pick its `make queue-add` with `WAITS=`, for a listed one the `waits=` its
-// line in the queue takes. Added with `WAITS=GM`, the pick moves on.
+// A pick that WAITS is quieted for every later brief by one command, where `SCHED_OK` would be given again at each. The refusal
+// names it beside `SCHED_OK` - the pick's `make queue-add` with `WAITS=`, listed or not. Run with `WAITS=GM`, the pick moves on.
 #[test]
-fn a_departure_names_the_queue_line_that_quiets_a_pick_that_waits() {
+fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     let (dir, root) = world("brief-departs-waits");
     put(
         &root,
@@ -137,8 +136,8 @@ fn a_departure_names_the_queue_line_that_quiets_a_pick_that_waits() {
         "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
     );
     put(
-        &root,
-        "docs/settings/builder-policy.txt",
+        &common_of(&root),
+        "pool-features.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
     let e = env(&dir);
@@ -146,11 +145,10 @@ fn a_departure_names_the_queue_line_that_quiets_a_pick_that_waits() {
     let no = brief("T01", "9001").stderr;
     let unlisted = "Or, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01 past 9002 T05: <why that pick cannot run now, two words or more>\"; where it waits on a task or on the GM, quiet it for every later brief instead:\n  make queue-add T=T05 F=9002 KIND=fix WAITS=\"<T<n> GM alone>\"\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
     assert!(no.ends_with(unlisted), "{no}");
-    // listed, the pick's line takes the waits
+    // listed, the same command adds the wait to its entry
     put(&root, "specs/9002-y/queue.txt", "T05 fix files=-\n");
     let no = brief("T01", "9001").stderr;
-    let listed = "where it waits on a task or on the GM, quiet it for every later brief instead: add ` waits=<T<n>,GM,alone>` to line 1 of specs/9002-y/queue.txt, before any ` note=` (a note is the rest of its line)\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
-    assert!(no.ends_with(listed), "{no}");
+    assert!(no.ends_with(unlisted), "{no}");
     // a line with a note: a `waits=` after the note is the note's and quiets nothing, before it it quiets
     put(
         &root,
@@ -162,7 +160,6 @@ fn a_departure_names_the_queue_line_that_quiets_a_pick_that_waits() {
     put(&root, "specs/9002-y/gm-review.jsonl", asked);
     let no = brief("T01", "9001").stderr;
     assert!(no.contains("its pick is 9002 T05"), "{no}");
-    assert!(no.ends_with(listed), "{no}");
     put(
         &root,
         "specs/9002-y/queue.txt",
@@ -170,12 +167,14 @@ fn a_departure_names_the_queue_line_that_quiets_a_pick_that_waits() {
     );
     let no = brief("T01", "9001").stderr;
     assert!(no.contains("its pick is 9002 T06"), "{no}");
-    // the line written, the pick waits on the GM and is the pick no more: the next is named
-    put(
-        &root,
-        "specs/9002-y/queue.txt",
-        "T05 fix files=- waits=GM\n",
-    );
+    // the command run, the pick is held on the question with its line as it was, and the next is named
+    let line = "T05 fix files=-\n";
+    put(&root, "specs/9002-y/queue.txt", line);
+    let add = words(&["T05", "9002", "fix", "", "", "", "", "GM"]);
+    let held = crate::builder_queue::run("queue-add", &add, &root, "", 3);
+    assert_eq!(held.code, 0, "{}", held.stderr);
+    let queue = std::fs::read_to_string(root.join("specs/9002-y/queue.txt")).unwrap();
+    assert_eq!(queue, line);
     let no = brief("T01", "9001").stderr;
     assert!(no.contains("its pick is 9002 T06"), "{no}");
     drop(dir);

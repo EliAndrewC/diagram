@@ -5,11 +5,13 @@ it.
 
 `fix` - its own plan section and review first, the work with its tests beside them (at review-tier `builder`; past it, the
 `Decisions:` list of `common.md`'s REVIEW TIER in their place). It stops at the FIRST TIER's checks and hands itself in (`common-end.md`).
+<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->
 A bug's fix holds a test that reproduces the bug, written and run with the fix. Where you have not seen the fault happen, in a log, a
 transcript or a run, show that test failing on the old code first (`common.md`, Code; 494 T94).
 Work that lands NO CODE (documents and records alone) takes a filing checklist in place of the plan review: `make task-add` asked its first three items of a docs task, and `make decide` prints it where the section has none (489 T89).
 
-THE PLAN IS REVIEWED WHILE YOU BUILD (the GM, 2026-12-23, RN-243; PROCESS: GUESS): as soon as you know the approach - for a bug, its
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work -->
+THE PLAN IS REVIEWED WHILE YOU BUILD (the GM, 2026-12-23, RN-243): as soon as you know the approach - for a bug, its
 cause - write the plan section, run `make decide`, dispatch the review and START THE WORK AT ONCE; do not wait for the reply. Read it
 at your next pause (`make wait-reply FORM=plan-review`, which answers at once where the verdict is in). BLOCKED mostly
 means MORE, not again: keep what you have built and add what the review found - a part of the line left out, a case or a place not
@@ -20,7 +22,10 @@ the work does change a decision, change the section and have that block reviewed
 brief's STOP POINT puts the section after the work, this order holds. WHY: of 67 reviews in 24 h, 61 were sent after the builder's
 checks had run, so a wrong plan was found once it was built, and the builder then sat waiting for the verdict.
 
-FIX THE CAUSE, NOT THE SYMPTOM (the GM, 2026-12-21, RN-229; PROCESS: GUESS): before the fix, name in your plan section (a) the
+<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->
+<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->
+<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why -->
+FIX THE CAUSE, NOT THE SYMPTOM (the GM, 2026-12-21, RN-229): before the fix, name in your plan section (a) the
 cause - why the case failed, not only which input - and (b) every other site sharing that cause (`git grep` the pattern, the sibling
 inputs, the other callers), and fix and test the class, not the one case. Where you fix only the case, say why in one line. WHY: the
 conversion trials met the same faults again after their fixes landed - procedure-close's scope refusal fixed one input at a time eight
@@ -29,6 +34,7 @@ times, a comment-only change compiled as code four times.
 Before any edit, check develop: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
 evidence>"`, the tree unchanged (`common-end.md`, A TASK FOUND ALREADY BUILT; 468 T104).
 
+<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal -->
 A RUN ON THE OLD CODE THAT SENDS SIGNALS (468 T190; the kept case above) runs its case only with the pids of children its test spawned itself - never a computed,
 out-of-range, 0 or 1 pid handed to the old code, which may have no guard: show that red without a send (the old target computation
 pulled out as a pure function, its output asserted; or signal 0, which reaches no process), and test the guard on the new code.

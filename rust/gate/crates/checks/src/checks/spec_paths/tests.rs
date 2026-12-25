@@ -27,6 +27,7 @@ fn started(tag: &str) -> l7r_base::tempdir::TempDir {
 
 #[test]
 fn a_numbered_path_the_change_wrote_is_refused_with_its_number_form() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.number_not_path.
     let dir = started("spec-paths-numbered");
     assert_eq!(
         run(&dir).stdout,
@@ -60,6 +61,7 @@ fn a_numbered_path_the_change_wrote_is_refused_with_its_number_form() {
 // Each spelling of the pattern form SC-004's searches read; the regular expression is read in code alone.
 #[test]
 fn each_spelling_of_the_pattern_form_is_refused() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.number_not_path.
     for spelled in [
         "specs/<feature>/spec.md",
         "specs/*/request.md",
@@ -100,6 +102,7 @@ fn each_spelling_of_the_pattern_form_is_refused() {
 // Two features of one number are told apart by their names, code's pattern takes both folders, and what has no form is still refused.
 #[test]
 fn the_form_to_write_is_the_landing_s_own() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.number_not_path.
     let dir = started("spec-paths-form");
     for name in ["196-a", "196-b", "197-c"] {
         put(&dir, &format!("specs/{name}/spec.md"), "# S\n");
@@ -114,6 +117,7 @@ fn the_form_to_write_is_the_landing_s_own() {
 
 #[test]
 fn records_requests_and_the_lookup_are_left_as_written() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.left_as_written.
     let dir = started("spec-paths-left");
     for path in [
         "docs/records/measurements/x/results.md",
@@ -156,6 +160,7 @@ fn records_requests_and_the_lookup_are_left_as_written() {
 
 #[test]
 fn a_quotation_and_a_review_history_are_left_and_a_path_in_quotes_is_not() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.left_as_written.
     let dir = started("spec-paths-quoted");
     put(
         &dir,
@@ -178,6 +183,7 @@ fn a_quotation_and_a_review_history_are_left_and_a_path_in_quotes_is_not() {
 
 #[test]
 fn a_test_s_made_up_files_are_left_and_its_comments_are_judged() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.left_as_written.
     let dir = started("spec-paths-tests");
     let text = "// at specs/498-x/a.md\nfn t() { put(\"specs/498-x/b.md\"); }\n";
     put(&dir, "rust/a/tests.rs", text);
@@ -211,6 +217,7 @@ fn a_test_s_made_up_files_are_left_and_its_comments_are_judged() {
 // A test that opens a feature or a task this repository has breaks when it moves, so its code is judged there.
 #[test]
 fn a_test_s_code_naming_a_real_feature_or_task_is_refused() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.number_not_path.
     let dir = started("spec-paths-real");
     put(
         &dir,
@@ -244,6 +251,7 @@ fn a_test_s_code_naming_a_real_feature_or_task_is_refused() {
 // moved whole bring none; a copy does.
 #[test]
 fn a_reference_moved_or_edited_around_is_not_new_and_a_copy_is() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.left_as_written.
     let dir = started("spec-paths-moved");
     put(
         &dir,
@@ -265,6 +273,7 @@ fn a_reference_moved_or_edited_around_is_not_new_and_a_copy_is() {
 // A path that changed by its folder alone is the same reference: a feature that closes moves, and its row of the md-size baseline with it.
 #[test]
 fn a_reference_that_follows_its_feature_to_another_folder_is_not_new() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.left_as_written.
     let dir = repo("spec-paths-shelved");
     put(&dir, "docs/a.md", "row: specs/open/features/001-old/a.md\n");
     commit(&dir);
@@ -287,6 +296,7 @@ fn a_reference_that_follows_its_feature_to_another_folder_is_not_new() {
 // Where the history brings this check in after the base, what was written before it is not asked for; a named base after it stands.
 #[test]
 fn what_was_written_before_the_check_stood_is_not_asked_for() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.left_as_written.
     let dir = started("spec-paths-began");
     put(&dir, "docs/b.md", "specs/002-before/spec.md\n");
     commit(&dir);
@@ -319,6 +329,7 @@ fn a_tree_with_no_base_reads_its_uncommitted_work_and_another_flag_is_a_usage() 
 // GM's words (`F498/request.md`) among them.
 #[test]
 fn the_lookup_reads_each_form_a_refusal_gives_in_both_layouts() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     use l7r_records::features::lookup::{path, At};
     for home in ["specs/498-x", "specs/open/features/498-x"] {
         let dir = started("spec-paths-read-back");

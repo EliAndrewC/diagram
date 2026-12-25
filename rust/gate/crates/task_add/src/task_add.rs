@@ -637,11 +637,13 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
 // How long a filing waits for another's lock, in seconds (GUESS, a knob: `L7R_TASK_ADD_LOCK_WAIT`). A filing holds it for up to two runs
 // of quick's checks, the slowest measured near 15 seconds, and for its own filing onto `staging` where it makes one, which was not
 // measured. The wait is meant to outlast these and still refuse a holder that hangs.
+// PROCESS: TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time
 const LOCK_WAIT_S: f64 = 120.0;
 
 // The feature's filing lock, held from the id's read to the filing's end: an `flock` in the git common directory, so that
 // every worktree of the clone waits on the same one. Where no repository stands it is under `<root>/.git`. After [`LOCK_WAIT_S`] the
 // filing is refused with nothing written, and the lock file is named.
+// PROCESS: TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time
 pub(crate) fn lock(root: &Path, d: &Path, env: Env) -> Result<std::fs::File, Reply> {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let path = common_dir(root)

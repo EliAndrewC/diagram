@@ -55,13 +55,10 @@
 {"file":"rust/gate/crates/lane/src/attribute.rs","name":"NAMED","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/lane/src/dispatch.rs","name":"SETTLE","kind":"rust","init":"std::time::Duration::from_secs(2)"}
 {"file":"rust/gate/crates/lane/src/dispatch/builder/tier.rs","name":"ENDED_MS","kind":"rust","init":"10_000"}
-{"file":"rust/gate/crates/lane/src/dispatch/reap.rs","name":"REAP_S","kind":"rust","init":"15.0 * 60.0"}
-{"file":"rust/gate/crates/lane/src/dispatch/reap.rs","name":"KILL_S","kind":"rust","init":"60.0"}
 {"file":"rust/gate/crates/lane/src/end/carry.rs","name":"TRIES","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/lane/src/end/carry/stands.rs","name":"NEAR","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/lane/src/halve.rs","name":"LANE_RETRY","kind":"rust","init":"0"}
 {"file":"rust/gate/crates/lane/src/lane/stop.rs","name":"WHY_CHARS","kind":"rust","init":"80"}
-{"file":"rust/gate/crates/lane/src/moot.rs","name":"SURVIVES","kind":"rust","init":"0.75"}
 {"file":"rust/gate/crates/lane/src/moot.rs","name":"NAMED","kind":"rust","init":"5"}
 {"file":"rust/gate/crates/lane/src/review.rs","name":"DIFF_CAP","kind":"rust","init":"40_000"}
 {"file":"rust/gate/crates/lane/src/runner.rs","name":"LANE_IDLE_S","kind":"rust","init":"3600.0"}
@@ -70,11 +67,9 @@
 {"file":"rust/gate/crates/lane/src/runner.rs","name":"TAKE_S","kind":"rust","init":"1.0"}
 {"file":"rust/gate/crates/lane/src/runner.rs","name":"STOP_WAIT_S","kind":"rust","init":"10.0"}
 {"file":"rust/gate/crates/lane/src/runner.rs","name":"KILL_WAIT_S","kind":"rust","init":"10.0"}
-{"file":"rust/gate/crates/lane/src/runner/check/revive.rs","name":"GRACE_S","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/lane/src/runner/clone_of.rs","name":"WAIT_S","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/fixup.rs","name":"NAMED","kind":"rust","init":"5"}
 {"file":"rust/gate/crates/lane/src/runner/run/fixup/head.rs","name":"CAP","kind":"rust","init":"8"}
-{"file":"rust/gate/crates/lane/src/runner/run/fixup/stuck.rs","name":"FIXUP_UNBUILT_S","kind":"rust","init":"45.0 * 60.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/gate_lock.rs","name":"GIT_DIR_WAIT_S","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/snapshot.rs","name":"HOLD_WAIT_S","kind":"rust","init":"3600.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/snapshot.rs","name":"HOLD_RECHECK_S","kind":"rust","init":"300.0"}
@@ -116,9 +111,6 @@
 {"file":"rust/gate/crates/measure/src/measure/fixup_builders.rs","name":"DAY_S","kind":"rust","init":"86_400.0"}
 {"file":"rust/gate/crates/measure/src/measure/fixup_builders/transcript.rs","name":"LAUNCH_S","kind":"rust","init":"300.0"}
 {"file":"rust/gate/crates/measure/src/measure/fresh_tally.rs","name":"FRESH_BASE","kind":"rust","init":"10_000"}
-{"file":"rust/gate/crates/measure/src/measure/handover.rs","name":"SECTION_LINES","kind":"rust","init":"150"}
-{"file":"rust/gate/crates/measure/src/measure/handover.rs","name":"GM_MESSAGES","kind":"rust","init":"30"}
-{"file":"rust/gate/crates/measure/src/measure/handover.rs","name":"MESSAGE_CHARS","kind":"rust","init":"2000"}
 {"file":"rust/gate/crates/measure/src/measure/holders.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
 {"file":"rust/gate/crates/measure/src/measure/holders.rs","name":"DEFAULT_SECS","kind":"rust","init":"2.0 * 86_400.0"}
 {"file":"rust/gate/crates/measure/src/measure/holders.rs","name":"SLACK","kind":"rust","init":"0.05"}
@@ -219,7 +211,6 @@
 {"file":"rust/gate/crates/research/src/verbatim/fetch.rs","name":"TIMEOUT","kind":"rust","init":"20"}
 {"file":"rust/gate/crates/research/src/verbatim/judge.rs","name":"NEAR","kind":"rust","init":"0.85"}
 {"file":"rust/gate/crates/reviews/src/reviews/checkpoint.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
-{"file":"rust/gate/crates/reviews/src/reviews/coverage.rs","name":"BUNDLE_ITEMS","kind":"rust","init":"8"}
 {"file":"rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs","name":"TRIES","kind":"rust","init":"5"}
 {"file":"rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs","name":"WAIT","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs","name":"LIVE","kind":"rust","init":"0.2"}
@@ -236,8 +227,6 @@
 {"file":"rust/gate/crates/rustc/src/rustc/failed.rs","name":"PANIC_LINES","kind":"rust","init":"8"}
 {"file":"rust/gate/crates/rustc/src/rustc/left.rs","name":"SIGKILL","kind":"rust","init":"9"}
 {"file":"rust/gate/crates/rustc/src/rustc/lint/wide.rs","name":"WIDTH","kind":"rust","init":"0"}
-{"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"CEILING_S","kind":"rust","init":"1800"}
-{"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"SAY_EVERY","kind":"rust","init":"Duration::from_secs(30)"}
 {"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"POLL","kind":"rust","init":"Duration::from_millis(500)"}
 {"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"MUTEX_S","kind":"rust","init":"10.0"}
 {"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"SERIAL","kind":"rust","init":"std::sync::atomic::AtomicU64::new(0)"}
@@ -271,8 +260,6 @@
 {"file":"rust/gate/crates/task/src/phase_sources.rs","name":"ALLOW_MINUTES","kind":"rust","init":"10"}
 {"file":"rust/gate/crates/task/src/research_boxes.rs","name":"QUOTE_BOX_FROM","kind":"rust","init":"194"}
 {"file":"rust/gate/crates/task/src/research_boxes.rs","name":"APPLICABILITY_BOX_FROM","kind":"rust","init":"211"}
-{"file":"rust/gate/crates/task/src/task_add.rs","name":"LOCK_WAIT_S","kind":"rust","init":"120.0"}
-{"file":"rust/gate/crates/task/src/task_add/fold.rs","name":"MOST","kind":"rust","init":"5"}
 {"file":"rust/gate/crates/task/src/task_add/in_flight.rs","name":"WAIT_S","kind":"rust","init":"900.0"}
 {"file":"rust/gate/crates/task/src/task_add/trivial.rs","name":"HEAD","kind":"rust","init":"140"}
 {"file":"rust/gate/crates/tree/src/measure/ratchet.rs","name":"CALIBRATION_N","kind":"rust","init":"300_000_000"}

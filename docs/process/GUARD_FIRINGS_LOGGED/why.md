@@ -14,8 +14,8 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
 - `rule_named`: several guards enforce more than one thing, and a guard's count cannot say which rule carries the cost; a rule is
   what a later change acts on. A fault of the code: a branch that gives no rule is recorded under its event's name, so its entry
   names none.
-- `one_file_each`: several sessions write at once, and a file of its own lets each write without the others. Two entries in one
-  microsecond are both kept, the later at the next free microsecond.
+- `one_file_each`: this log is outside git and meets no merge; what it shares with the pointed-to rule's logs is several sessions
+  writing at once. Two entries in one microsecond are both kept, the later at the next free microsecond.
 - `log_on_host`: a guard fires for commands that name no tree, and one place holds them all. The host packs each day before
   today into `archive/` and deletes what is older than 30 days, so a question about an older time has no answer here; no source
   gives a reason for the 30. The census and the listing read the archives beside today's entries.

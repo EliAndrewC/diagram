@@ -327,6 +327,7 @@ fn measured(name: &str, path: &Path, problems: &mut Vec<String>) {
     }
 }
 
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed
 // The triggers, which say when the decision is measured again: one or more, each of the four kinds in its form.
 fn triggers(name: &str, v: &Value, problems: &mut Vec<String>) {
     let list = v.get("triggers").and_then(Value::as_array);

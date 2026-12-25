@@ -56,3 +56,13 @@
 - **Rejected**: the next quote wherever it stands: past the end of a command it takes in the next one, and would refuse a substitution
   there that is meant to run.
 - **Reopens**: a comment over several lines refused though nothing in it runs.
+
+## 2026-12-25: a comment is found wherever in its recipe it stands (524 T91)
+
+- **Weighed**: how to find a comment that does not open its line: a pattern for `: "` after a separator, or a walk of the command by
+  the shell's quoting.
+- **Taken**: the walk. `comment_runs_nothing` and `tree_scanned` read each `: "..."` that stands where the shell looks for a command:
+  behind make's prefixes, after a separator, a word such as `then` or an assignment, inside `$$( )`, in a recipe on its target's own
+  line, and on each line of a `define`, tabbed or not, since a recipe can use one whole. Both rules stand as decided; the code now follows them.
+- **Rejected**: the pattern: it cannot tell a comment from `; : "` inside quotes or after a `#`, which `safe_forms_pass` lets through.
+- **Reopens**: a quoted `: "` refused as a comment, or a comment that runs a command from a place the walk passes over.

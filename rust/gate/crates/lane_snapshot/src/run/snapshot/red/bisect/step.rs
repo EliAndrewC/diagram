@@ -161,6 +161,7 @@ impl<'a> Replay<'a> {
     // earliest repair's hand-in, because the last change may only have mended what the repair laid; where none is a repair, it is
     // the last change. Where this reads wrong, the next search puts it right: an ejected repair makes no chain any more, so the
     // cuts run through its commits.
+    // PROCESS: RED_BATCH_SEARCH.chain_red_read_on_repair
     fn blamed(&self, from: usize, found: usize) -> Option<&'a String> {
         let d = self.d;
         let open = |k: usize| {
@@ -238,6 +239,7 @@ pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Result<Out,
 // The cuts a split may take: the prefix lengths of a chain of `n` commits, ascending, that cut no repair chain of `chains`
 // ([`super::chains`] says why). A prefix of length `k` ends at place `k - 1`, so it cuts a chain that starts before `k` and ends at
 // or past it. The whole, `n`, is always one.
+// PROCESS: RED_BATCH_SEARCH.cut_at_chain_ends
 pub(in crate::run) fn cuts(n: usize, chains: &[Chain]) -> Vec<usize> {
     let inside = |k: usize| chains.iter().any(|c| c.first < k && k <= c.last);
     (1..=n).filter(|&k| k == n || !inside(k)).collect()

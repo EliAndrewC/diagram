@@ -20,6 +20,7 @@ fn switch(clone: &Path, to: &str) {
     .unwrap();
 }
 
+// Asserts VALIDATION_STOPS_APART.batch_parked.
 #[test]
 fn validation_off_parks_the_open_batch_at_the_start_and_on_again_resumes_it() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-validation");

@@ -195,6 +195,7 @@ fn the_ledger_is_read_row_by_row_and_a_bad_line_named() {
     );
 }
 
+// Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
 #[test]
 fn the_covered_items_are_chosen_and_a_named_one_must_be_covered() {
     let mut all = rows(LEDGER_TEXT).unwrap();
@@ -218,6 +219,7 @@ fn the_covered_items_are_chosen_and_a_named_one_must_be_covered() {
         .contains("is split"));
 }
 
+// Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
 #[test]
 fn two_covered_items_and_a_stand_in_ident_bundle_together() {
     let d = world("cov-bundle");
@@ -273,6 +275,7 @@ fn an_item_in_a_part_of_the_notes_is_bundled_with_its_words() {
     assert!(md.contains("UNDER: ### Third message"), "{md}");
 }
 
+// Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
 #[test]
 fn items_past_a_bundles_size_go_to_the_next_bundle() {
     let d = world("cov-many");
@@ -345,6 +348,7 @@ fn rulings(d: &Path) -> Vec<Value> {
         .collect()
 }
 
+// Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
 #[test]
 fn recorded_rulings_take_cr_001_and_cr_002_in_order_and_the_next_run_goes_on() {
     let d = world("cov-record");
@@ -379,6 +383,7 @@ fn recorded_rulings_take_cr_001_and_cr_002_in_order_and_the_next_run_goes_on() {
     assert_eq!(rulings(&d)[3]["concerns"], serde_json::json!([]));
 }
 
+// Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
 #[test]
 fn a_bad_reply_is_refused_whole_and_nothing_written() {
     let d = world("cov-refuse");
@@ -455,6 +460,7 @@ fn a_rulings_file_with_no_last_newline_is_appended_on_a_line_of_its_own() {
     assert!(text.starts_with("{\"id\": \"CR-007\"}\nnot json\n{\"id\": \"CR-008\""));
 }
 
+// Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
 #[test]
 fn the_commands_bundle_in_a_repository_and_record_a_saved_reply() {
     let d = world("cov-cli");
@@ -533,6 +539,7 @@ fn pointed() -> String {
     )
 }
 
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
 #[test]
 fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
     let d = dir("cov-pointer");
@@ -549,6 +556,7 @@ fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
     assert_eq!(got.text.unwrap(), words("RN-001"));
 }
 
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
 #[test]
 fn a_pointer_that_finds_no_words_says_why() {
     let d = dir("cov-pointer-none");

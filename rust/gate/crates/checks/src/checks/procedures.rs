@@ -11,6 +11,7 @@ use super::Outcome;
 pub(super) const USAGE_LOG_TOOL: &str = "check-procedures";
 const USAGE: &str = "usage: l7r-gate check procedures [ROOT]\n";
 
+// PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review
 pub(super) fn cli(args: &[String]) -> Outcome {
     if args.len() > 1 || args.first().is_some_and(|a| a.starts_with("--")) {
         return Outcome::usage(USAGE);

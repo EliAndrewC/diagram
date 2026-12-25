@@ -9,6 +9,8 @@
 // A test thread with no such repository asks the real git. A subcommand not known here goes to the real git where it is started through
 // `spawn` ([`output`]). A command or option not known here panics, so a new question is never answered wrongly. `tests/e2e.rs` and
 // the files beside it run scripts of these commands on both and compare each answer, and `rust/gate/crates/task_tree/src/told/tests.rs` two more on a pool's layout.
+// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started
+// PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;

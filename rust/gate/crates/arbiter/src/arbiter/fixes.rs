@@ -37,6 +37,7 @@ pub(super) struct Landing {
 //
 // It refuses what `fix done ... --landing` refuses, except files not committed. It also refuses a task already ticked, and a ruling
 // whose feature directory stands in the clone alone.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_state_in_tracked_row
 pub fn pend_at_hand_in(
     root: &Rooted,
     trigger: &str,

@@ -33,6 +33,7 @@ pub(super) const BY_ROW: &str = "each row kept once";
 pub(super) const UNION: &str = "git's union";
 
 // Those of `paths` that `.gitattributes` gives git's union merge.
+// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union
 pub fn unions(root: &Path, paths: &[&String]) -> Result<HashSet<String>, String> {
     if paths.is_empty() {
         return Ok(HashSet::new());
@@ -165,6 +166,7 @@ pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
 // staged; each part written, with why. The carry's rules ask it once every conflict is resolved, and the filing's one writer
 // (`rust/gate/crates/land_filing/src/file_staged/settled.rs`) asks it for a merge a pull made: a driver ([`driver`]) may write its own path
 // alone, so it rolls nothing.
+// PROCESS: MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge
 pub fn rolled(root: &Path, paths: &[&str]) -> Result<Vec<String>, String> {
     use l7r_records::ledger::folder;
     let mut done = Vec::new();

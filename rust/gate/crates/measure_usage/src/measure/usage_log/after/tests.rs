@@ -63,6 +63,7 @@ impl World {
     }
 }
 
+// Asserts TASK_USAGE_LOGGED.later_work_its_own_line.
 #[test]
 fn the_work_after_a_hand_in_is_a_line_of_its_own_once_it_stands_still() {
     let w = World::new("usage-after");
@@ -130,6 +131,7 @@ fn the_work_after_a_hand_in_is_a_line_of_its_own_once_it_stands_still() {
     assert_eq!(w.sweep(NOW + 5000).len(), 1);
 }
 
+// Asserts TASK_USAGE_LOGGED.later_work_its_own_line.
 #[test]
 fn a_repair_names_the_tasks_its_lane_entry_names() {
     let w = World::new("usage-after-repair");
@@ -156,6 +158,7 @@ fn a_repair_names_the_tasks_its_lane_entry_names() {
     assert!(lines[1].get("for").is_none());
 }
 
+// Asserts TASK_USAGE_LOGGED.filled_and_marked.
 #[test]
 fn the_tasks_with_no_line_or_none_of_what_they_went_on_are_filled_in_once() {
     let w = World::new("usage-fill");
@@ -221,6 +224,7 @@ fn the_tasks_with_no_line_or_none_of_what_they_went_on_are_filled_in_once() {
     assert_eq!(logged(&w.common).len(), 7);
 }
 
+// Asserts TASK_USAGE_LOGGED.filled_and_marked.
 #[test]
 fn the_command_says_what_it_filled_in_and_refuses_what_it_cannot() {
     let w = World::new("usage-fill-cli");
@@ -260,6 +264,7 @@ fn the_command_says_what_it_filled_in_and_refuses_what_it_cannot() {
 }
 
 // A hand-in the session ran for a builder: its output cut, its commit on `staging` the proof.
+// Asserts TASK_USAGE_LOGGED.filled_and_marked.
 #[test]
 fn a_task_a_session_handed_in_is_filled_in_at_its_commit() {
     let w = World::new("usage-fill-elsewhere");

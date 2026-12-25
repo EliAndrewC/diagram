@@ -33,10 +33,10 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   a builder's hand-in nor the landing lane can make.
 - `conflict_ruled_or_stopped`: a wrong merge of code is worse than a stop, so any other conflict stops even where a person could
   merge it. Tasks built side by side meet most where both added lines at one place of the task list, and both are wanted. The
-  code does more than the rule, a fault that is filed: it also resolves conflicts in plans, the GM's requests, generated files,
-  prose, whole blocks added at one place and line-per-record files, and settles a ticked task line against an edit of it. The
-  opening comment of `rust/gate/crates/land_carry/src/carry.rs` lists every case. So a carry can end with such a file merged where the
-  rule would stop; its last line names each file it resolved and how. After a stop, resolve the files it names, `git add` them
+  code does more than the rule, a fault that is filed: it also resolves other conflicts in plans, and conflicts in the
+  GM's requests, generated files, prose, whole blocks added at one place and line-per-record files, and settles a ticked task line
+  against an edit of it. The opening comment of `rust/gate/crates/land_carry/src/carry.rs` lists every case. So a carry can end with
+  such a file merged where the rule would stop; its last line names each file it resolved and how. After a stop, resolve the files it names, `git add` them
   and run the command it printed; until then `unfinished_refused` holds the landing.
 - `carry_verified`: exit 0 is a commit carried and verified or one HEAD already holds, 2 a refusal or a stop, 1 a failed check,
   which names each file that is missing. After exit 1 nothing is taken back: a pick that was committed stays in HEAD, and the ref
@@ -45,3 +45,33 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   by hand names what failed and prints no step. A file counts as held where HEAD already has the commit's change to it, or where
   the base deleted it and the resolution kept it deleted, since neither loses work. Spec files are left out of the question; no
   source says why. A hand-in's apply leaves its own paths staged by design.
+- `dropped_change_named`: `carry_verified` reads a file whose change is missing as dropped, and a right resolution can look the same
+  as a careless one that took the base's side whole. No reading of the lines tells them apart, so the one who resolved it names the
+  reason, and each name is checked:
+  - `MOVED=` is for code the base moved to another file, the change laid there. The file named must be one of the work's own and
+    the other must stand changed in the tree.
+  - `REVERTED=` is for code the base has taken out since the work began. The commit named must say it is a revert and must have taken out
+    a line that the work's change stands on. The refusal names such a revert itself; the change is then filed as a task, for the return
+    of the code it belongs to.
+  - `RULED=` is for a change the base already holds in a form of its own. The round arbiter's ruling must be `continue` or `accept`,
+    and only the files its own words name are waived, by their path or its last two components or more: the waiver is the arbiter's, not
+    the builder's. The commit's message names the ruling.
+
+  Every other check of the hand-in still runs. Without these ways through, such work could only be committed onto `staging` by hand,
+  past all of those checks. `make carry` takes none of the three. Files under `specs/` are left out as `carry_verified` leaves them out.
+- `archived_section_wins`: a tick archives a finished section on one branch while the other still holds it open, which is ordinary,
+  and a stop there holds every later merge of the two until a person settles it. The edit is kept where the section now stands.
+  It covers every merge of a plan by section: the carry, the hand-in, the filing, the promotion and the pull of `main`. The side whose
+  archive holds more copies of the heading archived it; with equal counts neither did, and the rule does not apply. A part that says
+  the same is left alone, and where both sides changed the words in one place the open side's stand, since that copy went on changing
+  after the tick. There is no escape. The merge still stops where no archive part holds the section, or one part holds its heading
+  over two different texts: mend the part, then merge again.
+- `branch_merges_ruled_alike`: git compares lines, and two task blocks are alike enough that it can lay one of them twice and report
+  no conflict; the doubled task id then holds `develop`. A tick beside a filing is a conflict to git though the two have nothing
+  to do with each other. So the tools' own merges ask by block and by section. Two different copies of one block are left, because
+  no rule can choose between two edits. It covers the merge under `staging` of what goes onto `develop`, a filing's lay onto
+  `develop` and the promotion's merge with the filings `develop` took meanwhile. A few other record files have a rule there (the
+  archive's index and parts, a `refs.json`, words or lines one side only added); code has none, and no source weighs one for it. An id that
+  a side already held twice is not this merge's doing and is left standing. There is no escape. The refusal names the path. A filing
+  that only adds is laid as an addition all the same, and one that waits needs nothing done. A promotion that reports a conflict is
+  tried again once `develop` moves, or passed by the next snapshot, which holds the filings.

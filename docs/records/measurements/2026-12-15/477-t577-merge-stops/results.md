@@ -2,16 +2,14 @@
 
 <!-- PROCESS: NONE -->
 
-The GM, 2026-12-15: "look at whatever things are our biggest source of merge conflicts and fix it, because I keep seeing that come
-up constantly and it's obviously costing a lot of time, turns, and tokens" - and on the span: "everything from overnight and
-throughout the day today". The span: 2026-12-15T00:00Z to 2026-12-16T00:00Z. It was measured at 2026-12-16T00:46Z by
-`stops.sh` (beside this file): `A=2026-12-15T00:00:00Z B=2026-12-16T00:00:00Z bash stops.sh`. The script read 384 transcripts
-and the lane's `lane.jsonl` and `repairs.jsonl` in the git common directory's `l7r-lane/`. Each stop below was then read in its
-transcript and classified by hand. Source reads that only print the messages' text (a grep of `file_staged.rs`, a guard-test
-listing) were dropped. Minutes are wall clock, from the first stop to the next successful `file-staged`, `handed in to the lane`
-or run-dispatch. Calls are the tool calls in that window. Tokens (the coordinator's alone) are the summed
-`cache_read_input_tokens` of its assistant messages in the window; across its 963 messages of the day the mean was 573k a
-message.
+The GM asked for it and set the span, `F477/request/02-2026-12-12-a-priority-the-tools-carry.md`, "2026-12-15: what causes our merge
+conflicts (477 T577)". The span: 2026-12-15T00:00Z to 2026-12-16T00:00Z. It was measured at 2026-12-16T00:46Z by `stops.sh` (beside
+this file): `A=2026-12-15T00:00:00Z B=2026-12-16T00:00:00Z bash stops.sh`. The script read 384 transcripts and the lane's
+`lane.jsonl` and `repairs.jsonl` in the git common directory's `l7r-lane/`. Each stop below was then read in its transcript and
+classified by hand. Source reads that only print the messages' text (a grep of `file_staged.rs`, a guard-test listing) were dropped.
+Minutes are wall clock, from the first stop to the next successful `file-staged`, `handed in to the lane` or run-dispatch. Calls are
+the tool calls in that window. Tokens (the coordinator's alone) are the summed `cache_read_input_tokens` of its assistant messages
+in the window; across its 963 messages of the day the mean was 573k a message.
 
 ## The count
 

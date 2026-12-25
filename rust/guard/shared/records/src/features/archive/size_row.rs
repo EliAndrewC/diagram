@@ -1,11 +1,13 @@
 // THE SIZE BASELINE'S ROW OF A FILE THE ARCHIVE REMOVES OR THAT MOVES WITH ITS FEATURE: a roll-over or fold that removes a file takes its row out of the md-size
 // baseline with it, because `l7r-gate check md-size` refuses a row that names no file in every change that touches a .md, so one
-// row left behind would refuse every filing until it was taken out by hand. A feature's directory moved ([`moved`]) takes its rows along.
+// row left behind would refuse every filing until it was taken out by hand. A row names a feature's file by its number (`F498/plan.md`), so
+// it stands wherever the feature does; one that names it by its path is taken along when the directory moves ([`moved`]).
 
 use std::path::Path;
 
 use serde_json::Value;
 
+use super::super::spec_dir;
 use super::io;
 
 // One row `{"file","bytes"}` for each .md file that may stand over the size bar, at the size it had when the check was armed.
@@ -35,7 +37,7 @@ pub(super) fn remove(path: &Path) -> Result<(), String> {
     let rel = path.strip_prefix(root).unwrap_or(path).to_string_lossy();
     let left: String = text
         .split_inclusive('\n')
-        .filter(|line| !names(line, &|file| file == rel))
+        .filter(|line| !names(line, &|file| spec_dir::names(file, &rel)))
         .collect();
     written(root, &text, &left)
 }
@@ -107,6 +109,14 @@ mod tests {
         remove(&gone).unwrap();
         assert_eq!(held(), rows);
         assert!(!gone.exists());
+        // a row that names it by its feature's number is its row too
+        std::fs::write(
+            &baseline,
+            all.replace("specs/476-x/plan-done", "F476/plan-done"),
+        )
+        .unwrap();
+        remove(&file("plan-done.md")).unwrap();
+        assert_eq!(held(), rows);
         std::fs::remove_file(&baseline).unwrap();
         remove(&file("plan.md")).unwrap();
         assert!(!baseline.exists());

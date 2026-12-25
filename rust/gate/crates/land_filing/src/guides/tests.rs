@@ -81,6 +81,7 @@ fn a_span_is_a_topic_only_where_it_names_a_path() {
 
 // An index with no parts table past the bar: its largest topic moves to a new part, a parts table made before its module table; a
 // row naming no path and the crate's own row stay; a row of the index's own topic is taken last.
+// Asserts MARKDOWN_SIZE_CAPPED.row_index_rolled_by_topic.
 #[test]
 fn an_index_with_no_parts_gets_a_table_and_its_largest_topic_moves() {
     let rows: String = (1..=6)
@@ -114,6 +115,7 @@ fn an_index_with_no_parts_gets_a_table_and_its_largest_topic_moves() {
 }
 
 // The index's own topics (`this file`'s spans) are moved last: a larger topic it claims stays while another can move.
+// Asserts MARKDOWN_SIZE_CAPPED.row_index_rolled_by_topic.
 #[test]
 fn the_index_own_topic_is_taken_last() {
     let rows: String = (1..=14)
@@ -128,6 +130,7 @@ fn the_index_own_topic_is_taken_last() {
 
 // A row of a topic a part claims moves there whatever the index's size - the longest claim winning - and a part past the bar sheds
 // its largest topic one component deeper as a new part, never all its rows.
+// Asserts MARKDOWN_SIZE_CAPPED.row_index_rolled_by_topic.
 #[test]
 fn a_claimed_row_moves_to_its_part_and_a_full_part_splits_deeper() {
     let parts = "| part | its rows |\n|---|---|\n| this file | every other row |\n| [`guide/01-run-rows.md`](guide/01-run-rows.md) | the runner (`runner/`) |\n| [`guide/02-unowned-rows.md`](guide/02-unowned-rows.md) | (`runner/run/unowned.rs`) |\n| [`guide/03-gone.md`](guide/03-gone.md) | (`gone/`) |\n";
@@ -177,6 +180,7 @@ fn a_claimed_row_moves_to_its_part_and_a_full_part_splits_deeper() {
 }
 
 // A part past the bar whose rows all name one module, an index whose rows name no path, and texts with no index are left whole.
+// Asserts MARKDOWN_SIZE_CAPPED.row_index_rolled_by_topic.
 #[test]
 fn what_no_move_can_bring_within_the_bar_is_left() {
     let one: String = (1..=24).map(|n| row("only.rs", n)).collect();
@@ -208,6 +212,7 @@ fn rows_put_into_a_text_with_no_table_make_one() {
 }
 
 // On a crate directory: the files written, the index first, nothing written where nothing moves or the crate holds no index.
+// Asserts MARKDOWN_SIZE_CAPPED.row_index_rolled_by_topic.
 #[test]
 fn a_crate_directory_rolls_in_place() {
     let dir = l7r_gate_core::ci::fixtures::scratch("guide-roll");

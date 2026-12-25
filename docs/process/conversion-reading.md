@@ -4,6 +4,8 @@ Load this file when: you run the process-decision conversion
 (`docs/process/procedures/process-decision-conversion.md`), before you read its first source. Its working checklist names this
 file at that step; the rules were moved here whole from it when it neared the 20,000-byte bar (500 T10).
 
+<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->
+
 Read less before you write (495 T61):
 
 - A source or test file: `grep -n`, then about 15 lines around each hit (a GUESS); whole only where a rule cannot be stated

@@ -19,7 +19,7 @@
 // EACH VERSION'S DIGESTS ARE KEPT ON DISK for the processes after (`history/index.rs`): a walk over a commit the index covers is a lookup,
 // and only the version a question returns is fetched for its text, where no earlier process kept that. So a process reads from git one
 // version to check the index by (the canary, [`History::load`]), the versions committed since the index last caught up, and the answers not
-// yet kept.
+// yet kept. The list of the versions is kept beside it, so of the history too only what came since is walked ([`History::changing`]).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -233,15 +233,15 @@ impl History {
         let key = (self.path.clone(), at.trim().to_owned());
         let listed = LISTS.with(|l| l.borrow().get(&key).cloned());
         let listed = listed.unwrap_or_else(|| {
-            let listed = Rc::new(self.list());
+            let listed = Rc::new(self.list(at.trim()));
             LISTS.with(|l| l.borrow_mut().insert(key, Rc::clone(&listed)));
             listed
         });
         *self.revisions.borrow_mut() = Some(listed);
     }
 
-    // (plan.md's commits at the reference, at each of its places, newest first; the first of them).
-    fn list(&self) -> (Vec<String>, String) {
+    // (plan.md's commits at the reference, the commit `at`, at each of its places, newest first; the first of them).
+    fn list(&self, at: &str) -> (Vec<String>, String) {
         let name = self.name();
         let mut rel = self
             .git(&["ls-files", "--full-name", "--", &name])
@@ -257,13 +257,42 @@ impl History {
             paths.push(from_top(place));
             paths.push(from_top(&beside(place, plan_parts::DIR)));
         }
-        let mut args = vec!["log", "--format=%H", &self.reference, "--"];
-        args.extend(paths.iter().map(String::as_str));
-        let revs = self.git(&args);
-        (
-            revs.split_whitespace().map(str::to_owned).collect(),
-            places.swap_remove(0),
-        )
+        (self.changing(at, &paths, &places[0]), places.swap_remove(0))
+    }
+
+    // The commits up to `at` that changed one of `paths`, newest first. That walks the repository's whole history, some seconds of it, so
+    // they are kept beside the index with the commit they were read at: a later reading asks git for what came since. Read whole again
+    // where `at` does not hold that commit, or the paths asked are others.
+    fn changing(&self, at: &str, paths: &[String], rel: &str) -> Vec<String> {
+        let log = |range: &str| {
+            let mut args = vec!["log", "--format=%H", range, "--"];
+            args.extend(paths.iter().map(String::as_str));
+            self.git(&args)
+        };
+        let file = self.git_dir().map(|d| index::file(&d, rel));
+        let file = file.map(|f| f.with_extension("revs"));
+        let kept = file.as_deref().map(std::fs::read_to_string);
+        let kept = kept.and_then(Result::ok).unwrap_or_default();
+        let asked = paths.join(" ");
+        let old = kept
+            .split_once('\n')
+            .and_then(|(head, old)| Some((head.strip_suffix(&asked)?.trim_end(), old)));
+        let grown = old.filter(|(was, _)| {
+            !was.is_empty() && (*was == at || self.git(&["merge-base", was, at]).trim() == *was)
+        });
+        let revs = match grown {
+            Some((was, old)) if was == at => old.to_owned(),
+            Some((was, old)) => log(&format!("{was}..{at}")) + old,
+            None => log(&self.reference),
+        };
+        // an empty list may be a git that failed, and is not kept
+        if let Some(file) = file.filter(|_| !at.is_empty() && !revs.is_empty()) {
+            let now = format!("{at} {asked}\n{revs}");
+            if now != kept {
+                index::put(&file, &now);
+            }
+        }
+        revs.split_whitespace().map(str::to_owned).collect()
     }
 
     // The index of `rel` this History reads: the thread's, loaded from the clone's git directory on its first use there.

@@ -23,7 +23,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open -->
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line -->
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.proposed_last -->
-- Open work lives in `specs/` only (feature 330: the old backlog directory became features). **A feature is filed only
+- Open work lives in `specs/` only, as features and standalone tasks ([part-1.md](part-1.md), "A standalone task or a feature"). **A feature is filed only
   with the GM's approval** (feature 377, GM 2026-10-10, `specs/377-feature-filing-needs-approval/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"): propose it in the turn's FINAL message, never only mid-stream, and prefer extending and reopening the
   feature the work came from over a new one. A session may reopen a feature to do work itself and close it again
   without asking; a reopen that LANDS open needs the approval too (amendment 1: the count of features with open work
@@ -63,14 +63,17 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   judged by the host's plan gate and its current CLEAR verdict, not an Approach block of its own. Refused at the tick: its own
   section filled in, the host's section not CLEAR, the host neither in the hand-in nor ticked. `make task-withdraw` still refuses
   a task whose code is carried; `make builder-done ALREADY_BUILT=` closes one whose commit is on `staging`, its box naming the commit (ticked with its section kept where that is filled in),
-  unless the newest such commit leaves the task open (`Leaves open:`) (519 T37).
+  unless the newest such commit leaves the task open (`Leaves open:`) (519 T37); a task moved from another
+  feature is asked under each id it had before too, by `specs/task-map.tsv` (493 T52).
 <!-- PROCESS: STATIC_RUNS_PER_TASK.count_from_landing -->
+<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave -->
 - **The two ways back out of a task** (feature 451 T359; 2026-11-26: `make land` refused T322, T323, T356 and T358 for their
   unfilled plan stubs, and a task started by mistake held every landing that carried its edits until its mark was moved by hand).
   `make task-withdraw F= T="<task(s)>" WHY="<two words or more>"` closes a FILED task found to be a duplicate or no defect, with no
   landing: its box is ticked with ` Withdrawn YYYY-MM-DD: <why>` appended to its line (a ticked box, so every reader of a closed
   task takes it and the next tick archives it), its unfilled plan stub leaves plan.md, and who and why go to the feature's event
-  log as a `TaskWithdrawn` line; it commits nothing and prints the paths it changed. It refuses, every reason together, a task
+  log as a `TaskWithdrawn` line; it commits nothing and prints the paths it changed. A real defect not worked now because its fix costs a
+  builder's time is neither: it is withdrawn only once it is kept whole on record, to be fixed later. It refuses, every reason together, a task
   started in any tree, already ticked, with a plan section filled in or reviewed, with a commit of its own since `origin/main`, with
   an open research box under its line, or the feature's last open box - each of those is a landing or a tick, not a withdrawal.
   `make task-unstart F= T=<task>` undoes a `make task-start` in THIS tree: the mark is removed and an `unstart` row appended to

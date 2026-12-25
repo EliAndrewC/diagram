@@ -44,6 +44,27 @@ fn a_reference_is_followed_through_every_move_that_names_it() {
     assert_eq!(follow(&moves, &r("489", "T241")), None);
 }
 
+// A task's earlier names are read back through every move, and a loop gives a task no name of its own.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
+#[test]
+fn a_task_s_earlier_names_are_read_back_through_every_move() {
+    let moves = parse(MAP_TEXT).unwrap();
+    let twice = [r("477", "T241"), r("489", "T07")];
+    assert_eq!(before(&moves, &r("491", "T2")), twice);
+    assert_eq!(before(&moves, &r("490", "T1")), [r("485", "T9a")]);
+    // moved on, or never moved to: none
+    assert!(before(&moves, &r("489", "T07")).is_empty());
+    assert!(before(&moves, &r("477", "T242")).is_empty());
+    let looped = parse("1 T1\t2 T1\td\n2 T1\t1 T1\td\n").unwrap();
+    assert_eq!(before(&looped, &r("2", "T1")), [r("1", "T1")]);
+    // as a commit names them, its own first, a standalone task's by its key
+    let lone = parse("8001 T1\tS9\td\nS7\t9001 T01\td\n").unwrap();
+    let to = [r("standalone", "S9"), r("8001", "T1")];
+    assert_eq!(ids(&lone, "standalone", "S9"), to);
+    let from = [r("9001", "T01"), r("standalone", "S7")];
+    assert_eq!(ids(&lone, "9001", "T01"), from);
+}
+
 // Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_loop_stops_the_walk_and_a_move_that_would_close_one_is_named() {

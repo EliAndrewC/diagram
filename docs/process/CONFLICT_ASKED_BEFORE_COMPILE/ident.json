@@ -1,0 +1,26 @@
+{
+  "label": "CONVENTION",
+  "summary": "A builder's work that conflicts with `staging`, or gets no answer whether it does, is refused before it compiles",
+  "values": [
+    {"name": "LIMIT", "value": 10, "date": "2026-12-23", "measurement": null, "at": "scripts/gates/meets-staging.sh:LIMIT"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a hand-in that passed where this refused, or STAGING_CONFLICT_OK taken in more than 5 of the last 50 landed tasks"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "scripts/gates/meets-staging.sh asks, limits and refuses, for make builder-checks, make rust-test and make crate-checks; rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs answers"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the sessions' transcripts read by grep and jq for the check's refusals and unanswered asks, and the guard log for its escapes, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": []
+}

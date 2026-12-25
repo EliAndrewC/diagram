@@ -387,6 +387,7 @@ fn the_pools_spare_trees_are_a_knob_of_the_record() {
 }
 
 // The size of the sampler's step up is a knob of the record, 0 (all the way) by default and where the record does not read.
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_size_of_a_step_up_is_a_knob_of_the_record() {
     let (t, common) = recorded("tiers-step-up", &json!({}));
@@ -549,6 +550,7 @@ fn the_session_is_restarted_only_where_the_record_says_on() {
 }
 
 // The read bar is the record's number, 8,000 bytes unset or unread, and 0 is no bar.
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn the_read_bar_is_the_record_s_bytes_and_0_is_none() {
     for (record, bar) in [
@@ -578,6 +580,8 @@ fn the_builder_account_is_the_record_s_word_and_inherit_unset() {
 
 // The archive searches and the research queues at once are the record's counts, one and three where it says none or does not
 // read.
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_one.
+// Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
 #[test]
 fn the_research_counts_are_the_record_s_and_their_defaults_unread() {
     let set = |name: &str, state: &str| json!({name: {"state": state}});

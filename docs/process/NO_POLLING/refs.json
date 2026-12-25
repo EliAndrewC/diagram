@@ -22,8 +22,20 @@
       "citation": "// PROCESS: `NO_POLLING.slow_waits`"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+      "citation": "// PROCESS: `NO_POLLING.review_waited_by_reply`"
+    },
+    {
       "file": "rust/gate/crates/tree/src/lock.rs",
       "citation": "// PROCESS: `NO_POLLING.make_waits_scoped`"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.review_waited_by_reply`"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/sleep.rs",
+      "citation": "// PROCESS: `NO_POLLING.review_waited_by_reply`"
     },
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
@@ -152,21 +164,28 @@
     {
       "file": "rust/guard/shared/lane/src/wait_for.rs",
       "citation": "// PROCESS: `NO_POLLING`"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: NO_POLLING.review_waited_by_reply -->"
     }
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-no-history.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
-    "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/history.md",
     "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/history.md",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/CLAUDE.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
@@ -200,10 +219,14 @@
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
     "rust/gate/crates/tree/src/lock.rs",
     "rust/gate/crates/tree/src/lock/tests.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/tests.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/sleep.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests/sleep.rs",
     "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
     "rust/guard/command_rules/src/guards/no_poll_hooks/leak.rs",
     "rust/guard/command_rules/src/guards/no_poll_hooks/leak/tests.rs",
@@ -216,6 +239,8 @@
     "rust/guard/shared/base/src/wait/tests.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
     "rust/guard/shared/paths/src/coordinator.rs",
+    "scripts/container/builder/common.md",
+    "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-coordinator-hooks.sh",
     "tests/hooks/test-no-poll-hooks.sh"
   ],
@@ -246,11 +271,23 @@
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
+      "name": "477 T407"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "477 T413"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
       "name": "481 T06"
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
       "name": "483 T33"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "528 T72"
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",
@@ -259,6 +296,22 @@
     {
       "file": "docs/process/NO_POLLING/ident.json",
       "name": "rust/gate/crates/tree/src/lock/tests.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/ident.json",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/tests.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/sleep.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests"
+    },
+    {
+      "file": "docs/process/NO_POLLING/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs"
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",
@@ -279,6 +332,14 @@
     {
       "file": "docs/process/NO_POLLING/ident.json",
       "name": "rust/guard/shared/lane/src/wait_for/tests.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/ident.json",
+      "name": "tests/hooks/test-builder-confine-hooks.sh"
+    },
+    {
+      "file": "docs/process/NO_POLLING/ident.json",
+      "name": "477 T413"
     },
     {
       "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
@@ -411,10 +472,6 @@
       "rule": "NO_POLLING.waiter_backgrounded"
     },
     {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
-      "rule": "NO_POLLING.waiter_backgrounded"
-    },
-    {
       "file": "docs/process/FINISHED_RUN_REPORTED/history.md",
       "rule": "NO_POLLING.busy_waits"
     },
@@ -471,12 +528,32 @@
       "rule": "NO_POLLING.slow_waits"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+      "rule": "NO_POLLING.review_waited_by_reply"
+    },
+    {
       "file": "rust/gate/crates/tree/src/lock.rs",
       "rule": "NO_POLLING.make_waits_scoped"
     },
     {
       "file": "rust/gate/crates/tree/src/lock/tests.rs",
       "rule": "NO_POLLING.make_waits_scoped"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/tests.rs",
+      "rule": "NO_POLLING.review_waited_by_reply"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks.rs",
+      "rule": "NO_POLLING.review_waited_by_reply"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/sleep.rs",
+      "rule": "NO_POLLING.review_waited_by_reply"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/sleep.rs",
+      "rule": "NO_POLLING.review_waited_by_reply"
     },
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
@@ -641,6 +718,14 @@
     {
       "file": "rust/guard/shared/base/src/wait/tests.rs",
       "rule": "NO_POLLING.periodic_reports"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "NO_POLLING.review_waited_by_reply"
+    },
+    {
+      "file": "tests/hooks/test-builder-confine-hooks.sh",
+      "rule": "NO_POLLING.review_waited_by_reply"
     },
     {
       "file": "tests/hooks/test-no-poll-hooks.sh",

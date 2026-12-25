@@ -233,7 +233,7 @@ pub fn await_reply(
 // # Errors
 //
 // The prior reply's file that cannot be read, or the reply's file that cannot be written.
-// PROCESS: GUESS
+// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped
 pub fn await_new_reply(
     out: &Path,
     reply: &Path,

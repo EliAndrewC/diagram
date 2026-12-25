@@ -1,11 +1,23 @@
-// A held feature's task: the hold read from the status paragraph, the engine task told from the sure non-engine one, and `HOLD_OK`.
+// A held feature's task: the hold read beside the pool, the engine task told from the sure non-engine one, and `HOLD_OK`.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_lane::pool_hold;
 
 use super::{engine_modules, holder, is_engine_task, refusal, task_lines};
 use crate::tests::{held_repo, root_of};
 
-const HELD: &str = "# F\n\n**Status**: Filed; ON HOLD from 2026-10-24\nuntil feature 9003 closes\n\n**Affects**: tooling\n";
+// The whole feature 9001 held in the pool of `tree` on the conditions `on`.
+fn hold(tree: &std::path::Path, key: &str, on: &[&str]) {
+    let on: Vec<String> = on.iter().map(|w| (*w).to_owned()).collect();
+    let common = tree.join(".git");
+    pool_hold::set_as(
+        &common,
+        &[key.to_owned()],
+        ("the claims work waits", "u"),
+        (None, &on),
+    )
+    .unwrap();
+}
 
 #[test]
 fn the_engine_s_module_names_are_read_from_the_tree() {
@@ -76,90 +88,43 @@ fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
     let tree = root_of(&dir);
     let d = tree.join("specs/9001-x");
     let ask = |task: &str, ok: &str| refusal(&tree, &d, task, None, ok).unwrap();
-    std::fs::remove_file(d.join("spec.md")).unwrap();
-    assert_eq!(holder(&d).unwrap(), None, "no spec, no hold");
-    assert_eq!(ask("T01", ""), "", "no hold in the status");
-    put(&d, "spec.md", HELD);
-    assert_eq!(ask("T01", ""), "", "the holder is not there");
-    put(
-        &tree,
-        "specs/9003-holder/spec.md",
-        "**Status**: In progress\n",
-    );
-    put(&tree, "specs/9003-holder/tasks.md", "- [ ] T01 a\n");
     put(
         &d,
         "tasks.md",
         "- [ ] T01 edit scripts/x\n- [ ] T02 edit l7r/y\n",
     );
-    assert_eq!(
-        ask("T01", "  "),
-        "task-start: REFUSED - 9001-x is ON HOLD until 9003-holder closes. T01 does not change the engine, so it may start with a reason: make task-start F=9001 T=T01 HOLD_OK=\"<why it cannot wait>\""
-    );
-    assert_eq!(ask("T01", "a reason"), "");
-    assert!(ask("T02", "a reason").contains("T02 changes the engine"));
-    // two holders, or a closed one, hold nothing
-    put(&tree, "specs/9003-other/x", "");
-    assert_eq!(ask("T02", ""), "");
-    std::fs::remove_dir_all(tree.join("specs/9003-other")).unwrap();
-    put(&tree, "specs/9003-holder/tasks.md", "- [x] T01 a\n");
     put(
-        &tree,
-        "specs/9003-holder/spec.md",
-        "**Status**: Done 2026-11-12\n",
+        &d,
+        "spec.md",
+        "**Status**: Filed; ON HOLD until feature 9003\n",
     );
-    assert_eq!(ask("T02", ""), "");
-    // a hold in the status paragraph's later line holds; one after the paragraph does not
     put(
         &tree,
         "specs/9003-holder/spec.md",
         "**Status**: In progress\n",
     );
     put(&tree, "specs/9003-holder/tasks.md", "- [ ] T01 a\n");
-    put(
-        &d,
-        "spec.md",
-        "**Status**: Filed\n\nON HOLD until feature 9003\n",
+    assert_eq!(ask("T01", ""), "", "a spec's words hold nothing");
+    // another feature's hold, or one of a single task, is not this feature's
+    hold(&tree, "9002", &["F9003"]);
+    hold(&tree, "9001 T02", &["F9003"]);
+    assert_eq!(ask("T02", ""), "");
+    hold(&tree, "9001", &["F9003"]);
+    assert_eq!(
+        ask("T01", "  "),
+        "task-start: REFUSED - 9001-x is ON HOLD until feature 9003 is done. T01 does not change the engine, so it may start with a reason: make task-start F=9001 T=T01 HOLD_OK=\"<why it cannot wait>\""
     );
-    assert_eq!(holder(&d).unwrap(), None);
-    put(
-        &d,
-        "spec.md",
-        "**Status**: Filed; ON HOLD\nuntil feature 9003",
-    );
-    assert_eq!(holder(&d).unwrap(), Some(tree.join("specs/9003-holder")));
-    put(&d, "spec.md", "**Status**: ON HOLD until feature 12\n");
-    assert_eq!(holder(&d).unwrap(), None);
-    // the holder's state unreadable raises
-    put(&d, "spec.md", HELD);
-    put(&tree, ".tooling/affects.json", "[");
-    assert!(holder(&d).is_err());
-    assert!(refusal(&tree, &d, "T01", None, "").is_err());
-}
-
-// The holder is found by its number wherever it stands: open in the other layout it holds, in the closed folder it does not.
-#[test]
-fn a_holder_in_the_new_layout_is_found_from_either() {
-    let dir = held_repo("moved");
-    let tree = root_of(&dir);
-    let by = "specs/open/features/9003-holder";
-    put(&tree, &format!("{by}/spec.md"), "**Status**: In progress\n");
-    put(&tree, &format!("{by}/tasks.md"), "- [ ] T01 a\n");
-    let (flat, moved) = (
-        tree.join("specs/9001-x"),
-        tree.join("specs/open/features/9002-y"),
-    );
-    for d in [&flat, &moved] {
-        put(d, "spec.md", HELD);
-        assert_eq!(holder(d).unwrap(), Some(tree.join(by)), "{d:?}");
-    }
+    assert_eq!(ask("T01", "a reason"), "");
+    assert!(ask("T02", "a reason").contains("T02 changes the engine"));
+    // the holder closed, nothing holds
     std::fs::create_dir_all(tree.join("specs/closed/features")).unwrap();
     std::fs::rename(
-        tree.join(by),
+        tree.join("specs/9003-holder"),
         tree.join("specs/closed/features/9003-holder"),
     )
     .unwrap();
-    for d in [&flat, &moved] {
-        assert_eq!(holder(d).unwrap(), None, "{d:?}");
-    }
+    assert_eq!((holder(&d), ask("T02", "")), (None, String::new()));
+    // with no condition, a command alone lifts it
+    hold(&tree, "9001", &[]);
+    assert!(ask("T01", "").contains("until make pool-hold CLEAR=1 TASKS=9001 lifts it."));
 }

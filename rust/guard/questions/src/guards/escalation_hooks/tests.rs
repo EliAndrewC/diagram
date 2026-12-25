@@ -658,6 +658,7 @@ fn a_line_not_utf8_is_read_for_its_words() {
 // A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS NAMED, ONCE: it becomes his the moment its last wait lands, and nothing else would
 // tell him. The Stop is refused once naming it, its question and `make gm-reviewed`; never again while it stays ready; a final message
 // that names it counts as telling him; `make gm-reviewed` takes it off, and a task ready afresh is named afresh.
+// Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
 #[test]
 fn a_gm_held_task_whose_waits_landed_is_named_once() {
     let d = world("gm-ready");
@@ -699,6 +700,7 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
 
 // The shell in the main checkout, whose files are behind, reads the coordinator's tree: a question he has answered there is not said,
 // and one open there alone is, once, whichever tree the next Stop stands in.
+// Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
 #[test]
 fn a_gm_held_task_is_read_in_the_coordinator_s_tree() {
     use l7r_base::builder_pool::{write, Tree, COORDINATOR};
