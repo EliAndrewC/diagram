@@ -25,3 +25,5 @@ The nine files of this queue (its two handoffs, these checks, its passes and the
 - `FOR A CORRECTION TASK`, 0367: its Qing section points to 0548's fees by the month, and says "in the accounts below" of payment by the year. No figure moved.
 - `FOR A CORRECTION TASK`, 0561 and 0562: the six leads are T06's.
 - Kazan's letter stays undated in 0561: the year 1836 is an inference no source states.
+- Checks on these changes, one round each: quote-check on 0367's changed paragraph, one finding (colleges' salaries), its edit applied; source-applicability on the three entries, all APPLICABLE-WITH-LIMITS, each with a limit added. NOT RUN: record-format on 0367, past its cap.
+- FOR A CORRECTION TASK, 0561 (another tree was editing it): the same Jiju was given an order for an Amida triad at 4 koku of rice in the 10th month of 1581, 「阿弥陀三尊代四石ニテ侍從申付」 (`tamonin-nikki-3`, frame 99, p. 180, read on the page image), some 80 carpenter's days at the 5 sho a day of 1584. It belongs beside his Amida of 15 sho; the entry does not say that the triad was painted.
