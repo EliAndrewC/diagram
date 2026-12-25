@@ -69,6 +69,22 @@ fn a_fixture_names_its_own_record_refusal_data_is_data_and_a_landed_spec_keeps_h
     assert!(run(&dir).stderr.contains("tests/y.py:1:"));
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart.
+#[test]
+fn the_label_scans_tests_name_their_own_record_and_the_scan_itself_does_not() {
+    let dir = repo("scan");
+    record(&dir);
+    let made_up = "\"research/questions/0300-other.html\"\n";
+    put(&dir, "rust/gate/crates/registry/src/scan/tests.rs", made_up);
+    commit(&dir);
+    assert_eq!(run(&dir).code, 0);
+    put(&dir, "rust/gate/crates/registry/src/scan.rs", made_up);
+    commit(&dir);
+    let refused = run(&dir).stderr;
+    assert!(refused.contains("registry/src/scan.rs:1:"), "{refused}");
+    assert!(!refused.contains("scan/tests.rs"), "{refused}");
+}
+
 // Asserts RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked.
 #[test]
 fn quotations_source_blocks_and_exempt_files_are_not_read() {

@@ -971,6 +971,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T71 (`l7r-gate check research-pointers` red on develop: found by the run of 2026-12-25 over the whole tree, this tree at 0ad38b8b00)": {
+   "sha256": "6f2918d586dac2d0b616843c19ba504b08bcf72e7c2c9bc9f049198eea8e1eec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "8c51d217e3885c3fff4108f6f175598e903d75003bc67f2ceff47a08b314b0fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1936,6 +1948,46 @@
      "summary": "Whether any of the past direct pushes carried a mechanism with no entry was not looked at",
      "class": "within",
      "why": "Said openly; the task line itself says found by reading, not seen to happen, and asks for no sweep of past pushes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T71 (`l7r-gate check research-pointers` red on develop: found by the run of 2026-12-25 over the whole tree, this tree at 0ad38b8b00)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T71-D1",
+     "summary": "List the one test file scan/tests.rs in FIXTURES, not the directory rust/gate/crates/registry/src/ the task line names",
+     "class": "within",
+     "why": "The task line is the session's wording, not the GM's, and FR-001 works a task as its line and plan section say. The false red is cleared all the same, and the check goes on reading the crate's own code, so the exemption is smaller than the one the line asked for."
+    },
+    {
+     "id": "T71-D2",
+     "summary": "Also mend docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md:35 by saying its retired-form example in words",
+     "class": "within",
+     "why": "The task is that the check is red on develop; the plan's run names this second line, and the row stays red without it. It carries out the task's purpose, mends the line instead of exempting it, and changes no rule."
+    },
+    {
+     "id": "T71-D3",
+     "summary": "No pointer check is added to the hand-in or to make builder-checks; the push table and the preflight go on asking before main",
+     "class": "within",
+     "why": "The task line asks only why the hand-in of 491 T30 passed, and the plan answers it with the commit and the mechanism. Nothing in the request or spec asks for a check at the hand-in, and by the plan's account the stage was already decided (516 T01) and main is still guarded."
+    },
+    {
+     "id": "T71-D4",
+     "summary": "One test: the listed test file passes with a made-up question, registry/src/scan.rs with the same line is refused",
+     "class": "within",
+     "why": "It tests both sides of D1, that the exemption works and that the check still catches a dead pointer beside it."
+    },
+    {
+     "id": "T71-D5",
+     "summary": "Done is the check, built from the tree's own code, exiting 0 over the whole tree; a red is recorded and the task set down, a claim that it cannot be done going to the arbiter",
+     "class": "within",
+     "why": "The measure of done is the fault the task names, gone over the whole tree; the red exit leaves the task open and drops nothing asked for."
     }
    ]
   }

@@ -32,7 +32,8 @@
 
 ## A quantity after a page's name (2026-10-25, commit dfc180399a)
 
-- **Weighed**: a rent of "buildings 220.5 monme" refused as the old pointer "buildings 220"; no task records it, the commit does.
+- **Weighed**: a rent of "buildings 220.5 monme" refused as an old page's name and number; no task records it, the
+  commit does.
 - **Taken**: a number with a decimal is a quantity (`retired_refused`).
 - **Reopens**: another quantity in prose read as a page's number.
 
