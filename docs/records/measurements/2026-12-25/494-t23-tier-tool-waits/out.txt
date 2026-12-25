@@ -1,0 +1,22 @@
+before: 15 snapshots; tool waits 20, 32.9 min (32.8 with overlaps once), 2.19 min a snapshot (2.19), max 362 s; tool builds 22, wait a build 90 s; cargo waits 0, 0.0 min
+before, to the fix: 18 snapshots; tool waits 42, 110.1 min (109.2 with overlaps once), 6.12 min a snapshot (6.06), max 1332 s; tool builds 48, wait a build 138 s; cargo waits 0, 0.0 min
+after, first 15: 15 snapshots; tool waits 36, 9.2 min (5.4 with overlaps once), 0.61 min a snapshot (0.36), max 49 s; tool builds 69, wait a build 8 s; cargo waits 0, 0.0 min
+after, to 494 T22: 356 snapshots; tool waits 257, 175.0 min (121.7 with overlaps once), 0.49 min a snapshot (0.34), max 592 s; tool builds 508, wait a build 21 s; cargo waits 332, 173.2 min
+later 2026-12-20: 134 snapshots; tool waits 238, 102.5 min (67.2 with overlaps once), 0.76 min a snapshot (0.50), max 151 s; tool builds 148, wait a build 42 s; cargo waits 1237, 359.5 min
+later 2026-12-22: 103 snapshots; tool waits 2, 0.1 min (0.1 with overlaps once), 0.00 min a snapshot (0.00), max 5 s; tool builds 2, wait a build 4 s; cargo waits 91, 63.0 min
+later 2026-12-23: 178 snapshots; tool waits 25, 16.1 min (16.1 with overlaps once), 0.09 min a snapshot (0.09), max 162 s; tool builds 33, wait a build 29 s; cargo waits 224, 206.0 min
+later 2026-12-24: 129 snapshots; tool waits 15, 13.4 min (13.4 with overlaps once), 0.10 min a snapshot (0.10), max 211 s; tool builds 30, wait a build 27 s; cargo waits 109, 58.7 min
+killed pre-warm builds, all: 84, 51.0 min, median 26 s, max 197 s, first 2026-12-17T13:59:57.831Z last 2026-12-20T09:13:20.341Z; 82 with a wait of the check or land tree at the kill
+killed pre-warm builds, to 494 T22: 78, 47.8 min, median 29 s, max 197 s, first 2026-12-17T13:59:57.831Z last 2026-12-20T04:11:14.935Z; 76 with a wait of the check or land tree at the kill
+link heals 2026-12-17T09:07:43Z to the last pre-warm: 11
+  2026-12-17T11:37:27.282Z b1 T652 ['rust/gate/crates/lane'] 388 s kills in the tree in the 24 h before: []
+  2026-12-17T13:00:54.106Z b4 T640 ['rust/gate/crates/lane'] 242 s kills in the tree in the 24 h before: []
+  2026-12-18T21:22:27.008Z b4 T35 ['rust/guard'] 299 s kills in the tree in the 24 h before: [('12-18T04:11', 'rust/gate/crates/land'), ('12-18T04:19', 'rust/guard/shared'), ('12-18T04:27', 'rust/gate/crates/plan'), ('12-18T04:27', 'rust/gate/crates/plan'), ('12-18T05:58', 'rust/gate/crates/research'), ('12-18T16:26', 'rust/guard/shared'), ('12-18T17:18', 'rust/guard/shared'), ('12-18T17:25', 'rust/browser')]
+  2026-12-19T21:55:27.649Z b7 T07 ['rust/guard'] 296 s kills in the tree in the 24 h before: [('12-18T23:06', 'rust/guard/shared'), ('12-19T01:48', 'rust/gate/crates/land'), ('12-19T01:52', 'rust/gate/crates/land'), ('12-19T01:53', 'rust/gate/crates/land'), ('12-19T03:36', 'rust/guard'), ('12-19T05:28', 'rust/embed'), ('12-19T05:31', 'rust/guard/shared/records'), ('12-19T10:16', 'rust/guard/shared/base'), ('12-19T10:31', 'rust/embed')]
+  2026-12-21T11:14:54.847Z b3 T29 ['rust/guard/session'] 140 s kills in the tree in the 24 h before: []
+  2026-12-21T13:40:24.811Z b2 T75 ['rust/guard/session'] 79 s kills in the tree in the 24 h before: []
+  2026-12-22T00:32:50.558Z b3 T45 ['rust/guard/run_state'] 454 s kills in the tree in the 24 h before: []
+  2026-12-22T14:31:05.598Z b1 T89 ['rust/guard/session'] 161 s kills in the tree in the 24 h before: []
+  2026-12-22T14:47:34.060Z b3 T05 ['rust/guard/run_state'] 226 s kills in the tree in the 24 h before: []
+  2026-12-22T16:19:02.762Z b2 T97 ['rust/guard/tree_rules'] 50 s kills in the tree in the 24 h before: []
+  2026-12-23T02:00:03.207Z b3 T05 ['rust/guard/session'] 1299 s kills in the tree in the 24 h before: []

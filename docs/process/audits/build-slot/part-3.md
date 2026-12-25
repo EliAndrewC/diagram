@@ -52,6 +52,11 @@ once). Falsifier: 477 T713's after half - the tier's tool-build slot-wait minute
 or a `link-heal` Phase line after a yielded pre-warm build costing a builder more than the wait it freed; either sends the yield
 back to never-cut, the critical take staying.
 
+The after half, measured 2026-12-25 (494 T23, `docs/records/measurements/2026-12-25/494-t23-tier-tool-waits/results.md`): 0.49 min a
+snapshot over 356 snapshots, against 2.19, and 21 s a tool build against 90. The tier's cargo calls waited 0.49 min a snapshot, none
+before. 78 pre-warm builds were killed, 47.8 min of compiling beside the work, and no link repair traces to one. The falsifier is not met:
+the critical take stays. The yield went with the pre-warm itself (519 T77, 2026-12-24).
+
 ## The builders' tool builds (489 T62, measured 2026-12-18)
 
 `docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`: 251 tool builds in builders' trees over 18.3 h took
