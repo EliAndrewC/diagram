@@ -201,9 +201,21 @@ fn problems(crates: &BTreeMap<String, Crate>) -> Vec<String> {
     out
 }
 
-// THE ONE PLACE THAT ASKS THE COMPILER WHETHER THE TESTS' FEATURE IS OFF. A builder's own program is built with it on (`program.rs`), so
-// code that is a program's only where it is off would leave that program judging as a test does: no delta base, no pending message.
-const PROGRAM: &str = "rust/gate/crates/core/src/program.rs";
+// THE ONE PLACE EACH OF THE TESTS' FEATURES IS ASKED OF THE COMPILER TO BE OFF: the feature, the place, and what tells the two apart at run
+// time. A builder's own program is built with them on (`program.rs`, and the guard's `env.rs`, S160), so code that is a program's only where
+// one is off would leave that program judging as a test does: no delta base, no pending message, a guard with no environment.
+const TOLD_APART: [(&str, &str, &str); 2] = [
+    (
+        "testkit",
+        "rust/gate/crates/core/src/program.rs",
+        "`l7r_gate_core::program::real()` or `env()`",
+    ),
+    (
+        "test-env",
+        "rust/guard/shared/base/src/env.rs",
+        "`l7r_base::env::real()` or `opt()`",
+    ),
+];
 
 // Each source under `root/rust` that says so elsewhere, with the mend.
 fn asked_of_the_compiler(root: &Path) -> Vec<String> {
@@ -214,17 +226,19 @@ fn asked_of_the_compiler(root: &Path) -> Vec<String> {
             .unwrap_or(&path)
             .display()
             .to_string();
-        if name == PROGRAM {
-            continue;
-        }
         let text = std::fs::read_to_string(&path).unwrap_or_default();
         for (at, line) in text.lines().enumerate() {
             let line = line.trim();
-            if line.starts_with("#[cfg(not(") && line.contains("feature = \"testkit\"") {
-                bad.push(format!(
-                    "{name}:{}: code for programs alone is told from a test's at run time, by `l7r_gate_core::program::real()` or `env()`: a builder's own program is built with `testkit` on and would lack this",
-                    at + 1
-                ));
+            if !line.starts_with("#[cfg(not(") {
+                continue;
+            }
+            for (feature, place, by) in TOLD_APART {
+                if name != place && line.contains(&format!("feature = \"{feature}\"")) {
+                    bad.push(format!(
+                        "{name}:{}: code for programs alone is told from a test's at run time, by {by}: a builder's own program is built with `{feature}` on and would lack this",
+                        at + 1
+                    ));
+                }
             }
         }
     }
@@ -334,8 +348,12 @@ mod tests {
     fn code_a_program_alone_has_is_refused_but_where_the_two_are_told_apart() {
         let root = l7r_base::tempdir::TempDir::new("feature-sets-apart");
         let off = "#[cfg(not(any(test, feature = \"testkit\")))]\nfn a() {}\n";
+        let env_off = "#[cfg(not(any(test, feature = \"test-env\")))]\nfn a() {}\n";
+        let (program, env) = (TOLD_APART[0].1, TOLD_APART[1].1);
         for (name, text) in [
-            (PROGRAM, off),
+            (program, off),
+            (env, env_off),
+            ("rust/guard/c.rs", env_off),
             ("rust/gate/a.rs", off),
             ("rust/gate/notes.md", off),
             (
@@ -348,8 +366,13 @@ mod tests {
             std::fs::write(path, text).unwrap();
         }
         let bad = asked_of_the_compiler(&root);
-        assert_eq!(bad.len(), 1, "{bad:#?}");
-        assert!(bad[0].starts_with("rust/gate/a.rs:1: "));
+        assert_eq!(bad.len(), 2, "{bad:#?}");
+        for (at, by) in [
+            ("rust/gate/a.rs:1: ", "l7r_gate_core::program::real()"),
+            ("rust/guard/c.rs:1: ", "l7r_base::env::real()"),
+        ] {
+            assert!(bad.iter().any(|b| b.starts_with(at) && b.contains(by)));
+        }
         assert!(scan(&root).contains(&bad[0]));
     }
 }

@@ -235,10 +235,13 @@ pub fn fire(
 
 // PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart
 // The tests' guard log: one directory for the whole crate, set once before any test logs. Were each module to set its own, it
-// would race another's read of the variable.
+// would race another's read of the variable. Nothing in a program, which logs where its environment says (`env::real`).
 #[cfg(any(test, feature = "test-env"))]
 pub fn quiet() {
     static ONCE: std::sync::Once = std::sync::Once::new();
+    if crate::env::real() {
+        return;
+    }
     // the process's shared directory (`beside_binary`): nothing set once for a whole process is ever dropped, so nothing would
     // remove it; it therefore lives in the run's own temp directory, which `make rust-test` removes whole when the run ends
     ONCE.call_once(|| {

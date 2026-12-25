@@ -982,3 +982,16 @@ mod e2e {
         assert_eq!(why(moves(&root)), why(real));
     }
 }
+
+// A call that names no `cwd` is in the process's directory where the guard runs, a builder's own guard built as the tests are among
+// them; in a test it is in the thread's own `PWD`, or nowhere.
+#[test]
+fn a_call_with_no_cwd_is_where_the_program_runs_and_nowhere_in_a_test() {
+    let call = json!({"tool_name": "Bash"});
+    let here = std::env::current_dir().unwrap();
+    assert_eq!(super::cwd_of(&call), "/nonexistent-l7r-test-cwd");
+    assert_eq!(
+        l7r_base::env::as_program(|| super::cwd_of(&call)),
+        here.to_string_lossy()
+    );
+}

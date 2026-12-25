@@ -276,6 +276,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S160 (a builder's own guard was compiled apart from the tree's tests)": {
+   "sha256": "8e7a5f1f40e347cf5a820a334315da054b31664a5b0254e54b9b8ebfc1b17c52",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S160 Approach (checklist part A)": {
+   "sha256": "9ea30a388fbcc776a1206360a42ad902322581fc0186806ef2625bf17ab846b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2085,6 +2097,70 @@
      "why": "A means of the asked comparison; design and cost are not fidelity findings."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S160 (a builder's own guard was compiled apart from the tree's tests)",
+    "### S160 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The guard's cheap build asks cargo for --bin l7r-guard --examples so the tests' features are on; no new command or step",
+     "class": "within",
+     "why": "The request names S134's way, building with the tests' features; this is how it is done for the guard."
+    },
+    {
+     "id": "D2",
+     "summary": "Only the cheap build changes; the tool build, the store and every other tree stay as they were",
+     "class": "within",
+     "why": "The request is about the cheap build alone."
+    },
+    {
+     "id": "D3",
+     "summary": "env::real() tells a program from a test at run time, main says started() first; a constant true without test-env",
+     "class": "within",
+     "why": "The request asks for a program told from a test at run time, and names env.rs."
+    },
+    {
+     "id": "D4",
+     "summary": "Three sites ask real(): env.rs, handle.rs and log::quiet; the other test-env sites (counters, test-only helpers, fixtures) and testkit's stand-ins are left",
+     "class": "within",
+     "why": "Covers both places the request names and one more; what is left is stated to change nothing the guard does, so no defect is left."
+    },
+    {
+     "id": "D5",
+     "summary": "The feature-sets scan refuses a new cfg(not(test-env)) outside env.rs",
+     "class": "within",
+     "why": "Keeps the asked-for repair from being undone, as S134's scan does for testkit; it takes nothing from the request."
+    },
+    {
+     "id": "D6",
+     "summary": "The search, browser and engine programs are left alone, as they build on neither feature",
+     "class": "within",
+     "why": "The request is the guard's build; the fault is not in the others."
+    },
+    {
+     "id": "D7",
+     "summary": "An edit of l7r_base still compiles all above it, once, for tests and guard together",
+     "class": "within",
+     "why": "The request is the second compile beside the test build; that one is removed, and the first was never asked about."
+    },
+    {
+     "id": "D8",
+     "summary": "Two process rules restated to say how the guard is built and to name both features",
+     "class": "within",
+     "why": "Records the change asked for."
+    },
+    {
+     "id": "D9",
+     "summary": "Done is an own build after the tests' build with its rebuilt list and seconds, plus a guard suite run on that guard",
+     "class": "within",
+     "why": "Measures the outcome the request names, and that the guard so built still works."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2655,6 +2731,68 @@
      "summary": "The rule for what a line says is written a second time in awk, at one reading of the files per build start",
      "class": "within",
      "why": "A means of the asked comparison; design and cost are not fidelity findings."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S160": {
+   "section_sha256": "05805057a9b327e0d529715c2134db2a6a0780a511f02243be51e284fc337f83",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The guard's cheap build asks cargo for --bin l7r-guard --examples so the tests' features are on; no new command or step",
+     "class": "within",
+     "why": "The request names S134's way, building with the tests' features; this is how it is done for the guard."
+    },
+    {
+     "id": "D2",
+     "summary": "Only the cheap build changes; the tool build, the store and every other tree stay as they were",
+     "class": "within",
+     "why": "The request is about the cheap build alone."
+    },
+    {
+     "id": "D3",
+     "summary": "env::real() tells a program from a test at run time, main says started() first; a constant true without test-env",
+     "class": "within",
+     "why": "The request asks for a program told from a test at run time, and names env.rs."
+    },
+    {
+     "id": "D4",
+     "summary": "Three sites ask real(): env.rs, handle.rs and log::quiet; the other test-env sites (counters, test-only helpers, fixtures) and testkit's stand-ins are left",
+     "class": "within",
+     "why": "Covers both places the request names and one more; what is left is stated to change nothing the guard does, so no defect is left."
+    },
+    {
+     "id": "D5",
+     "summary": "The feature-sets scan refuses a new cfg(not(test-env)) outside env.rs",
+     "class": "within",
+     "why": "Keeps the asked-for repair from being undone, as S134's scan does for testkit; it takes nothing from the request."
+    },
+    {
+     "id": "D6",
+     "summary": "The search, browser and engine programs are left alone, as they build on neither feature",
+     "class": "within",
+     "why": "The request is the guard's build; the fault is not in the others."
+    },
+    {
+     "id": "D7",
+     "summary": "An edit of l7r_base still compiles all above it, once, for tests and guard together",
+     "class": "within",
+     "why": "The request is the second compile beside the test build; that one is removed, and the first was never asked about."
+    },
+    {
+     "id": "D8",
+     "summary": "Two process rules restated to say how the guard is built and to name both features",
+     "class": "within",
+     "why": "Records the change asked for."
+    },
+    {
+     "id": "D9",
+     "summary": "Done is an own build after the tests' build with its rebuilt list and seconds, plus a guard suite run on that guard",
+     "class": "within",
+     "why": "Measures the outcome the request names, and that the guard so built still works."
     }
    ],
    "verdict": "CLEAR"

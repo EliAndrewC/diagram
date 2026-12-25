@@ -61,12 +61,14 @@ L7R_GUARD_PRINT_FRESH=1 guard > /dev/null
 is "its own build failed: the next call still runs the kept guard" "l7r_guard,kept l7r-guard w" "$(cat "$TMP/built"),$(guard w)"
 cat > "$TMP/cargo-ok" <<'EOC'
 #!/usr/bin/env bash
-echo "$2 $3" >> "$CARGO_TARGET_DIR/asked"; mkdir -p "$CARGO_TARGET_DIR/debug"
+echo "$2 $3 ${*: -3}" >> "$CARGO_TARGET_DIR/asked"; mkdir -p "$CARGO_TARGET_DIR/debug"
 printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] || echo "cheap $*"\n' > "$CARGO_TARGET_DIR/debug/l7r-guard"; chmod +x "$CARGO_TARGET_DIR/debug/l7r-guard"
 EOC
 chmod +x "$TMP/cargo-ok"; rm -rf "$TMP/target"
 fresh=$(L7R_GUARD_CARGO="$TMP/cargo-ok" L7R_GUARD_PRINT_FRESH=1 guard)
-is "a print-fresh call: the cheap build, of the dev profile" "$TMP/target/l7r-guard.cheap,--profile dev" "$fresh,$(cat "$TMP/target/asked" 2>/dev/null)"
+# `--examples`: made from the tree's test build, with the features the tests are compiled with (S160)
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap.
+is "a print-fresh call: the cheap build, of the dev profile, from the tests' own" "$TMP/target/l7r-guard.cheap,--profile dev --bin l7r-guard --examples" "$fresh,$(cat "$TMP/target/asked" 2>/dev/null)"
 is "none under the tree's shared name, none in the store" "no,0" "$([ -e "$TMP/target/l7r-guard.good" ] && echo yes || echo no),$(ls "$TOOLS"/store/l7r-guard.*/l7r-guard 2>/dev/null | wc -l)"
 is "the run that names it runs it" "cheap w" "$(L7R_GUARD_FRESH="$fresh" guard w)"
 is "the setting its line names: the tree's own, the cheap one" "yes,cheap w" "$(guard w > /dev/null; grep -q "L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" "$TMP/err" && echo yes),$(rm "$fresh"; L7R_GUARD_OWN_BUILD=1 L7R_GUARD_CARGO="$TMP/cargo-ok" guard w)"

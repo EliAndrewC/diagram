@@ -88,18 +88,14 @@ pub fn escaped(token: &str, body: &str) -> bool {
 }
 
 // The directory a call with no `cwd` ran in (Claude Code sends one with every hook; a test's call may not): the process's working
-// directory.
-#[cfg(not(any(test, feature = "test-env")))]
+// directory. In a test (`l7r_base::env::real`), the test thread's own `PWD`, or no tree where the test names none: by the process's
+// directory, a test's call with no `cwd` would reach a live clone's check state and could write a held plan section back.
 fn here() -> String {
-    std::env::current_dir()
-        .map(|d| d.to_string_lossy().into_owned())
-        .unwrap_or_default()
-}
-
-// A test build's: the test thread's own `PWD` (`l7r_base::env`), or no tree where the test names none. By the process's directory, a test's
-// call with no `cwd` would reach a live clone's check state and could write a held plan section back.
-#[cfg(any(test, feature = "test-env"))]
-fn here() -> String {
+    if l7r_base::env::real() {
+        return std::env::current_dir()
+            .map(|d| d.to_string_lossy().into_owned())
+            .unwrap_or_default();
+    }
     l7r_base::env::opt("PWD").unwrap_or_else(|| "/nonexistent-l7r-test-cwd".to_owned())
 }
 

@@ -178,6 +178,30 @@ fn a_child_run_of_the_tests_keeps_its_parents_log() {
     std::fs::remove_file(&kept).unwrap();
 }
 
+// The guard, though built as the tests are, logs where its environment says: `quiet` moves no log of a program's. Asked in a child, since
+// the log is the process's.
+// Asserts GUARD_FIRINGS_LOGGED.suites_log_apart.
+#[test]
+fn a_programs_log_is_never_moved() {
+    const CHILD: &str = "L7R_LOG_PROGRAM_CHILD";
+    const SESSIONS: &str = "/nonexistent/a-sessions-log";
+    if std::env::var_os(CHILD).is_some() {
+        crate::env::as_program(super::quiet);
+        assert_eq!(std::env::var("GUARD_LOG_DIR").as_deref(), Ok(SESSIONS));
+        super::quiet();
+        assert_ne!(std::env::var("GUARD_LOG_DIR").as_deref(), Ok(SESSIONS));
+        return;
+    }
+    let ran = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "log::tests::a_programs_log_is_never_moved"])
+        .env(CHILD, "1")
+        .env("GUARD_LOG_DIR", SESSIONS)
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&ran.stdout);
+    assert!(ran.status.success() && said.contains("1 passed"), "{said}");
+}
+
 // A test owns its log: the directory it names in its own thread's environment is read before the process's.
 // Asserts GUARD_FIRINGS_LOGGED.suites_log_apart.
 #[test]

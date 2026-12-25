@@ -96,3 +96,10 @@
 - **Rejected**: the `cfg`: a builder's own program is now built with the tests' features, and would have read no delta base.
 - **Taken**: the flag, `rust/gate/crates/core/src/program.rs`; `one_feature_set`'s scan refuses the `cfg` elsewhere.
 - **Reopens**: a program of the gate that must be built without the tests' features.
+
+## The guard is told from a test at run time as well (2026-12-25, S160)
+
+- **Weighed**: `cfg(not(... test-env ...))`, as two sources of the guard's shared crates had it; or a flag the guard's `main` sets.
+- **Rejected**: the `cfg`: a builder's own guard is now built with `test-env` on, and would have read none of the process's environment.
+- **Taken**: the flag, `rust/guard/shared/base/src/env.rs`; `one_feature_set`'s scan refuses the `cfg` elsewhere, for either feature.
+- **Reopens**: a program on the guard's shared crates that must be built without the tests' features.

@@ -139,3 +139,11 @@
 - **Rejected**: the named test: `make rust-test` hands a test no delta, keeps its green and shows none of its output.
 - **Taken**: `builder_build_cheap`, the setting `L7R_GATE_OWN_BUILD=1` unchanged. A program so built is told from a test at run time.
 - **Reopens**: a builder's own program that judged otherwise than the shared build of the same code.
+
+## A builder's own guard is made from its tests' build too (2026-12-25, S160)
+
+- **Weighed**: the guard's cheap build as it was, which compiled its whole family again without the tests' `test-env` feature: 20 crates in most
+  such builds, median 262 s (observed 2026-12-25, method: the `tool-build` rows of the builders' trees in the event log); or the way S134 took.
+- **Rejected**: `test-env` off in the tests: a test's variables would be the process's, and tests running side by side would race on them.
+- **Taken**: `builder_build_cheap` for the guard as for the gate's programs. The guard's `main` says it is a program, `rust/guard/shared/base/src/env.rs`.
+- **Reopens**: a builder's own guard that judged otherwise than the shared build of the same code.

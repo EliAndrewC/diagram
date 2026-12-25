@@ -27,6 +27,10 @@
     },
     {
       "file": "scripts/hooks/l7r-guard.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut"
     },
     {
@@ -115,11 +119,19 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "rust/guard/shared/base/src/env.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-12-24.md"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "S134"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "S160"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
@@ -318,6 +330,10 @@
     {
       "file": "tests/hooks/test-l7r-gate.16.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.17.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
     },
     {
       "file": "tests/hooks/test-l7r-gate.17.sh",
