@@ -9,17 +9,19 @@ A map or sheet review is owed only when what it judges is new or changed, and th
   with no feature, as `Occasion: <kind>: <argument>` in its commit message.
 - `hand_drawn_exempt`: a hand-drawn map in `legacy-hand-authored-pool/` owes none; a hand-drawn sheet does.
 
-- `map_handed_back_first`: a map is handed back when its gate is green, and an owed review runs in the background after it. A finding
-  becomes a follow-up task; it does not hold the map back from the GM, though the push still waits for the verdict.
+- `map_handed_back_first`: a map or sheet is handed back when its gate is green, and an owed review runs in the background after it. A
+  finding becomes a follow-up task; it does not hold the drawing back from the GM, though the push still waits for the verdict.
 
 **Refused at the push** by `scripts/gates/review-gate.sh`:
 
 - `undeclared_refused`: a change to drawing or placement code, or to a map's own spec, that `change_detected` does not already
   answer, with no line of the started task's. Instead: `- none: T<n> - <why>` or the occasion's line.
 - `line_runnable`: a line owing a review nobody can run. Instead: the form the refusal prints.
-- `drawn_first`: a map whose drawing is not current and cannot be redrawn. Instead: fix the draw, `make map MAP=<map>`.
-- `ships_on_verdict`: an owed review with no PASS or NEEDS-WORK, nor a round arbiter's accept, on the sheet as it stands or as it
-  stood before an edit that a clean change-scoped round judged (`make review-fixed`); a hamlet's waits while the port switch is at
+- `drawn_first`: a map or compound sheet that the engine draws, whose drawing is not current and cannot be redrawn. Instead: fix the
+  draw, `make map MAP=<map or sheet>`.
+- `ships_on_verdict`: an owed review with no PASS or NEEDS-WORK, nor a round arbiter's accept or process-fault, on the sheet as
+  it stands or as it stood before an edit that a clean change-scoped round judged (`make review-fixed UNIT=<unit> FINDING="<ids>"`); a
+  hamlet's waits while the port switch is at
   rust-only (`PORT_DEFERRED_REVIEWS_RECORDED`). Instead: `make verify T=<task>`, dispatch it, push again.
 - `ruling_discharges`: a `glyph-check` the round arbiter's accept names is owed no more after `make review-discharge
   RULING=<trigger> UNITS="<unit> ..."`, until its marks change.

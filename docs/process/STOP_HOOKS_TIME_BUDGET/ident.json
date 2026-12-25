@@ -27,7 +27,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "more than one Stop in 20 has an (all) row over one second, or a guard found slow by hand has no row that names it"
+      "case": "a Stop whose (all) row is over one second in more than 5 of the last 50 landed tasks (10%, a GUESS; a bound, each slow Stop taken as a task of its own, since a row names no task; already past it on 2026-12-25, filed as 527 T69), or a guard found slow by hand has no row that names it"
     }
   ],
   "enforcement": [

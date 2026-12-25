@@ -1,7 +1,7 @@
-A glyph check costs the most of the review checks and is acted on the least: from 2026-09-26 to 2026-10-12 it took 9.29 hours, and
-46 of its 120 findings were acted on, 5.0 an hour against 12 to 97 for the others. Of its 158 passes 124 were a PASS and 46 a second
-round or later. On the hour, an element changed several times is checked once, on what it is by then, and the findings are fixed
-together.
+A glyph check costs the most of the review checks and is acted on the least: from 2026-09-26 to 2026-10-12 it took 9.29 hours;
+120 of its passes reported a finding and 46 of those were acted on, 5.0 an hour against 12 to 97 for the others. Of its 158 passes 124
+were a PASS and 46 a second round or later. On the hour, an element changed several times is checked once, on what it is by then, and the
+findings are fixed together.
 
 - `due_on_hour`: `GLYPH_HOUR_S`, 3,600 s, is the hour the GM named when he asked for a periodic check; it was not sized from a
   measurement. It is time by the clock: a wait for the GM or an idle stretch counts, and no source says why. A feature done inside its

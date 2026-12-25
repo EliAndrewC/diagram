@@ -2,7 +2,8 @@
 
 - **Weighed**: the doctest step kept, or taken out with every test a `#[test]`.
 - **Rejected**: keeping it: the workspace's 34 fenced blocks were 17 pairs marked as text, so the step ran no test. It was asked of two
-  crates, each misread as holding one, for 5.7 s and 3.3 s cold and 0.38 s and 0.58 s warm.
+  crates, each misread as holding one, for 5.7 s and 3.3 s cold and 0.38 s and 0.58 s warm (477 T574's plan
+  section).
 - **Taken**: `no_doctest`. A check that refused a fenced block by name came with it; the one comment form left it nothing to refuse, and
   it no longer stands.
 - **Reopens**: something a doctest could show that a `#[test]` cannot.
@@ -12,8 +13,8 @@
 - **Weighed**: the three forms kept and read by every tool, or one form and a single rewrite of the workspace. For the refusal: asked
   against `origin/main` with the quick checks, or of the change's own lines.
 - **Rejected**: three forms: the cost of several ways goes on, and that of the rewrite is paid once. Asked against `origin/main`: until the
-  rewrite landed, it would have refused every batch for lines written before the rule.
-- **Taken**: `one_comment_form`. The rewrite changed 2,905 of 2,921 files (477 T580).
+  rewrite landed, it would have refused every batch for lines written before the rule (477 T576's plan section).
+- **Taken**: `one_comment_form`. The rewrite changed 2,905 of 2,921 files (477 T580's plan section, counted at the sweep).
 - **Reopens**: a tool the project comes to need that reads rustdoc's forms alone.
 
 ## What a comment is for (2026-12-22, 505 spec, "The standard"; carried out by 505 and 509)
@@ -22,8 +23,9 @@
   session's choices where both left a case open. For what holds it afterward: a lint, a reader for each edited function, or nothing yet.
 - **Rejected**: leaving them: 26,621 of 107,822 comment lines named a task, a date or the GM, and comments were 28% of the bytes.
 - **Rejected**: a check in the same feature: the GM left standing checks for the process reviewer to weigh later (RN-236).
-- **Taken**: `why_never_history`, its trial on four files read before the rest was begun.
-- **Reopens**: RN-236 weighed, or a run of the self-assessment whose dated comment lines have grown.
+- **Taken**: `why_never_history`, with no check for now; its reason is why.md's.
+- **Reopens**: RN-236 weighed; or, of the last 50 landed tasks, more than 5 (10%, a GUESS) that each added a comment line holding a date
+  outside the tests.
 
 ## An ident of its own (2026-12-25, 528 T10)
 

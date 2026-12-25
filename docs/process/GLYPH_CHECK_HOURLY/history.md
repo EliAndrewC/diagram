@@ -37,9 +37,13 @@
 - **Weighed**: a verdict at the pushed tree's engine key alone, as the old row had it, or also one whose sheet has not changed since,
   and the round arbiter's accept.
 - **Rejected**: the engine key alone: a fix to one value on one sheet made ten verdicts read stale, most of them on sheets it never touched.
-- **Taken**: both others, in `landing_due`. The unchanged sheet is the round arbiter's ruling of 2026-10-12 on
-  `ask:batch4-review-close` (374 arbiter.jsonl), built by commit 2df357508c and read alike wherever a verdict is asked for since 451
-  T176. The accept is commit ade027bbae's, of the same day. The rule for every review is `REVIEW_OWED_ON_OCCASION.ships_on_verdict`'s.
+- **Taken**: both others, in `landing_due`. The unchanged sheet: the round arbiter's ruling of 2026-10-12 on `ask:batch4-review-close`
+  (374 arbiter.jsonl) let ten named verdicts pass once, and the tooling fix it asked for in the same ruling is the general rule, that a
+  verdict lapses only when its unit's own inputs change (374 gm-review.jsonl). Commit 2df357508c built it, read alike wherever a verdict
+  is asked for since 451 T176. The accept: the arbiter accepted two sheets that day, `building-review--hoshigaoka-shrine@3` and
+  `building-review--ochiba-magistracy@3`, whose last verdict stood at an older key, and commit ade027bbae let such an accept stand for a
+  verdict, as a spec review's does. No ruling that makes that general was found. The rule for every review is
+  `REVIEW_OWED_ON_OCCASION.ships_on_verdict`'s.
 - **Reopens**: a glyph fault that shipped on a verdict or an accept given before its sheet changed.
 
 ## A turn's end no longer asks (2026-10-13, 383 T05)
@@ -58,9 +62,9 @@
 - **Rejected**: all other time since the claim: 397, claimed overnight and left idle, came due on its first touch with a window of 272
   minutes, about 260 of them the work of 395 and 396.
 - **Taken**: the part past 20 minutes of any gap in the feature's event log that no turn's end opened is left out of the hour;
-  the reason is why.md's, under `checkpoint_holds_tick`. The 20 minutes, `IDLE_S`, is a GUESS: neither the ruling nor the commit
-  that set it, ffc5adc4fd, gives a basis for it. Why the gaps are read, and not the sessions, commands or commits the ruling named, is
-  unexplained, no source giving a reason.
+  the reason is in the why.md of `SESSION_STEPS_BACK_HOURLY`, which holds this rule since 522 T69. The 20 minutes, `IDLE_S`, is a GUESS:
+  neither the ruling nor the commit that set it, ffc5adc4fd, gives a basis for it. Why the gaps are read, and not the sessions, commands
+  or commits the ruling named, is unexplained, no source giving a reason.
 - **Reopens**: a checkpoint that comes due on a feature's first touch after an idle stretch, or whose window is mostly another
   feature's work. Set at the conversion, no source giving a trigger.
 

@@ -157,4 +157,5 @@
 - **Weighed**: a map held until its review returned, against the map handed back at once and reviewed after.
 - **Taken**: `map_handed_back_first`. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-08-26.md`. One review had been 22% of a task's time, the session idle for nearly
   all of it.
-- **Reopens**: the GM meeting on a map, more than once in ten, a fault that its review was about to name.
+- **Reopens**: in more than 5 of the last 50 landed tasks that handed back a map or sheet (10%, a GUESS), the GM meeting a fault that its
+  review was about to name.

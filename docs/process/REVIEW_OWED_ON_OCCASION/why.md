@@ -21,7 +21,8 @@ when the thing judged is new or changed, so that is when it is asked.
 - **`hand_drawn_exempt`: those maps are to be redrawn by the engine**, so a review of one is spent on a drawing about to go. The
   hand-drawn sheets, magistracies and shrines, stay as they are and keep their review.
 - **`map_handed_back_first`: the GM looking at a map sooner teaches more than a reviewer's extra pass over it.** The map is his to see at
-  once; the push is where a fault would spread, so the verdict is waited for there and not before. No tool holds a session to it.
+  once; the push is where a fault would spread, so the verdict is waited for there and not before. The ruling names no kind of drawing,
+  so a sheet is handed back as a map is. No tool holds a session to it.
 - **`undeclared_refused`: silence is the case to stop**, such as a tannery moved from the town to the waterside with nobody asked to
   look.
   - The line must be the started task's own, so that a landed feature's old lines never pass new code.
@@ -37,17 +38,17 @@ when the thing judged is new or changed, so that is when it is asked.
   - The push redraws each such map itself and refuses only where that fails. It redraws only where its delta touches something a
     drawing is made from, because a change to the tools cannot change a map. `make verify` redraws too, and stops where a map still
     hides its reviews.
-  - While the port switch stands at rust-only, a hamlet's reviews wait instead: that is `PORT_DEFERRED_REVIEWS_RECORDED`'s.
+  - At rust-only the push still redraws a stale hamlet, since one not redrawn would owe no review and so have none set aside; a draw
+    that fails there refuses nothing.
+  - A hand-drawn sheet is outside it: its `.svg` is its own source, so it is never an old drawing.
 - **`ships_on_verdict`: the record is checked, not the review's quality**, which a script cannot judge; the costly failure is a
   review forgotten. So NEEDS-WORK ships, and acting on its findings is left to the session. NOT-REVIEWABLE does not: nothing was
   judged.
-  - A verdict holds while the sheet's drawing and notes read as they did, whatever else in the engine moved. A sheet changed only by
-    a nitpick's fix keeps its verdict once a review of that edit alone passes (`make review-fixed UNIT=<unit> FINDING="<ids>"`). A
-    round arbiter's accept or process-fault on the unit stands in for a verdict on the same sheet.
+  - A verdict holds while the sheet's drawing and notes read as they did, whatever else in the engine moved.
   - It does not see the building guidance a `building-review` also reads: a change there alone keeps the verdict. No source gives a
     reason for that limit.
   - When the owed review may be dispatched is `REVIEW_ON_GREEN_GATE`'s, `REVIEW_ONE_UNIT_PER_DISPATCH`'s, `GLYPH_CHECK_HOURLY`'s and
-    `ROUND_ARBITER_RULES_AT_TRIPWIRE`'s.
+    `ROUND_ARBITER_RULES_AT_TRIPWIRE`'s. `make tick`'s hold while one is not yet dispatched is `SESSION_STEPS_BACK_HOURLY.tick_held`'s.
 - **`ruling_discharges`: the push cannot read which reviews a ruling's words let go**, so the session names them. The discharge
   lapses with the marks because the ruling judged the sheets as drawn then. An accept counts by itself only where it rules on a
   round of that one unit (trigger `round:<unit>@<n>`), the unit has a verdict on record other than NOT-REVIEWABLE, and the drawing
