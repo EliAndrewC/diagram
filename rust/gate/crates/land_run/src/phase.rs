@@ -116,8 +116,6 @@ impl Land {
 // - `apply`: the scratch commit, the tree detached at the base, the work applied there;
 // - `settle`: the apply's outcome settled - the re-run's form, the rules' list, everything staged and the markers scanned; for an
 //   integrate repair its Decisions list, its code the refusal's;
-// - `write`: what the hand-in writes into its tree before its checks - the plan's roll-over, the generated lists, the ledger's rows. None
-//   where a write failed;
 // - `first-pass`: the hand-in's checks before its commit, its code 1 where they refused - at `staged` a few of its own, for a
 //   fix-up which rule of a process decision it changes, at another base the landing's first pass whole;
 // - `tick`: the hand-in's own tick, its code 1 where it refused;
@@ -138,8 +136,6 @@ impl Land {
 // - `apply:sweep` (the stray profraw files), `apply:scratch` (everything staged and the scratch commit made), `apply:detach` (the
 //   scratch refs and the base file written, the tree detached at the base) and `apply:pick` (the no-commit apply and its verified
 //   end);
-// - `write:own` (the feature's own files and the make page), `write:lists` (the decisions' `refs.json` and the claims' moved rows) and
-//   `write:rows` (the ledger's rows, once a hand-in);
 // - `keep:refs` (the done refs), `keep:log` (the pool log's `done` line), `keep:arbiter` (a round arbiter's pending fix kept on
 //   the commit), `keep:release` (the tree released), `keep:marks` (the tasks' starts ended) and `keep:next` (the next dispatch,
 //   the scheduling policy's pick). A fix-up or an integrate repair writes `log`, `release` and `marks` alone;

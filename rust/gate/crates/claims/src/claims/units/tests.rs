@@ -264,29 +264,3 @@ fn a_document_no_procedure_names_is_read_as_it_stands() {
     let got = super::procedure_text(root.path(), "docs/other.md").unwrap();
     assert_eq!(got.as_deref(), Some("# Other\n\n## Parts\n"));
 }
-
-// Would catch a hand-in that moves a claimed unit and asks no rekey, its row left at the old key, or one of tooling alone that reads every
-// unit for nothing.
-#[test]
-fn a_rekey_is_owed_only_by_what_can_move_a_row() {
-    use crate::claims::rekeys;
-    for path in [
-        "rust/hamlet/src/a.rs",
-        "docs/generated/claims-index.json",
-        "docs/settings/claims-ports.json",
-        "docs/guidance/maps/buildings.md",
-        "docs/guidance/maps/buildings/part-2.md",
-    ] {
-        assert!(rekeys(path), "{path}");
-    }
-    for path in [
-        "rust/gate/crates/land/src/a.rs",
-        "rust/guard/a.rs",
-        "rust/hamlet/Cargo.toml",
-        "docs/guidance/maps/buildings-old.md",
-        "docs/a.md",
-        "specs/open/standalone-tasks/S1.md",
-    ] {
-        assert!(!rekeys(path), "{path}");
-    }
-}

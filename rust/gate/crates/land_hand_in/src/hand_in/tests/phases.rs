@@ -90,7 +90,6 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
             ("fetch", 0),
             ("apply", 0),
             ("settle", 0),
-            ("write", 0),
             ("first-pass", 0),
             ("tick", 0),
             ("commit", 0),
@@ -105,8 +104,6 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
     );
     let keep = ["refs", "log", "release", "marks", "next"];
     assert_eq!(parts(&root, "keep"), keep);
-    // and what the hand-in writes before its checks, which no line said while it took 41% of the hand-ins' time (S166)
-    assert_eq!(parts(&root, "write"), ["own", "lists", "rows"]);
     // the tick says its parts too: its staging, its index and its tree's root. 9001 has no spec directory to tick in here; the closing
     // report's ask and each task's tick are in `own_tick`'s tests
     assert_eq!(parts(&root, "tick"), ["stage", "index", "root"]);
@@ -138,7 +135,6 @@ fn a_refused_first_pass_and_a_conflict_are_said_by_their_steps_codes() {
             ("ready", 0),
             ("apply", 0),
             ("settle", 0),
-            ("write", 0),
             ("first-pass", 1),
             ("end", 2)
         ])
@@ -183,7 +179,6 @@ fn a_resume_and_the_refusals_before_any_apply_are_said_by_their_own_lines() {
             ("ready", 0),
             ("resume", 0),
             ("settle", 0),
-            ("write", 0),
             ("first-pass", 0),
             ("tick", 0),
             ("commit", 0),
