@@ -1,0 +1,37 @@
+{
+  "label": "RULED",
+  "summary": "A count or toggle of how the process runs is a recorded setting, changed by one command, never by a task or code",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a task filed only to change a number that already has its row, or a reader found taking a setting from anywhere but the record"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_tier/src/tiers.rs is make tiers: it sets a knob in the coordinator's tree alone and logs the change"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/lane/src/tiers.rs writes the record, and refuses a set with no reason or with a value the knob does not take"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/lane_facts/src/knobs.rs is the one reader of the record, and knobs/list.rs of the list"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the sets committed on staging by git log, the list and the built-in rows read by jq, and the counts still constants by git grep, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/shared/lane/src/compiler_places.rs", "why": "how the file beside the compiler tokens is parsed, and the line that says it differs from the record"},
+    {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "each knob's own reading and default, the pair refused together and how the record is shown; what a knob decides is the rule of the decision it belongs to"},
+    {"tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs", "why": "each knob's own reading, and how the record and the list are parsed, kept and refused where they do not read, which no rule of the card states"},
+    {"tests": "rust/gate/crates/lane_tier/src/tiers/tests.rs", "why": "the switch of both bases together, the default checks of a tier, the review tier's own switch and where the compiler places are laid"}
+  ]
+}

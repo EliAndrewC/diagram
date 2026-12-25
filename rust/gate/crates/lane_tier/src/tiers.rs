@@ -41,6 +41,7 @@ pub fn show(common: &Path) -> Reply {
 // lane's log, the change and the record said. Exit 2 where nothing was written (a tree that is not the coordinator's, a pair that
 // is none, a switch that would leave commits unreviewed, the record's own refusals); 1 where the record was written and the log's
 // line was not.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
 #[must_use]
 pub fn set(common: &Path, cwd: &Path, pair: &str, why: &str, now: &str) -> Reply {
     let refused = |why: String| {

@@ -1,0 +1,17 @@
+A count or toggle of how the process runs is a recorded setting, changed by one command, never by a task or code
+
+- `set_without_a_task`: how many of a thing run at once (builders, compiler places, research trees), and any other number or switch of
+  the tooling that is moved to see how it goes, is a setting. To change one: `make tiers SET=<knob>=<value> REASON="<why>"` in the
+  coordinator's tree, which records the value, the reason, who and when, and commits it. No task is filed for the change; one is filed
+  to make a setting of a number still fixed in the code. `make tiers` lists the settings.
+- `read_from_the_record`: every reader takes the value from the one record, `docs/settings/switches.json` of the coordinator's tree,
+  as it runs: never from its own tree's copy, nor from an environment variable. One exception: `L7R_BUILD_TOKENS` in a build's own
+  environment stands over `compiler-places` for that build.
+- `row_not_a_constant`: a new setting is a row of `docs/settings/knobs.json` (what it takes, its default, what it sets), and its
+  reader names it as text. It has a row in the compiled `built_in.json` too only where the shared crates' own code names it.
+
+**Refused** by `make tiers SET=`, nothing written: no reason, a tree other than the coordinator's, a name not on the list, a value the
+setting does not take or already has, and `start-base` `develop` together with `hand-in-base` `origin`. No escape: give what the
+refusal names. That a task was filed for a mere change of number is refused by no tool.
+
+Which value a setting should hold, and on whose word it moves, is the decision it belongs to: `MEASURED_MAX_BUILDERS` for the builders.

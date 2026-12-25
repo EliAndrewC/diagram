@@ -1,0 +1,24 @@
+what	count
+sets committed, 2026-11-28 to 2026-12-25	84
+of them builders	54
+of them compiler-places	13
+of them validation	3
+of them session-restart	3
+of them check-tier-checks	3
+of them builders-light	2
+of them staged	1
+of them run-dispatch	1
+of them lane-dispatch	1
+of them land-tier-checks	1
+of them hand-in-ref	1
+of them hand-in-base	1
+rows of the list	35
+of them with a built-in row	35
+rows added since the list became a file (0c081e57d2 1, e70595f0ea 2, f0ccc858c8 1)	4
+of them whose commit changed built_in.json	4
+still a constant: HOST_UP_S	1200
+still a constant: QUIET_S	600
+still a constant: STEP_GAP_S	600
+still a constant: WIDE	2
+still a constant: JOBS_MAX	3
+still a constant: CAP_TOKENS	300_000

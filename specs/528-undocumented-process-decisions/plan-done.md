@@ -127,6 +127,46 @@
 **Decided by a measurement?** no
 
 <!-- plan-archive: archived 2026-12-25 -->
+### T17 (the survey's findings 11.31 and 10.16: a count is a setting, documented by no process decision)
+
+- **Approach**: a new ident, `SETTING_CHANGED_WITHOUT_TASK`, of three rules: `set_without_a_task` (a count or toggle is moved by `make
+  tiers SET=`, with a reason and no task), `read_from_the_record` (one record, no environment variable, with the one exception the code
+  holds, `L7R_BUILD_TOKENS` over `compiler-places`) and `row_not_a_constant` (a new setting is a row of `docs/settings/knobs.json`).
+  Written from RN-222, 461 T130, 499 T83, 519 T23 and T27, commit 0c081e57d2 and the code as it stands. Documents and comments alone:
+  no behavior changes. The survey's findings are one rule and take their outcomes from it.
+- **Cause**: the rule was stated for one count alone, `MEASURED_MAX_BUILDERS.count_recorded`, and otherwise in the headers of the files that read the settings.
+- **Why a new ident**: `MEASURED_MAX_BUILDERS` weighs how many builders the machine carries, and `COORDINATOR_ONLY_ORCHESTRATES` what the
+  coordinating session may not write; neither would be weighed again for a change of this rule, nor this for a change of theirs.
+- **Where the code falls short**: the wide build slots, a brief's most jobs, a builder's context cap and the sampler's thresholds are
+  still constants. `why.md` says so. 499 T83, open, names each as wanted, so no second task is filed.
+- **Sites cited**: `lane_tier/src/tiers.rs`, the guard's `tiers.rs`, `knobs.rs`, `knobs/list.rs` and `compiler_places.rs`, the Makefile's
+  `tiers`, `docs/settings/CLAUDE.md`; the tests that assert a rule name it. `knobs.json` takes no comment, so its reader cites.
+- **Measured**: on 2026-12-25, by `git log` of `staging`: 84 sets committed since 2026-11-28, 54 of them the builder count
+  (`docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/`).
+
+### T17 Approach (checklist part A)
+
+1. **The goal, in the world.** Whoever adds a count, or is asked to move one, finds that it is a setting and which command moves it.
+2. **The constraints.** `docs/process/process-format.md`, and the `how.md` beside the findings: no tool's behavior changes.
+3. **Where each comes from.** G: RN-222, 499's request.md. O: the code, the settings' commits, 519 T23's results.
+4. **Do they describe the world here?** Yes: each rule was read against the code and its tests on 2026-12-25.
+5. **The order.** After nothing; before nothing.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be
+   done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The process-ident check green and both lines of the findings file with an outcome.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding: a standing rule of the GM's that no decision records.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: archived 2026-12-25 -->
 ### T15 (the survey's group CRATE_SPLIT_BY_ITS_USERS: how a Rust crate is split was decided and no card says so)
 
 - **Approach**: a new ident, `CRATE_SPLIT_BY_ITS_USERS`, holds the findings of its group file as the rules below, each read against its

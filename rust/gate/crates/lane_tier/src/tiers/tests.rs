@@ -24,6 +24,7 @@ fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool 
     none && log::read(&checkout.join(".git")).to_vec().is_empty()
 }
 
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
 #[test]
 fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() {
     let dir = repo("lane-tiers");
@@ -89,6 +90,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     assert!(shown.contains("  hand-in-base       staged "), "{shown}");
 }
 
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
 #[test]
 fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_value_the_record_refuses(
 ) {

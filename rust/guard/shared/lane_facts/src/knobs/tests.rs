@@ -110,6 +110,7 @@ fn builder_reuse_reads_fresh_or_warm_and_anything_else_is_refused() {
 
 // The registry names the coordinator's tree, and the switch record is read from it: not from the common directory's parent, which
 // in the develop branch layout is the main checkout, nor from a builder's tree.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.read_from_the_record.
 #[test]
 fn the_new_layout_reads_the_switch_record_from_the_coordinator_s_tree() {
     let t = repo("tiers-layout");
@@ -174,6 +175,7 @@ fn the_foreground_cap_is_the_record_s_seconds_and_0_is_none() {
 
 // What it would catch: a built-in row left behind by a changed default or a new value in the tracked list, so that a tree with no
 // list, or one standing behind the build, reads another default; and a row of the list no build can read.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant.
 #[test]
 fn the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -335,6 +337,7 @@ fn the_embedder_s_places_and_the_hand_in_base_are_the_record_s() {
 }
 
 // What it would catch: a list's own knob read as the built-in one, or a built-in one lost where the list lacks it.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant.
 #[test]
 fn a_knob_of_the_tree_s_list_alone_is_read_and_a_built_in_one_the_list_lacks() {
     let t = repo("knobs-listed");

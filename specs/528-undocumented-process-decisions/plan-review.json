@@ -219,6 +219,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T17": {
+   "section_sha256": "b12112957f767373e66203d00a3a071da2a9be8879f0133b4aff2f20b38fed04",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "A new ident SETTING_CHANGED_WITHOUT_TASK rather than rules added to MEASURED_MAX_BUILDERS or COORDINATOR_ONLY_ORCHESTRATES",
+     "class": "within",
+     "why": "RN-222: 'That itself should be a process decision or integrated into one or more of our process decisions that already exist'; the request asks for a new ident or new rules, and the section says why neither existing ident holds it, which answers the GM's duplicate check."
+    },
+    {
+     "id": "D2-three-rules",
+     "summary": "Three rules: set_without_a_task (moved by a command with a reason and no task), read_from_the_record, row_not_a_constant",
+     "class": "within",
+     "why": "They state RN-222's general rule: a setting in a config file, tweaked directly without a task, for knobs and toggles generally, not one count alone."
+    },
+    {
+     "id": "D3-env-exception",
+     "summary": "read_from_the_record records the one exception the code holds, L7R_BUILD_TOKENS over compiler-places",
+     "class": "within",
+     "why": "The request asks to 'Document the current state of it' and FR-006 changes no behavior; the exception is described as it stands, not created, and the count still has its row to set without a task."
+    },
+    {
+     "id": "D4-shortfall-left",
+     "summary": "Wide build slots, a brief's most jobs, a builder's context cap and the sampler's thresholds stay constants; why.md says so and no second task is filed",
+     "class": "within",
+     "why": "This is a documentation task (FR-006). The rule is not narrowed to exclude them: the shortfall is stated as a shortfall, and by the section 499 T83, open, already names each."
+    },
+    {
+     "id": "D5-docs-only",
+     "summary": "Documents and comments alone, no tool's behavior changes",
+     "class": "within",
+     "why": "The GM calls it a documentation task: document the current state, then annotate code and documentation; FR-006 says the same."
+    },
+    {
+     "id": "D6-sites",
+     "summary": "The sites cited, with knobs.json cited through its reader because it takes no comment",
+     "class": "within",
+     "why": "FR-005 asks for citations in the code and documents that carry the finding; the reader is where a file with no comments can be cited, and docs/settings/CLAUDE.md is cited too."
+    },
+    {
+     "id": "D7-one-outcome",
+     "summary": "Findings 11.31 and 10.16 are treated as one rule and both take their outcomes from this ident",
+     "class": "within",
+     "why": "Both findings get an outcome (SC-001), and merging them follows the GM's words on duplicates."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -413,6 +463,58 @@
      "summary": "The leftover wait in halved and the 'once' line in past.rs are not fixed here but filed as T94, landing before T18",
      "class": "within",
      "why": "The request is a documentation task and FR-006 says a fault found becomes a task; it is filed with an order, not left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T17 (the survey's findings 11.31 and 10.16: a count is a setting, documented by no process decision)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "A new ident SETTING_CHANGED_WITHOUT_TASK rather than rules added to MEASURED_MAX_BUILDERS or COORDINATOR_ONLY_ORCHESTRATES",
+     "class": "within",
+     "why": "RN-222: 'That itself should be a process decision or integrated into one or more of our process decisions that already exist'; the request asks for a new ident or new rules, and the section says why neither existing ident holds it, which answers the GM's duplicate check."
+    },
+    {
+     "id": "D2-three-rules",
+     "summary": "Three rules: set_without_a_task (moved by a command with a reason and no task), read_from_the_record, row_not_a_constant",
+     "class": "within",
+     "why": "They state RN-222's general rule: a setting in a config file, tweaked directly without a task, for knobs and toggles generally, not one count alone."
+    },
+    {
+     "id": "D3-env-exception",
+     "summary": "read_from_the_record records the one exception the code holds, L7R_BUILD_TOKENS over compiler-places",
+     "class": "within",
+     "why": "The request asks to 'Document the current state of it' and FR-006 changes no behavior; the exception is described as it stands, not created, and the count still has its row to set without a task."
+    },
+    {
+     "id": "D4-shortfall-left",
+     "summary": "Wide build slots, a brief's most jobs, a builder's context cap and the sampler's thresholds stay constants; why.md says so and no second task is filed",
+     "class": "within",
+     "why": "This is a documentation task (FR-006). The rule is not narrowed to exclude them: the shortfall is stated as a shortfall, and by the section 499 T83, open, already names each."
+    },
+    {
+     "id": "D5-docs-only",
+     "summary": "Documents and comments alone, no tool's behavior changes",
+     "class": "within",
+     "why": "The GM calls it a documentation task: document the current state, then annotate code and documentation; FR-006 says the same."
+    },
+    {
+     "id": "D6-sites",
+     "summary": "The sites cited, with knobs.json cited through its reader because it takes no comment",
+     "class": "within",
+     "why": "FR-005 asks for citations in the code and documents that carry the finding; the reader is where a file with no comments can be cited, and docs/settings/CLAUDE.md is cited too."
+    },
+    {
+     "id": "D7-one-outcome",
+     "summary": "Findings 11.31 and 10.16 are treated as one rule and both take their outcomes from this ident",
+     "class": "within",
+     "why": "Both findings get an outcome (SC-001), and merging them follows the GM's words on duplicates."
     }
    ]
   }

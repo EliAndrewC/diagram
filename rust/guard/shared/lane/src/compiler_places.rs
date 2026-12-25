@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use l7r_lane_facts::knobs;
 
 // The knob of the record. Its default is [`TOKENS`], which a test holds equal.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record
 pub const KNOB: &str = "compiler-places";
 // PROCESS: GUESS
 // The compiler tokens at the full limit, where no count is set; `slot/pool.rs` says why eight; `build-slot.sh` holds the same.

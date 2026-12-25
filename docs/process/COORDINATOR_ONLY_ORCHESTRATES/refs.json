@@ -313,6 +313,8 @@
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/why.md",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",

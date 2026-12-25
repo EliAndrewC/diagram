@@ -14,6 +14,7 @@ use l7r_base::kept_text;
 use serde_json::{Map, Value};
 
 // The list, under the tree that holds the record.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant
 pub const LIST: &str = "docs/settings/knobs.json";
 
 // The rows of the knobs this crate's code names.

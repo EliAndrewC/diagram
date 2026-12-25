@@ -1,0 +1,6 @@
+# at 459d1f23a2, staging at 4f7f96fc24, 2026-12-25T05:24Z
+git log staging --since=2026-11-28 --format='%ad %s' --date=short --grep='^chore: tiers' | grep 'chore: tiers' | awk '{split($4,a,"=");print a[1]}' | sort | uniq -c | sort -rn    # "staged" is make tiers-staged, both bases at once
+jq -r 'keys[]' docs/settings/knobs.json | wc -l
+jq -r 'keys[]' rust/guard/shared/lane_facts/src/knobs/built_in.json | wc -l
+git log staging --since=2026-12-23 --format=%h -- docs/settings/knobs.json    # for each: git show <commit>, the rows added and whether built_in.json is in it
+git grep -nE 'const (WIDE|JOBS_MAX|CAP_TOKENS|QUIET_S|STEP_GAP_S|HOST_UP_S)\b' -- rust/gate/crates/memory rust/guard/shared/lane_facts rust/gate/crates/measure_sampler
