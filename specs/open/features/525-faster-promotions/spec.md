@@ -35,7 +35,7 @@ Out:
 
 - Compiling less in general: "That feels like it shouldn't be part of this feature unless it has to do with promotion-specific aspects of
   building" (the GM, about 2:00 PM).
-- A tier of fast tests alone, standalone S972. The signed strategy leaves it out. S972 stays open and held: the GM is
+- A tier of fast tests alone, standalone S972. The signed strategy leaves it out. S972 stays open: the GM is
   told the measured result, 4% of the batches' minutes saved and 23 of 31 real failures missed (`numbers.md`), and decides.
 - How a bad change is found, taken out and repaired. Promotion takes it out and goes on without it already, and a run after a failure mostly
   uses again what has passed: both left the strategy.
@@ -222,10 +222,12 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
 - **The runner files the report**, with the code `make task-add` uses, so that no session has to be there.
 - **A quick failure of the batch's own ends the run**: it cannot be promoted, and the next batch shows what else is wrong.
 - **A failure of a test does not end the run**: `develop` may have it too, and the batch is then promoted on the rest of its results.
-- **A batch may be promoted onto a `develop` that fails**: it makes `develop` no worse, and the repair is under way.
+- **A batch may be promoted onto a `develop` that fails**: it brings no failure that `develop` lacks, though it may add to the figures of one
+  `develop` has (57 bytes in check-3925), and the repair is under way.
 - Also ours: every figure marked GUESS, the ten minutes and 19 of 20 of FR-012, and the names of the new rules.
 
 ## Review history
 
 - 2026-12-25, round 1: CHANGES REQUIRED, 6 items (quick failure `develop` has; compiling never quick; answer within ten minutes; no limit on
   reruns; 10 chance cases; S972 stays open), applied.
+- 2026-12-25, round 2: CHANGES REQUIRED, 1 item (what a promoted batch may add), applied.
