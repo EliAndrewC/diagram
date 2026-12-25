@@ -6,6 +6,8 @@
 
 **Status**: Open
 
+**Successors**: 527
+
 **Affects**: tooling
 
 **Approved**: the GM, 2026-12-24, "There is one big documentation task I want to do"
