@@ -167,6 +167,14 @@ fn a_sort_not_said_or_not_known_is_refused_with_the_sorts() {
     assert_eq!(changed(&root), before);
 }
 
+// How many questions a list's text holds: counted, so that one added to a page turns no test here red.
+fn questions(page: &str) -> usize {
+    page.lines()
+        .filter_map(|l| l.strip_prefix("## ")?.split_once(". "))
+        .filter(|(n, _)| n.parse::<u32>().is_ok())
+        .count()
+}
+
 // Would catch: a speed task asked the old checklist, or both it and the list; one of another type asked neither; the list written twice, or a
 // filer told to add the questions the filing has just written; and a PERF=1 task the scheduler does not know for performance work.
 #[test]
@@ -175,18 +183,39 @@ fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
     let (_dir, root) = laid("questions-speed");
     let gain = ("TASK_BENEFIT", "1 min/day, GUESS");
     let perf = &["--performance"][..];
+    let page =
+        std::fs::read_to_string(root.join("docs/process/question-lists/speed-ups.md")).unwrap();
+    let (common, map) = page
+        .split_once("\n# Two more, for map work alone\n")
+        .unwrap();
+    let (common, map) = (questions(common), questions(map));
+    assert!(common > 0 && map > 0, "{common} {map}");
     for (n, (words, types, sort, work, answers, no)) in [
         (
             perf,
             "Lane",
             "changed",
             "other work",
-            10,
+            common,
             "no: it only measures",
         ),
-        (perf, "Lane, Speed-up", "changed", "other work", 10, ""),
-        (perf, "Map, Speed-up", "a claim alone", "map work", 12, ""),
-        (&[][..], "Lane, Speed-up", "changed", "other work", 10, ""),
+        (perf, "Lane, Speed-up", "changed", "other work", common, ""),
+        (
+            perf,
+            "Map, Speed-up",
+            "a claim alone",
+            "map work",
+            common + map,
+            "",
+        ),
+        (
+            &[][..],
+            "Lane, Speed-up",
+            "changed",
+            "other work",
+            common,
+            "",
+        ),
     ]
     .into_iter()
     .enumerate()
@@ -234,7 +263,8 @@ fn a_carry_gets_the_whole_list_and_a_section_that_has_one_no_second() {
         filed.contains("### T02 Questions: Hook, sort not said ("),
         "{filed}"
     );
-    assert_eq!(filed.matches(ANSWER).count(), 10);
+    let hooks = std::fs::read_to_string(root.join("docs/process/question-lists/hooks.md")).unwrap();
+    assert_eq!(filed.matches(ANSWER).count(), questions(&hooks));
 
     put(
         &root,

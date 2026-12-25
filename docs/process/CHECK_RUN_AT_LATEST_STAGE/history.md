@@ -97,3 +97,19 @@
 - **Taken**: the second, in `comments_compile_nothing`, so that its hand-in has a green to confirm; promotion tests it. In a Rust
   builder's tree a deletion stays code.
 - **Reopens**: what reopens `LIGHT_BUILDER_COMPILES_NOTHING`'s entry of the same day.
+
+## The repository's own files, not asked at the hand-in (2026-12-25, S1747)
+
+- **Weighed**: the hand-in asking, of the files the work changed and with no compile, what four tests compare: a new file's carry rule, a
+  setting's place, the launcher's list of verbs, a new guard's row in the firing-log suite; and the hand-in writing the three modal checks'
+  agent files again where the work changed a page they repeat.
+- **Rejected**: the four questions, built and taken out. Replayed on the four batches cited for them, they would have named one fault:
+  check-4030's verb, a fault seen once. check-3916's work created the suite itself, 4025's brought the rule with it, and 4027's rule had
+  changed on `staging` while a hand-in runs as `develop`'s build. The `builder-step-check` agent refused the step on that.
+- **Rejected**: the agent files, built and taken out. Four batches went red on them (check-1978, 3227, 3926, 4034), 50.3 minutes of
+  batches, and in each the files were in step before the change at fault and out of step after it. But 496 T35 asked `make
+  builder-checks` for this over check-3227 and was withdrawn on the GM's words of 2026-12-19 (RN-213). Writing the file is not checking it,
+  yet whether that is difference enough is his to say, so the same agent refused it without his word.
+- **Taken**: no change here; promotion asks them still, and is to ask its quick checks first (F525.T02, F525.T03).
+- **Reopens**: the GM's word on the agent files; for the rest, the threshold of
+  `docs/process/audits/declined-repository-questions-at-hand-in.md`.

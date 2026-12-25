@@ -96,6 +96,7 @@
     "docs/process/audits/builder-checks-comment-skip.md",
     "docs/process/audits/builder-dependents-tests.md",
     "docs/process/audits/check-tier-checks.md",
+    "docs/process/audits/declined-repository-questions-at-hand-in.md",
     "docs/process/audits/hand-in-tries.md",
     "docs/process/audits/land-tier-checks.md",
     "docs/process/question-lists/checks.md",
@@ -133,6 +134,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "docs/process/audits/declined-repository-questions-at-hand-in.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "docs/records/measurements/2026-12-15/485-t59-comment-cost/results.md"
     },
     {
@@ -149,6 +154,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1747"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "464 T153"
     },
     {
@@ -158,6 +167,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "485 T59"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "496 T35"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
