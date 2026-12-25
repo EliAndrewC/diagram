@@ -483,16 +483,16 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#grove and burial side knob": {
-  "body": "5951b7e29d8d21bd",
-  "claim": "grove and burial side knob - CANON: follows the declared map, the GM's ruling of 2026-09-20 (specs/257-sheet-matches-map/request.md, `specs/257-sheet-matches-map/request.md`, \"The GM's request (verbatim, 2026-09-20)\")",
-  "code": "11524b421c67eefb",
-  "core": "89d06ccda627d84b",
-  "date": "2026-12-08",
-  "note": "the on-map half of knob 4 (grove and burial ground drawn only where the declared map shows them, on the map's side) is the GM's 2026-09-20 ruling and is named; the off-map hill and roll cases have their own claims",
+  "body": "39511702139232bb",
+  "claim": "grove and burial side knob - CANON: follows the declared map, the GM's ruling of 2026-09-20 (F257/request.md, `F257/request.md`, \"The GM's request (verbatim, 2026-09-20)\")",
+  "code": "283626af5863ec99",
+  "core": "4a4895be3779aafd",
+  "date": "2026-12-25",
+  "note": "the GM's ruling is named and knob 4 follows the declared map",
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "89d06ccda627d84b",
+  "section": "4a4895be3779aafd",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#grove form knob": {
@@ -545,12 +545,12 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#hall-and-dwelling form knob": {
-  "body": "5951b7e29d8d21bd",
-  "claim": "hall-and-dwelling form knob - DEVIATION the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri, the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing: one roof default, set against the sources' rare on the GM's word (specs/254-country-shrine/request.md)",
-  "code": "3f4c4da15d6a7a46",
-  "core": "89d06ccda627d84b",
-  "date": "2026-12-08",
-  "note": "the one-roof form is attested once and called \"unusual\" (Kaie-ji), and the ordinary kuri is a separate house; the drawing page records the one-roof default as this project's own choice and the two-building form as the plan author's alternative; knob 1 draws exactly that",
+  "body": "39511702139232bb",
+  "claim": "hall-and-dwelling form knob - DEVIATION the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri, the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing: one roof default, set against the sources' rare on the GM's word (F254/request.md)",
+  "code": "70d3385679503984",
+  "core": "4a4895be3779aafd",
+  "date": "2026-12-25",
+  "note": "one roof attested once and called unusual; the drawing page records the default as this project's choice, with two buildings as the other form",
   "pages": {
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html": "525956dbcdd62ed8",
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html": "53e6b30a3e84d65c"
@@ -559,10 +559,9 @@
   "rests": [
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html:3c6c34f741caa79c",
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html:af5c5711ed65b6c0",
-   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html:2c7b940b515976a0",
-   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html:8fedbcfb447d4dc1"
+   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html:2c7b940b515976a0"
   ],
-  "section": "89d06ccda627d84b",
+  "section": "4a4895be3779aafd",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#innermost arch one pitch off the hall": {
@@ -1205,20 +1204,22 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#a bounty board outside the gate": {
-  "body": "a9625b04a4f625d7",
+  "body": "e93be742ca4df988",
   "claim": "a bounty board outside the gate - notice-boards-kosatsuba.drawing: a Chinese county office posted wanted notices among its notices on the walls flanking its gate, and our maps draw the gate's notices on a freestanding board, the page's GUESS; a seat with a bounty out (Ubame's on the hermit Shoda, the GM's canon) posts it on a second such board beside the notice board, a board of its own that no page we read records (449 T350)",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "dca7c02aa0d00065",
-  "core": "816ea1bfffecc08e",
-  "date": "2026-11-24",
-  "note": "carried at its last recorded verdict (matches the page's recorded label (the 22 forced by T192's anchors)) under the arbiter's accept",
+  "core": "9a8c62c914e9ee78",
+  "date": "2026-12-25",
+  "note": "the page records the second board, and the freestanding gate board, as GUESSES",
   "pages": {
    "0190-notice-boards-kosatsuba.drawing.html": "7f788948aecb610a"
   },
   "research": "fb8b0a3984859671",
-  "section": "ab94c7d60078d3cb",
-  "triage": "touched",
-  "triaged": "2026-12-08",
+  "rests": [
+   "0190-notice-boards-kosatsuba.drawing.html:2ceb799ba8f67923",
+   "0190-notice-boards-kosatsuba.drawing.html:41cdd2b70938fdba",
+   "0190-notice-boards-kosatsuba.drawing.html:6dcfe220d227ec56"
+  ],
+  "section": "9a8c62c914e9ee78",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#a detached guest house at a rich posting (0091's drawing page records it as a GUESS)": {
@@ -1861,13 +1862,12 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#residence size": {
-  "body": "ec33c68d91cc72f2",
-  "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki: the residence about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); a larger house a DEVIATION with its reason (Ochiba, Ubame, the GM 2026-10-26, specs/433-magistracy-residence-to-research/request.md)",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
-  "code": "e0b602b0695c0675",
-  "core": "4fb4ec3d2856129b",
-  "date": "2026-12-06",
-  "note": "49 tsubo Yokota house, up to ~2,400 sq ft as a GUESS on 0091's drawing page, and Ochiba/Ubame recorded as a deliberate deviation",
+  "body": "e93be742ca4df988",
+  "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki: the residence about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); a larger house a DEVIATION with its reason (Ochiba, Ubame, the GM 2026-10-26, F433/request.md)",
+  "code": "36ead95732e8d39c",
+  "core": "9a8c62c914e9ee78",
+  "date": "2026-12-25",
+  "note": "49 tsubo measure, 2,400 sq ft top, the rich posting's GUESS and the two larger houses' deviation all as recorded",
   "pages": {
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html": "e05b441543039933",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html": "750be7b3fbdf49c4",
@@ -1881,8 +1881,7 @@
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html:954095005dac4440",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.html:7a5358483b31834d"
   ],
-  "section": "1d83813513f4a935",
-  "triaged": "2026-12-24",
+  "section": "9a8c62c914e9ee78",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#resident particulars knob": {
@@ -2565,16 +2564,16 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Approaches and surroundings#sheet follows its map": {
-  "body": "267a7a9e0babc44c",
-  "claim": "sheet follows its map - CANON: the GM's ruling of 2026-09-20 (specs/257-sheet-matches-map/request.md, `specs/257-sheet-matches-map/request.md`, \"The GM's request (verbatim, 2026-09-20)\"), a sheet of a place a settlement map already draws follows the map",
-  "code": "d9a59e8f4478b6e0",
-  "core": "00b87a58abece70b",
-  "date": "2026-12-08",
-  "note": "the sheet declaring its map and showing only what the map shows is the GM's 2026-09-20 ruling, named; sizing from the research is covered by its own claim",
+  "body": "8f2b453f9c9d48f9",
+  "claim": "sheet follows its map - CANON: the GM's ruling of 2026-09-20 (F257/request.md, `F257/request.md`, \"The GM's request (verbatim, 2026-09-20)\"), a sheet of a place a settlement map already draws follows the map",
+  "code": "5b8c375ac8ecd247",
+  "core": "f1a3734194f04334",
+  "date": "2026-12-25",
+  "note": "the GM's ruling is named and the section follows it",
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "00b87a58abece70b",
+  "section": "f1a3734194f04334",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Approaches and surroundings#subject sized from the record": {
@@ -4233,35 +4232,33 @@
   "claim": "barracks - staff-rowhouses-and-barracks-nagaya, staff-rowhouses-and-barracks-nagaya.drawing: an on-grounds rowhouse divided into dwellings of a few men each, never the servants' common room, no bunks; a long, narrow building 12 to 24 ft deep, never square or squat, up to ~145 ft long; the county example's barracks 22 x 60 ft, its junior retainers' quarters 48 x 24 ft",
   "code": "219323799c984682",
   "core": "66c2f568813d0770",
-  "date": "2026-12-08",
-  "note": "every part of the claim is on 0097's two pages: an on-grounds rowhouse, dwellings of a few men each, the servants' common room kept apart, no bunks, 12-24 ft deep, never square or squat, up to about 145 ft long. The junior retainers' quarters are 48 x 24 ft as the drawing page gives them. The county example's barracks at 22 x 60 ft falls inside the depth band and the length ceiling, and is no shorter than the shortest row found at an office (about 60 ft). The edits marked + in this section (Ochiba's granary and barracks order, the stable's door and the grooms' room) don't touch this claim.",
+  "date": "2026-12-25",
+  "note": "the section's Barracks bullet credits 0097's drawing page with \"every rowhouse measured is long and narrow\", but that page says \"One block measured at an office is squat\" (the Sakai retainers' block of two dwellings, at most about 67 by 45 ft); the 12-24 ft depth, ~145 ft ceiling, dwellings and no-bunks rules all match; restate the bullet as every row of dwellings measured for foot soldiers and junior officials, and the gate rowhouses, with Sakai's block the exception; fix: claim; effect: none",
   "pages": {
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "f4245c6d058788a5",
-   "0097-staff-rowhouses-and-barracks-nagaya.html": "9198464d5cf73e0b",
+   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "88bd19808543fa3d",
+   "0097-staff-rowhouses-and-barracks-nagaya.html": "3cd33fbd8822d2b5",
    "0334-how-a-rowhouses-dwellings-were-entered.html": "f09f4a224b82dd5b",
    "0338-what-a-staff-rowhouse-was-built-of.html": "b39b41eafe9829e5"
   },
-  "research": "d979c7de199d103f",
+  "research": "6d75ce6036ac09e7",
   "rests": [
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:06766b70728caeae",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:07765232ce3d22bd",
+   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:12e40ea079fe4507",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:40d18dac4b203306",
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:4975ac6304e97a0c",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:5af10000ff095a2e",
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:899db8783aabc491",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:89d8ed3a585ca83b",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:95a2e804b6e2eef0",
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:e642c0c29724ff19",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:f7d2dbe31bdd173e",
    "0097-staff-rowhouses-and-barracks-nagaya.html:3bb7eabd5e3b7f28",
    "0097-staff-rowhouses-and-barracks-nagaya.html:6d3c8454a171bb85",
-   "0097-staff-rowhouses-and-barracks-nagaya.html:c032a1703ba5b29e",
-   "0097-staff-rowhouses-and-barracks-nagaya.html:ce085d06f700190c",
-   "0097-staff-rowhouses-and-barracks-nagaya.html:eeefa120b8b60af6",
-   "0334-how-a-rowhouses-dwellings-were-entered.html:623ecebc89b206ad"
+   "0097-staff-rowhouses-and-barracks-nagaya.html:b2ec7a40dfee8391",
+   "0097-staff-rowhouses-and-barracks-nagaya.html:eeefa120b8b60af6"
   ],
+  "said": "barracks - staff-rowhouses-and-barracks-nagaya, staff-rowhouses-and-barracks-nagaya.drawing: an on-grounds rowhouse divided into dwellings of a few men each, never the servants' common room, no bunks; a long, narrow building 12 to 24 ft deep, never square or squat, up to ~145 ft long; the county example's barracks 22 x 60 ft, its junior retainers' quarters 48 x 24 ft",
   "section": "66c2f568813d0770",
-  "verdict": "IN-STEP"
+  "siblings": "c9fcbee85b65e43d",
+  "verdict": "DRIFTED"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#barracks watch of ~10-20 men": {
   "body": "2fc070a65f766f49",
@@ -5517,13 +5514,12 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Scale#residence size": {
-  "body": "f348d4cf88e12c60",
-  "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a magistracy's house about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); Ochiba's ~141 and Ubame's ~152 tsubo houses a DEVIATION recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing, the GM, 2026-10-26, `specs/433-magistracy-residence-to-research/request.md`, \"Request: the GM, 2026-10-26, the magistracy residences (verbatim, dictated)\" (feature 433; specs/433-magistracy-residence-to-research/request.md)",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
-  "code": "190681e232b7b411",
-  "core": "7e375ad8accd440d",
-  "date": "2026-12-08",
-  "note": "Yokota house about 49 tsubo, a richer posting up to about 2,400 sq ft (about 67 tsubo; that the magistrate keeps a senior house is a GUESS recorded on 0091's drawing page), Hayakawa about 65 tsubo inside the range, Ochiba about 141 and Ubame about 152 tsubo the recorded deliberate deviation",
+  "body": "f7312f311592ca8b",
+  "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a magistracy's house about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); Ochiba's ~141 and Ubame's ~152 tsubo houses a DEVIATION recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing, the GM, 2026-10-26, `F433/request.md`, \"Request: the GM, 2026-10-26, the magistracy residences (verbatim, dictated)\" (feature 433; F433/request.md)",
+  "code": "cc74f14d87add32f",
+  "core": "7ea14b990bafa8bf",
+  "date": "2026-12-25",
+  "note": "the measure, the richer posting's top and the two deviations match the pages; Hayakawa's ~65 and the example's ~50 tsubo agree with the page's square feet",
   "pages": {
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html": "e05b441543039933",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html": "750be7b3fbdf49c4"
@@ -5535,8 +5531,7 @@
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:f7b4c512f3d44a49",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html:954095005dac4440"
   ],
-  "section": "2873251ff1ab87b6",
-  "triaged": "2026-12-08",
+  "section": "7ea14b990bafa8bf",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Scale#scale bar": {
@@ -5717,29 +5712,30 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Walls and gates#gatehouse": {
-  "body": "12ad0b0a907bc728",
+  "body": "2a1417d3c9e1e609",
   "claim": "gatehouse - the-main-gate-and-its-gatekeepers-nagaya-mon, the-main-gate-and-its-gatekeepers-nagaya-mon.drawing: freestanding beside the opening or behind it, a knob (0093's Kita-in guardroom, both seats attested), ~40 x 12 ft (Ochiba), or the guardroom in the gate range (Hayakawa, Ubame), both 2 ken (~12 ft) deep; the 40 ft a GUESS",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "87c8491ec06e7f19",
-  "core": "22195ca8b4e07971",
-  "date": "2026-11-23",
-  "note": "both seats attested (Kita-in), 2 ken deep for both forms, 40 ft a GUESS",
+  "core": "9fbcc788f612aba3",
+  "date": "2026-12-25",
+  "note": "both seats attested at Kita-in and rolled, 2 ken depth measured for both forms, 40 ft the page's GUESS",
   "pages": {
-   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "82dcfee6ce744e88",
+   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "d100eaf4aeeb4ef5",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html": "cbc63bec8d863f2d"
   },
-  "research": "5e8ee57416a441aa",
+  "research": "63bab68ac49523d9",
   "rests": [
+   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:09b068266fb96cc5",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:45d250045a3b5164",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:77efbd366737e4bc",
-   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:b21098aab380433c",
+   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:edc608b36add310d",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:049fe2faa8c36407",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:2d7726f48cf3e499",
+   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:5888554a14ace3f9",
+   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:73f43c24a22be5fc",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:7962493012310fe7",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:cd57d3fd287dbd8e"
   ],
   "section": "9fbcc788f612aba3",
-  "triaged": "2026-11-25",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Walls and gates#main gate forms": {
@@ -6785,14 +6781,14 @@
  "rust/mode_a/src/audit/armory/tests.rs::a_generated_sheet_with_its_armory_off_its_roll_is_refused#the armory site's test yards": {
   "body": "bde61173ac9e60aa",
   "claim": "the armory site's test yards - NONE: test sheets, deciding nothing about a building",
-  "code": "a8f0266229123fcd",
-  "core": "dcfa7c0609a87ba7",
+  "code": "8fe176be08122443",
+  "core": "faa4001fc4554cc8",
   "date": "2026-11-26",
   "note": "this is a test that builds a sheet from a fixture (the spec's armory moved from x 0 to x 92.5 in the hall's east half) and checks that the audit refuses it; it decides nothing about a building that would be drawn",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/armory/tests.rs::a_range_in_a_north_south_wall_flanks_its_passage#the armory site's test yards": {
@@ -8425,13 +8421,14 @@
  "rust/mode_a/src/audit/mapmatch/features.rs::load_map#the map's manifest": {
   "body": "e30e8f1798670a0d",
   "claim": "the map's manifest - NONE: the recorded manifest read as `json.load` reads it, each time asked (the Python's memo of 8 not carried), deciding nothing about the place",
-  "code": "7d80a54c2b547663",
-  "core": "fbf8815916dd5cc6",
+  "code": "476a1171855bfc7f",
+  "core": "5dff9cdedee58c9f",
   "date": "2026-12-18",
   "note": "reads and parses the file on every call, no memo; plumbing only",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/mapmatch/features.rs::pairs#the map's features": {
@@ -9052,19 +9049,17 @@
   "claim": "the cell under the barracks - GUESS: a cell stays smaller than the barracks; no page ranks them, and the pages' sizes agree, a cell of about 12 by 10 ft, a guess on holding-cells-agariya-and-roya.drawing, against a long rowhouse 12 to 24 ft deep on staff-rowhouses-and-barracks-nagaya.drawing.",
   "code": "88f2a1cafefb7955",
   "core": "96933b3632fb0415",
-  "date": "2026-11-24",
-  "note": "no cited page ranks a cell against a barracks, and the sizes they give agree with the order. 0096 records the 12 by 10 ft cell (about 120 sq ft) as a GUESS. 0097 draws the barracks 12 to 24 ft deep, in bays about 12 to 18 ft wide. Even a single 12 ft bay is larger than the cell. 0116 §19 joins the two at Ochiba into one guard building but does not rank them.",
+  "date": "2026-12-25",
+  "note": "the cited pages rank no cell against a barracks, and their sizes (about 12 by 10 ft; 12 to 24 ft deep) are as the claim states",
   "pages": {
    "0096-holding-cells-agariya-and-roya.drawing.html": "102e45bb8edb74d4",
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "f4245c6d058788a5"
+   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "88bd19808543fa3d"
   },
-  "research": "fb4c508cf925ba99",
+  "research": "30c34ff7cc40c0e2",
   "rests": [
+   "0096-holding-cells-agariya-and-roya.drawing.html:1643252d0458ca34",
    "0096-holding-cells-agariya-and-roya.drawing.html:31f3781eac9733f7",
-   "0096-holding-cells-agariya-and-roya.drawing.html:722ad79d43b385c9",
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:4975ac6304e97a0c",
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:95a2e804b6e2eef0",
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:f7d2dbe31bdd173e"
+   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:95a2e804b6e2eef0"
   ],
   "verdict": "IN-STEP"
  },
@@ -16205,15 +16200,15 @@
  "rust/mode_a/src/census/pool_check.rs::every_census_block_is_its_manifest_s#the sheets' typed counts check": {
   "body": "5d7aeb3e66b99ab8",
   "claim": "the sheets' typed counts check - NONE: a check over the pool's sheets and their notes, deciding nothing about a building",
-  "code": "eec0aba03047ef80",
-  "core": "f5244be1528a023e",
+  "code": "e7ea44dd8a533d72",
+  "core": "ce4220fdbf2b7193",
   "date": "2026-11-18",
   "note": "a pool check",
   "pages": {},
   "reads": "5505b8eb4dbebc68",
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/census/pool_check.rs::every_pool_sheet_s_notes_type_the_counts_it_draws#the sheets' typed counts check": {
@@ -16444,14 +16439,14 @@
  "rust/mode_a/src/census/prose.rs::shipped#the typed counts": {
   "body": "74a0f55d0ae02cf0",
   "claim": "the typed counts - NONE: a count read from a notes file's prose and compared, deciding nothing about the place",
-  "code": "5b5ed41d4f14e1d4",
-  "core": "891cd1e00ca74818",
+  "code": "9f47ca682feab791",
+  "core": "6f9def5013f22189",
   "date": "2026-11-17",
   "note": "manifest lookup",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/census/prose.rs::split_blocks#the typed counts": {
@@ -17286,27 +17281,27 @@
  "rust/mode_a/src/census/tests.rs::the_block_is_the_python_s#the notes census's tests": {
   "body": "82f2c60d40f9c880",
   "claim": "the notes census's tests - NONE: fixtures and assertions, deciding nothing about the place",
-  "code": "7d637a713d8792e6",
-  "core": "06d3a393f3164382",
+  "code": "9340c74202ae9ee6",
+  "core": "99f1d9975d855a1c",
   "date": "2026-11-17",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/census/tests.rs::the_command_rewrites_each_block_and_says_so#the notes census's tests": {
   "body": "8e9c19977196783d",
   "claim": "the notes census's tests - NONE: fixtures and assertions, deciding nothing about the place",
-  "code": "09834edc69b196c5",
-  "core": "226a90172f07abd4",
+  "code": "7e331b01ac521c9d",
+  "core": "9a0e0d0c2364b7a6",
   "date": "2026-11-17",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound.rs::FtBox#the compound engine's audit rules": {
@@ -19455,14 +19450,14 @@
  "rust/mode_a/src/compound/gen_tests_parts.rs::the_centered_search_reads_past_its_reach_and_a_sheet_unwritable_is_refused#the generator's parts tests": {
   "body": "453e43d32b324e08",
   "claim": "the generator's parts tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "a86bad1bc9832b16",
-  "core": "424a5ffc6007fe20",
+  "code": "207c66479bd9bb04",
+  "core": "f298ef486534dc3f",
   "date": "2026-11-19",
   "note": "test fixtures and assertions; decides nothing drawn",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/gen_tests_parts.rs::the_column_kitchens_bath_and_a_bare_practice_ground#the generator's parts tests": {
@@ -19480,14 +19475,14 @@
  "rust/mode_a/src/compound/gen_tests_parts.rs::the_command_draws_a_spec_whole_or_refuses_it#the generator's parts tests": {
   "body": "40b20fd869ac45e4",
   "claim": "the generator's parts tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "51d12b6527fe61c0",
-  "core": "69c1e6b710fff847",
+  "code": "6c71630dfc28559f",
+  "core": "9d9a1db994d4d8a6",
   "date": "2026-11-19",
   "note": "CLI test; plumbing",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/gen_tests_parts.rs::the_house_keeps_two_privies_and_each_outer_one_stands_against_its_wall#the generator's parts tests": {
@@ -20311,12 +20306,12 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/ground.rs::open_ground#the granary's cart route": {
-  "body": "e8a19e3f5c68c5f0",
+  "body": "65db8d36a58676f4",
   "claim": "the granary's cart route - moving-goods-carts-packhorses-and-river-landings-kashi.drawing, moving-goods-carts-packhorses-and-river-landings-kashi: a compound that ships or receives bulk goods keeps a cart lane, rice bales coming and going by cart (goods moved by hand cart, horse and ox cart, and in this setting wagons and carts use the roads between towns), so a way at least a cart wide runs from any gate of the granary's court to the granary's door; the cart gate itself is another claim's (docs/guidance/maps/building-programs.md, the granary's cart gate)",
-  "code": "6536c6e45b90ff8c",
+  "code": "b133f4a14dc3ac29",
   "core": "1f9264e8a7ef8e2d",
-  "date": "2026-12-06",
-  "note": "open_ground sweeps each court's ground (only the buildings and the roofed hearing court block it) and hands it to cart_route, which refuses a granary door that no gate reaches by a way at least a cart wide; this matches the page's cart lane for a compound that ships bulk goods, with goods carried by hand cart, horse and ox cart, and carts on the setting's roads",
+  "date": "2026-12-25",
+  "note": "the gates, doors and blocking buildings are as claimed, but \"at least a cart wide\" cannot be confirmed: sweep tests CART_FT only on the north-south edge two neighboring strips share, never a strip's own east-west width, so a narrow north-south alley between two buildings might pass as a cart way unless reaches refuses it; needs the bodies of ground.rs::reaches and CART_FT, which the bundle does not show",
   "pages": {
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html": "d54a93efb4435822",
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.html": "a79ab2185fbffde6"
@@ -20325,12 +20320,14 @@
   "research": "799c555c162fad5c",
   "rests": [
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html:0358140771a70ed0",
+   "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html:59bf78a352966db8",
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html:cae772605b4340ee",
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.html:5605f900b65e8a4e",
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.html:6b735fae283c101e"
   ],
-  "triage": "touched",
-  "verdict": "IN-STEP"
+  "said": "the granary's cart route - moving-goods-carts-packhorses-and-river-landings-kashi.drawing, moving-goods-carts-packhorses-and-river-landings-kashi: a compound that ships or receives bulk goods keeps a cart lane, rice bales coming and going by cart (goods moved by hand cart, horse and ox cart, and in this setting wagons and carts use the roads between towns), so a way at least a cart wide runs from any gate of the granary's court to the granary's door; the cart gate itself is another claim's (docs/guidance/maps/building-programs.md, the granary's cart gate)",
+  "siblings": "2e1dfc42fcf65bc3",
+  "verdict": "CANNOT-TELL"
  },
  "rust/mode_a/src/compound/ground.rs::reaches#the open ground": {
   "body": "229e27f22867f25b",
@@ -22679,15 +22676,15 @@
  "rust/mode_a/src/diagnostics/image.rs::decode_idmap#the diagnostics' images": {
   "body": "b2495b9019a013cc",
   "claim": "the diagnostics' images - NONE: decoding, no map decision",
-  "code": "ff1f320e8aba16b3",
-  "core": "2830676e8a2472cc",
+  "code": "fc4e4d224b7c670b",
+  "core": "6f5daf2955529bf3",
   "date": "2026-11-18",
   "note": "id-map decoding, plumbing",
   "pages": {},
   "reads": "9188be98c06cc203",
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/image.rs::ico_png#the diagnostics' images": {
@@ -22705,27 +22702,27 @@
  "rust/mode_a/src/diagnostics/image.rs::other#the diagnostics' images": {
   "body": "1e0c91bf6973eb9d",
   "claim": "the diagnostics' images - NONE: decoding, no map decision",
-  "code": "494586a592ab1185",
-  "core": "27195d8eeae67e96",
+  "code": "25c63fd5749853a2",
+  "core": "ba7a106bd5078806",
   "date": "2026-11-18",
   "note": "image format decoding, plumbing",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/image.rs::palette_key_of#the diagnostics' images": {
   "body": "7dfdf6b70ff12c66",
   "claim": "the diagnostics' images - NONE: decoding, no map decision",
-  "code": "0957b7314d5b97ec",
-  "core": "a370fe34919b5d75",
+  "code": "4b83f016220de9bb",
+  "core": "e076b5f7b9fcc4f7",
   "date": "2026-11-18",
   "note": "key parsing, plumbing",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/image.rs::rgb#the diagnostics' images": {
@@ -23010,14 +23007,14 @@
  "rust/mode_a/src/diagnostics/page_lit.rs::report#the page measure": {
   "body": "d400fb55829a09d4",
   "claim": "the page measure - NONE: a measurement for a reviewer, no map decision",
-  "code": "95a940450cc1b40d",
-  "core": "a465c871a86f195e",
+  "code": "95ea1b9d1155551f",
+  "core": "1e101874a0b42c11",
   "date": "2026-11-18",
   "note": "report formatting",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/page_lit.rs::save#the page measure": {
@@ -23037,14 +23034,14 @@
  "rust/mode_a/src/diagnostics/page_lit.rs::shoot#the page measure": {
   "body": "019bce537d889623",
   "claim": "the page measure - NONE: a measurement for a reviewer, no map decision",
-  "code": "831bdbe7a3266627",
-  "core": "6d67c5524a8e8b4f",
+  "code": "c07acf439ecc836e",
+  "core": "3867089ca8228197",
   "date": "2026-11-18",
   "note": "browser subprocess I/O",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/page_lit.rs::thumbnail#the page measure": {
@@ -23086,14 +23083,14 @@
  "rust/mode_a/src/diagnostics/page_lit/tests.rs::an_icon_past_256_px_is_shrunk_into_pil_s_sizes#the diagnostics' tests": {
   "body": "e41808a16acbaf00",
   "claim": "the diagnostics' tests - NONE: fixtures and assertions, no map decision",
-  "code": "f3029129d1bc656a",
-  "core": "5b7c832e727c42bc",
+  "code": "d002b88f2e179616",
+  "core": "eb530f090e808b11",
   "date": "2026-11-18",
   "note": "fixtures and assertions",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/page_lit/tests.rs::each_screen_pixel_is_answered_by_the_id_map_under_it#the diagnostics' tests": {
@@ -23196,14 +23193,14 @@
  "rust/mode_a/src/diagnostics/page_lit/tests.rs::world#the diagnostics' tests": {
   "body": "8b540ba10061a024",
   "claim": "the diagnostics' tests - NONE: fixtures and assertions, no map decision",
-  "code": "78103a73d965b4a0",
-  "core": "e6fe9db00c61ac87",
+  "code": "43c8d02ce91bb8e1",
+  "core": "f2cc848d6ed772bb",
   "date": "2026-11-18",
   "note": "fixture",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/picture_diff.rs::HELP#the picture measure": {
@@ -23476,27 +23473,27 @@
  "rust/mode_a/src/diagnostics/picture_diff/tests.rs::the_command_compares_pngs_and_svgs_and_refuses_as_the_python_did#the diagnostics' tests": {
   "body": "5b841bd6ebe98053",
   "claim": "the diagnostics' tests - NONE: fixtures and assertions, no map decision",
-  "code": "52b1eb32698ccd3f",
-  "core": "0ccb4c0a10b15ffe",
+  "code": "2d54b44cc8af0a18",
+  "core": "bca371ea902f9916",
   "date": "2026-11-18",
   "note": "test assertions",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/picture_diff/tests.rs::the_ink_is_read_off_a_page_s_id_map_or_an_svg_s#the diagnostics' tests": {
   "body": "08dc0a358ce118a3",
   "claim": "the diagnostics' tests - NONE: fixtures and assertions, no map decision",
-  "code": "09a09c2bc83ce358",
-  "core": "605a9c5871854c8e",
+  "code": "17253e50c9dcd317",
+  "core": "2b1c6fa2824c2b35",
   "date": "2026-11-18",
   "note": "test assertions",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/picture_diff/tests.rs::the_lookup_takes_python_s_slices#the diagnostics' tests": {
@@ -24487,13 +24484,14 @@
  "rust/mode_a/src/labels/hand_sheet.rs::luma#its salts, guards and sentinels": {
   "body": "cccc7d5aee8f2362",
   "claim": "its salts, guards and sentinels - NONE: they decide nothing about the place - 0.114 (Rec.601 luma weight (blue)); 16 (hex base); 0.299 (Rec.601 luma weight (red)); 0.587 (Rec.601 luma weight (green))",
-  "code": "79990453c2ba8635",
-  "core": "5ea23ef8a17df720",
+  "code": "f8ac81e59a5b1548",
+  "core": "61ebe2070a2214ac",
   "date": "2026-12-18",
   "note": "the Rec.601 weights and hex base are as listed; a brightness formula, nothing about the place",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/labels/hand_sheet.rs::render#the hand sheet's reading": {
@@ -24950,14 +24948,15 @@
  "rust/mode_a/src/labels/hand_sheet/read.rs::text_shape#its drawn sizes": {
   "body": "0c1c94c7aed64498",
   "claim": "its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 12 (default font size)",
-  "code": "1ee3ce6035d966dc",
-  "core": "f267322fe6fc52c1",
+  "code": "2d2c153fdd0f0ffe",
+  "core": "eff25ec6ab4a7ab3",
   "date": "2026-12-18",
   "note": "12 is the fallback font size for a caption, a sheet size only",
   "pages": {},
   "reads": "f402644769e480d7",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/labels/hand_sheet/read.rs::walk#the sheet's reading": {
@@ -25180,14 +25179,15 @@
  "rust/mode_a/src/lib.rs::cli_in#the building-map engine's command": {
   "body": "274bfc80aa568bb7",
   "claim": "the building-map engine's command - NONE: dispatch to its tools, deciding nothing about a building",
-  "code": "729fe7182ebaad38",
-  "core": "a59d69f18b9d8cbc",
+  "code": "342d9941ebf1e706",
+  "core": "b54d22b1cf187174",
   "date": "2026-12-22",
   "note": "dispatch by subcommand",
   "pages": {},
   "reads": "3ada51898a9c2342",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/lib.rs::door#the building-map engine's command": {
@@ -25400,14 +25400,14 @@
  "rust/mode_a/src/notes/tests.rs::the_block_reads_what_it_can_and_nothing_else#the notes reader's tests": {
   "body": "11baf24d950c9ef9",
   "claim": "the notes reader's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "895a34d710e299c5",
-  "core": "e235e3ac57e8ccc4",
+  "code": "71bce6ee30392560",
+  "core": "f7ee0e0701885bd9",
   "date": "2026-11-18",
   "note": "test fixtures",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page.rs::ASSETS#hover and modal presentation": {
@@ -25563,27 +25563,27 @@
  "rust/mode_a/src/page.rs::meta_str#hover and modal presentation": {
   "body": "f84aa73fdf960973",
   "claim": "hover and modal presentation - CONVENTION: what lights, how wide a hit band is, what the modal shows",
-  "code": "52c891db32cccfb5",
-  "core": "0f5d5512b64047de",
+  "code": "79f863779e4f9b37",
+  "core": "9d9481274dae7690",
   "date": "2026-11-18",
   "note": "lookup, nothing physical",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page.rs::meta_str#page plumbing": {
   "body": "f84aa73fdf960973",
   "claim": "page plumbing - NONE: wrapping, the ink census, merging, hit geometry and assembly",
-  "code": "04cfd9b9493eb6aa",
-  "core": "0f5d5512b64047de",
+  "code": "1058c73671b53c3f",
+  "core": "9d9481274dae7690",
   "date": "2026-11-18",
   "note": "metadata read",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page.rs::on_this_map#hover and modal presentation": {
@@ -25637,13 +25637,14 @@
  "rust/mode_a/src/page.rs::plain_cursor#the broad kinds' cursor": {
   "body": "e7e29b4f7c7259b1",
   "claim": "the broad kinds' cursor - CONVENTION: the arrow over the kinds `page-text.json` lists, the link hand over every other clickable kind (the GM 2026-09-26)",
-  "code": "7e9151c09763d25d",
-  "core": "fdbda066adf64432",
+  "code": "b847eaf90e5b98a5",
+  "core": "0fc1e7471ed26e0e",
   "date": "2026-12-18",
   "note": "returns the kinds `page-text.json` lists under `plain_cursor`; pointer presentation only",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page.rs::present_classes#hover and modal presentation": {
@@ -26769,14 +26770,14 @@
  "rust/mode_a/src/page/hits.rs::footprint#the page's hit geometry": {
   "body": "b3d69524cd153177",
   "claim": "the page's hit geometry - NONE: invisible copies and regions that only move the pointer, each sizing a CONVENTION claimed beside it",
-  "code": "ecacaee973db1132",
-  "core": "035adff34f58d263",
+  "code": "aa4e6d5a98518dd9",
+  "core": "b88d47126fdd67b5",
   "date": "2026-11-18",
   "note": "record read",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/hits.rs::hit_copies#the thin marks' hit copies": {
@@ -26835,14 +26836,15 @@
  "rust/mode_a/src/page/hits.rs::hit_regions#the scatter's hit regions": {
   "body": "f210459df1aff16d",
   "claim": "the scatter's hit regions - CONVENTION: a recorded footprint, or its cover's own shape with its holes (feature 298), takes the pointer at the bottom of the stack",
-  "code": "4283a3bc8389cfad",
-  "core": "6f248930f5870c25",
+  "code": "55fb85ebfec6670d",
+  "core": "7d85ab16cb883e48",
   "date": "2026-12-18",
   "note": "the footprint, or the cover's rings filled evenodd, as an invisible pointer target; `render_page` inserts it right after the sheet",
   "pages": {},
   "reads": "19afcd6e6cc94693",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/hits.rs::inline_hits#the page's hit geometry": {
@@ -27155,11 +27157,11 @@
  },
  "rust/mode_a/src/page/merge.rs::TILE#the merged scatter's cell": {
   "body": "6619a5efdb729dcb",
-  "claim": "the merged scatter's cell - CONVENTION: a big same-styled bucket is written one path per 400 px cell, measured to keep the ink unchanged (0-17 pixels of 1,400,000 at the cell seams, specs/199 research R4) while a hover repaints less; nothing physical is behind the size",
-  "code": "5ba647dfc7ec43f3",
+  "claim": "the merged scatter's cell - CONVENTION: a big same-styled bucket is written one path per 400 px cell, measured to keep the ink unchanged (0-17 pixels of 1,400,000 at the cell seams, specs/199 research R4) while a hover repaints less; nothing physical is behind the size PROCESS: PAGE_PICTURE_AT_LOW_ZOOM.scatter_in_cells",
+  "code": "4722101e8b0ee3fe",
   "core": "590d9b94c85888b5",
-  "date": "2026-11-18",
-  "note": "path-tiling size, rendering only",
+  "date": "2026-12-25",
+  "note": "how the drawn scatter is cut into paths, nothing physical",
   "pages": {},
   "research": "",
   "rests": [],
@@ -27440,14 +27442,15 @@
  "rust/mode_a/src/page/render.rs::defaults#a class's map default": {
   "body": "44eb5a34dbf7c22f",
   "claim": "a class's map default - CONVENTION: a lane's destination, a windbreak's side and a farmstead grove's sides filled only where the notes say nothing, never on a hamlet's modals (spec FR-021, features 261, 291, 319)",
-  "code": "d05b598117f9cb40",
-  "core": "98bfcb463487f3d9",
+  "code": "58444fc7b3e2454a",
+  "core": "07274ae880ade53a",
   "date": "2026-12-18",
   "note": "fills the three named classes only where `on_this_map` is empty, and returns early on a hamlet",
   "pages": {},
   "reads": "1ceb7a32e4c0f549",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/render.rs::document#the page's assembly": {
@@ -27490,14 +27493,15 @@
  "rust/mode_a/src/page/render.rs::render_page#the page's assembly": {
   "body": "47c6c857bc2c1255",
   "claim": "the page's assembly - CONVENTION: the off-map ink dropped (invisible, feature 200), a hamlet's per-map facts on its title card so its modals are the same on every map (feature 319, plan D10), and no header (the GM 2026-08-28)",
-  "code": "dd99c4bdc2d20058",
-  "core": "57213a9e480c8b50",
+  "code": "fab5dd6e14a1dd20",
+  "core": "0c1f5ff6ac35bccf",
   "date": "2026-12-18",
   "note": "off-map ink dropped, a hamlet's feature notes emptied and its facts sent to the title card; presentation only",
   "pages": {},
   "reads": "293b8ccd5cebf45b",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/render.rs::rendered_beside#the page's assembly": {
@@ -27566,27 +27570,27 @@
  "rust/mode_a/src/page/tests.rs::a_page_is_written_beside_its_map_with_its_notes#the page writer's tests": {
   "body": "292f80bafa55d758",
   "claim": "the page writer's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "7d02e558da012253",
-  "core": "44f1b2e1fca9fba7",
+  "code": "fdcae20bd8c4adf0",
+  "core": "37d8c5e12985e862",
   "date": "2026-11-18",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/tests.rs::a_refused_render_leaves_the_page_as_it_was#the page writer's tests": {
   "body": "5b4c4915bb259243",
   "claim": "the page writer's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "d7f972451661610e",
-  "core": "9c39f8cb7abb81bb",
+  "code": "5c33d97c6cf214a1",
+  "core": "b67e6e40bfee5958",
   "date": "2026-11-18",
   "note": "fixtures and assertions",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/tests.rs::only_words_the_reader_sees_are_rendered#the page writer's tests": {
@@ -27652,14 +27656,14 @@
  "rust/mode_a/src/page/value.rs::items#plumbing": {
   "body": "6c0d044d68e462b3",
   "claim": "plumbing - NONE",
-  "code": "35d727824af02e12",
-  "core": "3a43c8160d8fc662",
+  "code": "ba31acf1833fcf8c",
+  "core": "1f0db1b89e137262",
   "date": "2026-11-18",
   "note": "iteration",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/value.rs::span#plumbing": {
@@ -28518,29 +28522,29 @@
  "rust/mode_a/src/parse/check_fixtures.rs::each_fixture_fires_the_checks_it_was_drawn_for#the checks' fixture sheets": {
   "body": "fcdd2625967e90ad",
   "claim": "the checks' fixture sheets - NONE: test sheets, deciding nothing about a building",
-  "code": "50ceaa78588b4a20",
-  "core": "3b421c9effb90687",
+  "code": "dcd78fa81c369332",
+  "core": "47a83c703fa12ddc",
   "date": "2026-11-19",
   "note": "assertions only",
   "pages": {},
   "reads": "fc22fc814da2b8b8",
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/parse/check_fixtures.rs::every_sheet_is_reported_and_every_check_runs_on_it#the checks' fixture sheets": {
   "body": "fe207fc966912ba8",
   "claim": "the checks' fixture sheets - NONE: test sheets, deciding nothing about a building",
-  "code": "a442c36b85446ff2",
-  "core": "0059812be2119b91",
+  "code": "8a3050c29a3a548a",
+  "core": "ae9f880272ea7843",
   "date": "2026-11-22",
   "note": "passes the sheet stem into Context; test plumbing",
   "pages": {},
   "reads": "0fa51f991676c2cd",
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/parse/check_fixtures.rs::fixtures#the checks' fixture sheets": {
@@ -29826,14 +29830,14 @@
  "rust/mode_a/src/place.rs::population_int#card plumbing": {
   "body": "12e2ae7d6d522bed",
   "claim": "card plumbing - NONE: wording, joining and assembly; what the card states is read from the map, the notes and the record, each rule claimed beside its unit",
-  "code": "807480719163c969",
-  "core": "e9d669f2b527fe29",
+  "code": "dbb5a2514958d210",
+  "core": "2152a968a591504a",
   "date": "2026-11-18",
   "note": "int coercion",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/place.rs::retirement_fact#card plumbing": {
@@ -29912,11 +29916,11 @@
  },
  "rust/mode_a/src/place.rs::where_sentences#where a place sits": {
   "body": "9c9b40db4ad86e7d",
-  "claim": "where a place sits - CANON: the GM 2026-08-29 (specs/156-place-card-and-notes/request.md: \"the name of the village is always the name of the village district\"), a village is its district; l7r.md's \"Demographics\", the county town being its county's seat; the rest is the map's notes in their own words",
-  "code": "bffdd244bef087a5",
+  "claim": "where a place sits - CANON: the GM 2026-08-29 (F156/request.md: \"the name of the village is always the name of the village district\"), a village is its district; l7r.md's \"Demographics\", the county town being its county's seat; the rest is the map's notes in their own words",
+  "code": "3b4c2a068fe7a835",
   "core": "4f12c2b760d1e06f",
-  "date": "2026-11-26",
-  "note": "CANON names the 2026-08-29 ruling and quotes it from specs/156's request.md, plus l7r.md's Demographics; at village scale the code adds no district sentence, and a town is \"the seat of {county} county\"",
+  "date": "2026-12-25",
+  "note": "the claim names the GM's ruling and the county-seat canon, and the sentences follow them; the rest prints the map's notes",
   "pages": {},
   "research": "",
   "rests": [],
@@ -30229,13 +30233,14 @@
  "rust/mode_a/src/pool_sweep.rs::the_pages_and_the_country_shrine_are_drawn_end_to_end#the building-map pool sweep": {
   "body": "a9685434956eb5f2",
   "claim": "the building-map pool sweep - NONE: the pool's sheets put through the registered checks, deciding nothing about a building",
-  "code": "49f61629b35b15f5",
-  "core": "1ac309d196ca0b3a",
+  "code": "7e0af116f6e7d6b0",
+  "core": "f0ec180013f35a93",
   "date": "2026-12-22",
   "note": "end-to-end test of the page writer",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/pool_sweep.rs::the_pool_notes_type_what_their_sheets_draw_and_their_census_blocks_are_fresh#the building-map pool sweep": {
@@ -30253,13 +30258,14 @@
  "rust/mode_a/src/pool_sweep.rs::the_round_trips_corridor_is_drawn_as_one_passage#the building-map pool sweep": {
   "body": "724eb0c115e619ec",
   "claim": "the building-map pool sweep - NONE: the pool's sheets put through the registered checks, deciding nothing about a building",
-  "code": "e57ef336ebbbcd8a",
-  "core": "7b4c889c461c3f76",
+  "code": "a29b54ba7ad0c8a7",
+  "core": "ad099915cb327ccf",
   "date": "2026-12-22",
   "note": "regression test reading one drawn sheet, deciding no form itself",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/pool_sweep.rs::the_sweep_covers_every_declared_tier_that_has_a_folder#the building-map pool sweep": {
@@ -30301,14 +30307,14 @@
  "rust/mode_a/src/programs.rs::BLOCK#the programs page's tables": {
   "body": "718dae04d6365541",
   "claim": "the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`",
-  "code": "9c3228bea926dfef",
-  "core": "771dd03a10339240",
+  "code": "c2147b6e0e86cbeb",
+  "core": "eabb6577049f9257",
   "date": "2026-12-08",
   "note": "a regex for the page's blocks",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::HELP#the programs page's tables": {
@@ -30372,16 +30378,15 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::apply#the programs page's tables": {
-  "body": "9e0cbbc7a5587042",
+  "body": "28cc4a25eeaa74a4",
   "claim": "the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`",
-  "code": "082e3ab35d0e94aa",
+  "code": "8bb826ed71187e95",
   "core": "a18286d66389f44f",
-  "date": "2026-11-17",
-  "note": "block splicing and order of rewrites",
+  "date": "2026-12-25",
+  "note": "text replacement between markers, plumbing",
   "pages": {},
   "research": "",
   "rests": [],
-  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::band_text#the programs page's tables": {
@@ -30407,6 +30412,7 @@
   "reads": "c36aef973b5a5794",
   "research": "",
   "rests": [],
+  "triage": "touched",
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
@@ -30447,29 +30453,27 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::parse#the programs page's tables": {
-  "body": "f8d4077429789f14",
+  "body": "57fc933382aa4dfd",
   "claim": "the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`",
-  "code": "c34bc3f2c1597d2e",
+  "code": "78eda6c62d48db9a",
   "core": "301a0b718604982b",
-  "date": "2026-11-17",
-  "note": "argparse emulation",
+  "date": "2026-12-25",
+  "note": "command-line parsing, plumbing",
   "pages": {},
   "research": "",
   "rests": [],
-  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::render#the programs page's tables": {
-  "body": "27398a4f180a4728",
+  "body": "c6e6fa21fb6faf0f",
   "claim": "the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`",
-  "code": "b3e05b97d4adccd5",
+  "code": "45b07f7fe8e103a6",
   "core": "fc43dcd3fbef0889",
-  "date": "2026-11-17",
-  "note": "table rendered from the declaration, no figure of its own",
+  "date": "2026-12-25",
+  "note": "prints the declaration's own values as table rows",
   "pages": {},
   "research": "",
   "rests": [],
-  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::reply#the programs page's tables": {
@@ -30692,14 +30696,14 @@
  "rust/mode_a/src/py.rs::fmt_g#the ported Python's failures and arithmetic": {
   "body": "ee15b1f4d98e8d2d",
   "claim": "the ported Python's failures and arithmetic - NONE: how an error is printed, and Python's float arithmetic, rounding and formatting reproduced to the bit, deciding nothing about a building",
-  "code": "36000ce934783ee1",
-  "core": "95fec8fdeb8c3177",
+  "code": "fc2a8df1769a1411",
+  "core": "40f96c1345a16d05",
   "date": "2026-11-17",
   "note": "formatting",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/py.rs::frexp_exp#the ported Python's failures and arithmetic": {
@@ -30837,14 +30841,14 @@
  "rust/mode_a/src/py.rs::os_error#the ported Python's failures and arithmetic": {
   "body": "03c35838fd9d6f22",
   "claim": "the ported Python's failures and arithmetic - NONE: how an error is printed, and Python's float arithmetic, rounding and formatting reproduced to the bit, deciding nothing about a building",
-  "code": "0217acee16895a64",
-  "core": "7a3d3939c3097d5e",
+  "code": "5fbddf856231c183",
+  "core": "fd7861d942dd0102",
   "date": "2026-11-17",
   "note": "error",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/py.rs::pow2#the ported Python's failures and arithmetic": {
@@ -30922,13 +30926,14 @@
  "rust/mode_a/src/py.rs::uncaught#the ported Python's failures and arithmetic": {
   "body": "65ad460c7fa14a81",
   "claim": "the ported Python's failures and arithmetic - NONE: how an error is printed, and Python's float arithmetic, rounding and formatting reproduced to the bit, deciding nothing about a building",
-  "code": "f9de7fc84acfbd1f",
-  "core": "abb90b6dc4ce850e",
+  "code": "cdd3f6b0ec93ff75",
+  "core": "4cdc298eabfd4c7c",
   "date": "2026-12-18",
   "note": "prints an error as Python does, with a KeyError's message in repr form",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/raster.rs::GROUP#low-zoom picture": {
@@ -31438,11 +31443,11 @@
  },
  "rust/mode_a/src/raster.rs::RASTER_R#the picture's resolution": {
   "body": "b0bc123427e90fba",
-  "claim": "the picture's resolution - CONVENTION: 2 px per map px, chosen for the render and page size (specs/223 research R2); to reverse, 3.0",
-  "code": "ac028360731a0946",
+  "claim": "the picture's resolution - CONVENTION: 2 px per map px, chosen for the render and page size (specs/223 research R2); to reverse, 3.0 PROCESS: PAGE_PICTURE_AT_LOW_ZOOM.one_picture",
+  "code": "bd83ca8a7aa4e9b5",
   "core": "774405f5aacda2e8",
-  "date": "2026-11-18",
-  "note": "2.0 px per map px",
+  "date": "2026-12-25",
+  "note": "the resolution the picture is shown at, nothing physical",
   "pages": {},
   "research": "",
   "rests": [],
@@ -32035,29 +32040,29 @@
  "rust/mode_a/src/raster.rs::tile_count#low-zoom picture": {
   "body": "c1a2f64e5885d30c",
   "claim": "low-zoom picture - CONVENTION: one image of the whole picture below a screen scale, at `RASTER_R` px per map px",
-  "code": "239790b87ad468b6",
-  "core": "681aacd2ae2ae3bc",
+  "code": "b94cce1dd1707b5a",
+  "core": "873b098d4612d8ca",
   "date": "2026-11-18",
   "note": "nothing physical",
   "pages": {},
   "reads": "02d0ae119f39b0fd",
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/raster.rs::tile_count#raster plumbing": {
   "body": "c1a2f64e5885d30c",
   "claim": "raster plumbing - NONE: tiling, the off-map drop, the id map's documents and encoding, each picture setting a CONVENTION claimed beside it",
-  "code": "fe2149234d71a911",
-  "core": "681aacd2ae2ae3bc",
+  "code": "0eca5690304f7e82",
+  "core": "873b098d4612d8ca",
   "date": "2026-11-18",
   "note": "tile count from TILE_MPX, plumbing",
   "pages": {},
   "reads": "02d0ae119f39b0fd",
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/raster.rs::unpaint#nothing outside a class answers": {
@@ -33073,14 +33078,14 @@
  "rust/mode_a/src/sheet/hand.rs::py_list#the hand sheet driver": {
   "body": "c3b1e17caf001b2f",
   "claim": "the hand sheet driver - NONE: the generator's four steps in its order, each deciding where it is claimed",
-  "code": "ff7d694257b6f5f1",
-  "core": "f33826f75dbb107b",
+  "code": "e96d97d925192735",
+  "core": "c88ac18ba5baff93",
   "date": "2026-11-18",
   "note": "formatting",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sheet/hand.rs::reply#the hand sheet driver": {
@@ -33138,27 +33143,27 @@
  "rust/mode_a/src/sheet/hand/tests.rs::a_census_that_fails_and_each_refusal_end_the_run#the hand sheet driver's tests": {
   "body": "4ed46a58ed1e949f",
   "claim": "the hand sheet driver's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "f0d21f00835862e4",
-  "core": "262e69a285fcfe53",
+  "code": "41dfecf246988c01",
+  "core": "99e01e3a7bda05f4",
   "date": "2026-11-18",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sheet/hand/tests.rs::a_sheet_is_placed_rendered_and_paged_and_its_reads_listed#the hand sheet driver's tests": {
   "body": "3c30edf8a82314f4",
   "claim": "the hand sheet driver's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "3d056555045a1e5d",
-  "core": "77403c76f9339b48",
+  "code": "a8af52d68110114c",
+  "core": "70e431a262af6a52",
   "date": "2026-11-18",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sheet/hand/tests.rs::the_arguments_are_one_sheet_and_where_its_placed_text_and_its_outputs_go#the hand sheet driver's tests": {
@@ -33309,15 +33314,15 @@
  "rust/mode_a/src/sheet/page.rs::walk#the sheet's pieces": {
   "body": "78b856cf673c2fcf",
   "claim": "the sheet's pieces - NONE: the sheet's own bytes regrouped by their tags, deciding nothing about a building",
-  "code": "4dc55dd5d67d5ea0",
-  "core": "1507a4a2af5d90db",
+  "code": "e3ba634cee90eb48",
+  "core": "676bd058e965ac41",
   "date": "2026-11-18",
   "note": "tree walk",
   "pages": {},
   "reads": "05956f2707e5cf12",
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sheet/page.rs::within#the sheet's pieces": {
@@ -33436,14 +33441,14 @@
  "rust/mode_a/src/sheet/page/tests.rs::a_sheet_s_page_is_written_beside_it_and_its_census_returned#the sheet page's tests": {
   "body": "c9c3ee5d3355141f",
   "claim": "the sheet page's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "6bfc9beb4b383e57",
-  "core": "48339193a83c7263",
+  "code": "82c9626a47bb1615",
+  "core": "faacd31f29195570",
   "date": "2026-11-18",
   "note": "fixture and assertions",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sheet/tests.rs::a_sheet_that_does_not_balance_is_refused#the sheet reader's tests": {
@@ -34108,14 +34113,14 @@
  "rust/mode_a/src/size_table/cli/tests.rs::the_command_prints_writes_and_refuses_as_the_script_did#its tests": {
   "body": "bee45dc1a560afe3",
   "claim": "its tests - NONE: tests, deciding nothing about a building",
-  "code": "62b89c656b333b8f",
-  "core": "5edec869c7fcf637",
+  "code": "05d42a6b9d3d3bd5",
+  "core": "7c255928b119de6d",
   "date": "2026-11-17",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/size_table/cli/tests.rs::words#its tests": {
@@ -34317,14 +34322,14 @@
  "rust/mode_a/src/sweep/tests.rs::a_generated_exception_is_composed_and_a_hand_sheet_read#the one-sheet sweep's tests": {
   "body": "7de97642986959c2",
   "claim": "the one-sheet sweep's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "e802b1720beed7af",
-  "core": "2a549235651b7b5f",
+  "code": "3c138909856648bc",
+  "core": "a330f1ed715c6173",
   "date": "2026-11-22",
   "note": "plumbing, output formatting, fixtures or assertions; decides nothing about a place",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sweep/tests.rs::a_pool_sheet_named_passes_its_tiers_checks#the one-sheet sweep's tests": {
@@ -34342,14 +34347,14 @@
  "rust/mode_a/src/sweep/tests.rs::a_sheet_that_cannot_be_read_or_parsed_is_an_error#the one-sheet sweep's tests": {
   "body": "42b48287daecc030",
   "claim": "the one-sheet sweep's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "0c05f6c6753bdd9e",
-  "core": "de8530fa89e652a5",
+  "code": "b18676bae183eca1",
+  "core": "44b235191c06a865",
   "date": "2026-11-22",
   "note": "plumbing, output formatting, fixtures or assertions; decides nothing about a place",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sweep/tests.rs::args#the one-sheet sweep's tests": {
@@ -35225,14 +35230,14 @@
  "rust/mode_a/src/types.rs::compiled#the building types' reader": {
   "body": "e6d42ac7cf3a6dce",
   "claim": "the building types' reader - NONE: the declaration read and validated; what each type requires is `types.json`'s, and its research is claimed in `docs/guidance/maps/building-programs.md`",
-  "code": "2902e64632e151aa",
-  "core": "04b0b43b2236eb86",
+  "code": "d2adeb518749cb75",
+  "core": "00e113c827b977e4",
   "date": "2026-12-08",
   "note": "validates a regex pattern",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/types.rs::hand_drawn_tiers#the building types' reader": {
@@ -35248,17 +35253,16 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/types.rs::item#the building types' reader": {
-  "body": "dcf2cd1c858ca9ec",
+  "body": "eb93ab33b441fa6b",
   "claim": "the building types' reader - NONE: the declaration read and validated; what each type requires is `types.json`'s, and its research is claimed in `docs/guidance/maps/building-programs.md`",
-  "code": "4524299b6154ca33",
+  "code": "b3ac5121a02f754f",
   "core": "7ddd24fd2b55140b",
-  "date": "2026-11-25",
-  "note": "parsing and validation of a required item; the new error text lists the fifth class and decides nothing physical",
+  "date": "2026-12-25",
+  "note": "reads and validates the declaration, setting no size or requirement of its own",
   "pages": {},
   "reads": "e6d7ceb997d0a939",
   "research": "",
   "rests": [],
-  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/types.rs::kebab#the building types' reader": {
@@ -35480,14 +35484,14 @@
  "rust/mode_a/src/types/tests.rs::kinds_tree#the building types' tests": {
   "body": "484325a212014b69",
   "claim": "the building types' tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "b4801cc1afe76c7b",
-  "core": "08359feae1195fcb",
+  "code": "2352cb0c56db4895",
+  "core": "95202470b71a6a7e",
   "date": "2026-11-17",
   "note": "scratch fixture",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-18",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/types/tests.rs::real#the building types' tests": {
@@ -36680,23 +36684,23 @@
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::draw_sink#the drain's run drawn": {
-  "body": "ba5191445b0af9d1",
+  "body": "20f859998a1bf2d4",
   "claim": "the drain's run drawn - field-drains-akusuiro.drawing: the drainage-ditch class whichever way it runs, at the collector's own outfall width",
   "code": "cb95a54ccc770bbd",
   "core": "b406bfa3412d0a0d",
-  "date": "2026-11-07",
-  "note": "drawn at RUN_W in the drain hue",
+  "date": "2026-12-25",
+  "note": "one dug-ditch class to brook, pond or map edge, at the 5.5 ft outfall width",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
   "reads": "1f47e4e65460fcf1",
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
-   "0060-field-drains-akusuiro.drawing.html:9335eaa56aa337a3",
+   "0060-field-drains-akusuiro.drawing.html:0187538eb59e8d1a",
+   "0060-field-drains-akusuiro.drawing.html:2ae22b1c1cd7eb3e",
    "0060-field-drains-akusuiro.drawing.html:d0df1f98de058c4f",
    "0060-field-drains-akusuiro.drawing.html:d3e99aaa0ddc4599"
   ],
-  "triaged": "2026-11-25",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::field_in#a basin's cell": {
@@ -37511,20 +37515,23 @@
   "claim": "the polder's checks - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the reeds outside the dike on the flanks that face the water, the settlement on the block's dry shore - each strip's and the houses' band's whole area asked of the block past the drawing's slack (`lies_over`, `on_band`), not their middles (449 T435)",
   "code": "f76dce65612ceed8",
   "core": "9f64c547d09ab279",
-  "date": "2026-11-25",
-  "note": "reeds outside the dike on the water flanks and the village on the dry shore; each strip and the band are asked whole of the block",
+  "date": "2026-12-25",
+  "note": "the claim says the houses' band's whole area is asked of the block, but `on_band` starts the band at `-near` (`half - FIELD_IN_BAND_MAX * 2.0 * half`), leaving out the allowed share at its field edge; the claim should say the whole band past that allowance (the strips are asked whole, as claimed); fix: claim; effect: none",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "88909a6613b19427",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:2a30b0bf323462c2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2"
   ],
-  "verdict": "IN-STEP"
+  "said": "the polder's checks - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the reeds outside the dike on the flanks that face the water, the settlement on the block's dry shore - each strip's and the houses' band's whole area asked of the block past the drawing's slack (`lies_over`, `on_band`), not their middles (449 T435)",
+  "siblings": "ad69e4b6a0626422",
+  "verdict": "DRIFTED"
  },
  "rust/phases/src/driver/check.rs::polder_checks#the settlement's ground off the dike and the ring canal": {
   "body": "6299715acf9b5149",
@@ -37885,13 +37892,21 @@
  },
  "rust/phases/src/driver/plan.rs::HOMESTEAD_GROUND_FT#band area": {
   "body": "66d75dec7d1541fc",
-  "claim": "band area - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P7, 2026-10-25); households times this squared",
-  "code": "507fabf6a311e5ea",
+  "claim": "band area - CONVENTION: a square of 104 ft a side for each household (some 305 tsubo), the room the maps need to seat their houses and not the size of a lot, as how-big-was-a-farmhouses-lot-in-a-clustered-village.drawing records it; it stands above the typical lot of about 90-180 tsubo (how-big-was-a-farmhouses-lot-in-a-clustered-village); households times this squared",
+  "code": "5f5b656efcf2da5e",
   "core": "7d4f91537c82a91c",
-  "date": "2026-11-07",
-  "note": "104 ft; band_extent squares it times households, as the claim says",
-  "pages": {},
-  "research": "",
+  "date": "2026-12-25",
+  "note": "104 ft square, some 305 tsubo, recorded as a drawing convention above the typical 90-180 tsubo lot",
+  "pages": {
+   "0285-how-big-was-a-farmhouses-lot-in-a-clustered-village.drawing.html": "3b1690ae23a895f7",
+   "0285-how-big-was-a-farmhouses-lot-in-a-clustered-village.html": "ecf02b46d67f8111"
+  },
+  "research": "5da7e60fbdfe5637",
+  "rests": [
+   "0285-how-big-was-a-farmhouses-lot-in-a-clustered-village.drawing.html:4be8279feed1f163",
+   "0285-how-big-was-a-farmhouses-lot-in-a-clustered-village.drawing.html:b60d67a3b614a0c3",
+   "0285-how-big-was-a-farmhouses-lot-in-a-clustered-village.html:a7951bb54302344e"
+  ],
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/plan.rs::KNOBS#a hamlet's plot size rolled": {
@@ -38947,21 +38962,20 @@
  "rust/phases/src/driver/polder.rs::landward#the village on the landward shore": {
   "body": "ecdabdc5564a5478",
   "claim": "the village on the landward shore - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the pool's polders drawn against the landward shore, the wild pond that feeds them at the head's corner to the northwest, the reeds on the low foot and on the west flank, the dry landward shore and the village to the east - every flank but the landward one holding water back; the head holds the wild pond and the foot the outfall's marsh, so the landward shore is a cross flank, and on the page's polders it is the one away from the pond. GUESS: that the cross flank away from the wild pond is the landward one on every polder is this project's reading of the two drawn",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "901d282357d07e87",
   "core": "dd1fb170ea1dc929",
-  "date": "2026-11-22",
-  "note": "the cross flank away from the pond: the pond to the northwest, the village to the east, as drawn; the reading is labeled a guess",
+  "date": "2026-12-25",
+  "note": "the cross flank away from the wild pond, as on the two pool polders; its extension to every polder is stated as a guess",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:2a30b0bf323462c2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2"
   ],
-  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::merged#the spans merged": {
@@ -39108,22 +39122,22 @@
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::roll_polder#the strips after the seat": {
-  "body": "ee736b8a58213b8c",
+  "body": "9d5e834db7e6fc01",
   "claim": "the strips after the seat - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: every flank but the landward one holds water back - the seat's side names the landward flank, so the waterside strips are laid once it is known (`stage_waterward`)",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "3077f23bbac19e15",
   "core": "3735340eef8ea9ac",
-  "date": "2026-11-22",
-  "note": "`stage_waterward` takes the seat's `out` once it is known",
+  "date": "2026-12-25",
+  "note": "the seat is staged first and handed to `stage_waterward`",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "6c5594d0dd60350e",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:2a30b0bf323462c2"
   ],
-  "triaged": "2026-11-25",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::roll_polder#the village off its polder's dike": {
@@ -39312,22 +39326,23 @@
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::stage_waterward#the reed strips": {
-  "body": "4c4fd8c7b30d49f8",
+  "body": "0e8af15fa6219a01",
   "claim": "the reed strips - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: reeds on the flanks of a dike that face the water",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "dd7670be2d17a550",
   "core": "4a06c2cfb43684a3",
-  "date": "2026-11-20",
-  "note": "the strips are laid off the dike's outer face on the waterward flanks",
+  "date": "2026-12-25",
+  "note": "strips laid off the dike's outer face, the seat's side handed over as the landward one",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "2c8ce14f5d4628d0",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:2a30b0bf323462c2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:becb648e651bad96"
   ],
-  "triaged": "2026-11-25",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder/crossing_tests.rs::a_dike_ponds_feeder_and_outfall_run_are_no_narrower_than_its_ring_canal#the crossings' tests": {
@@ -41364,11 +41379,11 @@
  },
  "rust/phases/src/field/brook.rs::AXIS_OFF_DEG#no screen axis": {
   "body": "479f72df9bf207aa",
-  "claim": "no screen axis - CONVENTION: a line laid exactly along the frame reads as a drawing mistake - this project's extension to the brook of what the GM said of Inashiro's marsh edge, never of a brook (\"appears to run exactly east to west parallel to the edge of the map. that makes it look like a mistake\", 2026-08-26, quoted in specs/133-reference-hamlet-acceptance/tasks.md T30); the brook rules refuse 1.6 degrees, and this keeps a margin past it, 2",
-  "code": "dc117a17dcd2e023",
+  "claim": "no screen axis - CONVENTION: a line laid exactly along the frame reads as a drawing mistake - this project's extension to the brook of what the GM said of Inashiro's marsh edge, never of a brook (\"appears to run exactly east to west parallel to the edge of the map. that makes it look like a mistake\", 2026-08-26, quoted in F133/tasks.md T30); the brook rules refuse 1.6 degrees, and this keeps a margin past it, 2",
+  "code": "523918770fb66e99",
   "core": "09102438e8027b02",
-  "date": "2026-11-26",
-  "note": "CONVENTION fits: keeping a line off parallel to the map's edge is about how the map reads, not how a brook ran; 2.0 degrees clears the rules' 1.6",
+  "date": "2026-12-25",
+  "note": "purely how a line reads against the frame; 2.0 stands past the 1.6 degrees the claim names",
   "pages": {},
   "research": "",
   "rests": [],
@@ -46302,23 +46317,22 @@
  "rust/phases/src/field/polder.rs::FRINGE_FT#the reed fringe": {
   "body": "7f3dfbc084082a79",
   "claim": "the reed fringe - GUESS: polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing silent on reeds at the wild pond that feeds the polder, setting reed marsh along the block's low side; a fringe of reeds at its shore, as every reservoir pond has (reservoir-ponds-tameike.drawing), 40 ft wide, the comb's old source pond's, on a ring of 16 points",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "756d35a13d2d0080",
   "core": "559454630c4852f7",
-  "date": "2026-11-22",
-  "note": "0019 places reeds only on the polder's low side and west flank, not at the wild pond; 0061 gives a fringe at every pond but no width, so 40 ft is a guess",
+  "date": "2026-12-25",
+  "note": "0019 gives reed marsh on the low side and the dike's flank, none at the wild pond; the fringe at a pond's shore is 0061's, the 40 ft a guess",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
    "0061-reservoir-ponds-tameike.drawing.html": "c22de534b95132ef"
   },
-  "research": "7d2ea68adc9821b7",
+  "research": "cea201ee87de0634",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:2a30b0bf323462c2",
    "0061-reservoir-ponds-tameike.drawing.html:a70a5b42abaea94f",
    "0061-reservoir-ponds-tameike.drawing.html:d6c10e2a38c86b30"
   ],
-  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::Frame#the frame": {
@@ -46913,14 +46927,14 @@
   "claim": "the outfall's join - field-drains-akusuiro.drawing: the drain's own run onward bends out of the collector's exit, so the junction reads as a turn - the drain trunk carried on to the outfall's sluice at the width it reaches at the outfall, its full 5.5 ft on a rice polder and the block's creek width on a dike-pond block (the ring canal on a dike-pond block, `ditches`), the run beyond the sluice drawn at the same width on either (`driver::polder::sluice_channels`: `driver::RUN_W`'s 5.5 ft on a rice polder, the ring's on a dike-pond block, 449 T431), no step under the sluice's board",
   "code": "3ae2736af0943bfa",
   "core": "98632d9ee5d16c30",
-  "date": "2026-11-25",
-  "note": "the join carries the drain's tail width (5.5 ft on a rice polder, the creek width on a dike-pond block), and the run past the sluice matches it through `sluice_channels`, so there is no step under the board",
+  "date": "2026-12-25",
+  "note": "a short reach out of the collector's exit at the trunk's own tail width, full at the outfall, no step",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
-   "0060-field-drains-akusuiro.drawing.html:9335eaa56aa337a3",
+   "0060-field-drains-akusuiro.drawing.html:0187538eb59e8d1a",
    "0060-field-drains-akusuiro.drawing.html:f2a4519a87491d17"
   ],
   "verdict": "IN-STEP"
@@ -47230,23 +47244,22 @@
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::polder#the pond's reeds": {
-  "body": "49b44fb634a906b6",
+  "body": "52284c1ef7278e35",
   "claim": "the pond's reeds - GUESS: polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing silent on reeds at the wild pond; a fringe round it (`FRINGE_FT`)",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "f92161a8646d9e1d",
   "core": "3010f9e496f33086",
-  "date": "2026-11-22",
-  "note": "0019 gives no reeds at the wild pond; the fringe is a guess",
+  "date": "2026-12-25",
+  "note": "the page is silent on reeds at the wild pond; a fringe drawn round it as a guess",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:2a30b0bf323462c2"
   ],
-  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::polder#the ring canal's place": {
@@ -47311,25 +47324,25 @@
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::polder#two sluices": {
-  "body": "b93f80d847c4ca1a",
+  "body": "52284c1ef7278e35",
   "claim": "two sluices - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: water crosses the dike only at gated sluices, an inlet at the head and an outfall at the tail - the inlet at the head corner beside the wild pond, the outfall at the tail corner the drain widens to (field-drains-akusuiro.drawing: a drain reaches its full width at the outfall)",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "7a20138559acf90a",
   "core": "3010f9e496f33086",
-  "date": "2026-11-24",
-  "note": "inlet at the head corner and outfall at the tail corner on the inlet's flank, with the drain widening 1.2 to 5.5 ft toward the outfall",
+  "date": "2026-12-25",
+  "note": "inlet at the head corner in line with the wild pond, outfall at the tail corner",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "2917a5a1a4131a19",
+  "research": "8be3ca570c26aafe",
   "rests": [
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60",
-   "0060-field-drains-akusuiro.drawing.html:9335eaa56aa337a3",
-   "0060-field-drains-akusuiro.drawing.html:d3e99aaa0ddc4599"
+   "0060-field-drains-akusuiro.drawing.html:0187538eb59e8d1a"
   ],
-  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::rest#never a low plot": {
@@ -49852,12 +49865,12 @@
   "verdict": "IN-STEP"
  },
  "rust/phases/src/seat/margins.rs::ranked#not in the reed fringe": {
-  "body": "84e2cf9b503e71be",
-  "claim": "not in the reed fringe - ground-too-wet-to-build-on.drawing: houses keep to dry ground, and reading a pond's reed fringe as wet ground no cluster is seated in is this project's reading, extended from what the GM said of farmhouses on marshland (\"I see multiple farmhouses on that map that appear to overlap with marshland ... looks like a mistake to me\", 2026-08-28, quoted in specs/150-kuwabata-dike-pond-hamlet/tasks.md T50; he names no fringe); refused centered in a pond's reed fringe, scored down at an end; the page leaves the fringe out of the marsh for sacred and funerary ground alone",
-  "code": "7f09c8c43ddbe76a",
+  "body": "7de28409b4ed0e88",
+  "claim": "not in the reed fringe - ground-too-wet-to-build-on.drawing: houses keep to dry ground, and reading a pond's reed fringe as wet ground no cluster is seated in is this project's reading, extended from what the GM said of farmhouses on marshland (\"I see multiple farmhouses on that map that appear to overlap with marshland ... looks like a mistake to me\", 2026-08-28, quoted in F150/tasks.md T50; he names no fringe); refused centered in a pond's reed fringe, scored down at an end; the page leaves the fringe out of the marsh for sacred and funerary ground alone",
+  "code": "20758db6ca73df85",
   "core": "b0241e8d837487a4",
-  "date": "2026-12-02",
-  "note": "houses keep to dry ground; reading the pond's reed fringe as wet for a cluster is stated as this project's reading, and the page exempts the fringe only for shrines and graves; the code refuses a centered seat and scores the wet share with `WEIGHTS.reeds`",
+  "date": "2026-12-25",
+  "note": "a center in a reed fringe refused, a wet share of the band scored down; stated as this project's reading, and the page's exemption is for shrines and graves alone",
   "pages": {
    "0058-ground-too-wet-to-build-on.drawing.html": "9d62f31d595896a7"
   },
@@ -49865,7 +49878,6 @@
   "research": "60cfc7c78f1ba156",
   "rests": [
    "0058-ground-too-wet-to-build-on.drawing.html:0a7edc2c78add98c",
-   "0058-ground-too-wet-to-build-on.drawing.html:1d31d2fd1a85bbbe",
    "0058-ground-too-wet-to-build-on.drawing.html:74124c70b87dc2e2",
    "0058-ground-too-wet-to-build-on.drawing.html:f4e450ab6438f79c"
   ],
@@ -52174,40 +52186,39 @@
  "rust/phases/src/waterward.rs::flanks#waterward flanks": {
   "body": "762478c5662ef547",
   "claim": "waterward flanks - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: every flank but the landward one holds water back; a reed fringe along the low foot where the outfall drains and along the cross flank off the shore, the wild pond that feeds the polder at its head - its water drawn there as the pond, so no reed strip is laid off the head",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "4b281db36af0051d",
   "core": "7ed2775fb839bc1b",
-  "date": "2026-11-04",
-  "note": "both flanks across the fall plus the low foot, minus the landward flank; no fringe at the head",
+  "date": "2026-12-25",
+  "note": "the two cross flanks and the low foot, less the seat's side; no strip off the head, where the wild pond stands",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:2a30b0bf323462c2"
   ],
-  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/waterward.rs::fringe#reed fringe on the waterward flanks": {
   "body": "9ea7f2eef18073cc",
   "claim": "reed fringe on the waterward flanks - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a marsh strip off each water-facing flank",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "7259dac2f34cd46d",
   "core": "a0a30111599bba9a",
-  "date": "2026-11-22",
-  "note": "`flanks` gives the two side flanks and the downslope flank, minus the seat's (landward) side, and each gets a strip",
+  "date": "2026-12-25",
+  "note": "one strip off each flank `flanks` returns, from the dike's face out to the depth passed in",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "57ec1e6dc635e27a",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:2a30b0bf323462c2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:becb648e651bad96"
   ],
-  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/waterward.rs::fringe#stopped at each sluice's channel": {
