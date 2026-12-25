@@ -70,3 +70,7 @@ Out: 526's own tasks, which stay in 526; the cap and its refusal (489's).
 - **SC-001** (FR-001): `make task-add F=526` is refused and names 527; `make task-add F=527` files.
 - **SC-002** (FR-002): no row of `specs/task-map.tsv` moves a task from 526 to 527.
 - **SC-003** (FR-003): at its close, 527 holds no open task box.
+
+## Review history
+
+- 2026-12-24, round 1: FAITHFUL.
