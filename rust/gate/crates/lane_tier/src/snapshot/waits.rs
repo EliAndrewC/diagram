@@ -108,6 +108,7 @@ fn since(tree: &Path, lane: &[Value], c: &str, from: &str) -> bool {
 // answered moot, or where it was never reverted and `develop` holds it: an eject never reverts what `develop` holds
 // (`eject_revert/develop.rs`), so its work is there for a dependent, its own red mended on top. One that `develop` lacks does not
 // count, since a prefix short of it lacks the work; else the dependent waits until the ejected one's own repair stands.
+// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair
 fn answered(tree: &Path, t: &Logs, x: &str, at: &str) -> bool {
     let moot = |x: &str, repair: &str| {
         mooted(t.pool, repair).is_some() || crate::moot::change_mooted(t.pool, x)
@@ -131,6 +132,7 @@ fn document(path: &str) -> bool {
 
 // Whether the hand-in `change` holds documents alone: each path its own commit changes is one ([`document`]) and no crate of `tree`
 // declares its tests read it. False where git cannot say.
+// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.documents_wait_for_nothing
 fn documents(tree: &Path, change: &str) -> bool {
     let parent = format!("{change}^");
     let args = ["diff", "--name-only", "--no-renames", &parent, change];
@@ -206,6 +208,9 @@ pub(super) fn repaired(
 // # Errors
 //
 // A base git could not read.
+// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.held_where_it_stands
+// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.read_from_its_base
+// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too
 pub(super) fn all(
     common: &Path,
     tree: &Path,
@@ -284,6 +289,7 @@ pub(super) fn first(
 // # Errors
 //
 // The `waits` line that could not be written, or a base git could not read: no snapshot runs past a wait that was not asked.
+// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it
 pub(super) fn cut(
     common: &Path,
     tree: &Path,

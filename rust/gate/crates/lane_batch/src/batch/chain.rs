@@ -41,6 +41,7 @@ pub struct Chained<'a> {
 // `formed` ([`super::form`]'s batch of `w`), with the changes each hand-in is built on (`built_on`, by commit) carried ahead of it,
 // or cut short of a hand-in that must wait (the opening comment). `moots` are the repairs that a `moot` line of the pool answers
 // (`lane_log::moots`).
+// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it
 pub fn chained<'a>(
     w: &World<'a>,
     formed: Vec<&'a HandIn>,

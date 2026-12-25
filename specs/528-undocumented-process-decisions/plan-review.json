@@ -269,6 +269,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T19": {
+   "section_sha256": "23bfebd0fec3e0dc3bdb1d3d1e6dc363112364763d3a32576a582435e43e9964",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T19-new-ident",
+     "summary": "The group's one finding becomes a new ident, DEPENDENT_WAITS_FOR_REPAIR, rather than rules on EJECTED_COMMITS_ONE_REPAIR",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding calls for, and to check whether an existing decision already holds it; the plan names the nearest ident and says why this is a separate choice (FR-003)."
+    },
+    {
+     "id": "T19-six-rules",
+     "summary": "Six rules: held_where_it_stands, read_from_its_base, nothing_passes_it, documents_wait_for_nothing, lifted_by_repair, unreverted_waits_too, documented as the code stands",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 asks for the current state of the decision."
+    },
+    {
+     "id": "T19-citations",
+     "summary": "Each rule cited in comments in waits.rs, unreverted.rs, chain.rs and moot.rs, and in the tests of each",
+     "class": "within",
+     "why": "The GM: 'do the annotation in the code and in the documentation'; FR-005."
+    },
+    {
+     "id": "T19-other-groups",
+     "summary": "Neighboring behavior is left to the idents RED_CHARGED_TO_ITS_CAUSE, LANE_CARRIED_PAST_A_STICK and REPAIR_CLOSED_WITHOUT_BUILD",
+     "class": "within",
+     "why": "Each is assigned to a named ident, not dropped, and T19 covers only its group's one finding; stating a choice once serves the GM's 11:58 PM concern about duplicates."
+    },
+    {
+     "id": "T19-reasons",
+     "summary": "Reasons come only from the named commits and task lines; none is supplied by the session",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "T19-comments-only",
+     "summary": "Comments and documents alone change; no tool's behavior does",
+     "class": "within",
+     "why": "The GM called it a documentation task; FR-006 and SC-004."
+    },
+    {
+     "id": "T19-measured",
+     "summary": "A first self-assessment run's counts and median are recorded with the ident",
+     "class": "within",
+     "why": "Dated, with its method named; it adds evidence to the documentation and removes nothing asked for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -292,6 +342,18 @@
   },
   "### T02 Approach (checklist part A)": {
    "sha256": "61a58ba03b4c44dec5358a7e9414aee99643d7d27a2a41482dba39705393970d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T19 (the survey's group DEPENDENT_WAITS_FOR_REPAIR: a hand-in's wait on an ejected change's repair, built by 470 T36 and 494 T52, that no card states)": {
+   "sha256": "5a312f600a21b25e13168b61b152617a74e0aaf6820cc22cc734e27cc8b7f232",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "c848cc85cad24c54670add2f548c1411f6389d3e2c272145b2362ede2aa90bc5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -515,6 +577,58 @@
      "summary": "Findings 11.31 and 10.16 are treated as one rule and both take their outcomes from this ident",
      "class": "within",
      "why": "Both findings get an outcome (SC-001), and merging them follows the GM's words on duplicates."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T19 (the survey's group DEPENDENT_WAITS_FOR_REPAIR: a hand-in's wait on an ejected change's repair, built by 470 T36 and 494 T52, that no card states)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-new-ident",
+     "summary": "The group's one finding becomes a new ident, DEPENDENT_WAITS_FOR_REPAIR, rather than rules on EJECTED_COMMITS_ONE_REPAIR",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding calls for, and to check whether an existing decision already holds it; the plan names the nearest ident and says why this is a separate choice (FR-003)."
+    },
+    {
+     "id": "T19-six-rules",
+     "summary": "Six rules: held_where_it_stands, read_from_its_base, nothing_passes_it, documents_wait_for_nothing, lifted_by_repair, unreverted_waits_too, documented as the code stands",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 asks for the current state of the decision."
+    },
+    {
+     "id": "T19-citations",
+     "summary": "Each rule cited in comments in waits.rs, unreverted.rs, chain.rs and moot.rs, and in the tests of each",
+     "class": "within",
+     "why": "The GM: 'do the annotation in the code and in the documentation'; FR-005."
+    },
+    {
+     "id": "T19-other-groups",
+     "summary": "Neighboring behavior is left to the idents RED_CHARGED_TO_ITS_CAUSE, LANE_CARRIED_PAST_A_STICK and REPAIR_CLOSED_WITHOUT_BUILD",
+     "class": "within",
+     "why": "Each is assigned to a named ident, not dropped, and T19 covers only its group's one finding; stating a choice once serves the GM's 11:58 PM concern about duplicates."
+    },
+    {
+     "id": "T19-reasons",
+     "summary": "Reasons come only from the named commits and task lines; none is supplied by the session",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "T19-comments-only",
+     "summary": "Comments and documents alone change; no tool's behavior does",
+     "class": "within",
+     "why": "The GM called it a documentation task; FR-006 and SC-004."
+    },
+    {
+     "id": "T19-measured",
+     "summary": "A first self-assessment run's counts and median are recorded with the ident",
+     "class": "within",
+     "why": "Dated, with its method named; it adds evidence to the documentation and removes nothing asked for."
     }
    ]
   }

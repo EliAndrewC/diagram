@@ -49,6 +49,7 @@ enum Answer {
 }
 
 // The unreverted red changes of `chain` that stand, from the repair entries under `common` and both logs.
+// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too
 pub(super) fn standing(
     common: &Path,
     chain: &[String],

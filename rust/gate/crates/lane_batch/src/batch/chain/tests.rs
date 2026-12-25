@@ -97,6 +97,7 @@ fn a_repair_built_on_its_ejected_change_is_batched_with_it_in_order() {
 // A dependency ejected and unanswered. A hand-in of another task built on [`B39`], while its repair is still open, cannot be
 // carried without it, nor with it, since its red stands. The batch is cut short of the hand-in, those before it are batched, and
 // the wait names both.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it.
 #[test]
 fn a_hand_in_built_on_an_ejected_change_its_repair_not_in_waits_and_cuts_the_batch() {
     let pool = [
@@ -163,6 +164,7 @@ fn a_hand_in_built_on_an_ejected_change_whose_repair_is_moot_is_batched() {
 
 // A superseded dependency whose superseder is not in the batch: the repair [`R369`] is put off (`held::put_off`), so a hand-in of
 // another task built on [`B39`] waits. Carried, [`B39`]'s red would stand with nothing to answer it.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it.
 #[test]
 fn a_hand_in_built_on_a_superseded_change_its_superseder_put_off_waits() {
     let pool = [
@@ -189,6 +191,7 @@ fn a_dependency_waiting_ahead_in_the_batch_is_carried_once() {
 }
 
 // A dependency handed in after its successor, still waiting, cuts the batch at the successor: the wait names its state.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it.
 #[test]
 fn a_dependency_handed_in_later_cuts_the_batch_waiting() {
     let pool = [done("484 T23", R369, &[B39]), done("484 T13", B39, &[])];
@@ -203,6 +206,7 @@ fn a_dependency_handed_in_later_cuts_the_batch_waiting() {
 // A superseder formed behind a hand-in that waits. The repair [`R369`] is formed after a hand-in of another task built on [`B39`],
 // and is itself built on [`FC8`], ejected with no repair handed in. The repair waits, so [`B39`] carried ahead of the first would
 // land with nothing to answer its red: the batch is cut back to before that hand-in, and the wait names the repair's.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it.
 #[test]
 fn a_hand_in_whose_superseded_dependency_is_answered_only_past_a_wait_is_cut() {
     let pool = [

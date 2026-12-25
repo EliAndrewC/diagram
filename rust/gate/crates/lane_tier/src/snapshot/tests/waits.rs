@@ -88,6 +88,7 @@ pub(super) fn based(w: World) -> World {
     w
 }
 
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.held_where_it_stands.
 #[test]
 fn a_dependent_handed_in_after_its_dependency_was_ejected_waits_for_the_repair_and_is_never_ejected(
 ) {
@@ -123,6 +124,8 @@ fn a_dependent_handed_in_after_its_dependency_was_ejected_waits_for_the_repair_a
     assert_eq!(ejected(&w), [x]);
 }
 
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.held_where_it_stands.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it.
 #[test]
 fn a_dependent_already_on_staging_when_its_dependency_is_ejected_waits_with_the_span() {
     let w = world("waits-before");
@@ -143,6 +146,8 @@ fn a_dependent_already_on_staging_when_its_dependency_is_ejected_waits_with_the_
     assert_eq!(ejected(&w), [x]);
 }
 
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.held_where_it_stands.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair.
 #[test]
 fn a_dependent_whose_base_held_the_revert_or_whose_repair_was_mooted_does_not_wait() {
     let w = world("waits-none");
@@ -166,6 +171,7 @@ fn a_dependent_whose_base_held_the_revert_or_whose_repair_was_mooted_does_not_wa
 
 // A dependency the tripwire held (its `eject` line naming no repair, the round arbiter asked) has no repair for `make repair-moot
 // R=` to name. `make repair-moot C=<the change>` answers the wait by the change itself: the dependent runs (red here, so ejected).
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair.
 #[test]
 fn a_dependency_held_for_the_arbiter_is_answered_by_a_moot_of_its_change() {
     let w = world("waits-held");
@@ -194,6 +200,7 @@ fn a_dependency_held_for_the_arbiter_is_answered_by_a_moot_of_its_change() {
     assert_eq!(ejected(&w), [x, d]);
 }
 
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair.
 #[test]
 fn a_repair_handed_in_red_and_ejected_answers_nothing_and_the_dependent_waits_on() {
     let w = world("waits-red-repair");
@@ -231,6 +238,7 @@ fn logged(w: &World, lines: &[Value]) {
 
 // A repair ejected after `develop` took it is never reverted, so its work stands and the dependent runs; before the fix it waited for
 // ever (r711's 8ee807abfa, 2026-12-24). Until `develop` holds the repair the dependent waits, and it waits where a revert took it out.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair.
 #[test]
 fn a_repair_ejected_but_never_reverted_answers_once_develop_holds_it() {
     for reverted in [false, true] {
@@ -269,6 +277,7 @@ fn a_repair_ejected_but_never_reverted_answers_once_develop_holds_it() {
 // A tier repair is handed in keyed `main r<n>` (`repair_of` r<n>, no `handed_in`, no task of its own), so it shares no task with
 // the change it repairs, and where that change was itself such a repair no hand-in of it is read at all. A `done` line answering
 // the eject's repair answers the wait; without that the dependent would wait on with the repair already on `staging`.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair.
 #[test]
 fn a_tier_repair_handed_in_keyed_main_r_n_answers_the_wait_on_the_change_it_repairs() {
     let w = world("waits-main-repair");
@@ -304,6 +313,7 @@ fn a_tier_repair_handed_in_keyed_main_r_n_answers_the_wait_on_the_change_it_repa
 // The repair of the change's ejected repair: `main r1` handed in red and ejected, then `main r2`, which mends it. The two share no task,
 // and `main r2` answers no repair of the first change's own, yet it puts that change's work back: the wait lifts, and a bisection's
 // prefix at the dependent runs with it. The shape is the live log's (r602 mended by r603, 2026-12-17).
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair.
 #[test]
 fn the_repair_of_an_ejected_repair_answers_the_wait_on_the_change_the_first_repaired() {
     let w = world("waits-repair-of-repair");
@@ -333,6 +343,7 @@ fn the_repair_of_an_ejected_repair_answers_the_wait_on_the_change_the_first_repa
 
 // An ejected repair whose own ejection was answered moot - by its repair, or by its change - answers the wait as a moot of the first
 // repair does: no further repair is coming. Until then the dependent waits.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair.
 #[test]
 fn an_ejected_repair_answered_moot_answers_the_wait() {
     for by_change in [false, true] {
@@ -357,6 +368,7 @@ fn an_ejected_repair_answered_moot_answers_the_wait() {
     }
 }
 
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it.
 #[test]
 fn two_dependents_wait_at_the_first_and_the_green_work_before_them_moves_develop() {
     let w = world("waits-two");
@@ -375,6 +387,8 @@ fn two_dependents_wait_at_the_first_and_the_green_work_before_them_moves_develop
     assert_eq!(waits[0]["cut"], e.as_str());
 }
 
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.held_where_it_stands.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.read_from_its_base.
 #[test]
 fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
     use crate::snapshot::waits::{first, revert_of};
@@ -612,6 +626,7 @@ fn a_blocking_hand_in_between_a_waiting_dependent_and_its_repair_is_not_taken_fi
 
 // A hand-in that changed documents alone, built on a tree whose base held a change since ejected, waits for nothing: no check
 // compiles or runs a file of its change, so none can be red for the missing change, and waiting would hold `develop` for nothing.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.documents_wait_for_nothing.
 #[test]
 fn a_documents_only_dependent_of_an_ejected_change_does_not_wait() {
     let w = world("waits-documents");
@@ -643,6 +658,7 @@ fn a_documents_only_dependent_of_an_ejected_change_does_not_wait() {
 
 // A file a check compiles, runs or declares it reads holds the hand-in to the wait, whatever lies beside it: a script, a setting the
 // tools read, and a document a crate's manifest names under `reads`.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.documents_wait_for_nothing.
 #[test]
 fn a_dependent_with_one_file_a_check_reads_beside_its_documents_waits() {
     for (tag, file) in [

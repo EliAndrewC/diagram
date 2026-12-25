@@ -15,3 +15,6 @@
 - [x] T17 [kind: docs/tooling] SETTING_CHANGED_WITHOUT_TASK: a process decision made of the 2 findings of specs/528-undocumented-process-decisions/findings/SETTING_CHANGED_WITHOUT_TASK.jsonl, each cited where it is carried and given its outcome, by the how.md beside that file
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T19 [kind: docs/tooling] DEPENDENT_WAITS_FOR_REPAIR: a process decision made of the 1 finding of specs/528-undocumented-process-decisions/findings/DEPENDENT_WAITS_FOR_REPAIR.jsonl, each cited where it is carried and given its outcome, by the how.md beside that file
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

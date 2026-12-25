@@ -34,6 +34,7 @@ fn standing(pool: &[Value], lane: &[Value]) -> Result<Option<String>, ()> {
     all.pop().map(|u| u.fixed.map(|f| f.1)).ok_or(())
 }
 
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too.
 #[test]
 fn a_moot_anywhere_along_the_repairs_answers_the_change() {
     let pool = [done("bbbbbbb", "r1"), done("ccccccc", "r2")];
@@ -58,6 +59,7 @@ fn a_moot_anywhere_along_the_repairs_answers_the_change() {
 }
 
 // Two hand-ins answer r1: the ejected one's repair was answered moot, the other stands and is the mend.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too.
 #[test]
 fn a_repair_that_stands_is_the_mend_beside_one_answered_moot() {
     let pool = [
@@ -71,6 +73,7 @@ fn a_repair_that_stands_is_the_mend_beside_one_answered_moot() {
 
 // An ejection held for the round arbiter files no repair: a `done` line that answers none is no repair of it, and a moot of the
 // change is what answers it.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too.
 #[test]
 fn an_ejected_repair_that_filed_none_is_answered_by_its_change_alone() {
     let pool = [done("bbbbbbb", "r1"), done("ccccccc", "")];

@@ -795,6 +795,7 @@ pub fn change_mooted(pool: &[Value], x: &str) -> bool {
 // (the queue reads `repair_of` alone), so an open repair of the change is still closed by `R=` or its hand-in. Refused, with nothing
 // written: no change or a reason under two words (exit 2); a sha the repository does not hold, a change the lane has not ejected, or
 // one already mooted so (exit 1).
+// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair
 #[must_use]
 pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
     let change = change.map(str::trim).unwrap_or_default();

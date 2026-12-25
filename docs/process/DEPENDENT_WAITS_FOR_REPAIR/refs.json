@@ -1,0 +1,184 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane_batch/src/batch/chain.rs",
+      "citation": "// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "citation": "// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/unreverted.rs",
+      "citation": "// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "citation": "// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.documents_wait_for_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "citation": "// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.held_where_it_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "citation": "// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "citation": "// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "citation": "// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.read_from_its_base"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "citation": "// PROCESS: DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too"
+    }
+  ],
+  "named_by": [
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "rust/gate/crates/lane_batch/src/batch/chain.rs",
+    "rust/gate/crates/lane_batch/src/batch/chain/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/moot.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/unreverted.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/unreverted.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/waits.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "470 T36"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "470 T64"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "477 T175"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "494 T52"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "497 T61"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "526 T11"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "526 T27"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "528 T19"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/batch/chain.rs"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/batch/chain/tests.rs"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/moot"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/waits.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane_batch/src/batch/chain.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/batch/chain/tests.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/unreverted.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.documents_wait_for_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.held_where_it_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.read_from_its_base"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/unreverted.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.documents_wait_for_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.held_where_it_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.lifted_by_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.read_from_its_base"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/waits.rs",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too"
+    }
+  ]
+}

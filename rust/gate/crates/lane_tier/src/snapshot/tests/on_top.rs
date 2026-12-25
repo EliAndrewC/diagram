@@ -162,6 +162,7 @@ fn filed(tag: &str, before: &[&str]) -> (World, String) {
     (w, x)
 }
 
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too.
 #[test]
 fn no_snapshot_holds_an_unreverted_red_change_before_its_repair_is_in() {
     let (w, x) = filed("on-top-held", &["good.txt"]);
@@ -187,6 +188,7 @@ fn no_snapshot_holds_an_unreverted_red_change_before_its_repair_is_in() {
     assert_eq!(ejected(&w), [x]);
 }
 
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too.
 #[test]
 fn a_repair_answered_moot_holds_nothing() {
     let (w, _) = filed("on-top-moot", &[]);
@@ -300,6 +302,7 @@ fn a_prefix_before_an_ejected_repair_runs_with_it_and_the_mend_on_top_of_it() {
     assert!(holds(&w, DEVELOP, "rest.txt") && !holds(&w, DEVELOP, "quiet.txt"));
 }
 
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too.
 #[test]
 fn a_repair_that_leaves_the_case_red_is_the_one_ejected_and_the_hold_stands_until_the_next() {
     let (w, x) = filed("on-top-no-cure", &[]);
@@ -321,6 +324,7 @@ fn a_repair_that_leaves_the_case_red_is_the_one_ejected_and_the_hold_stands_unti
 
 // The repair of an ejected repair answered moot, by its id or by the ejected repair's own change, with the mend put on `staging` by
 // hand: nothing more comes to answer T22, so it holds no snapshot. Without this `develop` stands still behind it.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too.
 #[test]
 fn an_ejected_repair_answered_moot_holds_nothing() {
     for by_change in [false, true] {

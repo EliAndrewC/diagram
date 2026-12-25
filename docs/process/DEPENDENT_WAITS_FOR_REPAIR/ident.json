@@ -1,0 +1,32 @@
+{
+  "label": "CONVENTION",
+  "summary": "A hand-in built on a change thrown out of promotion waits for its repair, and is never thrown out for its absence",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a hand-in ejected by promotion for the absence of what it was built on, or a wait that stands though the work it waits for is on staging"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_tier/src/snapshot/waits.rs cuts promotion's snapshot short of a waiting hand-in or an unreverted red change"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_batch/src/batch/chain.rs cuts a batch for main short of a waiting hand-in"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the waits promotion said, how long each hand-in then took to reach develop and which were ejected meanwhile, counted by the script in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs", "why": "how a red snapshot's search runs a prefix that lacks a repair, which hand-in is taken first, and the forms the logs hold; no rule of this card"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs", "why": "which change a red is charged to beside an unreverted one, and how the search and a cut take the repair along; no rule of this card"},
+    {"tests": "rust/gate/crates/lane_batch/src/batch/chain/tests.rs", "why": "which changes a batch carries ahead of a hand-in, where nothing waits; no rule of this card"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/moot/", "why": "what evidence closes a lane repair, and how the command refuses; the wait is ended by its answer alone"}
+  ]
+}

@@ -207,3 +207,43 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T19 (the survey's group DEPENDENT_WAITS_FOR_REPAIR: a hand-in's wait on an ejected change's repair, built by 470 T36 and 494 T52, that no card states)
+
+- **Approach**: a new ident, `docs/process/DEPENDENT_WAITS_FOR_REPAIR/`, made of the group's finding as the code stands. Its rules:
+  `held_where_it_stands`, `read_from_its_base`, `nothing_passes_it`, `documents_wait_for_nothing`, `lifted_by_repair` and
+  `unreverted_waits_too`. Each is cited in comments where it is carried: `lane_tier/src/snapshot/waits.rs` and `unreverted.rs`,
+  `lane_batch/src/batch/chain.rs` (the same wait in a batch for `main`) and `moot_change` in `lane_dispatch/src/moot.rs`; the tests of
+  each name it.
+- **Why an ident of its own**: `EJECTED_COMMITS_ONE_REPAIR` says which repair takes an ejected change. Joining repairs or not does not
+  weigh again what becomes of the work built on one.
+- **Left to other groups**: a search's prefix run with the repair it lacks (`RED_CHARGED_TO_ITS_CAUSE`, its `absence_not_charged`), the
+  carry of a cut through a repair (`LANE_CARRIED_PAST_A_STICK`) and closing a repair on evidence (`REPAIR_CLOSED_WITHOUT_BUILD`).
+- **Reasons**: from the commits and task lines of 470 T36 and T64, 477 T175, 494 T52, 497 T61 and 526 T11 and T27. None is supplied.
+- **Measured**: the first self-assessment run: 43 waits of a hand-in on an ejected change and 6 of a red change on its own repair since
+  2026-12-03, a median of 80 minutes from the wait to `develop`, and none ejected by promotion while it waited, measured 2026-12-25 (the
+  lane's log, the script in the run's `commands.txt`).
+- No tool's behavior changes: comments and documents alone.
+
+**Found and left?** none
+
+### T19 Approach (checklist part A)
+
+1. **The goal, in the world.** Someone about to change what waits for a repair reads what was chosen and why, in one place the code names.
+2. **The constraints.** The spec's FR-002 to FR-006, `findings/how.md`, `docs/process/process-format.md`.
+3. **Where each comes from.** G: the GM's request of 2026-12-24 (`request.md`); O: the format's rules, checked by `check process-idents`.
+4. **Do they describe the world here?** Yes: each rule was read in the code that carries it, and each reason in its source.
+5. **The order.** The files, then the citations, then the outcome in the group's file.
+6. **The exits.** Green: `make builder-checks` and a CLEAR review. Red: what failed recorded and the task set down, a claim that it cannot
+   be done ruled through `make arbiter-ask`.
+7. **The search smell.** none
+8. **The budget.** One hand-in.
+9. **Done, measured.** `check process-idents` passes, and no finding of the group is without an outcome.
+10. **Before moving a constant.** n/a: none moves.
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: nothing is fixed.
+
+**Performance work?** no
+
+**Decided by a measurement?** No.
+
