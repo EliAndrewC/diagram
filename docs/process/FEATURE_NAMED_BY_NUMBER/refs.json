@@ -112,6 +112,10 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/results/2026-12-25T07-30-00Z/commands.txt",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/results/2026-12-25T07-30-00Z/commands.txt",
       "name": "498 T09"
     }
   ],

@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
-use super::shape::{quoted_spans, run_by_interpreter, strip_quotes};
+use super::shape::{blank_text_bodies, quoted_spans, run_by_interpreter, strip_quotes};
 
 fn re(pattern: &str) -> Regex {
     crate::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
@@ -268,22 +268,34 @@ fn fit(clause: &str, state: &str) -> String {
 // `cmd` with each loop head given a clause built from its keyword and condition, at the condition's end - or None where `make`
 // adds none.
 fn insert_at_heads(cmd: &str, make: impl Fn(&str, &str) -> Option<String>) -> Option<String> {
-    let at = heads(cmd)
+    let code = shell_code(cmd);
+    let at = heads(&code)
         .iter()
-        .filter_map(|c| {
-            let clause = make(group(c, "kw"), group(c, "cond"))?;
-            Some((c.name("cond").map_or(0, |m| m.end()), clause))
-        })
+        .filter_map(|c| Some((cond_end(c), make(group(c, "kw"), group(c, "cond"))?)))
         .collect();
-    insert_all(cmd, at)
+    insert_all(cmd, &code, at)
 }
 
-// `cmd` with each clause inserted at its byte, fitted to the quote open there - or None where there is none.
-fn insert_all(cmd: &str, mut at: Vec<(usize, String)>) -> Option<String> {
+// `cmd` as the loop readers search it: the body of each here-document no shell runs blanked in place, since it is a file's or a
+// message's text. A sentence there opening with `while` or `until`, a `do` after it, once took a clause into the file saved.
+fn shell_code(cmd: &str) -> String {
+    blank_text_bodies(cmd, false)
+}
+
+// Where a head's condition ends, the blanks and line ends after it left out: a clause behind a line's end (`while true`, `do` on the
+// next line) would open a line with `&&`, a syntax error.
+fn cond_end(c: &Captures<'_>) -> usize {
+    c.name("cond")
+        .map_or(0, |m| m.start() + m.as_str().trim_end().len())
+}
+
+// `cmd` with each clause inserted at its byte, fitted to the quote open there in `code`, its [`shell_code`] - or None where there is
+// none.
+fn insert_all(cmd: &str, code: &str, mut at: Vec<(usize, String)>) -> Option<String> {
     at.sort_by_key(|(pos, _)| *pos);
     let (mut out, mut shift) = (cmd.to_owned(), 0);
     for (pos, clause) in &at {
-        let clause = fit(clause, quote_state(cmd, *pos));
+        let clause = fit(clause, quote_state(code, *pos));
         out.insert_str(pos + shift, &clause);
         shift += clause.len();
     }
@@ -318,7 +330,8 @@ pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
 // PROCESS: `NO_POLLING.file_waits`
 #[must_use]
 pub fn file_watching_loop(cmd: &str) -> bool {
-    let heads = heads(cmd);
+    let code = shell_code(cmd);
+    let heads = heads(&code);
     !heads.is_empty()
         && heads
             .iter()
@@ -361,12 +374,18 @@ fn unescaped(word: &str) -> String {
     out
 }
 
+// `cmd` as the process-pattern readers search it: [`shell_code`] with the bodies an interpreter runs kept, since a `pkill -f` one runs
+// can find the shell whose command text holds it.
+fn run_code(cmd: &str) -> String {
+    blank_text_bodies(cmd, true)
+}
+
 // `cmd` with every literal process-match pattern bracketed, or None.
 // PROCESS: `NO_POLLING.patterns_bracketed`
 #[must_use]
 pub fn bracket_pattern(cmd: &str) -> Option<String> {
     let mut out = cmd.to_owned();
-    for c in caps(&PROCMATCH, cmd).iter().rev() {
+    for c in caps(&PROCMATCH, &run_code(cmd)).iter().rev() {
         let pat = c.get(4).map_or("", |m| m.as_str());
         // an empty pattern reads as a space, no letter, and is left alone
         let first = pat.chars().next().unwrap_or(' ');
@@ -399,7 +418,7 @@ pub fn bracket_pattern(cmd: &str) -> Option<String> {
 #[must_use]
 pub fn scope_make_waits(cmd: &str, helper: &str) -> Option<String> {
     let mut out = cmd.to_owned();
-    for c in caps(&MAKEWAIT, cmd).iter().rev() {
+    for c in caps(&MAKEWAIT, &run_code(cmd)).iter().rev() {
         // the pattern's target starts with a word character and holds no `$`, so it is never empty or a variable
         let target = c.get(2).map_or("", |m| m.as_str()).trim();
         out.replace_range(
@@ -415,7 +434,7 @@ pub fn scope_make_waits(cmd: &str, helper: &str) -> Option<String> {
 // PROCESS: `NO_POLLING.producer_elsewhere`
 #[must_use]
 pub fn self_matching(cmd: &str) -> Vec<String> {
-    caps(&PROCMATCH, cmd)
+    caps(&PROCMATCH, &run_code(cmd))
         .iter()
         .map(|c| c.get(4).map_or("", |m| m.as_str()))
         .filter(|pat| !pat.contains('$') && !pat.trim().is_empty())
@@ -430,14 +449,15 @@ pub fn self_matching(cmd: &str) -> Vec<String> {
 // PROCESS: `NO_POLLING.producer_elsewhere`
 #[must_use]
 pub fn add_ceiling(cmd: &str, seconds: u64) -> Option<String> {
-    if cmd.contains(TIMED_OUT) {
+    let code = shell_code(cmd);
+    if code.contains(TIMED_OUT) {
         return None;
     }
     let note = format!(
         "echo \"{TIMED_OUT} after {} min (no-poll ceiling): what this waited for never came - look at the producer, and wait again if it is still working\"",
         seconds / 60
     );
-    let mut at: Vec<(usize, String)> = heads(cmd)
+    let mut at: Vec<(usize, String)> = heads(&code)
         .iter()
         .map(|c| {
             let clause = if group(c, "kw") == "until" {
@@ -445,15 +465,15 @@ pub fn add_ceiling(cmd: &str, seconds: u64) -> Option<String> {
             } else {
                 format!(" && {{ [ \"{ELAPSED_S}\" -lt {seconds} ] || {{ {note}; exit 4; }}; }}")
             };
-            (c.name("cond").map_or(0, |m| m.end()), clause)
+            (cond_end(c), clause)
         })
         .collect();
     // a `for` header holds no test: its ceiling is its body's first statement
     at.extend(
         FOR_HEAD
-            .find_iter(cmd)
+            .find_iter(&code)
             .map_while(Result::ok)
-            .filter(|m| !in_assigned_quote(cmd, m.end()))
+            .filter(|m| !in_assigned_quote(&code, m.end()))
             .map(|m| {
                 (
                     m.end(),
@@ -461,7 +481,7 @@ pub fn add_ceiling(cmd: &str, seconds: u64) -> Option<String> {
                 )
             }),
     );
-    insert_all(cmd, at)
+    insert_all(cmd, &code, at)
 }
 
 // The `while` and `until` heads of `text`, past any inside a quote an assignment opened.
@@ -646,7 +666,7 @@ pub fn periodic(tool_input: &Value, dir: &str) -> Option<u64> {
         });
     }
     let bare = strip_quotes(cmd);
-    let mut texts = vec![cmd.to_owned()];
+    let mut texts = vec![shell_code(cmd)];
     let dir = if dir.is_empty() { "." } else { dir };
     for c in caps(&RUNS_FILE, &bare) {
         let name = c.get(1).or_else(|| c.get(2)).map_or("", |m| m.as_str());

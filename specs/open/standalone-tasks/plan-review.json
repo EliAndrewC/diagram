@@ -1,0 +1,233 @@
+{
+ "feature": "standalone-tasks",
+ "blocks": {
+  "### S5 (the wait guard wrote its ceiling clause into a file's prose)": {
+   "sha256": "92496d64c942811c208ad3639f0a593373fea3e7da2367e4012b8b657da2a583",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  },
+  "### S5 Approach (checklist part A)": {
+   "sha256": "021173e8b2fcd9124d37d342001a2d17cee75d3819123e514c4e2c322473534f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S5 (the wait guard wrote its ceiling clause into a file's prose)",
+    "### S5 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "S5-D1",
+     "summary": "Bodies no shell runs are blanked in place for the loop readers, the clause inserted in the command itself at the same byte",
+     "class": "within",
+     "why": "This is the filed ask: the body is left out of heads() and FOR_HEAD, but for one a shell runs."
+    },
+    {
+     "id": "S5-D2",
+     "summary": "Every other reader of the raw command in wait.rs is fixed too: proof_of_life, the already-ceiled test, file_watching_loop, loop_period, quote_state, the process-pattern readers",
+     "class": "within",
+     "why": "Same cause at its other sites; it widens the fix and takes nothing from the ask."
+    },
+    {
+     "id": "S5-D3",
+     "summary": "The process-pattern readers still read a body an interpreter runs (Python, Perl, Ruby, Node)",
+     "class": "within",
+     "why": "The ask names only the loop heads, and these readers are added by the plan, so what stays read there narrows nothing asked."
+    },
+    {
+     "id": "S5-D4",
+     "summary": "bash, sh, dash, zsh or ksh as a word anywhere in the here-document's own simple command keeps the body read, so a plain argument of that name (cat bash <<E) keeps the old reading",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These are programs any wrapper can run (timeout, sudo, docker exec), and the text alone cannot tell a wrapper from a command that takes the name as an argument. Some error is unavoidable, and this one keeps the ask's own exception, a body a shell runs, whole."
+    },
+    {
+     "id": "S5-D5",
+     "summary": "`.`, `source` and `eval` are taken as a shell's name wherever they stand as a word",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The wrapper reason does not reach them: they are shell builtins, which timeout, sudo or docker exec cannot run, so they run a body only in command position. `.` is an everyday path argument: `git commit -F - -- . <<E` keeps its message body read, and a prose line opening with while takes the clause, which is the filed fault. Nothing makes it impossible to tell."
+    },
+    {
+     "id": "S5-D6",
+     "summary": "An ssh whose remote command only saves the body (ssh host 'cat > f' <<E) keeps the old reading",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "No shell runs that body, and the file it writes is saved with shell code in its prose: the filed fault itself, known and left. The remote command stands in the text, so an ssh with none, or one naming a shell, can be told from one that only saves; the plan gives no reason it cannot."
+    },
+    {
+     "id": "S5-D7",
+     "summary": "A script saved by a here-document and run later in the same command gets no ceiling written into it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The ask's own words imply it: the harm filed is a file the command writes being saved with shell code in it, and this body is such a file."
+    },
+    {
+     "id": "S5-D8",
+     "summary": "Unlabeled: the list of bodies a shell runs has no place for one put in a variable and handed to a shell later in the command (S=$(cat <<E ...); bash -c \"$S\")",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The ask keeps a body a shell runs, and a shell runs this one. By the plan's list it is blanked, so a loop the guard reads today loses its ceiling, against the plan's own goal that a loop a shell runs still ends. The reason given for a saved script, that it is a file's text, does not reach it: no file is written."
+    },
+    {
+     "id": "S5-D9",
+     "summary": "A loop in a $( ) of an unquoted body no shell runs is not read",
+     "class": "within",
+     "why": "The ask leaves out the whole body unless a shell runs that body, and draws no line inside one."
+    },
+    {
+     "id": "S5-D10",
+     "summary": "A loop whose do stands on the next line has its clause put behind the condition's last character",
+     "class": "within",
+     "why": "A syntax error made by the same insertion, a defect found on the way and fixed; it takes nothing from the ask."
+    },
+    {
+     "id": "S5-D11",
+     "summary": "Tests write the reported line's shape and each shell-run form; no run on the old code; the wait_ceiling card line and history gain the exception",
+     "class": "within",
+     "why": "The ask wants a test that writes such a line, and it is there; the card records the rule as changed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S5 (the wait guard wrote its ceiling clause into a file's prose)",
+    "### S5 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "S5-D1",
+     "summary": "Bodies no shell runs are blanked in place for searching, and the clause is inserted into the command itself at the same byte",
+     "class": "within",
+     "why": "It is how a body is left out of heads() and FOR_HEAD, as asked."
+    },
+    {
+     "id": "S5-D2",
+     "summary": "Every other reader in wait.rs that takes the raw command is fixed too (ceiled test, file_watching_loop, loop_period, quote_state, process patterns)",
+     "class": "within",
+     "why": "The same fault at its other sites; nothing asked is dropped."
+    },
+    {
+     "id": "S5-D3",
+     "summary": "For the process-pattern readers alone, a body Python, Perl, Ruby or Node runs stays read",
+     "class": "within",
+     "why": "The request names heads() and FOR_HEAD; these readers are beyond it, and the loop readers do leave such a body out."
+    },
+    {
+     "id": "S5-D4",
+     "summary": "A shell's name as a command's last plain argument (cat bash <<E) keeps the old reading",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As ruled in round 1: the text alone cannot tell it from a wrapper's shell, and leaving it out would drop bodies a shell does run."
+    },
+    {
+     "id": "S5-D5",
+     "summary": "source and . count only when followed by /dev/stdin; eval only by way of a substitution or variable",
+     "class": "within",
+     "why": "Round 1's S5-D5 is met: a dot that is a path no longer keeps a body read."
+    },
+    {
+     "id": "S5-D6",
+     "summary": "ssh keeps a body read only with no remote command or one that holds such a shell; ssh h 'cat > f' is text",
+     "class": "within",
+     "why": "Round 1's S5-D6 is met: a body the remote command saves is left out."
+    },
+    {
+     "id": "S5-D7",
+     "summary": "A script saved by a here-document and run later in the same command gets no ceiling written into it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As ruled in round 1: the body is a file's saved text, which the request asks to be left alone."
+    },
+    {
+     "id": "S5-D8a",
+     "summary": "A body put in a variable is kept read when a later command holding a shell's name names the variable, whatever part the variable plays there",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "M=$(cat <<E ... E); bash notify.sh \"$M\" hands the body to a script as an argument, no shell runs it, and its prose still takes the clause: the reported fault. The text can tell, since the plan's own first bullet already sets apart a shell given a script. Not listed under what it leaves."
+    },
+    {
+     "id": "S5-D8b",
+     "summary": "The variable rule asks for a shell's name or eval in the later command, so ssh h \"$S\" and echo \"$S\" | ssh h are not kept, though ssh h \"$(cat <<E\" is",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A shell runs that body, so the request's exception covers it. The plan keeps the same body when handed over directly; nothing makes the variable form impossible, and it is not listed under what it leaves."
+    },
+    {
+     "id": "S5-D9",
+     "summary": "The list of bodies a shell runs is closed on five shell names and ssh, so a command that starts a shell without naming one (sudo -s <<E, sudo -i <<E, su - u <<E) is left out",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A shell runs these bodies and their loops are ceiled today, so the change takes the ceiling away, against the request's exception and the block's own constraint (every loop a shell runs). They can be told from the text. Not listed under what it leaves. The earlier text had the gap too."
+    },
+    {
+     "id": "S5-D10",
+     "summary": "A shell counts with options alone after it, -s or /dev/stdin; given a script or a -c string, the body is text",
+     "class": "within",
+     "why": "Bash reads the body as data in those cases. Read as counting an option's own value as part of the option: bash -euo pipefail <<E is a body a shell runs and must stay read."
+    },
+    {
+     "id": "S5-D11",
+     "summary": "A loop in a $( ) of an unquoted body no shell runs is not read",
+     "class": "within",
+     "why": "The request leaves out the whole body of a here-document no shell runs."
+    },
+    {
+     "id": "S5-D12",
+     "summary": "A loop whose do stands on the next line takes the clause behind its condition",
+     "class": "within",
+     "why": "A defect of the same insertion (a syntax error), fixed as found."
+    },
+    {
+     "id": "S5-D13",
+     "summary": "Tests write the reported line's shape; no run on the old code; the wait_ceiling card gains the exception",
+     "class": "within",
+     "why": "The test asked for is there, and the fault was seen in the committed file."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S5 (the wait guard wrote its ceiling clause into a file's prose)",
+    "### S5 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:standalone-tasks#S5@3",
+     "class": "within",
+     "summary": "the round arbiter accepted S5's section as it stands"
+    }
+   ],
+   "tasks": [
+    "S5"
+   ]
+  }
+ ],
+ "tasks": {
+  "S5": {
+   "section_sha256": "1c826fa92df67d7d489488266ff65d0b591cf7a19a752f802d271f7a50d6b114",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:standalone-tasks#S5@3",
+     "class": "within",
+     "summary": "the round arbiter accepted S5's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
+}

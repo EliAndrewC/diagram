@@ -97,6 +97,7 @@
   "named_by": [
     "docs/process/AGENT_STALL_REPORTED/history.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/CLAUDE.md",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/ident.json",
@@ -157,11 +158,19 @@
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "name": "docs/process/FILING_STRAIGHT_TO_DEVELOP/why.md"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
       "name": "docs/process/LIVE_RUN_NOT_ABANDONED"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
       "name": "docs/process/NO_POLLING/history.md"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "name": "rust/guard/shared/base/src/shape/bodies.rs"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
@@ -202,6 +211,10 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
       "name": "specs/485-task-procedures-by-kind/tasks.md"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "name": "S5"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",

@@ -65,6 +65,7 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/audits/builder-account.md",
+    "docs/records/review-ledger/2026-12-145.md",
     "rust/gate/crates/lane/src/flow/tests/soft_cap.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",

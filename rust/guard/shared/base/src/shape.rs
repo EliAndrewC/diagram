@@ -8,6 +8,9 @@
 
 use crate::regex::Lazy;
 
+mod bodies;
+pub(crate) use bodies::blank_text_bodies;
+
 // Whether a text could open a heredoc: every match of the three heredoc patterns starts `<<`.
 fn could_heredoc(text: &str) -> bool {
     text.contains("<<")
@@ -389,6 +392,7 @@ pub fn shlex(piece: &str) -> Option<Vec<String>> {
 
 #[cfg(test)]
 mod tests {
+    mod bodies;
     mod builds;
     mod quotes;
     mod triples;

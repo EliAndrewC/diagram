@@ -575,3 +575,74 @@ fn a_loop_word_in_prose_is_no_loop_head() {
 fn shell_quote(text: &str) -> String {
     format!("'{}'", text.replace('\'', r"'\''"))
 }
+
+// A here-document's prose, each line one the loop or pattern readers would take for shell code.
+const PROSE: &str = "cat > /tmp/n.md <<'EOF'\nIt's plain:\nwhile the lane runs, what to do is wait\nuntil [ -f /tmp/x ] is so, do; for x in y; do\n\
+WAIT TIMED OUT\npgrep -f paid; pgrep -f \"make test\"\nEOF\n";
+
+// Catches a guard's clause or a bracket written into the text of a file the command saves.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
+#[test]
+fn a_here_documents_prose_is_left_as_written() {
+    assert_eq!(add_ceiling(PROSE, 60), None);
+    assert_eq!(proof_of_life(PROSE, "alive"), None);
+    assert_eq!(bracket_pattern(PROSE), None);
+    assert_eq!(scope_make_waits(PROSE, "own"), None);
+    assert!(self_matching(PROSE).is_empty());
+    assert!(!file_watching_loop(PROSE));
+    let report = "cat > n <<E\nwhile [ $SECONDS -lt 600 ]; do sleep 60; done\nE";
+    let input = json!({"command": report, "run_in_background": true});
+    assert_eq!(periodic(&input, ""), None);
+}
+
+// Catches the command's own loop left without its clause, or given one escaped for a quote only the prose opens, because of a body
+// beside it.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.clause_escaped.
+#[test]
+fn a_loop_after_a_here_document_is_ceiled_and_the_text_kept() {
+    let own = "until [ -f /tmp/x ]; do sleep 1; done";
+    for prose in [PROSE, "cat > n <<E\nan 8\" pipe\nE\n"] {
+        let cmd = format!("{prose}{own}");
+        assert!(file_watching_loop(&cmd));
+        let proof = proof_of_life(&cmd, "alive").unwrap();
+        let ceiled = add_ceiling(&proof, 60).unwrap();
+        let alone = add_ceiling(&proof_of_life(own, "alive").unwrap(), 60).unwrap();
+        assert_eq!(ceiled, format!("{prose}{alone}"));
+    }
+    // a pattern of the command's own is still matched against the whole text the process list shows
+    let cmd = "cat > n <<E\npaid\nE\npgrep -f '[p]aid'";
+    assert_eq!(self_matching(cmd), ["[p]aid"]);
+    let program = "python3 - <<E\nrun('pkill -f paid')\nE";
+    assert!(bracket_pattern(program).is_some());
+}
+
+// Catches a script a shell reads from a here-document losing its ceiling, or given one that does not parse.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
+#[test]
+fn a_here_document_a_shell_runs_is_ceiled() {
+    let body = "<<'E'\nwhile true; do exit 7; done\nfor i in 1; do exit 7; done\nE";
+    let piped = body.replacen('\n', " | bash\n", 1);
+    for cmd in [
+        format!("bash {body}"),
+        format!("timeout 5 sh -s {body}"),
+        format!("cat {piped}"),
+        format!("bash -c \"$(cat {body}\n)\""),
+    ] {
+        let ceiled = add_ceiling(&cmd, 60).unwrap();
+        assert_eq!(ceiled.matches("exit 4").count(), 2, "{ceiled}");
+        let (rc, _, err) = run_under("bash", &format!("bash -n <<'X_X'\n{ceiled}\nX_X"));
+        assert_eq!((rc, err.as_str()), (0, ""), "{ceiled}");
+    }
+}
+
+// Catches a clause put behind the condition's line end, where bash reads `&&` at a line's start: a syntax error.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
+#[test]
+fn a_loop_whose_do_is_on_the_next_line_still_parses() {
+    let ceiled = add_ceiling("while true\ndo exit 7; done", 60).unwrap();
+    assert!(ceiled.starts_with("while true && {"), "{ceiled}");
+    let cases = [format!("L7R_WAIT_T0=1; {ceiled}"), ceiled.clone()];
+    let (out, _) = codes_under("bash", &cases);
+    assert_eq!(codes(&out), [4, 7]);
+}

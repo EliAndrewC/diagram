@@ -177,3 +177,12 @@
   log read after the loop, a list its body reads, a task's own output and the kernel's `memory.stat`.
 - **Taken**: `dead_waiter_reported` as the card gives it.
 - **Reopens**: a loop that spun on a dead producer and was not named.
+
+## 2026-12-25: S5, `wait_ceiling` leaves a here-document's text alone
+
+- **Weighed**: which here-document bodies are the command's loops. All were read, so a sentence opening with `while` or `until`, a
+  `do` after it, took the clause into the file saved (`docs/process/FILING_STRAIGHT_TO_DEVELOP/why.md` as committed by 27bbe10eb6).
+- **Rejected**: every body left out: a script given to `bash <<EOF` would wait with no ceiling.
+- **Taken**: a body counts only where a shell runs it (`rust/guard/shared/base/src/shape/bodies.rs`). A script saved and run later in
+  the same command gets none.
+- **Reopens**: a wait with no ceiling, saved by a here-document and run in the same call, that never ended.
