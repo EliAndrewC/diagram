@@ -333,6 +333,12 @@ fn an_ask_given_its_feature_is_filed_and_ruled_there_never_in_the_active_one() {
         )]
     );
     assert!(super::open_fixes(&root.join("specs/999-x")).is_empty());
+    // Catches the standalone tasks' home refused as no feature where it is given by its key, as every other tool takes it.
+    std::fs::create_dir_all(root.join("specs/open/standalone-tasks")).unwrap();
+    let r = ask("a-cap", "", "standalone");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let owed = owed_at(&root.join(".git"));
+    assert_eq!(owed["ask:a-cap"]["feature"], "standalone-tasks");
     // the directory's name is taken as its number is; a plan review's tasks are the given feature's
     let r = ask("T12-plan", "plan", "483-other");
     assert_eq!(r.code, 0, "{}", r.stderr);

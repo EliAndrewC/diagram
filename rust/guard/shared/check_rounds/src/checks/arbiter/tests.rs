@@ -748,9 +748,14 @@ fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
     }
     std::fs::write(
         root.join(l7r_records::features::moved::MAP),
-        "477 T241\t489 T7\t2026-12-17\n",
+        "477 T241\t489 T7\t2026-12-17\n478 T2\tS118\t2026-12-25\n",
     )
     .unwrap();
+    // Catches a task moved to a standalone one, to which the map gives no feature, read in the active feature.
+    let home = Some(root.join("specs/open/standalone-tasks"));
+    for t in ["ask:478-T2-x", "round:spec-fidelity|plan:478-other#T2@3"] {
+        assert_eq!(asked_feature(&root, t), home, "{t}");
+    }
     let next = Some(root.join("specs/489-next"));
     assert_eq!(asked_feature(&root, "ask:477-T241-hour"), next);
     assert_eq!(
@@ -762,6 +767,33 @@ fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
         asked_feature(&root, "ask:478-T1-x"),
         Some(root.join("specs/478-other"))
     );
+}
+
+// Catches a standalone task's round read in the active feature: its ruling, filed at the standalone tasks' home, is then never seen, and
+// its trigger is filed owed under the active feature (S1547).
+#[test]
+fn a_standalone_task_s_round_is_read_at_their_home() {
+    let d = clone_at("standalone");
+    let home = d.join("specs/open/standalone-tasks");
+    let plan = "round:spec-fidelity|plan:standalone-tasks#S1539@";
+    let trigger = format!("{plan}3");
+    for t in [trigger.as_str(), "round:spec-fidelity|standalone-tasks#1@6"] {
+        assert_eq!(asked_feature(&d, t), Some(home.clone()), "{t}");
+    }
+    assert!(trip(
+        &d,
+        &trigger,
+        "round",
+        "u",
+        "round 3",
+        &Value::Null,
+        ""
+    ));
+    assert_eq!(owed(&d)[&trigger]["feature"], "standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let row = json!({"trigger": trigger, "ruling": "continue"}).to_string();
+    std::fs::write(home.join("arbiter.jsonl"), row).unwrap();
+    assert_eq!(continues(&d, plan, 0), 1);
 }
 
 // The `ask:` triggers a line cites, once each, a closing `.` or `-` not their own.

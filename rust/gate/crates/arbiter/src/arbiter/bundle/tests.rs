@@ -529,7 +529,11 @@ fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
     put(
         &root,
         l7r_records::features::moved::MAP,
-        "477 T241\t489 T7\t2026-12-17\n477 T9\t777 T1\t2026-12-17\n",
+        "477 T241\t489 T7\t2026-12-17\n477 T9\t777 T1\t2026-12-17\n477 T8\tS118\t2026-12-25\n",
+    );
+    assert_eq!(
+        trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T8@3"),
+        Some(root.join("specs/open/standalone-tasks"))
     );
     assert_eq!(
         trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T241@3"),

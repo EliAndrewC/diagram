@@ -244,10 +244,7 @@ fn trigger_feature_dir(root: &Path, trigger: &str) -> Option<PathBuf> {
     let number: String = c[1].chars().take_while(char::is_ascii_digit).collect();
     let now = l7r_records::features::moved::feature_in(root, &number, trigger);
     if now != number {
-        return match core::spec_dirs(root, &format!("{now}-")).as_slice() {
-            [one] => Some(one.clone()),
-            _ => None,
-        };
+        return core::feature_now(root, &number, trigger);
     }
     let d = l7r_gate_core::spec_dir::dir(root, &c[1]);
     d.is_dir().then_some(d)

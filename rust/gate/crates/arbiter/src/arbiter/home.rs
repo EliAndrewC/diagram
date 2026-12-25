@@ -221,7 +221,11 @@ fn owed_in(root: &Path, trigger: &str) -> Option<PathBuf> {
 // refused where not exactly one has it.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature
 pub(super) fn given(root: &Path, home: &Path, f: &str) -> Result<PathBuf, String> {
-    if let Some(d) = feature(root, home, f) {
+    // every tool names the standalone tasks' home by its key, `standalone`: read as its directory's name
+    let key = f == l7r_base::names::STANDALONE;
+    let whole = l7r_gate_core::spec_dir::dir(home, f);
+    let name = if key { name_of(&whole) } else { f.to_owned() };
+    if let Some(d) = feature(root, home, &name) {
         return Ok(d);
     }
     let prefix = format!("{f}-");

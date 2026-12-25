@@ -32,10 +32,12 @@ fn re(pattern: &str) -> Regex {
 // is never read as a word.
 static ASK_FEATURE: LazyLock<Regex> =
     LazyLock::new(|| re(r"^ask:(?:(?:[a-z][a-z0-9]*-)+(?=\d{3}-T\d))?(\d{3})-"));
-static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\|(?:plan|spec):(\d{3})-"));
+// A plan round's feature: its number, or `standalone` for the standalone tasks' home (`plan:standalone-tasks#S1539`), which has none.
+static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\|(?:plan|spec):(\d{3}|standalone)-"));
 // A spec review's round as the review-round guard writes it, `round:spec-fidelity|<NNN-slug>#<pass>@<n>`: its ruling is filed in that
 // feature, so its readers read it there.
-static SPEC_ROUND: LazyLock<Regex> = LazyLock::new(|| re(r"^round:spec-fidelity\|(\d{3})-"));
+static SPEC_ROUND: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^round:spec-fidelity\|(\d{3}|standalone)-"));
 // A plan review's round as the review-round guard writes it: its feature's directory name, then its task.
 static PLAN_ROUND: LazyLock<Regex> =
     LazyLock::new(|| re(r"^round:spec-fidelity\|plan:([^#@]+)#([ST]\d+[a-z]?)@"));
@@ -142,18 +144,28 @@ pub fn lane_ask(trigger: &str) -> bool {
     trigger.starts_with("ask:lane-") && ask_number(trigger).is_none()
 }
 
-// The directory of the feature that an ask, a plan round or a spec round names by its number, or the lane's for a lane batch's own ask
-// ([`lane_ask`]), when exactly one directory has that number.
+// The directory of the feature `number` that `trigger` names, read where the trigger's task stands now: the standalone tasks' home where it
+// is one of theirs or was moved there (the map gives it no feature), else the one directory with that number. No listing of the features
+// holds that home, so a search by number alone never finds it.
+#[must_use]
+pub fn feature_now(root: &Path, number: &str, trigger: &str) -> Option<PathBuf> {
+    let number = l7r_records::features::moved::feature_in(root, number, trigger);
+    if number.is_empty() || lookup::is_home(&number) {
+        return lookup::dir_named(root, l7r_base::names::STANDALONE);
+    }
+    let dirs = spec_dirs(root, &format!("{number}-"));
+    (dirs.len() == 1).then(|| dirs[0].clone())
+}
+
+// The directory of the feature that an ask, a plan round or a spec round names ([`feature_now`]), or the lane's for a lane batch's own ask
+// ([`lane_ask`]).
 #[must_use]
 pub fn asked_feature(root: &Path, trigger: &str) -> Option<PathBuf> {
     let number = ask_number(trigger)
         .or_else(|| lane_ask(trigger).then(|| LANE_FEATURE.to_owned()))
         .or_else(|| group(trigger, &PLAN_FEATURE))
         .or_else(|| group(trigger, &SPEC_ROUND))?;
-    // A trigger naming a task that moved to another feature is read in that feature.
-    let number = l7r_records::features::moved::feature_in(root, &number, trigger);
-    let dirs = spec_dirs(root, &format!("{number}-"));
-    (dirs.len() == 1).then(|| dirs[0].clone())
+    feature_now(root, &number, trigger)
 }
 
 // The two feature pointers in the environment that `env` reads. `l7r_base::env`, the process's own reader, answers a test build from the
