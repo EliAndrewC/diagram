@@ -35,45 +35,44 @@ which finding it rests on, and a judge reads the two together whenever either si
   and claims out of form are not divided so. With `hand-in-base` at `staged`, the recorded setting, no hand-in asks the gate:
   what one does with an owed claim there is `CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told`.
 - **`recheck_scoped`**: most claims citing a page rest on none of the blocks an edit changes, so each verdict names the
-  blocks it rests on. A claim whose blocks all stand is cleared by `make claims-triage` with no filter and no agent, and its
-  row records that. A claim whose row names no blocks gets a triage: the tool clears what changed only markup, links or place, one agent reads the rest, and the claims it names go on to the full
-  check. A line of its reply the tool cannot read is refused, never taken as a clear. A claim whose row records no pages,
-  whose page has no snapshot, or which cites a page its check never read cannot be sorted so, and is checked in full. A
-  triage of `TRIAGE_SKIP_MAX` claims or fewer (3, a GUESS at "a few") is no saving, and goes straight to the full check. At a
-  landing, an answer given by a tool built from other builders' uncommitted code is asked again, since the landing's code may
-  differ.
+  blocks it rests on. In a triage the tool clears what changed only markup, links or place, one agent reads the rest, and the
+  claims it names go on to the full check. A line of its reply the tool cannot read is refused, never taken as a clear. A
+  claim whose row records no pages, whose page has no snapshot, or which cites a page its check never read cannot be sorted
+  so, and is checked in full. A triage of `TRIAGE_SKIP_MAX` claims or fewer (3, a GUESS at "a few") is no saving, and goes
+  straight to the full check. At a landing, an answer given by a tool built from other builders' uncommitted code is asked
+  again, since the landing's code may differ.
 - **`counter_only_cleared`**: a work counter compiles out of every map build. It is cleared only against the version at the
-  merge base (or a hand-in's base), every old counter still in its place; one removed, moved, rewritten or reading a constant is
-  an edit like any other. A constant is known by its all-capitals name, whichever crate defines it, in a format string's braces
-  too. A name so written that is no constant costs a triage, never a wrong clear.
+  merge base (or a hand-in's base), every old counter still in its place; one removed, moved, rewritten or reading a constant
+  is an edit like any other. No source gives a reason for owing an added counter that reads one. A constant is known by its
+  all-capitals name, whichever crate defines it, in a format string's braces too. A name so written that is no constant costs
+  a triage, never a wrong clear.
 - **`switch_decides`**: the long-run rule is that a finding is fixed in the task that notices it. Many findings were open
   already when the switch was made, and until those are closed out it is enough that each is marked and listed, so the check
   was built and turned down: `report` is its shipped state. `make claims-clean REASON="<why>"` and `make claims-report-only
   REASON="<why>"` throw it. A malformed switch file reads as `clean`, the stricter state. Deferred findings and
   `UNRESEARCHED` claims are refused at neither. The findings deferred are those on code that only the legacy hand-drawn
-  villages, towns and cities run. `docs/settings/claims-deferred.json` lists the code. A claim owed a check is refused there
-  as anywhere.
-- **`introduced_refused`**: introduced is a finding on code or a claim the change touched, where the base held none. One
-  exception: a finding on a claim with no row at the base counts as pre-existing where the change left both the claim's code
-  and its cited research alone, even if the change wrote the claim. The first audit claimed and checked code already standing,
-  and counting its findings as introduced would have refused the audit's own landing. No source gives a reason for keeping the
-  exception after the audit. A finding on such a claim is carried instead (`carried_filed`) where its code stands and the change
-  edited its cited research. A finding the base already held is pre-existing whatever changed since. A drifted, mislabeled or
-  unclaimed decision counts, one lacking its research too, and so does a check that could not tell: passing it would record as
-  confirmed what no check confirmed. At `clean` a pre-existing finding is refused too, as open; at `report` both warn. The
-  way out is the fix, or `push_escape`.
+  villages, towns and cities run, which the GM judged probably not worth the effort to edit.
+  `docs/settings/claims-deferred.json` lists the code.
+- **`introduced_refused`**: introduced is a finding on code or a claim the change touched, where the base held none. A
+  finding the check says rests on none of the changed lines, under a claim the change neither added nor reworded, is carried
+  instead (`carried_filed`). One exception: a finding on a claim with no row at the base counts as pre-existing where the
+  change left both the claim's code and its cited research alone, even if the change wrote the claim. The first audit claimed
+  and checked code already standing, and counting its findings as introduced would have refused the audit's own landing. No
+  source gives a reason for keeping the exception after the audit. A finding on such a claim is carried instead
+  (`carried_filed`) where its code stands and the change edited its cited research. A finding the base already held is
+  pre-existing whatever changed since. A drifted, mislabeled or unclaimed decision counts, one lacking its research too, and
+  so does a check that could not tell: passing it would record as confirmed what no check confirmed. At `clean` a
+  pre-existing finding is refused too, as open; at `report` both warn. The way out is the fix, or `push_escape`.
 - **`carried_filed`**: filed, the finding stands as a task that holds the feature open, and is no longer refused as unfiled.
-  The push is still refused at `clean` while the finding is open: the way out is the fix, or `push_escape`. `make land`
-  files it itself. A change that touches no engine file cannot fix engine code, so its findings go to the claims feature
-  while its task list holds an open task. When it holds none, they go to the feature being landed, as an engine change's do;
-  no source gives a reason for that condition. A comment in a `.rs` file counts as an engine change. At `report` nothing is
-  filed, and `make claims-carry` refuses.
+  The way out is the fix, or `push_escape`. `make land` files it itself. A change that touches no engine file cannot fix
+  engine code, so its findings are not its own feature's to hold. When the claims feature's task list holds no open task,
+  they go to the feature being landed all the same, as an engine change's do; no source gives a reason for that condition. A
+  comment in a `.rs` file counts as an engine change. At `report` nothing is filed, and `make claims-carry` refuses.
 - **`known_drift_recorded`**: such a drift is already filed as work, so it needs no second fix and no ruling, only the GM's
-  sight of it. That holds for a drift the change introduced: one already at the base is refused at `clean` as an open
-  finding, and the record does not clear it. One the round arbiter accepted needs no record, unless its claim names such an
-  open task: then it is recorded like any other, since the GM approved that each drift whose claim names the task carrying
-  its fix be listed for his review (`specs/430-faster-landings/request.md`, item 6). No source gives a reason for asking the
-  record of a drift the arbiter has already accepted. `make land` runs the command itself.
+  sight of it. One the round arbiter accepted needs no record, unless its claim names such an open task: then it is recorded
+  like any other, since the GM approved that each drift whose claim names the task carrying its fix be listed for his review.
+  No source gives a reason for asking the record of a drift the arbiter has already accepted. `make land` runs the command
+  itself.
 - **`phase_task_clean`**: the first version of each stage rewritten in Rust is to end with no open finding, a ruling given when a
   stage had landed with its findings only reported; no source gives a further reason. It reaches only the phase tasks of the rewrite's own feature and the code their change touches; an old finding elsewhere
   is the claims report's. It has no escape: close each finding named, in the code or the claim.
@@ -82,7 +81,6 @@ which finding it rests on, and a judge reads the two together whenever either si
   line in the feature's `implementation-check.md` saying what was searched. The closing check asks it
   (`docs/process/FEATURE_CLOSES_WITH_REPORT/`), with that check's escape at the push and none of its own.
 - **`push_escape`**: for a push that must go while what the gate names is recorded elsewhere, as when the open findings of a
-  rewrite were already listed in the claims report. The reason is at least two words and at least eight characters, the floor
-  every guard's escape is held to, a ruling and not a measured value (`docs/process/GUARD_ESCAPE_STATES_REASON/`,
-  `reason_floor`). It says which claims go unchecked and why. With a shorter reason the gate refuses the push, says what the
-  reason needs, and judges no claim.
+  rewrite were already listed in the claims report. The reason says which claims go unchecked and why. With one under the
+  floor of `GUARD_ESCAPE_STATES_REASON.reason_floor` (`docs/process/GUARD_ESCAPE_STATES_REASON/`) the gate refuses the push,
+  says what the reason needs, and judges no claim.

@@ -96,6 +96,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S65 (four process-format verdicts applied, 528 SC-003, group 27)": {
+   "sha256": "728f6c1053b8fb7e63c23e9aa85b7b19cd61bd5b4dfd74af9ab3e2b3a98b21aa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S65 Approach (checklist part A)": {
+   "sha256": "2f0e8d2ac3b8a688751b590e74b8ca6302e27d014980095f11b99d4bcd5d3be1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -849,6 +861,64 @@
      "summary": "Done is the flow test: S2 handed in over a staging that gained S3's entries, the record holding both; no process rule changes",
      "class": "within",
      "why": "It measures the reported case at the hand-in itself."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S65 (four process-format verdicts applied, 528 SC-003, group 27)",
+    "### S65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S65-apply",
+     "summary": "All 42 findings (12+13+11+6) edited as their FIX says in the four idents' files; a missing reason or figure read at its source, and said to have none where none holds it",
+     "class": "within",
+     "why": "This is S65's title and SC-003 as written: all four idents, every finding, nothing left out."
+    },
+    {
+     "id": "S65-source-named",
+     "summary": "Where the source was found (477 T88/T147/T154 commits, 501 T97 and 511 T15 plan sections), the source is named and the statement kept",
+     "class": "within",
+     "why": "The task asks for each reason to be given its source or said to have none; naming the source found is the first of those."
+    },
+    {
+     "id": "S65-on-by-default",
+     "summary": "on_by_default named as a rule, cited where the code reads it",
+     "class": "within",
+     "why": "Naming and citation in the files the verdicts cover; removes nothing asked for."
+    },
+    {
+     "id": "S65-replay-window",
+     "summary": "The window of a later crate replay set at the last 500 landed tasks, marked a GUESS",
+     "class": "within",
+     "why": "A figure with no source, said to have none, which SC-003 and the task allow. It is the session's own number and must stay marked so."
+    },
+    {
+     "id": "S65-map-engine-crates",
+     "summary": "The rule on crates said to cover the map engine's crates, the GM's word read as about that moment alone",
+     "class": "within",
+     "why": "It widens the rule's reach and leaves out nothing S65 or SC-003 asks. The reading of the GM's word is NOT verified here: the bundle does not quote that word."
+    },
+    {
+     "id": "S65-filing-commit",
+     "summary": "PAGES' card corrected: the runner commits its own review-ledger rows before a filing (e6b41b4543)",
+     "class": "within",
+     "why": "An untrue statement corrected in a sentence a finding already named; an addition, not a narrowing."
+    },
+    {
+     "id": "S65-code-comments",
+     "summary": "Code changes are citation comments alone, in validation.rs and its tests",
+     "class": "within",
+     "why": "The task is about documents' reasons and sources; no behavior change was asked."
+    },
+    {
+     "id": "S65-done",
+     "summary": "Done when 42 findings are answered by an edit or a named source and process-idents is clean on the four; before the sample format review of SC-003",
+     "class": "within",
+     "why": "The measure covers every finding and leaves SC-003's own agent review to follow."
     }
    ]
   }

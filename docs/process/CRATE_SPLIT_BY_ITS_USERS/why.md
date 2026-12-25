@@ -3,16 +3,17 @@ who uses which part, not on how long the crate is.
 
 - `users_not_lines`: where every crate above uses every part, each of them is still recompiled after a cut, with one crate more to
   build. Where the users are apart, an edit of one part leaves the other part's users alone, even in a small crate.
-  - A line count was tried as the aim and proved a figure from memory: a search found no standard crate size, only advice on the
-    shape of the dependencies. Lines still tell what a recompile costs, so a replay counts them.
+  - Lines still tell what a recompile costs, so a replay counts them.
   - Modules that all call one another are one knot, and cannot be parted until the calls that close the circle are moved down.
-- `saving_outweighs_cut`: a cut that looks right by its users can save almost nothing, since a commit that edits both halves
-  recompiles both. Making every module of the three most shared crates a crate would have saved 5.0% of the lines recompiled, while
-  three smaller changes saved 5.9% (both modeled 2026-12-23). A replay shows this before any code is moved.
+  - The rule holds for the map engine's crates as for the tools', since the reason is the same. The GM had them left out of the last
+    round of cuts because nobody was working on the engine then, and this decision reads that as no bar to cutting one later.
+- `saving_outweighs_cut`: a cut that looks right by its users can save almost nothing, since a commit that edits both halves recompiles
+  both. A replay shows this before any code is moved.
   - The replay's seconds are modeled from line counts, and it charges a build of everything after each commit. A builder waits on less.
   - Compile memory is apart because a cut can lower the peak and save hardly any recompiling: the split of the old shared crate in
     five took its largest compile from 1.45 GB to 0.66 GB (measured 2026-12-18), and a commit from 32 crates to 27.9.
-  - Why no figure says how much saving is enough is unexplained, no source giving a reason.
+  - No window is set for the replay, and no figure for how much saving is enough; no source gives a reason for either. The saving turns
+    on the commits replayed, so a record that did not name them could not be compared with a later one.
 - `pieces_named`: a crate that re-exports the pieces is recompiled by an edit of any of them, and everything above it follows, so the
   cut would save nothing. The rule stops at the pieces of a cut: a crate may re-export an item of a crate it builds on for its own
   work, and many do. A program at the top, which nothing builds on, may re-export too: the guard's own crate does so with its seven

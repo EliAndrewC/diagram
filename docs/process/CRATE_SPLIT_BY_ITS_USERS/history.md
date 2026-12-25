@@ -2,7 +2,9 @@
 
 - **Weighed**: the shared crate, 103k lines, cut in two by lines; cut in four or five along its module graph; and a crate left over the
   pieces so that no dependent's imports move.
-- **Rejected**: two halves: 0.15 GB less at the peak and no rebuild saved.
+- **Rejected**: two halves, the base against the rest: by the fit 0.15 GB less at the peak than the crate whole, and no rebuild saved
+  (this and the next bullet: `docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md`). The task's line had projected
+  halves by lines, at 0.85 GB.
 - **Rejected**: four pieces: the largest peak 0.13 GB higher than with five, for one type fewer moved.
 - **Rejected**: a crate over the pieces: it keeps the imports and loses the rebuild gain.
 - **Taken**: five crates, `pieces_named`, and the peak as the ground of a cut made for memory, in `saving_outweighs_cut`.
@@ -13,29 +15,35 @@
 - **Weighed**: one `l7r-gate`; a program an area with the task and hand-in verbs still calling into the lane; or the same with those
   calls cut out first.
 - **Rejected**: one program: any gate edit rebuilt it whole.
-- **Rejected**: the lane calls left in: 1,135 to 2,134 s saved of the day's 10,380 s.
+- **Rejected**: the lane calls left in: 1,135 to 2,134 s saved of the day's 10,380 s
+  (`docs/records/measurements/2026-12-20/499-t31-gate-split/results.md`).
 - **Taken**: `program_per_area`, the lane calls cut out first. The GM approved it on the measurement
   (`specs/499-lane-builder-followups-7/request.md`, 2026-12-20).
 - **Reopens**: builds of the areas' programs that together take longer than the one program's did.
 
 ## Cuts ranked by a replay, toward a line count (2026-12-20 to 2026-12-22, 499 T91, 501 T90)
 
-- **Weighed**: which of the crates over 20,000 lines to cut, in what order, and whether to cut each at all.
+- **Weighed**: which of the crates over 20,000 lines (499 T91) and over 25,000 lines (501 T90) to cut, in what order, and whether to cut
+  each at all.
 - **Rejected**: cutting every crate on the list: `l7r_gate_rustc`, at 35.7k lines, is one knot, and moving three names out of it saved
-  more than a split would.
-- **Taken**: the replay before each cut, in `saving_outweighs_cut`. The 20,000 lines chose which crates were looked at.
+  more than a split would (`docs/records/measurements/2026-12-22/501-t90-four-crate-splits/results.md`).
+- **Taken**: the replay before each cut, in `saving_outweighs_cut`. Lines chose which crates were looked at: 20,000 for 499 T91, 25,000
+  for 501 T90, the map engine's left out at the GM's word (501's request.md, 2026-12-22).
 - **Reopens**: closed by the next entry, which took the line count out.
 
 ## By who uses which item (2026-12-23, 519 T23, 519 T34, 519 T35, 519 T36)
 
 - **Weighed**: going on by line counts, stopping, or asking of each crate who uses which part. The GM put the question
   (`specs/519-lane-builder-followups-12/request.md`, 2026-12-23, RN-251).
-- **Rejected**: the line count, as `users_not_lines` says.
-- **Rejected**: every module of the three shared crates a crate: 5.0% of the lines saved, against 5.9% by three smaller changes.
-- **Rejected**: the idle handout out of `l7r_queue`: 0.22% of the modeled seconds saved and 197 crate builds added.
+- **Rejected**: the line count: the 10,000 to 20,000 lines aimed at were a GUESS, a figure from memory. A search found no standard crate
+  size, only advice on the shape of the dependencies (494 T16's line).
+- **Rejected**: every module of the three shared crates a crate: 5.0% of the lines saved, against 5.9% by three smaller changes
+  (`docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`).
+- **Rejected**: the idle handout out of `l7r_queue`: 0.22% of the modeled seconds saved and 197 crate builds added
+  (`measurements/2026-12-24/519-t35-two-crate-cuts/results.md`), where the reading in the task's line had modeled 70 more builds.
 - **Taken**: `users_not_lines`, and the replay run on the moved tree too, in `saving_outweighs_cut`.
-- **Reopens**: a replay of a later week in which a declined cut saves more than the least cut that was built, 0.45% of the modeled
-  seconds. Set here, no source giving a figure.
+- **Reopens**: a replay of the commits to `rust/` of the last 500 landed tasks (a GUESS) in which a declined cut saves more than 0.45% of
+  the modeled seconds, a GUESS set at the least cut that was built.
 
 ## An ident of its own (2026-12-25, 528 T15)
 
@@ -47,3 +55,12 @@
   - `measurements/results/2026-12-25T05-23-45Z/` - over 949 commits the declined handout cut would save 0.16% of the modeled seconds
     and add 275 crate builds, so it stays declined; 34 crates stand above `l7r_gate_comments`, where 64 stand above the crate it left.
 - **Reopens**: a cut made or declined on a ground this card does not name.
+
+## What a replay reads and what follows a cut (2026-12-25, S65)
+
+- **Weighed**: the time since a set date, or a run of landed tasks, as the window in which a declined cut is priced again; and whether
+  the card says what becomes of a built cut whose saving does not show.
+- **Rejected**: the set date: its window grows with every run, so two runs are not alike.
+- **Taken**: the last 500 landed tasks, a GUESS beside the 773 commits the last cut was priced on. A built cut whose saving does not show
+  is dropped, in `saving_outweighs_cut`, as 519 T35's line had it.
+- **Reopens**: two replays over that window that put the same cut on opposite sides of the threshold.

@@ -4,7 +4,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a proposal to split a crate or a program of rust/, or a replay of a later week in which a declined cut saves more than 0.45% of the modeled seconds"
+      "case": "a proposal to split a crate or a program of rust/, or a replay of the commits to rust/ of the last 500 landed tasks (a GUESS) in which a declined cut saves more than 0.45% of the modeled seconds (a GUESS, set at the least cut that was built)"
     }
   ],
   "enforcement": [
@@ -16,7 +16,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t35-two-crate-cuts/cuts.py run on the commits since 2026-12-20: the declined cut's saving, and the crates above the piece last cut out, recorded under measurements/results/"
+      "what": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t35-two-crate-cuts/cuts.py run on the commits to rust/ of the last 500 landed tasks: the declined cut's saving, and the crates above the piece last cut out, recorded under measurements/results/"
     }
   ],
   "untested_by_design": [

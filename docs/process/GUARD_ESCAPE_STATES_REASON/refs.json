@@ -447,6 +447,10 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },

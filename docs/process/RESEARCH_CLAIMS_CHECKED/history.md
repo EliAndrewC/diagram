@@ -53,8 +53,9 @@
 - **Taken**: the GM's rule that a landing with no engine code files its carries with the claims feature, 405 (the amended
   FR-013 adds that once 405 has no open task they go to the feature being landed again, until another claims feature is
   named; it gives no reason for that condition); a finding outside the changed lines carried, and filed by `make land` itself
-  (`carried_filed`); a known drift admitted once recorded for the GM (`known_drift_recorded`); a triage of `TRIAGE_SKIP_MAX`
-  claims or fewer sent straight to the full check (`recheck_scoped`); a pass kept for its exact content (`owed_refused`).
+  (`carried_filed`); a known drift admitted once recorded for the GM (`known_drift_recorded`;
+  `specs/430-faster-landings/request.md`, item 6); a triage of `TRIAGE_SKIP_MAX` claims or fewer sent straight to the full
+  check (`recheck_scoped`); a pass kept for its exact content (`owed_refused`).
 - **Rejected**: filing every carry in the feature being landed: feature 422 stood open on five such findings.
 - **Reopens**: a finding filed with the claims feature that the landing's own change is found to have caused.
 
@@ -84,6 +85,17 @@
 - **Taken**: `phase_task_clean`, the GM's ruling in 444's request, over the code the stage's change touches.
 - **Rejected**: holding a stage for findings elsewhere in a file it edits: they belong to the open-claims feature.
 - **Reopens**: a phase task held by a finding that its own change could not close.
+
+## 2026-11-07: every crate read but a named few (444 T39, 449 T061, T138, T146, T165)
+
+- **Weighed**: which code owes claims once the engine is Rust: what a hamlet's generation imports, as for the Python, or
+  every crate under `rust/` less a list. The Rust reader had read every crate from its first version (444 T17, 2026-10-30),
+  beside the import walk; with the Python engine deleted on 2026-11-07 it was all that was left.
+- **Taken**: every crate less a list (`every_decision_claimed`), so that a new engine crate's claims are tracked from its
+  first commit with nothing declared (449 T165). The parked stages left it on 2026-11-07, then the guard, whose crate had
+  come to owe 83 claims though it decides nothing about a place, the gate, the browser program and the embedder.
+- **Rejected**: the import walk. No source weighs it for the Rust; this entry is written from the commits (S65).
+- **Reopens**: a tool's crate outside the list found owing claims, or a crate on it found deciding something about a place.
 
 ## 2026-11-17: the claims read from the Rust (449 T165, T166)
 
@@ -116,8 +128,7 @@
 ## 2026-11-27: a hand-in answers for its own claims (461 T40)
 
 - **Weighed**: refusing a builder for a claim that other staged work left owed.
-- **Taken**: `hand_in_own_claims`, with the three bounds the spec-fidelity ruling set: what the work touches is the builder's;
-  with no base named all is asked; only the owed refusal is divided.
+- **Taken**: `hand_in_own_claims`, with the three bounds the spec-fidelity ruling set.
 - **Rejected**: excusing a claim because it was owed at the base too, though the work touches it.
 - **Reopens**: a landing refused for an owed claim that its own builder's hand-in passed over.
 

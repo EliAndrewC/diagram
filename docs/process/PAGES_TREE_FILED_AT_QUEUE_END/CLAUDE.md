@@ -4,8 +4,10 @@ A page-session queue is the headless sessions one `make page-session` starts, on
 and so on). The sessions commit their own work; these rules say how those commits reach `staging`.
 
 - `queue_files_at_end`: once the queue's last session has ended, a queue stopped early included, its runner files the tree's HEAD onto
-  `staging`. It commits nothing: what a session left uncommitted is named and stays. A queue whose runner fails files nothing.
-- `current_build_at_end`: that filing runs on the tools' build that stands then, not on the one the queue started with.
+  `staging`. It commits nothing but the runner's own review-ledger rows: what a session left uncommitted is named and stays. A queue
+  whose runner fails files nothing.
+- `current_build_at_end`: that filing, and the step before it that answers the round arbiter's rulings, run on the tools' build that
+  stands then, not on the one the queue started with.
 - `outcome_in_last_line`: the run log ends `ALL DONE`, or `ALL DONE - NOT FILED: ` and the first 200 characters (a GUESS) of what the
   filing said. The queue ends either way.
 - `synced_for_next_queue`: a tree whose commits `staging` holds is then moved to `staging`'s tip, its uncommitted edits carried.

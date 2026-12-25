@@ -101,11 +101,31 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "docs/records/measurements/2026-12-20/499-t31-gate-split/results.md"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "docs/records/measurements/2026-12-22/501-t90-four-crate-splits/results.md"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "specs/499-lane-builder-followups-7/request.md"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "specs/519-lane-builder-followups-12/request.md"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "S65"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",

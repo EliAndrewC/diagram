@@ -6,20 +6,20 @@ The code's research claims are checked against the research, and stay checked
 - `verdict_fingerprinted`: `docs/generated/claims-index.json` holds each claim's last verdict with fingerprints of the code and
   of the findings it was judged at. A claim with no row, or whose code or findings moved since, is owed a check.
 - `callees_not_followed`: a change inside a function owes nothing to the claims of its callers.
-- `owed_refused`: the push refuses an owed claim. Run the check it names (`make claims-owed`).
+- `owed_refused`: the push refuses an owed claim, at either state of the switch. Run the check it names (`make claims-owed`).
 - `hand_in_own_claims`: of the owed claims, a hand-in that asks the claims gate (`hand-in-base` not at `staged`) is refused only
   for those its own work touches; the landing asks the rest.
 - `recheck_scoped`: a page edit owes a full check to the claims resting on a block it changed. `make claims-triage` clears a
   claim whose blocks all stand, with no agent; one with no blocks recorded gets a triage.
 - `counter_only_cleared`: a unit that only gained work counters, none reading a constant, owes no check.
 - `switch_decides`: the claims switch says what an open finding does. At `report` it warns and is listed by `make
-  claims-report`; at `clean` it refuses the push. An owed claim or a claim out of form refuses at both.
+  claims-report`; at `clean` it refuses the push.
 - `introduced_refused`: at `clean`, a finding the change introduced is fixed, in the code or the claim, and checked again.
-- `carried_filed`: at `clean`, a finding a page edit or a new judgment surfaced on unchanged code refuses as unfiled until it is
-  filed (`make claims-carry F=<n>`) as an open task of the feature being landed, or, where the landing changes no engine
-  file, of the claims feature, 405, while that has an open task. Filed, it still refuses there as an open finding.
+- `carried_filed`: at `clean`, a finding a page edit or a new judgment surfaced on code the change left alone, or that rests
+  on none of the lines it changed, refuses as unfiled until filed (`make claims-carry F=<n>`) with the feature being landed,
+  or with the claims feature, 405, where the landing changes no engine file. Filed, it still refuses as an open finding.
 - `known_drift_recorded`: at `clean`, a drift the change introduced, whose claim names the open task that fixes it, refuses
-  until `make claims-known` records it for the GM. One already at the base refuses there as an open finding, recorded or not.
+  until `make claims-known` records it for the GM. One already at the base refuses as an open finding, recorded or not.
 - `phase_task_clean`: a phase task of the Rust rewrite lands with no open finding in the code it changes, at either state.
 - `closes_checked`: a `research record` feature closes only when each question it changed is cited by a checked claim, or
   recorded as decided by no code. `make impl-check F=<n>` says what is missing.

@@ -23,6 +23,7 @@ use l7r_lane_facts::knobs;
 // `validation` `off`. A record that does not read is `on`, the default.
 //
 // PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
+// PROCESS: VALIDATION_STOPS_APART.on_by_default
 #[must_use]
 pub fn off(common: &Path) -> bool {
     knobs::value(&knobs::clone_of(common), tiers::VALIDATION).is_ok_and(|v| v == "off")

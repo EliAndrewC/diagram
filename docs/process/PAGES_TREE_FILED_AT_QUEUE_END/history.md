@@ -1,15 +1,17 @@
 ## The queue's end files the tree (2026-12-07, 477 T88)
 
 - **Weighed**: the queue's end filing its tree, or `make file-staged` taking the pages tree by hand.
-- **Rejected**: the filing by hand: it could move the checkout under a running session, and somebody has to remember it. 34 research
-  commits of feature 454 had waited in the tree until the coordinating session carried them.
+- **Rejected**: the filing by hand: 34 research commits of feature 454 had sat in the tree until the coordinating session carried them by
+  hand (the task's line). It could also move the checkout under a running session, and somebody has to remember it (the task's commit,
+  3590c2e0ec).
 - **Taken**: `queue_files_at_end` and `synced_for_next_queue`, with the refusal of `make file-staged` that `own_door` keeps.
 - **Reopens**: page sessions given a hand-in of their own.
 
 ## A door to run again (2026-12-07, 477 T147)
 
 - **Weighed**: what follows an end whose filing stopped on a merge: the gate's command typed by hand, or a make target.
-- **Rejected**: the typed command: the stop had named `make file-staged`, which refuses that tree, so no way was given.
+- **Rejected**: the typed command: the coordinating session had to know it, since the stop named `make file-staged`, which refuses that
+  tree (the task's commit, a7b49bd758).
 - **Taken**: `make file-pages`, in `own_door`, and every stop from a pages tree names it.
 - **Reopens**: a stop that names a command which refuses the tree.
 
@@ -18,15 +20,15 @@
 - **Weighed**: `make file-pages` with no check that the queue has ended, or a mark the runner keeps while its queue runs.
 - **Weighed**: the queue's own filing let through by taking the mark down first, or by the runner's pid.
 - **Rejected**: no check: the runner kept no lock or pid, so a run by hand could move a session's checkout.
-- **Rejected**: the mark taken down first: a run by hand could then race the queue's own filing.
+- **Rejected**: the mark taken down first: a run by hand could then race the queue's own filing (the task's commit, 61651b5a07).
 - **Taken**: `running_queue_held`, by the mark and the pid.
 - **Reopens**: a checkout moved under a session, a queue's or one started by hand.
 
 ## A tree for each queue (2026-12-22, 501 T97)
 
 - **Weighed**: several queues at once, each in a tree of its own: the documents builders' light trees, or a numbered set of pages trees.
-- **Rejected**: the light trees: one is held and handed in by a task, which a queue does not have, and its guard refuses the tool builds
-  a queue's checks make.
+- **Rejected**: the light trees: one is held and handed in by a task, which a queue does not have, its guard refuses the tool builds a
+  queue's checks make, and a queue there takes a documents builder's place (the task's plan section).
 - **Taken**: the numbered set. Each queue's end files its own tree, the mark holds that tree alone, and `make file-pages` files every
   idle one.
 - **Reopens**: a queue that is given a task to hold its tree by.
@@ -35,8 +37,9 @@
 
 - **Weighed**: the end run on the binary the queue started with, or on the tools' build that stands then.
 - **Weighed**: a failed filing said on the log's `filed` line alone, or on its last line too.
-- **Rejected**: the starting binary: 7 ends found it removed, and 3 more were refused as no pages tree, which the task put down to an
-  older build.
+- **Rejected**: the starting binary: 7 ends found it removed, and 3 more, in `pages8`, `pages9` and `pages11`, were refused as no pages
+  tree. The task's plan section counted them over every run log on 2026-12-23, where its line had said five, and inferred from the code
+  that an older build had refused the 3.
 - **Rejected**: the `filed` line alone: the finished queue's log said only `ALL DONE`.
 - **Taken**: `current_build_at_end` and `outcome_in_last_line`; the 200 characters of `WHY_CHARS` are a GUESS.
 - **Reopens**: an end that cannot run its filing at all.
@@ -58,6 +61,13 @@
     2026-12-24 and 2026-12-25, after 511 T15, 27 filed, 23 stopped on a conflict, 1 was refused by a check and none failed for its
     build.
 - **Reopens**: a rule of the queue's end found in the code that this card does not hold.
+
+## The runner's own rows committed first (2026-12-24, commit e6b41b4543)
+
+- **Weighed**: the review-ledger rows the runner writes after the last session's commit left uncommitted, or committed before the filing.
+- **Rejected**: left uncommitted: a tree with a changed file counts as unfiled, so a further session was started in each tree just filed.
+- **Taken**: the rows alone committed, in `queue_files_at_end`. Written here with S65, the change having left no entry.
+- **Reopens**: a filed tree found given a further session for a file the runner itself had changed.
 
 ## Which stopped ends a carry rule could settle (2026-12-25, F527.T99)
 

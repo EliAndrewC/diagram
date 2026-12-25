@@ -18,6 +18,7 @@ fn clone(state: Option<&str>, utc: &str) -> TempDir {
 }
 
 // Asserts VALIDATION_STOPS_APART.landing_tier_stopped.
+// Asserts VALIDATION_STOPS_APART.on_by_default.
 #[test]
 fn the_switch_is_off_only_where_the_record_says_off() {
     let utc = "2026-12-17T19:00:00Z";

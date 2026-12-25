@@ -279,7 +279,15 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "specs/430-faster-landings/request.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "specs/449-rust-codebase/archive/plan-done/033-T061-T417.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "S65"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
@@ -291,7 +299,19 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "444 T17"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "444 T39"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "446 T02"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "449 T061"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
@@ -420,10 +440,6 @@
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
       "name": "docs/settings/claims-deferred.json"
-    },
-    {
-      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
-      "name": "specs/430-faster-landings/request.md"
     }
   ],
   "rules": [

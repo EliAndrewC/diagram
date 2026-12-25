@@ -2,8 +2,8 @@
 
 - **Weighed**: how to stop validation while builders and promotion go on: a hold of the lane, or a switch of its own.
 - **Rejected**: a hold: the lane's runner also started the run list's builders, so they would have stopped with it.
-- **Taken**: the knob `validation`, with `landing_tier_stopped`, `batch_parked`, `rest_goes_on`, `no_stall_said` and `switch_said`. The GM
-  asked for it as something to keep, not for that day alone.
+- **Taken**: the knob `validation`, with `landing_tier_stopped`, `batch_parked`, `rest_goes_on`, `no_stall_said` and `switch_said`, for
+  the need why.md opens on.
 - **Reopens**: the GM's word; or a batch formed, or a builder or a promotion held back, while the switch is off.
 
 ## The wait for the lane reads it too (2026-12-17, 489 T23)
@@ -25,3 +25,10 @@
   - `measurements/results/2026-12-25T07-30-00Z/` - the one time it was off, 5 h 7 min on 2026-12-17: no batch line, 13 promotions, 18
     builders briefed, and lane-571 resumed 89 s after the switch came on.
 - **Reopens**: a rule of the switch found in the code that this card does not hold.
+
+## The default named a rule (2026-12-25, S65)
+
+- **Weighed**: the switch read as `on` where its record gives nothing or cannot be read, left as a remark, or named as a rule.
+- **Rejected**: a remark: the code decides by it, and a test holds it.
+- **Taken**: `on_by_default`; no behavior changed.
+- **Reopens**: a batch formed while the switch was meant to be off, its record unread.
