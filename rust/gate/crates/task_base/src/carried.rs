@@ -66,6 +66,7 @@ pub fn copies(clone: &Path, rev: &str, commits: &[String]) -> BTreeMap<String, S
 //
 // A copy whose subject is in `at`'s history is held, since the batch may have it under another sha. How old the copy is does not matter:
 // one made before the batch was cut, but missing from its base, collides the same way. Empty where `staging` or `at` does not resolve.
+// PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first
 #[must_use]
 pub fn lacked(clone: &Path, at: &str, batch: &str) -> Vec<(String, String)> {
     let grep = format!("--grep={CARRIED}");

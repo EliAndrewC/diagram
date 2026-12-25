@@ -16,13 +16,20 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
       "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.open_whether_running"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs",
+      "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.briefed_as_its_repair"
     }
   ],
   "named_by": [
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/refs.json",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
@@ -38,9 +45,12 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
+    "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/process-decisions/part-9.md",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs"
+    "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs",
+    "rust/gate/crates/task_brief/src/builder_done/tests/e2e.rs"
   ],
   "names": [
     {
@@ -57,7 +67,15 @@
     },
     {
       "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
+      "name": "499 T77"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
+      "name": "528 T57"
     },
     {
       "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/ident.json",
@@ -66,6 +84,14 @@
     {
       "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_done/tests/e2e.rs"
     }
   ],
   "rules": [
@@ -92,6 +118,14 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs",
       "rule": "EJECTED_COMMITS_ONE_REPAIR.task_by_task"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs",
+      "rule": "EJECTED_COMMITS_ONE_REPAIR.briefed_as_its_repair"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done/tests/e2e.rs",
+      "rule": "EJECTED_COMMITS_ONE_REPAIR.briefed_as_its_repair"
     }
   ]
 }

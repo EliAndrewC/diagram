@@ -16,6 +16,7 @@ batch goes on without you, the conflict stands in your tree. Resolve each file s
 same command again. Change nothing else there: a new fix is the batch's next fix-up's. Past the context cap, leave it: the taking of
 main makes the merge after the landing. WHY: `staging` lacked main 1,021 minutes over 48 such conflicts, each mended by a fresh builder.
 
+<!-- PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first -->
 FIX-UPS ALREADY ON STAGING FIRST (477 T599): a `HEAD START` line naming a fix-up the lane's end carried onto `staging` that
 your batch lacks is taken first (`git cherry-pick -n`), then the red is run again BEFORE you fix anything: fix only what still
 stands. WHY: on 2026-12-16 lane-530's fix-up r558 made lane-529's r557 again, and taking main into `staging` stopped on all five

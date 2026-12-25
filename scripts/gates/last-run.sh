@@ -4,6 +4,7 @@
 # slow commands also put their output somewhere else ... if we run the slow command a second time, then we ... instead just print the
 # output from the previous time"). Run as `make` by a pool builder's Bash call alone (`last_run_hooks.rs`), never by the lane or a tier.
 #
+# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 # GOALS run to their end keep their whole output and exit code in the tree's own git directory, `last-run/<key>.log` and `.rc`. The
 # key is make's words, the directory, the knobs in the environment, the code ([state]): HEAD, the diff and each untracked file, and what
 # stands beside it ([beside]), the merge base with develop too. The same key again prints the kept output and exits with its code, so `| grep` for another thing reads it all.
@@ -64,6 +65,7 @@
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
 GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta process-refs '
+# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
 WATCH=${L7R_LAST_RUN_WATCH_S:-30}  # PROCESS: GUESS - the seconds between a run's looks at whether a call follows it or its code stands

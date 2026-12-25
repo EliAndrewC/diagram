@@ -7,3 +7,8 @@ code twice and may mend one against the other.
   for the next.
 - **`others_apart`: those two need something other than a mend to the change.** It covers promotion alone. A batch bound for main has
   its reds mended by the batch's one fix-up instead.
+- **`briefed_as_its_repair`: work handed in under a plain brief does not answer the ejection**, so the task's tick is still refused.
+  - The missing `REPAIR=` is not filled in, because the brief may name more tasks than the repair has, and would be refused for that.
+  - It covers every open repair the lane files, not promotion's alone, since each holds its tasks' ticks. A fix-up is left out: the
+    tasks it names are its whole batch's, not ones thrown out.
+  - A plain brief made before the repair was filed is `REPAIR_TREE_AT_ITS_REF`'s.

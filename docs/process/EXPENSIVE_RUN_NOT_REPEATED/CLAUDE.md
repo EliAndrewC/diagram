@@ -1,6 +1,6 @@
-A full gate is not run again when nothing has changed or one has just passed; cheaper checks are left alone
+A gate or slow check is not run again where its answer would be the same, nor a full gate soon after a green one
 
-The rules, held by the measure guard (`rust/guard/run_state/src/guards/measure_hooks.rs`), a session at a time:
+Of a session's full gate, held by the measure guard (`rust/guard/run_state/src/guards/measure_hooks.rs`), a session at a time:
 
 - `full_gate_calls`: what is held is a `make done` the command itself runs. `make quick`, `make rust-test`, `make static`, a
   mention, a dry run and a gate another program starts (`make land`, the lane) never are. How often `make static` runs in a task is
@@ -19,3 +19,16 @@ The rules, held by the measure guard (`rust/guard/run_state/src/guards/measure_h
 - `reasoned_escape`: `MEASURE_OK="<why>" make done`, or `# MEASURE_OK: <why>` at the command's end, passes both refusals: a batch's
   close, a figure a record needs, a before and after pair, a gate owed after a landing merged another session's edits. With no
   reason it is refused.
+
+Of a pool builder's slow check, held by `scripts/gates/last-run.sh`, which `last_run_hooks.rs` puts in place of `make`:
+
+- `last_output_answers`: `builder-checks`, `crate-checks`, `rust-test`, `decide`, `plan-delta` or `process-refs` asked again in the same
+  words, with no file of the tree changed since, prints its last run's whole output and gives its exit code, and nothing runs. A tree
+  keeps the last 20 outputs (`KEEP`, a GUESS). To see another part, `grep` it. `LAST_RUN_OK="<why>"` runs it again, for a flaky test; with
+  no reason it is refused. The lane's, the tiers' and the main session's checks always run.
+
+Of the landing lane's batch, held by `rust/gate/crates/lane_batch/src/run/repeat.rs`:
+
+- `refused_batch_not_rerun`: a batch refused after a red gate is not gated again with the same changes on the same content. It stays
+  open, nothing is ejected, and the session is told once. There is no escape. Instead: `make lane-eject` on the round arbiter's ruling,
+  or `make lane-end`; where its gates were green and the session had something to answer, answer it, then `make lane-start`.

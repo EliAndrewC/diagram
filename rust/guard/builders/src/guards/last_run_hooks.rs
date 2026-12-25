@@ -59,6 +59,7 @@ pub(crate) const SLOW: [&str; 7] = [
 // The hand-in's target.
 const HAND_IN: &str = "builder-done";
 
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 // The escape's token, in the command.
 pub(crate) const TOKEN: &str = "LAST_RUN_OK";
 

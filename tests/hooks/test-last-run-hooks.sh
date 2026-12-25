@@ -35,6 +35,8 @@ asked() {  # asked <command>: the command as the guard leaves it, run in the tre
 }
 ran() { [ "$(wc -l < "$W/count")" -eq "$1" ]; }
 
+# --- a finished check asked again, the escape, and the calls left alone
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
 ok [ "$(asked 'make rust-test CRATE=a | grep one')" = one ]
 ok [ "$(asked 'make rust-test CRATE=a | grep two')" = two ]
 ok ran 1

@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "The builder who writes a validation batch's fix-up merges it into `staging` in the same hand-in",
+  "summary": "A validation batch's fix-up starts from those `staging` already holds, and its builder merges it there as it hands in",
   "values": [],
   "triggers": [
     {
@@ -15,7 +15,11 @@
     },
     {
       "kind": "checklist",
-      "what": "scripts/container/builder/fixup.md tells the fix-up's builder the merge is theirs"
+      "what": "scripts/container/builder/fixup.md tells the fix-up's builder the merge is theirs, and the fix-ups to take first"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs, `carried_first`, writes the brief's HEAD START lines"
     }
   ],
   "self_assessment": [
@@ -24,5 +28,7 @@
       "what": "measurements/fixup-merges.sh counts the fix-ups merged by their builders and the takings of main that stopped, recorded under measurements/results/"
     }
   ],
-  "untested_by_design": []
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs", "why": "the other lines of a repair's brief and the start of its tree; no rule of this card"}
+  ]
 }

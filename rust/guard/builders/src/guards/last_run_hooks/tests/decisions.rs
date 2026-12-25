@@ -33,6 +33,7 @@ fn check(tag: &str, body: &str, expected: &[&str]) {
 // run; and a hand-in begun beside another goal, which would hold it to its call.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 // Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
 #[test]
 fn the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused() {
     check(
@@ -76,6 +77,7 @@ fn the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused() {
 // A green asked again with its crates in another order, or one named twice, must not run whole again; a value make itself works out is
 // read as it was typed.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
 #[test]
 fn crates_in_another_order_or_named_twice_are_the_same_ask() {
     check(
@@ -109,6 +111,7 @@ fn crates_in_another_order_or_named_twice_are_the_same_ask() {
 // A builder the runner starts carries the launcher's own names for its binary, set anew at each `l7r-gate.sh` call, and `make
 // rust-test` exports its fresh-run knob empty: neither is another check. The escape the plan review's asks read is.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
 #[test]
 fn the_launcher_s_own_variables_are_no_knob_of_a_check() {
     check(
@@ -375,6 +378,7 @@ fn a_followed_end_is_told_by_what_moved_beside_its_code() {
 }
 
 // A run cut, or one whose tree moved under it, must answer no later ask.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
 #[test]
 fn a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved() {
     check(
@@ -409,6 +413,7 @@ fn a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved() {
 }
 
 // The kept output is printed with its run's exit, and said to the guard once a call; the escape and a hand-in are never answered so.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
 #[test]
 fn a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line() {
     check(

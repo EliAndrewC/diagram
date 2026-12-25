@@ -45,3 +45,21 @@ has its rule: the same run with nothing changed (`streak_refused_once`), and a g
   counts as a use of the word, and how long a reason must be, are `docs/process/GUARD_ESCAPE_STATES_REASON/`'s.
 - **`every_run_recorded`**: a refusal acts on one session at one moment, and cannot say whether full gates are being kept for finished work. The
   record can. A gate stopped at preflight writes none, and what it leaves instead is under `red_rerun_free`.
+- **`last_output_answers`**: a builder that piped a check through a filter wants another line of it, and a whole run costs minutes.
+  - It covers the checks a builder runs in its own tree, and the two plan asks and `process-refs`, which first build the tree's tool. The
+    gates of the lane and the tiers always run; the source asks for that and gives no reason.
+  - The answer holds only for what the run read: the same words (the order of the crates aside), environment settings, code and
+    documents. A check that formats the code is kept for the code it left. A run that was killed, or whose tree something else moved, is
+    not kept, since what its output describes is unknown.
+  - The builder is told that nothing ran and where the output is, because its own filter may hide that.
+  - A flaky test is the escape's case, a repeat on the same code that can end otherwise. `FRESH=1`, and one of these beside another `make`
+    target, always run too: the first asks for a new run by name, and the second may write.
+  - Past `KEEP`, 20, the oldest output goes. No source gives a reason for the figure. A hand-in's output is kept for no later ask, since it
+    moves the tree. A check still going is `CHECK_OUTLIVES_ITS_CALL`'s.
+- **`refused_batch_not_rerun`**: a runner started again takes up its open batch, so without this each restart runs the same red gate to
+  the same refusal. The content is the whole tree under test: the changes, main, the tools built from it and any fix-up. With all of that
+  unmoved it would end the same.
+  - Only a refusal that stops the batch counts. A red whose search for its change is still going on runs on.
+  - Some refusals come after green gates and ask the session for something the tree does not show. There a runner started by hand is
+    the sign that it was answered, and a restart by the supervisor is not.
+  - Content that cannot be read holds nothing. That the supervisor starts no runner for such a batch is `DEAD_RUNNER_RESTARTS_ITSELF`'s.

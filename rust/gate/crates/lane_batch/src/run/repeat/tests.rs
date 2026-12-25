@@ -40,6 +40,7 @@ fn now() -> f64 {
     l7r_base::iso::parse(AT).unwrap()
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun.
 #[test]
 fn a_set_red_on_the_same_content_before_a_refusal_is_not_run_again() {
     let lines = lane_628();
@@ -65,6 +66,7 @@ fn a_set_red_on_the_same_content_before_a_refusal_is_not_run_again() {
     );
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun.
 #[test]
 fn a_set_moved_content_unknown_content_or_another_batch_runs() {
     let lines = lane_628();
@@ -125,6 +127,7 @@ fn only_an_ejection_after_a_bar_s_stop_starts_the_count_again() {
 }
 
 // A stop after green gates is answered by a runner started by hand, never by the supervisor's restart.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun.
 #[test]
 fn a_refusal_the_session_answers_stands_until_a_runner_started_by_hand() {
     let start = json!({"event": "start", "pid": 2});
@@ -221,6 +224,7 @@ fn the_stand_in_asker_fails_where_it_is_asked() {
     never("lane-1-bar", "", "");
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun.
 #[test]
 fn a_repeat_stops_the_runner_saying_so_once() {
     let b = bare("lane-repeat-stop");
@@ -286,6 +290,7 @@ fn a_batch_past_its_bar_asks_the_arbiter_once_naming_its_attempts() {
     assert_eq!((again, asks.get(), b.lines().len()), (err, 1, 7));
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun.
 #[test]
 fn a_stop_after_green_gates_names_its_answer_and_its_repeat_the_hand_start() {
     let b = bare("lane-repeat-hand");
@@ -303,6 +308,7 @@ fn a_stop_after_green_gates_names_its_answer_and_its_repeat_the_hand_start() {
     assert!(err.contains(then), "{err}");
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun.
 #[test]
 fn a_refusal_writes_its_line() {
     let b = bare("lane-repeat-refused");
@@ -316,6 +322,7 @@ fn a_refusal_writes_its_line() {
 }
 
 // A tree that git read is the content, trimmed; a git that failed or did not start gives none.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun.
 #[test]
 fn content_is_the_tree_read_and_none_where_git_failed() {
     let tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
@@ -326,6 +333,7 @@ fn content_is_the_tree_read_and_none_where_git_failed() {
 
 // A restart by another supervisor is no restart of the lane's runner, so a start after it was made by hand. A line of no runner
 // between the lane's restart and its start leaves that start the supervisor's.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun.
 #[test]
 fn a_start_after_another_supervisor_s_restart_is_by_hand_and_a_batch_line_between_changes_nothing()
 {

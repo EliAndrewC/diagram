@@ -27,3 +27,21 @@
   - `measurements/results/2026-12-25T06-10-59Z/` - from 2026-12-20 to 2026-12-24: 9 fix-ups merged by their builders, 4 with a conflict they resolved. Main
     was taken 3 times, each stopped, all on 2026-12-20 before the first of those merges.
 - **Reopens**: a rule of how a fix-up reaches `staging` found in the code that this card does not hold.
+
+## A mend made twice (2026-12-15, 477 T599)
+
+- **Weighed**: two fix-ups of one red left for the merge of main to settle, or the second started from the first.
+- **Rejected**: the merge alone, though it now takes the fuller side where one side's added lines hold the other's: the two mends that met
+  had the same lines under different comments and names, stopped main on five files, and every new builder tree was refused until
+  they were mended.
+- **Taken**: `standing_fixup_taken_first`.
+- **Reopens**: main stopped again on one red mended twice.
+
+## Which decision owns it (2026-12-25, 528 T57)
+
+- **Weighed**: this one, `EJECTED_COMMITS_ONE_REPAIR` and `CHECKS_RERUN_ONLY_WHAT_CHANGED`.
+- **Taken**: this one, weighed together with it: were fix-ups put on `staging` in another way, what a later one must take first would
+  change. No behavior changed.
+- **Rejected**: `EJECTED_COMMITS_ONE_REPAIR`: it covers changes thrown out, and a fix-up's batch throws none out.
+- **Rejected**: `CHECKS_RERUN_ONLY_WHAT_CHANGED`: it says which checks a fix-up's own attempt runs, not what the fix-up holds.
+- **Reopens**: a fix-up on `staging` that a later one was not told of.

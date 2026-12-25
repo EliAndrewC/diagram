@@ -118,6 +118,7 @@ fn runner_line(x: &Value) -> bool {
 
 // Whether a runner was started by hand after `lines[at]`: a `start` line of the lane's runner that no supervisor's `restart` led
 // to.
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun
 #[must_use]
 pub fn answered(lines: &[Value], at: usize) -> bool {
     let mut restarted = false;
@@ -156,6 +157,7 @@ fn standing(lines: &[Value], own: &[(usize, &Value)]) -> Option<(u64, bool)> {
 }
 
 // What batch `id`'s attempt over `set` on `content` meets, at `now` (seconds since the epoch), from the lane's `lines`.
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun
 #[must_use]
 pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64) -> Before {
     let own = window(lines, id);

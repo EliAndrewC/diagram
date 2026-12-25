@@ -1,23 +1,45 @@
 {
   "label": "RULED",
-  "summary": "A full gate is not run again when nothing has changed or one has just passed; cheaper checks are left alone",
-  "values": [],
+  "summary": "A gate or slow check is not run again where its answer would be the same, nor a full gate soon after a green one",
+  "values": [
+    {"name": "KEEP", "value": 20, "date": "2026-12-18", "measurement": null, "at": "scripts/gates/last-run.sh:KEEP"}
+  ],
   "triggers": [
     {
       "kind": "event",
       "case": "the measure guard's refusals and escapes, each taken as a task of its own, pass 2% of the last 500 landed tasks (a GUESS; none measured 2026-12-22 over the tasks landed since 2026-11-28), or it refuses a gate after a real change"
+    },
+    {
+      "kind": "event",
+      "case": "a builder shown the output of a check whose code had changed, or more than one in five of the answers and escapes of thirty days an escape (a GUESS; 103 of 2,155 by 2026-12-25)"
+    },
+    {
+      "kind": "event",
+      "case": "a batch held as refused though something it is judged by had moved"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
       "what": "rust/guard/run_state/src/guards/measure_hooks.rs refuses a repeated or too-soon full gate once, escape MEASURE_OK with a reason"
+    },
+    {
+      "kind": "tool",
+      "what": "scripts/gates/last-run.sh prints a pool builder's kept output in place of a second run, put in place of make by rust/guard/builders/src/guards/last_run_hooks.rs, escape LAST_RUN_OK with a reason"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_batch/src/run/repeat.rs stops a batch before an attempt that would repeat a refused one"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
       "what": "the measure guard's rows of the guard log counted by rule and by day, with the tasks landed since the last of them, recorded under measurements/results/"
+    },
+    {
+      "kind": "tool",
+      "what": "the last-run rows of the guard log, answers against escapes, and the batches whose owed line in the lane's log holds a repeat, recorded under measurements/results/"
     }
   ],
   "untested_by_design": [
@@ -40,6 +62,10 @@
     {
       "tests": "tests/hooks/test-measure-hooks.sh::the guard log stayed isolated from the real census",
       "why": "the suite's own log kept apart from the live one"
-    }
+    },
+    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests.rs", "why": "which calls are given the stand-in make, and what it follows and tells of a run, the rules of CHECK_OUTLIVES_ITS_CALL"},
+    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs", "why": "a check or hand-in still going, or cut from its call, the rules of CHECK_OUTLIVES_ITS_CALL"},
+    {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs", "why": "a check or hand-in still going, or cut from its call, the rules of CHECK_OUTLIVES_ITS_CALL"},
+    {"tests": "rust/gate/crates/lane_batch/src/run/repeat/tests.rs", "why": "the bar of runs and minutes at which the round arbiter is asked, no rule of this card, and what the runner's supervisor reads of a stopped batch, DEAD_RUNNER_RESTARTS_ITSELF's"}
   ]
 }

@@ -3519,6 +3519,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T57": {
+   "section_sha256": "9b5f5e42d4e16b932f3aeb1d35aa29d57d544f5fc4e961c4b54f70803e4ff7b2",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "08.22 documented as EJECTED_COMMITS_ONE_REPAIR.briefed_as_its_repair; the card's stale 'nothing is refused' is removed",
+     "class": "within",
+     "why": "A new rule under an existing ident, in the current state of the decision (FR-003), from a named source (499 T77, FR-004)."
+    },
+    {
+     "id": "D2",
+     "summary": "05.12 and 08.14 documented as two rules of EXPENSIVE_RUN_NOT_REPEATED, its summary widened to the three repeats",
+     "class": "within",
+     "why": "The GM asked for new rules as well as new idents and for a check whether another decision already holds the subject; both findings get an ident, a rule and a named source. The group's name does not bind the ident: FR-003 gives that to the placement checklist."
+    },
+    {
+     "id": "D3",
+     "summary": "KEEP, 20, stays a GUESS and is named so on the card",
+     "class": "within",
+     "why": "FR-004: where no source records a reason, the files say so."
+    },
+    {
+     "id": "D4",
+     "summary": "03.25 documented as FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first, not under the ident the survey proposed",
+     "class": "within",
+     "why": "The finding is still documented and cited; the placement is by the checklist FR-003 names, with its reason stated."
+    },
+    {
+     "id": "D5",
+     "summary": "03.26 gets the outcome LANE_CARRIED_PAST_A_STICK.stalled_main_owned and no new text",
+     "class": "within",
+     "why": "The GM's second message asks to check whether a rule already exists in another decision; the plan says that rule states both halves, and the outcome names it (FR-002)."
+    },
+    {
+     "id": "D6",
+     "summary": "Findings 08.15 and 12.60 (the bar in repeat.rs) left to the group ROUND_ARBITER_RULES_AT_TRIPWIRE",
+     "class": "within",
+     "why": "They are not among this task's five findings, and are named with the group that owes them; nothing is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "The fault found (a builder-merged fix-up not named to a later batch's fix-up) is filed as T109 and not fixed here",
+     "class": "within",
+     "why": "FR-006 says exactly this: no tool's behavior changes, a fault found becomes a task. It has a task and a landing point, before T90."
+    },
+    {
+     "id": "D8",
+     "summary": "Comments and documents alone change; citations go at the sites and in the tests",
+     "class": "within",
+     "why": "FR-005 and FR-006, and the GM's 'do the annotation in the code and in the documentation'."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -7413,6 +7469,64 @@
      "summary": "490 T46's box is left to the coordinating session and the report says so",
      "class": "within",
      "why": "The rule it asks for is documented by D1; only another feature's bookkeeping is left, and it is reported."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T57 (the survey of 2026-12-24: five behaviors no decision holds, grouped under EJECTED_COMMITS_ONE_REPAIR)",
+    "### T57 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "08.22 documented as EJECTED_COMMITS_ONE_REPAIR.briefed_as_its_repair; the card's stale 'nothing is refused' is removed",
+     "class": "within",
+     "why": "A new rule under an existing ident, in the current state of the decision (FR-003), from a named source (499 T77, FR-004)."
+    },
+    {
+     "id": "D2",
+     "summary": "05.12 and 08.14 documented as two rules of EXPENSIVE_RUN_NOT_REPEATED, its summary widened to the three repeats",
+     "class": "within",
+     "why": "The GM asked for new rules as well as new idents and for a check whether another decision already holds the subject; both findings get an ident, a rule and a named source. The group's name does not bind the ident: FR-003 gives that to the placement checklist."
+    },
+    {
+     "id": "D3",
+     "summary": "KEEP, 20, stays a GUESS and is named so on the card",
+     "class": "within",
+     "why": "FR-004: where no source records a reason, the files say so."
+    },
+    {
+     "id": "D4",
+     "summary": "03.25 documented as FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first, not under the ident the survey proposed",
+     "class": "within",
+     "why": "The finding is still documented and cited; the placement is by the checklist FR-003 names, with its reason stated."
+    },
+    {
+     "id": "D5",
+     "summary": "03.26 gets the outcome LANE_CARRIED_PAST_A_STICK.stalled_main_owned and no new text",
+     "class": "within",
+     "why": "The GM's second message asks to check whether a rule already exists in another decision; the plan says that rule states both halves, and the outcome names it (FR-002)."
+    },
+    {
+     "id": "D6",
+     "summary": "Findings 08.15 and 12.60 (the bar in repeat.rs) left to the group ROUND_ARBITER_RULES_AT_TRIPWIRE",
+     "class": "within",
+     "why": "They are not among this task's five findings, and are named with the group that owes them; nothing is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "The fault found (a builder-merged fix-up not named to a later batch's fix-up) is filed as T109 and not fixed here",
+     "class": "within",
+     "why": "FR-006 says exactly this: no tool's behavior changes, a fault found becomes a task. It has a task and a landing point, before T90."
+    },
+    {
+     "id": "D8",
+     "summary": "Comments and documents alone change; citations go at the sites and in the tests",
+     "class": "within",
+     "why": "FR-005 and FR-006, and the GM's 'do the annotation in the code and in the documentation'."
     }
    ]
   }

@@ -1,5 +1,8 @@
-The builder who writes a validation batch's fix-up merges it into `staging` in the same hand-in
+A validation batch's fix-up starts from those `staging` already holds, and its builder merges it there as it hands in
 
+- `standing_fixup_taken_first`: each fix-up that an ended batch left on `staging` and this batch lacks is taken into the builder's tree
+  before anything else (`git cherry-pick -n`, the brief's `HEAD START` lines). The red is then run again, and only what still stands is
+  fixed.
 - `merged_at_hand_in`: a fix-up's `make builder-done` moves the batch onto the fix, then merges the batch with its fix into `staging`. It
   applies where hand-ins go to `staging`.
 - `batch_never_waits`: the batch is checked again at once, whatever the merge comes to. A merge that fails for any reason but a conflict

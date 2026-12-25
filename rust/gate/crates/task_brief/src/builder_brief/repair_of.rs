@@ -93,6 +93,7 @@ fn held_by(r: &Repair, common: &Path) -> Option<(PathBuf, String, bool)> {
 // repair entry of the lane names - not a batch's fix-up, whose tasks are its batch's - is refused, the entry's own command said:
 // why, or none. Otherwise the brief names no repair, and the task's tick is refused for the ejection the repair still answers. A
 // task another feature's entry names is matched by its own feature (`<feature>:T<n>`).
+// PROCESS: EJECTED_COMMITS_ONE_REPAIR.briefed_as_its_repair
 pub(crate) fn unbriefed(key: &str, bundle: &[String], common: &Path) -> Option<String> {
     let own = |feature: &str, t: &str| {
         t.split_once(':')

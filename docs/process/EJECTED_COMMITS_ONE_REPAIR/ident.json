@@ -11,6 +11,10 @@
     {
       "kind": "tool",
       "what": "promotion joins a later ejection to the open repair (rust/gate/crates/lane_tier/src/snapshot/red.rs, `joinable`)"
+    },
+    {
+      "kind": "tool",
+      "what": "make builder-brief refuses a brief of an open repair's task that does not name the repair (rust/gate/crates/task_brief/src/builder_brief/repair_of.rs, `unbriefed`)"
     }
   ],
   "self_assessment": [
@@ -23,6 +27,7 @@
     {
       "tests": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs",
       "why": "how a revert falls back and which event log lines are kept, which share a file with the repair's filing; no rule of this card"
-    }
+    },
+    {"tests": "rust/gate/crates/task_brief/src/builder_done/tests/e2e.rs", "why": "how a hand-in keeps its commit and frees its tree, which share a file with the brief of a repair's task; no rule of this card"}
   ]
 }

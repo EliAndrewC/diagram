@@ -89,6 +89,7 @@ fn a_child_session_builder_s_check_is_given_the_stand_in() {
 
 // The stand-in is first on the call's PATH and told its id; the escape asks a new run, its words left as they were typed.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
 #[test]
 fn a_builder_s_check_is_given_the_stand_in_and_an_escape_a_new_run() {
     let w = built("last-run-given");
@@ -105,6 +106,7 @@ fn a_builder_s_check_is_given_the_stand_in_and_an_escape_a_new_run() {
 }
 
 // What a pipe hid of an answer from a kept output is said to the session, once.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
 #[test]
 fn an_answer_from_a_kept_output_is_told_once() {
     let w = built("last-run-told");
