@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] S1+C1, queue A: interest by lender, borrower and period with Goldsmith's figures checked (diagram#50 Q1), who was in debt and how deep (Q4) (D1, D2, D5-D7; FR-001, FR-003 to FR-010, FR-012) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds; each of Goldsmith's four figures borne out, contradicted or not checkable
 - [ ] T02 [kind: docs/map] S2+C2, queue B: collecting a debt (diagram#50 Q2), default, bankruptcy and cancellation (Q3), and the comparative question if its sources are read (D1, D3, D5-D7; FR-001, FR-003 to FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
