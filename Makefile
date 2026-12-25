@@ -1224,7 +1224,7 @@ tier-review:    ## [project] the tier review of a batch at the tier review-tier 
 tier-findings:  ## [project] the tier review's findings a class at a time - findings, how many a dependent had to change for, how many had occurred before the fix - over l7r-lane/findings.jsonl, the process reviewer's figures, never a bare count (feature 464 T06)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure tier-findings
 
-# PROCESS: GUESS (PRIOR, 477 T390)
+# PROCESS: SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped
 wait-reply:     ## [project] a dispatching agent's wait for its agent's reply in its own turn (468 T33): a nested Agent dispatch is always asynchronous, so the dispatcher (spec-cycle) runs this in the same turn - it waits up to 160 s a call for the agent's FINAL message in FORM (verdict: a VERDICT: line; spec-fidelity: a line opening FAITHFUL, CHANGES REQUIRED or NOT-REVIEWABLE; spec-amend: a COMMIT: or NOT SETTLED: line; plan-review, a builder's plan review, 477 T407: a line opening CLEAR or BLOCKED; the close-out cycle's, 485 T56: process-format, process-drift, claims-triage, round-arbiter, decision-quiz, builder - each its agent's own reply line), an interim stop never counted, saves it whole to REPLY, exit 0; exit 3 while owed - run it again; PRIOR, for an agent resumed by SendMessage (477 T390), the reply saved for its previous prompt, which is then no reply   FORM=verdict|spec-fidelity|spec-amend|plan-review|process-format|process-drift|claims-triage|round-arbiter|decision-quiz|builder OUTPUT=<the launch's output_file> REPLY=<file> [PRIOR=<file>]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews wait-reply "$(FORM)" "$(OUTPUT)" "$(REPLY)" $(if $(PRIOR),"$(PRIOR)",)
 

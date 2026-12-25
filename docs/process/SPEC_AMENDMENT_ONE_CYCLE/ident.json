@@ -1,0 +1,21 @@
+{
+  "label": "RULED",
+  "summary": "A spec or plan amendment runs from draft to FAITHFUL as one cycle, by one agent, on one text of the GM's request",
+  "values": [],
+  "triggers": [
+    {"kind": "event", "case": "over 1 in 4 of the last 40 cycle reports a stop on an item left open (NOT SETTLED or NOT RULABLE), a GUESS (11 of 78 measured 2026-12-25); or a draft or verdict resting on words the GM added after the cycle's start"}
+  ],
+  "enforcement": [
+    {"kind": "checklist", "what": ".claude/agents/spec-cycle.md, the loop its agent runs, step by step"},
+    {"kind": "tool", "what": "make wait-reply PRIOR= passes over a resumed drafter's earlier reply (rust/gate/crates/wait_reply/src/wait_reply.rs)"},
+    {"kind": "tool", "what": "rust/guard/session/src/guards/review_round_hooks.rs leaves the request out of a later round's diff where the prompt names REQUEST_AT="}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the session transcripts read by jq for the minutes of each later round, its drafter resumed or fresh, and for the cycles' report lines, the stops sorted by cause by hand, recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/wait_reply/src/wait_reply/tests.rs", "why": "the forms a reply is known by and the waits of other agents and of builders, not a resumed drafter's reply nor an item left open"},
+    {"tests": "rust/guard/session/src/guards/review_round_hooks/tests.rs", "why": "which review a dispatch is, its round, its verdict, the search for stale terms and the round caps, other decisions' rules; the frozen request is frozen_tests.rs's"},
+    {"tests": "tests/hooks/test-review-round-hooks.sh", "why": "which review a dispatch is, its round, its verdict, the search for stale terms and the round caps, other decisions' rules; the frozen request is frozen_tests.rs's"}
+  ]
+}

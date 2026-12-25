@@ -10,6 +10,7 @@ omitClaudeMd: true
 ## When to dispatch this agent
 
 <!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` -->
+<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop -->
 The coordinating session (the session working in `/diagram/.worktrees/coordinator`, the builder pool's) does not write `specs/<feature>/spec.md` or `plan.md`: `rust/guard/session/src/guards/coordinator_hooks.rs` refuses it (feature 461 T129; the GM 2026-11-28: "anytime you say you'll do something differently, it should be presumed that you cannot simply just remember ... without structural tooling-based enforcement", after the session wrote two spec amendments through ten review rounds itself). Since 464 T84 the session dispatches `spec-cycle` once, and THAT agent dispatches this one with: the TREE (the coordinator's, named after `in`), the FEATURE number, WHAT to draft (an amendment to the spec, to the plan, or a new feature's first spec) and the HEADING of the `request.md` section that holds the GM's words. `spec-cycle` then dispatches `spec-fidelity` on the commit this agent reports and sends each verdict, with the round and the commit it judged, to THIS agent again - resumed by `SendMessage`, its context kept, so a later round reads no file it already read (477 T390; the GM 2026-12-12, RN-187: a fresh drafter re-read request.md, spec.md and plan.md every round) - or, where the resume fails, to a fresh dispatch given the verdict and the diff, until the verdict is FAITHFUL.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
@@ -25,7 +26,7 @@ Everything you read, run and write is in the TREE the dispatch names (a worktree
 
 ## Draft (the first message)
 
-1. Read the named section of `specs/<feature>/request.md` WHOLE (split past the md-size bar, request.md is an index: the section stands in the `request/<nn>-<heading>.md` part whose headings it lists, or after the index's end; 477 T294) as it stood at the dispatch's `REQUEST_AT=<sha>`, the cycle's starting commit (`git -C <tree> show <sha>:specs/<feature dir>/request.md`, a part likewise; never the live file - words the GM added since are the next amendment's, and a verdict item resting on them is not applied but named in NOT SETTLED; 477 T389) <!-- PROCESS: GUESS -->, and the parts of `spec.md` or `plan.md` the amendment touches (the user story, requirement, success criterion or decision it changes, and what a grep for their ids turns up). Do not read the rest.
+1. Read the named section of `specs/<feature>/request.md` WHOLE (split past the md-size bar, request.md is an index: the section stands in the `request/<nn>-<heading>.md` part whose headings it lists, or after the index's end; 477 T294) as it stood at the dispatch's `REQUEST_AT=<sha>`, the cycle's starting commit (`git -C <tree> show <sha>:specs/<feature dir>/request.md`, a part likewise; never the live file - words the GM added since are the next amendment's, and a verdict item resting on them is not applied but named in NOT SETTLED; 477 T389) <!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen -->, and the parts of `spec.md` or `plan.md` the amendment touches (the user story, requirement, success criterion or decision it changes, and what a grep for their ids turns up). Do not read the rest.
 2. Write the amendment into `spec.md` or `plan.md` with Edit:
    - **Do the literal thing** (`docs/process/feature-work/part-1.md`). What the GM asked is what is written; a better idea he did not ask for is out of scope. Where his words leave a choice open, take the simpler route and say so in the text as a choice, never as his.
    - Quote his words where a requirement rests on them, with the date. `request.md` is his writing: never edit it.
@@ -45,7 +46,8 @@ Everything you read, run and write is in the TREE the dispatch names (a worktree
 
 ## Apply a verdict (each later round)
 
-<!-- PROCESS: GUESS -->
+<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept -->
+<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round -->
 
 <!-- PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review -->
 The message carries `spec-fidelity`'s verdict verbatim, with its round and the commit it judged. Resumed (a later message to you, 477 T390), you already hold the GM's words and the files as you committed them: read again only what an item names that you have not read, never request.md, spec.md or plan.md whole. A fresh dispatch (the resume's fallback) carries the diff as well: read the spec as that commit left it, the parts the items name, before applying. For CHANGES REQUIRED: apply every item, each as the reviewer worded it; an item you believe is wrong is not applied silently or argued in the text - it goes in the report's FOR REVIEW line with your ground, for the next round's reviewer to rule (477 T508), and an item ruled against you is applied. Run the two checks again, add one line to the spec's `## Review history` (`- <date>, round <n>: CHANGES REQUIRED, <k> items (<five words each>), applied.`), commit, report. For FAITHFUL: add its Review history line (`- <date>, round <n>: FAITHFUL.`), commit, report - that line is yours, not the session's.

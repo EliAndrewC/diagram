@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PROCESS: GUESS
+# PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept
 # 477 T390: each spec-amend agent's wall time, by the round it ran, from its own transcript (first to last timestamped record).
 # Usage: rounds.sh [projects dir, default ~/.claude/projects] [since, default 2026-11-28]
 # Prints: start, end, seconds, kind (DRAFT, LATER: a verdict applied, RECORD: FAITHFUL recorded), prompts in the transcript,

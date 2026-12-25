@@ -1,0 +1,20 @@
+what	count
+later rounds applying a verdict, drafter resumed	43
+median seconds of those	63
+later rounds applying a verdict, fresh drafter	11
+median seconds of those	124
+FAITHFUL recorded, drafter resumed	60
+median seconds of those	18.5
+FAITHFUL recorded, fresh drafter	3
+median seconds of those	16
+messages with a spec-cycle report line	78
+of them reporting a stop	32
+stops: NOT SETTLED	11
+stops: plan-delta refused, on the plan's wording	8
+stops: plan-delta refused, the feature had no plan.md	1
+stops: plan review BLOCKED	4
+stops: the round cap, for the arbiter	3
+stops: the search for stale terms refused a round	3
+stops: NOT-REVIEWABLE	1
+stops: the request section not in the tree yet	1
+messages whose later words clause says the request moved	1

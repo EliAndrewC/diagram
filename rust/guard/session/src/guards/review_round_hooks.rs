@@ -70,7 +70,7 @@ static FEATURE: LazyLock<Regex> = LazyLock::new(|| {
 });
 // The commit at which a spec-cycle froze the request it works from. Words added to the request since are the next amendment's, so
 // the round's diff leaves the request out.
-// PROCESS: GUESS
+// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen
 static REQUEST_AT: LazyLock<Regex> = LazyLock::new(|| re(r"\bREQUEST_AT=([0-9a-f]{7,40})\b"));
 static SPEC_MODE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bMODE\s*[23]\b"));
 static PLAN_MODE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bMODE\s*4\b|\bPLAN REVIEW\b"));

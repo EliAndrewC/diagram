@@ -2755,6 +2755,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T41": {
+   "section_sha256": "f712fe3756eb7d71b1a2db189cee7fe0f1ab9b62f851baea74d8594dfb05721c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident, SPEC_AMENDMENT_ONE_CYCLE, holds the group's 8 findings as four rules, each found twice",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions become new idents or rules; merging findings that state the same rule answers his concern about duplicates, and FR-003 is met."
+    },
+    {
+     "id": "D2",
+     "summary": "Two rules past the findings are documented too: one_agent_runs_loop and earlier_reply_skipped",
+     "class": "within",
+     "why": "The GM asked for all the things done which are effectively decisions or rules; this adds coverage and drops nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "Not placed under LATER_ROUND_READS_DIFF or another standing ident; the others weighed are recorded in history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for on 2026-12-24, 11:58 PM, with its reason given."
+    },
+    {
+     "id": "D4",
+     "summary": "Citations replace the GUESS markers in the agent files, the guard, wait_reply, the Makefile and the two 477 scripts, and each rule's tests name it",
+     "class": "within",
+     "why": "The GM asked for the annotation in the code and the documentation; FR-005."
+    },
+    {
+     "id": "D5",
+     "summary": "The plan's wording being linted only after FAITHFUL is written down and filed as T106, before T93, not mended here",
+     "class": "within",
+     "why": "The request is a documentation task to record the current state, and FR-006 says a fault found becomes a task; it is filed with a landing point, not dropped."
+    },
+    {
+     "id": "D6",
+     "summary": "Comments and documents alone change: no tool's behavior and nothing an agent is told",
+     "class": "within",
+     "why": "FR-006 and the GM's own words, 'as a documentation task, document them. Document the current state of it'."
+    },
+    {
+     "id": "D7",
+     "summary": "Reasons are taken from 477 T389, T390, T435 and T508's task lines and plan sections and the review-cycle-agents audit",
+     "class": "within",
+     "why": "FR-004 asks for a named source for each reason."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2976,6 +3026,18 @@
   },
   "### T39 Approach (checklist part A)": {
    "sha256": "c18b1167240ec9686f7be46561f3a3dc2fcd4b5eed8e6f595e85c679326aef13",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T41 (the survey's group SPEC_AMENDMENT_ONE_CYCLE: how a spec amendment is run to FAITHFUL, cited as guesses since 477)": {
+   "sha256": "5c24d0c75e2580d6367a86d19f65a7edf1c323074c9a802ca41d0ebdfe8f4db9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "e03bf9cfc040be2ed00ffb368045a0e6eab91bc108e9f2cbe2008dc57c48ddd9",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -5787,6 +5849,58 @@
      "summary": "Done when check process-idents passes and no finding lacks an outcome, with builder-checks green and a CLEAR review; a red is recorded and a cannot-be-done claim goes to the arbiter",
      "class": "within",
      "why": "Matches SC-001 to SC-003 and gives the session no leave to drop a finding on its own."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T41 (the survey's group SPEC_AMENDMENT_ONE_CYCLE: how a spec amendment is run to FAITHFUL, cited as guesses since 477)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident, SPEC_AMENDMENT_ONE_CYCLE, holds the group's 8 findings as four rules, each found twice",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions become new idents or rules; merging findings that state the same rule answers his concern about duplicates, and FR-003 is met."
+    },
+    {
+     "id": "D2",
+     "summary": "Two rules past the findings are documented too: one_agent_runs_loop and earlier_reply_skipped",
+     "class": "within",
+     "why": "The GM asked for all the things done which are effectively decisions or rules; this adds coverage and drops nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "Not placed under LATER_ROUND_READS_DIFF or another standing ident; the others weighed are recorded in history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for on 2026-12-24, 11:58 PM, with its reason given."
+    },
+    {
+     "id": "D4",
+     "summary": "Citations replace the GUESS markers in the agent files, the guard, wait_reply, the Makefile and the two 477 scripts, and each rule's tests name it",
+     "class": "within",
+     "why": "The GM asked for the annotation in the code and the documentation; FR-005."
+    },
+    {
+     "id": "D5",
+     "summary": "The plan's wording being linted only after FAITHFUL is written down and filed as T106, before T93, not mended here",
+     "class": "within",
+     "why": "The request is a documentation task to record the current state, and FR-006 says a fault found becomes a task; it is filed with a landing point, not dropped."
+    },
+    {
+     "id": "D6",
+     "summary": "Comments and documents alone change: no tool's behavior and nothing an agent is told",
+     "class": "within",
+     "why": "FR-006 and the GM's own words, 'as a documentation task, document them. Document the current state of it'."
+    },
+    {
+     "id": "D7",
+     "summary": "Reasons are taken from 477 T389, T390, T435 and T508's task lines and plan sections and the review-cycle-agents audit",
+     "class": "within",
+     "why": "FR-004 asks for a named source for each reason."
     }
    ]
   }

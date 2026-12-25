@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PROCESS: GUESS
+# PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen
 # 477 T391: each spec-cycle run with REQUEST_AT=<START> (477 T389), from its own transcript - its prompts (the launch and each
 # session message resuming it), its one-line replies (STOPPED, FAITHFUL, with the later-words clause), and the spec-amend and
 # spec-fidelity agents it dispatched, each its first and last timestamped record.
