@@ -478,6 +478,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
         }
     }
     ruled(run, &mut log, began_at)?;
+    rows_committed(run);
     let end = filed(run, &mut log)?;
     say(&mut log, &end)
 }
@@ -510,6 +511,23 @@ fn ruled(run: &Run, log: &mut File, began_at: f64) -> Result<(), String> {
         &since,
     ];
     say(log, &gate_line(run, &args, "ruled", false).0)
+}
+
+// The rows [`ledger_rows`] wrote after the last session's own commit, committed for the filing to take. WHY: a tree with a changed file counts
+// as unfiled (`trees::filed`), so the runner started a further session in each tree a session had just finished and filed (2026-12-24).
+// A tree with no such rows, or a commit refused, is left as it stands and says nothing.
+fn rows_committed(run: &Run) {
+    const ROWS: &str = "docs/records/review-ledger";
+    const SAID: &str = "page-session: the queue's check passes on the review ledger";
+    let git = |args: &[&str]| {
+        let mut cmd = Command::new("git");
+        cmd.arg("-C").arg(&run.ctx.root).args(args);
+        cmd.env_clear()
+            .envs(run.environ.iter().map(|(k, v)| (k, v)))
+            .stdin(Stdio::null());
+        cmd.output().is_ok_and(|o| o.status.success())
+    };
+    let _ = git(&["add", "--", ROWS]) && git(&["commit", "-q", "-m", SAID, "--", ROWS]);
 }
 
 // THE QUEUE'S END FILES ITS TREE: once its last session has ended, the gate's `land --file-pages` is run in the tree - its commits filed

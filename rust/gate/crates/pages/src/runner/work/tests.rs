@@ -13,7 +13,10 @@ use serde_json::{json, Value};
 use super::super::tests::{checkout, ctx, executable, put, tree, unset_var, write_brief};
 use super::super::watch::Times;
 use super::super::{plan, Ctx};
-use super::{dispatcher, end_gate, headless_env, ledger_rows, session_env, to_its_end, work, Run};
+use super::{
+    dispatcher, end_gate, headless_env, ledger_rows, rows_committed, session_env, to_its_end, work,
+    Run,
+};
 use crate::escape_log;
 
 const STUB: &str = r#"#!/bin/sh
@@ -541,6 +544,48 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     let run = Run { ctx: &c, ..run };
     ledger_rows(&run, &json!({"sid": "s", "brief": "b.md"}));
     assert!(!Path::new(&bare).join("docs/records/review-ledger").exists());
+}
+
+// Catches a tree filed and still counted as unfiled, for the ledger's rows written into it after its session's last commit.
+#[test]
+fn the_ledger_s_rows_are_committed_and_nothing_else_is() {
+    let d = l7r_gate_core::ci::fixtures::scratch("work-rows");
+    let root = std::fs::canonicalize(&*d).unwrap();
+    let git = |args: &[&str]| {
+        let out = Command::new("git").arg("-C").arg(&root).args(args).output();
+        String::from_utf8(out.unwrap().stdout).unwrap()
+    };
+    git(&["init", "-q"]);
+    git(&["config", "user.name", "t"]);
+    git(&["config", "user.email", "t@t"]);
+    put(&root.join("page.html"), "one");
+    git(&["add", "."]);
+    git(&["commit", "-q", "-m", "a page"]);
+    let at = root.to_string_lossy().into_owned();
+    let esc = escape_log::Env {
+        var: &unset_var,
+        cwd: root.clone(),
+        command: String::new(),
+    };
+    let c = ctx(&at, &esc);
+    let run = Run {
+        ctx: &c,
+        environ: vec![("PATH".to_owned(), "/usr/bin:/bin".to_owned())],
+        home: at.clone(),
+        proc: PathBuf::from("/proc"),
+        times: quick(),
+        gate: PathBuf::from("/bin/true"),
+        session: &to_its_end,
+    };
+    // no rows: no commit
+    rows_committed(&run);
+    assert_eq!(git(&["rev-list", "--count", "HEAD"]), "1\n");
+    // rows in a file made for them, beside a page left changed
+    put(&root.join("docs/records/review-ledger/2026-12.md"), "| a |");
+    put(&root.join("page.html"), "two");
+    rows_committed(&run);
+    assert_eq!(git(&["status", "--porcelain"]), " M page.html\n");
+    assert_eq!(git(&["rev-list", "--count", "HEAD"]), "2\n");
 }
 
 // The queue's end files its tree onto `staging` - the gate's `land --file-pages` run in the tree once the last session has ended, before
