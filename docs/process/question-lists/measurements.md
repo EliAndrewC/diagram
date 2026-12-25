@@ -23,6 +23,7 @@ review nobody asked for. The rules are in [answering.md](answering.md). A bar ma
 | 9 | Can someone else get the same figure, and has anyone checked it? | after | yes | yes | yes |
 | 10 | Is everything that was asked answered, and the rest written down? | after | yes | yes | yes |
 
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->
 **A quick count** answers questions 1, 3, 4 and 10 alone. It is one figure, with nothing compared and no tool made or changed.
 
 **A figure the session tells the GM in a message** belongs to no task, and is asked one question, 3: does the name still say what was
