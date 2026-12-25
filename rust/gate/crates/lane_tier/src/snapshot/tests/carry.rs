@@ -136,6 +136,7 @@ fn incident(tag: &str) -> (World, [String; 3], String, String) {
     (w, [x18, x50, x66], r18, x93)
 }
 
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
 #[test]
 fn a_cut_holding_a_stuck_revert_snapshots_through_the_repairs_the_chain_holds_after_it() {
     let (w, [_, x50, _], r18, _) = incident("carry-through");
@@ -169,6 +170,7 @@ fn a_cut_holding_a_stuck_revert_snapshots_through_the_repairs_the_chain_holds_af
 }
 
 // T18's repair ejected in its turn and mended under a task T18 never had: the cut is carried through the mend.
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
 #[test]
 fn a_cut_is_carried_through_the_repair_of_an_ejected_repair() {
     let (w, [x18, ..], r18, _) = incident("carry-repair-of-repair");
@@ -180,6 +182,7 @@ fn a_cut_is_carried_through_the_repair_of_an_ejected_repair() {
     assert_eq!(snapshots(&w), [mend], "{x18} {r18} {f66}");
 }
 
+// Asserts LANE_CARRIED_PAST_A_STICK.red_cut_not_rerun.
 #[test]
 fn a_cut_already_run_red_is_not_run_again_when_staging_moves() {
     let (w, _, r18, _) = incident("carry-ran-red");
@@ -197,6 +200,7 @@ fn carry(w: &World, change: &str, reason: &str) -> l7r_gate_core::Reply {
     crate::tier_carry::carry(&w.common, &w.root, Some(change), Some(reason))
 }
 
+// Asserts LANE_CARRIED_PAST_A_STICK.carried_by_hand_on_ruling.
 #[test]
 fn make_tier_carry_refuses_without_a_ruling_naming_the_commit_and_then_carries_the_cut_to_the_tip()
 {
@@ -265,6 +269,7 @@ fn make_tier_carry_refuses_without_a_ruling_naming_the_commit_and_then_carries_t
     assert!(!r.stderr.is_empty());
 }
 
+// Asserts LANE_CARRIED_PAST_A_STICK.carried_by_hand_on_ruling.
 #[test]
 fn a_carry_line_naming_no_commit_of_the_chain_leaves_the_cut() {
     let (w, _, r18, x93) = incident("carry-elsewhere");

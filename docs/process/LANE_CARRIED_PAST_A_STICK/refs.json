@@ -1,0 +1,203 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/declines.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.stalled_main_owned"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.stalled_main_owned"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.red_cut_not_rerun"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/carry.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.carried_by_hand_on_ruling"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/carry.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.stuck_run_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.stuck_run_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.stuck_run_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/tier_carry.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.carried_by_hand_on_ruling"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "rust/gate/crates/lane_batch/src/run/declines.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/carry.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/carry.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/stuck.rs",
+    "rust/gate/crates/lane_tier/src/tier_carry.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+      "name": "468 T76"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+      "name": "477 T314"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+      "name": "477 T476"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+      "name": "477 T500"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+      "name": "477 T652"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+      "name": "497 T61"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+      "name": "519 T29"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+      "name": "528 T32"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/declines.rs"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/declines/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled.rs"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/carry.rs"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/tier_carry.rs"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/measurements.jsonl",
+      "name": "docs/process/audits/lane-declines-owed.md"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/measurements.jsonl",
+      "name": "477 T314"
+    },
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/measurements/results/2026-12-25T06-52-56Z/sticks.py",
+      "name": "477 T500"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/declines.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.stalled_main_owned"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.stalled_main_owned"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled/tests.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.stalled_main_owned"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.red_cut_not_rerun"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/carry.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.carried_by_hand_on_ruling"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/carry.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.stuck_run_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/carry.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.carried_by_hand_on_ruling"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/carry.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/carry.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.red_cut_not_rerun"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/stuck.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.stuck_run_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/tier_carry.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.carried_by_hand_on_ruling"
+    }
+  ]
+}

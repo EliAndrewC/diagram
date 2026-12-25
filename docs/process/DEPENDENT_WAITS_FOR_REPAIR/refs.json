@@ -40,6 +40,9 @@
   ],
   "named_by": [
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/LANE_CARRIED_PAST_A_STICK/CLAUDE.md",
+    "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+    "docs/process/LANE_CARRIED_PAST_A_STICK/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "rust/gate/crates/lane_batch/src/batch/chain.rs",

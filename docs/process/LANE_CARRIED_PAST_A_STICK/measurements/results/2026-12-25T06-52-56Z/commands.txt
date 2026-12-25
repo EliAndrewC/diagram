@@ -1,0 +1,2 @@
+# at 62ef69de28, 2026-12-25T06-52-56Z; the lane's log is not versioned
+python3 -I sticks.py /diagram/.git/l7r-lane/lane.jsonl > sticks.tsv

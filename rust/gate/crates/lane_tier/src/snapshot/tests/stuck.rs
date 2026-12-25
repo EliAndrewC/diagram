@@ -83,6 +83,7 @@ fn asked(w: &World) -> Vec<String> {
         .collect()
 }
 
+// Asserts LANE_CARRIED_PAST_A_STICK.stuck_run_whole.
 #[test]
 fn a_bisection_stuck_on_a_change_it_cannot_eject_names_each_red_s_source_asks_once_and_bisects_no_more(
 ) {
@@ -161,6 +162,7 @@ fn a_bisection_stuck_on_a_change_it_cannot_eject_names_each_red_s_source_asks_on
     assert_eq!(asked(&w).len(), 1);
 }
 
+// Asserts LANE_CARRIED_PAST_A_STICK.stuck_run_whole.
 #[test]
 fn a_source_no_change_of_the_chain_touched_is_said_so_never_develop_s_own_and_a_path_outside_the_tree_is_none(
 ) {

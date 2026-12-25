@@ -379,6 +379,7 @@ fn cut_at_the_change(tag: &str) -> (World, String, String, String) {
     (w, module, uses, fix)
 }
 
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
 #[test]
 fn a_cut_before_the_repair_of_an_unreverted_change_is_carried_through_it_and_the_reverts_it_meets()
 {

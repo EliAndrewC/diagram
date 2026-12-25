@@ -22,7 +22,7 @@ pub const OWED: &str = "declines";
 // GUESS knob: the seconds a declining state may stand before the session is woken for it. The longest honest wait is on a run of
 // the correctness tier, and 15 minutes is about the slowest of those measured (15.4 minutes); a batch that can form does so in 1.5
 // to 2.4 minutes.
-// PROCESS: GUESS
+// PROCESS: LANE_CARRIED_PAST_A_STICK.stalled_main_owned
 pub const OWED_S: f64 = 15.0 * 60.0;
 
 // The lines of `lane` since its last `batch` line: the stretch a decline is read in.

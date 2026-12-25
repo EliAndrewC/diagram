@@ -50,6 +50,7 @@ fn pool(common: &Path, id: Option<&str>) {
 }
 
 // The bound: under it, or with no decline standing, the step reads and writes nothing more; at it the entry is filed.
+// Asserts LANE_CARRIED_PAST_A_STICK.stalled_main_owned.
 #[test]
 fn a_taking_is_stalled_once_its_decline_has_stood_the_bound() {
     let dir = TempDir::new("lane-stalled-bound");
@@ -67,6 +68,7 @@ fn a_taking_is_stalled_once_its_decline_has_stood_the_bound() {
 }
 
 // No repair naming the taking: one entry filed and said, once; said again for a new unheld spell; answered moot, never filed again.
+// Asserts LANE_CARRIED_PAST_A_STICK.stalled_main_owned.
 #[test]
 fn a_stalled_taking_no_repair_names_files_one_said_once_a_spell_and_never_filed_again() {
     let dir = TempDir::new("lane-stalled-file");
@@ -112,6 +114,7 @@ fn a_stalled_taking_no_repair_names_files_one_said_once_a_spell_and_never_filed_
 }
 
 // An open taking of an earlier tip, no builder on it, is said once; held, it keeps the step silent.
+// Asserts LANE_CARRIED_PAST_A_STICK.stalled_main_owned.
 #[test]
 fn an_open_taking_is_said_once_while_no_builder_holds_it_and_files_nothing_beside_it() {
     for held in [false, true] {
@@ -134,6 +137,7 @@ fn an_open_taking_is_said_once_while_no_builder_holds_it_and_files_nothing_besid
 }
 
 // The taking's own conflict repair answered on `staging`: nothing filed beside it, named once.
+// Asserts LANE_CARRIED_PAST_A_STICK.stalled_main_owned.
 #[test]
 fn a_taking_whose_conflict_repair_was_answered_files_no_second_and_names_it_once() {
     let dir = TempDir::new("lane-stalled-answered");

@@ -1,0 +1,32 @@
+window	2026-12-02T00:26:04Z	2026-12-25T06:44:27Z
+snapshots before 2026-12-14	2029
+of them, the same commit over the same develop again, before	21
+  1e9f056751	15	2026-12-13T17:25:17Z	2026-12-13T17:56:33Z
+  dcd61d460b	6	2026-12-13T17:09:24Z	2026-12-13T17:19:03Z
+  dcd61d460b	3	2026-12-13T17:02:46Z	2026-12-13T17:07:30Z
+snapshots since 2026-12-14	1334
+of them, the same commit over the same develop again, since	3
+  ef54edbce3	3	2026-12-21T22:46:12Z	2026-12-21T23:21:04Z
+  f5fa87f9f0	2	2026-12-16T15:18:01Z	2026-12-16T15:18:30Z
+stuck	check-1028	1cdc03c398	2026-12-05T02:47:40Z	5125 min to the next promotion
+stuck	check-1925	9ab3fc95c0	2026-12-08T18:04:15Z	29 min to the next promotion
+stuck	check-2263	26d9100746	2026-12-10T19:17:29Z	10 min to the next promotion
+stuck	check-2527	dcd61d460b	2026-12-13T16:36:33Z	208 min to the next promotion
+stuck	check-2825	726ed75d58	2026-12-16T00:18:26Z	7 min to the next promotion
+stuck	check-2909	8cf0e1dadf	2026-12-16T13:43:14Z	10 min to the next promotion
+stuck	check-3000	0b24e114c0	2026-12-17T08:47:16Z	170 min to the next promotion
+stuck	check-3360	213059fdaa	2026-12-20T06:31:22Z	35 min to the next promotion
+stuck	check-3488	51ae244124	2026-12-21T22:45:46Z	207 min to the next promotion
+stuck	check-3782	a29d9660a2	2026-12-24T01:30:07Z	8 min to the next promotion
+carried by hand	afc8c82b28	2026-12-15T04:35:48Z	ask:tier-reverts-r526-2	61 min to the next promotion
+carried by hand	4190836ae6	2026-12-17T19:19:32Z	ask:tier-4190836ae6-r603	22 min to the next promotion
+carried by hand	5922655a52	2026-12-20T06:46:32Z	ask:tier-494-T22-stuck	20 min to the next promotion
+carried by hand	316bfc8135	2026-12-20T14:13:38Z	ask:tier-49fee2e962-carry	169 min to the next promotion
+stalled takings said	7	of mains	3
+main stalled	19b2472aa2	r578	filed	2026-12-16T17:29:17Z
+main stalled	19b2472aa2	r578	unheld	2026-12-16T17:48:09Z
+main stalled	19b2472aa2	r578	unheld	2026-12-16T18:01:33Z
+main stalled	19b2472aa2	r578	unheld	2026-12-16T18:07:12Z
+main stalled	5ae3ba2036	r653	answered	2026-12-20T03:14:26Z
+main stalled	7129b3a6d5	r668	unheld	2026-12-20T15:02:15Z
+main stalled	7129b3a6d5	r668	answered	2026-12-20T15:42:23Z

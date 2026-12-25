@@ -231,6 +231,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
         let whole = first.as_ref().map_or(s.as_str(), |(c, _)| c.as_str());
         // a hand-in built on a change ejected since holds the snapshot short of it until that change's repair is on staging;
         // `carry::past` may carry the cut further, and a cut that already ran red is not run again
+        // PROCESS: LANE_CARRIED_PAST_A_STICK.red_cut_not_rerun
         let cut = waits::cut(t.common, &tree, &own, &d, whole)?
             .map(|c| carry::past(t.common, &tree, &own, &d, whole, &c))
             .map(|c| mended::past(t.common, &tree, &own, (&d, &s), &c).unwrap_or(c));

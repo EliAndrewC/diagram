@@ -231,6 +231,8 @@
     "docs/process/HOOK_EVENTS_LOGGED/ident.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
+    "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+    "docs/process/LANE_CARRIED_PAST_A_STICK/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/history.md",
     "docs/process/LATER_ROUND_READS_DIFF/ident.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",

@@ -136,6 +136,7 @@ fn a_fix_that_mends_nothing_is_tried_once_and_an_unrelated_commit_never() {
 }
 
 // check-3782: a `[blocking]` hand-in between the red and its mend is taken first by no snapshot, which would lack the mend.
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
 #[test]
 fn the_next_snapshot_is_not_cut_at_a_blocking_hand_in_short_of_the_mend() {
     let (w, _) = chain("check-mends-blocking");
@@ -154,6 +155,7 @@ fn the_next_snapshot_is_not_cut_at_a_blocking_hand_in_short_of_the_mend() {
 }
 
 // A cut is carried to the tip the red passed at, and no further; past a change whose repair was answered moot by hand, to `staging`'s.
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
 #[test]
 fn a_cut_is_carried_to_the_mend_and_past_a_moot_to_the_tip() {
     let w = World::new("check-mends-cut");
@@ -191,6 +193,7 @@ fn a_cut_is_carried_to_the_mend_and_past_a_moot_to_the_tip() {
 
 // A red change whose repair was ejected, that one's own repair answered moot: a cut after the change is carried to `staging`'s tip as
 // for a moot of the first repair.
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
 #[test]
 fn a_cut_is_carried_past_a_moot_of_the_repair_s_own_repair() {
     let w = World::new("check-mends-cut-next");

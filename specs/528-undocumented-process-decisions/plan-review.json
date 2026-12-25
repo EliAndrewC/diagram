@@ -1984,6 +1984,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T32": {
+   "section_sha256": "1a17f89a0ac92440afcabd311c6d9c18660f668b47aa107dd542ebe890c885ab",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident LANE_CARRIED_PAST_A_STICK of five rules, each as the code has it today",
+     "class": "within",
+     "why": "The request asks for new idents or rules for undocumented decisions, documenting 'the current state of it'; FR-003."
+    },
+    {
+     "id": "D2",
+     "summary": "02.14 renamed stalled_main_owned because it also files the repair",
+     "class": "within",
+     "why": "Names the rule for all it does; the finding is still documented whole."
+    },
+    {
+     "id": "D3",
+     "summary": "02.11's second half made its own rule, stuck_run_whole",
+     "class": "within",
+     "why": "Splits a finding holding two choices; nothing is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "red_cut_not_rerun added though no finding states it",
+     "class": "within",
+     "why": "An undocumented choice found beside the carry; the request is to find all of them."
+    },
+    {
+     "id": "D5",
+     "summary": "One rule states three carries: past a stuck change, through the repair of a red change not reverted, and to a mend the red's own tests saw",
+     "class": "within",
+     "why": "Widens the finding to what the code does and states all three; one rule for one answer also serves the GM's concern about duplicates."
+    },
+    {
+     "id": "D6",
+     "summary": "Four existing idents weighed by the placement checklist and set aside, reasons in history.md",
+     "class": "within",
+     "why": "This is the 'check whether this already exists in another process decision' the GM named; FR-003."
+    },
+    {
+     "id": "D7",
+     "summary": "OWED_S cited here for the stalled taking; its general setting documented by the COORDINATOR_KEPT_AWAKE group's task, which adds its own citation",
+     "class": "within",
+     "why": "Finding 01.11 is assigned to a named group and still documented there; nothing is left out."
+    },
+    {
+     "id": "D8",
+     "summary": "Reasons taken from the named plan sections, task lines, arbiter rulings and audit",
+     "class": "within",
+     "why": "FR-004."
+    },
+    {
+     "id": "D9",
+     "summary": "Cited in lane_tier, lane_snapshot and lane_batch and in the tests that assert a rule; comments and documents alone",
+     "class": "within",
+     "why": "The request's 'annotation in the code and in the documentation'; FR-005 and FR-006."
+    },
+    {
+     "id": "D10",
+     "summary": "A first self-assessment run measured and recorded, before and since the rules",
+     "class": "within",
+     "why": "Part of documenting the current state; changes no behavior."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2115,6 +2183,18 @@
   },
   "### T29 Approach": {
    "sha256": "81af9d28b94baabc3f63b8406ba987948c0eab380c1b24fde0209b3ff548f93e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T32 (survey findings 02.11, 02.12 and 02.14: how a lane that waiting cannot free goes on, held by no ident)": {
+   "sha256": "471580f330ec7683cb6fe175a9d020d965b01dbdf0fc2aa7e51bce23bfe84d3e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T32 Approach (checklist part A)": {
+   "sha256": "173c03454eed06c27991da95f5785bd208c5da745be789d87c1a84ef806d1f33",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4071,6 +4151,76 @@
      "summary": "The notice lost when another guard refuses the call is not fixed here; stated in why.md and filed as F527.T82",
      "class": "within",
      "why": "The GM asked for a documentation task that documents the current state; FR-006 says no tool's behavior changes and a fault found becomes a task, which it has."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T32 (survey findings 02.11, 02.12 and 02.14: how a lane that waiting cannot free goes on, held by no ident)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident LANE_CARRIED_PAST_A_STICK of five rules, each as the code has it today",
+     "class": "within",
+     "why": "The request asks for new idents or rules for undocumented decisions, documenting 'the current state of it'; FR-003."
+    },
+    {
+     "id": "D2",
+     "summary": "02.14 renamed stalled_main_owned because it also files the repair",
+     "class": "within",
+     "why": "Names the rule for all it does; the finding is still documented whole."
+    },
+    {
+     "id": "D3",
+     "summary": "02.11's second half made its own rule, stuck_run_whole",
+     "class": "within",
+     "why": "Splits a finding holding two choices; nothing is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "red_cut_not_rerun added though no finding states it",
+     "class": "within",
+     "why": "An undocumented choice found beside the carry; the request is to find all of them."
+    },
+    {
+     "id": "D5",
+     "summary": "One rule states three carries: past a stuck change, through the repair of a red change not reverted, and to a mend the red's own tests saw",
+     "class": "within",
+     "why": "Widens the finding to what the code does and states all three; one rule for one answer also serves the GM's concern about duplicates."
+    },
+    {
+     "id": "D6",
+     "summary": "Four existing idents weighed by the placement checklist and set aside, reasons in history.md",
+     "class": "within",
+     "why": "This is the 'check whether this already exists in another process decision' the GM named; FR-003."
+    },
+    {
+     "id": "D7",
+     "summary": "OWED_S cited here for the stalled taking; its general setting documented by the COORDINATOR_KEPT_AWAKE group's task, which adds its own citation",
+     "class": "within",
+     "why": "Finding 01.11 is assigned to a named group and still documented there; nothing is left out."
+    },
+    {
+     "id": "D8",
+     "summary": "Reasons taken from the named plan sections, task lines, arbiter rulings and audit",
+     "class": "within",
+     "why": "FR-004."
+    },
+    {
+     "id": "D9",
+     "summary": "Cited in lane_tier, lane_snapshot and lane_batch and in the tests that assert a rule; comments and documents alone",
+     "class": "within",
+     "why": "The request's 'annotation in the code and in the documentation'; FR-005 and FR-006."
+    },
+    {
+     "id": "D10",
+     "summary": "A first self-assessment run measured and recorded, before and since the rules",
+     "class": "within",
+     "why": "Part of documenting the current state; changes no behavior."
     }
    ]
   }

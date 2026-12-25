@@ -1,0 +1,61 @@
+{
+  "label": "CONVENTION",
+  "summary": "A lane stuck where waiting alone cannot free it is carried on through the repair, or the repair is given an owner",
+  "values": [
+    {
+      "name": "OWED_S",
+      "value": 15,
+      "date": "2026-12-09",
+      "measurement": 1,
+      "at": "rust/gate/crates/lane_batch/src/run/declines.rs:OWED_S#1"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "more than 1 in 100 of the last 500 promotions needing a carry by hand (GUESS); a cut that ran red run again with nobody asking; or a taking of main stalled past the bound and not said"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs marks a change a search ended on and could not eject, and keeps later snapshots from a search"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_tier/src/snapshot/carry.rs and mended.rs carry a cut on to the repair or the mend behind it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_tier/src/tier_carry.rs carries it by hand, on a ruling"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled.rs says a stalled taking of main, and files its repair"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the snapshots run again at one commit, the searches stuck, the carries by hand and the stalled takings of main, counted from the lane's log by the script in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/tests/",
+      "why": "promotion's other steps, which the file of the step that asks a cut brings in: a red's search and charge, the reviews, the waits, the direct route; the tests that assert a rule of this card name it"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/tests.rs",
+      "why": "the tier's step, its seams and a green move, on snapshots that nothing holds; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs",
+      "why": "how many source files the owed line names before it counts the rest; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/declines/tests.rs",
+      "why": "a state that forms no batch said once and cleared, whatever holds it; the stalled taking of main is one such state and is tested where it is read"
+    }
+  ]
+}
