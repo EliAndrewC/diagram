@@ -6,6 +6,8 @@
 
 **Status**: Open
 
+**Successors**: 527
+
 **Affects**: tooling
 
 **Approved**: overflow of 524 (the GM, 2026-12-18)
