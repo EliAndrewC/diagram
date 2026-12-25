@@ -28,8 +28,8 @@ a miss is taken as cheaper than a false refusal.
   `scripts/land-tooling.sh` and `scripts/sync-with-main.sh` name it. The code reads further than the rule: it also takes
   what a called script names in its turn, to any depth. Only shell scripts are read.
   A script named through a variable no plain loop binds is missed, and one a message only mentions is
-  taken as called; both are accepted. One miss is a fault of the code: `make land`'s phases are read in one file, and two stand in
-  others.
+  taken as called; both are accepted. `make land`'s phases are read from every file of the landing's crates by the quoted name their
+  call gives, so one named through a constant or a variable is missed; none was on 2026-12-24.
 - `agent_file`: an agent file is how a review or check that is an agent's comes into force. No source says why a skill or a saved
   workflow is not read beside it.
 - `prose_by_hand`: a standing order in a document costs time as a guard does, but no path or name tells it from any other sentence. It

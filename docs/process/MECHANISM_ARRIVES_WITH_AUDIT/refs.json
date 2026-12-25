@@ -79,6 +79,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
       "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant"
     },
     {
@@ -150,6 +154,10 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
       "name": "docs/process/audits/audit-register.md"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "rust/gate/crates/land"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",

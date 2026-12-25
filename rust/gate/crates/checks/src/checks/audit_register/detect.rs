@@ -13,15 +13,15 @@
 // - a MAKE TARGET newly in the gate or landing chain: one reached from `CHAIN`'s roots through prerequisites and `$(MAKE) <target>` calls
 //   in recipes, to any depth, in the Makefile as it stands and not at the base. An old target newly wired into the chain counts too;
 // - an AGENT FILE: `.claude/agents/<name>.md` added against the base;
-// - a LANDING STEP, in one of three forms. A push check, a landing phase or a landing gate is newly named where `STEPS` says they are
-//   named. A landing refusal, which has no name, is counted (`REFUSALS`). A LANDING SCRIPT is a shell script newly named by a landing
-//   recipe (`LANDING_TARGETS`), by a Makefile variable such a recipe expands, by the push's own scripts (`LANDING_SCRIPTS`), or by a script
-//   that one of these names in its turn (`detect/scripts.rs`). New is judged over all of them together, so a call moved from a recipe into
-//   the push's script adds nothing.
+// - a LANDING STEP, in one of three forms. A push check or a landing gate is newly named where `STEPS` says they are named, or a landing
+//   phase in any file of the landing crates (`landing_phases`). A landing refusal, which has no name, is counted (`REFUSALS`). A LANDING
+//   SCRIPT is a shell script newly named by a landing recipe (`LANDING_TARGETS`), by a Makefile variable such a recipe expands, by the
+//   push's own scripts (`LANDING_SCRIPTS`), or by a script that one of these names in its turn (`detect/scripts.rs`). New is judged over all
+//   of them together, so a call moved from a recipe into the push's script adds nothing.
 //
-// Two known misses of the landing scripts: a script named through a variable that no plain loop binds (`$1`, a command's output), and what
-// `l7r-gate land` runs, whose gates `STEPS` reads. One known false fire: a script that a landing script only mentions (a message's `run
-// scripts/x.sh`) reads as called.
+// Three known misses: a landing phase named through a constant or a variable; a script named through a variable that no plain loop binds
+// (`$1`, a command's output); and what `l7r-gate land` runs, whose gates `STEPS` reads. One known false fire: a script that a landing
+// script only mentions (a message's `run scripts/x.sh`) reads as called.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
@@ -400,19 +400,14 @@ fn file_at(root: &Path, rev: Option<&str>, path: &str) -> String {
 }
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
-// Where a landing's named steps are written, the text that opens a step's name there, and the kind: the push's checks table
-// (`Row("<name>"`), the landing's phases written in `lib.rs` (`self.phase("<name>"`; its other files' are not read) and the gate scripts
-// its first pass runs (`GATES`, every quoted name of its list, on however many lines).
-const STEPS: [(&str, &str, &str); 3] = [
+// Where the landing steps named in one table are written, the text that opens a step's name there, and the kind: the push's checks table
+// (`Row("<name>"`) and the gate scripts the landing's first pass runs (`GATES`, every quoted name of its list, on however many lines). Its
+// phases stand in no table and are read apart (`landing_phases`).
+const STEPS: [(&str, &str, &str); 2] = [
     (
         "rust/gate/crates/cohort/src/push.rs",
         "Row(\"",
         "push check",
-    ),
-    (
-        "rust/gate/crates/land_run/src/lib.rs",
-        "self.phase(\"",
-        "landing phase",
     ),
     (
         "rust/gate/crates/land_run/src/cheap.rs",
@@ -450,6 +445,47 @@ fn listed(declared: &str) -> Vec<String> {
 }
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
+// The landing's phases at `rev` (None: the working tree, untracked files too), each with the first file naming it: every
+// `.phase("<name>"` and `.phase_line("<name>"` in the non-test files of the crates `rust/gate/crates/land*`. Any file of them can write a
+// phase, so they are read together, and a phase moved between them adds nothing.
+fn landing_phases(root: &Path, rev: Option<&str>) -> BTreeMap<String, String> {
+    let mut args = vec!["grep", "-I", "-l", "--no-color"];
+    if rev.is_none() {
+        args.push("--untracked");
+    }
+    args.extend(["-E", "\\.phase(_line)?\\("]);
+    args.extend(rev);
+    args.extend(["--", "rust/gate/crates/land*"]);
+    let mut out = BTreeMap::new();
+    for line in git(root, &args).lines() {
+        let path = rev
+            .and_then(|r| line.strip_prefix(r)?.strip_prefix(':'))
+            .unwrap_or(line);
+        if in_const_scope(path) {
+            for name in phase_names(&file_at(root, rev, path)) {
+                out.entry(name).or_insert_with(|| path.to_owned());
+            }
+        }
+    }
+    out
+}
+
+// The phases `text` names, the name on its call's line or on the next, where rustfmt breaks a long call. A comment names none.
+fn phase_names(text: &str) -> Vec<String> {
+    let code: Vec<&str> = text
+        .lines()
+        .map(|l| l.split("//").next().unwrap_or(l))
+        .collect();
+    let code = code.join("\n");
+    [".phase(", ".phase_line("]
+        .iter()
+        .flat_map(|call| code.split(call).skip(1))
+        .filter_map(|after| after.trim_start().strip_prefix('"')?.split('"').next())
+        .map(str::to_owned)
+        .collect()
+}
+
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // The landing's unnamed refusals. `make land` refuses through `stops.push(`, in its first pass (`cheap.rs`) and, before that pass, where a
 // carry-over is unfinished (`unfinished.rs`). A call has no name of its own, so the calls are counted: the k-th in `cheap.rs` is the item
 // `landing refusal land/cheap.rs #k`, and a delta that raises the count adds the new numbers.
@@ -468,11 +504,7 @@ const REFUSALS: ([(&str, &str); 2], &str) = (
 
 // The landing's files that moved between crates, each with its path before the move: a base from before the move holds them there, so it is
 // read there, or every step and refusal they name would read as new at the first landing after it.
-const MOVED: [(&str, &str); 3] = [
-    (
-        "rust/gate/crates/land_run/src/lib.rs",
-        "rust/gate/crates/land_run/src/lib.rs",
-    ),
+const MOVED: [(&str, &str); 2] = [
     (
         "rust/gate/crates/land_run/src/cheap.rs",
         "rust/gate/crates/land_run/src/cheap.rs",
@@ -612,6 +644,17 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
                 }),
         );
     }
+    let before = landing_phases(root, Some(base));
+    out.extend(
+        landing_phases(root, rev)
+            .into_iter()
+            .filter(|(n, _)| !before.contains_key(n))
+            .map(|(name, file)| Item {
+                kind: "landing phase",
+                name: format!("landing phase {name}"),
+                file,
+            }),
+    );
     for (path, file) in REFUSALS.0 {
         out.extend(
             refusal_items(

@@ -393,6 +393,65 @@ fn a_landing_step_newly_named_is_refused() {
     }
 }
 
+// A phase written in any file of a landing crate is read, on one line or with its name on the next, by `phase` or `phase_line`; one that
+// moves between those files, one in a comment, a test's own and another crate's are not new.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
+#[test]
+fn a_landing_phase_written_outside_the_crates_lib_is_refused() {
+    let dir = base("phases");
+    let run = "rust/gate/crates/land_run/src";
+    put(
+        &dir,
+        &format!("{run}/lib.rs"),
+        "        self.phase(\"old\", || {\n",
+    );
+    commit(&dir);
+    put(&dir, &format!("{run}/lib.rs"), "mod long_runs;\n");
+    put(
+        &dir,
+        &format!("{run}/long_runs.rs"),
+        "        self.phase(\"old\", || {\n        // self.phase(\"said\", || {\n        self.phase(step, go);\n",
+    );
+    put(
+        &dir,
+        &format!("{run}/long_runs/tests.rs"),
+        "    land.phase(\"tested\", || Ok(0));\n",
+    );
+    put(
+        &dir,
+        "rust/gate/crates/pool/src/draw.rs",
+        "    self.phase(\"drawn\", 0);\n",
+    );
+    let moved = judged(&dir);
+    assert_eq!(moved.code, 0, "{}", moved.stderr);
+    put(
+        &dir,
+        &format!("{run}/carry_done.rs"),
+        "        self.phase(\"one-line\", || {\n        land.phase(\n            \"next-line\",\n            || Ok(0),\n        );\n",
+    );
+    put(
+        &dir,
+        "rust/gate/crates/land_carry/src/lib.rs",
+        "        self.phase_line(\"by-line\", began, code);\n",
+    );
+    let said = judged(&dir);
+    assert_eq!(said.code, 1);
+    for (name, file) in [
+        ("one-line", "land_run/src/carry_done.rs"),
+        ("next-line", "land_run/src/carry_done.rs"),
+        ("by-line", "land_carry/src/lib.rs"),
+    ] {
+        let line = said
+            .stderr
+            .lines()
+            .find(|l| l.contains(&format!("`landing phase {name}`")));
+        assert!(line.is_some_and(|l| l.contains(file)), "{}", said.stderr);
+    }
+    for name in ["old", "said", "tested", "drawn"] {
+        assert!(!said.stderr.contains(&format!("landing phase {name}")));
+    }
+}
+
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
 fn a_landing_refusal_added_is_refused_by_its_number() {

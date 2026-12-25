@@ -13,7 +13,6 @@
 - `plan/14-t44-to-t59.md`
 - `plan/15-t60-to-t52.md`
 - `plan/16-t55-to-t64.md`
-- `plan/17-t62.md`
 - `plan/18-t66-to-t68.md`
 - `plan/19-t69-to-t71.md`
 - `plan/20-t72-to-t74.md`

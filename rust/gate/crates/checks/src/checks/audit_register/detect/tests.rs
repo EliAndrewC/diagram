@@ -12,6 +12,15 @@ fn each_landing_steps_reader_finds_the_steps_that_stand_in_the_tree() {
         let names = super::step_names(&text, opener);
         assert!(names.len() > 2, "{kind}: {names:?}");
     }
+    for (name, file) in [
+        ("push", "lib.rs"),
+        ("carry", "carry_done.rs"),
+        ("cohort", "long_runs.rs"),
+    ] {
+        let path = root.join("rust/gate/crates/land_run/src").join(file);
+        let names = super::phase_names(&std::fs::read_to_string(path).unwrap());
+        assert!(names.iter().any(|n| n == name), "{name}: {names:?}");
+    }
     let one = "const GATES: [&str; 2] = [\"a.sh\", \"b.sh\"];\nconst X: &str = \"c.sh\";\n";
     assert_eq!(super::step_names(one, "const GATES").len(), 2);
 }

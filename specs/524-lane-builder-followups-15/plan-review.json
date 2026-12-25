@@ -566,6 +566,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T62": {
+   "section_sha256": "407393902aaee670b9b783d3c3ea80df3da217fb796b6690dc4dd380a2c0aeb2",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Phases are read from every non-test Rust file of the land* crates, untracked included, by .phase(\"..\") or .phase_line(\"..\"), name on the same line or the next, comments left out",
+     "class": "within",
+     "why": "The task line leaves exactly this: phases written outside land_run/src/lib.rs. The reading covers that crate's other files and goes wider, to the sibling land* crates. Tests, comments and other crates name no make land phase."
+    },
+    {
+     "id": "D2",
+     "summary": "Names are compared with the base over all files together, so a moved phase asks nothing; the item names the adding file",
+     "class": "within",
+     "why": "The decision asks for an entry for a step newly named; a moved phase is not new, and delta_alone stands unchanged."
+    },
+    {
+     "id": "D3",
+     "summary": "Push checks, gates and refusals are left as they are",
+     "class": "within",
+     "why": "The task line says 516 T09 built the gates' half and that the phases are what is left. The plan states each other kind was looked at: one table for checks and gates, and the stops.push sites not counted refuse no landing."
+    },
+    {
+     "id": "D4",
+     "summary": "covers: lines for carry and cohort are added to the existing landing-phases audit entry",
+     "class": "within",
+     "why": "The two standing phases the task is about get their coverage, in the entry that covers the other five; nothing is exempted."
+    },
+    {
+     "id": "D5",
+     "summary": "why.md drops the sentence on the fault and states that a phase named through a constant or a variable is still missed; history.md gets an entry",
+     "class": "within",
+     "why": "The defect filed is which files are read, not how a name is spelled. The present reader already takes only a quoted name, so this limit is not introduced here and nothing asked is dropped; it is recorded openly, the decision's text stands, and the plan reports every phase that stands today as listed."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is shown by a test, red on the old code, of a phase added outside lib.rs in three forms, with moved, commented, test and other-crate phases not asked, and a second test finding carry and cohort in the tree",
+     "class": "within",
+     "why": "It tests the effect the task line names: a new phase outside lib.rs landing with no entry asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -625,6 +669,18 @@
   },
   "### T10 Approach (checklist part A)": {
    "sha256": "1ae37fcbeda77b1782118161d58373bd4115afcf0fdfc637efb4322eb025da77",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T62 (the audit-register check reads `make land`'s phases in one file, found by process-drift in 523 T09's close-out)": {
+   "sha256": "938bfacf33bf4b0814b6c732184420a4174582d5bbe7ba13fbaaa2fdb6300655",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "b5ac2ccf81319673ec0fdfbd4da2ee48d4625deebf390afe648202bf7312fb64",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -992,6 +1048,52 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Unchanged since round 1. The words are those of a plain switch, which creation_alone passes, and a guard that reads words cannot tell the two apart; refusing it would refuse every switch to a task/ branch the handout made."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T62 (the audit-register check reads `make land`'s phases in one file, found by process-drift in 523 T09's close-out)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Phases are read from every non-test Rust file of the land* crates, untracked included, by .phase(\"..\") or .phase_line(\"..\"), name on the same line or the next, comments left out",
+     "class": "within",
+     "why": "The task line leaves exactly this: phases written outside land_run/src/lib.rs. The reading covers that crate's other files and goes wider, to the sibling land* crates. Tests, comments and other crates name no make land phase."
+    },
+    {
+     "id": "D2",
+     "summary": "Names are compared with the base over all files together, so a moved phase asks nothing; the item names the adding file",
+     "class": "within",
+     "why": "The decision asks for an entry for a step newly named; a moved phase is not new, and delta_alone stands unchanged."
+    },
+    {
+     "id": "D3",
+     "summary": "Push checks, gates and refusals are left as they are",
+     "class": "within",
+     "why": "The task line says 516 T09 built the gates' half and that the phases are what is left. The plan states each other kind was looked at: one table for checks and gates, and the stops.push sites not counted refuse no landing."
+    },
+    {
+     "id": "D4",
+     "summary": "covers: lines for carry and cohort are added to the existing landing-phases audit entry",
+     "class": "within",
+     "why": "The two standing phases the task is about get their coverage, in the entry that covers the other five; nothing is exempted."
+    },
+    {
+     "id": "D5",
+     "summary": "why.md drops the sentence on the fault and states that a phase named through a constant or a variable is still missed; history.md gets an entry",
+     "class": "within",
+     "why": "The defect filed is which files are read, not how a name is spelled. The present reader already takes only a quoted name, so this limit is not introduced here and nothing asked is dropped; it is recorded openly, the decision's text stands, and the plan reports every phase that stands today as listed."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is shown by a test, red on the old code, of a phase added outside lib.rs in three forms, with moved, commented, test and other-crate phases not asked, and a second test finding carry and cohort in the tree",
+     "class": "within",
+     "why": "It tests the effect the task line names: a new phase outside lib.rs landing with no entry asked."
     }
    ]
   }

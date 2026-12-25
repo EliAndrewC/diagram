@@ -66,7 +66,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-25/citation-trials/WAKEUP_ONLY_FOR_LIVE_LOOP.md",
-    "docs/records/review-ledger/2026-12-133.md",
+    "docs/records/review-ledger/2026-12-134.md",
     "rust/guard/src/lib.rs",
     "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
     "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",

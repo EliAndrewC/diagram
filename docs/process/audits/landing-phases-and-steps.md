@@ -17,6 +17,8 @@ covers: landing phase gate
 covers: landing phase claims
 covers: landing phase push
 covers: landing phase after-push
+covers: landing phase carry
+covers: landing phase cohort
 covers: landing refusal land/cheap.rs #1
 covers: landing refusal land/cheap.rs #2
 covers: landing refusal land/cheap.rs #3

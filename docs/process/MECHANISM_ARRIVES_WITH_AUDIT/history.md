@@ -127,3 +127,12 @@
 - **Rejected**: every finding first and the advice last: a refusal of one thing would then end in advice, and one place of the four shown
   would be lost. A longer cut in the landing: every other check's refusal would grow with it.
 - **Reopens**: a refusal of more than four findings stops the lane, or sends the work back to the wrong change.
+
+## 2026-12-24: the phases of every landing file (524 T62)
+
+- **Weighed**: `landing_step` covers every `make land` phase, and the code read them in `land_run/src/lib.rs` alone: `carry` and `cohort`
+  stood in two other files with no entry asked.
+- **Taken**: the phases are read from every non-test file of the crates `rust/gate/crates/land*`, and compared with the base over all of
+  them together, so one moved between files adds nothing. Both standing phases are covered by the landing phases' entry.
+- **Rejected**: naming the two other files beside the first, since the next phase can be written in a fourth.
+- **Reopens**: a phase is named through a constant or a variable, which the reader takes no name from.
