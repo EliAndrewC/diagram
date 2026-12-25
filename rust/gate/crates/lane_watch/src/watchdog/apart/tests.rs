@@ -132,6 +132,10 @@ fn a_read_that_goes_on_failing_is_a_finding() {
     assert_eq!(later.evidence, json!({"reads": ["line"]}));
 }
 
+fn shown(_: &std::path::Path) -> line::Shown {
+    line::Shown::default()
+}
+
 // Each read as the child makes it, over a clone with a repair filed and nothing else on the lane.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
@@ -145,7 +149,6 @@ fn each_read_is_answered_and_any_other_is_an_error() {
     std::fs::write(lane.join(crate::repairs::FILE), format!("{filed}\n")).unwrap();
     let eject = json!({"batch": "lane-1", "change": sha, "repair": "r9", "why": "conflict"});
     crate::log::append(common, utc, "eject", &eject).unwrap();
-    let shown = |_: &std::path::Path| line::Shown::default();
     let none = |_: &str| None;
     for what in [
         PICK, IDLE, STALLS, LINE, DISPATCH, OFFER, WAITING, HEARTBEAT,
@@ -181,13 +184,9 @@ fn a_heartbeat_due_is_answered_with_its_fields() {
     git(&["commit", "-q", "--allow-empty", "-m", "validated"]);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
     let env = |n: &str| (n == l7r_lane::lane_wake::heartbeat::KNOB).then(|| "0.001".to_owned());
-    let shown = |_: &std::path::Path| line::Shown::default();
     let due = answer(&t.path().join(".git"), &env, &shown, HEARTBEAT).unwrap();
     let said = due[0].to_string();
-    assert!(
-        said.contains("staging 1 commit(s) ahead of develop"),
-        "{due}"
-    );
+    assert!(said.contains("staging 1 commit(s) ahead of develop"));
 }
 
 // A whole watch asks each of these reads of its child and makes none itself. Would catch the ranking, or a log parsed whole, back in the
