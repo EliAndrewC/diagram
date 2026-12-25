@@ -3,8 +3,10 @@ lasting harm. One, that dry plots are rectangles set against the canal, was enfo
 
 - **`record_named`: a pointer lets a reader check in one step.** The places read are the ones where a ruling shapes a map: research pages,
   the map code's claims and the two building procedures. Other documents are not read, and why they were left out no source says.
-  - Whether the record holds the words is not checked. A comment paraphrases, so a search for its words would refuse most correct
-    pointers. A pointer to the wrong record passes, and a reviewer has to catch it.
+  - Whether the record holds the words is not checked, so a pointer to the wrong record passes, and a reviewer has to catch it.
+  - The wordings read are "the GM's" or "a GM" before ruling, catch, word, decision, rule, doctrine or correction; "the GM ruled";
+    and "GM" before a year and month. Any other passes unread, as a bare "GM ruling"
+    does (history.md).
   - A dated file split into parts is not accepted, though some days are split: a fault of the check, filed.
 - **`second_hand_refused`: such a file quotes one sentence for its own purpose**, beside a session's sentences. A claim about a brook
   once rested on words that were about a marsh.

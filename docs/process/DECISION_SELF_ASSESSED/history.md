@@ -18,8 +18,9 @@
   commands and no expected answer.
 - **Taken**: `checklist_is_answer_form`, `measurer_apart_from_assessor` and `author_first_assessor_blind`. The last was the session's
   proposal, approved by the GM with the rest.
-- **Reopens**: over the first 10 runs, an assessor that returns more than half its items `NEEDS-MEASUREMENT`, or that differs from the
-  author on none (GUESSES, `docs/process/audits/process-self-assessment-agents.md`).
+- **Reopens**: over the last 10 runs, an assessor that returns more than half its items `NEEDS-MEASUREMENT`, or that differs from
+  the author on none (GUESSES, `docs/process/audits/process-self-assessment-agents.md`, which says the first 10; the last 10 is
+  set here, so that the trigger can fire more than once).
 
 ## The first copy held by git's history (2026-12-07, 479 T27, 479 T28)
 
@@ -46,7 +47,8 @@
 
 - **Weighed**: `none` still allowed with its why, or a measure and one kept run asked of every decision in the new layout.
 - **Rejected**: `none`: 55 of 105 decisions had taken it, mostly those carried over with no figure.
-- **Taken**: the new layout's part of `declared_apart`; the old layout's rule was left as it was.
+- **Taken**: the new layout's part of `declared_apart`; the old layout's rule was left as it was, refusing
+  its `none` being left to the rollout (`specs/483-process-ident-format/spec.md`, the amendment of 2026-12-09).
 - **Reopens**: a decision that nothing can measure. Set here, no source giving a trigger.
 
 ## An ident of its own (2026-12-25, 528 T74)

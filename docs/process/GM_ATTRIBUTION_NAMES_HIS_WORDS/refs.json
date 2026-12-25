@@ -56,6 +56,7 @@
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
     "docs/process/reviewer-notes.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/gm_attributions.rs",
     "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
     "rust/gate/crates/core/src/quoted.rs",
@@ -71,7 +72,19 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/CLAUDE.md",
+      "name": "docs/guidance/maps/building-programs.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/CLAUDE.md",
+      "name": "docs/guidance/maps/buildings.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/CLAUDE.md",
       "name": "docs/settings/gm-attribution-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/CLAUDE.md",
+      "name": "scripts/gates/l7r-gate.sh"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",

@@ -144,6 +144,14 @@
   cut a little differently. Rows logged before this change keep `escaped`, so a count
   across it starts at its landing.
 
+## A builder dispatched as a session of its own: held, or passed (2026-12-21, 499 T74)
+
+- **Weighed**: holding a top-level session whose first prompt is a builder's brief, as every session with no `agent_id` was, or passing it.
+- **Rejected**: holding it: on 2026-12-21 a measurement builder in its own pool tree was refused its scripts over the event logs three
+  times as the coordinator's, and only one-line reads passed (499 T74's line).
+- **Taken**: passing it, `main_session_alone` (why.md).
+- **Reopens**: a coordinating session found passing by a brief in its first prompt. Set here, no source giving a trigger.
+
 ## A trial's paragraph in a file of its own, kept as its line was (2026-12-22, 500 T89)
 
 - **Weighed**: every trial's paragraph at one place of `docs/process/audits/citation-trials.md`, or a file a trial under
@@ -180,6 +188,14 @@
   that landed beside its builder's filled section (477 T542).
 - **Taken**: filed at once, `task_filed_at_once` (why.md); a paperwork dispatch's tree joined with 477 T656.
 - **Reopens**: a stub found on `staging` beside its task's filled section.
+
+## A paperwork dispatch's filings: the coordinator's tree, or one of its own (2026-12-16, 477 T656)
+
+- **Weighed**: agents that draft and file working in the coordinator's tree, or each in a light worktree made for its dispatch.
+- **Rejected**: the coordinator's tree: the session kept out while they committed, so its own filings waited, and on 2026-12-16 a
+  git lock collision and a tree move lost commits (477 T656's line).
+- **Taken**: a tree of its own, from which `make file-staged` files as from the coordinator's, `filings_own_files` (why.md).
+- **Reopens**: the session's filings waiting on such an agent again. Set here, no source giving a trigger.
 
 ## The session's long calls: remembered, refused, or moved out of its turn (2026-12-21, 501 T30)
 

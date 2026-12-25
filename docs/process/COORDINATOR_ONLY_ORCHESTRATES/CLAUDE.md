@@ -22,8 +22,8 @@ alone:
 
 **Let through:**
 
-- `small_doc_edits`: an Edit of a held `.md`, never a spec or plan nor `replace_all`, of at most `SMALL_LINES` (6, a GUESS) lines
-  and `SMALL_BYTES` (1,200, a GUESS) bytes a side, no quotation changed or added, not a generated file, a pool map's notes or a test fixture;
+- `small_doc_edits`: an Edit of a held `.md`, never a spec or plan, of at most `SMALL_LINES` (6, a GUESS) lines and `SMALL_BYTES`
+  (1,200, a GUESS) bytes a side, no quotation touched; what else it leaves out is in why.md;
 - `git_discards`: a git discard, the committed text put back, of a file `other_writes` holds;
 - `tip_takes`: a `git merge` whose every revision names `staging` or `develop` (bare, `heads/` or `refs/heads/`), a
   fast-forward included: the tree taking a tip, recorded `passed`;
@@ -34,15 +34,13 @@ alone:
 - `filings_own_files`: `make file-staged` commits the kept files, the writes of the session's make targets and `FILES`' paths, for
   any filing in the coordinator's tree or a paperwork dispatch's, whoever runs it; a builder's tree is refused, sent to
   `make builder-done`;
-- `task_filed_at_once`: with `hand-in-base` at `staged`, `make task-add` in either of those trees commits the task's box and plan
-  stub alone and files them onto `staging` in the same run; where a step fails it exits 1, naming the `make file-staged` that
-  finishes it.
+- `task_filed_at_once`: with `hand-in-base` at `staged`, `make task-add` in either of those trees files the task's box and plan
+  stub alone onto `staging` in the same run.
 
 **Its turn kept free** by `rust/guard/session/src/guards/foreground_hooks.rs`, which refuses nothing and so has no escape:
 
 - `long_calls_leave_turn`: the session's foreground Bash call goes on in the background past the setting
-  `coordinator-foreground-s` (5 s, a GUESS; 0 lifts the cap); one running a make target of `SLOW` starts there, its `timeout`
-  dropped, whatever the cap. A call in the background already is left as it stands.
+  `coordinator-foreground-s` (5 s, a GUESS; 0 lifts the cap); one running a make target of `SLOW` starts there.
 
 **Its own agents**, by its judgment, no tool holding it:
 

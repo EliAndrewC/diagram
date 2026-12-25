@@ -5,21 +5,28 @@
   `specs/449-rust-codebase/request.md`, "2026-11-24, the GM never ruled that dry plots are rectangles", and
   `specs/451-time-retro-and-efficiency/request.md`, "2026-11-24: a ruling attributed to the GM names his recorded words (451 T233)".
 - **Taken**: `baseline_shrinks`, for the comments already standing.
-- **Rejected**: a search of the record for the comment's own words, for the reason `record_named` gives in why.md.
+- **Rejected**: a search of the record for the comment's own words: a comment paraphrases, so the search would refuse most correct
+  pointers.
 - **Reopens**: a rule found under his name whose record does not hold it, past a review.
 
 ## Which files hold his words (2026-11-26, 451 T265)
 
 - **Weighed**: any file that quotes him, against those that hold his words as he gave them.
-- **Taken**: `second_hand_refused`, a feature's dated rulings files let in beside its request; and `disclaimer_passes`, the form given
-  to rules with no record.
-- **Rejected**: 133's `tasks.md`, on which 451 T251's claim about a brook had leaned.
+- **Taken**: `second_hand_refused`, a feature's dated rulings files let in beside its request; and `disclaimer_passes`, the form
+  given to rules with no record.
+- **Taken**: `record_named` reads "a GM ruling" as it reads "the GM's ruling": a building document's "a GM ruling of 2026-09-20",
+  which no record holds, had passed unread.
+- **Rejected**: a bare "GM ruling" and "the GM rules" read too: the four comments they added named no ruling of his (451 T265's plan
+  section, a replay of 2026-11-26).
+- **Rejected**: 133's `tasks.md`, on which 451 T251's claim about a brook had leaned (the plan sections of 451 T251 and T265).
 - **Reopens**: his words kept in a new kind of file.
 
 ## The rule in a check's header, or a decision (2026-12-22, 503 T42)
 
 - **Weighed**: the rule left in the head of `gm_attributions.rs`, against a decision it cites.
-- **Taken**: a decision (503 request.md, 2026-12-22).
+- **Taken**: a decision: the GM wanted his rulings kept as process decisions, with their source, reasons and history, and no
+  separate setup for them (`specs/503-top-level-tidy/request.md`, "2026-12-22, about 10:45 AM Eastern: docs/gm-rulings.md goes,
+  its rulings process decisions"). No source gives a reason against the check's header itself.
 - **Reopens**: 503 T63 and T91, which change the list of records.
 - **Measurements**: the attributions still unbacked
   - `2026-12-22T22-18-38Z`: none; the baseline is empty

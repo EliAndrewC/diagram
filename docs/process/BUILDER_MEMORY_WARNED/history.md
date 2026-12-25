@@ -2,7 +2,8 @@
 
 - **Weighed**: a cap on one builder's memory reasoned out in advance, or each builder's memory logged first and the cap taken from it.
 - **Rejected**: a cap reasoned in advance: the GM had a guess at the figure and asked that measurements decide it.
-- **Taken**: the logging, as `tree_sum_judged` has it, read back for each task by `make task-time-turns-and-tokens`.
+- **Taken**: the logging, as `tree_sum_judged` has it, on the line the load sampler wrote every 10 s already (501 T12's line),
+  read back for each task by `make task-time-turns-and-tokens`.
 - **Reopens**: a runaway builder that the sum did not show.
 
 ## The cap, and what crossing it does (2026-12-24, 501 T24)

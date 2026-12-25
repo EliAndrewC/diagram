@@ -51,6 +51,7 @@
     "docs/process/TASK_ID_FROM_ONE_WRITER/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/arbiter/src/arbiter/filed.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
