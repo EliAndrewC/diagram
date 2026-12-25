@@ -51,6 +51,11 @@ check "readme.markdown"            blocked "$(tool_ev Write /repo/readme.markdow
 check "redirect"                   blocked "$(bash_ev 'cat > docs/README.md')"
 check "append"                     blocked "$(bash_ev 'echo x >> docs/README.md')"
 check "sed -i"                     blocked "$(bash_ev 'sed -i s/a/b/ dev/README.md')"
+check "a notebook named as one"    blocked "$(jq -nc '{"tool_name":"NotebookEdit","tool_input":{"notebook_path":"/repo/README.ipynb"}}')"
+check "git rm of one"              blocked "$(bash_ev 'git rm docs/README.md')"
+check "git mv onto one"            blocked "$(bash_ev 'git mv a.md docs/README.md')"
+check "git mv of one"              blocked "$(bash_ev 'git mv docs/README.md b.md')"
+check "git checkout of one"        blocked "$(bash_ev 'git checkout HEAD~1 -- docs/README.md')"
 check "cp onto one"                blocked "$(bash_ev 'cp a.md dev/README.md')"
 
 echo
@@ -59,6 +64,9 @@ echo "2. IT STAYS QUIET - reading, searching and versioning a README are all fin
 check "reading one"                ok "$(bash_ev 'cat README.md')"
 check "grepping one"               ok "$(bash_ev 'grep -n rule dev/perf-log/README.md')"
 check "git log on one"             ok "$(bash_ev 'git log --oneline README.md')"
+check "a dry run of git rm"        ok "$(bash_ev 'git rm -n README.md')"
+check "the committed text of one put back" ok "$(bash_ev 'git checkout -- README.md')"
+check "unstaging one"              ok "$(bash_ev 'git restore --staged README.md')"
 check "writing a CLAUDE.md"        ok "$(tool_ev Write /repo/dev/CLAUDE.md)"
 check "writing a normal doc"       ok "$(bash_ev 'cat > docs/process/worktrees.md')"
 check "a filename merely starting readme-ish" ok "$(tool_ev Write /repo/readme-hooks-notes.md)"

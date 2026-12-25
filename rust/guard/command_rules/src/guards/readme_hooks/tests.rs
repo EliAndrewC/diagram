@@ -71,6 +71,81 @@ fn a_write_of_a_readme_is_a_hit_and_a_read_or_mention_is_not() {
     );
 }
 
+// A README that git takes away, renames or puts in place is refused as `rm`'s and `mv`'s is, and a git call that leaves it be is not
+// (524 T43).
+// Asserts README_WRITTEN_BY_GM.readme_refused.
+// Asserts README_WRITTEN_BY_GM.destination_judged.
+// Asserts README_WRITTEN_BY_GM.unresolved_refused.
+#[test]
+fn a_readme_git_removes_renames_or_puts_in_place_is_a_hit() {
+    const README: &str = "/repo/.clones/c/docs/README.md";
+    for cmd in [
+        "git rm docs/README.md",
+        "git rm -q --cached -- a.md docs/README.md",
+        "git mv a.md docs/README.md",
+        "git mv docs/README.md b.md",
+        "git checkout HEAD~1 -- docs/README.md",
+        "git restore --source=HEAD~1 docs/README.md",
+        "git clean -f docs/README.md",
+        "for f in a.md docs/README.md; do git rm $f; done",
+        "bash -c 'git rm docs/README.md'",
+        "D=docs; git rm $D/README.md",
+        "git rm ':(top)docs/README.md'",
+        "git rm :/docs/README.md",
+        "git merge-file -L x docs/README.md base.md other.md",
+        "git restore -SW -s HEAD~1 docs/README.md",
+        "git checkout --theirs -- docs/README.md",
+        "git mv /repo/.clones/c/docs/README.md b.md",
+        "cd /tmp && git -C /repo/.clones/c rm docs/README.md",
+    ] {
+        let got = bash(cmd);
+        assert_eq!(got.as_deref(), Some(README), "{cmd}");
+    }
+    // a destination read from input fails closed, as a plain `mv`'s does
+    assert!(bash("read D; git mv a.md $D/README.md").is_some());
+    for cmd in [
+        "git add docs/README.md",
+        "git diff docs/README.md",
+        "git restore --staged -s HEAD~1 docs/README.md",
+        "git restore -S -s HEAD~1 docs/README.md",
+        // the committed text put back is none the session wrote
+        "git checkout -- docs/README.md",
+        "git restore docs/README.md",
+        "git clean -nfd docs/README.md",
+        "git merge-file -p docs/README.md base.md other.md",
+        "git merge-file mine.md docs/README.md other.md",
+        "git clean -fd -e docs/README.md",
+        "git clean -fdeREADME.md docs",
+        "git rm -r docs ':!docs/README.md' ':^docs/README' ':(exclude)docs/README.md'",
+        "read D; git rm $D/README.md",
+        "read D; git mv $D/README.md b.md",
+        "read D; git -C $D rm README.md",
+        "git rm -n docs/README.md",
+        "git rm docs/readme-notes.md",
+        "git commit -m 'git rm docs/README.md'",
+        "git -C /tmp/scratch rm README.md",
+        "read D; git rm $D/a.md; cat README.md",
+    ] {
+        assert_eq!(bash(cmd), None, "{cmd}");
+    }
+}
+
+// A notebook's path stands in `notebook_path`: read from `file_path` alone, one named as a README passed (524 T43).
+// Asserts README_WRITTEN_BY_GM.readme_refused.
+#[test]
+fn a_notebook_named_as_a_readme_is_a_hit() {
+    let book = |path: &str| {
+        let input = json!({"notebook_path": path, "new_source": "x"});
+        hit(&event("NotebookEdit", &input), MAIN, "/")
+    };
+    assert_eq!(
+        book("/repo/README.ipynb").as_deref(),
+        Some("/repo/README.ipynb")
+    );
+    assert_eq!(book("/tmp/scratch/README.ipynb"), None);
+    assert_eq!(book("/repo/notes.ipynb"), None);
+}
+
 // Asserts README_WRITTEN_BY_GM.destination_judged.
 // Asserts README_WRITTEN_BY_GM.tree_bounds.
 #[test]

@@ -8,8 +8,6 @@
 - `plan/08-t34-to-t35.md`
 - `plan/09-t36-to-t33.md`
 - `plan/10-t41-to-t46.md`
-- `plan/11-t40-to-t48.md`
-- `plan/13-t53-to-t56.md`
 - `plan/15-t60-to-t52.md`
 - `plan/16-t55-to-t64.md`
 - `plan/18-t66-to-t68.md`

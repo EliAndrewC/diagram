@@ -318,6 +318,8 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/why.md",
+    "docs/process/README_WRITTEN_BY_GM/history.md",
+    "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
@@ -1737,6 +1739,10 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",

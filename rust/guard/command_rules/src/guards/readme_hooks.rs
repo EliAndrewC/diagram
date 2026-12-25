@@ -3,10 +3,13 @@
 // whenever work happens in that directory, so what a README holds is invisible to the next session unless it happens to look.
 // `README_OK` with a reason that quotes the GM's authorization is the escape.
 //
-// Judged: the file a file tool names, and a Bash command's write targets as `l7r_tree_walk::tree`'s walk finds them. A README written in
+// Judged: the file a file tool names, and a Bash command's write targets as `l7r_tree_walk::tree`'s walk finds them, with the files that
+// a `git rm`, `mv`, `checkout`, `restore`, `clean` or `merge-file` names (`by_git`). A README written in
 // the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it. A name the command
 // merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) is not, nor is a README outside the tree (a
 // scratch file, or a scratch repository of its own), by either route.
+
+mod by_git;
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -230,6 +233,14 @@ fn without_held(body: &str) -> String {
     out
 }
 
+// PROCESS: README_WRITTEN_BY_GM.readme_refused
+// The file a file tool writes: `file_path`, or a NotebookEdit's `notebook_path`.
+fn tool_file(input: &serde_json::Value) -> &str {
+    Some(field(input, "file_path"))
+        .filter(|p| !p.is_empty())
+        .unwrap_or(field(input, "notebook_path"))
+}
+
 // What would write a README in the tree `main`, or None.
 pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
@@ -239,7 +250,7 @@ pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     }
     if ["Write", "Edit", "NotebookEdit"].contains(&event.tool()) {
         // the same tree as a command's: a relative path, which no file tool sends, is judged one of its own
-        let path = field(input, "file_path");
+        let path = tool_file(input);
         let here = || !path.starts_with('/') || in_tree(&normpath(path), main);
         return (named(path) && here()).then(|| path.to_owned());
     }
@@ -428,10 +439,12 @@ fn command_hit(
     main: &str,
     home: &str,
 ) -> Option<String> {
-    let found = walk_judged(cmd, Some(standing), main, home)
+    let walk = walk_judged(cmd, Some(standing), main, home);
+    let found = walk
         .targets
         .iter()
-        .find_map(|t| written(t, tree));
+        .find_map(|t| written(t, tree))
+        .or_else(|| walk.gits.iter().find_map(|run| by_git::hit(run, tree)));
     // a shell's `-c` program is one word to the walk, which blanks it: its own writes are walked where the shell stands
     found.or_else(|| {
         programs(cmd)
@@ -511,7 +524,7 @@ fn shown(event: &Event) -> String {
     let text = input.map_or("", |t| {
         Some(field(t, "command"))
             .filter(|c| !c.is_empty())
-            .unwrap_or(field(t, "file_path"))
+            .unwrap_or(tool_file(t))
     });
     text.chars().take(200).collect()
 }

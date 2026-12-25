@@ -5,8 +5,13 @@ people, so changing one is not a session's to do.
 
 - The name is matched whole, so a file whose name only begins with the word (`readme-hooks.sh`) passes: it is no README.
 - A removal is refused as a write is, since either changes what the GM wrote.
-- It falls short in two places, both faults of the guard: a README that git itself removes, renames or puts in place (`git rm`,
-  `git mv`) passes, and so does a notebook named as a README. The rule holds there too.
+- So is one that git removes, renames or puts in place: `git rm`, `git mv`, `git clean`, `git merge-file`, and a `checkout` or `restore`
+  that names it and takes another revision's text or a conflict's side. Putting the committed text back passes, since none of it is the
+  session's (work not yet committed is `docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/`'s to keep), and so do a dry run and `git restore --staged`, which
+  leave the file as it is.
+- It falls short in one place, a fault of the guard: a README is seen where the call names it, so one that lies in a directory the call
+  names (`git rm -r docs`, `rm -r docs`), that is copied into a directory (`cp /tmp/README.md docs/`), or that a merge, a patch or a
+  stash brings passes. The rule holds there too.
 
 `knowledge_home`: those are the two places a session does read, and the refusal names both. It covers what a session needs in order to
 act; what is meant for people is the GM's to put in a README or leave out. No guard asks where such knowledge went.
@@ -39,8 +44,8 @@ of the guard.
 `unresolved_refused`: the guard cannot run the command to learn the place, so in the write positions the rule names it fails closed: the
 GM's text is not changed on a guess.
 
-- Other forms pass where a variable read from input names the place: `read D; rm $D/README.md`, `touch $D/README.md` and
-  `cp -f a $D/README.md` are let through. The write positions are those of the guard's earlier pattern, kept for a place that cannot
+- Other forms pass where a variable read from input names the place: `read D; rm $D/README.md`, `git rm $D/README.md`,
+  `touch $D/README.md` and `cp -f a $D/README.md` are let through. The write positions are those of the guard's earlier pattern, kept for a place that cannot
   be told so that a README such a command only reads (`cp docs/README.md $UNSET/x.md`) passes. No source explains why `rm`, `touch`
   and a `cp` with a flag were left out.
 - It covers a place named by a variable read from input, a new work tree whose place cannot be told, and a README joined onto a

@@ -766,6 +766,65 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T43": {
+   "section_sha256": "af2e3f59d80ca677ee036d1918b32a0c9a09b92f0161ecf20321819b476c44f4",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new by_git.rs judges each git command by the files its words name, and refuses a README of the tree it names to change",
+     "class": "within",
+     "why": "It is the first form the task line names: a README removed, renamed or put in place by git."
+    },
+    {
+     "id": "D2",
+     "summary": "The commands covered are rm, mv, clean, checkout and restore, not only the rm and mv the line shows",
+     "class": "within",
+     "why": "Wider than the line's own calls and it drops none of them; put in place by git is read to include checkout and restore."
+    },
+    {
+     "id": "D3",
+     "summary": "A dry run and restore --staged alone pass",
+     "class": "within",
+     "why": "Neither changes the README file in the work tree, so neither is a removal, a rename or a putting in place."
+    },
+    {
+     "id": "D4",
+     "summary": "Putting the committed text back over a README passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a README put in place by git, so it narrows the line's words. The rule exists to keep the README's text the GM's own; putting back the committed text undoes a session's change and writes none of its words, so refusing it would work against that purpose. Holds for the committed text only: text from another revision is a change and is not covered by this ruling. That uncommitted work is held by discard_hooks is taken from the plan, not checked."
+    },
+    {
+     "id": "D5",
+     "summary": "Where only the shell can tell the place, an mv's destination is refused and git rm $D/README.md passes, as rm does",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's calls all name their place. The plan applies the decision's existing clause unresolved_refused, which it says names destinations, and adds no new carve-out; a place that cannot be read cannot be judged a README of the tree. Rests on the plan's account of that clause, whose text is not in the bundle; parity with rm alone would not be a reason."
+    },
+    {
+     "id": "D6",
+     "summary": "tool_file reads file_path, else notebook_path",
+     "class": "within",
+     "why": "It is the second form the task line names."
+    },
+    {
+     "id": "D7",
+     "summary": "A README reached only through a named directory (git rm -r docs, rm -r docs, cp to docs/) still passes, filed as 527 T49 to land before 527 T24",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "git rm -r docs is a README removed by git, so it narrows the line's class, and it is a real defect. It is not excepted from the rule: the plan states it as a fault, it is one fault shared by every tool rather than one of the two forms the line reports, and it is filed with a landing bound. Holds while 527 T49 covers git's commands as well as the shell's. That the fix is harder is not the ground."
+    },
+    {
+     "id": "D8",
+     "summary": "The refusal's words stay; why.md loses the two faults and history.md takes the entry",
+     "class": "within",
+     "why": "The line asks for the limit in why.md to be cut with the fix."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -864,6 +923,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "round-arbiter"
+  },
+  "### T43 (the README guard let two forms through, shown on the built guard 2026-12-24)": {
+   "sha256": "02b04b8d7086162430f1b50f46f478f9a265d3d198ddd916cc3ed977c9cd7da5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "d6ae652aa95d45a36f957f572d95e5fb84948e8a600846e5b3af51fc0fe90a90",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1544,6 +1615,67 @@
    ],
    "tasks": [
     "T09"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T43 (the README guard let two forms through, shown on the built guard 2026-12-24)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new by_git.rs judges each git command by the files its words name, and refuses a README of the tree it names to change",
+     "class": "within",
+     "why": "It is the first form the task line names: a README removed, renamed or put in place by git."
+    },
+    {
+     "id": "D2",
+     "summary": "The commands covered are rm, mv, clean, checkout and restore, not only the rm and mv the line shows",
+     "class": "within",
+     "why": "Wider than the line's own calls and it drops none of them; put in place by git is read to include checkout and restore."
+    },
+    {
+     "id": "D3",
+     "summary": "A dry run and restore --staged alone pass",
+     "class": "within",
+     "why": "Neither changes the README file in the work tree, so neither is a removal, a rename or a putting in place."
+    },
+    {
+     "id": "D4",
+     "summary": "Putting the committed text back over a README passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a README put in place by git, so it narrows the line's words. The rule exists to keep the README's text the GM's own; putting back the committed text undoes a session's change and writes none of its words, so refusing it would work against that purpose. Holds for the committed text only: text from another revision is a change and is not covered by this ruling. That uncommitted work is held by discard_hooks is taken from the plan, not checked."
+    },
+    {
+     "id": "D5",
+     "summary": "Where only the shell can tell the place, an mv's destination is refused and git rm $D/README.md passes, as rm does",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's calls all name their place. The plan applies the decision's existing clause unresolved_refused, which it says names destinations, and adds no new carve-out; a place that cannot be read cannot be judged a README of the tree. Rests on the plan's account of that clause, whose text is not in the bundle; parity with rm alone would not be a reason."
+    },
+    {
+     "id": "D6",
+     "summary": "tool_file reads file_path, else notebook_path",
+     "class": "within",
+     "why": "It is the second form the task line names."
+    },
+    {
+     "id": "D7",
+     "summary": "A README reached only through a named directory (git rm -r docs, rm -r docs, cp to docs/) still passes, filed as 527 T49 to land before 527 T24",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "git rm -r docs is a README removed by git, so it narrows the line's class, and it is a real defect. It is not excepted from the rule: the plan states it as a fault, it is one fault shared by every tool rather than one of the two forms the line reports, and it is filed with a landing bound. Holds while 527 T49 covers git's commands as well as the shell's. That the fix is harder is not the ground."
+    },
+    {
+     "id": "D8",
+     "summary": "The refusal's words stay; why.md loses the two faults and history.md takes the entry",
+     "class": "within",
+     "why": "The line asks for the limit in why.md to be cut with the fix."
+    }
    ]
   }
  ]
