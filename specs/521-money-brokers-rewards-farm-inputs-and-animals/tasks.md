@@ -14,9 +14,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record CHECK=1` passes; `make record-owed` names no unit of the changed pages
-- [ ] T13 [kind: docs/map] The close, once T01 to T04, T05, T07, T09 and T11 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=521 reports nothing missing (D1, D8; FR-005)
+- [x] T13 [kind: docs/map] The close, once T01 to T04, T05, T07, T09 and T11 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=521 reports nothing missing (D1, D8; FR-005)
       research: rendering
-      verify: `make impl-check F=521` reports nothing missing
+      verify: DONE. `make impl-check F=521` reports nothing missing: 23 of the 24 questions have their line, and the one claim citing the other, 0101, is IN-STEP. 0315, 0377 and 0518 have lines already, for T15. All sixteen archive searches ran 2026-12-24. make record CHECK=1, money-candidates and question-sizes pass; record-owed names nine translation-checks of other features' pages
 - [ ] GM review (make gm-reviewed F=521) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
