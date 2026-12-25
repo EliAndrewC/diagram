@@ -69,23 +69,4 @@ N/A: no generator change.
 
 **Decided by a measurement?** no
 
-### T08 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D3 (the questions of #43), D5 (the searches' hits) and D6 (the queues), in `plan/decisions-01-d1-to-d7.md`; FR-001 to FR-011.
-3. **Where each comes from.** The rows `briefs/c2-checks.md` files, and the figures `briefs/qb-handoff.md` lists, by the round arbiter's ask:510b-round3-accepts; the FRs from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After queue B lands and the entries of the Suo gazetteer, the Awa book and the Kujukuri essay are on staging; each figure read on its page image before it is written.
-6. **The exits.** Green: the rows mended on 0433, 0434, 0436 and 0250, and every check they owe answered. Red: a check past its round cap is not run again: its findings are mended against the source, the page is named in the report, and the task stays open until the unit is answered. What failed otherwise recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make record-owed` names no unanswered unit of any question the task touches; `make record CHECK=1` passes.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix of code; the task corrects the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
+<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
