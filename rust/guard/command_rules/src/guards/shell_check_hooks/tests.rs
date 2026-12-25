@@ -162,6 +162,91 @@ fn an_unambiguous_message_is_rewritten() {
     }
 }
 
+// The body of the moved message begins where bash reads it: past a newline a backslash continues or a later quoted string holds, and
+// at the end of a comment whatever it ends in.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.message_moved.
+#[test]
+fn a_moved_message_goes_in_at_the_lines_own_end() {
+    for (cmd, moved) in [
+        (
+            "git commit -m 'a' -m 'b' && gh pr create --body \"x\ny\"\nls",
+            "git commit -F - <<'EOF' && gh pr create --body \"x\ny\"\na\n\nb\nEOF\nls",
+        ),
+        (
+            "git commit -m 'a' -m 'b'; gh pr create --body 'x\ny'",
+            "git commit -F - <<'EOF'; gh pr create --body 'x\ny'\na\n\nb\nEOF",
+        ),
+        (
+            "git commit -m 'a' \\\n  -m 'b' \\\n  && ls\npwd",
+            "git commit -F - <<'EOF' \\\n \\\n  && ls\na\n\nb\nEOF\npwd",
+        ),
+        (
+            "git commit -m \\\n 'a\nb'",
+            "git commit -F - <<'EOF'\na\nb\nEOF",
+        ),
+        (
+            "git commit -m 'a\nb' # it's \\\nls 'x'",
+            "git commit -F - <<'EOF' # it's \\\na\nb\nEOF\nls 'x'",
+        ),
+        (
+            "git commit -m 'a\nb' && x=\"é ${y:-\"c\nd\"}\"\nls",
+            "git commit -F - <<'EOF' && x=\"é ${y:-\"c\nd\"}\"\na\nb\nEOF\nls",
+        ),
+        (
+            "git commit -m 'a\nb' && \\\n# it's\nls 'x'",
+            "git commit -F - <<'EOF' && \\\n# it's\na\nb\nEOF\nls 'x'",
+        ),
+    ] {
+        assert_eq!(commit_dash_m_rewrite(cmd).as_deref(), Some(moved), "{cmd}");
+    }
+    for unsure in [
+        "git commit -m 'a\nb' && x=$(echo a\necho b)",
+        "git commit -m 'a\nb' && echo $'it\\'s'\nls 'x'",
+        "git commit -m 'a\nb' \\",
+    ] {
+        assert_eq!(commit_dash_m_rewrite(unsure), None, "{unsure}");
+    }
+}
+
+// A commit written over continued lines, or after a comment, is the commit bash runs, and its message is judged.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.commit_dash_m.
+#[test]
+fn a_dash_m_on_a_continued_line_is_named() {
+    for cmd in [
+        "git add a && \\\n git commit -m \"say \"hi\" now\"",
+        "git add a && \\\ngit commit -m \"a \"b\" c\"",
+        "git \\\n  commit \\\n  -m 'one' \\\n  -m 'two'",
+        "git com\\\nmit -m 'one\ntwo'",
+        "# it's staged \\\ngit commit -m 'one' -m 'two'",
+        "cat > f <<'E' \\\n && git commit -m 'one' -m 'two'\nx\nE",
+    ] {
+        assert!(commit_dash_m_problem(cmd).is_some(), "{cmd}");
+    }
+    for cmd in [
+        "git add a && \\\n git commit -m 'one'",
+        // bash drops a backslash-newline inside double quotes, so the message is one line
+        "git commit -m \"one \\\ntwo\"",
+        "ls # git commit -m 'one' -m 'two'",
+        "echo a#b && git commit -m 'one'",
+    ] {
+        assert_eq!(commit_dash_m_problem(cmd), None, "{cmd}");
+    }
+}
+
+// Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.
+#[test]
+fn a_co_author_on_a_continued_line_is_read() {
+    let dir = l7r_base::tempdir::TempDir::new("guard-shell-msg-continued");
+    let f = dir.join("msg");
+    std::fs::write(&f, "x\n\nCo-Authored-By: A <a@b.c>\n").unwrap();
+    let path = f.to_string_lossy();
+    assert!(co(&format!("git add a && \\\n git commit -F {path}")).is_some());
+    assert!(co(&format!("git add a && \\\n git commit \\\n -F \\\n {path}")).is_some());
+    let foreign = OK.replace("noreply@", "duplicate@");
+    assert!(co(&format!("git add a && \\\n {foreign}")).is_some());
+    assert_eq!(co(&format!("git add a && \\\n {OK}")), None);
+}
+
 #[test]
 fn words_are_kept_as_written() {
     let segs = segments("a\\ b 'c' \"d\\\"e\" 'open; next");

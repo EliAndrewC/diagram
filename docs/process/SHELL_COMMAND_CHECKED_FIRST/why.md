@@ -74,5 +74,3 @@ search that wants every commit that touched the word, or a pattern, which `word-
 - `heredoc_prompt` reads a delimiter of letters, digits and `_` alone, so it misses a body under `<<'END-PY'` or `<<'EOF.1'`.
 - `cut_conflict` does not read past git's `--config-env <value>`, so it misses a merge behind it.
 - `whole_history` does not read past `--config-env <value>` either, so it misses a `git log -S` behind it.
-- `commit_dash_m` misses a commit on the line after `&& \`.
-- `sed_address` misses a script on a line continued from `sed -i \`.

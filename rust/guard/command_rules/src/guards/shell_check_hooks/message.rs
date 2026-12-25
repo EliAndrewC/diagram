@@ -185,9 +185,10 @@ pub(super) fn messages(cmd: &str, base: &Path) -> Vec<String> {
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.message_moved
 // Where the line `text` starts with ends for bash, which reads a heredoc's body from there: its first newline outside a quoted string
 // and after no `\`, or its end. None where that is not certain: a `(` or a `$'` before the newline, whose own quoting this does not
-// follow, a string left open, or a `\` that ends the text.
+// follow, a string left open, or a `\` that ends the text. A quote inside a string's `${...}` opens and closes nothing of the string's.
 pub(super) fn line_end(text: &str) -> Option<usize> {
     let (mut quote, mut unsure, mut before) = (None, false, ' ');
+    let mut braced = false;
     let mut chars = text.char_indices().peekable();
     while let Some((at, c)) = chars.next() {
         let next = chars.peek().map(|(_, c)| *c);
@@ -195,7 +196,14 @@ pub(super) fn line_end(text: &str) -> Option<usize> {
             (None | Some('"'), '\\') => {
                 next?;
                 chars.next();
+                // a continued line: what stood before it stands before what follows it
+                if next == Some('\n') {
+                    continue;
+                }
             }
+            (Some('"'), '{') if before == '$' => braced = true,
+            (Some('"'), '}') => braced = false,
+            (Some('"'), '"') if braced => {}
             (Some(q), _) if q == c => quote = None,
             (None, '\n') => return (!unsure).then_some(at),
             (None, '\'' | '"') => quote = Some(c),

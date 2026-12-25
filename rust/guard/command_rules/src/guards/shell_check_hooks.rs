@@ -73,7 +73,22 @@ struct Word {
     quoted: bool,
 }
 
-// `cmd` split at unquoted separators into segments of words.
+// Where bash reads on past what it drops at `i`, or None where it drops nothing: a backslash-newline, which joins two lines, and,
+// where no word has `started`, a comment up to its line's end, a backslash there joining nothing.
+fn dropped(chars: &[char], i: usize, started: bool) -> Option<usize> {
+    match chars[i] {
+        '\\' if chars.get(i + 1) == Some(&'\n') => Some(i + 2),
+        '#' if !started => Some(
+            chars[i..]
+                .iter()
+                .position(|c| *c == '\n')
+                .map_or(chars.len(), |p| i + p),
+        ),
+        _ => None,
+    }
+}
+
+// `cmd` split at unquoted separators into segments of words, as bash reads it: continued lines joined, comments left out.
 fn segments(cmd: &str) -> Vec<Vec<Word>> {
     let chars: Vec<char> = cmd.chars().collect();
     let n = chars.len();
@@ -81,6 +96,10 @@ fn segments(cmd: &str) -> Vec<Vec<Word>> {
     let (mut word, mut started) = (Word::default(), false);
     let mut i = 0;
     while i < n {
+        if let Some(next) = dropped(&chars, i, started) {
+            i = next;
+            continue;
+        }
         let ch = chars[i];
         if matches!(ch, ' ' | '\t' | ';' | '&' | '|' | '\n') {
             if started {
@@ -135,7 +154,8 @@ fn take_piece(chars: &[char], i: usize, word: &mut Word) -> usize {
         let mut j = i + 1;
         while j < n && chars[j] != '"' {
             if chars[j] == '\\' && j + 1 < n {
-                word.value.push(chars[j + 1]); // `\"` inside a double-quoted string IS a quote character
+                // `\"` inside a double-quoted string IS a quote character, and a backslash-newline there is nothing
+                word.value.extend(Some(chars[j + 1]).filter(|c| *c != '\n'));
                 j += 2;
                 continue;
             }
@@ -332,7 +352,7 @@ fn commit_dash_m_rewrite(cmd: &str) -> Option<String> {
     let mut first = None;
     for (flag, w) in &pairs {
         let pattern = re(&format!(
-            r"{}[ \t]+{}",
+            r"{}(?:[ \t]|\\\n)+{}",
             fancy_regex::escape(flag),
             fancy_regex::escape(&w.raw)
         ));

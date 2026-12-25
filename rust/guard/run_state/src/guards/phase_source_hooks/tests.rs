@@ -226,6 +226,7 @@ fn a_search_over_a_parent_of_the_held_code_is_refused_unless_it_leaves_it_out() 
         format!("grep -rn x {at}/l7r"),
         "grep -n x l7r/diagram/*/stage.py".to_owned(),
         "grep -rn x l7r/*".to_owned(),
+        "cd . && \\\n grep -rn x \\\n l7r".to_owned(),
         "grep -rn x l7r --exclude-dir=new".to_owned(),
         "grep -rn x l7r --include='*.py'".to_owned(),
         "rg x".to_owned(),

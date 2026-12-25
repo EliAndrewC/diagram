@@ -140,3 +140,13 @@
   other wrappers that reader knows (`timeout`, `nice`, `command`, `flock` and the rest).
 - **Rejected**: a list of its own: a second copy to keep in step with the shared one.
 - **Reopens**: a wrapper the shared reader does not know is shown to run a `sed -i` whose variable came back empty.
+
+## 2026-12-25: a command over continued lines is read as bash reads it (527 T26)
+
+- **Weighed**: how the rules read a backslash-newline, which bash drops. It was kept as a letter of the next word, so a commit or a
+  `sed -i` after `&& \` went unjudged.
+- **Taken**: the text stands and the code follows it: a backslash-newline is dropped and a comment is no word, for `commit_dash_m` and
+  `sed_address`; `message_moved` moves a message written on the line after its `-m \` too.
+- **Rejected**: dropping the backslash-newline alone: one that ends a comment joins nothing in bash, so the command on the next line
+  would be read as part of the comment.
+- **Reopens**: a commit or a `sed -i` over several lines found judged otherwise than the same one on a single line.

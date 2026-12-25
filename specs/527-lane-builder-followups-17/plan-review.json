@@ -883,6 +883,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T26 (the shell-check guard reads a command over continued lines as bash does: process-drift's faults of 524 T58's close-out, run 2)": {
+   "sha256": "e50f76016e4d6dcc8a5fd79ed41f7233198c5169829b542f555a37bdd0d0a15f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "9a03675e2fb2a77b38defd1a6d3292f450776ee3baa99dbaa5dfad209cc3b797",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2321,6 +2333,128 @@
      "summary": "Found and left: none",
      "class": "within",
      "why": "No known defect is carried forward; both finds state their date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T26 (the shell-check guard reads a command over continued lines as bash does: process-drift's faults of 524 T58's close-out, run 2)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-D1",
+     "summary": "Faults 1 to 3 are mended once in segments, which drops a backslash-newline between words, inside a word and inside double quotes, so commit_dash_m, coauthor_address and sed_address all read the joined line",
+     "class": "within",
+     "why": "The task line asks for the code to be fixed for a commit or a sed -i over continued lines; one mend at the shared cause reaches all three faults and leaves none out."
+    },
+    {
+     "id": "T26-D2",
+     "summary": "segments also drops a comment, because a backslash ending a comment joins nothing",
+     "class": "within",
+     "why": "Needed for the mend to read lines as bash does; without it the command after such a comment would be swallowed. It leaves no real command unjudged."
+    },
+    {
+     "id": "T26-D3",
+     "summary": "Fault 4: line_end finds the newline that truly ends the opener's line, past a continued one and one in quotes; a -m message on the continued line is moved too",
+     "class": "within",
+     "why": "This is the fault the task line names (the quoted-string newline) plus the backslash case beside it."
+    },
+    {
+     "id": "T26-D4",
+     "summary": "No rewrite, and the command refused as an unmovable one is today, where an expansion after the message spans lines or is left open at the line's end, or the whole command ends in a backslash",
+     "class": "within",
+     "why": "Considered as a carve-out from the rewrite. The decision's own text, quoted in the task line, rewrites only where the message is unambiguous and the result passes every rule, so refusing here applies the rule and excepts nothing; the mangled form is still stopped."
+    },
+    {
+     "id": "T26-D5",
+     "summary": "Two other sites of the same cause are fixed here: strip_heredocs in shape.rs and segments in phase_source_hooks/search.rs; cut_conflict, whole_disk and whole_history need no change because the shared tree walk joins the lines first",
+     "class": "within",
+     "why": "strip_heredocs feeds these rules first, so the asked outcome depends on it; the search splitter is the same defect fixed as found. Nothing asked is dropped."
+    },
+    {
+     "id": "T26-D6",
+     "summary": "No rule of the card changes: the code is brought to commit_dash_m, coauthor_address, sed_address and message_moved as they stand",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is code."
+    },
+    {
+     "id": "T26-D7",
+     "summary": "The continued-line cases of T22's fault 2 and T29's fault 4 are fixed here; the other faults of T22, T27 and T29 stay with those open tasks, T26 going before T27 and T29",
+     "class": "within",
+     "why": "T26's line lists its four faults and all four are taken. The rest are filed in open tasks of this same feature, which cannot close until they are ticked or withdrawn (FR-003), so no defect is abandoned."
+    },
+    {
+     "id": "T26-D8",
+     "summary": "The new tests are run once on the old code first, since no log shows the faults happening; why.md loses the lines of the faults mended",
+     "class": "within",
+     "why": "Shows each check catches what it is meant to catch and keeps the record true; narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T26 (the shell-check guard reads a command over continued lines as bash does: process-drift's faults of 524 T58's close-out, run 2)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Faults 1 to 3 are mended once, in segments: a backslash-newline is dropped between words, inside a word and inside double quotes",
+     "class": "within",
+     "why": "The task line names that one cause for the three faults and asks for a code fix; all three rules read segments."
+    },
+    {
+     "id": "D2",
+     "summary": "segments drops a comment too, since a backslash ending a comment joins nothing",
+     "class": "within",
+     "why": "Needed so the mend does not join a comment to the command on the next line, which would leave that command unread."
+    },
+    {
+     "id": "D3",
+     "summary": "Fault 4 keeps T22's line_end as built; the rewrite is not made where the line's end is unsure",
+     "class": "within",
+     "why": "The task line says (4) is built with T22 on staging, and the decision's own text allows the rewrite only where the message is unambiguous and the result passes every rule."
+    },
+    {
+     "id": "D4",
+     "summary": "The cases line_end still misread are added: a quote inside a string's ${...} closes nothing, and a comment opening a continued line is read as one",
+     "class": "within",
+     "why": "Both finish fault 4: a body placed wrongly loses the message, a correct commit rewritten into a broken one."
+    },
+    {
+     "id": "D5",
+     "summary": "A -m whose message stands on the continued line is moved too",
+     "class": "within",
+     "why": "It is the same command as on one line, so the decision's rewrite reaches it."
+    },
+    {
+     "id": "D6",
+     "summary": "Two other sites of the first cause are fixed here: strip_heredocs in shape.rs and segments in phase_source_hooks/search.rs; three others are left since the shared tree walk joins their lines first",
+     "class": "within",
+     "why": "Mends the same wrong outcome where it recurs and leaves only sites said not to have it; nothing asked for is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "The tests are run once on the old code first, and the work is done when they pass and why.md loses the mended faults' lines",
+     "class": "within",
+     "why": "Shows the guard catches what it is meant to; no exactness standard is applied."
+    },
+    {
+     "id": "D8",
+     "summary": "No rule of the card changes; the code is brought to the decision's text",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is code."
+    },
+    {
+     "id": "D9",
+     "summary": "Order: after T22, T27 and T30, before T29; T29's fault 4 is fixed here and its other faults stay with that open task",
+     "class": "within",
+     "why": "Those faults are T29's own work, not this task's, and FR-001 has each task worked as its own line says; nothing of T26's four faults is put off."
     }
    ]
   }

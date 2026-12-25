@@ -62,6 +62,8 @@ pub(super) fn segments(cmd: &str) -> Vec<Seg> {
                 i += 1;
             }
             continue;
+        } else if ch == '\\' && next == Some('\n') {
+            i += 1; // a continued line: bash drops both characters
         } else if ch == ' ' || ch == '\t' {
             end_word(&mut seg, &mut word, &mut started);
         } else if !in_redirect && matches!(ch, ';' | '&' | '|' | '\n' | '(' | ')' | '`')

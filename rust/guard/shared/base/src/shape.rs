@@ -24,10 +24,12 @@ fn could_end_at_dash_c(text: &str) -> bool {
 }
 
 // A heredoc: its opener's words after the delimiter (`cat <<'EOF' > f`, `python3 - <<'PY' | tee o`) kept as group 2, since they are
-// the command's own.
+// the command's own; a newline a backslash continues is among them, the body beginning at the line's own end.
 static HEREDOC: Lazy = Lazy::new(could_heredoc, || {
-    crate::regex::build(r#"(?sm)<<-?[ \t]*['"\\]?(\w+)['"]?([^\n]*)\n.*?^[ \t]*\1\b"#)
-        .expect("the heredoc pattern")
+    crate::regex::build(
+        r#"(?sm)<<-?[ \t]*['"\\]?(\w+)['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n.*?^[ \t]*\1\b"#,
+    )
+    .expect("the heredoc pattern")
 });
 static QUOTED_HEREDOC: Lazy = Lazy::new(could_heredoc, || {
     crate::regex::build(r#"(?sm)<<-?\s*(?:'(\w+)'|"(\w+)"|\\(\w+))(.*?)^[ \t]*(?:\1|\2|\3)[ \t]*$"#)
@@ -470,6 +472,11 @@ mod tests {
             "python3 -  <<BODY  | tee o"
         );
         assert_eq!(strip_heredocs("cat <<EOF\nEOF"), "cat  <<BODY ");
+        // an opener continued by a backslash: the next line is the command's, not the body's
+        assert_eq!(
+            strip_heredocs("cat <<'EOF' > f \\\n && make x\nbody\nEOF\nls"),
+            "cat  <<BODY  > f \\\n && make x\nls"
+        );
         assert_eq!(
             strip_quotes(r#"grep -c "make static &" t.jsonl"#),
             r#"grep -c "" t.jsonl"#
