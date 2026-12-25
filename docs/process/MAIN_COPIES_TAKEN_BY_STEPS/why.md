@@ -7,9 +7,8 @@ someone merged by hand what the branch already held.
   were kept for them too. A conflict there is a real one.
 - `copy_known_by_pick`: a cherry-pick keeps these three and gives a new id. A commit of the branch's own with the same three as another
   would read as a copy; no source weighs that.
-- `reverted_is_no_copy`: the branch's history holds such a change but its files do not, so keeping its side would drop it. The revert is
-  what is asked, not the putting out: a change `develop` already held is put out of a batch with nothing reverted.
+- `reverted_is_no_copy`: the branch's history holds such a change but its files do not, so keeping its side would drop it.
 - `one_commit_at_end`: the history reads as it did when one merge was made. A copy at main's tip is not asked at the end whether the
   branch holds its files, since the branch may have changed those lines since.
 - `every_taking_asks`: each of these merges main onto a branch that may hold copies. Why the candidate alone falls back is unexplained, no
-  source giving a reason.
+  source giving a reason. A builder's tree is not among them: it starts at `develop`'s tip and takes nothing from main.

@@ -1,20 +1,23 @@
 The Rust workspace's build and lint settings are set by what each was measured to cost, and an exception is named
 
-They stand in `rust/Cargo.toml`, in the lint table of a crate that keeps its own, and in `.cargo/config.toml`. A setting is changed on a
-timed trial of both sides, the compile and the run.
+They stand in `rust/Cargo.toml`, in the lint table of a crate that keeps its own, and in `.cargo/config.toml`. A build setting is
+changed on a timed trial of both sides, the compile and the run.
 
 - `own_crates_unoptimized`: test builds (`[profile.dev]`) compile the workspace's own crates at opt-level 0 and outside libraries at 2.
   Named exceptions: the map crates `l7r_phases` and `l7r_mode_a` and the guard's own crates at 2, `minijinja` at 0. A new crate is at 0
   unless its tests are its own computing; a crate split from the guard takes the guard's entry.
-- `no_debug_info`: test builds carry no debug information, `debug = 0`. A panic still names its file and line.
-- `tools_incremental`: the gate's and the guard's programs build in `[profile.tool]`, cargo's release profile with incremental
-  compilation on and `minijinja` at 0. `[profile.release]` stays cargo's own.
+- `no_debug_info`: test builds carry no debug information, `debug = 0`.
+- `tools_incremental`: the gate's and the guard's programs and the hamlet engine build in `[profile.tool]`, cargo's release profile with
+  incremental compilation on and `minijinja` at 0. `[profile.release]` stays cargo's own; the hamlet's work-budget count alone uses it.
 - `linked_by_lld`: every build links with the toolchain's `rust-lld`, its path named in the one `.cargo/config.toml` at the root.
-- `one_feature_set`: a library is compiled with the same features whichever crate's test build asks for it. A crate
-  names an outside library only as `{ workspace = true }`. A scan of `l7r-gate check tree-scans` fails on a split and names the mend. Apart on purpose: `test-env` of the guard's shared crates, one set within the
-  guard's family alone; and the outside libraries of the guard, `embed` and `mode_a`, not judged.
+- `one_feature_set`: a library is compiled with the same features whichever crate's test build asks for it. A crate names an outside
+  library only as `{ workspace = true }`. A scan of `l7r-gate check tree-scans` fails on a split and names the mend. Apart on purpose:
+  `test-env` of the guard's shared crates, one set within the guard's family alone; and the outside libraries of the guard, `embed` and
+  `mode_a`, not judged.
 - `few_lints_allowed`: every crate denies clippy's `all` and `pedantic` sets. Four pedantic lints are allowed: `similar_names`,
   `case_sensitive_file_extension_comparisons`, `missing_errors_doc` and `missing_panics_doc`. Any other exception is made at its site,
-  with a reason.
+  with a reason. The guard's crates and `l7r_phases` keep a lint table of their own, which must hold the workspace's words.
 
-No escape: a setting is changed in its file, and a library is held apart by a named row of the scan.
+A split feature set and a broken lint are refused, and a linker path that is not the toolchain's. Cargo takes every other setting as
+written: no check refuses a changed value or a lint table that differs. One escape, `one_feature_set`'s: a named row of the scan (`APART`), for a feature that must
+differ by design, as `test-env` does. Any other split is mended in the manifest.

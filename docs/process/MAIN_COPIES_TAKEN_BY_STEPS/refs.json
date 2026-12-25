@@ -44,6 +44,7 @@
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/process/VALIDATION_STOPS_APART/refs.json",
     "docs/process/audits/main-copies-by-steps.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_carry/src/take_main.rs",
@@ -55,11 +56,19 @@
   "names": [
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+      "name": "specs/528-undocumented-process-decisions/findings/VALIDATION_STOPS_APART.jsonl"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
       "name": "489 T83"
     },
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
       "name": "489 T84"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+      "name": "494 T83"
     },
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",

@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "the one move of the features into the open and closed folders (498 T13); or two refusals in a week of a line the check should have left; or most batches of a week red by it"
+      "case": "the one move of the features into the open and closed folders (498 T13); or 2 of the last 50 landed tasks refused for a line the check should have left (a GUESS); or more than half of them in a batch red by it (a GUESS, a bound from above)"
     }
   ],
   "enforcement": [

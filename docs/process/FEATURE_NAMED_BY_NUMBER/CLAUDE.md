@@ -4,9 +4,12 @@ A feature or a task is referred to by its number, never by its path, so that it 
   `F498/spec.md`. The push's `spec-paths` check refuses each new reference by path, a pattern that stands for any feature among them, and
   gives the words to write in its place. One fix-up of the batch mends it; no builder's own check asks it.
 - `left_as_written`: historical records, review records, the GM's words and other quotations, a test's made-up files and the lookup's own
-  code keep the paths they have. So does what stood before the check, and a line only moved or edited around its path.
+  code keep the paths they have. Records are `docs/records/`, `docs/generated/`, a decision's `history.md` and `measurements/`, any
+  `fixtures/` and `research/source-attempts.jsonl`; of a feature, its request, `plan-review`, `gm-review` and `arbiter` files. So does
+  what stood before the check, and a line only moved or edited around its path.
 - `one_lookup`: every tool finds a feature or a task by its number through one lookup, wherever it stands and in either layout, and an old
-  path is taken by the number in it. A number found twice or nowhere is said, never a first match taken. By hand:
+  path is taken by the number in it. A number found twice or nowhere is said, never a first match taken. Of two
+  features with one number, each is written by its folder's name, `196-warm-and-cold-ratchets`, which the check passes. By hand:
   `scripts/gates/l7r-gate.sh find F498/spec.md`.
 - `folder_follows_state`: in the new layout a feature or a task stands under `open/` or `closed/` by its state, and the change that closes
   or reopens it moves it: the hand-in, the filing, the tick and the eject each do, with no step for anyone.

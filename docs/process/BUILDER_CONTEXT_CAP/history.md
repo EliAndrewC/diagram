@@ -46,10 +46,11 @@
 ## 2026-11-25: the cap kept at 300k; the claims round split out (451 T237)
 
 - **Weighed**: raising the cap to 600k, or dropping builders for the session's own hands, against keeping 300k
-  (`docs/process/process-decisions/part-3.md`, decided 2026-11-25 on the GM's pre-approval in `specs/503-top-level-tidy/rulings-2026-11-25.md`).
+  (`docs/process/process-decisions/part-3.md`, decided 2026-11-25 on the GM's pre-approval in
+  `specs/503-top-level-tidy/rulings-2026-11-25.md`).
 - **Taken**: 300k: over 634 builder transcripts the time was a wash from 300k to 800k and the tokens favored the handoff (`cap`).
-- **Rejected**: 600k: it buys little time and costs tokens, a handoff's tokens 33% fewer at 300k and 62% fewer at 800k
-  (`docs/process/audits/declined-context-cap-600k.md`).
+- **Rejected**: 600k: it buys little time and costs tokens, a handoff's tokens 34% fewer at 300k and 65% fewer at 800k by `s3.txt`'s
+  median rows. The audit entry's 33% and 62% (`docs/process/audits/declined-context-cap-600k.md`) name no row.
 - **Weighed**: a code builder running its own claims round, against the session running it as a dispatch of its own: five 449 code
   builders and the 451 T218-T222 builder reached the cap and handed off, each costing a fresh builder 10 to 20 minutes (451 T237,
   the GM's go recorded in 451's `request.md`).
@@ -61,8 +62,8 @@
 ## 2026-11-27: the wrap-up band (451 T417, T352, T427, T433, T436, T460; 461 T43)
 
 - **Weighed**: the abrupt cutoff at the cap against a band where a builder may finish its stop point (the GM's question in 451
-  T417's line): T315's builder (308k) could not dispatch its plan review's second round, T325's (310k) could not run `make
-  plan-delta`, `make claims-triage` or file its task, and T359's closing half (311k) had two code fixes owed.
+  T417's line), on the three builders `why.md` tells of under `wrap_up_band`: T315's, T325's, and T359's closing half (311k), which had
+  two code fixes owed.
 - **Taken**: `wrap_up_band` to `CEILING_TOKENS` 340,000, a GUESS; its reason is `why.md`'s. A redirect in the band lands only
   under `/tmp` or in the handoff (451 T427: `tail -n 0 x > rust/guard/src/a.rs` wrote a source file), placed by the shared walk
   once it read `>&` and a `cd`'s redirect (451 T433, T436), the band's two whole-command refusals then dropped (451 T460). `make
@@ -109,13 +110,15 @@
 
 - **Weighed**: keeping the knobs in the guards' knob table, against an ident of their own cited at each constant (481 T15), and
   where the root `CLAUDE.md`'s guard row for the context-cap guard would go (481 T16, T25).
-- **Taken**: this ident, its knobs `CAP_TOKENS` and `CEILING_TOKENS` cited at their constants, the guard's row archived in
-  `specs/481-guard-process-idents/archive/old-claude-md-guards.md`.
+- **Taken**: this ident: a knob stands with the decision it serves, where its value is compared with its constant, and no ident covered this
+  one (481 FR-011; T15's plan section). The guard row, which T16 had archived, came here by T25; its words were taken out of this file at
+  the conversion (500 T04, commit d47f2e1ebd).
+- **Reopens**: a knob of the cap that comes to serve another decision. No source names a trigger.
 
 ## 2026-12-09: no fork or sub-agent (477 T341)
 
-- **Weighed**: a briefed builder forking or starting sub-agents, against refusing it: fix-up r434 split its crates to two forks,
-  waited about 74 minutes and ended with 39 files uncommitted and no commit (477 T341).
+- **Weighed**: a briefed builder forking or starting sub-agents, against refusing it, after fix-up r434 (477 T341), whose end `why.md`
+  tells under `no_sub_agent`.
 - **Taken**: `no_sub_agent` for a code builder, a defined check of its tree passing, `SPLIT_OK` its escape.
 - **Reopens**: if more than 10% of the code builders over the last 50 landed tasks pass a fork or sub-agent with `SPLIT_OK`
   (a GUESS; no source names a trigger).
@@ -138,7 +141,9 @@
 
 - **Weighed**: the decision's old one-file layout against the card and its rules cited at each site, every behavior the guard's
   row described named as a rule.
-- **Taken**: the nine rules of the card, measured by the guard log's firings by outcome.
+- **Taken**: the nine rules of the card, measured by the guard log's firings by outcome. The task's commit and report name that measure and
+  give no reason for it.
+- **Reopens**: a rule of the card whose working the log's outcomes do not show. No source names a trigger.
 - **Measurements**:
   - `measurements/results/2026-12-21T04-17-49Z/`: 330 firings on 2026-12-20, the whole log - 210 `wrap-up` passes, 58 band
     refusals, 42 handoff writes (19 handoff files, 13 report files), 7 `CONTEXT_OK` escapes, 1 refusal past the ceiling, 12
@@ -169,9 +174,10 @@
   against one on a call's reads together at 8, 12 or 16 kB (501 T80).
 - **Taken**: `call_reads_barred`, first on each whole read (499 T20), then on a call's reads together (501 T84), at 8,000 bytes both times.
 - **Rejected**: 12,000 bytes, which would have kept 43 sessions where 8,000 kept 67; the shorter launch rules, which kept 3; the bar on
-  each file alone; refusing long ranges and `WHOLE_READ_OK` alone, about 8,000 tokens off a session's peak against 72,000.
-- **Reopens**: the capped share of builder sessions no lower after the sum than before it, or the reads after a refusal costing more
-  tokens than those they replaced (a GUESS, to be read at the bar's first audit).
+  each file alone, which let several reads in one call through, and a range as long as its file; refusing long ranges and `WHOLE_READ_OK`
+  alone, about 8,000 tokens off a session's peak against 72,000.
+- **Reopens**: the share of builders reaching the cap over the first 50 tasks landed after 501 T84 no lower than over the 50 before it, or
+  the reads after a refusal costing more tokens than those they replaced (both a GUESS, to be read at the bar's first audit).
 - **Measurements**:
   - 2026-12-20, 502 builder sessions (`measurements/2026-12-20/499-t16-context-cut/results.md`).
   - 2026-12-22, 646 builder sessions: held to 8,000 bytes a call, 14 of 54 stops would have finished under the cap, or 5 with half read
@@ -181,7 +187,8 @@
 
 - **Weighed**: this decision; `WHO_MAY_WRITE_WHERE`, whose guard carries the bar; `BUILDER_BRIEF_FROM_TOOLING`; an ident of the
   conversion's own, `CONVERSION_READS_BY_SEARCH`.
-- **Taken**: this decision for both rules: each is chosen to keep a builder under `cap`, and moving the cap would weigh them again.
+- **Taken**: this decision for both rules: each exists to keep a builder under `cap` (528 T55's plan section). That moving the cap would
+  weigh them again is this entry's own reasoning.
 - **Rejected**: `WHO_MAY_WRITE_WHERE`, which rules where a builder writes and shares the guard alone; `BUILDER_BRIEF_FROM_TOOLING`, since
   neither rule is a brief's; an ident of its own, since this one fits.
 - **Reopens**: either rule kept for a reason other than a builder's context.

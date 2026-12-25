@@ -11,24 +11,37 @@
 ## One lookup for both layouts (2026-12-19, 498 T01, T02)
 
 - **Weighed**: each tool changed to the new layout at the move, or every tool asking one lookup that reads both before it.
-- **Rejected**: each tool changed at the move: a builder's tree cut before it goes on in the old layout.
+- **Rejected**: each tool changed at the move: a builder's tree cut before it goes on in the old layout (498 FR-010).
 - **Taken**: `one_lookup`.
 - **Reopens**: the last tree, branch and waiting hand-in of the old layout gone, when the reading of it is to be removed.
 
 ## The check, at the push alone (2026-12-23, 498 T09, T25)
 
-- **Weighed**: the check in every builder's first tier or once at the landing; and which paths are left.
-- **Rejected**: the first tier, and a line in the builders' file: the check that judges each proposed builder step refused the line, since
-  one fix-up mends a batch.
+- **Weighed**: the check in every builder's first tier or once at the landing; and which paths are left, 498 FR-007 and FR-009's exceptions
+  as 498 T09's plan section reads them.
+- **Rejected**: the first tier: a step every builder pays for starts at no (498 T09's plan section, its first decision).
+- **Rejected**: a line in the builders' file: `builder-step-check` refused it, since the check names each replacement and one fix-up mends a
+  batch (`docs/process/audits/spec-paths-check.md`).
+- **Rejected**: a decision's `refs.json` left whole, as the replay left it: only what it copies from a file left as written is, since no one
+  could answer that refusal (498 T09's plan section).
 - **Taken**: `number_not_path` and `left_as_written`. A replay of the rule over develop's 1,348 commits from 2026-12-22 found 699 new
   references in 150 of them, most in research features' briefs, which are now told the rule.
-- **Reopens**: two refusals in a week of a line that names nothing by path or is to be left as written; or most batches of a week red by it,
-  which moves it to the first tier.
+- **Reopens**: 2 of the last 50 landed tasks refused for a line that names nothing by path or is to be left as written; or more than half of
+  them in a batch red by it, which moves it to the first tier. Both are GUESSES, and the second a bound from above: a red batch counts
+  every task in it.
+
+## A path that differs by its folder alone (2026-12-24, 498 T10, commit f37f10c65b)
+
+- **Weighed**: a reference whose feature has changed folder taken as a new one, or as the one the change took out.
+- **Rejected**: a new one: a feature that closes takes its rows of the md-size baseline along, and each would be refused.
+- **Taken**: the same reference, in `left_as_written`'s line only moved.
+- **Reopens**: a new reference let through because an old one of another folder paid for it.
 
 ## The wrong folder, asked of the whole tree (2026-12-24, 498 T10, T30)
 
 - **Weighed**: the folder settled only by the change that turns a state, or asked of everything; and at which moment.
-- **Rejected**: every hand-in and filing settling the whole tree: the time `why.md` gives, each time.
+- **Rejected**: every hand-in and filing settling the whole tree: reading every feature's state took 90 s, each time (2026-12-24,
+  `open-features --check` over 441 features; 498 T30's plan section).
 - **Taken**: `wrong_folder_refused` beside `folder_follows_state`, in a row the push already runs, which has read every state.
 - **Reopens**: a refusal that meets hand-ins which did not cause it.
 

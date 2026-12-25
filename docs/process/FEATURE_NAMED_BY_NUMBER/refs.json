@@ -57,11 +57,27 @@
   "names": [
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
+      "name": "docs/generated"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
+      "name": "research/source-attempts.jsonl"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
       "name": "scripts/gates/l7r-gate.sh"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
       "name": "S123"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "docs/process/audits/spec-paths-check.md"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
@@ -74,6 +90,10 @@
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
       "name": "498 T10"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "498 T30"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
