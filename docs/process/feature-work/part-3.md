@@ -66,12 +66,14 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   unless the newest such commit leaves the task open (`Leaves open:`) (519 T37); a task moved from another
   feature is asked under each id it had before too, by `specs/task-map.tsv` (493 T52).
 <!-- PROCESS: STATIC_RUNS_PER_TASK.count_from_landing -->
+<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave -->
 - **The two ways back out of a task** (feature 451 T359; 2026-11-26: `make land` refused T322, T323, T356 and T358 for their
   unfilled plan stubs, and a task started by mistake held every landing that carried its edits until its mark was moved by hand).
   `make task-withdraw F= T="<task(s)>" WHY="<two words or more>"` closes a FILED task found to be a duplicate or no defect, with no
   landing: its box is ticked with ` Withdrawn YYYY-MM-DD: <why>` appended to its line (a ticked box, so every reader of a closed
   task takes it and the next tick archives it), its unfilled plan stub leaves plan.md, and who and why go to the feature's event
-  log as a `TaskWithdrawn` line; it commits nothing and prints the paths it changed. It refuses, every reason together, a task
+  log as a `TaskWithdrawn` line; it commits nothing and prints the paths it changed. A real defect not worked now because its fix costs a
+  builder's time is neither: it is withdrawn only once it is kept whole on record, to be fixed later. It refuses, every reason together, a task
   started in any tree, already ticked, with a plan section filled in or reviewed, with a commit of its own since `origin/main`, with
   an open research box under its line, or the feature's last open box - each of those is a landing or a tick, not a withdrawal.
   `make task-unstart F= T=<task>` undoes a `make task-start` in THIS tree: the mark is removed and an `unstart` row appended to
