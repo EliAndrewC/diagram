@@ -16,6 +16,7 @@ fn the_tracked_format_reads() {
 }
 
 // No word that a reader sees is set in code: each state the code names has its word in the file.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.words_in_template.
 #[test]
 fn the_tracked_format_holds_the_word_of_every_state() {
     let text = tracked();

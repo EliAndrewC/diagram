@@ -528,6 +528,7 @@ impl Reading {
     }
 }
 
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time
 // A HAND-IN IS QUEUED FOR ONE STAGE AT A TIME: of the hand-ins waiting, those `develop` holds wait for validation, and the rest, on
 // `staging` alone, for promotion. `develop` is asked as `origin/main` is (`held_by`: the commit's author's time and subject in its
 // history), never by a ref, so that a promoted hand-in is not lost from the count. Where the hand-ins pass no `staging` (the hand-in base

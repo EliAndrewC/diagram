@@ -59,6 +59,7 @@ fn snapshot(changes: &[String]) -> Vec<serde_json::Value> {
     ]
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time.
 #[test]
 fn an_open_batch_reads_make_lanes_waiting_hand_ins_as_queued_though_no_ref_names_them() {
     let dir = repo("lane-segment-queued-batch");
@@ -86,6 +87,7 @@ fn an_open_batch_reads_make_lanes_waiting_hand_ins_as_queued_though_no_ref_names
 }
 
 // A hand-in on `staging` alone is queued for promotion and not for validation; once promoted, the reverse.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time.
 #[test]
 fn a_hand_in_is_queued_for_one_stage_at_a_time() {
     let dir = repo("lane-segment-queued-once");
@@ -109,6 +111,7 @@ fn a_hand_in_is_queued_for_one_stage_at_a_time() {
 }
 
 // Hand-ins that pass no `staging` (the hand-in base `origin`) have one queue, validation's, whatever a `develop` left behind holds.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time.
 #[test]
 fn with_no_staging_every_waiting_hand_in_is_queued_for_validation() {
     let dir = repo("lane-segment-queued-origin");

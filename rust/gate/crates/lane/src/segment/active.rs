@@ -34,6 +34,7 @@ use crate::watchdog::orphan;
 // The feature a pool tree held by a repair carries (`make builder-done T=r<n> F=main`).
 const MAIN: &str = "main";
 
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart
 // The marks of the builders outside the count, in the order of [`Active::outside`]: a lane repair's (which takes in every repair
 // that is of neither other kind), a batch's fix-up's, and that of a repair of a change the correctness tier ejected.
 const MARKS: [&str; 3] = ["LR", "FU", "CR"];
@@ -49,6 +50,7 @@ fn mark(r: &Repair) -> &'static str {
     }
 }
 
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed
 // The builders at work, each in one count.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Active {
@@ -139,6 +141,7 @@ pub(super) fn count(
     let light = |t: &&Tree| t.light() && !outside.iter().any(|(o, _)| o.tree == t.tree);
     out.light = working.iter().filter(light).count();
     out.counted = working.len() - out.light - outside.len();
+    // PROCESS: STATUS_LINE_SAYS_EACH_ONCE.said_once
     for (i, m) in MARKS.iter().enumerate() {
         out.outside[i] = outside
             .iter()

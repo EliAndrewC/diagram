@@ -9,6 +9,7 @@ use serde_json::json;
 use super::super::format::FILE;
 use super::slots::whole;
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.words_in_template.
 #[test]
 fn the_line_takes_its_words_and_order_from_the_settings_file() {
     let dir = repo("lane-segment-format-file");

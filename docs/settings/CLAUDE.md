@@ -11,6 +11,7 @@ their own make target, named in each entry.
 - `builder-policy.txt` - who gets a free builder (the scheduling policy); only the GM's words set it.
 - `builder-steps.json` - every step a builder pays for, what it catches and costs and who approved it: `make builder-steps`; a new row
   answers `docs/process/builder-step-checklist.md`, its verdict written by `make builder-step-judged`.
+<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->
 - `status-line.jinja` - the status line's format (499 T44, 502 T02): a Jinja template holding its every word, over the fields `l7r-gate
   lane segment` fills; the coordinating session edits it directly, no Rust, a draft tried by `make status-line DRAFT=<file>`
   (`rust/gate/crates/lane/src/segment/format.rs`).

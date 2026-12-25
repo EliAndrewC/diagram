@@ -331,6 +331,9 @@
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
@@ -1751,6 +1754,10 @@
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",

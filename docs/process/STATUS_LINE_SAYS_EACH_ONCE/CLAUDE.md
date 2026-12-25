@@ -1,0 +1,19 @@
+The status line says each fact once, counts only work under way or sure to start, and takes its words from a template
+
+- `said_once`: a repair, a fix-up or a rebuild that a stage's phrase names as running is named nowhere else on the line. A repair the
+  phrase names as queued, or one no phrase names, keeps its place among the builders.
+- `one_stage_at_a_time`: a hand-in that waits is counted for one stage alone: promotion while only `staging` holds it, validation once
+  `develop` does. `make lane` splits its waiting count the same way.
+- `at_work_over_allowed`: the line opens with the builders at work over the number the system allows, `6 / 6 builders`. A held tree with
+  no live builder in it is not counted.
+- `outside_count_apart`: builders that number does not bound stand apart from the counted ones: the light builders as `doc`, and lane
+  repairs, fix-ups and correctness-tier repairs as one sum, `6 + 2doc + 1fix / 6 builders`.
+- `queued_leaves_out_held`: `queued` counts the run list's open tasks that a builder will get as trees free. A chain behind a queued task
+  counts whole. A task that is held, or waits on one that is held or off the list, is left out. With no run list, it counts the
+  tasks the ranking would hand out now.
+- `words_in_template`: every word, its order and its conditions stand in `docs/settings/status-line.jinja`, and the code fills named
+  fields with plain values. A template that does not read gives way to the last one that did, and the line says so.
+- `since_first_entry`: `since` is the earliest entry of any change still in the stage. A snapshot or batch cut again does not reset it; a
+  change's own ejection drops that change's entry.
+
+Nothing is refused, so there is no escape. When the line is redrawn, and when a held tree reads as empty, is `STATUS_SEGMENT_KEPT`.

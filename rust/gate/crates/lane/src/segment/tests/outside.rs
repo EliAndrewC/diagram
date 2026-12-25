@@ -100,6 +100,7 @@ fn head(root: &Path) -> String {
     line.split_once(" / ").unwrap().0.to_owned()
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart.
 #[test]
 fn the_2026_12_18_case_a_lane_repair_s_builder_reads_apart_from_the_task_builders() {
     let dir = repo("lane-segment-outside");
@@ -135,6 +136,7 @@ fn the_2026_12_18_case_a_lane_repair_s_builder_reads_apart_from_the_task_builder
     assert_eq!((head(root), stop()), ("0 + 1fix".to_owned(), None));
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart.
 #[test]
 fn each_kind_of_builder_outside_the_count_has_its_own_mark() {
     let dir = repo("lane-segment-outside-kinds");
@@ -164,6 +166,7 @@ fn each_kind_of_builder_outside_the_count_has_its_own_mark() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
 #[test]
 fn the_run_list_s_tasks_queued_for_a_builder_follow_the_builders() {
     let dir = repo("lane-segment-run-queued");
@@ -196,6 +199,7 @@ mod once;
 
 // The light builders stand after the Rust ones, `6 + 2doc / 6`, and before any builder outside the count; with none at work there
 // is no mark.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart.
 #[test]
 fn the_light_builders_stand_after_the_rust_ones() {
     let dir = repo("lane-segment-light");

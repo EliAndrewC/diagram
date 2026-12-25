@@ -25,6 +25,7 @@ use minijinja::{Environment, Template};
 
 pub(super) use minijinja::Value;
 
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template
 // The file under the switch home that holds the template.
 pub(super) const FILE: &str = "docs/settings/status-line.jinja";
 

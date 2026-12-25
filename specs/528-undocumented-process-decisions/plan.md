@@ -39,10 +39,7 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-### T43 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
+<!-- plan-archive: T43 to T43 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### T44 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -209,30 +206,6 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 <!-- plan-archive: T17 to T33 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T33 Approach (checklist part A)
-
-1. **The goal, in the world.** Whoever changes either switch or the taking of main finds, from the code, what was chosen there and why.
-2. **The constraints.** Comments and documents alone (FR-006); no reason without a source (FR-004); the GM's words named, never quoted.
-3. **Where each comes from.** G: the GM, 528 request.md. R: spec FR-003 to FR-006 and `findings/how.md`. O: the code and the lane's log.
-4. **Do they describe the world here?** Yes: each site and source was opened on this tree's base, and one finding's rule was found broken.
-5. **The order.** Any time; before T93, which reads the standing cards against each other.
-6. **The exits.** Green: `l7r-gate check process-idents` and the first tier. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** Each line of the group file has an outcome, and each rule it names is cited where it is carried.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: nothing is fixed.
-
-**Found and left?**
-
-- `tests/hooks/test-l7r-gate.1.sh` builds the map engine while the switch is off. Not fixed here: this feature changes no tool's behavior (FR-006).
-  Filed as T101; lands before T93.
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
 ### T47 Approach (checklist part A)
 
 1. **The goal, in the world.** Someone about to change when a builder's tests are run reads what was chosen and why, in one place the rules name.

@@ -1,0 +1,53 @@
+{
+  "label": "RULED",
+  "summary": "The status line says each fact once, counts only work under way or sure to start, and takes its words from a template",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM or a session finding a fact twice on the line, or a count on it that the work does not bear out; or a change of wording alone that needed a change of the code"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "l7r-gate lane segment fills the fields (rust/gate/crates/lane/src/segment.rs) and docs/settings/status-line.jinja words them, a draft checked by make status-line"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the kept line's two stage counts set beside make lane's split of the hand-ins waiting, and the commits that changed the template with and without code, by the commands of measurements/CLAUDE.md, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane/src/segment/tests/",
+      "why": "what each stage's phrase reads in each state, how the line is kept and redrawn (STATUS_SEGMENT_KEPT) and what a template's fields hold; a test that asserts a rule of this card names it"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/segment/tests.rs",
+      "why": "what each stage's phrase reads in each state, how the line is kept and redrawn (STATUS_SEGMENT_KEPT) and what a template's fields hold; a test that asserts a rule of this card names it"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/segment/format/tests.rs",
+      "why": "how a template is read: its fields, its layout and its errors named; the one of a file that does not read names its rule"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/segment/format/tests/tracked.rs",
+      "why": "the words the tracked template holds now, which the rule leaves free to change; the one that asks a word for every state names its rule"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/lane/tests.rs",
+      "why": "the make lane verbs and what its status lists; no rule of the status line"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/lane/tests/",
+      "why": "the make lane verbs and what its status lists; no rule of the status line"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs",
+      "why": "where the count reads its features and hand-ins; a test that asserts what is counted names its rule"
+    }
+  ]
+}

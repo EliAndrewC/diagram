@@ -29,6 +29,7 @@ fn now(clone: &Path) -> Vec<String> {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
 #[test]
 fn a_chain_behind_queued_work_is_queued_whole_and_one_behind_a_held_task_is_not() {
     let (_dir, clone) = handed_in(
@@ -68,6 +69,7 @@ fn a_chain_behind_queued_work_is_queued_whole_and_one_behind_a_held_task_is_not(
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
 #[test]
 fn a_task_something_holds_or_no_builder_takes_is_not_queued() {
     let (_dir, clone) = handed_in(
@@ -209,6 +211,7 @@ fn a_wait_reads_the_hand_ins_of_a_feature_with_no_listed_task() {
 // A feature's open tooling fix gates its other hand-ins, so each of its tasks waits on the task that builds the fix: held, it holds
 // them all.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
 #[test]
 fn a_feature_s_tooling_fix_holds_its_tasks_where_the_task_building_it_is_held() {
     let rows =
@@ -243,6 +246,7 @@ fn a_feature_s_tooling_fix_holds_its_tasks_where_the_task_building_it_is_held() 
 // The session's own step needs no builder, so it is not counted, and it holds nothing behind it - a task behind it counts where its
 // other waits clear. The step off the list, held or waiting on a held task holds them still, as any task waited on does.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
 #[test]
 fn the_session_s_own_step_is_not_counted_and_holds_nothing_behind_it() {
     let (_dir, clone) = handed_in(
@@ -269,6 +273,7 @@ fn the_session_s_own_step_is_not_counted_and_holds_nothing_behind_it() {
 // With no run list standing, the tasks the ranking offers a free builder are queued, each task of an entry - a task waiting on an
 // open one, one held off as too early and a lane repair left out, as `make builder-next` hands none of them to a task's builder.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
 #[test]
 fn with_no_run_list_the_ranking_s_ready_tasks_are_queued() {
     let (_dir, clone) = handed_in(

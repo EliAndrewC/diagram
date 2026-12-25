@@ -2388,6 +2388,75 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T43": {
+   "section_sha256": "31e020026080333b1c0103912c0ccc670da03fe4c5f053a174e57e16d95bf145",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident STATUS_LINE_SAYS_EACH_ONCE holds all nine findings, in place of the three other names the findings proposed",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules and for a check against duplicates; FR-003 leaves the ident to the placement checklist, which the block applies."
+    },
+    {
+     "id": "D2",
+     "summary": "Nine findings become seven rules, two pairs merged, none ruled out",
+     "class": "within",
+     "why": "Every finding is documented; merging a pair that states one rule is the duplicate check the GM asked for."
+    },
+    {
+     "id": "D3",
+     "summary": "Kept apart from STATUS_SEGMENT_KEPT and POOL_TREES_KEPT_BUSY; who edits the template is pointed to at COORDINATOR_ONLY_ORCHESTRATES.other_writes",
+     "class": "within",
+     "why": "Placement by the checklist (FR-003); pointing to an existing rule avoids a duplicate."
+    },
+    {
+     "id": "D4",
+     "summary": "Rules state today's code where it moved on after the finding's date",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 says the same."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons come from named request files and plan sections; an unrecorded one is said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D6",
+     "summary": "Cited in the carrying Rust comments, two documents and 30 tests; the files' other tests are listed in ident.json with why",
+     "class": "within",
+     "why": "FR-005; tests that assert no rule of the ident do not carry it."
+    },
+    {
+     "id": "D7",
+     "summary": "No citation inside docs/settings/status-line.jinja; the index beside it carries it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The template carries the line's words, so FR-005 read alone reaches it. But FR-005 asks for a citation in the form process-idents.md gives, the block says the checker has no such kind of file, and adding one changes a tool's behavior, which FR-006 bars. The purpose holds: the index beside the template and the Rust that fills it are cited, and 9 of the 10 recorded template commits also changed a .rs file. That an edit counts as code a light tree does not compile is convenience and carries no weight here. The checker claim is taken from the block, not checked, as the bundle bars reading the repository."
+    },
+    {
+     "id": "D8",
+     "summary": "The status-builders-active.md line on marks by kind is brought to the one sum",
+     "class": "within",
+     "why": "A document corrected to the current state; no tool changes (FR-006)."
+    },
+    {
+     "id": "D9",
+     "summary": "LIVE_S and TAIL stay PROCESS: GUESS",
+     "class": "within",
+     "why": "Neither is said to be one of the nine findings; leaving an unsourced value marked a guess agrees with FR-004."
+    },
+    {
+     "id": "D10",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006 as written."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4953,6 +5022,77 @@
      "summary": "522 T94 asks a rule for promise/underway.rs among others; this gives that one and leaves the rest",
      "class": "within",
      "why": "The rest is another feature's task, outside this task's group of findings."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T43 (what the status line says and counts, documented as STATUS_LINE_SAYS_EACH_ONCE)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident STATUS_LINE_SAYS_EACH_ONCE holds all nine findings, in place of the three other names the findings proposed",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules and for a check against duplicates; FR-003 leaves the ident to the placement checklist, which the block applies."
+    },
+    {
+     "id": "D2",
+     "summary": "Nine findings become seven rules, two pairs merged, none ruled out",
+     "class": "within",
+     "why": "Every finding is documented; merging a pair that states one rule is the duplicate check the GM asked for."
+    },
+    {
+     "id": "D3",
+     "summary": "Kept apart from STATUS_SEGMENT_KEPT and POOL_TREES_KEPT_BUSY; who edits the template is pointed to at COORDINATOR_ONLY_ORCHESTRATES.other_writes",
+     "class": "within",
+     "why": "Placement by the checklist (FR-003); pointing to an existing rule avoids a duplicate."
+    },
+    {
+     "id": "D4",
+     "summary": "Rules state today's code where it moved on after the finding's date",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 says the same."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons come from named request files and plan sections; an unrecorded one is said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D6",
+     "summary": "Cited in the carrying Rust comments, two documents and 30 tests; the files' other tests are listed in ident.json with why",
+     "class": "within",
+     "why": "FR-005; tests that assert no rule of the ident do not carry it."
+    },
+    {
+     "id": "D7",
+     "summary": "No citation inside docs/settings/status-line.jinja; the index beside it carries it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The template carries the line's words, so FR-005 read alone reaches it. But FR-005 asks for a citation in the form process-idents.md gives, the block says the checker has no such kind of file, and adding one changes a tool's behavior, which FR-006 bars. The purpose holds: the index beside the template and the Rust that fills it are cited, and 9 of the 10 recorded template commits also changed a .rs file. That an edit counts as code a light tree does not compile is convenience and carries no weight here. The checker claim is taken from the block, not checked, as the bundle bars reading the repository."
+    },
+    {
+     "id": "D8",
+     "summary": "The status-builders-active.md line on marks by kind is brought to the one sum",
+     "class": "within",
+     "why": "A document corrected to the current state; no tool changes (FR-006)."
+    },
+    {
+     "id": "D9",
+     "summary": "LIVE_S and TAIL stay PROCESS: GUESS",
+     "class": "within",
+     "why": "Neither is said to be one of the nine findings; leaving an unsourced value marked a guess agrees with FR-004."
+    },
+    {
+     "id": "D10",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006 as written."
     }
    ]
   }

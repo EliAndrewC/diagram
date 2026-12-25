@@ -206,6 +206,7 @@ fn a_hold_stands_from_a_whole_poll_after_its_time() {
 
 // The correctness tier's runner builds the lane's tree's tool under the tree's lock, so both stages can see its one rebuild.
 // Promotion's phrase says it, and validation's only where promotion's does not.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.said_once.
 #[test]
 fn the_tier_s_runner_s_rebuild_under_the_tree_s_lock_is_said_by_promotion_alone() {
     let dir = repo("lane-segment-tree-hold-once");

@@ -59,6 +59,7 @@ fn now(root: &Path) -> usize {
 }
 
 // An in-process builder has the session's own process and none in its tree, so it is known by its lines, which carry its tree.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed.
 #[test]
 fn a_held_tree_is_active_by_a_recent_line_carrying_it() {
     let dir = repo("lane-segment-active-tree");
@@ -87,6 +88,7 @@ fn a_held_tree_is_active_by_a_recent_line_carrying_it() {
 }
 
 // Only a `claude` process makes a tree active. Another process left in the tree of a stopped builder does not.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed.
 #[test]
 fn a_held_tree_is_active_where_a_live_claude_works_in_it() {
     let dir = repo("lane-segment-active-cwd");
@@ -236,6 +238,7 @@ fn the_knob_moves_how_long_a_question_stands_before_it_is_named() {
 
 // A tree whose restart is under review, or whose review ruled STOP, has no builder in it, so it is named and not counted; else
 // more builders would be shown than are at work.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed.
 #[test]
 fn a_tree_under_restart_review_or_held_idle_is_named_not_counted() {
     let dir = repo("lane-segment-active-restart");

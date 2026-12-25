@@ -26,6 +26,7 @@ fn read(lines: &[Value]) -> Option<String> {
     .map(str::to_owned)
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.since_first_entry.
 #[test]
 fn a_red_run_then_a_re_snapshot_keeps_the_first_entry() {
     // frozen, red, and frozen again twice with one change more each time
@@ -39,6 +40,7 @@ fn a_red_run_then_a_re_snapshot_keeps_the_first_entry() {
     assert_eq!(read(&lines).as_deref(), Some("2026-12-21T14:00:30Z"));
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.since_first_entry.
 #[test]
 fn an_ejected_change_enters_again_when_it_next_promotes() {
     // `a` ejected: its 14:00 entry is gone, its next entry 15:36; `b` came in at 15:00 and was never ejected
@@ -59,6 +61,7 @@ fn an_ejected_change_enters_again_when_it_next_promotes() {
     assert_eq!(read(&lines).as_deref(), Some("2026-12-21T15:36:00Z"));
 }
 
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.since_first_entry.
 #[test]
 fn a_set_with_no_entry_standing_reads_its_own_time() {
     // every change ejected after the set froze (its re-check to come), and a line with no `utc` naming none

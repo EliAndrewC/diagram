@@ -31,6 +31,10 @@
     }
   ],
   "named_by": [
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/CLAUDE.md",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "rust/gate/crates/lane/src/segment/active.rs",
     "rust/gate/crates/lane/src/segment/kept.rs",
     "rust/gate/crates/lane/src/segment/tests/active.rs",
