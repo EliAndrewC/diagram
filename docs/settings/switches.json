@@ -36,10 +36,10 @@
     "utc": "2026-12-24T14:58:26Z"
   },
   "builders-light": {
-    "state": "9",
-    "why": "511 T23: the count the session's launcher ran the documents' and measurements' builders at since 2026-12-22, put on the record as the environment variable that held it goes",
-    "who": "511 T23's builder",
-    "utc": "2026-12-23T14:30:00Z"
+    "state": "17",
+    "why": "the GM, 2026-12-24 11:46 PM ET: research is nearly done, so documentation runs wider",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-25T04:47:46Z"
   },
   "lane-dispatch": {
     "state": "runner",
