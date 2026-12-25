@@ -28,3 +28,8 @@ is a check with the remedy in its message, and the remedy is a shape that lets a
 - `repeating_list_derived`: repeated information does not shrink by being divided, and excusing it keeps the copy. The page named
   on the card owns this rule and its limits; it is named here because the length check is where such a list is usually met. The
   check cannot tell one: it refuses the file, and its message says which of the three ways applies.
+- `crowded_directory_refused`: past a certain count a shell glob over one flat folder (`grep x dir/*`) no longer fits on a command
+  line and fails with "Argument list too long", near 25,000 files at this tree's path lengths. The check fires long before
+  that, while a split is still cheap. 5,000 is a GUESS, a fifth of that wall, with no measurement behind it. What a file holds makes no
+  difference to a glob, so nothing is left out but git's own folder, other worktrees and `node_modules`. A reader that lists one level would
+  silently miss what a split moved down, hence the recursive search. Only the whole-tree check asks it, not its `--delta` form.

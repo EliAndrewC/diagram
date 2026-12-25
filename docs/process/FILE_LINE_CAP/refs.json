@@ -27,6 +27,18 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.crowded_directory_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.crowded_directory_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.crowded_directory_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
       "citation": "// PROCESS: FILE_LINE_CAP.every_language_read"
     },
     {
@@ -114,6 +126,10 @@
     {
       "file": "docs/process/FILE_LINE_CAP/CLAUDE.md",
       "name": "docs/guidance/engine/rust-code.md"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "S1327"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
@@ -227,6 +243,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "rule": "FILE_LINE_CAP.crowded_directory_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
       "rule": "FILE_LINE_CAP.every_language_read"
     },
     {
@@ -248,6 +268,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
       "rule": "FILE_LINE_CAP.split_never_trimmed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
+      "rule": "FILE_LINE_CAP.crowded_directory_refused"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale/tests.rs",

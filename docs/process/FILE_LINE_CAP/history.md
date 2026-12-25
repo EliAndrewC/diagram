@@ -67,3 +67,12 @@
   name, and `#![`, which opens a Rust file's attribute, is not a `#!` line. No file in the tree is newly refused.
 - **Rejected**: `.pl` and `.bash` added to the list alone: the next unlisted language would pass unread again.
 - **Reopens**: a file that is data or a document, with an extension not among the ten, is refused for its length.
+
+## The directory ceiling takes its rule here (2026-12-25, S1327)
+
+- **Weighed**: a rule of this decision, against a decision of its own, for the ceiling the check has held since 2026-10-02
+  (bdd0135b1f), which no decision stated.
+- **Taken**: `crowded_directory_refused`, here: one check asks both limits in one run, and the remedy is the same, a split
+  into directories. `MAX_DIR_FILES` stays 5,000, and what is refused does not change.
+- **Rejected**: a decision of its own: its card would name this check, its places and its audit entry over again for one rule.
+- **Reopens**: a directory is refused whose files carry no key to split it by, or a glob fails on a folder under 5,000 files.

@@ -140,6 +140,7 @@ fn the_refusal_says_split_to_about_two_thirds_never_trim_and_states_no_duration(
     }
 }
 
+// Asserts FILE_LINE_CAP.crowded_directory_refused.
 #[test]
 fn the_ceiling_fires_past_the_limit_and_counts_each_file_in_its_own_directory() {
     let dir = scratch("dirs");
@@ -167,6 +168,7 @@ fn the_ceiling_fires_past_the_limit_and_counts_each_file_in_its_own_directory() 
     );
 }
 
+// Asserts FILE_LINE_CAP.crowded_directory_refused.
 #[test]
 fn a_crowded_directory_fails_the_check() {
     let dir = scratch("crowded");

@@ -42,12 +42,14 @@ const SKIP_PARTS: [&str; 6] = [
     "__pycache__",
     "node_modules",
 ];
+// PROCESS: FILE_LINE_CAP.crowded_directory_refused
 const MAX_DIR_FILES: usize = 5000;
 const DIR_SKIP_PARTS: [&str; 3] = [WORKTREES, ".git", "node_modules"];
 // PROCESS: FILE_LINE_CAP.split_into_directory
 // PROCESS: FILE_LINE_CAP.split_never_trimmed
 // PROCESS: FILE_LINE_CAP.repeating_list_derived
 const GUIDANCE: &str = "\n  Each file above is past the ~1,000-line bar (docs/process/FILE_LINE_CAP/). The clone\n  doing this work splits it before the work can merge - that is the rule the GM gated on\n  2026-08-31, and it is not deferrable to a later pass.\n\n  SPLIT IT - NEVER TRIM IT TO JUST UNDER THE BAR (the GM, 2026-10-21, feature 405 T53): folding or\n  cutting lines to land at 1,000 leaves the file at the bar, and the next edit pays again.\n\n  THE PRESCRIBED SHAPE: the file becomes a DIRECTORY-MODULE - `hamletgen/ways.py` becomes\n  `hamletgen/ways/` with sub-modules of about 666 lines each (2/3 of the bar, a guideline,\n  not a check), its `__init__.py` re-exporting every name importers used, so no importer changes -\n  carrying a CLAUDE.md that indexes them with a \"look here when\" line each, so a future session\n  loads only the part it needs. A `.rs` file splits the same way: `ways.rs` becomes `ways/` with a `mod.rs`\n  (or `ways.rs` beside the folder) declaring its sub-modules and `pub use`-ing what callers named.\n  A shell suite keeps its fixture and its runner and sources its cases from helpers beside it\n  (`tests/hooks/sync-with-main-cases.land.sh` is one); a Makefile includes `.mk` files.\n\n  Read, in this order:\n    - docs/process/FILE_LINE_CAP/ (the rule and both carve-outs)\n    - CLAUDE.md, \"Verification and iteration\" (the operational mirror)\n    - the deleted engine's structures/ package - a worked exemplar (git history): its\n      __init__.py composes the sub-mixins back into the one class its caller imports, and its\n      CLAUDE.md is the index format. Seventeen more packages in this tree follow it.\n\n  TWO CARVE-OUTS, before you split:\n    - ORDERED DATA: one cohesive ordered dataset whose row order IS the execution\n      contract may stay large - say so in the first 40 lines with `FILE_SIZE_OK: <reason>`,\n      at least 40 characters. `make audit` lists every file that takes this.\n    - A DERIVED ROSTER (docs/guidance/engine/rust-code.md): if the bulk restates what code elsewhere already declares,\n      splitting is the WRONG fix - duplicated information does not shrink by being divided.\n      Derive the surface instead (feature 027 took 3,148 lines to 63 that way).\n";
+// PROCESS: FILE_LINE_CAP.crowded_directory_refused
 const DIR_GUIDANCE: &str = "\n  Each directory above holds more than 5,000 files of its own. Split it into subdirectories by a\n  key the files already carry - a month for a log (the run records' `run-log/<YYYY-MM>/`, the worked example), a leading\n  number range or a kind for content - and make every reader search recursively, so nothing written in the old\n  layout is lost. A shell glob over one flat folder fails outright near 25,000 files (\"Argument list too long\").\n";
 
 // Raw lines, as `wc -l` and `nl -b a` count them, which is what the bar means: a last line with no newline counts.
@@ -156,6 +158,7 @@ fn dir_counts(root: &Path) -> BTreeMap<String, usize> {
     counts
 }
 
+// PROCESS: FILE_LINE_CAP.crowded_directory_refused
 // Largest first, a tie by name.
 fn crowded(root: &Path, limit: usize) -> Vec<(String, usize)> {
     let mut found: Vec<(String, usize)> = dir_counts(root)

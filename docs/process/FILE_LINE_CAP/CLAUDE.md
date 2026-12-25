@@ -1,4 +1,4 @@
-No source file stands past 1,000 raw lines: a longer one is split into a directory with an index of its parts
+No source file stands past 1,000 raw lines and no directory past 5,000 files of its own: either is split
 
 - `over_bar_refused`: a source file of more than 1,000 raw lines fails `l7r-gate check file-scale`, in `make quick`, in the gate's
   `make static` and at every push to main. 1,000 passes, 1,001 fails. The refusal names each file and prints how to split it.
@@ -13,3 +13,6 @@ No source file stands past 1,000 raw lines: a longer one is split into a directo
   `FILE_SIZE_OK: <reason>` in the file's first 40 lines, the reason 40 characters or more. `make audit` lists each file that takes it.
 - `repeating_list_derived`: a list that only repeats what the code declares is neither split nor excused. Derive it:
   `docs/guidance/engine/rust-code.md`, "A list that repeats the code is derived from it".
+- `crowded_directory_refused`: a directory with more than 5,000 files of its own fails the same check; a subdirectory's files count
+  as its own, and `specs/` and data count here. Split it by a key its files carry, a month or a kind, and make each reader search
+  recursively. It has no escape.
