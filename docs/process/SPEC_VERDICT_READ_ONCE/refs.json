@@ -83,6 +83,7 @@
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/history.md",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
+    "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
     "docs/process/audits/citation-trials/524-T59.md",
     "docs/process/claims-blocks.json",
@@ -205,6 +206,10 @@
     {
       "file": ".claude/agents/spec-amend.md",
       "rule": "SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "rule": "SPEC_VERDICT_READ_ONCE.one_reader"
     },
     {
       "file": "docs/process/claims-index.json",

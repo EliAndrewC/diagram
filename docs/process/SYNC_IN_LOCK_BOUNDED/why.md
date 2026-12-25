@@ -14,15 +14,17 @@ tree needs of a sync is its own base, which neither the lock nor the render give
   agents and hooks read the main checkout, and a stale one shows no sign of it.
   - The edit hook's sync has a shorter wait because the hook ends the whole sync at 25 s and then refuses the edit as standing on a
     stale base: its fetch (10 s) and its lock wait (5 s) must both end inside that, with room for the merge. The 5 s is a GUESS,
-    past which 2 of 1,117 hook lock steps ran. A test holds the two waits and 10 s for the other steps within the 25. The 25 s is
-    `stale_base_synced_first`'s.
+    past which 2 of 1,117 hook lock steps ran. A test holds the two waits and 10 s for the other steps within the 25. That 10 s is
+    a GUESS: the other steps passed it in 25 of 1,118 hook runs, and such a run with both waits at their full length is ended at 25 s
+    and its edit refused. The 25 s is `stale_base_synced_first`'s.
 - `diverged_checkout_stops`: the main checkout is a mirror and nobody's workspace, so a commit GitHub's main lacks was made there by
   hand. The refresh reports it and repairs nothing, because the checkout's working tree may be the only copy of that work, and another
   session cannot know whose it is. It covers a checkout that has diverged and one merely ahead, which a fast-forward alone would pass
   as up to date. It is asked only where the checkout is refreshed, so a `sync-in` that gave up on the lock does not reach it.
 - `render_detached`: a render holds the lock for the whole of its drawing, and the caller needs none of what it draws. One runner at
   a time, with a lock of its own (`.render-sync.running`), since a second would only wait for the first and find every map drawn;
-  it draws again when main's tip moved under it, so the later sync that found it running loses nothing. A tip moved between its
+  it draws again when main's tip moved under it, so the later sync that found it running loses nothing. A render that failed is
+  tried again by the next push or `sync-in`. A tip moved between its
   last look and its end waits for the next push or `sync-in`. With no terminal to fail on, it writes its outcome to
   `.render-sync.status`, beside its output, `.render-sync.log`, both under `/diagram/.worktrees/`. The rule covers renders a sync or
   a push starts; one asked for by hand stays in the foreground, since its caller asked for the render itself.
@@ -38,14 +40,16 @@ tree needs of a sync is its own base, which neither the lock nor the render give
   coordinator's tree is left, which takes `develop` where it files and where it edits, so a prompt's sync held the GM's message for
   work nothing waited on. It covers the prompt alone; an edit still syncs first, by `stale_base_synced_first`.
 - `hook_fetch_bounded`: an edit waits on this fetch, and GitHub's answer is not this project's to bound otherwise. The coordinator's
-  tree under the staged tiers takes `develop`, a branch of the shared repository, so it has nothing to ask GitHub for. Another tree
-  takes main, so it asks; the `origin/main` at hand is what the last push here left, near enough to go on with. The 10 s is a GUESS,
-  above every hook fetch that ended by itself but one (290 fetches, 0.26 s at the median). A fetch that fails at once is treated as
-  one cut, with git's reason in the NOTE. A run by hand is not bounded: its caller asked for main as it stands and can end it.
+  tree under the staged tiers takes `develop`, a branch of the shared repository, so it has nothing to ask GitHub for. At any other
+  setting that tree takes main, so it asks. The edit hook syncs no other tree. The `origin/main` at hand is what the last push here
+  left, near enough to go on with. The 10 s is a GUESS, above every hook fetch that ended by itself but one (290 fetches, 0.26 s at
+  the median). A fetch that fails at once is treated as one cut, with git's reason in the NOTE. A run by hand is not bounded: its
+  caller asked for main as it stands and can end it.
 - `hook_builds_no_gate`: the hook asks the gate where the trees are and whether a make runs, and an old binary answers those as well
-  as a new one. Building one can wait behind every builder's compile, past any bound the hook has. It covers each query the sync
-  makes in the hook's run, those of the scripts it calls among them, and the hook's own before it. The render runner a sync starts is
-  outside it: nothing waits on that, so it builds what it needs. A run by hand is outside it too, since its caller can wait or end it.
+  as a new one. Building one can wait behind every builder's compile, past any bound the hook has. With no binary the sync cannot
+  learn which tree it runs in, so it stops, and the edit is refused as on a stale base. It covers each query the sync makes in the
+  hook's run, those of the scripts it calls among them, and the hook's own before it. The render runner a sync starts is outside it:
+  nothing waits on that, so it builds what it needs. A run by hand is outside it too, since its caller can wait or end it.
 - `staged_tree_takes_develop`: the coordinator's tree files onto `staging`, and the tools and builders start from `develop`. A merge of
   main straight into it gives it commits `staging` lacks, and then `make file-staged` and the lane's handouts stop; main reaches
   it through `develop` instead, by the promotion's integrate step. The sync and the edit hook must agree on the base, or the hook
@@ -55,9 +59,10 @@ tree needs of a sync is its own base, which neither the lock nor the render give
   skipped, so the hook runs it. The sync is a merge the hook can do itself, so it refuses only where that fails. The 25 s is a GUESS
   with no source giving its basis; past it the sync is ended and the edit refused. Uncommitted work marks a tree as mid-task, and a
   merge into it could disturb that work, so it is left alone. A merge under a running make would change the files it is reading, so
-  that waits as well. Builders' trees are outside it: the pool sets each on its base when it is handed out. Where the base is main and
-  the main checkout holds a commit `origin/main` lacks, the edit is refused with no sync, which could not mend it
-  (`diverged_checkout_stops`).
+  that waits as well. Builders' trees are outside it: the pool sets each on its base when it is handed out. It reads the three editing
+  tools, a subagent's calls as the session's own; a shell command that writes a file starts no sync, and why it stops there is
+  unexplained. Where the base is main and the main checkout holds a commit `origin/main` lacks, the edit is refused with no sync,
+  which could not mend it (`diverged_checkout_stops`).
 - `settings_not_checked`: the settings live in one git config every tree shares and do not change between runs, so they are set once,
   where the container or a tree is made. They are asked for only by a run that stops, since a missing one may be why. A stopped
   `sync-in`, `push` or `done` asks for six, on the main checkout: `user.name`, `user.email`, `receive.denyCurrentBranch`,

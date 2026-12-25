@@ -3,7 +3,7 @@
   "summary": "An estimate in hours of the work left lists the pieces that remain",
   "values": [],
   "triggers": [
-    {"kind": "event", "case": "an estimate that passed with its list and still left out a step of the plan; or more than half of the last 10 holds on a range that was not of work left (a GUESS)"}
+    {"kind": "event", "case": "an estimate that passed with its list and still left out a step of the plan; or wrong holds, on a range that was not of work left, in the span of more than 4% of the last 50 landed tasks (a GUESS; a bound, each hold taken as a task of its own)"}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs holds the session's Stop over the final message"}

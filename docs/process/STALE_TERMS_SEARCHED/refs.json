@@ -80,6 +80,7 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
+    "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/history.md",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
@@ -207,6 +208,14 @@
     {
       "file": "Makefile",
       "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "rule": "STALE_TERMS_SEARCHED.criterion_left_behind"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "rule": "STALE_TERMS_SEARCHED.reason_passes"
     },
     {
       "file": "docs/process/claims-index.json",

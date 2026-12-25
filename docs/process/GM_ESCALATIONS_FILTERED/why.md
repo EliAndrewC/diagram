@@ -25,11 +25,12 @@ ask for the words, older rows having been written before.
 
 `question_filtered` is needed beside the review's rule because questions reached the GM with no review behind them. It reads the final
 message's own lines, outside code, quotations and `>` lines, for an ask's words or a `?` line that names him or the session. On an
-independently labeled sample it caught 9 of 11 asks with no false alarm in 89 messages: a missed one costs what it did before, a
-false one a filter pass. A statement is no ask: that nothing waits on him, a count of the minutes spent waiting, a list's heading,
-a checklist's own questions, a report of an ask, or a request that he finish a message that cut off. That a kept
-question must then be named to him is `docs/process/GM_REVIEW_AFTER_LANDING/`'s; named in the turn of its filter, it meets both. Where the refused line puts nothing to him, the session goes on and says nothing of it
-to him. The code falls short of the card here: while a review is armed, out or already refused for, no question or offer is read.
+independently labeled sample it caught 9 of 11 asks with no false alarm in 89 messages: a missed one costs what it did before, a false
+one a filter pass. A statement is no ask: that nothing waits on him, a count of the minutes spent waiting, an item of a listed
+content, as in a table's row, a checklist's own questions, a report of an ask, or a request that he finish a message that cut off.
+That a kept question must then be named to him is `docs/process/GM_REVIEW_AFTER_LANDING/`'s; named in the turn of its filter, it meets
+both. Where the refused line puts nothing to him, the session goes on and says nothing of it to him. The code falls short of the card
+here: while a review is armed, out or already refused for, no question or offer is read.
 
 `question_filtered` and `offer_significant` ask a filter again for a question or an offer kept before his last message. The code goes past
 the card here: a line that names the id of a kept row (`<feature>#<row>`) passes with no new filter, a question's or an offer's, and the
@@ -50,29 +51,34 @@ makes it twice. It covers what the project has written down: its documents, the 
 research record answers is `MAPS_FOLLOW_RESEARCH_UNASKED.question_cut`'s. It stops at a specific reason to depart, since a document can be stale,
 wrong, or older than a constraint, and he can only judge that where he is told it.
 
-`one_off_owed` reads the whole turn, since a promise is as often said in the middle and not repeated at the end. It reads a short
-list of bookkeeping verbs with a trigger beside them, the one-offs a session defers and drops: file, tag, add, record, write, note,
-update, document, amend, fix, log, raise, rename, remove, delete, and `bring` only as `bring <it> in line`. The list is a GUESS,
-fitted to one day's messages and read against two more. `write` is not read of ledger rows, a task list or a plan, each the next
-step of the work in hand, but is read of a plan's section or a note. The verbs of the work in hand (restart, land, brief, carry,
-run) are never read, since the lane's rule at the Stop and the watchdog's wakes cover that step; nor is what waits on the GM's word,
-since his reply opens the turn that does it. Each line
-put off owes an item of its own, unless an open item already holds it: named by its id, or sharing 3 significant words
-(a GUESS; one promise and its item shared five). `I'll file X` followed in that turn by its filing owes nothing; the other verbs have no
-command that shows them done, so `make stop-pass` is their answer: a command, since a line in the message is read by the GM and was
-written into every one. A job, agent or hand session that runs passes the hold, because its end opens a turn; a shell that only watches
-(`make watchdog`) does not. Only a due item is named, since nothing can be done yet about the
-others; where an item's machine date and the day stated in it disagree, the stated day is honored. An event in words is not seen by the hook, so `make owed` alone lists it. The hour is a GUESS, about a
-landing's gate, the wait most items are owed across. An item whose work a running agent holds passes. When an item may wait on a
-condition is `COORDINATOR_KEPT_AWAKE.wait_for_conditions`.
+`one_off_owed` reads the whole turn, since a promise is as often said in the middle and not repeated at the end. It reads a short list
+of bookkeeping verbs with a trigger beside them, the one-offs a session defers and drops: file, tag, add, record, write, note, update,
+document, amend, fix, log, raise, rename, remove, delete, and `bring` only as `bring <it> in line`. The list is a GUESS, fitted to one
+day's messages and read against two more. `write` is not read of ledger rows, a task list or a plan, each the next step of the work in
+hand, but is read of a plan's section or a note. The verbs of the work in hand (restart, land, brief, carry, run) are never read,
+since the lane's rule at the Stop and the watchdog's wakes cover that step; nor is what waits on the GM's word, since his reply opens
+the turn that does it. Each line put off owes an item of its own, unless an open item already holds it: named by its id, or sharing 3
+significant words (a GUESS; one promise and its item shared five). `I'll file X` followed in that turn by its filing owes nothing; the
+other verbs have no command that shows them done, so `make stop-pass` is their answer, for the lines the hold named and no others. A
+message with a line that starts `OWED_OK:` or `UNFILED_OK:`, which once answered these holds, is refused once a session: leave the
+line out, and answer a hold that still stands by the command it names. A job, agent or hand session that runs passes the hold, because
+its end opens a turn; a shell that only watches (`make watchdog`) does not. Only a due item is named, since nothing can be done yet
+about the others; a due one that cannot be done yet is left open, and the next Stop passes until the hour is up; where an item's
+machine date and the day stated in it disagree, the stated day is honored. An event in words is not seen by the hook, so `make owed`
+alone lists it. The hour is a GUESS, about a landing's gate, the wait most items are owed across. An item whose work a running agent
+holds passes. When an item may wait on a condition is `COORDINATOR_KEPT_AWAKE.wait_for_conditions`.
 
 `standing_change_ruled` asks a check, because a promise nothing enforces is forgotten, and the check rules which promises deserve
-enforcement: the ruling is that a guard already holds it, that a named one is extended, that a task is filed (and ranked `[bugfix]`, so that it does not wait for days), or that nothing should. It stays open
-across turns until ruled. The hold matches no wording, so one recorded ruling ends it for every promise then open. A Stop passes while the check is out, for 10 minutes (a GUESS, about five times its longest run found,
-110 s), and is then held until it is sent again. A ruling recorded with no check dispatched counts for nothing, only the check's own
-being a judgment. The escape is for a line that promises no change, as one describing a rule that stands.
+enforcement: the ruling is that a guard already holds it, that a named one is extended, that a task is filed (and ranked `[bugfix]`,
+so that it does not wait for days), or that nothing should. It stays open across turns until ruled. The hold reads a ruling by its
+time and matches no wording, so it cannot tell which promise a ruling was for. A Stop passes while the check is out, for 10 minutes (a
+GUESS, about five times its longest run found, 110 s), and is then held until it is sent again. A ruling recorded with no check
+dispatched counts for nothing, only the check's own being a judgment. The escape is for a line that promises no change, as one
+describing a rule that stands.
 
-`lapse_mended` reads with a model because a fault is admitted in any words. It speaks after the turn because a read takes some seconds and
-the GM has the message by then: what it buys is that the fix follows at once, unasked. It is kept to the session's own lapses, where most
-holds were right when measured. The model is told to pass a message where it doubts, and how many lapses it passes was not measured. A
-read that fails holds nothing and leaves a `failed-open` row in the guard log. A message written again after a refused Stop is not read.
+`lapse_mended` reads with a model because a fault is admitted in any words. It speaks after the turn because a read takes some seconds
+and the GM has the message by then: what it buys is that the fix follows at once, unasked. It is kept to the session's own lapses,
+where 7 of 11 holds were right over one week's 488 messages, and 4 of 5 over the 255 before (measured 2026-12-24). The model is told
+to pass a message where it doubts, and how many lapses it passes was not measured. A read that fails holds nothing and leaves a
+`failed-open` row in the guard log. A message written again after a refused Stop is not read: the GM's words are looked for only back
+to the final message before it. Why it stops there is unexplained. It has no escape because it holds nothing back.

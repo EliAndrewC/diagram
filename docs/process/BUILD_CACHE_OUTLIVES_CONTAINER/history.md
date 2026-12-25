@@ -7,8 +7,8 @@
 
 ## The tool builds beside it (2026-12-17, commit `d7685a5be3`; 489 T01)
 
-- **Weighed**: the tool builds, 2.1 GB that day, left on the container's disk; the cache paths changed in the repository; or a second mount.
-  Two sessions weighed it in messages to each other. The commit names the GM, and no words of his on it were found.
+- **Weighed**: the tool builds, 1.7 GB that day (489 T01), left on the container's disk; the cache paths changed in the repository; or
+  a second mount. Two sessions weighed it in messages to each other. The commit names the GM, and no words of his on it were found.
 - **Rejected**: changing the paths: they are written out in the Makefile, a script and several guards, and a change would miss some.
 - **Taken**: the second mount, `.tools-cache` (`caches_on_host_mount`); 489 T01 added its line to `.gitignore`.
 - **Reopens**: as above, for the tool builds.
@@ -21,8 +21,8 @@
 - **Rejected**: `BUILDER_TREES_FROM_POOL`: it keeps a tree's cache from one builder to the next, inside one container.
 - **Rejected**: `TOOL_BUILD_SHARED_BY_CONTENT`: it says when a tool is compiled and which tree takes it, wherever the builds lie.
 - **Rejected**: `CONTAINER_MISSING_PROGRAM_SUDO`: it is about a program to install, and a build is not installed.
-- **Taken**: this ident, one rule, as the mounts stand; nothing about them changed. The tool
-  builds' folder was missing at the first run and made, empty, two hours later; what is left is filed as 527 T80.
+- **Taken**: this ident, one rule, as the mounts stand; nothing about them changed. The tool builds' missing
+  mount (`why.md`) is 527 T80's.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T06-41-18Z/` - the cargo cache mounted, with files older than the container; the tool builds not
     mounted, their folder missing, none older.

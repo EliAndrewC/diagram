@@ -227,6 +227,10 @@
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "481 T10"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
       "name": "494 T45"
     },
     {
@@ -252,6 +256,14 @@
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
       "name": "500 T92"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "524 T59"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "526 T48"
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",

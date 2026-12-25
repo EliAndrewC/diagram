@@ -2,11 +2,12 @@
 
 - **Weighed**: a session's promise to name the unfiled steps in its estimates, after a week of the same range; the independent check ruled
   that a guard must hold it. Then what counts as an estimate, and which list answers it.
-- **Rejected**: any list in the message as the answer: one of the work landed that day says nothing of what is left.
+- **Rejected**: any list in the message as the answer: the task asked for one of the remaining pieces, naming the plan steps no task box
+  covers.
 - **Rejected**: ranges of days or weeks, which the task did not name.
 - **Taken**: `hour_range_held` with its escape, `remaining_pieces_listed` and `time_left_only`.
-- **Reopens**: an estimate that passed with its list and still left out a step of the plan; or more than half of the last 10 holds on a range
-  that was not of work left (a GUESS).
+- **Reopens**: an estimate that passed with its list and still left out a step of the plan; or wrong holds, on a range that was not of
+  work left, in the span of more than 4% of the last 50 landed tasks (a GUESS; a bound, each hold taken as a task of its own).
 
 ## A lead-in must name what remains (2026-12-05, 470 T125)
 

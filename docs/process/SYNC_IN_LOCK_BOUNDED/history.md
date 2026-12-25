@@ -1,3 +1,12 @@
+## 2026-08-30: a stray commit in the main checkout stops the refresh (feature 169 FR-005; feature 130 FR-030)
+
+- **Weighed**: feature 130 had the refresh stop where it could not fast-forward. A checkout merely ahead of GitHub's main passes a
+  fast-forward, so twice that day a sync reported success while every clean tree was refused as stale (169's `research.md`, R5). To
+  report the commit, or to repair the checkout.
+- **Taken**: `diverged_checkout_stops`: the refresh asks that the checkout's commit be on `origin/main`, and reports.
+- **Rejected**: a repair: the checkout's working tree may be the only copy of the work, and another session cannot know whose it is.
+- **Reopens**: unexplained: 169's FR-005 and its R5 name nothing.
+
 ## 2026-10-02: the prompt hook's sync bounded (commit 8da94f7ad4, no feature or task recorded)
 
 - **Weighed**: the prompt hook's sync, bounded at 60 s by its hook, drew main's renders in the foreground under the shared lock,
@@ -10,7 +19,7 @@
 ## 2026-10-20: a landing returns before its render (feature 405 T35, plan D7)
 
 - **Weighed**: a landing's `done` drew main's renders in the foreground; one push took 2.5 min, most of it four maps other sessions
-  had changed. The GM browses main's renders, so a landing must still start one.
+  had changed (405's `landing-analysis.md`). The GM browses main's renders, so a landing must still start one (T35's plan section).
 - **Taken**: `render_detached` for `done` too, by the runner the prompt hook had. `render-sync` by hand stays in the foreground.
 - **Reopens**: unexplained: 405 T35 and its plan's D7 name nothing.
 
@@ -27,7 +36,8 @@
 - **Weighed**: the main checkout stood at one commit for about 8 hours while main moved three times by direct pushes, which
   refreshed nothing, and the prompt's sync did not refresh it either and said nothing; agents and hooks read a stale tree.
 - **Taken**: `push_refreshes_checkout`, the direct route of 461 T232 through `sync-with-main.sh mirror`; and the NOTE of
-  `lock_wait_bounded`.
+  `lock_wait_bounded`. 464 T106 asked for every push to main, a plain `git push` among them, which had caused the incident; that push
+  was left out, and no source gives the reason.
 - **Reopens**: unexplained: 464 T106 and 461 T232 name nothing.
 
 ## 2026-12-18: no hook waits on GitHub in full (feature 494 T45)
@@ -49,8 +59,7 @@
   asked for a prompt's run made cheaper; the GM asked, in 494 T93's words, that it go. Each thing that leaned on it was given a home
   or shown to need none (494's plan section T93), but for one: the main checkout's refresh after a plain `git push` to main lost
   the prompt's sync, and no source weighs that loss.
-- **Taken**: `prompt_syncs_nothing`; and `settings_not_checked`, the GM's question in the same request, the settings set by
-  `make git-settings` at the container's setup and where a tree is made.
+- **Taken**: `prompt_syncs_nothing`; and `settings_not_checked`, the GM's question in the same request.
 - **Rejected**: a report of missing settings at every run: it is the check the GM asked to end, so a run that stops asks alone.
 - **Reopens**: `prompt_syncs_nothing`, where edits are refused on a stale base often: past 2 of the last 50 landed tasks (4%, a
   GUESS), each refusal taken as a task of its own, so an upper bound; for `settings_not_checked` unexplained: 494 T93 names nothing.
@@ -67,6 +76,15 @@
   - `measurements/results/2026-12-22T05-24-01Z/`: the step log of every `sync-in` since 2026-12-08T14:12Z. Lock step: 1,117 hook
     runs, median 0.037 s, longest 30.102 s; 66 by hand, longest 0.379 s. Fetch: 704 hook runs that ended, median 0.276 s, longest
     59.235 s, before the bound; 66 by hand, longest 37.931 s. Since the prompt's last sync, 2026-12-20T04:08Z: no hook run, 4 by hand.
+
+## 2026-12-22: the row's two other rules left to their owners (feature 500 T50)
+
+- **Weighed**: the guard-table row this decision was made from also held one reading of a spec's verdict and the search for a success
+  criterion left behind. 481 T10 had put the whole row in three decisions' directories.
+- **Taken**: the sync's rules alone. The verdict's is `SPEC_VERDICT_READ_ONCE.one_reader` (524 T59); the criterion's is
+  `STALE_TERMS_SEARCHED.criterion_left_behind`, its escape `STALE_TERMS_SEARCHED.reason_passes` (526 T48). 500 T50 left both out without
+  saying so, and no source of that day gives its reason.
+- **Reopens**: either owner's directory found without its rule.
 
 ## Where the code and the text disagreed at the close-out (500 T50, drift run 1)
 
@@ -86,8 +104,7 @@
 
 - **Weighed**: the edit hook gave its whole sync 25 s while the lock wait inside it alone was 30 s, after a fetch of up to 10 s, so a
   lock held long ended the sync and refused a good edit, against `lock_wait_bounded`.
-- **Taken**: `lock_wait_bounded` with `SYNC_HOOK_LOCK_WAIT`, 5 s, a GUESS, for the edit hook's sync; a run by hand keeps the 30 s. A test
-  holds the hook's two waits, and 10 s for its other steps, within the 25 s.
+- **Taken**: `lock_wait_bounded` with `SYNC_HOOK_LOCK_WAIT`, 5 s, a GUESS, for the edit hook's sync; a run by hand keeps the 30 s. 
 - **Rejected**: the hook's bound raised past the waits' sum: an edit would wait up to 30 s for a refresh its tree does not need.
 - **Reopens**: the 5 s, where the hook's syncs give up on the lock often: past 2 of the last 50 landed tasks (4%, a GUESS), each hook
   run whose mirror step reached it taken as a task of its own, so an upper bound.
@@ -99,9 +116,9 @@
 
 - **Weighed**: an owner for three behaviors the sync's code explained in comments alone. The edit's sync dates from 2026-07-21 (commit
   69c91d5b68, a refusal alone) and from feature 212 (commit 1571a196ca, the sync run by the hook within 25 s). The staged tree's base
-  dates from 463 T100, which had the tree take `develop` after main, and 477 T452, which ended its taking main after such a merge
-  stopped every filing. The hook's gate queries were kept from building by 477 T184, T188 and T189, after a stale gate was rebuilt
-  behind a held build slot, past the hook's bound.
+  dates from 463 T100, which asked which base the tree takes and whose commit a3b60b741f chose `develop` after main, and 477 T452,
+  which ended its taking main after such a merge stopped every filing. The hook's gate queries were kept from building by 477 T184,
+  T188 and T189, because a stale gate could be rebuilt behind a held build slot, past the hook's bound.
 - **Taken**: `stale_base_synced_first`, `staged_tree_takes_develop` and `hook_builds_no_gate`, as the code has them; `SYNC_BOUND_S`, 25 s,
   joins the values unchanged.
 - **Rejected**: an ident of their own: two of them bound or avoid a wait of the same sync, and `hook_fetch_bounded` cannot be read

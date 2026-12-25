@@ -76,7 +76,6 @@
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
-    "docs/process/SYNC_IN_LOCK_BOUNDED/CLAUDE.md",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/guard/shared/base/src/tool.rs",
@@ -190,10 +189,6 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
-    },
-    {
-      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/CLAUDE.md",
-      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
     {
       "file": "rust/guard/shared/base/src/tool.rs",

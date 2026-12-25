@@ -53,10 +53,10 @@
 
 ## A statement is no ask (2026-11-25 to 2026-12-04, 451 T235, T272, T282, T299 and 470 T99)
 
-- **Weighed**: the false alarms borne at a filter pass each, against exceptions for the forms seen: a line saying nothing waits on
-  him (T235), a list's heading (T272), a report of an ask (T282), a figure of the time spent waiting (T299), a checklist's own
-  questions, listed under a lead-in that names the checklist and neither the GM nor the session (T299), a request that he finish a
-  message that cut off (470 T99).
+- **Weighed**: the false alarms borne at a filter pass each, against exceptions for the forms seen: a line saying nothing waits on him
+  (T235), an item of a listed content, as in a table's row (T272), a report of an ask (T282), a figure of the time spent waiting
+  (T299), a checklist's own questions, listed under a lead-in that names the checklist and neither the GM nor the session (T299), a
+  request that he finish a message that cut off (470 T99).
 - **Taken**: `question_filtered` reads each as a statement; over the firings of 2026-11-25 and 26 the false ones fell from 6 of 18 to 1 of
   13 with no true ask lost (T282, T299).
 - **Rejected**: excepting `for you to confirm`, a true ask (T272).
@@ -153,8 +153,8 @@
 - **Weighed**: the card stating what the code does, against what was decided, where the two differ.
 - **Taken**: the decision stands on the card, and two faults of the code are filed: `review_filtered`'s escape taken with no reason (516
   T47), and `question_filtered` and `offer_significant` not read while a review is armed (522 T93). The pass by a kept
-  id, which no ruling allows, is filed too, to be ruled or taken out (523 T39). Four behaviors of the
-  same Stop that no decision records are filed for an owner (522 T94).
+  id, which no ruling allows, is filed too, to be ruled or taken out (523 T39). Two behaviors of the same Stop that no decision records,
+  a held task named once its waits have landed and work said to be under way with nothing running, are filed for an owner (522 T94).
 - **Reopens**: either fault, or the pass by a kept id, ruled to be the intended behavior.
 - **Measurements**:
   - `measurements/results/2026-12-24T08-04-11Z/`: the guard's firings since 2026-12-01.
@@ -168,7 +168,7 @@
 
 ## A lapse admitted with nothing that mends it (2026-12-24, 526 T43)
 
-- **Weighed**: the GM's words (RN-262: "you clearly identified a problem, and then there was no proposed fix for it"). A longer list of words,
+- **Weighed**: the GM's ruling (RN-262, 526 T43's line) that a problem the session names comes with its fix. A longer list of words,
   against a small model reading each message to him; a hold at the Stop, against one from the background check; every fault, against
   the session's own lapses alone; one read, against three that agree.
 - **Taken**: `lapse_mended`. Haiku reads from the background check, three reads agreeing, on the session's own lapses.
@@ -176,7 +176,8 @@
   before the GM by then; the faults of tools and processes, all 3 holds on them wrong (filed as 526 T64); the
   messages of turns the GM did not start, 5 holds in 300 long ones, 2 right at most, and 2 in 300 one-line ones, neither right (filed as 526 T81); one read, which held 30 of
   244 messages, about a third of them rightly, or passed the message the GM named.
-- **Reopens**: most of the holds of a week found wrong, read beside their messages, or a lapse the GM meets that it passed.
+- **Reopens**: holds found wrong, read beside their messages, in the span of more than 10% of the last 50 landed tasks (a GUESS; a
+  bound, each hold taken as a task of its own); or a lapse the GM meets that it passed.
 - **Measurements**:
   - `measurements/results/2026-12-24T20-55-00Z/results.md`: 11 holds in the last week's 488 messages, 7 right; 5 in the 255 before, 4 right.
 
@@ -196,5 +197,6 @@
 - **Rejected**: the line. It stood in 0, 188 and 620 of the 265, 420 and 620 final messages of 12-22, 12-23 and 12-24. The rule's
   replay over each day reads a deferral in 10 of 361, 17 of 574 and 24 of 824. The rule held six Stops from 12-21 to 12-24, each while a
   job or agent ran, and none found work that was forgotten.
-- **Taken**: `one_off_owed` as the card gives it. A message that still carries either line is refused once a session, and told so.
-- **Reopens**: a one-off lost while a job ran, or `make stop-pass` given for more than half of the holds.
+- **Taken**: `one_off_owed` as the card gives it. A message that still carries `OWED_OK:` or `UNFILED_OK:` is refused once a session.
+- **Reopens**: a one-off lost while a job ran, or `make stop-pass RULE=owed` in the span of more than 10% of the last 50 landed tasks (a
+  GUESS; a bound, each pass taken as a task of its own).
