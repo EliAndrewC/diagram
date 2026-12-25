@@ -239,6 +239,8 @@ pub fn render_page(tree: &Path, host: &Host, p: &Page<'_>) -> Result<String, Err
             .collect::<Result<_, _>>()?;
     }
     let wanted = raster_wanted(p.with_raster, vb);
+    // PROCESS: PAGE_PICTURE_AT_LOW_ZOOM.render_alone
+    // PROCESS: PAGE_PICTURE_AT_LOW_ZOOM.no_text_in_picture
     let picture_doc = wanted.then(|| {
         raster::without_text(&wrapped.join("\n").replacen("<svg ", "<svg id=\"map\" ", 1))
     });

@@ -47,6 +47,7 @@ fn kinds(w: &Walk) -> Vec<(String, Kind)> {
 
 // Each folder is classified once by the precedence: a spec, then a program, then an svg in a declared tier, then (legacy only) a
 // manifest; anything else is reported with the fix, never guessed at.
+// Asserts LEGACY_MAPS_FROZEN.tree_decides.
 // Asserts POOL_SHAPE_ASKED_OF_WALK.new_kind_classified.
 #[test]
 fn every_folder_is_classified_by_precedence_and_the_rest_reported() {

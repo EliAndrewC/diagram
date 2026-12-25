@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: POOL_MAPS_CHOSEN_BY_GM.gm_chooses -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "citation": "run, mended or expected to pass. <!-- PROCESS: POOL_MAPS_CHOSEN_BY_GM.request_named -->"
     }
   ],
@@ -29,6 +33,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "POOL_MAPS_CHOSEN_BY_GM.gm_chooses"
+    },
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "POOL_MAPS_CHOSEN_BY_GM.request_named"

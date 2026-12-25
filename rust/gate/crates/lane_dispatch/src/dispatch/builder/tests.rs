@@ -483,6 +483,7 @@ fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone(
     assert_eq!(mend(&common, "lane-130", line).len(), 2);
 }
 
+// Asserts AGENT_OMITS_ROOT_CLAUDE_MD.user_file_left_out.
 #[test]
 fn the_builder_launch_carries_the_prompt_cache_s_flags() {
     // the skills and connectors dropped on every launch; the user CLAUDE.md touched only where it exists

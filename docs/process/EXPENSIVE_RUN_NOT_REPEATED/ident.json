@@ -44,6 +44,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/gate/crates/core/src/logs/tests.rs",
+      "why": "the rest hold the bypass and landing records and the form a record is written in, which this decision does not rule"
+    },
+    {
       "tests": "rust/guard/run_state/src/guards/measure_hooks/tests.rs::status_prints_the_count",
       "why": "the status event's printed count, which no rule holds"
     },

@@ -33,6 +33,7 @@ fn a_map_is_named_by_its_folder_a_file_in_it_or_its_name() {
 
 // The command draws, then serves, each map and says so; a frozen exhibit is FROZEN; an unclassified folder, a name no map bears, a
 // failed map and the cache unwritable each exit 1; no target or a flag is the usage.
+// Asserts FAILED_MAP_STOPS_NO_OTHER.failure_kept.
 #[test]
 fn the_command_says_each_maps_verdict() {
     let mut f = fixture("map-cli");

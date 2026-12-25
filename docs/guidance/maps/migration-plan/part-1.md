@@ -166,6 +166,7 @@ document is deliberately NOT a feature: it outlives all of them.
 3. **A held-out cohort is green.** Fit against one seed range, then measure on a range you never
    developed against. Fitted = seeds you tuned on; held-out = seeds that only ever get measured.
    Without the second number you have memorized the first.
+<!-- PROCESS: LEGACY_MAPS_FROZEN.folder_moves -->
 4. **The frozen legacy pool is untouched on disk.** RETIRED as a byte-identity requirement by the
    2026-08-16 freeze (section 2): legacy gens are never re-run, so engine changes need no flags and
    nothing verifies the deprecated compositions. What remains is the trivial half: nothing in the

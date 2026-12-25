@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/question-lists/task-handling.md",
+      "citation": "<!-- PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart -->"
+    },
+    {
       "file": "rust/gate/crates/core/src/regresses.rs",
       "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.regression_tagged"
     },
@@ -22,6 +26,7 @@
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
+    "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/core/src/regresses.rs",
     "rust/gate/crates/measure_where/src/measure/regressions.rs",
     "rust/gate/crates/measure_where/src/measure/regressions/tests.rs"
@@ -53,6 +58,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/question-lists/task-handling.md",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.kinds_apart"
+    },
     {
       "file": "rust/gate/crates/core/src/regresses.rs",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.regression_tagged"

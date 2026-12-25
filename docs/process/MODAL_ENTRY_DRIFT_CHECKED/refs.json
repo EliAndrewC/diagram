@@ -189,6 +189,10 @@
       "name": "research/contents.json"
     },
     {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/CLAUDE.md",
+      "name": "S1386"
+    },
+    {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
       "name": "docs/process/audits/triage-text-rules.md"
     },

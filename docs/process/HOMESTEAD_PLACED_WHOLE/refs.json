@@ -19,6 +19,10 @@
       "name": "docs/process/approach-checklist.md"
     },
     {
+      "file": "docs/process/HOMESTEAD_PLACED_WHOLE/CLAUDE.md",
+      "name": "rust/phases/src/driver.rs"
+    },
+    {
       "file": "docs/process/HOMESTEAD_PLACED_WHOLE/history.md",
       "name": "rust/phases/src"
     },

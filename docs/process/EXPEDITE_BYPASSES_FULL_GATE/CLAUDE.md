@@ -17,3 +17,5 @@ An urgent fix goes ahead of the queue on its own tests, onto `main` or, where pr
 **Escape**: `EXPEDITE_OK="<reason>"` on the push, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks. It is what opens
 `gate_excused`; one word opens nothing. No check holds the other three rules for `main`. The two for `develop` have no escape: a fix they
 refuse waits for its promotion.
+
+Kept by hand, cited nowhere: `named_expedite`, `own_tests_first` and `gate_owed_after`, by the session that pushes the expedite.

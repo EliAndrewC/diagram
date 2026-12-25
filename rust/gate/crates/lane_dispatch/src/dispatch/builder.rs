@@ -79,6 +79,7 @@ impl Built {
 // (`l7r_lane_facts::builder_brief::AGENT`, whose file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md), its
 // permissions those every lane session runs under. [`send_as`] adds [`super::cache_flags`], which keep the user CLAUDE.md out.
 // The prompt is no argument but the program's input (`super::alone::start`).
+// PROCESS: AGENT_OMITS_ROOT_CLAUDE_MD.user_file_left_out
 #[must_use]
 pub fn command(program: &str) -> Vec<String> {
     [

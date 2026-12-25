@@ -1,7 +1,13 @@
 {
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
-  "citations": [],
+  "citations": [
+    {
+      "file": "docs/guidance/maps/modals.md",
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere -->"
+    }
+  ],
   "named_by": [
+    "docs/guidance/maps/modals.md",
     "l7r/diagram/interactive/page-drawing.md"
   ],
   "names": [
@@ -18,5 +24,14 @@
       "name": "l7r/diagram/interactive/assets/modals"
     }
   ],
-  "rules": []
+  "rules": [
+    {
+      "file": "docs/guidance/maps/modals.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.true_everywhere"
+    },
+    {
+      "file": "l7r/diagram/interactive/page-drawing.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.both_tints_true"
+    }
+  ]
 }

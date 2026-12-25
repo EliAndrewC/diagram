@@ -140,6 +140,7 @@ record, not by running a generator again.
 
 - Every slow map drawing profiled here was *a per-candidate scan of geometry that does not change during the scan*: build the
   blocked ground ONCE and ask it per candidate (`OVERLAP_SCAN_INDEXED_ONCE`; the shapes: `docs/process/performance-checklist.md`).
+<!-- PROCESS: OVERLAP_SCAN_INDEXED_ONCE.check_not_coarsened -->
 - **Maps may ALWAYS change for speed** (GM 2026-09-30: *"They do NOT need to remain identical in output"*; 2026-10-18:
   *"anytime we are trying to make things faster, it's always okay for maps to change, so long as the changes don't violate
   our research findings"*), held to the rules and the research claims, rather than to byte-identity. A slow CHECK is INDEXED, never coarsened. Trust the A/B against HEAD.

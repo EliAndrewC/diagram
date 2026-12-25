@@ -6,6 +6,7 @@
 //
 // Research: plumbing - NONE
 
+// PROCESS: DRAWN_INK_HAS_A_KIND.exempt_by_ruling
 // The not-highlighted ruling: ink that is ruled out of the highlighting, counted under its own key.
 pub const NOT_HIGHLIGHTED: &str = "-";
 
@@ -73,6 +74,7 @@ impl ClsTag {
 mod tests {
     use super::{ClsTag, Key};
 
+    // Asserts DRAWN_INK_HAS_A_KIND.exempt_by_ruling.
     #[test]
     fn a_tag_answers_what_it_is() {
         assert!(ClsTag::key("-").is_ruled_out());

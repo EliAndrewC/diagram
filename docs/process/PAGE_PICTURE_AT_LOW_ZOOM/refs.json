@@ -4,6 +4,7 @@
   "named_by": [
     "l7r/diagram/interactive/page-drawing.md",
     "rust/mode_a/src/page/merge.rs",
+    "rust/mode_a/src/page/render.rs",
     "rust/mode_a/src/raster.rs"
   ],
   "names": [
@@ -38,8 +39,28 @@
   ],
   "rules": [
     {
+      "file": "l7r/diagram/interactive/page-drawing.md",
+      "rule": "PAGE_PICTURE_AT_LOW_ZOOM.beads_unwashed"
+    },
+    {
+      "file": "l7r/diagram/interactive/page-drawing.md",
+      "rule": "PAGE_PICTURE_AT_LOW_ZOOM.placard_vector"
+    },
+    {
+      "file": "l7r/diagram/interactive/page-drawing.md",
+      "rule": "PAGE_PICTURE_AT_LOW_ZOOM.wash_over_lit"
+    },
+    {
       "file": "rust/mode_a/src/page/merge.rs",
       "rule": "PAGE_PICTURE_AT_LOW_ZOOM.scatter_in_cells"
+    },
+    {
+      "file": "rust/mode_a/src/page/render.rs",
+      "rule": "PAGE_PICTURE_AT_LOW_ZOOM.no_text_in_picture"
+    },
+    {
+      "file": "rust/mode_a/src/page/render.rs",
+      "rule": "PAGE_PICTURE_AT_LOW_ZOOM.render_alone"
     },
     {
       "file": "rust/mode_a/src/raster.rs",

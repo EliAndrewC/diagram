@@ -23,3 +23,6 @@ main-tree guard judges each write of a Bash command, and the file an Edit, Write
 - `escape_reasoned`: `MAIN_TREE_OK="<reason>"` in the command stands every refusal and move aside, for a write the mirror itself
   must have (an Edit has no escape: write it by Bash); `make guard-log GUARD=main-tree` lists its uses. `reads_unheld` and
   `corpus_replayed` need no escape.
+
+Kept by the guard's suite, `tests/hooks/test-main-tree-hooks.sh`, and cited nowhere, since a test only asserts a rule:
+`corpus_replayed`.

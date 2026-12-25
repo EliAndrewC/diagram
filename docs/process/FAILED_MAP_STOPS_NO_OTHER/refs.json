@@ -1,8 +1,24 @@
 {
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
-  "citations": [],
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: FAILED_MAP_STOPS_NO_OTHER.later_steps_run, FAILED_MAP_STOPS_NO_OTHER.failure_kept"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: FAILED_MAP_STOPS_NO_OTHER.later_steps_run, FAILED_MAP_STOPS_NO_OTHER.failure_kept"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/map.rs",
+      "citation": "// PROCESS: FAILED_MAP_STOPS_NO_OTHER.others_drawn"
+    }
+  ],
   "named_by": [
-    "rust/gate/crates/pool/cache.md"
+    "Makefile",
+    "rust/gate/crates/pool/cache.md",
+    "rust/gate/crates/pool/src/map.rs",
+    "rust/gate/crates/pool/src/map/tests.rs"
   ],
   "names": [
     {
@@ -10,9 +26,30 @@
       "name": "449 T222"
     },
     {
+      "file": "docs/process/FAILED_MAP_STOPS_NO_OTHER/ident.json",
+      "name": "rust/gate/crates/pool/src/map/tests.rs"
+    },
+    {
       "file": "docs/process/FAILED_MAP_STOPS_NO_OTHER/measurements/CLAUDE.md",
       "name": "rust/gate/crates/pool/src/map.rs"
     }
   ],
-  "rules": []
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "FAILED_MAP_STOPS_NO_OTHER.failure_kept"
+    },
+    {
+      "file": "Makefile",
+      "rule": "FAILED_MAP_STOPS_NO_OTHER.later_steps_run"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/map.rs",
+      "rule": "FAILED_MAP_STOPS_NO_OTHER.others_drawn"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/map/tests.rs",
+      "rule": "FAILED_MAP_STOPS_NO_OTHER.failure_kept"
+    }
+  ]
 }

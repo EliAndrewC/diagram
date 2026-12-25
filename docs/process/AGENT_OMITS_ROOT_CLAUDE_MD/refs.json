@@ -8,6 +8,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
       "citation": "// PROCESS: AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder.rs",
+      "citation": "// PROCESS: AGENT_OMITS_ROOT_CLAUDE_MD.user_file_left_out"
     }
   ],
   "named_by": [
@@ -18,7 +22,9 @@
     "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
     "docs/process/FOLDER_GUIDE_IS_AN_INDEX/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
-    "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
+    "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs"
   ],
   "names": [
     {
@@ -62,6 +68,10 @@
       "name": "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
     },
     {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs"
+    },
+    {
       "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/measurements/CLAUDE.md",
       "name": "docs/process/audits/builder-agent.md"
     },
@@ -86,6 +96,14 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
       "rule": "AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder.rs",
+      "rule": "AGENT_OMITS_ROOT_CLAUDE_MD.user_file_left_out"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
+      "rule": "AGENT_OMITS_ROOT_CLAUDE_MD.user_file_left_out"
     }
   ]
 }

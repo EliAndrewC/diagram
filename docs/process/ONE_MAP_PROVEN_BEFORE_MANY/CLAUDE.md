@@ -10,3 +10,5 @@ A change to the engine is proven on one map first, and is not done until its who
 
 - `each_value_shown`: question 8 of `docs/process/map-work-checklist.md` asks, of a knob, that each of its values be shown to do
   the job.
+
+Kept by hand, cited nowhere: `pool_before_kept`, by whoever makes the speed change.

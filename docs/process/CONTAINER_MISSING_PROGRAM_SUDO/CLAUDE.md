@@ -14,3 +14,6 @@ In a container, a command that finds a program missing gets a note that the sess
 - `user_level`: it holds in every project, from `~/.claude`, not from this repository's settings.
 - `self_test`: the self-test beside the hook runs in `make hooks-test` where it is present, and its failure fails that run. It has
   no escape: on a failure, mend the hook or its self-test in `~/.claude/hooks`.
+
+Kept by the hook in `~/.claude/hooks`, outside this repository, so cited nowhere here: `forms_read`, `found_silent`, `off_path_named`,
+`container_only` and `user_level`.

@@ -13,3 +13,5 @@ A process decision grown to involve too many settings, options or aspects of the
 
 Nothing is refused, so there is no escape. A concern a standing ident covers: `docs/process/CONCERN_FITS_EXISTING_IDENT/`. A concern
 none covers: `docs/process/CONCERN_NEEDS_OWN_IDENT/`.
+
+Kept by hand, cited nowhere: `session_judges`, by the session that meets the case.

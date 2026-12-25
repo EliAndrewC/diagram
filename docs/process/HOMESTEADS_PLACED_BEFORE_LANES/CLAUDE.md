@@ -8,3 +8,5 @@ A village's homesteads are placed before its lanes, because its footpaths were w
 **Asked, not refused**, so there is no escape:
 
 - `order_asked`: item 5 of part A of `docs/process/approach-checklist.md`.
+
+Kept by hand, cited nowhere: `not_for_speed`, by whoever plans a faster way to place them.

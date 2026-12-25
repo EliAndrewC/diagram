@@ -19,6 +19,7 @@ const SAID: [&str; 6] = ["does", "catches", "seen", "measured", "later", "approv
 
 // Whether a builder waits on the step, does other work beside it, or nobody has measured which. Time is a reason against a step only
 // where a builder waits, so the two kinds are never added together.
+// PROCESS: BUILDER_STEP_WEIGHED.waits_apart
 const WAITED: [&str; 3] = ["blocking", "parallel", "not measured"];
 
 // The rows, in the file's order.

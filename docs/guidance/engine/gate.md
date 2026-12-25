@@ -56,6 +56,7 @@ needed afterwards retired. What changed in what the gate tests:
   reserves and the web's settle draws (`ways/settle/`). `meta.roll_failures`, the roll's report on itself, is deleted
   with its writer: the settle's last resort drops only ordinary lanes and refuses by name (`ways/last_resort.py:WebRefused`)
   a web only the tree could mend or one that leaves a farmhouse or the reserved field unreached (research R9, R12).
+<!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.never_repaired -->
 - **One predicate per rule, in the engine.** A rule coded in two places is a defect. The placer asks the predicate of each candidate
   before placing it, and the check of the finished map calls the same one ([`MAP_RULE_KEPT_BY_ITS_PLACER`](../../process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md), "PLACED RIGHT,
   NEVER REPAIRED"). That check (`check` in `rust/phases/src/driver/check.rs`) is called by the cohort, the seed runs, `make maps`'
@@ -157,6 +158,7 @@ between catching the defect and not.
 
 ### MEASURE WHAT THE RULE MEASURES
 
+<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.no_average_stands_in -->
 A gap verdict reads FOOTPRINTS, never centers (`edge_gap`, `within_edge_gap`, `sat_overlap`).
 Classification, association-reach and prefilters may use centers, deliberately - say which family your
 rule is in, in a comment, at the assertion. And never let an aggregate stand in for the distributed

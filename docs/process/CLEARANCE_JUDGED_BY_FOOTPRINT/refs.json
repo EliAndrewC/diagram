@@ -2,11 +2,28 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/guidance/engine/gate.md",
+      "citation": "<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.no_average_stands_in -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.both_shapes_asked -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.center_where_right -->"
+    },
+    {
       "file": "docs/process/map-work-checklist.md",
       "citation": "<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.measure_named -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.outline_recorded -->"
     }
   ],
   "named_by": [
+    "docs/guidance/engine/gate.md",
     "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/refs.json",
     "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/why.md",
     "docs/process/map-work-checklist.md",
@@ -60,8 +77,24 @@
   ],
   "rules": [
     {
+      "file": "docs/guidance/engine/gate.md",
+      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.no_average_stands_in"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.both_shapes_asked"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.center_where_right"
+    },
+    {
       "file": "docs/process/map-work-checklist.md",
       "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.measure_named"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.outline_recorded"
     },
     {
       "file": "rust/mode_a/src/audit/checks.rs",

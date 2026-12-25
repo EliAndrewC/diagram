@@ -23,5 +23,11 @@
       "kind": "tool",
       "what": "the frozen maps still to be converted, and the commits that changed one since the freeze, counted by the searches in a run's commands.txt"
     }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/pool/src/walk/tests.rs",
+      "why": "the rest hold how the walk lists, finds and counts folders, which this decision does not rule"
+    }
   ]
 }

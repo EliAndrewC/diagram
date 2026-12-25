@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.built_road_first -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.order_asked, HOMESTEADS_PLACED_BEFORE_LANES.lanes_follow_houses -->"
     },
     {
@@ -46,6 +50,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "HOMESTEADS_PLACED_BEFORE_LANES.built_road_first"
+    },
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "HOMESTEADS_PLACED_BEFORE_LANES.lanes_follow_houses"

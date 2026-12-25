@@ -19,5 +19,11 @@
       "kind": "tool",
       "what": "the steps of the render-sync recipe that carry on past a failure, counted by the search in a run's commands.txt"
     }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/pool/src/map/tests.rs",
+      "why": "the rest hold how a map is named on the command, which this decision does not rule"
+    }
   ]
 }

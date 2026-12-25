@@ -242,6 +242,8 @@ fn found(name: &str, files: &[String], counts: &mut Counts, tree: &'static str) 
     f
 }
 
+// PROCESS: POOL_SHAPE_ASKED_OF_WALK.new_kind_classified
+// PROCESS: LEGACY_MAPS_FROZEN.tree_decides
 // The folder's kind, by the precedence at the top of this file.
 fn kind_of(f: &Found, declared_tier: bool, tree: &str) -> Kind {
     if f.spec {

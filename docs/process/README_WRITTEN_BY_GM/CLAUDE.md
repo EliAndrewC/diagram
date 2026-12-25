@@ -14,3 +14,5 @@ A README is the GM's to write: a session writes none in the project's tree
   Name the place outright and run it again.
 - `gm_delegated_escape`: `README_OK`, only for an edit the GM handed over in his own words:
   `<command>  # README_OK: <his words>`. A file tool has no place for it, so make that edit from the shell.
+
+Kept by hand, cited nowhere: `wrong_readme_reported`, by whoever finds the README wrong.

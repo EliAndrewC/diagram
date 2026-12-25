@@ -7,11 +7,19 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.generator_first -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_asked, NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->"
     },
     {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_asked, NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_recorded -->"
     }
   ],
   "named_by": [
@@ -55,11 +63,19 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
+      "rule": "NEW_RULE_LANDS_IN_GENERATOR.generator_first"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
       "rule": "NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion"
     },
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "NEW_RULE_LANDS_IN_GENERATOR.lag_asked"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "NEW_RULE_LANDS_IN_GENERATOR.lag_recorded"
     }
   ]
 }

@@ -17,3 +17,5 @@ Whether two things on a map overlap or stand too close is judged by their outlin
 
 - `measure_named`: question 5 of `docs/process/map-work-checklist.md` asks each new rule what it measures from, and for a test at the
   distance where the measures disagree.
+
+Kept by hand, cited nowhere: `one_outline`, by whoever writes a check that reads an outline.

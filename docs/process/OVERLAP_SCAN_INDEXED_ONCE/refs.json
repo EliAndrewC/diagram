@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: OVERLAP_SCAN_INDEXED_ONCE.indexed_once -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "citation": "stands already. <!-- PROCESS: OVERLAP_SCAN_INDEXED_ONCE.scan_questioned -->"
     }
   ],
@@ -10,7 +14,8 @@
     "docs/guidance/engine/performance.md",
     "docs/process/map-work-checklist.md",
     "docs/process/performance-checklist.md",
-    "l7r/diagram/CLAUDE.md"
+    "l7r/diagram/CLAUDE.md",
+    "rust/mode_a/src/caption_place/index.rs"
   ],
   "names": [
     {
@@ -22,6 +27,10 @@
       "name": "docs/process/map-work-checklist.md"
     },
     {
+      "file": "docs/process/OVERLAP_SCAN_INDEXED_ONCE/ident.json",
+      "name": "rust/mode_a/src/caption_place/index.rs"
+    },
+    {
       "file": "docs/process/OVERLAP_SCAN_INDEXED_ONCE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
       "name": "rust/phases/src"
     }
@@ -29,7 +38,23 @@
   "rules": [
     {
       "file": "docs/process/map-work-checklist.md",
+      "rule": "OVERLAP_SCAN_INDEXED_ONCE.indexed_once"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "rule": "OVERLAP_SCAN_INDEXED_ONCE.scan_questioned"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "OVERLAP_SCAN_INDEXED_ONCE.check_not_coarsened"
+    },
+    {
+      "file": "rust/mode_a/src/caption_place/index.rs",
+      "rule": "OVERLAP_SCAN_INDEXED_ONCE.box_clamped"
+    },
+    {
+      "file": "rust/mode_a/src/caption_place/index.rs",
+      "rule": "OVERLAP_SCAN_INDEXED_ONCE.index_never_decides"
     }
   ]
 }

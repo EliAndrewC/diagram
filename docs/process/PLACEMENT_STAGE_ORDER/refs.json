@@ -3,6 +3,14 @@
   "citations": [
     {
       "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: PLACEMENT_STAGE_ORDER.fill_after -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: PLACEMENT_STAGE_ORDER.reserve_before -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "citation": "settled here before any edit, and the commit names the stage that moved. <!-- PROCESS: PLACEMENT_STAGE_ORDER.order_on_paper -->"
     }
   ],
@@ -58,7 +66,15 @@
   "rules": [
     {
       "file": "docs/process/map-work-checklist.md",
+      "rule": "PLACEMENT_STAGE_ORDER.fill_after"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "rule": "PLACEMENT_STAGE_ORDER.order_on_paper"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "PLACEMENT_STAGE_ORDER.reserve_before"
     },
     {
       "file": "rust/phases/src/driver.rs",

@@ -52,6 +52,7 @@ types ask it the rest. A task with no kind tag answers every item.
 5. **The order of operations.** Does the plan respect the order things arose in the world? Nothing placed earlier moves to
    suit something placed later (homesteads before lanes - GM 2026-10-02 and 2026-10-17; paved roads excepted).
    <!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.order_asked, HOMESTEADS_PLACED_BEFORE_LANES.lanes_follow_houses -->
+   <!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.built_road_first -->
    <!-- PROCESS: HOMESTEAD_PLACED_WHOLE.whole_asked -->
 6. **The exits, each weighed.** Before choosing to conform, name what each of these would be for this task, and pick with a
    reason:
@@ -145,3 +146,5 @@ step-back; the task past twice its budget; an approach about to change. Answer b
 11. **A new rule of drawing: is it in the generator, and which hand-drawn maps are behind it?** Say by how much, where the rule is recorded.
    They get it when they are converted, not by hand.
    <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_asked, NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->
+   <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.generator_first -->
+   <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_recorded -->

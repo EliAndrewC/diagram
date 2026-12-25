@@ -18,6 +18,10 @@
       "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.open_whether_running"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+      "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.others_apart"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs",
       "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.briefed_as_its_repair"
     }
@@ -113,6 +117,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
       "rule": "EJECTED_COMMITS_ONE_REPAIR.open_whether_running"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+      "rule": "EJECTED_COMMITS_ONE_REPAIR.others_apart"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs",

@@ -2,11 +2,28 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/guidance/maps/migration-plan/part-1.md",
+      "citation": "<!-- PROCESS: LEGACY_MAPS_FROZEN.folder_moves -->"
+    },
+    {
       "file": "docs/process/map-work-checklist.md",
       "citation": "<!-- PROCESS: LEGACY_MAPS_FROZEN.file_read_only -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: LEGACY_MAPS_FROZEN.never_drawn -->"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/cache/draw.rs",
+      "citation": "// PROCESS: LEGACY_MAPS_FROZEN.never_drawn"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/walk.rs",
+      "citation": "// PROCESS: LEGACY_MAPS_FROZEN.tree_decides"
     }
   ],
   "named_by": [
+    "docs/guidance/maps/migration-plan/part-1.md",
     "docs/process/NEW_RULE_LANDS_IN_GENERATOR/CLAUDE.md",
     "docs/process/NEW_RULE_LANDS_IN_GENERATOR/refs.json",
     "docs/process/NEW_RULE_LANDS_IN_GENERATOR/why.md",
@@ -14,7 +31,10 @@
     "docs/records/review-ledger/2026-12-146.md",
     "l7r/diagram/CLAUDE.md",
     "pool/CLAUDE.md",
-    "pool/country-shrines/hoshigaoka-shrine/hoshigaoka-shrine.notes.md"
+    "pool/country-shrines/hoshigaoka-shrine/hoshigaoka-shrine.notes.md",
+    "rust/gate/crates/pool/src/cache/draw.rs",
+    "rust/gate/crates/pool/src/walk.rs",
+    "rust/gate/crates/pool/src/walk/tests.rs"
   ],
   "names": [
     {
@@ -36,9 +56,17 @@
     {
       "file": "docs/process/LEGACY_MAPS_FROZEN/ident.json",
       "name": "rust/gate/crates/pool/src/walk.rs"
+    },
+    {
+      "file": "docs/process/LEGACY_MAPS_FROZEN/ident.json",
+      "name": "rust/gate/crates/pool/src/walk/tests.rs"
     }
   ],
   "rules": [
+    {
+      "file": "docs/guidance/maps/migration-plan/part-1.md",
+      "rule": "LEGACY_MAPS_FROZEN.folder_moves"
+    },
     {
       "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/CLAUDE.md",
       "rule": "LEGACY_MAPS_FROZEN.tree_decides"
@@ -46,6 +74,22 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "LEGACY_MAPS_FROZEN.file_read_only"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "LEGACY_MAPS_FROZEN.never_drawn"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/cache/draw.rs",
+      "rule": "LEGACY_MAPS_FROZEN.never_drawn"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/walk.rs",
+      "rule": "LEGACY_MAPS_FROZEN.tree_decides"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/walk/tests.rs",
+      "rule": "LEGACY_MAPS_FROZEN.tree_decides"
     }
   ]
 }

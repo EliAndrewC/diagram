@@ -79,6 +79,10 @@
     },
     {
       "file": "docs/process/reviews/part-1.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.map_handed_back_first -->"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
       "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->"
     },
     {
@@ -702,6 +706,10 @@
     {
       "file": "docs/process/reviews/part-1.md",
       "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.map_handed_back_first"
     },
     {
       "file": "docs/process/reviews/part-1.md",

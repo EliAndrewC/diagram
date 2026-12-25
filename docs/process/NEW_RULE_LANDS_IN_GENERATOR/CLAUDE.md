@@ -13,3 +13,5 @@ A new rule of drawing goes into the generator, and a map drawn by hand gets it w
 
 - `lag_asked`: item 11 of part C of `docs/process/approach-checklist.md` asks whether the rule is in the generator, and which hand-drawn
   maps are behind it, by how much. A rule that is not there is built there; a lag not yet written down is written as `lag_recorded` says.
+
+Kept by hand, cited nowhere: `live_map_not_excused`, by whoever lands the rule.

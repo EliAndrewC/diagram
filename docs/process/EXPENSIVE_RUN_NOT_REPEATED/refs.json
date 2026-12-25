@@ -30,6 +30,10 @@
       "citation": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->"
     },
     {
+      "file": "rust/gate/crates/core/src/logs.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.every_run_recorded"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/ticks.rs",
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
     },
@@ -138,6 +142,8 @@
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-50.md",
     "docs/records/review-ledger/2026-12-51.md",
+    "rust/gate/crates/core/src/logs.rs",
+    "rust/gate/crates/core/src/logs/tests.rs",
     "rust/gate/crates/land_run/src/ticks.rs",
     "rust/gate/crates/lane_batch/src/run/repeat.rs",
     "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
@@ -286,6 +292,10 @@
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "rust/gate/crates/core/src/logs/tests.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/repeat.rs"
     },
     {
@@ -401,6 +411,14 @@
     {
       "file": "docs/process/iteration-loop.md",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "rust/gate/crates/core/src/logs.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.every_run_recorded"
+    },
+    {
+      "file": "rust/gate/crates/core/src/logs/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.every_run_recorded"
     },
     {
       "file": "rust/gate/crates/land_run/src/ticks.rs",

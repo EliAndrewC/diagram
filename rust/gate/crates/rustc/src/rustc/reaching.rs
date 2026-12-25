@@ -1,4 +1,5 @@
 // PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.selected_by_change
 // A CHANGED CRATE'S OWN TESTS THAT REACH ITS CHANGE: `make builder-checks`' tests, `l7r-gate rust test --reaching --crate <dirs>`.
 // Running every test of each changed crate cost over an hour of test time in a day of builders' checks, and a selection by reach was
 // modeled to save over a quarter of it and to miss none of the 29 real reds whose tests were found

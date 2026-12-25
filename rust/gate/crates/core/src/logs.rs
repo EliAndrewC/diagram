@@ -163,6 +163,7 @@ fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> 
         }
     }
     // the gate's run record feeds the task time breakdown (`make task-time`)
+    // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.every_run_recorded
     let file = write_dated(
         root,
         l7r_records::records::RUN,

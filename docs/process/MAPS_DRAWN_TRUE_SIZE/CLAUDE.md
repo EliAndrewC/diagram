@@ -15,3 +15,5 @@ A map draws each thing at its true size, and nothing is enlarged for legibility 
   than life; a thing that is, and that no rule above allows, is an error. `size-audit` rules on one new kind's size.
 
 **Escape**: none. A thing that must be drawn larger goes by `raised_first`.
+
+Kept by hand, cited nowhere: `raised_first`, by whoever wants a thing drawn larger.

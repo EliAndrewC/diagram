@@ -2,6 +2,22 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/guidance/engine/gate.md",
+      "citation": "<!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.never_repaired -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.asked_before -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.asked_when_final -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.one_test_shared -->"
+    },
+    {
       "file": "docs/process/map-work-checklist.md",
       "citation": "same test. <!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.rule_named_in_plan -->"
     }
@@ -43,6 +59,22 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/guidance/engine/gate.md",
+      "rule": "MAP_RULE_KEPT_BY_ITS_PLACER.never_repaired"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_RULE_KEPT_BY_ITS_PLACER.asked_before"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_RULE_KEPT_BY_ITS_PLACER.asked_when_final"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_RULE_KEPT_BY_ITS_PLACER.one_test_shared"
+    },
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "MAP_RULE_KEPT_BY_ITS_PLACER.rule_named_in_plan"

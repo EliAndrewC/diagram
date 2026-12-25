@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->"
     },
     {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.overgrown_split -->"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents.rs",
       "citation": "// PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.citations_moved"
     },
@@ -110,6 +114,10 @@
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "IDENT_SPLIT_WHEN_OVERGROWN.overgrown_split"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents.rs",

@@ -68,6 +68,7 @@ impl Run<'_> {
             verdict,
             said,
         };
+        // PROCESS: LEGACY_MAPS_FROZEN.never_drawn
         // the legacy tree is frozen whatever its folders hold: an svg there in a declared tier is an exhibit, never drawn
         let e = Engine::of(m.kind).filter(|_| m.tree == LIVE);
         let Some(e) = e else {
@@ -287,6 +288,7 @@ impl Run<'_> {
         Ok((Verdict::Regenerated(why), said))
     }
 
+    // PROCESS: MAP_CACHE_SERVES_NO_STALE_MAP.late_change_unpublished
     // The reads the engine reported (the spec apart), each stat-ed and its digest taken - a held row's where its stat stands, else the
     // file's - and the first that may have changed while the engine ran (the racy-file rule against `t0`, the engine's start), or one the
     // table cannot hold.

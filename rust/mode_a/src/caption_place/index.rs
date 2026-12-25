@@ -2,6 +2,7 @@
 // drawn thing filed by its box in every cell the box overlaps, and each placed caption filed the same way as it is seated. A query reads
 // the cells its box overlaps, giving every entry in them once (a visit stamp); the search compares each entry's box with its own, and
 // tests against the true outline only an entry whose box met a block.
+// PROCESS: OVERLAP_SCAN_INDEXED_ONCE.index_never_decides
 //
 // Research: the grid - NONE: an index over the drawn shapes, deciding nothing about where a caption stands; what is filed, and at what weight, is claimed at [`Index::build`]
 
@@ -192,6 +193,7 @@ pub fn band(a: Pt, b: Pt, half: f64) -> Vec<Pt> {
     ]
 }
 
+// PROCESS: OVERLAP_SCAN_INDEXED_ONCE.box_clamped
 fn grain(v: f64, lo: f64, n: usize) -> usize {
     #[expect(
         clippy::cast_possible_truncation,
@@ -629,6 +631,7 @@ mod tests {
     }
 
     // A query reads each entry once though it lies in several cells, and a box off the grid reads its edge cells.
+    // Asserts OVERLAP_SCAN_INDEXED_ONCE.box_clamped.
     #[test]
     fn a_query_reads_each_entry_once() {
         let mut ix = Index::new((0.0, 0.0, 200.0, 200.0));

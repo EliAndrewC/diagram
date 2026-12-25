@@ -3,11 +3,16 @@
   "citations": [
     {
       "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: DRAWN_INK_HAS_A_KIND.mark_tagged -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "citation": "<!-- PROCESS: DRAWN_INK_HAS_A_KIND.new_mark_questioned -->"
     }
   ],
   "named_by": [
-    "docs/process/map-work-checklist.md"
+    "docs/process/map-work-checklist.md",
+    "rust/mode_a/src/tags.rs"
   ],
   "names": [
     {
@@ -38,7 +43,15 @@
   "rules": [
     {
       "file": "docs/process/map-work-checklist.md",
+      "rule": "DRAWN_INK_HAS_A_KIND.mark_tagged"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "rule": "DRAWN_INK_HAS_A_KIND.new_mark_questioned"
+    },
+    {
+      "file": "rust/mode_a/src/tags.rs",
+      "rule": "DRAWN_INK_HAS_A_KIND.exempt_by_ruling"
     }
   ]
 }

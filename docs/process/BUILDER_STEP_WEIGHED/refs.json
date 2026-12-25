@@ -42,6 +42,10 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.taken_out_stays_out"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.waits_apart"
+    },
+    {
       "file": "rust/gate/crates/lane_runner/src/runner/check.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion"
     }
@@ -178,6 +182,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
       "rule": "BUILDER_STEP_WEIGHED.taken_out_stays_out"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
+      "rule": "BUILDER_STEP_WEIGHED.waits_apart"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",

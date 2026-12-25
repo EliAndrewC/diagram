@@ -3,6 +3,14 @@
   "citations": [
     {
       "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: ONE_MAP_PROVEN_BEFORE_MANY.baseline_first -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: ONE_MAP_PROVEN_BEFORE_MANY.tier_before_done -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "citation": "the job, and what does each make impossible? <!-- PROCESS: ONE_MAP_PROVEN_BEFORE_MANY.each_value_shown -->"
     },
     {
@@ -45,7 +53,15 @@
   "rules": [
     {
       "file": "docs/process/map-work-checklist.md",
+      "rule": "ONE_MAP_PROVEN_BEFORE_MANY.baseline_first"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "rule": "ONE_MAP_PROVEN_BEFORE_MANY.each_value_shown"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "ONE_MAP_PROVEN_BEFORE_MANY.tier_before_done"
     },
     {
       "file": "rust/gate/crates/pool/src/maps.rs",

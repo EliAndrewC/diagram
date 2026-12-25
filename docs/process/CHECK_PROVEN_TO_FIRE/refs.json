@@ -3,6 +3,14 @@
   "citations": [
     {
       "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: CHECK_PROVEN_TO_FIRE.accepts_something -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: CHECK_PROVEN_TO_FIRE.known_cases_first -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "citation": "nothing to judge? <!-- PROCESS: CHECK_PROVEN_TO_FIRE.new_check_questioned -->"
     },
     {
@@ -124,6 +132,14 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "CHECK_PROVEN_TO_FIRE.accepts_something"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "CHECK_PROVEN_TO_FIRE.known_cases_first"
+    },
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "CHECK_PROVEN_TO_FIRE.new_check_questioned"

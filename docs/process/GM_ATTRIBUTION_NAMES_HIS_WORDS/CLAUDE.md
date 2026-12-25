@@ -35,3 +35,5 @@ The GM's words are kept in one place, and a rule said to be the GM's names the f
   what the research shows.
 
 **Escape**: none. A rule whose words cannot be found goes by `not_his_said`.
+
+Kept by hand, cited nowhere: `not_his_said`, by whoever finds no record of his words.

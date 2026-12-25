@@ -7,7 +7,27 @@
     },
     {
       "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.captions_too -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.every_builder_writes -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.keepouts_named -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "citation": "<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.new_kind_questioned -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.one_registry -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.overlap_forbidden_unless -->"
     }
   ],
   "named_by": [
@@ -53,7 +73,27 @@
     },
     {
       "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.captions_too"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.every_builder_writes"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.keepouts_named"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.new_kind_questioned"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.one_registry"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.overlap_forbidden_unless"
     }
   ]
 }

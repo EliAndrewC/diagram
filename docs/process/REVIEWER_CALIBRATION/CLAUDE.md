@@ -17,3 +17,5 @@ A reviewer's adversarialness is read by one measure for every reviewer, too hars
   instructions changed on it) is declared here before it acts.
 
 **No escape**: nothing is refused; the command reports.
+
+Kept by hand, cited nowhere: `acts_on_nothing`, by whoever would tune a reviewer on a reading.

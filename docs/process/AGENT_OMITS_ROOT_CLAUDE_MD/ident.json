@@ -23,6 +23,10 @@
     {
       "tests": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
       "why": "the model and effort tiers, the prompt cache setting and the reading of the files, which share a file with the claude_md_omitted check; a test that asserts it names it"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
+      "why": "the rest hold how a fix-up's builder is briefed, started and ended, which this decision does not rule"
     }
   ]
 }

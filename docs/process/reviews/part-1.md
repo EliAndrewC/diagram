@@ -1,6 +1,6 @@
 # Invoking a review agent - part 1 of 2
 
-Part 1 of [reviews.md](../reviews.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
+Part 1 of [reviews.md](../reviews.md), which lists every part.
 
 ## WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)
 
@@ -118,10 +118,11 @@ the ledger twice (451 T105).
 
 Launch an owed check the moment its gate is green - BEFORE your own visual pass, the docs and the commit: everything you do
 while it runs is free (measured 2026-08-08: one `settlement-review` was 22% of a task's wall clock, with the session idle for
-almost all of it). The GM (2026-08-26), `F503/rulings-2026-08-26.md`, "Invoking a review agent: launch it EARLY, in the background, and never wait on it (2026-08-26)". So:
+almost all of it). The GM (2026-08-26), `F503/rulings-2026-08-26.md`, under this heading. So:
 
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.map_handed_back_first -->
 - **A review runs in the BACKGROUND, after the map is handed back** - or in parallel with a LONG gate (`make done`,
-  `make done FULL=1`), never alongside `make quick` (launching a multi-minute review "in parallel" with it just serializes). A
+  `make done FULL=1`), never alongside `make quick` (the two just serialize). A
   finding becomes a follow-up task; it never holds the result.
 - **Each finding is acted on before the change it judged ships**: fixed, or declined with why. The session holds this:
   `scripts/gates/review-gate.sh` ships a unit on a PASS or a NEEDS-WORK record, so a finding left open passes it.

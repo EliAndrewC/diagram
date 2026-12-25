@@ -12,3 +12,5 @@ A defined agent starts without the CLAUDE.md files, and its own file says what i
 - `claude_md_omitted`: an agent file, any in the repository's `.claude/agents/`, without `omitClaudeMd: true`. Instead: add it, and
   write into the file each rule the agent needs. **Escape**: a row of `KEEPS_CLAUDE_MD` there, naming what recorded findings the agent
   missed without the files, approved by the GM. It is empty.
+
+Kept by hand, cited nowhere: `needed_rule_in_own_file`, by whoever writes or mends an agent file.

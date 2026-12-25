@@ -35,3 +35,5 @@ A map pop-up (modal) whose research moved is checked before the push, and its `E
 - `silence_declared`: a section deliberately not written passes as `research/contents.json#<section> (no dedicated entry - recorded as
   silent)`, and `make audit` lists each.
 - `selftest_first`: the push runs that check's self-test before the check, and refuses where it fails.
+
+Cited nowhere: `page_check_reports`, which nothing keeps today, since `make page-check` prints no modal; S1386 is to mend it.

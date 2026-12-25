@@ -11,3 +11,5 @@ A diagnostic reads the engine's own answer and never works the rule out again be
 **Asked, not refused**, so there is no escape:
 
 - `probe_questioned`: question 10 of `docs/process/map-work-checklist.md` asks it of each new probe or tool.
+
+Kept by hand, cited nowhere: `ranking_never_refuses`, `one_expression`, `same_box` and `giving_up_said`, by whoever writes the probe.

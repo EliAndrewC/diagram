@@ -150,6 +150,7 @@ A rule may keep tasks apart, or a limit may say how many run at once.
   others, which is what the deeper look asks.
 - **From**: RN-021, RN-064, RN-115, RN-138, RN-177, RN-188, RN-200.
 
+<!-- PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart -->
 ## 10. What will show whether it worked, and when do we look?
 
 - **SETTLED BY**: the figure as it is today, the figure that would mean "take it back", and the date someone looks, in the decision's

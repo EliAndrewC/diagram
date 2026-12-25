@@ -132,6 +132,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
   - `{"kind": "landings", "count": <n>, "since": "YYYY-MM-DD"}`: due once n tasks have landed on `develop` since that day.
   - `{"kind": "figure", "target": "<make target>", "figure": "<a pattern whose first group is the number>", "above": <n>}`, or
     `"below"`: due when the target's printed figure crosses the line.
+<!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.overgrown_split -->
 <!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->
   - `{"kind": "event", "case": "<the case in words>"}`: never due by any tool. A meta-ident with no procedure yet has
     "the first case that arises".

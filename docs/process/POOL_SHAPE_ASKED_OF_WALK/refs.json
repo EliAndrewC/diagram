@@ -6,6 +6,14 @@
       "citation": "<!-- PROCESS: POOL_SHAPE_ASKED_OF_WALK.reader_questioned -->"
     },
     {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: POOL_SHAPE_ASKED_OF_WALK.trees_named -->"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/walk.rs",
+      "citation": "// PROCESS: POOL_SHAPE_ASKED_OF_WALK.new_kind_classified"
+    },
+    {
       "file": "rust/gate/crates/pool/src/walk.rs",
       "citation": "// PROCESS: POOL_SHAPE_ASKED_OF_WALK.walk_asked"
     }
@@ -42,6 +50,14 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "POOL_SHAPE_ASKED_OF_WALK.reader_questioned"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "POOL_SHAPE_ASKED_OF_WALK.trees_named"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/walk.rs",
+      "rule": "POOL_SHAPE_ASKED_OF_WALK.new_kind_classified"
     },
     {
       "file": "rust/gate/crates/pool/src/walk.rs",

@@ -96,6 +96,7 @@ pub fn cli(root: &Path, args: &[&str], binaries: &mut dyn Binaries, opts: Option
         }
     };
     let (mut out, mut err) = (String::new(), String::new());
+    // PROCESS: FAILED_MAP_STOPS_NO_OTHER.others_drawn
     for o in &outcomes {
         said(o, &mut out, &mut err);
     }

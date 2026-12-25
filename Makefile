@@ -319,6 +319,8 @@ compound:       ## [maps] compose a Mode A compound sheet from its feet-based pr
 # which sync-with-main.sh sets under the sync lock. It renders the tree it runs in: render_cache's ARGS (--skill-dir/--main-repo) are taken
 # only where they name that tree - a tree's sync-with-main.sh not yet merged past T222 still passes main's own path - and refused otherwise.
 # PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
+# PROCESS: FAILED_MAP_STOPS_NO_OTHER.later_steps_run, FAILED_MAP_STOPS_NO_OTHER.failure_kept
+# PROCESS: RENDERS_DERIVED_NOT_TRACKED.redrawn_on_need
 render-sync: guard ## [maps] {internal} regenerate MAIN's renders (called by sync-with-main.sh; not for hand use): every live map, the pool index, the record site
 	@here="$$(cd "$$(git rev-parse --show-toplevel)" && pwd -P)"; set -- $(ARGS); while [ $$# -gt 0 ]; do \
 	  case "$$1" in --skill-dir|--main-repo) [ "$$(cd "$${2:-/nonexistent}" 2>/dev/null && pwd -P)" = "$$here" ] || { printf 'render-sync: ARGS names %s %s, not this tree - it renders the tree it runs in (feature 449 T222): cd there and run it with no ARGS\n' "$$1" "$${2:-<nothing>}" >&2; exit 2; }; shift 2 ;; \

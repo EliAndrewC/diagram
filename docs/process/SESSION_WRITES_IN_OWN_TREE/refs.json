@@ -122,6 +122,10 @@
   ],
   "names": [
     {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/CLAUDE.md",
+      "name": "tests/hooks/test-main-tree-hooks.sh"
+    },
+    {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
       "name": "docs/process/worktrees/part-4.md"
     },

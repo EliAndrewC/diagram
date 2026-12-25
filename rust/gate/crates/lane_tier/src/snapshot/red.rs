@@ -893,6 +893,7 @@ struct Held<'a> {
 // `stop` line of the snapshot (`why` `arbiter`) is written. The lane's next step reads that line (`tripwire::awaiting`) to file
 // the ruling's one repair once `make arbiter-ruled` records it. Returned are the owed line's words. The tier itself goes on,
 // since the change is out of `staging`.
+// PROCESS: EJECTED_COMMITS_ONE_REPAIR.others_apart
 fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> {
     let attempt = snap.attempt.to_string_lossy();
     let files = tripwire::files(h.trips, &attempt).join(" ");

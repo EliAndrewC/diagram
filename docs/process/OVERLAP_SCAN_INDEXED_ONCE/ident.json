@@ -23,5 +23,11 @@
       "kind": "tool",
       "what": "the hamlet stages that ask the water index, against those that walk rings by hand, counted by the searches in a run's commands.txt"
     }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/mode_a/src/caption_place/index.rs",
+      "why": "the rest hold what a caption's cover costs and how a text and a band are outlined, which this decision does not rule"
+    }
   ]
 }

@@ -231,6 +231,7 @@ impl Run<'_> {
         Ok(())
     }
 
+    // PROCESS: MAP_CACHE_SERVES_NO_STALE_MAP.published_whole
     // The end of the run: the table written where a row changed, THEN each published meta renamed into place.
     fn finish(&mut self) -> Result<(), String> {
         if self.table.changed {
@@ -282,6 +283,7 @@ pub fn run(
     let io = at(&dir);
     std::fs::create_dir_all(&dir).map_err(&io)?;
     let wait = opts.lock_wait;
+    // PROCESS: MAP_CACHE_SERVES_NO_STALE_MAP.one_run_at_once
     let lock = l7r_os::tool::flock_within(&dir.join(LOCK), wait)
         .map_err(&io)?
         .ok_or_else(|| {

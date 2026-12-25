@@ -19,3 +19,5 @@ Review tier at `builder` as a measured trial, judged on five figures against the
 
 **Escape**: none. `kind_tagged` alone refuses; the rest are a setting and its measure, `make process-owed` listing each check-in
 as it falls due.
+
+Kept by hand, cited nowhere: `check_ins`, by the session that takes the check-in.
