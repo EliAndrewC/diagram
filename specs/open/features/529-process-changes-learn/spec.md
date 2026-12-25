@@ -256,3 +256,4 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
 - 2026-12-25, round 1: CHANGES REQUIRED, 8 items (definition; every look; review before landing; use count; open task; dropped questions;
   added rules; removed rule), applied.
 - 2026-12-25, round 2: CHANGES REQUIRED, 2 items (hand fix's later check; our choices listed), applied.
+- 2026-12-25, round 3: FAITHFUL.
