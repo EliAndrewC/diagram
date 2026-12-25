@@ -1,4 +1,5 @@
 - 0272: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fruit' l7r pool, its lines naming a price, a cost, mon or tael (none decides a price)
+- 0276: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kitchen knife|knives|nakiri|deba' l7r pool rust/phases rust/mode_a docs/guidance/maps (the glossary, and a comment on Hayakawa's sheet; none decides a price, 2026-12-25)
 - 0369: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'farm horse|packhorse' l7r pool (glossary definitions of chuma, Salt Road and Taisho only; none decides a price)
 - 0370: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE "warhorse|war horse|horse's price|price of a horse" l7r pool (0 hits, 2026-12-22)
 - 0371: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ryo|koku|monme|price|cost' l7r pool, its lines naming a horse, stable, ox or mule (0 hits in code, 2026-12-22)
