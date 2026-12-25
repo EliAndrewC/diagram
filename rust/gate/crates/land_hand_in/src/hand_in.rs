@@ -66,6 +66,7 @@ use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick::Section;
+use l7r_gate_task_tree::builder_tree::built_times;
 use l7r_lane::lane_log::ref_name;
 use l7r_lane::tiers;
 use l7r_lane_facts::knobs;
@@ -452,6 +453,20 @@ struct Hand<'a> {
 }
 
 impl Hand<'_> {
+    // The tree's build cache, under the hand-in's `HOME`; none where it was given no home.
+    fn cache(&self) -> Option<PathBuf> {
+        let home = Path::new(self.named.home);
+        (!self.named.home.is_empty())
+            .then(|| builder_pool::cache(&home.join(".cache/l7r-cargo-target"), &self.tree))
+    }
+
+    // Each source that a checkout wrote again as its last build read it given the time it had then.
+    fn times_back(&self) {
+        if let Some(cache) = self.cache() {
+            built_times::put_back(&self.tree, &cache);
+        }
+    }
+
     fn file(&self, ext: &str) -> PathBuf {
         self.files.join(format!("{}.{ext}", self.key))
     }
@@ -486,6 +501,7 @@ impl Hand<'_> {
     fn undo(&self) -> Result<(), String> {
         must(&self.tree, &["checkout", "-q", "-f", "--detach", &self.sha])?;
         must(&self.tree, &["reset", "-q", &format!("{}^", self.sha)])?;
+        self.times_back();
         self.spent()
     }
 
@@ -725,6 +741,10 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
         hand.held.clone_from(&hand.sha);
     }
     f.part("scratch", scratch);
+    // the tree still holds what its builder last built: the times its sources have are kept across the checkouts from here on
+    if let Some(cache) = hand.cache() {
+        built_times::note(&hand.tree, &cache, &hand.sha);
+    }
     // a step that fails past the scratch commit undoes it: left on HEAD with no ref (a hook of the repository can veto the ref),
     // the next run could find nothing to commit, since not every tree's commits are folded back into the work (`since_base.rs`)
     let applied = placed(hand);
@@ -756,6 +776,7 @@ fn placed(hand: &Hand) -> Result<Applied, String> {
     hand.f.part("detach", began);
     let began = SystemTime::now();
     let applied = apply(&hand.tree, &hand.sha, false);
+    hand.times_back();
     hand.f.part("pick", began);
     applied
 }

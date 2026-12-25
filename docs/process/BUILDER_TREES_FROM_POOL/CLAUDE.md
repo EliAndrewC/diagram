@@ -18,6 +18,9 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
   pool's cap - the builder count plus the knob `tree-spare` - is dropped with its cache, but for a light tree and one a close-out
   holds. To keep more trees warm, raise either: `make builders-set N=<count>`, `make tiers SET=tree-spare=<n> REASON="<why>"`.
 
+- `built_times_kept`: across a hand-in, a park and the next handout, a source that holds again what it held at the hand-in has its time
+  of then back, so cargo does not compile it again. Anything built in the tree meanwhile, or being built, leaves every new time.
+
 **Freeing a tree and holding it**, by the pool's commands:
 
 - `working_tree_not_released`: `make builder-tree-release` is refused while a process stands in the tree or a running agent's brief of

@@ -19,6 +19,7 @@ mod accepted;
 mod archive_rollover;
 mod bisect;
 mod briefing;
+mod built_times;
 mod claims_owed;
 mod closing;
 mod cut_call;

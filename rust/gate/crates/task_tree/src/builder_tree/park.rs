@@ -8,6 +8,8 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::cache;
+
 use super::{bring, git, held, text, Env, Pool};
 
 // The tools' good build's commit where the tools are on for `p`'s clone and the clone holds that commit; `None` otherwise.
@@ -33,10 +35,11 @@ fn good(p: &Pool, env: &Env) -> Option<String> {
 // `tree` parked for its next holder: at the tools' good build's commit where it can be, its line's words for that; else brought to
 // the clone's HEAD as [`bring`] does, the paths that hold it returned and `None`.
 pub(super) fn park(p: &Pool, tree: &Path, env: &Env) -> (Vec<String>, Option<String>) {
+    let built = cache(&env.cache, tree);
     if let Some(sha) = good(p, env).filter(|sha| held(tree, sha).is_empty()) {
-        bring(tree, &sha, false);
+        bring(tree, &built, &sha, false);
         let short = sha.get(..10).unwrap_or(&sha).to_owned();
         return (Vec::new(), Some(format!("at the tools' build, develop's {short} (461 T216: its next make runs that build, not its own)")));
     }
-    (bring(tree, &p.head, false), None)
+    (bring(tree, &built, &p.head, false), None)
 }

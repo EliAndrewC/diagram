@@ -54,6 +54,10 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/built_times.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.built_times_kept"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree"
     },
@@ -175,11 +179,14 @@
     "docs/records/review-ledger/2026-12-45.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/built_times.rs",
     "rust/gate/crates/land_run/src/parity.rs",
+    "rust/gate/crates/lane/src/flow/tests/built_times.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_tree/src/builder_tree.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/built_times.rs",
     "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
     "rust/gate/crates/task_tree/src/builder_tree/occupied.rs",
@@ -187,6 +194,7 @@
     "rust/gate/crates/task_tree/src/builder_tree/shed.rs",
     "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/built_times.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/check.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
@@ -215,6 +223,18 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "docs/process/worktrees/part-3.md"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "docs/records/measurements/2026-12-25/s138-four-line-change/results.md"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "docs/records/measurements/2026-12-25/s167-times-put-back/results.md"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S167"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -607,12 +627,20 @@
       "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/built_times.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.built_times_kept"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/parity.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
       "file": "rust/gate/crates/land_run/src/parity.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/built_times.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.built_times_kept"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
@@ -637,6 +665,10 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/built_times.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.built_times_kept"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
@@ -669,6 +701,10 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/built_times.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.built_times_kept"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/check.rs",

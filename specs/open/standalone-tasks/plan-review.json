@@ -520,6 +520,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S167 (S138's measurement: crates compiled again at the same content)": {
+   "sha256": "6accfde9f60e0e090e600d6b10bf531e4435df772fa0ce690726404b1d6fdd5d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S167 Approach (checklist part A)": {
+   "sha256": "42d96a4b89f352abde7b56bacb577f8897549b7a006292f267cceb3b129151d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2803,6 +2815,76 @@
      "why": "Each site is named with why it holds, and S156's own work is carried unchanged, so nothing asked is dropped by the repair."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S167 (S138's measurement: crates compiled again at the same content)",
+    "### S167 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A note of the tree's commit and each file's time, and a put-back of that time where a checkout moved a file and its content is the noted commit's again; only files under rust/",
+     "class": "within",
+     "why": "This is the fix the request names: give a file back the time it had where its content is again what the last build read. The request is about library files of the crates, which stand under rust/."
+    },
+    {
+     "id": "D2",
+     "summary": "Sites covered: the hand-in's checkout, apply and undo, the park at both targets, the handout with and without a discard",
+     "class": "within",
+     "why": "The request names the hand-in's re-apply and the park; the handout shares the park's code and the same cause, and is where the cost is counted."
+    },
+    {
+     "id": "D3",
+     "summary": "The lane's own trees are left out",
+     "class": "within",
+     "why": "The request is of a pool tree handed out again and of the counted handouts; a lane's tree is neither."
+    },
+    {
+     "id": "D4",
+     "summary": "kept_times.rs stays for the carry after a lost swap",
+     "class": "within",
+     "why": "It already keeps times at that site; nothing asked is left uncovered or removed."
+    },
+    {
+     "id": "D5",
+     "summary": "The note ends, and new times stand, where the build cache holds anything written since the note (a file of no known kind included) or a cargo holds a lock; no note is taken while a cargo runs",
+     "class": "within",
+     "why": "The request's own condition is content the tree's LAST build read. After a later build, or during one, the noted content is not known to be that, and an old time would hide a stale build."
+    },
+    {
+     "id": "D6",
+     "summary": "Work not committed is left out of the noted content",
+     "class": "within",
+     "why": "A file whose content was not the commit's when noted was last built at other content, so its return to the commit's content is not a return to what the last build read."
+    },
+    {
+     "id": "D7",
+     "summary": "Launcher stamps (.tools-*, .suite.*) written since the note are removed before a file is put back",
+     "class": "within",
+     "why": "Needed so a restored time does not make a launcher believe a stale program; it costs one comparison and takes nothing from what was asked."
+    },
+    {
+     "id": "D8",
+     "summary": "A failure of the note or put-back costs a compile, never a handout or a hand-in",
+     "class": "within",
+     "why": "Falls back to today's behavior on an error only; the asked behavior is unchanged."
+    },
+    {
+     "id": "D9",
+     "summary": "The result is counted by a replay over the 455 handouts of 2026-12-23 to 12-25 (244 to 3 for a library file, 87 to 0 for l7r_base)",
+     "class": "within",
+     "why": "The request asks to count the same handouts; past handouts can only be replayed, and the replay takes the same dates and the same two measures."
+    },
+    {
+     "id": "D10",
+     "summary": "A new rule built_times_kept in BUILDER_TREES_FROM_POOL, with a history entry",
+     "class": "within",
+     "why": "Records the asked behavior in the process that owns it; it narrows nothing."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3770,6 +3852,74 @@
     "task": "489 T19",
     "section_sha256": "e783d923bfced73bd343e487f5e9a57f90477054e61029fecdeb7733879e18dd"
    }
+  },
+  "S167": {
+   "section_sha256": "815501b4bdc36b2e13ad5137a9fc1b9ed3043472df0a5fd913f5beb49dafb605",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A note of the tree's commit and each file's time, and a put-back of that time where a checkout moved a file and its content is the noted commit's again; only files under rust/",
+     "class": "within",
+     "why": "This is the fix the request names: give a file back the time it had where its content is again what the last build read. The request is about library files of the crates, which stand under rust/."
+    },
+    {
+     "id": "D2",
+     "summary": "Sites covered: the hand-in's checkout, apply and undo, the park at both targets, the handout with and without a discard",
+     "class": "within",
+     "why": "The request names the hand-in's re-apply and the park; the handout shares the park's code and the same cause, and is where the cost is counted."
+    },
+    {
+     "id": "D3",
+     "summary": "The lane's own trees are left out",
+     "class": "within",
+     "why": "The request is of a pool tree handed out again and of the counted handouts; a lane's tree is neither."
+    },
+    {
+     "id": "D4",
+     "summary": "kept_times.rs stays for the carry after a lost swap",
+     "class": "within",
+     "why": "It already keeps times at that site; nothing asked is left uncovered or removed."
+    },
+    {
+     "id": "D5",
+     "summary": "The note ends, and new times stand, where the build cache holds anything written since the note (a file of no known kind included) or a cargo holds a lock; no note is taken while a cargo runs",
+     "class": "within",
+     "why": "The request's own condition is content the tree's LAST build read. After a later build, or during one, the noted content is not known to be that, and an old time would hide a stale build."
+    },
+    {
+     "id": "D6",
+     "summary": "Work not committed is left out of the noted content",
+     "class": "within",
+     "why": "A file whose content was not the commit's when noted was last built at other content, so its return to the commit's content is not a return to what the last build read."
+    },
+    {
+     "id": "D7",
+     "summary": "Launcher stamps (.tools-*, .suite.*) written since the note are removed before a file is put back",
+     "class": "within",
+     "why": "Needed so a restored time does not make a launcher believe a stale program; it costs one comparison and takes nothing from what was asked."
+    },
+    {
+     "id": "D8",
+     "summary": "A failure of the note or put-back costs a compile, never a handout or a hand-in",
+     "class": "within",
+     "why": "Falls back to today's behavior on an error only; the asked behavior is unchanged."
+    },
+    {
+     "id": "D9",
+     "summary": "The result is counted by a replay over the 455 handouts of 2026-12-23 to 12-25 (244 to 3 for a library file, 87 to 0 for l7r_base)",
+     "class": "within",
+     "why": "The request asks to count the same handouts; past handouts can only be replayed, and the replay takes the same dates and the same two measures."
+    },
+    {
+     "id": "D10",
+     "summary": "A new rule built_times_kept in BUILDER_TREES_FROM_POOL, with a history entry",
+     "class": "within",
+     "why": "Records the asked behavior in the process that owns it; it narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

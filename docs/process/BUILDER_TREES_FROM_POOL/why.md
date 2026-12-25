@@ -76,3 +76,9 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   adopted. Under `removed_by_pool` it passes a hand `rm`, `git worktree remove` or `move` too, but no source gives a case for
   one: that same refusal retires the old tree by `make builder-tree-drop`, which, not the escape, is the way to give a pool
   tree's disk back. The two-word, eight-character floor of its reason is `GUARD_ESCAPE_STATES_REASON`'s.
+- **`built_times_kept`: cargo judges a crate by its files' times, not their content.** The checkouts between one builder and the next
+  write files over and back, and one such file of `l7r_base`, which most crates are built on, compiled 22 crates where the change compiled
+  one. An old time is honest only while nothing was built from the other content, so whatever the tree's build cache does not show to
+  be idle - a unit, a program, a file of no known kind, a cargo at work - ends the note: a wrong guess costs a compile, never a program that
+  is not the source's. The launchers' stamps (`.tools-*`, `.suite.*`) written meanwhile are removed for the same cause, each a compare made
+  again. A build sent to a target directory outside the tree's cache is not seen, an accepted limit.

@@ -179,3 +179,17 @@
 - **Rejected**: `WHO_MAY_WRITE_WHERE`: it says who may write in a tree, not who holds it.
 - **Rejected**: `UNCOMMITTED_WORK_NOT_DISCARDED`: it guards work from being thrown away; here the work stands and its builder loses the tree.
 - **Reopens**: one of the four changed for a reason that leaves the handout as it was.
+
+## A source's time after a checkout: git's new one, the build's, or none asked (2026-12-25, standalone S167)
+
+- **Weighed**: the times a tree's sources have after a hand-in, a park and a handout, from the finding that a file written back to its
+  own content compiles every crate built on it (`docs/records/measurements/2026-12-25/s138-four-line-change/results.md`).
+- **Taken**: `built_times_kept`, the times noted at the hand-in and put back where the content is the same and nothing was built since.
+  Replayed over 455 handouts, those with such a file fall from 244 to 3
+  (`docs/records/measurements/2026-12-25/s167-times-put-back/results.md`).
+- **Rejected**: a note written by every build: each launcher and each check would have to write it, and one that did not would leave an old
+  time over a build of other content.
+- **Rejected**: cargo's own judgment by content (`-Z checksum-freshness`): it wants a nightly toolchain.
+- **Rejected**: no park at the tools' build: the hand-in alone writes the work's files out and back.
+- **Reopens**: a tree found running a program its sources do not make, or a handed-out tree's first build compiling a crate whose sources
+  its last build had read, on more than 5 (a GUESS) of the last 50 landed tasks.

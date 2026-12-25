@@ -185,16 +185,19 @@ pub fn holds(tree: &Tree, tasks: &[String], feature: &str) -> bool {
         && (feature.is_empty() || tree.feature.is_empty() || tree.feature == feature)
 }
 
-// `tree` brought to `target`, detached, unless a path holds it (those returned); `discard` brings it over them.
-fn bring(tree: &Path, target: &str, discard: bool) -> Vec<String> {
+// `tree` brought to `target`, detached, unless a path holds it (those returned); `discard` brings it over them. A source that holds
+// again what the last build in `cache`, the tree's own, read has its time back (`built_times.rs`).
+fn bring(tree: &Path, cache: &Path, target: &str, discard: bool) -> Vec<String> {
     let lost = held(tree, target);
     if !lost.is_empty() && !discard {
         return lost;
     }
+    built_times::note(tree, cache, "HEAD");
     git(tree, &["checkout", "-q", "-f", "--detach", target]);
     if discard {
         git(tree, &["clean", "-fdq"]);
     }
+    built_times::put_back(tree, cache);
     Vec::new()
 }
 
@@ -409,7 +412,12 @@ fn pinned_over(
     match pin::pin(p, tree, lost, env) {
         Ok(said) => {
             notes.push_str(&said);
-            bring(tree, &start.sha, true);
+            bring(
+                tree,
+                &builder_pool::cache(&env.cache, tree),
+                &start.sha,
+                true,
+            );
             true
         }
         Err(why) => {
@@ -558,7 +566,8 @@ fn take(
         if passed_over(p, (&trees[i], light), env, &mut notes, &mut busy) {
             continue;
         }
-        let lost = bring(&tree, &start.sha, !env.discard.is_empty());
+        let cache = builder_pool::cache(&env.cache, &tree);
+        let lost = bring(&tree, &cache, &start.sha, !env.discard.is_empty());
         if !pinned_over(p, &tree, &lost, &start, env, &mut notes) {
             blocked = true;
             continue;
@@ -819,6 +828,7 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
 
 mod back;
 mod base;
+pub mod built_times;
 mod check;
 pub mod close_out;
 mod cold;
