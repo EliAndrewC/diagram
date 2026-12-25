@@ -756,3 +756,18 @@ fn a_kind_of_question_described_is_no_question() {
         assert_eq!(classify(s).0.len(), 1, "{s}");
     }
 }
+
+// Would catch a wake for a line that offers nothing: what the GM is happy with, or an invitation to look (2026-12-25, two false alarms).
+// Asserts GM_ESCALATIONS_FILTERED.offer_significant.
+#[test]
+fn a_line_that_leaves_nothing_to_decide_is_no_offer() {
+    let offers = |s: &str| !super::sorted(s).1.is_empty();
+    assert!(!offers(
+        "Half of those 18 are map work, which you're happy to leave open."
+    ));
+    assert!(!offers(
+        "The new folders are there if you want to look around."
+    ));
+    assert!(offers("I'm happy to leave them open."));
+    assert!(offers("If you want to keep it, I'd save the example."));
+}

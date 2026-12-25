@@ -182,3 +182,17 @@
 - **Taken**: the id of an `urgent` question on the one list passes, `question_filtered`. The GM asked for the level that day: "some things
   that really are urgent and probably I need to be asked more frequently".
 - **Reopens**: escalation-check cutting an urgent question, or lowering its level, more often than it keeps one.
+
+## A turn's text kept off the screen, unless a mark opens it (2026-12-25, S1588)
+
+- **Weighed**: a count of such lines and the last one written, told at the next turn; or `MessageDisplay`, Claude Code's hook on what the screen
+  shows.
+- **Rejected**: the count: replayed on the coordinating session's own context, 3 of 3 turns spoke all the same.
+- **Rejected**: hiding every text: an answer owed to the GM would be lost with the rest.
+- **Taken**: `unasked_turn_quiet`: shown under a mark alone, the rest listed at the GM's next message. The GM: "are the chattiness fixes
+  intended to be in place? Because I have got to say, this session looks pretty chatty to me".
+- **Measurements**: S1532 did not work: from its landing at 1:13 PM ET to 2:58 PM, 39 of 39 such turns spoke, 65 words a turn, 63 before it.
+  Five had ended empty, were told by the harness to "produce a user-visible response", and spoke. With the marks, 6 replayed turns showed 2
+  texts, one of them only because the replay lacked a tool; none of the 4 held was news. Counted 2026-12-25 over the session's transcript.
+- **Reopens**: over 30 words shown a turn or 1 turn in 3 showing any, news the GM had to ask for that a held text said, or a harness without
+  that hook.

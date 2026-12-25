@@ -86,7 +86,7 @@ echo "3. THE LOCKOUT GUARANTEE: the kept copy broken, no call is blocked by it"
 D="$G/scripts/hooks/l7r-kept.sh"; cp "$D" "$TMP/whole"
 broken() { # <label>: every event answered by main's copy with the input whole and its own exit, and the break said
   local ev bad=
-  for ev in SessionStart UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure SubagentStart SubagentStop Stop; do
+  for ev in SessionStart UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure MessageDisplay SubagentStart SubagentStop Stop; do
     hook "$ev"; [ "$OUT $RC" = "main $ev|$IN 0" ] || bad="$bad $ev:$OUT $RC"
   done
   is "$1: main's copy answers every event" "" "$bad"

@@ -562,6 +562,22 @@ out=$(prompted "<task-notification><task-id>b1</task-id>")
 seen out -q "The GM did not start this turn" && ok "a job's end says it" || no "a job's end said nothing" "$out"
 out=$(prompted "how is it going?")
 seen out -q "The GM did not start this turn" && no "the GM's own prompt was given it" "$out" || ok "...and the GM's own prompt does not"
+# S1588: what such a turn writes is kept off the screen unless a mark opens it, and is listed at the GM's next prompt
+prompted "<task-notification><task-id>b1</task-id>" > /dev/null
+display() { # display <message id> <line>: what the harness is told to show
+  jq -nc --arg i "$1" --arg d "$2" '{session_id: "t1", hook_event_name: "MessageDisplay", message_id: $i, index: 0, final: true, delta: $d}' \
+    | ( cd "$FIX" && env -u L7R_LANE_AGENT "$HOOK" MessageDisplay 2>/dev/null ); }
+out=$(display m0 "Queued as S1.")
+seen out -q '"displayContent":""' && ok "a routine line of it is not shown" || no "a routine line was shown" "$out"
+n=0; while [ $((n += 1)) -le 9 ]; do display "m$n" "Queued as S$n, a filing whose line runs on to the length that the list cuts each of them at, and past that." > /dev/null; done
+out=$(display c "CHANGED: it is in.")
+seen out -q '"displayContent":"it is in."' && ok "...and a marked one is" || no "a marked line was held" "$out"
+jq -nc --arg t "$TURNS" '{session_id: "t1", transcript_path: $t, last_assistant_message: "CHANGED: it is in. I can revert it."}' > "$TURNS.stop"
+( cd "$FIX" && env -u L7R_LANE_AGENT "$HOOK" Stop < "$TURNS.stop" > /dev/null 2> "$HOOK_ERR" )
+grep -q "open the message they must see with its mark" "$HOOK_ERR" && ok "a Stop refused there says how to be shown" || no "the refusal does not name the mark" "$(cat "$HOOK_ERR")"
+out=$(prompted "Go on")
+seen out -q "NOT SHOWN TO THE GM" && ok "the GM's prompt lists what was held" || no "the held texts are not listed" "$out"
+rm -f "$TURNS.stop"
 # Asserts GM_REVIEW_AFTER_LANDING.whole_list_on_return.
 # Asserts GM_REVIEW_AFTER_LANDING.answer_closes.
 printf '%s\n' '{"utc": "2026-12-01T00:00:00Z", "id": "Q1", "event": "asked", "question": "which wall is his?", "source": "s", "level": "normal", "about": "S77", "waits": "S78"}' \

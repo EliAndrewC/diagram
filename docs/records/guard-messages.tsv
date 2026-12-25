@@ -96,6 +96,7 @@ key	verdict	chars	guard	kind	by	over	head
 2a867d8006e223f5	PASS	383	review-round-hooks	notice	ae982a05cc49f6ccd		review-round: this dispatch was rewritten into MODE N round N of feature
 2a9a72c911bebcba	PASS	310	no-poll-hooks	notice	a681c7b028abb2461		POLL_OK permitted this wait, and its process-match pattern was bracketed for you:
 2bc0273b230d794a	BASELINE	390	budget-change-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a work budget changes only with the GM's own words (feature
+2c65c104790a0abc	PASS	516	escalation-hooks	notice	message-check aaea2ee4507ebb08d		NOT SHOWN TO THE GM since they last wrote, N of your
 2cbffca234705da5	PASS	280	builder-pool-hooks	refuse	ab0926c48b58e560b		BLOCKED (builder-pool): this kill reaches pid N (sleep infinity), which keeps the
 2da2687f3e0cb20f	PASS	504	escalation-hooks	refuse	message-check a86aec18df8c571c0		STANDING PROMISE, NOT RULED: you promised a change in how you work,
 2e49b1fbdbd6c90b	PASS	298	clone-sync-hooks	refuse	a5b61d212370efa39		BLOCKED: '<path>' is a FORBIDDEN clone name (a repository's name, not a
@@ -172,6 +173,7 @@ key	verdict	chars	guard	kind	by	over	head
 4bb2d354cffbb049	PASS	968	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 4c1474e8a0b0167a	BASELINE	743	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over <path> prints lines of <path> - the old
 4c368da51eb64fb4	PASS	1140	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: the command does not parse: bash: -c: line N: syntax error
+4cd80388689c259a	PASS	674	escalation-hooks	refuse	message-check aaea2ee4507ebb08d		OFFER UNFILTERED: your final message offers a decision back to the GM
 4de363438cf11795	PASS	400	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): the marker's tree <path> is not held by N TN
 4dec25fde06e6c29	PASS	570	guard-file-hooks	refuse	message-check abbb8075fabe88f65		BLOCKED: <path> is a GUARD, not ordinary source. If the edit is
 4df05db7fccf3b6f	PASS	365	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType: agent('summarize the file', {label: 'a',
@@ -272,6 +274,7 @@ key	verdict	chars	guard	kind	by	over	head
 73956570f0108627	PASS	182	set-down-hooks	refuse	message-check a93787f300b371f65		BLOCKED: feature N-x has N open task(s) and nothing is running -
 73e5b27008fce832	BASELINE	202	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new glossary file takes a RESERVED prefix, so parallel queues
 74262586f829c73e	PASS	253	builder-confine-hooks	notice	a81cd0ba6db957830		builder-confine: `make crate-checks` runs in the foreground (run_in_background dropped, timeout N ms).
+7484e01e73ddefe4	PASS	542	escalation-hooks	notice	message-check aaea2ee4507ebb08d		The GM did not start this turn, so nothing you write in
 748b12af8931ff12	PASS	391	builder-brief-hooks	refuse	message-check a557cb52cdb56de63		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
 74c0e68db282d620	PASS	432	coordinator-hooks	refuse	a96519bff8a286870		BLOCKED: a Read of <path> - a scratchpad file the Read tool
 750cf3b88fd0e0c6	PASS	364	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target

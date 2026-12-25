@@ -182,7 +182,7 @@ tools_shell_passes() {
   mkdir -p "$try/home" "$try/main"
   # the marker the dispatcher reads is the scratch main's until the calls have passed
   printf '%s\n' "$try/main" > "$at/main-checkout"
-  for ev in SessionStart UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure SubagentStart SubagentStop Stop; do
+  for ev in SessionStart UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure MessageDisplay SubagentStart SubagentStop Stop; do
     [ -z "$TOOLS_SHELL_WHY" ] || break
     ( cd "$try/main" && printf '{"hook_event_name": "%s", "tool_name": "Bash", "tool_input": {"command": "true"}}' "$ev" \
       | timeout "$secs" env -i PATH="$PATH" HOME="$try/home" TMPDIR="$try" L7R_TOOLS_DIR="$try/tools" CLONE_MAIN="$try/main" \

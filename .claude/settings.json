@@ -74,6 +74,17 @@
         ]
       }
     ],
+    "MessageDisplay": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook MessageDisplay",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
     "SubagentStop": [
       {
         "hooks": [

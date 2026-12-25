@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::{busy, cause, cli, count, file, kept, local_day, BAR};
+use super::{busy, cause, cli, count, file, kept, local_day, spoke_line, BAR};
+use l7r_lane_facts::shown;
 
 // The local day five hours behind UTC, with no `date` started.
 fn day(hour: &str) -> Option<String> {
@@ -123,7 +124,7 @@ fn a_reading_adds_only_what_is_new() {
     let last = typed().to_string();
     write!(f, "no record\n{}", &last[..40]).unwrap();
     count(&d, &t, &day).unwrap();
-    let days = json!({"2026-12-24": {"turns": {"gm": 1}, "tokens": 1023, "words": 0, "lines": 0}, "before": {"turns": {"gm": 1}, "tokens": 0, "words": 0, "lines": 0}});
+    let days = json!({"2026-12-24": {"turns": {"gm": 1}, "tokens": 1023, "words": 0, "lines": 0, "spoke": 0, "held": 0}, "before": {"turns": {"gm": 1}, "tokens": 0, "words": 0, "lines": 0, "spoke": 0, "held": 0}});
     assert_eq!(kept(&d)["days"], days);
     count(&d, &t, &day).unwrap();
     assert_eq!(kept(&d)["days"], days);
@@ -137,7 +138,7 @@ fn a_reading_adds_only_what_is_new() {
     let got = &kept(&d)["days"]["2026-12-24"];
     assert_eq!(
         got,
-        &json!({"turns": {"gm": 3}, "tokens": 3046, "words": 0, "lines": 0})
+        &json!({"turns": {"gm": 3}, "tokens": 3046, "words": 0, "lines": 0, "spoke": 0, "held": 0})
     );
 }
 
@@ -203,7 +204,8 @@ fn the_command_prints_a_row_a_day() {
         .lines()
         .map(|l| l.split_whitespace().collect())
         .collect();
-    assert_eq!(rows.len(), 10, "{said}");
+    assert_eq!(rows.len(), 13, "{said}");
+    assert!(said.contains("\nturns the GM did not start, 2026-12-23: 301, - of them showed the GM a text (- words in all), - texts held back\n"));
     assert_eq!(rows[1][..4], ["2026-12-22", "300", "0", "300"]);
     // a day whose words and lines were never counted
     assert_eq!(rows[1][10..], ["255,000,000", "-", "-"]);
@@ -335,7 +337,7 @@ fn counts_kept_without_the_lines_are_made_again() {
         let got = &kept(&d)["days"]["2026-12-24"];
         assert_eq!(
             got,
-            &json!({"turns": {"command": 1}, "tokens": 23, "words": 2, "lines": 1})
+            &json!({"turns": {"command": 1}, "tokens": 23, "words": 2, "lines": 1, "spoke": 1, "held": 0})
         );
     }
     old(json!({ &name: place, "/gone.jsonl": place }));
@@ -345,7 +347,7 @@ fn counts_kept_without_the_lines_are_made_again() {
     let got = &kept(&d)["days"]["2026-12-24"];
     assert_eq!(
         got,
-        &json!({"turns": {"command": 10}, "tokens": 28, "words": 1, "lines": 1})
+        &json!({"turns": {"command": 10}, "tokens": 28, "words": 1, "lines": 1, "spoke": 1, "held": 0})
     );
     // a transcript that cannot be read again fails the reading, and the counts stand
     old(json!({ &name: place }));
@@ -446,4 +448,78 @@ fn a_turn_that_ended_with_nothing_to_tell_is_counted_by_what_woke_it() {
             assert_eq!(quiet(&records, cut), want, "{records:?} {cut}");
         }
     }
+}
+
+// The line of a prompt that says its turn's texts are held, as the transcript has it.
+fn told() -> Value {
+    let said = format!("owed: 1\nThe turn: {}, except.", shown::HELD_WORDS);
+    json!({"type": "attachment", "timestamp": "2026-12-24T12:00:02Z",
+        "attachment": {"type": "hook_success", "hookEvent": "UserPromptSubmit", "content": said}})
+}
+
+// Would catch a text the GM never saw counted as shown, a shown one missed, a turn of two texts counted as two that spoke, and a turn before
+// the texts were held counted as quiet. A second reading goes on where the first ended.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
+#[test]
+fn a_held_text_is_no_word_to_the_gm() {
+    let woke = notice("<task-id>b1</task-id>");
+    let says = |r: &str, t: &str| vec![wrote(r, t)[1].clone()];
+    let all = [
+        vec![woke.clone(), told()],
+        says("r1", "Queued as one."),
+        says("r2", "CHANGED: a b"),
+        says("r3", "FAULT: c"),
+        vec![woke.clone(), told()],
+        says("r4", "Queued."),
+        // no line of the prompt's: shown as it stands
+        vec![woke],
+        says("r5", "d e"),
+        vec![typed()],
+        says("r6", "f g h"),
+    ]
+    .concat();
+    for cut in [0, 1, 2, 3, 6, all.len()] {
+        let (d, t) = scratch("turns-held");
+        for part in [&all[..cut], &all[cut..]] {
+            put(&t, part);
+            count(&d, &t, &day).unwrap();
+        }
+        let got = &kept(&d)["days"]["2026-12-24"];
+        let n = ["words", "lines", "spoke", "held"].map(|k| got[k].as_u64().unwrap());
+        assert_eq!(n, [7, 3, 2, 2], "{cut}");
+        assert_eq!(
+            spoke_line(&kept(&d), "2026-12-24"),
+            "turns the GM did not start, 2026-12-24: 3, 2 of them showed the GM a text (7 words in all), 2 texts held back\n"
+        );
+    }
+    assert_eq!(spoke_line(&json!({}), "2026-12-24"), "");
+}
+
+// Would catch an ended day's figure never kept for the GM's next prompt, or kept while the day still runs.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
+#[test]
+fn an_ended_day_keeps_its_figure_once() {
+    let (d, t) = scratch("turns-day");
+    let on = |date: &str| {
+        let mut r = notice("<task-id>b1</task-id>");
+        r["timestamp"] = json!(format!("{date}T12:00:00Z"));
+        r
+    };
+    for (date, said) in [
+        ("2026-12-24", None),
+        ("2026-12-24", None),
+        (
+            "2026-12-25",
+            Some("turns the GM did not start, 2026-12-24: 2, 0 of them"),
+        ),
+    ] {
+        put(&t, &[on(date)]);
+        count(&d, &t, &|h| Some(h[..10].to_owned())).unwrap();
+        let got = shown::day_said(&d);
+        assert_eq!(got.is_some(), said.is_some(), "{date}");
+        assert!(got
+            .unwrap_or_default()
+            .starts_with(said.unwrap_or_default()));
+    }
+    assert_eq!(shown::day_said(&d), None);
 }

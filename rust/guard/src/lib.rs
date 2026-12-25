@@ -138,6 +138,7 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
                 "SubagentStop",
                 "SubagentStart",
                 "PostToolUseFailure",
+                "MessageDisplay",
             ] {
                 let mut e = Event {
                     name: name.to_owned(),

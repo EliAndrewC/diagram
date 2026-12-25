@@ -155,3 +155,11 @@
 - **Taken**: `busy_day_said`: an end with no text, a lone mark, or a stock line (`Nothing for you yet.`, `Noted.`). Other words that come to
   nothing cannot be told from news by a count.
 - **Reopens**: a stock line of another form met often.
+
+## The turns that spoke (2026-12-25, S1588)
+
+- **Weighed**: every word a turn the GM did not start wrote, or those they were shown.
+- **Rejected**: every word: from S1588 on most are kept off the screen (`GM_ESCALATIONS_FILTERED.unasked_turn_quiet`).
+- **Taken**: `busy_day_said`: the words and lines shown, the turns that showed any and the texts held back, each apart; the ended day's figure is
+  given to the session with the GM's next prompt, since a wake to say it would be one turn more.
+- **Reopens**: a text shown that the count has as held, or the other way.

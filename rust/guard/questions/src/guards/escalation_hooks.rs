@@ -33,6 +33,7 @@ use l7r_base::sha1;
 use l7r_base::state::field;
 use l7r_hooks::protocol::timing::part;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+use l7r_lane_facts::shown;
 use l7r_records::gm_questions::{self, Level, Status};
 use l7r_records::ledger;
 use words::said;
@@ -40,7 +41,14 @@ use words::said;
 pub const GUARD: Guard = Guard {
     name: "escalation-hooks",
     // a prompt is an event here because it is told the due owed items and the owed arbiter triggers
-    events: &["PreToolUse", "SubagentStop", "Stop", "UserPromptSubmit"],
+    // and a line to be displayed is one because a turn the GM did not start shows them only what a mark opens
+    events: &[
+        "PreToolUse",
+        "SubagentStop",
+        "Stop",
+        "UserPromptSubmit",
+        "MessageDisplay",
+    ],
     matcher: "Agent",
     decide,
 };
@@ -274,6 +282,7 @@ fn finish_asked(s: &str, raw: &str) -> bool {
         && matches_any(&FINISH, s)
 }
 static OWN: Lazy = Lazy::new(|_| true, || re(r"(?i)\b(you|your|I|my|me|we|our)\b"));
+// What the GM is said to be happy with, and an invitation to look at a thing, leave them nothing to decide.
 // PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
 static OFFER: Lazy = Lazy::new(
     |t| {
@@ -292,7 +301,7 @@ static OFFER: Lazy = Lazy::new(
     },
     || {
         re(
-            r"(?i)\b(if you('d| would)? (want|like|prefer|rather)|if you agree|let me know if|happy to|say so and I'll|easy to (revert|reverse|undo)|I can (also |easily )?(revert|reverse|undo|switch|change|restore|raise|add|drop|re-?run|put (it|them) back))\b",
+            r"(?i)\b(if you('d| would)? (want|like|prefer|rather)(?! to (look|read|browse)\b)|if you agree|let me know if|(?<!you're )(?<!you are )(?<!you were )happy to|say so and I'll|easy to (revert|reverse|undo)|I can (also |easily )?(revert|reverse|undo|switch|change|restore|raise|add|drop|re-?run|put (it|them) back))\b",
         )
     },
 );
@@ -618,7 +627,8 @@ fn top_of(here: &Path) -> Option<PathBuf> {
 }
 
 fn message_key(input: &Value) -> String {
-    sha1::hex(field(input, "last_assistant_message").as_bytes())
+    let said = [field(input, SAID), field(input, UNSHOWN)].concat();
+    sha1::hex(said.as_bytes())
 }
 
 // A review the session dispatched has returned: no longer `out`.
@@ -711,6 +721,10 @@ fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     if !unsaid.is_empty() {
         return unsaid;
     }
+    // nothing is relayed or asked in a message that is not shown
+    if event.input.get(UNSHOWN).is_some() {
+        return Vec::new();
+    }
     let state = read_state(clone);
     let armed = get(&state, "armed_by");
     if armed.is_empty() {
@@ -737,6 +751,44 @@ fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     refuse_stop(event, session, "findings-unfiltered", format!("FINDINGS UNFILTERED: {armed} returned and no escalation-check has read what you are about to tell the GM.\nDispatch `escalation-check` with your draft as the prompt - it cuts the items that name no norm,\nthe ones the record already answers, and your own process narrative (\"a bug, then I fixed it\").\nRelaying nothing from this review? Write its ledger row with every finding disposed (fixed, verified, accepted,\nfiled as a row - feature 375), or re-dispatch with ESCALATION_OK=\"<reason>\"."))
 }
 
+// The field of a Stop's input that holds the turn's final message.
+const SAID: &str = "last_assistant_message";
+// The field that holds it where the GM was not shown it, [`SAID`] then being empty.
+const UNSHOWN: &str = "unshown_message";
+
+// Whether the turn is one the GM did not start, in the session's own words and not a subagent's.
+fn quiet_turn(event: &Event, clone: &Path) -> bool {
+    field(&event.input, "agent_id").is_empty()
+        && l7r_base::layout::common_dir(clone)
+            .is_some_and(|c| shown::is_quiet(&c, field(&event.input, "session_id")))
+}
+
+// What the screen shows of a line of a message: the harness takes the text in the place of the line, and its own where none is given.
+// PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet
+fn displayed(event: &Event, clone: &Path) -> Vec<Answer> {
+    if !quiet_turn(event, clone) {
+        return Vec::new();
+    }
+    let input = &event.input;
+    let line = (
+        field(input, "message_id"),
+        input.get("index").and_then(Value::as_u64).unwrap_or(0),
+    );
+    let common = l7r_base::layout::common_dir(clone).unwrap_or_default();
+    shown::display(
+        &common,
+        field(input, "session_id"),
+        line,
+        field(input, "delta"),
+    )
+    .map(|text| {
+        let out = serde_json::json!({"hookEventName": "MessageDisplay", "displayContent": text});
+        Answer::Print(serde_json::json!({"hookSpecificOutput": out}).to_string())
+    })
+    .into_iter()
+    .collect()
+}
+
 // PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
 pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer> {
     // a headless session, one the lane's runner started or another session's child, shares the clone's state but is not the
@@ -748,10 +800,29 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
     let Some(clone) = top_of(here) else {
         return Vec::new();
     };
-    if event.name == "Stop" {
+    if event.name == "MessageDisplay" {
+        displayed(event, &clone)
+    } else if event.name == "Stop" {
+        let quiet = quiet_turn(event, &clone);
+        // what the GM was not shown put nothing to them and promised them nothing
+        let unshown = quiet && shown::marked(field(&event.input, SAID)).is_none();
+        let blank = unshown.then(|| {
+            let mut e = Event {
+                name: event.name.clone(),
+                input: event.input.clone(),
+            };
+            e.input[UNSHOWN] = e.input[SAID].take();
+            e.input[SAID] = Value::String(String::new());
+            e
+        });
+        let event = blank.as_ref().unwrap_or(event);
         let mut answers = part("filter", || stop(event, session, &clone));
-        answers.extend(part("promise", || promise::stop(event, session, &clone)));
         answers.extend(part("gm-ready", || gm_ready::stop(event, session, &clone)));
+        if let Some(Answer::Refuse(why)) = answers.last_mut().filter(|_| quiet) {
+            why.push('\n');
+            why.push_str(unasked::MARKED);
+        }
+        answers.extend(part("promise", || promise::stop(event, session, &clone)));
         owed::reads::start(&clone, field(&event.input, "transcript_path"));
         answers
     } else if event.name == "SubagentStop" {
@@ -773,6 +844,15 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         let unasked = part("unasked", || unasked::note(prompt, transcript));
         let his = unasked.is_none() && !prompt.trim().is_empty() && !unasked::sent(prompt);
         let unstarted = unasked.is_some();
+        let common = l7r_base::layout::common_dir(&clone).unwrap_or_default();
+        if unstarted {
+            shown::quiet(&common, field(&event.input, "session_id"));
+        }
+        let (held, day) = if his {
+            (shown::gm_wrote(&common), shown::day_said(&common))
+        } else {
+            (Vec::new(), None)
+        };
         let reads = part("reads", || owed::reads::at_prompt(&clone, transcript));
         let lines: Vec<String> = [
             part("questions", || {
@@ -781,6 +861,8 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             part("owed", || owed::note(&clone, &reads)),
             part("arbiter", || owed::arbiter(&clone, &reads)),
             unasked,
+            unasked::listed(&held),
+            day,
         ]
         .into_iter()
         .flatten()

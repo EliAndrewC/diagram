@@ -664,7 +664,7 @@ fired=$(printf '%s\n' "$entries" | while IFS=$'\t' read -r ev secs cmd; do
     *) printf '%s: not the launcher and one word [%s]\n' "$ev" "$cmd" ;;
   esac
 done | sort)
-want=$(for ev in PostToolUse PostToolUseFailure PreToolUse SessionStart Stop SubagentStart SubagentStop UserPromptSubmit; do
+want=$(for ev in MessageDisplay PostToolUse PostToolUseFailure PreToolUse SessionStart Stop SubagentStart SubagentStop UserPromptSubmit; do
   printf '%s: tree %s|{"e": "%s"}\n' "$ev" "$ev" "$ev"; done; printf 'SessionStart: tree-setup --ensure|{"e": "SessionStart"}\n'
   printf 'Stop: tree --idle-check|{"e": "Stop"}\n'  # the Stop's background idle check (451 T183)
   printf 'SessionStart: tree --watchdog-start|{"e": "SessionStart"}\n'  # the session-start watchdog (477 T488, routed by 477 T498)

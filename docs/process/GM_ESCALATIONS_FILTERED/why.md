@@ -91,6 +91,7 @@ where they doubt, and how many faults they pass was not measured. A read that fa
 `failed-open` row in the guard log. A message written again after a refused Stop is not read: the GM's words are looked for only back
 to the final message before it. Why it stops there is unexplained. It has no escape because it holds nothing back.
 
-`unasked_turn_quiet` speaks where such a turn opens, before a word is written, and leaves what is worth telling to the session. The harness
-asks the prompt hook on every wake, so the transcript tells who started the turn: its last turn's end, a timer's mark, or the prompt's own
-record. A turn that a held Stop sends on asks no prompt hook and gets no line of its own.
+`unasked_turn_quiet` keeps the text off the screen because asking for silence failed four times: the harness itself asks a turn that ends empty
+for a visible response. A mark makes the session say which of the four reasons it has. The harness asks the prompt hook on every wake, so the
+transcript tells who started the turn: its last turn's end, a timer's mark, or the prompt's own record. A turn that a held Stop sends on asks
+no prompt hook and keeps the owner it had.

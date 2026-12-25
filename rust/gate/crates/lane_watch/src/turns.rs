@@ -6,13 +6,18 @@
 // And of those turns, the ones that ended with nothing to tell, by what started each (`quiet`): a wake that asked nothing. Those that said
 // so by a lone mark (`marks`) showed the GM a message with nothing in it (2026-12-25, S1532).
 //
+// From S1588 on the GM is shown only the marked messages of such a turn (`l7r_lane_facts::shown`), which its prompt's line says in the
+// transcript. There the words and the lines are those shown, the others are counted apart (`held`), and `spoke` is the turns that showed any.
+//
 // The transcript runs to hundreds of megabytes, so it is read once from its start and after that only where it has grown. The watchdog
 // asks for that reading each minute, of a child ([`crate::watchdog::apart`]), and the counts are kept in [`FILE`]:
 //
 //     {"files": {"<transcript>": {"at": <the offset read to>, "request": "<the last request counted>",
-//         "gm": <whether the turn there is the GM's>, "by": "<what started it, where it is not>", "end": "<how it stands, [`End`]>"}},
+//         "gm": <whether the turn there is the GM's>, "by": "<what started it, where it is not>", "end": "<how it stands, [`End`]>",
+//         "held": <whether that turn's texts are held back>, "spoke": <whether it showed one>}},
 //      "ends": true,
-//      "days": {"2026-12-24": {"tokens": 1, "words": 1, "lines": 1, "turns": {"command": 1}, "quiet": {"command": 1}, "marks": 1}}}
+//      "days": {"2026-12-24": {"tokens": 1, "words": 1, "lines": 1, "turns": {"command": 1}, "quiet": {"command": 1}, "marks": 1,
+//         "spoke": 1, "held": 1}}}
 //
 // The status line and `make session-turns` read that file.
 
@@ -23,6 +28,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::record::bundle::thousands;
 use l7r_gate_core::Reply;
+use l7r_lane_facts::shown;
 use serde_json::{json, Value};
 
 use crate::watchdog::reply;
@@ -150,16 +156,21 @@ fn tokens(r: &Value) -> u64 {
 }
 
 // The words and the lines of what `r`, a record of the session's, wrote to the GM: its blocks of text, no thinking and no call of a tool.
-// A block is a line, whatever its length; one with no letter or digit is none, and [`Place::quiet`] counts it.
-fn wrote(r: &Value) -> (u64, u64) {
+// A block is a line, whatever its length; one with no letter or digit is none, and [`Place::quiet`] counts it. Where the turn's texts are
+// `held`, those under a mark alone; the last count is the texts not shown.
+fn wrote(r: &Value, held: bool) -> (u64, u64, u64) {
     let blocks = r["message"]["content"].as_array();
     blocks
         .into_iter()
         .flatten()
         .filter_map(|b| b["text"].as_str())
         .filter(|t| t.contains(char::is_alphanumeric))
-        .fold((0, 0), |(words, lines), t| {
-            (words + t.split_whitespace().count() as u64, lines + 1)
+        .fold((0, 0, 0), |(words, lines, unshown), t| {
+            if held && shown::marked(t).is_none() {
+                return (words, lines, unshown + 1);
+            }
+            let more = t.split_whitespace().count() as u64;
+            (words + more, lines + 1, unshown)
         })
 }
 
@@ -217,14 +228,15 @@ const ENDS: [(End, &str); 4] = [
 ];
 
 impl End {
-    // The end after the session's record `r`, one block of a request or several.
-    fn after(self, r: &Value) -> Self {
+    // The end after the session's record `r`, one block of a request or several. A text that is `held` back from the GM tells them nothing.
+    fn after(self, r: &Value, held: bool) -> Self {
+        let empty = |t: &str| says_nothing(t) || (held && shown::marked(t).is_none());
         let blocks = r["message"]["content"].as_array();
         let ended = r["message"]["stop_reason"] == "end_turn";
         blocks.into_iter().flatten().fold(self, |end, b| {
             match (b["type"].as_str(), b["text"].as_str()) {
                 (Some("tool_use"), _) => Self::Open,
-                (_, Some(t)) if t.contains(char::is_alphanumeric) && !says_nothing(t) => Self::Told,
+                (_, Some(t)) if t.contains(char::is_alphanumeric) && !empty(t) => Self::Told,
                 (_, Some(t)) if end != Self::Told && t.contains(char::is_alphanumeric) => {
                     Self::Silent
                 }
@@ -236,6 +248,18 @@ impl End {
     }
 }
 
+// What one record adds to its day: the turn it opens, by its cause, or the tokens its request read and its texts in a turn the GM did not
+// start - those shown, those held back, and whether it is the turn's first shown.
+#[derive(Default)]
+struct Added {
+    by: Option<&'static str>,
+    tokens: u64,
+    words: u64,
+    lines: u64,
+    held: u64,
+    spoke: u64,
+}
+
 // How far a transcript is read: to which offset, the last request counted, whether the turn there is the GM's, and where it is not, what
 // started it and how it stands. One kept before that was read is taken as theirs, so that no word is laid to the session wrongly.
 struct Place {
@@ -244,6 +268,8 @@ struct Place {
     gm: bool,
     by: String,
     end: End,
+    held: bool,
+    spoke: bool,
 }
 
 impl Place {
@@ -257,13 +283,16 @@ impl Place {
                 .into_iter()
                 .find(|(_, said)| kept["end"] == *said)
                 .map_or(End::Open, |(end, _)| end),
+            held: kept["held"] == true,
+            spoke: kept["spoke"] == true,
         }
     }
 
     // The place as the file keeps it.
     fn kept(&self) -> Value {
         let end = ENDS.iter().find(|(e, _)| *e == self.end).map(|(_, s)| *s);
-        json!({"at": self.at, "request": self.request, "gm": self.gm, "by": self.by, "end": end})
+        json!({"at": self.at, "request": self.request, "gm": self.gm, "by": self.by, "end": end,
+            "held": self.held, "spoke": self.spoke})
     }
 
     // What started the turn that `r` ends, where it ended with nothing to tell and the GM neither started it nor wrote into it, and
@@ -278,17 +307,28 @@ impl Place {
             let by = opens.filter(|c| *c != "gm").unwrap_or_default();
             (self.by, self.end) = (by.to_owned(), End::Open);
         } else if r["type"] == "assistant" {
-            self.end = self.end.after(r);
+            self.end = self.end.after(r, self.held);
         }
         ended.map(|(by, end)| (by, end == End::Mark))
     }
 
-    // What `r` adds to its day, by the count's name; none where it adds nothing.
-    fn adds(&mut self, r: &Value) -> Option<(Option<&'static str>, u64, (u64, u64))> {
+    // What `r` adds to its day; none where it adds nothing.
+    fn adds(&mut self, r: &Value) -> Option<Added> {
         let by = (r["type"] == "user").then(|| cause(r)).flatten();
-        self.gm = theirs(r, by).unwrap_or(self.gm);
+        if let Some(gm) = theirs(r, by) {
+            self.gm = gm;
+            (self.held, self.spoke) = (false, false);
+        }
+        self.held |= r["attachment"]["hookEvent"] == "UserPromptSubmit"
+            && ["content", "stdout"]
+                .iter()
+                .filter_map(|k| r["attachment"][k].as_str())
+                .any(|said| said.contains(shown::HELD_WORDS));
         if r["type"] != "assistant" {
-            return by.map(|c| (Some(c), 0, (0, 0)));
+            return by.map(|c| Added {
+                by: Some(c),
+                ..Added::default()
+            });
         }
         // a request's reply fills a line for each of its blocks, each with the request's usage
         let read = if r["requestId"] == self.request.as_str() {
@@ -300,7 +340,21 @@ impl Place {
                 .clone_into(&mut self.request);
             tokens(r)
         };
-        Some((None, read, if self.gm { (0, 0) } else { wrote(r) }))
+        let (words, lines, held) = if self.gm {
+            (0, 0, 0)
+        } else {
+            wrote(r, self.held)
+        };
+        let spoke = lines > 0 && !self.spoke;
+        self.spoke |= spoke;
+        Some(Added {
+            by: None,
+            tokens: read,
+            words,
+            lines,
+            held,
+            spoke: u64::from(spoke),
+        })
     }
 }
 
@@ -335,18 +389,24 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
         if quiet.is_none() && added.is_none() {
             continue;
         }
-        let (by, read, (words, lines)) = added.unwrap_or_default();
+        let new = added.unwrap_or_default();
         if !days.contains_key(hour) {
             let local = day(hour).ok_or_else(|| format!("turns: `date` did not read {hour}"))?;
             days.insert(hour.to_owned(), local);
         }
         let today = &mut state["days"][&days[hour]];
-        if let Some(c) = by {
+        if let Some(c) = new.by {
             add(&mut today["turns"][c], 1);
         }
-        add(&mut today["tokens"], read);
-        add(&mut today["words"], words);
-        add(&mut today["lines"], lines);
+        for (name, n) in [
+            ("tokens", new.tokens),
+            ("words", new.words),
+            ("lines", new.lines),
+            ("spoke", new.spoke),
+            ("held", new.held),
+        ] {
+            add(&mut today[name], n);
+        }
         if let Some((by, mark)) = quiet {
             add(&mut today["quiet"][by], 1);
             add(&mut today["marks"], u64::from(mark));
@@ -385,11 +445,22 @@ pub fn count(common: &Path, transcript: &Path, day: &Day) -> Result<(), String> 
         .map_err(|e| format!("turns: {} not locked: {e}", lock.display()))?
         .ok_or("turns: another count goes on")?;
     let mut state = whole(kept(common), day)?;
+    let before = newest(&state);
     gained(&mut state, transcript, day)?;
     let (at, new) = (file(common), file(common).with_extension("new"));
     std::fs::write(&new, state.to_string())
         .and_then(|()| std::fs::rename(&new, &at))
-        .map_err(|e| format!("turns: {} not written: {e}", at.display()))
+        .map_err(|e| format!("turns: {} not written: {e}", at.display()))?;
+    // a day has ended: its figure waits for the GM's next prompt, since a wake of its own would be one turn more
+    if let Some(day) = before.filter(|d| newest(&state).as_ref() != Some(d)) {
+        shown::day_ended(common, &spoke_line(&state, &day));
+    }
+    Ok(())
+}
+
+// The last day that the counts `state` hold.
+fn newest(state: &Value) -> Option<String> {
+    lately(state, 1).first().map(|(day, _)| (*day).clone())
 }
 
 // The turns that the counts `by` of each cause hold, together.
@@ -480,6 +551,23 @@ fn table(state: &Value, last: usize) -> String {
     out
 }
 
+// How many turns the GM did not start the day `day` had by the counts `state`, how many of them showed the GM a text, and the words of
+// those; nothing where the day has none counted. A day counted in part before the turns that spoke were says so by `-`.
+fn spoke_line(state: &Value, day: &str) -> String {
+    let d = &state["days"][day];
+    let unasked = total(&d["turns"]).saturating_sub(d["turns"]["gm"].as_u64().unwrap_or(0));
+    if unasked == 0 {
+        return String::new();
+    }
+    let of = |k: &str| d[k].as_u64().map_or("-".to_owned(), |n| n.to_string());
+    format!(
+        "turns the GM did not start, {day}: {unasked}, {} of them showed the GM a text ({} words in all), {} texts held back\n",
+        of("spoke"),
+        of("words"),
+        of("held")
+    )
+}
+
 // The same days' turns that ended with nothing to tell, by what woke them; nothing where no day is counted.
 fn quiet_table(state: &Value, last: usize) -> String {
     let days = lately(state, last);
@@ -524,7 +612,12 @@ pub fn cli(common: &Path, transcript: Option<&Path>, days: Option<&str>, day: &D
         return reply(String::new(), format!("{e}\n"), 1);
     }
     let state = kept(common);
-    let said = table(&state, last) + &quiet_table(&state, last);
+    let spoke: String = lately(&state, last)
+        .iter()
+        .map(|(day, _)| spoke_line(&state, day))
+        .collect();
+    let gap = if spoke.is_empty() { "" } else { "\n" };
+    let said = table(&state, last) + &quiet_table(&state, last) + gap + &spoke;
     reply(said, String::new(), 0)
 }
 
