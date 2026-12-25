@@ -13,7 +13,7 @@ use super::words::same_standalone;
 use super::{At, Feature, Folder, FEATURES, SPECS, STANDALONE};
 use crate::features::archive::tasks_parts;
 use crate::features::recent::{is_id, Recent};
-use crate::features::tasks::{blobs, TextsAt};
+use crate::features::tasks::{blobs, listed, TextsAt};
 use crate::features::{self, closed_by_texts};
 
 impl fmt::Display for At<'_> {
@@ -54,7 +54,7 @@ fn ls_tree(dir: &Path, rev: &str, words: &[&str]) -> Result<Vec<(String, bool)>,
     // its start retried, as the revision's other reads are
     let out = l7r_base::spawn::output(&mut git);
     if !out.as_ref().is_ok_and(|o| o.status.success()) {
-        crate::features::tasks::listed::failed();
+        listed::failed();
     }
     let out = out.map_err(|e| format!("git cannot list {rev}: {e}"))?;
     if !out.status.success() {
@@ -236,11 +236,11 @@ impl At<'_> {
                         .map(move |(n, _)| format!("{under}{n}"))
                 })
                 .collect(),
-            At::Rev(dir, rev) => {
+            At::Rev(..) => {
                 let under = format!("{d}/");
-                ls_tree(dir, rev, &["-r", rev, &under])?
+                self.under(std::slice::from_ref(&under))?
                     .iter()
-                    .map(|(p, _)| p.strip_prefix(&under).unwrap_or(p).to_owned())
+                    .map(|p| p.strip_prefix(&under).unwrap_or(p).to_owned())
                     .filter(|p| !p.strip_prefix(&closed).unwrap_or(p).contains('/'))
                     .collect()
             }
@@ -249,7 +249,8 @@ impl At<'_> {
         Ok(found)
     }
 
-    // The files anywhere under the directories `dirs` of a revision, each path from the root, by one `git ls-tree`; none for a tree.
+    // The files anywhere under the directories `dirs` of a revision, each path from the root, by a kept listing of the spec root
+    // ([`listed::under`]), else by one `git ls-tree`; none for a tree.
     pub(in crate::features) fn under(self, dirs: &[String]) -> Result<Vec<String>, String> {
         let At::Rev(dir, rev) = self else {
             return Ok(Vec::new());
@@ -257,6 +258,9 @@ impl At<'_> {
         // asked for no path, git lists the whole tree: a ranking with nothing left to load read every `.md` of the spec root, 70 MB
         if dirs.is_empty() {
             return Ok(Vec::new());
+        }
+        if let Some(found) = listed::under(dir, rev, dirs) {
+            return Ok(found);
         }
         let mut words = vec!["-r", rev];
         words.extend(dirs.iter().map(String::as_str));

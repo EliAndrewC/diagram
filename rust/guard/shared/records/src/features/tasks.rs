@@ -330,18 +330,24 @@ impl TextsAt {
 
 // The files `rels` of `spec` (a directory path in the repository) as `rev` holds them, read by ONE `git cat-file --batch` under
 // `dir`: each `None` where the rev lacks it, every one `None` where git cannot be run, and those after the cut where its output is
-// cut short. Many files of the spec root are read by their ids ([`listed`]).
+// cut short. Many files of the spec root, or of any directory under it, are read by their ids ([`listed`]).
 pub fn blobs(
     dir: &Path,
     rev: &str,
     spec: &str,
     rels: &[impl AsRef<str>],
 ) -> std::collections::HashMap<String, Option<String>> {
-    if let Some(read) = (spec == "specs")
-        .then(|| listed::read(dir, rev, rels))
-        .flatten()
-    {
-        return read;
+    if let Some(own) = listed::own(spec) {
+        let names: Vec<String> = rels
+            .iter()
+            .map(|r| format!("{own}{}", r.as_ref()))
+            .collect();
+        if let Some(read) = listed::read(dir, rev, &names) {
+            let read = read.into_iter();
+            return read
+                .map(|(name, text)| (name[own.len()..].to_owned(), text))
+                .collect();
+        }
     }
     let rels: Vec<&str> = rels.iter().map(AsRef::as_ref).collect();
     let mut out = rels.iter().map(|r| ((*r).to_owned(), None)).collect();

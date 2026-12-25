@@ -15,3 +15,10 @@ covers: LIST_FROM
 
 `rust/guard/shared/records/src/features/tasks/listed.rs`. LIST_FROM, 48 names, is a GUESS knob: about where a listing and its `rev-parse`
 cost what asking git by name does. It moves cost alone.
+
+The standalone tasks' files take the same way since 2026-12-25 (S1604). They were asked under their own folder, not under `specs`, so every
+reading went past the listing and asked git for all of them by name. One reading of `staging`'s 971, by the same test on both codes at a load
+of about 38, five in a row: 0.76 to 1.17 s each before, 0.07 to 0.11 s after, and 0.33 s the first time, when the listing is made. Any
+directory under `specs/` is served so, and its names come from the listing too. No whole
+`make task-add` was timed: the next look traces one with the kept tools (GIT_TRACE2_EVENT) and counts its `cat-file` starts, 355 of 559 git
+calls being these reads in the run S1604's task line names.

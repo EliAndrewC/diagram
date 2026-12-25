@@ -167,6 +167,31 @@ fn files(dir: &Path, rev: &str, names: usize) -> Option<Arc<Files>> {
     Some(files)
 }
 
+// What a path of the spec root's listing opens with where it stands in the directory `path`, from the repository's root: "" for the spec
+// root itself, none where `path` is outside it.
+pub(super) fn own(path: &str) -> Option<String> {
+    let rest = path.trim_end_matches('/').strip_prefix("specs")?;
+    if rest.is_empty() {
+        return Some(String::new());
+    }
+    Some(format!("{}/", rest.strip_prefix('/')?))
+}
+
+// The files anywhere under the directories `dirs`, each path from the repository's root, in order, as a kept listing of `rev`'s spec root
+// has them; none at all where none is kept or a directory is outside it, and git is to be asked.
+pub(in crate::features) fn under(dir: &Path, rev: &str, dirs: &[String]) -> Option<Vec<String>> {
+    let own: Vec<String> = dirs.iter().map(|d| own(d)).collect::<Option<_>>()?;
+    let files = files(dir, rev, 0)?;
+    let within = |p: &&String| own.iter().any(|d| p.starts_with(d.as_str()));
+    let mut found: Vec<String> = files
+        .keys()
+        .filter(within)
+        .map(|p| format!("specs/{p}"))
+        .collect();
+    found.sort_unstable();
+    Some(found)
+}
+
 // The files `rels` of `rev`'s spec root under `dir`, each `None` where it holds none; none at all where the call is to ask git by name:
 // it asks few names with no listing kept, or git gave no listing.
 pub(super) fn read(

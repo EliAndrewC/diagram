@@ -163,3 +163,71 @@ fn what_is_made_of_a_root_is_made_once_while_it_stands() {
     });
     assert_eq!((cut.as_str(), next("five").as_str()), ("", "five"));
 }
+
+// Would catch: the standalone tasks' files listed or read again at each reading of one branch, a file read from the wrong one of their two
+// folders, and a moved branch read as it stood.
+#[test]
+fn the_standalone_tasks_of_a_branch_are_listed_and_read_once() {
+    use crate::features::{lookup::At, task_file};
+    let t = TempDir::new("specs-listed-standalone");
+    let root = t.path();
+    run(root, &["init", "-q", "-b", "main"]);
+    for i in 1..=LIST_FROM {
+        let path = root.join(format!("specs/open/standalone-tasks/S{i}.md"));
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, format!("standalone {i}\n")).unwrap();
+    }
+    put(
+        root,
+        "specs/closed/standalone-tasks/S900.md",
+        "closed 900\n",
+    );
+    let counted = std::rc::Rc::new(Cell::new((0, 0)));
+    let count = std::rc::Rc::clone(&counted);
+    let before =
+        l7r_base::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
+            let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
+            let (lists, reads) = count.get();
+            count.set((lists + has("ls-tree"), reads + has("cat-file")));
+            None
+        })));
+    let stands = || task_file::listed(At::Tree(root), None).unwrap();
+    let read = || task_file::listed(At::Rev(root, "main"), None).unwrap();
+    for _ in 0..3 {
+        assert_eq!(read(), stands());
+    }
+    // the folder's own listing, asked before any is kept, then the spec root's; the open files in one read, the closed one in another
+    assert_eq!(counted.get(), (2, 2));
+    l7r_base::spawn::answering(before);
+    let text = |rel: &str| {
+        let dir = "specs/closed/standalone-tasks/";
+        super::super::blobs(root, "main", dir, &[rel])[rel].clone()
+    };
+    assert_eq!(text("S900.md").as_deref(), Some("closed 900\n"));
+    assert_eq!(text("S1.md"), None);
+    put(root, "specs/closed/standalone-tasks/S901.md", "---\n");
+    assert_eq!(read(), stands());
+    assert_eq!(read().len(), LIST_FROM + 2);
+}
+
+// Would catch: a directory beside the spec root, or one whose name only opens with its name, answered from the spec root's listing.
+#[test]
+fn a_directory_outside_the_spec_root_is_left_to_git() {
+    let own = |path: &str| super::own(path);
+    assert_eq!(own("specs").as_deref(), Some(""));
+    assert_eq!(own("specs/open/").as_deref(), Some("open/"));
+    assert_eq!((own("specs-old/open"), own("docs/specs")), (None, None));
+    let t = TempDir::new("specs-listed-outside");
+    let root = t.path();
+    run(root, &["init", "-q", "-b", "main"]);
+    put(root, "specs/open/a.md", "a\n");
+    put(root, "docs/specs/b.md", "b\n");
+    let asked = |d: &str| under(root, "main", &[d.to_owned()]);
+    assert_eq!(asked("specs/open/"), None, "nothing kept");
+    let _ = read(root, "main", &many());
+    assert_eq!(
+        asked("specs/open/"),
+        Some(vec!["specs/open/a.md".to_owned()])
+    );
+    assert_eq!(asked("docs/specs/"), None);
+}

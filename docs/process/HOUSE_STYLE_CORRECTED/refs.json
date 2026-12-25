@@ -198,6 +198,7 @@
     "docs/records/review-ledger/2026-12-106.md",
     "docs/records/review-ledger/2026-12-152.md",
     "docs/records/review-ledger/2026-12-153.md",
+    "docs/records/review-ledger/2026-12-156.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs",
