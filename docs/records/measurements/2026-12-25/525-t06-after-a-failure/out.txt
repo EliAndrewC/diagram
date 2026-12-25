@@ -1,0 +1,88 @@
+the known case: 20 + 30 + 40 + 10 = 100, as worked out by hand
+to the next `moved` row, a red batch's own green part included: median 22.2 min
+2026-12-22T00:00:00Z to 2026-12-25T21:14:00Z: 521 batches run, 66 red, 0 with no promotion after ([])
+failed moment from: {'test row': 54, 'run row': 12, "run's end": 0}
+failure to next promotion, each red: median 23.5 min, mean 28.0, longest 112.1
+10 of the stretches ended by a move by hand
+46 stretches without a promotion, 1365.2 min in all; parts add to 1365.2
+
+part                                 min   share  stretches  median  largest  its first red
+the next batch's run               603.0   44.2%         43     9.0     61.1  check-3491
+the search                         237.7   17.4%         31     3.5     42.4  check-3810
+to the run's end                   169.8   12.4%         40     2.4     25.2  check-3890
+sorting out, between steps         107.9    7.9%         44     1.1     11.7  check-3923
+develop's answer                    94.8    6.9%         33     2.5      7.6  check-3907
+the next snapshot                   65.8    4.8%         45     0.5     21.9  check-3491
+the repair builder's start          27.9    2.0%         22     0.8      8.7  check-3491
+the wait for a repair               23.5    1.7%          6     0.1     19.2  check-3957
+the runner stopped                  19.9    1.5%         27     0.5      3.6  check-3795
+the taking out                      10.1    0.7%         25     0.2      1.3  check-3795
+the promotion itself                 3.8    0.3%         28     0.0      0.7  check-3810
+nothing new to test                  0.9    0.1%          2     0.5      0.8  check-3969
+
+2026-12-25, the stretch of check-3957:
+  12:54:34 to 12:54:42       7 s  to the run's end
+  12:54:42 to 12:55:17      35 s  sorting out, between steps
+  12:55:17 to 12:56:28      71 s  develop's answer
+  12:56:28 to 12:57:32      64 s  sorting out, between steps
+  12:57:32 to 13:01:03     211 s  the search
+  13:01:03 to 13:01:09       6 s  the promotion itself
+  13:01:09 to 13:01:43      35 s  sorting out, between steps
+  13:01:43 to 13:10:33     529 s  the search
+  13:10:33 to 13:11:17      44 s  sorting out, between steps
+  13:11:17 to 13:13:02     105 s  the search
+  13:13:02 to 13:13:05       3 s  the taking out
+  13:13:05 to 13:13:40      35 s  the repair builder's start
+  13:13:40 to 13:14:33      53 s  the next snapshot
+  13:14:33 to 13:14:40       7 s  the wait for a repair
+  13:14:40 to 13:14:52      12 s  the runner stopped
+  13:14:52 to 13:34:00    1148 s  the wait for a repair
+  13:34:00 to 13:36:53     173 s  the next snapshot
+  13:36:53 to 13:59:06    1333 s  the next batch's run
+  13:59:06 to 13:59:25      19 s  the promotion itself
+12-22 00:24:35  108.1 3491 3492 | to the run's end 12.3; develop's answer 2.6; the next batch's run 61.1; the taking out 0.5; the repair builder's start 8.7; sorting out, between steps 0.8; the next snapshot 21.9
+12-22 05:04:28   18.1 3527 | to the run's end 1.2; develop's answer 0.5; the next batch's run 12.7; the repair builder's start 1.7; sorting out, between steps 1.2; the next snapshot 0.8
+12-22 15:53:30   36.1 3579 3580 | to the run's end 2.7; develop's answer 7.2; the next batch's run 18.7; the taking out 1.1; the repair builder's start 2.4; sorting out, between steps 2.3; the next snapshot 1.7
+12-22 19:14:09   13.2 3584 | to the run's end 2.3; develop's answer 4.3; the next batch's run 4.1; the repair builder's start 1.1; sorting out, between steps 0.9
+12-22 22:25:25   50.2 3590 | to the run's end 4.9; the search 0.9; the next batch's run 42.3; sorting out, between steps 0.7; the next snapshot 1.1
+12-23 08:38:37   41.6 3650 | to the run's end 0.6; develop's answer 3.8; the next batch's run 35.0; the taking out 0.5; the repair builder's start 1.3
+12-23 11:47:57   40.6 3671 3672 | to the run's end 1.8; develop's answer 3.1; the search 0.6; the next batch's run 31.9; the runner stopped 1.6; sorting out, between steps 1.0; the next snapshot 0.7
+12-23 16:27:01   25.5 3716 | to the run's end 1.5; develop's answer 3.0; the next batch's run 13.9; the runner stopped 0.8; sorting out, between steps 0.6; the next snapshot 5.7
+12-23 18:50:36   61.6 3728 3729 | to the run's end 3.8; develop's answer 4.5; the search 17.6; the next batch's run 22.6; the repair builder's start 0.8; sorting out, between steps 11.5
+12-23 20:28:19   10.8 3738 | the next batch's run 8.5; the repair builder's start 1.7
+12-23 22:49:32   10.2 3759 | to the run's end 2.0; develop's answer 0.5; the next batch's run 5.7; the repair builder's start 1.1; sorting out, between steps 0.7
+12-23 23:59:50   18.7 3772 3773 | to the run's end 4.1; the search 4.1; the next batch's run 8.2; the repair builder's start 1.2; sorting out, between steps 0.5
+12-24 01:07:03   31.4 3781 3782 | the search 18.2; the next batch's run 11.6; sorting out, between steps 1.0
+12-24 02:22:48    6.7 3788 | develop's answer 1.2; the next batch's run 1.7; the taking out 0.8; the repair builder's start 1.8; sorting out, between steps 0.8
+12-24 03:46:15   60.7 3795 3797 | the search 18.2; the next batch's run 26.2; the runner stopped 3.6; the taking out 1.3; the repair builder's start 1.1; the wait for a repair 3.9; sorting out, between steps 4.1; the next snapshot 2.2
+12-24 05:24:21   11.8 3802 | to the run's end 3.9; develop's answer 1.4; the next batch's run 3.8; the taking out 0.9; the repair builder's start 0.6; sorting out, between steps 0.9
+12-24 05:48:03   21.9 3804 | to the run's end 1.7; develop's answer 5.6; the search 3.7; the next batch's run 9.0; sorting out, between steps 1.1
+12-24 06:50:38   30.5 3808 | to the run's end 3.0; develop's answer 4.5; the search 9.3; the next batch's run 10.8; the runner stopped 0.5; sorting out, between steps 1.6; the next snapshot 0.5
+12-24 07:28:52  112.1 3810 3811 3812 3813 | to the run's end 15.7; develop's answer 7.4; the search 42.4; the next batch's run 31.9; the runner stopped 0.8; the taking out 0.8; sorting out, between steps 10.5; the next snapshot 1.5; the promotion itself 0.7
+12-24 09:30:52   14.2 3815 | to the run's end 2.6; develop's answer 2.5; the search 1.8; the next batch's run 4.7; sorting out, between steps 1.9
+12-24 12:38:44    3.1 3846 3847 | the next batch's run 2.6
+12-24 13:41:46   16.0 3854 | to the run's end 0.6; develop's answer 6.8; the next batch's run 6.2; the runner stopped 0.7; sorting out, between steps 1.2
+12-24 14:19:10    6.2 3861 | the search 1.7; the next batch's run 3.1; sorting out, between steps 1.1
+12-24 14:30:54   14.6 3863 | to the run's end 1.1; develop's answer 3.2; the search 3.5; the next batch's run 5.3; sorting out, between steps 1.1
+12-24 15:25:37   74.6 3870 3872 3873 3874 | to the run's end 14.1; develop's answer 1.9; the search 4.1; the next batch's run 47.0; sorting out, between steps 6.2; the next snapshot 1.1
+12-24 17:38:54    7.0 3876 | to the run's end 0.6; develop's answer 1.1; the search 2.5; the next batch's run 0.8; sorting out, between steps 1.2
+12-24 18:42:22   26.9 3881 | develop's answer 0.9; the search 22.6; the runner stopped 0.6; sorting out, between steps 2.0
+12-24 19:17:01   21.8 3882 | to the run's end 7.5; develop's answer 1.6; the search 1.1; the next batch's run 9.5; sorting out, between steps 0.9; the next snapshot 0.7
+12-24 20:31:35   40.4 3890 | to the run's end 25.2; the search 0.8; the next batch's run 9.3; the runner stopped 1.7; sorting out, between steps 1.4; the next snapshot 2.1
+12-24 21:58:37   34.6 3894 | to the run's end 3.8; the next batch's run 26.9; the runner stopped 2.4; sorting out, between steps 0.7; the next snapshot 0.8
+12-25 00:04:07   24.6 3901 3902 | to the run's end 11.0; the search 5.3; the next batch's run 6.1; the runner stopped 0.8; sorting out, between steps 1.2
+12-25 00:32:04   24.0 3903 | the search 13.4; the next batch's run 9.0; sorting out, between steps 0.9
+12-25 01:51:19   23.0 3907 | to the run's end 8.6; develop's answer 7.6; the search 3.0; the runner stopped 1.8; sorting out, between steps 1.7
+12-25 02:46:14   25.6 3910 | to the run's end 5.0; develop's answer 1.9; the next batch's run 16.4; the taking out 0.7; the repair builder's start 0.7; sorting out, between steps 0.7
+12-25 04:05:16    8.7 3916 | develop's answer 1.1; the search 2.5; the next batch's run 1.7; sorting out, between steps 2.0
+12-25 07:15:12   45.1 3923 | to the run's end 8.3; develop's answer 5.6; the search 18.9; sorting out, between steps 11.7
+12-25 08:23:23   32.7 3925 3926 | to the run's end 11.5; the search 1.9; the next batch's run 7.5; sorting out, between steps 6.0; the next snapshot 5.7
+12-25 11:41:53   41.1 3953 | develop's answer 1.1; the search 13.8; the next batch's run 18.2; the taking out 0.7; the repair builder's start 0.7; sorting out, between steps 5.3; the next snapshot 0.6; the promotion itself 0.7
+12-25 12:54:34   64.8 3957 | develop's answer 1.2; the search 14.1; the next batch's run 22.2; the repair builder's start 0.6; the wait for a repair 19.2; sorting out, between steps 3.0; the next snapshot 3.8
+12-25 15:21:50    2.4 3968 | develop's answer 0.6; the taking out 0.7; sorting out, between steps 0.7
+12-25 15:27:59    7.6 3969 3970 | the next batch's run 6.1; nothing new to test 0.8; the next snapshot 0.8
+12-25 16:00:11    4.0 3974 | to the run's end 0.5; the next batch's run 2.2; sorting out, between steps 0.7
+12-25 16:41:14    3.6 3991 | the next batch's run 1.5; the repair builder's start 0.7; sorting out, between steps 0.9
+12-25 17:11:53   30.9 4000 4001 4002 4003 | to the run's end 3.5; develop's answer 4.3; the search 1.5; the next batch's run 6.2; the runner stopped 1.4; sorting out, between steps 9.7; the next snapshot 4.2
+12-25 19:37:16   29.8 4025 | the search 2.5; the next batch's run 21.8; the taking out 0.6; sorting out, between steps 2.4; the next snapshot 1.5
+12-25 20:45:30   28.0 4027 | to the run's end 3.0; develop's answer 3.2; the search 7.0; the next batch's run 8.9; sorting out, between steps 2.7; the next snapshot 3.0

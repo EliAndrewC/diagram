@@ -119,3 +119,12 @@ with every task left as it stands, until F498.T14 takes the reading of the old l
 old layout is turned as it lands.
 **Reopens** if builders come to run on several machines, since ids are given under one clone's lock; if others join the
 project; or if filings still meet conflicts often once each only adds a file.
+
+### The time after a failed promotion is measured, and two fixes are filed from it (525 T06, measured by its builder, 2026-12-25)
+
+**Decided**: of the causes that take 5% or more of the time from a failed test to the next promotion, two get a task (F525.T07, asking
+`staging`'s tip; F525.T08, reading a run's red lines), two are F525.T05's already, and the largest, the next batch's own run, gets none.
+**Why**: `docs/records/measurements/2026-12-25/525-t06-after-a-failure/results.md`: 66 failures of 521 batches, 1,365 minutes, every minute placed.
+**Weighed**: letting unrelated changes pass a change that waits for a repair, which was 19.2 of the 23.8 minutes of the gap the GM named. Such waits
+are 1.7% of the whole, so it is left, and `DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it` stands.
+**Reopens** if such waits pass 5% of that time.

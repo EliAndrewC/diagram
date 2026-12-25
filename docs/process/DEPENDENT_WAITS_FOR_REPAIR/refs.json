@@ -52,6 +52,7 @@
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
+    "docs/process/process-decisions/part-11.md",
     "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/lane_batch/src/batch/chain.rs",
     "rust/gate/crates/lane_batch/src/batch/chain/tests.rs",
@@ -125,6 +126,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/process-decisions/part-11.md",
+      "rule": "DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it"
+    },
     {
       "file": "rust/gate/crates/lane_batch/src/batch/chain.rs",
       "rule": "DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it"

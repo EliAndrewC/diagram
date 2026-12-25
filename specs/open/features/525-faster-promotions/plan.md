@@ -112,32 +112,7 @@ method: `minutes` of the lane's `run` rows), and D5 brings failures forward in t
 - Then D6 is asked of what is left. Nothing left, or only what `develop` has too: `green`. Else as today, for what is left.
 - `develop` lacks the test: the row says so, no third run is made, and the failure goes on as today.
 
-### D9 The measurement (T06; FR-013, FR-014, FR-015)
-
-- **Place**: `docs/records/measurements/<its date>/525-t06-after-a-failure/`, with `after_failure.py`, `out.txt` and `results.md`. An entry in
-  `docs/process/process-decisions.md` names it.
-- **Reads**, a line at a time: the lane's log (`snapshot`, `run`, `attribute`, `probe`, `recheck`, `waits`, `lock-wait`, `lock-waited`, `moved` and the taking
-  out), the `test` lines of the events' logs for the moment a test failed, and `staging`'s commits for the moment a repair arrived.
-- **How the parts add up**: from the failed test to the next `moved` row, each minute goes to one part, the first that holds of a fixed order written in
-  `results.md`. What none explains is a part of its own, printed and never spread over the others. The script stops where the parts and
-  the whole differ. The gap of 2026-12-25 comes first, minute by minute.
-- **What each part should take**, from what it does:
-
-| part | what it has to do |
-|---|---|
-| to the run's end | the compiling left; after T05 nothing waits for it |
-| `develop`'s answer | one crate built and the failed tests |
-| the search | a run for each halving of the batch |
-| the taking out | a revert, a commit, a repair filed: seconds |
-| the wait for a repair | the builder's work, and only for what is built on the change taken out |
-| a wait on a lock | nothing of its own: what the holder does under it |
-| the next snapshot | one look at `staging`: seconds |
-| the next promotion | the changed crates' build and tests |
-
-- **From it**: the builder files each cause of 5% or more (GUESS) as a task of this feature, largest first, with the line of `results.md` it rests on,
-  its rule and its three figures. Smaller ones are written down and left. A fix that would change how a bad change is taken out is not
-  filed: it goes to the GM first, through the session.
-
+<!-- plan-archive: T06 to T06 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### D10 The rules, with their history and tests
 
 Each task writes, in its own commit, the rule on the card, an entry in the ident's `history.md` (with the spec's three figures and what

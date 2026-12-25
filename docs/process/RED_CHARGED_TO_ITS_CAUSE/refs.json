@@ -126,6 +126,7 @@
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/records/measurements/2026-12-25/525-t06-after-a-failure/results.md",
     "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/lane/src/flow/tests/again.rs",
     "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
@@ -457,6 +458,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-25/525-t06-after-a-failure/results.md",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/again.rs",
