@@ -650,6 +650,24 @@
     "format": "/diagram/.git/l7r-close-out/526-T54-format-close.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light6/reply.md"
    }
+  },
+  "T51": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T05:26:41Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T51-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/526-T51-triage4/reply.md"
+   }
+  },
+  "T79": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T05:26:41Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T51-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/526-T51-triage4/reply.md"
+   }
   }
  },
  "blocks": {

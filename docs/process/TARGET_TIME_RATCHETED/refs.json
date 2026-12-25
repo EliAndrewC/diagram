@@ -85,6 +85,8 @@
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/history.md",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
+    "docs/process/audits/citation-trials/526-T51.md",
+    "docs/process/claims-index.json",
     "docs/process/efficiency-tooling.md",
     "docs/process/performance-checklist.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -92,6 +94,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-25/citation-trials/STALE_TERMS_SEARCHED.md",
+    "docs/records/measurements/2026-12-25/citation-trials/TARGET_TIME_RATCHETED.md",
+    "docs/records/review-ledger/2026-12-134.md",
     "rust/gate/crates/measure/src/measure/gatecost.rs",
     "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
     "rust/gate/crates/tree/src/measure/ratchet.rs",
@@ -120,7 +124,19 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "docs/settings/ratchets.json"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "specs/449-rust-codebase/archive/plan-done/003-T050-T75.md"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-09-07.md"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "444 T39"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -140,6 +156,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "516 T42"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "516 T84"
     },
     {
@@ -153,6 +173,14 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "526 T71"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "527 T53"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "527 T59"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
@@ -179,6 +207,50 @@
     {
       "file": "Makefile",
       "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.baseline_pinned"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.ceiling_derived"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.class_median_warns"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.quick_net_of_load"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.short_for_many"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.slower_fails"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.target_is_a_row"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
     },
     {
       "file": "docs/process/efficiency-tooling.md",

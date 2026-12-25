@@ -7,12 +7,13 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   or less, it is judged on the run itself and fails at 45 s.
 - `full_runs_only`: an incremental `make done` is not judged and enters no median.
 - `warm_and_cold_apart`: `make done` has a baseline for a warm roll cache and one for a cold. An unknown state takes the warm one.
-  With fewer than 5 runs of its state, a reference-scope run is judged by itself.
+  With fewer than 5 runs of its state, a run without `FULL=1` is judged by itself, and a run with it is not judged.
 - `class_median_warns`: a median of one cache state's runs, at or over the ceiling, is printed and refuses nothing.
 - `ceiling_derived`: where no ceiling of the GM's is in force, the ceiling is the larger of the baseline + 4 s and the baseline x 1.3,
   never above his number for that target.
-- `baseline_pinned`: a baseline is a committed number in `docs/settings/ratchets.json`. It moves, up or down, only by an edit
-  that writes the reason beside it.
+- `baseline_pinned`: a baseline is a committed number in `docs/settings/ratchets.json`. It moves, up or down, only by an edit that
+  writes the reason beside it. A test fails on a baseline whose written reason is under 5 words. Nothing refuses a number moved
+  while its old reason stays: the edit's review holds that.
 - `quick_net_of_load`: a `make quick` run at or over 15 s is divided by the host's measured slowdown, never below 1, before it is
   judged. Both times are printed.
 - `short_for_many`: `make done` is kept short enough that several sessions working at once can each rely on it. A change proposed to

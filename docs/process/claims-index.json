@@ -7305,6 +7305,88 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "Makefile::done#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: TARGET_TIME_RATCHETED.done_on_the_median",
+  "code": "c76eac25efb7255e",
+  "note": "line 132 sets `mode=incremental` for every run and nothing changes it, so line 143 never reaches `measure ratchet` and no `make done` is judged on its median; decided: \"`done` at its ceiling on the median of green same-scope runs\"; fix: code; effect: `make done` can get slower without limit and still end green, the ratchet printing only \"not judged\"; reopens: a full `make done` judged on its 25-run median fails at the ceiling, and the look into it finds no phase slower, only other sessions' load on the host",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "DRIFTED"
+ },
+ "Makefile::done#TARGET_TIME_RATCHETED@2": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: TARGET_TIME_RATCHETED.full_runs_only",
+  "code": "c76eac25efb7255e",
+  "note": "a run marked incremental is not judged; the marking of every run so is the finding on the key above",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
  "Makefile::download-add#DOWNLOAD_COPY_MARKED_BY_GM": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
@@ -11527,6 +11609,47 @@
   },
   "research": "264492b194ac12a3",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling.md::The efficiency tooling, in one picture#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: TARGET_TIME_RATCHETED.short_for_many -->",
+  "code": "b02946142daaa99a",
+  "note": "gate time for several sessions, argued with measurements",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "docs/process/efficiency-tooling/part-1.md::0. The cost ladder everything else protects#GUARD_FIRINGS_LOGGED": {
@@ -28756,6 +28879,129 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/measure/src/measure/gatecost.rs::RECENT#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.done_on_the_median",
+  "code": "642f4c6e63300908",
+  "note": "25, as decided",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure/src/measure/gatecost.rs::class_count#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart",
+  "code": "470b0c70e608280b",
+  "note": "counts the recent green runs of one scope and cache state, which the under-5 rule reads",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure/src/measure/gatecost.rs::runs#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.full_runs_only",
+  "code": "54e6687cb3223f78",
+  "note": "incremental runs left out, green runs of the same scope only",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/measure/src/preflight.rs::cheap_steps#RESEARCH_POINTER_NAMES_FRAGMENT": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main",
@@ -44363,6 +44609,497 @@
   },
   "research": "4a0011ab943969c1",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::(file)#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED",
+  "code": "5b8dbdddcedccf44",
+  "note": "known (526 T71): the header says that past `hard_at_or_below` the ceiling is derived from the baseline, and `ceiling_for` calls `derive_ceiling(r.baseline, None)`, so the GM's 15 s does not cap quick; decided: \"The GM's numbers are HARD CEILINGS the mechanism sits under\"; fix: code; effect: with quick's baseline moved to 12 s, a 15 s run passes under a 16 s ceiling; reopens: the GM accepts a `make quick` that takes longer than 15 s once its pinned baseline is over 11 s",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::(file)#TARGET_TIME_RATCHETED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.ceiling_derived",
+  "code": "5b8dbdddcedccf44",
+  "note": "`derive_ceiling` can cap at the GM's number, but line 94 calls it with `None`, so `quick` at a baseline of 12 s gets a 16 s ceiling, over his 15 s; decided: \"The GM's numbers are HARD CEILINGS the mechanism sits under\"; fix: code; effect: once quick's baseline is moved past 11 s, a quick run of 15 s or more can pass; reopens: quick's baseline is moved to 12 s or more for added checks the GM wants, and he rules that a quick run over 15 s is then to pass",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::ceiling_for#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run",
+  "code": "352516b320f2ea64",
+  "note": "the stated ceiling, on the run itself; the missing cap past 11 s is the finding on `(file)@2",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::ceiling_for#TARGET_TIME_RATCHETED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.done_on_the_median",
+  "code": "352516b320f2ea64",
+  "note": "the row's median above the 35 s bound, the run and the stated ceiling at or below it",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::ceiling_for_class#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart",
+  "code": "80b2118e95a3ae85",
+  "note": "cold has its own baseline, unknown takes the warm one",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::decide#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.quick_net_of_load",
+  "code": "23e1b7338e8dc50d",
+  "note": "slowdown measured only at or over the stated ceiling",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::find#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.target_is_a_row",
+  "code": "83c0b37c909e59c5",
+  "note": "a target is a row, no row is not judged",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::over#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.slower_fails",
+  "code": "ae07048e5dfa2d10",
+  "note": "gives the time, ceiling and baseline, and offers no escape",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::over#TARGET_TIME_RATCHETED@2": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.baseline_pinned",
+  "code": "ae07048e5dfa2d10",
+  "note": "names the pinned baseline and says it moves only with a written reason",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::slowdown#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.quick_net_of_load",
+  "code": "c35968d9e3b3fb2a",
+  "note": "the loop's time over its pinned time, never below 1",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::verdict#TARGET_TIME_RATCHETED": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart",
+  "code": "5bb17149f54f390f",
+  "note": "known (527 T59): CLAUDE.md `warm_and_cold_apart` says that with fewer than 5 runs of its state a `FULL=1` run \"is not judged\", but `n < r.min_class_runs && a.scope == Some(\"reference\")` changes only a reference run, so a full run with 1 to 4 runs is still judged on `a.median` and passes unjudged only where that is empty; decided: \"The spec that set warm and cold runs apart leaves a full run under 5 runs unjudged\" (why.md; the old decision.md and history.md are silent on the bound, and the spec and the history entry of 2026-12-24 that why.md names are not in this bundle, so neither was checked); fix: code; effect: the first green full run of unknown cache state can be refused on its own time against a baseline measured at reference scope, with nothing slower in it; reopens: a `FULL=1` run with under 5 runs of its cache state goes unjudged, and its time is later traced to a real slowdown that its median would have caught",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/tree/src/measure/ratchet.rs::verdict#TARGET_TIME_RATCHETED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: TARGET_TIME_RATCHETED.class_median_warns",
+  "code": "5bb17149f54f390f",
+  "note": "one cache state's median is printed and refuses nothing",
+  "pages": {
+   "TARGET_TIME_RATCHETED": {
+    "blocks": [
+     "173e9240f95ee037",
+     "143af8ff8f1a16fa",
+     "dd6d0ec572801026",
+     "8a2933905dedb9f2",
+     "50e08d113d353eed",
+     "c0cf3f40327f5539",
+     "300a6ca2cde9dc93",
+     "787f856018dffb90",
+     "24b938ecba2ac92e",
+     "36bce2aae8d955ea",
+     "b2d9a639a64cead8",
+     "9c858fa74b8ec0f8",
+     "b45d766ff242aa18",
+     "bd07009ec73d8902",
+     "adfa028fe3cf4a3a",
+     "e0c09db2ce69df39",
+     "f1eda0207aaa67d6",
+     "00118ee10da0251a",
+     "f9e088b264266790",
+     "365bbaddb91f762a",
+     "46e6d869dc8ecbcd",
+     "2a5839d4b56fd258",
+     "09e64f4bdd880c07",
+     "0f9ce91ff17fb177",
+     "301c0646071fde94"
+    ],
+    "ident": "287fe33c8f85d31f"
+   }
+  },
+  "research": "797513482d50d188",
+  "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/tree/src/stamp.rs::(file)#PUSH_NEEDS_GREEN_GATE": {

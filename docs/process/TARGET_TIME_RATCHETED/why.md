@@ -1,9 +1,8 @@
 `make done` went from a median of 35 s to 148 s in three days and nothing failed. Every run's time was recorded, but nothing compared
-one with another. Each step up was small, so no single run looked wrong. A fixed limit chosen while the target was slow would have
-passed it all the way: `make quick` ran in 11 s under a limit of 60 s.
+one with another. Each step up was small, so no single run looked wrong.
 
-**The code judges neither target today.** `make quick` lost its call to the check when its Python tests were deleted. `make done`
-marks every run incremental, so `full_runs_only` passes over all of them. The rules below stand as decided, and the fault is filed.
+**The code judges neither target today.** Nothing asks the check about `make quick`, and `make done` marks every run incremental, so
+`full_runs_only` passes over all of them. The rules below stand as decided, and the fault is filed.
 
 - `slower_fails`: covers the targets with an armed row, at the end of a green run. A failed run's time says where it stopped, not
   what the target costs, and a run answered from an earlier green did no work, so neither is counted. The case for a longer time that
@@ -13,7 +12,7 @@ marks every run incremental, so `full_runs_only` passes over all of them. The ru
   are close together, so one run is a fair sample. The Makefile, while it judged `make quick`, left out a cold run and one of all
   tests; no source explains that boundary.
 - `done_on_the_median`: `make done` shares the host with other sessions, and its times ran from 25 s to 334 s. Judged by the run,
-  7 of 25 normal runs would have failed, and a check that fires on correct work is soon ignored. The window is 25 because the first
+  many normal runs would have failed, and a check that fires on correct work is soon ignored. The window is 25 because the first
   baseline was the median of 25 runs, so bar and baseline describe the same runs. 45 s at a baseline of 35 s is the GM's
   number, and he spoke of a run, so the median ends there. The baseline is 400 s today, which gives a ceiling of 520 s.
 - `full_runs_only`: an incremental run does only what the change calls for, so its time measures the change and not the target.
@@ -22,22 +21,30 @@ marks every run incremental, so `full_runs_only` passes over all of them. The ru
   describes neither. The baselines are 400 s warm, the GM's figure, and 549 s cold, the median of five runs, one of them inferred. The
   unknown state takes the warm baseline because it is the stricter: passing an unknown would switch the check off. Under 5 runs
   the run stands in for the median, so that a state with no history is still judged; no source explains why it is 5. That holds at
-  reference scope alone, since every baseline was measured there. The code that wrote the state went with the Python map engine,
-  so every run is now of unknown state.
-- `class_median_warns`: these medians never reached the check until it was rewritten in Rust, so refusing on them would have been a
-  new refusal on a time, and the GM had by then ruled that timings gate nothing new. It covers that one median. A
-  median over all runs still refuses, and so does a run judged by itself.
+  reference scope alone, which is `make done` without `FULL=1`: every baseline was measured there, and a full run does more work, so
+  a cold one would fail with nothing slower in it. The spec that set warm and cold runs apart
+  leaves a full run under 5 runs unjudged. The code falls short twice. Nothing writes the state, so every run is of
+  unknown state. And a full run is passed under 5 runs only where its median is empty, but each run is recorded before the median
+  is asked for, so the first green one could be refused on its own time. Both faults are filed: `history.md`'s entry of 2026-12-24
+  names the spec's requirement and the two tasks.
+- `class_median_warns`: refusing on this median would be a new refusal on a time, which the GM's ruling of 2026-10-26
+  against timings as a gate rules out. It covers that one median. A median over all runs still refuses, and so does a run judged
+  by itself.
 - `ceiling_derived`: the formula gives the GM's two numbers from the two times he reasoned from: 15 s from 11 s and 45 s from 35 s.
   That is the ground for using it on a target he has not named. His number caps it, or a baseline that crept up would loosen the
   bar just as the slowdown began. `make done` is outside the cap while its baseline is above 35 s, as 45 s would then fail every run.
   The code has no cap for `make quick` once its baseline is over 11 s: at 12 s it would allow 16 s. That fault is filed.
-- `baseline_pinned`: a baseline that follows recent runs follows a slowdown upward. A lowered one owes its reason too, or a bar gets
-  pinned to one lucky run. The rule asks for no review beyond the written reason, since the edit is itself reviewed.
-- `quick_net_of_load`: other sessions' work on the host pushed `make quick` past 15 s with nothing slower in it. A fixed calculation is
-  timed on as many threads as the target's workers (6 unless set) and compared with its pinned 0.116 s. Under load the calculation slowed
-  2.24 times and a test suite 2.13 times, so it tracks. The floor of 1 keeps a quiet host from tightening the bar. It is
-  timed only at 15 s or over, so a faster run pays nothing. `make done` is outside it: the load question was put for `make quick`
-  alone, and a median already absorbs one loaded run.
+- `baseline_pinned`: a committed number stays put until someone says why it should move, so a slowdown shows against it. A lowered
+  one owes its reason too, or a bar gets pinned to one lucky run. The test reads the reasons in the table as they stand (`reason`,
+  and `reason_cold` for the cold baseline) and compares no number with an earlier one. The decision asks for an ordinary
+  reviewed edit and nothing more. No source explains the 5 words.
+- `quick_net_of_load`: other sessions' work on the host pushed `make quick` past 15 s with nothing slower in it. A fixed
+  calculation is timed on as many threads as the target's workers (6 unless set) and compared with its pinned time. 6 was measured
+  on 2026-10-04 as the smallest worker count within 10% of the fastest median. The pinned time was decided as 0.12 s, measured at
+  a load average of 1.0. The Rust loop is pinned at 0.116 s for 300,000,000 steps, measured on 6 threads at a load average of 7 on
+  the 22-CPU host. Under load the calculation slowed 2.24 times and a test suite 2.13 times, so it tracks. The floor of 1 keeps a
+  quiet host from tightening the bar. It is timed only at 15 s or over, so a faster run pays nothing. `make done` is outside it:
+  the load question was put for `make quick` alone, and a median already absorbs one loaded run.
 - `short_for_many`: sessions are to work side by side, each relying on `make done`, and a time that is short only on an idle host does
   not give them that. The ceilings do not say this: they stop a target from getting slower, and one pinned slow stays slow and passes.
   The rule covers `make done` alone, the target the GM named. He gave no figure for a reasonably short time, so none is made up here.

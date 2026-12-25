@@ -9,6 +9,7 @@
   green runs, 7 were at or over the 201 s ceiling. The first baseline was 155 s (D1), ratified to be pinned again once real runs
   existed.
 - **Rejected**: a fixed limit. One set on 2026-08-24, at about 350 s, would still have passed at 135 s, four times the best.
+  `make quick` ran in 11 s under a limit of 60 s.
 - **Rejected**: a bar following a rolling median. Twenty small steps carry it upward with them.
 - **Rejected**: leaving `make done` unarmed until its speed settled. An unarmed target is how the slowdown went unseen.
 - **Rejected**: a review ladder for a moved baseline, as the performance checks had. The written reason was judged enough.
@@ -53,14 +54,18 @@
 
 ## 2026-09-07: incremental runs left out (feature 207)
 
-- **Weighed**: what the ceiling means once the gate runs only the tests a change reaches (207's spec, FR-012).
-- **Taken**: `full_runs_only`.
-- **Reopens**: no full run among the last 50 landed tasks. This is met today: see the last entry.
+- **Weighed**: what the ceiling means once the gate runs only the tests a change reaches. 207's spec, FR-012, states the choice
+  alone: it records no other option and no reason.
+- **Taken**: `full_runs_only`, for `why.md`'s reason.
+- **Reopens**: no full run among the last 50 landed tasks (a GUESS). This is met today: see the last entry.
 
 ## 2026-10-27: `make quick` judged net of the host's load (feature 440)
 
-- **Weighed**: `make quick` failing at 15 s on a loaded host (440's spec, FR-007; approved by the GM, 440's `request.md`).
-- **Taken**: `quick_net_of_load`, the ceiling and the baseline unchanged. The loop was pinned at 0.12 s.
+- **Weighed**: `make quick` failing at 15 s on a loaded host (440's spec, FR-007; approved by the GM, 440's `request.md`). What to
+  measure the load by: a calculation loop, or the tests' own CPU time (440's `research/quick-calibration.md`). No other option is
+  recorded.
+- **Taken**: `quick_net_of_load`, for `why.md`'s reasons, the ceiling and the baseline unchanged. The loop was pinned at 0.12 s.
+- **Rejected**: the tests' CPU time as the measure. It doubled under load as well, the physical cores being shared.
 - **Reopens**: the loop and a test suite slowing by clearly different factors under one load.
 
 ## 2026-11-09: the check rewritten in Rust (449 T75)
@@ -69,7 +74,9 @@
   it, by the ruling `ask:449-T75-gatecost-class`, so such a median could now refuse.
 - **Taken**: `class_median_warns`.
 - **Taken**: `quick_net_of_load`'s loop pinned again, at 0.116 s for 300,000,000 steps, because the Rust loop is about 100 times
-  faster than the old one. The length was chosen to take the old loop's time.
+  faster than the old one. The length was chosen to take the old loop's time. Both reasons are 449 T75's plan's
+  (`specs/449-rust-codebase/archive/plan-done/003-T050-T75.md`, "THE CALIBRATION LOOP IS RE-PINNED"), and the measurement is the
+  row's `calibration_reason` in `docs/settings/ratchets.json`. It is the session's choice: no ruling is recorded for the new pin.
 - **Rejected**: reproducing the empty median. It would write a known fault into new code.
 - **Reopens**: a ruling of the GM's that these medians refuse.
 
@@ -83,14 +90,33 @@
 
 ## 2026-12-24: the rules named, and the code found to judge nothing (526 T51)
 
-- **Weighed**: whether the card states what was decided or what the code does. `make quick`'s call to the check was deleted with its
-  Python tests (449 T78), and `make done` has marked every run incremental since the same day (449 T70). No source weighs either
-  as a change to this decision.
-- **Taken**: every rule as decided. The two dead calls are filed as 526 T68, and the missing cap in `ceiling_derived` as 526 T71.
-- **Rejected**: calling the decision retired. No ruling drops it, and `docs/process/performance-checklist.md` says the GM's ruling of
-  2026-08-30 stands beside his later one that timings are no gate on performance work.
+- **Weighed**: whether the card states what was decided or what the code does. `make quick`'s call to the check was deleted with
+  its Python tests (449 T78), and `make done` has marked every run incremental since the same day (449 T70). The code that wrote
+  the roll cache's state was deleted with the Python map engine (ea5638968e, 444 T39), so no run has a known state and the cold
+  baseline is never reached. A `FULL=1` run under 5 runs of its state is unjudged by 196's spec, FR-004, which relied on an empty
+  median; the Makefile records the run before it asks for the median, so the check could refuse it. No source weighs any of the
+  four as a change to this decision.
+- **Taken**: every rule as decided. The two dead calls are filed as 526 T68, the missing cap in `ceiling_derived` as 526 T71,
+  and in `warm_and_cold_apart` the unwritten cache state as 516 T42 and the full run judged too early as 527 T53.
+- **Rejected**: calling the decision retired. No ruling drops it by name. The GM's standing rule of 2026-10-26 (recorded in
+  `ask:449-T75-gatecost-class`) ends the use of timings as a gate, with no exception named, and
+  `docs/process/performance-checklist.md` says his ruling of 2026-08-30 stands beside it.
+- **Rejected**: the text brought to the code. It would accept what the faults do: `make done` can get slower without limit and still
+  end green, the ratchet printing only "not judged"; once quick's baseline is moved past 11 s, a quick run of 15 s or more can pass.
 - **Reopens**: the GM ruling that a make target's time refuses nothing either.
+- **Reopens**: a full `make done` judged on its 25-run median fails at the ceiling, and the look into it finds no phase slower, only
+  other sessions' load on the host (526 T68).
+- **Reopens**: quick's baseline is moved to 12 s or more for added checks the GM wants, and he rules that a quick run over 15 s is
+  then to pass (526 T71).
 - **Measurements**:
   - `measurements/results/2026-12-24T20-50-00Z/`: since the last recorded verdict, 2026-11-10T05:25:55Z, all 665 green `make done`
     runs were incremental, so none was judged. Of 5,959 green `make quick` runs, 822 took 15 s or more, raw. In all the check had
     recorded 395 passes and 42 refusals.
+
+## Where the code and the text disagreed at the close-out (526 T51, drift run 3)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `verdict` in `ratchet.rs` (527 T59): CLAUDE.md `warm_and_cold_apart` says that with fewer than 5 runs of its state a `FULL=1` run "is not judged", but `class_runs < min_class_runs && scope == Some("reference")` changes only a reference run.
+- **Taken**: `warm_and_cold_apart` as it stands, for `why.md`'s reason (196's spec, FR-004). 527 T59 files the same fault as 527 T53,
+  which the 2026-12-24 entry names.
+- **Rejected**: the text brought to the code: it would accept what the faults do: the first green full run of unknown cache state can be refused on its own time against a baseline measured at reference scope, with nothing slower in it.
+- **Reopens**: a `FULL=1` run with under 5 runs of its cache state goes unjudged, and the time it took is later traced to a real slowdown that its median would have caught (527 T59).

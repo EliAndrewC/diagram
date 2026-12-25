@@ -12,8 +12,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/06-t68-to-t71.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T79 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T51, the conversion of `TARGET_TIME_RATCHETED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
 - [ ] T80 [bugfix] [kind: local/tooling] a builder the runner resumes counts against the builder count: at 20:42:39 UTC on 2026-12-24 491 T68's builder ended without a report, the runner briefed it again in b7 and in the same pass handed 491 T70 out in b3, so nine ran beside a count of eight until one ended (the watchdog, 18 minutes later). The pass takes a resume's place off the free places before it hands out a new task, by one test
       research: rendering
 - [ ] T70 [detection] [bugfix] [kind: local/tooling] the unrelated-history refusal passes a tree left on the history feature 301's scrub replaced: scripts/sync-with-main.sh refuse_unrelated_history and rust/gate/crates/land_run/src/parity.rs unrelated_history ask only whether git merge-base HEAD origin/main finds a commit, and the scrub kept the ids of 3,768 of main's 6,972 commits (docs/records/history-rewrite-301/, the rows whose old and new id are equal; all 3,768 are in origin/main), so such a tree has a merge base and its next merge brings the dropped pages back (reproduced 2026-12-24 in a scratch repository, whose merge restored the dropped file) - refuse a tree holding a commit a rewrite replaced, in both copies (found by 526 T55)

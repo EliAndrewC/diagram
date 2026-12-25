@@ -28,6 +28,7 @@
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/why.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
+    "docs/process/claims-blocks.json",
     "rust/gate/crates/record/src/record/places.rs",
     "rust/gate/crates/record/src/record/places/tests.rs",
     "rust/mode_a/src/raster.rs",
