@@ -252,16 +252,17 @@ case_10() {  # 1 s measured alone 2026-10-12
 # GUARD_EDIT_OK: feature 231 - the second half of feature 228's pairing incident: the escaped dispatch
 # logged a bypass and recorded nothing, so the stop branch fired half-open on a review that had run.
 rm -f "$G/pairing-state.json"
-ESCREV=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_OK: the gate is running beside this - review the map"}')
+ESCREV=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_OK=\"the gate is running beside this\" - review the map"}')
 # GUARD_EDIT_OK: 449 arbiter fix (round:building-review|building-review--county-magistracy-example@3) - a RED paired gate refuses the
 # dispatch whatever PAIR_OK and REVIEW_PREREQ_OK say: on 2026-11-22 two building-reviews dispatched with both ran 687 s and 558 s on a red
 # gate and the verdict tool recorded each NOT-REVIEWABLE. No gate is live and none is green here, so the real `reviews prereq
 # gate-state` reads red; a make `verify` held in the clone makes it read running, which PAIR_OK still lets a review run beside.
 rm -f "$G/stub-gate-green"   # its own precondition: a case dealt before this one may leave the gate green
-RED_ESC=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_OK REVIEW_PREREQ_OK=\"the earlier rounds were not reviewable\" review the map"}')
+RED_ESC=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_OK=\"the gate runs beside this\" REVIEW_PREREQ_OK=\"the earlier rounds were not reviewable\" review the map"}')
 refused_for "a review escaped with PAIR_OK and REVIEW_PREREQ_OK on a red paired gate is refused, naming the gate to fix first" "$RED_ESC" "make review-paired-gate"
 check "...under its own rule" 'grep -rq "review-gate-red" "$GUARD_LOG_ROOT"'
-RED_OK=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_OK GATE_RED_OK=\"a fixture read with no verdict wanted\" review the map"}')
+NO_WHY=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_OK review the map"}')
+RED_OK=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_OK=\"the gate runs beside this\" GATE_RED_OK=\"a fixture read with no verdict wanted\" review the map"}')
 check "...and GATE_RED_OK with a reason lets it run" '[ "$(rc_pretool "$RED_OK")" -eq 0 ] && grep -rql "a fixture read with no verdict wanted" "$G/l7r-records/bypass-log"'
 rm -f "$G/pairing-state.json"
 # GUARD_EDIT_OK: 451 T170's landing - the wait lasts while the held run lives and ends when it reads running, and the case first
@@ -273,7 +274,7 @@ printf 'verify:\n\tsleep 120\n' > "$TMP/hold.mk"
 ( cd "$CLONE" && exec make -s -f"$TMP/hold.mk" verify ) >/dev/null 2>&1 & HOLD=$!
 while kill -0 "$HOLD" 2>/dev/null && [ "$(cd "$CLONE" && "$REAL_GATE" reviews prereq gate-state --clone "$CLONE")" != running ]; do sleep 0.1; done
 check "...the held verify reads running before the escaped review is judged" '[ "$(cd "$CLONE" && "$REAL_GATE" reviews prereq gate-state --clone "$CLONE")" = running ]'
-check "a review escaped with a reason runs" '[ "$(rc_pretool "$ESCREV")" -eq 0 ]'
+check "a review escaped with a reason runs, the reason in its bypass record, and a bare PAIR_OK is refused" 'grep -q "PAIR_OK needs a REASON" <<< "$(run_pretool "$NO_WHY")" && [ "$(rc_pretool "$ESCREV")" -eq 0 ] && grep -rql "PAIR_OK: the gate is running beside this" "$G/l7r-records/bypass-log"'
 # GUARD_EDIT_OK: feature 240 FR-002 - the dispatch records WHICH content it reviews, and the review counts
 # at its VERDICT. What 231 fixed stays fixed: once that review writes its verdict, the stop branch is quiet.
 check "...and records the content it reviews" 'grep -q "review_dispatch_key" "$G/pairing-state.json"'
@@ -387,7 +388,7 @@ check "...and hands back each map's prompt file" 'grep -q "review-snapshot/testm
 check "...recorded under its own rule" 'grep -rl "review-multi-map" "$GUARD_LOG_ROOT" >/dev/null'
 TWO_SNAP=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"read /x/.git/review-snapshot/settlement-review--testmap/clone and /x/.git/review-snapshot/settlement-review--othermap/clone"}')
 refused_for "...two snapshot directories count as two maps" "$TWO_SNAP" "one unit per agent"
-TWO_ESC=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"review testmap and othermap PAIR_OK: the gate is beside this"}')
+TWO_ESC=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"review testmap and othermap PAIR_OK=\"the gate is beside this\""}')
 refused_for "...and there is no escape for the shape" "$TWO_ESC" "no escape"
 # GUARD_EDIT_OK: feature 449 T220 - each folder carries its spec, which makes it a hamlet to the one pool walk (a manifest alone is no
 # map in the live pool), so the two are still maps the dispatch names
@@ -511,7 +512,7 @@ check "an unnamed session's gate runs as typed, saying nothing" '[ -z "$(note_sa
 GHOSTREV=$(printf '{"tool_name":"Agent","tool_input":{"subagent_type":"settlement-review","prompt":"review it"},"transcript_path":"%s","session_id":"","cwd":"%s"}' "$TMP/proj/sid-1.jsonl" "$MIRROR")
 rm -f "$G/pairing-state.json" "$G/verification-state.json"
 check "the review refusal discloses the fallback" 'grep -q "could not be resolved" <<< "$(note_says "$GHOSTREV")"'
-check "...says the verdict was judged against main" 'grep -q "judged against MAIN" <<< "$(note_says "$GHOSTREV")"'
+check "...says the verdict was judged against main" 'grep -q "tree was judged, not your work" <<< "$(note_says "$GHOSTREV")"'
 check "...and names the remedy" 'grep -q "rename" <<< "$(note_says "$GHOSTREV")"'
 check "a RESOLVED clone adds nothing" '! grep -q "could not be resolved" <<< "$(run_pretool "$GATE_FULL")"'
 QUIET_ONE=$(printf '{"tool_name":"Bash","tool_input":{"command":"make quick"},"transcript_path":"%s","session_id":"","cwd":"%s"}' "$TMP/proj/sid-1.jsonl" "$MIRROR")

@@ -36,6 +36,7 @@ key	verdict	chars	guard	kind	by	over	head
 105b134919794cf3	PASS	157	readme-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: README_OK with no reason given. Give one where the token is,
 106c5973b15afc20	PASS	280	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): an Edit of a.txt while this tree's `make done` runs.
 10d6533382a0f893	PASS	168	wake-calls-hooks	notice	af907e7c6f7d60edc		WAKE NOTICE: turn N since the N:NZ task-notification woke you (bar N).
+111bbca7cd1733f4	PASS	693	pair-hooks	refuse	ae7429a3e0b898578		BLOCKED: round N of settlement-review--testmap for glyph-check in this feature - the
 11411cfbdf13f1d5	PASS	192	no-poll-hooks	notice	ad-hoc sonnet message-check aa702292a2fe849ce (round 1), 2026-11-23		A CEILING was added to the loop: past N minutes it prints
 116b93ae26e1d10f	PASS	480	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
 12dc82d97524fb1d	PASS	251	builder-brief-hooks	refuse	message-check a557cb52cdb56de63		BLOCKED (builder-brief): JOBS=N - a brief holds at most N jobs. Split
@@ -48,6 +49,7 @@ key	verdict	chars	guard	kind	by	over	head
 15f213efa891c8f5	PASS	424	builder-confine-hooks	refuse	message-check afdb36f81a22e88ee		BLOCKED (builder-confine): a builder reads a file over N bytes by its
 1670f8d9f61dc023	BASELINE	447	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: cargo run outside make. The Rust phases are linted, formatted and
 16cb9bcd94f715ec	BASELINE	485	static-runs-hooks	notice	unreviewed - stood before 451 T170		TN order (feature N): your last code edit not landed (<path>, N-N-NTN:N:N.NZ)
+16ef8a3237f44c36	PASS	528	pair-hooks	refuse	a5fda6902d5b83a52		BLOCKED: a settlement-review with no green gate for this content. A gate
 16fe6e50a0c8529a	BASELINE	823	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over <path> prints lines of <path> - the old
 17a461ac993dda3d	PASS	377	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - the coordinating session's own code changes go to a
 1810d886e6d8695c	PASS	458	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
@@ -150,7 +152,6 @@ key	verdict	chars	guard	kind	by	over	head
 42e62a2134dcfa27	PASS	396	builder-confine-hooks	notice	a81cd0ba6db957830		builder-confine: `make lint-fix` runs in the foreground (run_in_background dropped, timeout N ms).
 440be6e83fa2e5a3	BASELINE	606	set-down-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: feature N-x has N open task(s), every one a parked hamlet
 4519d58de38975cf	PASS	306	gate-write-hooks	refuse	message-check a41ff09501f24ba2c		BLOCKED (gate-write): make task-add (it writes a tracked record) while this tree's
-45a9267c80f06976	BASELINE	485	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a settlement-review with no green gate for this content. A review
 462cd4f55e67d9ca	PASS	969	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 466d6b3fe2198d9c	PASS	470	coordinator-hooks	refuse	af9fa528ad5ec13a0		BLOCKED: <path> - this subagent was dispatched with no BUILDER-BRIEF line and
 46f4ccbe9c41c5a4	BASELINE	420	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (`centre` -> `center`).
@@ -183,7 +184,6 @@ key	verdict	chars	guard	kind	by	over	head
 518ba887be6467ef	PASS	842	feature-approval-hooks	refuse	adf6fef6f51f02140		BLOCKED: this would add a feature with open work the GM has
 51d381c38dbde546	BASELINE	388	budget-change-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a work budget changes only with the GM's own words (feature
 521877e2543746fb	PASS	238	no-branch-hooks	refuse	a2ee8991108985901		BLOCKED (no-branch): a <path> branch is made by `make builder-tree T=<task>` (when
-5253e1fa79f3ee8b	PASS	683	pair-hooks	refuse	ab27eab0ddbc290ad		BLOCKED: round N of settlement-review--testmap for glyph-check in this feature - the
 525a07e1e183522f	PASS	576	readme-hooks	refuse	a85d9d798fafb5dbf		BLOCKED: writing a README (<path>). A README is not loaded into context;
 5264ad5cb4b57743	PASS	167	spec-commit-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED: SPEC_COMMIT_OK with no reason given. Give one where the token is,
 526aff7b07d65070	PASS	331	no-poll-hooks	refuse	message-check ad4efe4ad7dc44b1f		BLOCKED (no-poll): this is a busy-wait loop (a loop containing `sleep`). Do
@@ -204,7 +204,6 @@ key	verdict	chars	guard	kind	by	over	head
 56e21f4ea1fe8170	PASS	369	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git add` writes in <path>: the GM does all git
 58189f8e31fa941d	PASS	462	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `quote-check` dispatch points the agent at files IN the repository.
 58788f1c009dc664	PASS	1628	check-bundle-hooks	refuse	message-check a83c6cc7fb5c17b95		BLOCKED: N pop-ups owe modal-depiction together - send ONE agent on them
-593c109ea9d37431	BASELINE	479	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a glyph-check with no green gate for this content. A review
 5942d13a2076c680	PASS	166	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: unit a: verify step N needs a prompt and an agentType
 5a35798c0d0bdef5	PASS	145	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 5a84a528916d7ff0	PASS	155	spec-commit-hooks	refuse	aeb049f002e81eead		BLOCKED: SWEEP_OK with no reason given. Give one where the token is,
@@ -269,6 +268,7 @@ key	verdict	chars	guard	kind	by	over	head
 748b12af8931ff12	PASS	391	builder-brief-hooks	refuse	message-check a557cb52cdb56de63		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
 74c0e68db282d620	PASS	432	coordinator-hooks	refuse	a96519bff8a286870		BLOCKED: a Read of <path> - a scratchpad file the Read tool
 7520144d33f01717	PASS	541	spec-commit-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: a spec-amend commit carries only its own feature's files. Outside feature
+7538f2a63e69c5b5	PASS	322	pair-hooks	refuse	a5fda6902d5b83a52		BLOCKED: a settlement-review with no green gate for this content. A gate
 75392613244f979d	BASELINE	859	static-runs-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (static-runs, the closing step's order - feature N TN): `make hooks-test`
 7700b6c713b92504	PASS	592	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read `$NEW` as a commit in <path>,
 774c809a1d73a156	BASELINE	427	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a Rust binary run directly rather than through make. make is
@@ -276,6 +276,7 @@ key	verdict	chars	guard	kind	by	over	head
 79a2a7039a45e586	BASELINE	456	blocked-fetch-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this WebFetch refused: https:/<path> is on the blocked list (blocked-domains.json: grokipedia.com
 79b271e6f6b7dc1b	PASS	278	clone-sync-hooks	refuse	a5b61d212370efa39		BLOCKED: this session has no distinct name - it resolves to the
 7a36087a36a8e361	BASELINE	208	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new question file takes a RESERVED prefix, so parallel queues
+7abdf6645218ee21	PASS	91	pair-hooks	refuse	a0948a2f951d56b92		BLOCKED: PAIR_OK needs a REASON: PAIR_OK="<at least two words, eight characters>"
 7b196e5b010f69ec	PASS	586	agent-prefix-hooks	refuse	message-check ad036383878de34fe		BLOCKED: N characters of this prompt repeat an earlier `record-format` dispatch's, from
 7bc52dbbb931e353	PASS	583	escalation-hooks	refuse	aa4dd0a9a8a5f4ad9		STANDING PROMISE, RULED WITHOUT ITS CHECK: a ruling was recorded without an
 7c387d0ee5d9c53d	PASS	167	shell-check-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: SHELL_CHECK_OK with no reason given. Give one where the token is,
@@ -285,6 +286,7 @@ key	verdict	chars	guard	kind	by	over	head
 7e5cca44b8b7b40f	PASS	330	workflow-hooks	refuse	ab962942d51204135		BLOCKED: `escalation-check` is not an authorized wave job (source-applicability, quote-check, settlement-review, entry-drift,
 7ed31c97deee405a	PASS	557	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: `?` runs through the check-wave workflow, not a script of its
 7f1008d6c5a732db	BASELINE	607	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a make or cargo run is started under nohup or
+7f4fa8f98276b46a	PASS	316	pair-hooks	refuse	a5fda6902d5b83a52		BLOCKED: a glyph-check with no green gate for this content. A gate
 7fbbc208981224b1	PASS	516	check-bundle-hooks	refuse	message-check a2a03b47944cb58bb		BLOCKED: a tripwire is owed its ruling first: make arbiter-bundle TRIGGER="reversal:<path>", dispatch
 7ffb1b5bcf455023	PASS	448	source-block-hooks	refuse	ad71b8fd9c5a682d3		BLOCKED: a git write that may change doc.md, which holds a SOURCE
 804b4282daec41de	BASELINE	436	guard-file-hooks	notice	unreviewed - stood before 451 T170		This is the root Makefile, a GUARD file. It takes no GUARD_EDIT_OK
@@ -406,6 +408,7 @@ b2751368fbc0ba80	PASS	269	clone-sync-hooks	notice	aab0b1d9ec687e07d		clone-sync:
 b3ac3916dde75e50	PASS	377	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of a.txt (`cp <path> <path>`) while this
 b3d1a218dba70c32	BASELINE	323	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 b43cfd9d3a33a25b	PASS	286	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): an Edit of <path> while this tree's `make done` runs.
+b457770ed18dc58a	PASS	109	pair-hooks	refuse	a0948a2f951d56b92		BLOCKED: REVIEW_PREREQ_OK needs a REASON: REVIEW_PREREQ_OK="<at least two words, eight characters>"
 b4a6a713c9e2de94	PASS	384	workflow-hooks	refuse	ab3cc94d35d3f3398		BLOCKED: an ad-hoc agent() call names the model `opus`: agent('is it right',
 b4f1d586834379b9	PASS	350	builder-confine-hooks	refuse	message-check		BLOCKED (builder-confine): read your plan sections with `make plan-section T=TN F=N` (T=D<n>
 b566bf3ab63d04e2	PASS	503	builder-confine-hooks	refuse	a4a7ada2fec86acf2		BLOCKED (builder-confine): `make rust-test` compiles, and <path> is a light tree, where
@@ -508,7 +511,6 @@ de8addf365912b8f	PASS	568	conflict-marker-hooks	refuse	a8813ce23088ac10d		BLOCKE
 de9adc32fa0028d3	FAIL	1005	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: a backtick span that bash will EXECUTE: `make done`. Inside double
 e034cf298ddd968b	PASS	476	escalation-hooks	refuse	a6708cfa2cd08ad9f		AN HOUR RANGE, NO LIST OF WHAT REMAINS: your final message gives
 e03702186f2cc387	PASS	336	finished-run-hooks	notice	aac8bf188da9fe140		finished-run: `make static` finished Ns ago: no make error in its output
-e09f17b92e1ea58c	BASELINE	797	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a settlement-review with no green gate for this content. A review
 e0b5fa619159d411	PASS	972	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 e0d7b1fff5fe779c	PASS	318	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): KIND=mechanism-build is no builder's kind. Run: make builder-brief T=TN F=N
 e0ee2d7eff723738	PASS	189	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit N - a guard of its type refused it:
@@ -573,7 +575,6 @@ fd8d98c5e44bcebd	PASS	265	workflow-hooks	refuse	aa46845e7e1fd58bd		BLOCKED: an a
 fdb2be9a077be910	PASS	331	builder-brief-hooks	refuse	a3900cbb5068a6ab1		BLOCKED (builder-brief): N TN's builder is sent as subagent_type "general-purpose", so it
 fdf44a46037d44ec	PASS	945	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
 fe0abdf9f077b3c8	PASS	736	context-cap-hooks	refuse	a92ea34b3fbbcb36f		BLOCKED: this builder's context is N tokens, past the cap of N.
-fe30d702c11d5eaa	BASELINE	125	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: REVIEW_PREREQ_OK needs a REASON (two words, eight characters, in quotes) -
 fe3a85b33e41bbb1	PASS	333	no-branch-hooks	refuse	message-check a0383327bffb935f4		BLOCKED (no-branch): `git switch develop` checks out `develop`. staging and develop are
 fe933d38e4b51256	PASS	490	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `translation-check` dispatch points the agent at files IN the repository.
 fea86051af136fca	PASS	448	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType is not measured to run

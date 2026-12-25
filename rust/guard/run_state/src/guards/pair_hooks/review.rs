@@ -15,6 +15,8 @@ use l7r_hooks::protocol::Answer;
 
 static DECIDE_OK: LazyLock<Regex> =
     LazyLock::new(|| l7r_base::regex::build(r#"\bDECIDE_OK="([^"]*)""#).unwrap());
+static PAIR_OK: LazyLock<Regex> =
+    LazyLock::new(|| l7r_base::regex::build(r#"\bPAIR_OK\b(?:="([^"]*)")?"#).unwrap());
 static GLYPH_DUE_OK: LazyLock<Regex> =
     LazyLock::new(|| l7r_base::regex::build(r#"GLYPH_DUE_OK="([^"]*)""#).unwrap());
 static GATE_RED_OK: LazyLock<Regex> =
@@ -137,22 +139,16 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
     if !key.is_empty() {
         state::write_pairing(&cx.clone, "review_dispatch_key", &key);
     }
-    let prompt = cx
-        .event
-        .input
-        .get("tool_input")
-        .map(ToString::to_string)
-        .unwrap_or_default();
-    // PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted
     // PROCESS: REVIEW_ON_GREEN_GATE.one_sided_escape
-    if prompt.contains("PAIR_OK") {
+    let escape = one_sided(ptext);
+    if let Some(Some(why)) = &escape {
         if let Some(refused) = gate_red(cx, atype, ptext, unit) {
             return vec![refused];
         }
-        cx.log("escaped", atype, "pair-ok-review");
+        cx.log("escaped", &format!("{atype}: {why}"), "pair-ok-review");
         state::log_bypass(
             &cx.clone,
-            "named in the dispatch",
+            &format!("PAIR_OK: {why}"),
             "review alone",
             SystemTime::now(),
         );
@@ -170,19 +166,41 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
         dispatched(cx, atype, &named, &key, glyph_escaped);
         return Vec::new();
     }
+    // on a green gate the token had nothing to escape, so its reason is asked only here
+    if escape.is_some() {
+        return vec![no_reason(cx, atype, "PAIR_OK", "pair-ok")];
+    }
+    vec![no_green_gate(cx, atype)]
+}
+
+// PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted
+// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
+// Whether the prompt names `PAIR_OK`, and the first reason given with it that clears the floor: a mention before the use, such as this
+// guard's own form quoted, hides no reason after it.
+fn one_sided(ptext: &str) -> Option<Option<String>> {
+    let mut named = PAIR_OK.captures_iter(ptext).flatten().peekable();
+    named.peek()?;
+    Some(
+        named
+            .filter_map(|c| c.get(1).map(|why| why.as_str().trim().to_owned()))
+            .find(|why| enough(why)),
+    )
+}
+
+// The refusal of a review whose content no green gate has seen.
+fn no_green_gate(cx: &Ctx, atype: &str) -> Answer {
     let mut text = format!(
         "\n\x1b[1mBLOCKED: a {atype} with no green gate for this content.\x1b[0m\n\
-         A review is dispatched once the gate is GREEN on the content it reviews (feature 294, US6): a gate that\n\
-         goes red under a running review makes the round NOT-REVIEWABLE, and that round is the cost this avoids.\n\n    \
-         make verify T=<task(s)>   # the gate and the owed prompts, in the review tree (451 T164); dispatch when it reports green\n\n\
-         Deliberately one-sided? Put PAIR_OK and the reason in the dispatch prompt.\n"
+         A gate going red mid-review makes the round NOT-REVIEWABLE.\n\n    \
+         make verify T=<task(s)>   # gate + owed prompts, in the review tree; dispatch when green\n\n\
+         Deliberately one-sided? PAIR_OK=\"<reason: 2+ words, 8+ characters>\" in the dispatch prompt.\n"
     );
     // PROCESS: REVIEW_ON_GREEN_GATE.fallback_told
     if cx.fell_back {
-        text += "NOTE: this session's clone could not be resolved (an unnamed session, or a clone claimed but never created), so this verdict was judged against MAIN's tree, where the shell is standing - not against your work. Ask the GM to /rename this session, or run from your clone, and the pairing will read the right tree.\n";
+        text += "NOTE: this session's clone could not be resolved (unnamed session, or clone claimed but never created), so MAIN's tree was judged, not your work. Run from your clone, or ask the GM to /rename this session.\n";
     }
     cx.log("blocked", atype, "review-without-gate");
-    vec![Answer::Refuse(text)]
+    Answer::Refuse(text)
 }
 
 // PROCESS: REVIEW_ON_GREEN_GATE.red_refused
@@ -254,12 +272,17 @@ fn reasoned(
 ) -> Result<String, Answer> {
     let why = quoted(re, ptext);
     if why.is_empty() || !enough(why.trim()) {
-        cx.log("blocked", atype, &format!("{rule}-no-reason"));
-        return Err(Answer::Refuse(format!(
-            "\n\x1b[1mBLOCKED: {token} needs a REASON\x1b[0m (two words, eight characters, in quotes) - it is what a later audit reads.\n"
-        )));
+        return Err(no_reason(cx, atype, token, rule));
     }
     Ok(why)
+}
+
+// The refusal of `token` given with no reason, or too short a one.
+fn no_reason(cx: &Ctx, atype: &str, token: &str, rule: &str) -> Answer {
+    cx.log("blocked", atype, &format!("{rule}-no-reason"));
+    Answer::Refuse(format!(
+        "\n\x1b[1mBLOCKED: {token} needs a REASON\x1b[0m: {token}=\"<at least two words, eight characters>\"\n"
+    ))
 }
 
 // An owed glyph unit waits for the hour and goes out with the others, unless `GLYPH_DUE_OK="<why>"`: whether it escaped, or the refusal.

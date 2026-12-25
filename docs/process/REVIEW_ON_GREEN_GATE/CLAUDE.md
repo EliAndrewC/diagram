@@ -8,7 +8,8 @@ The checks are `settlement-review`, `building-review`, `glyph-check`, `size-audi
   `make verify T=<task(s)>`, and dispatch once it reports green.
 - `snapshot_judged`: a unit `make verify` snapshotted is judged by the gate of its snapshot's commit, any other by the session's own
   tree.
-- `one_sided_escape`: `PAIR_OK` with a reason in the dispatch prompt lets a review go while the gate is not green; logged.
+- `one_sided_escape`: `PAIR_OK="<why>"` in the dispatch prompt, two words and eight characters or more, lets a review go while the
+  gate is not green; logged with its reason.
   A unit whose last verdict raised findings needs `REVIEW_PREREQ_OK` beside it.
 - `red_refused`: `PAIR_OK` does not pass a gate that reads red. Instead: fix the gate, `make verify T=<task(s)>` again. A read whose
   verdict is not wanted: `GATE_RED_OK="<why>"` beside `PAIR_OK`, two words and eight characters or more, logged.

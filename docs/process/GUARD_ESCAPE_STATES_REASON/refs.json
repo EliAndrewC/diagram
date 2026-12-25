@@ -46,6 +46,10 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "rust/guard/shared/base/src/escape.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON"
     },
@@ -182,6 +186,7 @@
     "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
+    "docs/process/REVIEW_ON_GREEN_GATE/history.md",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/why.md",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
@@ -461,6 +466,10 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
@@ -551,6 +560,10 @@
     {
       "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
       "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",

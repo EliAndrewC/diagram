@@ -11,8 +11,8 @@ costs minutes, and reading the gate costs seconds.
     and the engine has none left, so that key can be an old one. The gate's color is asked afresh and is not touched by it.
 - `one_sided_escape`: for a review that rightly goes alone, such as one started beside a gate that is still running when the wait is not
   worth it. The dispatch still counts as a review: its content is recorded and its round counted.
-  - A fault of the code: the token passes with no reason, or merely mentioned, and the log keeps fixed words in place of one. The reason
-    is owed all the same, as `GUARD_ESCAPE_STATES_REASON` has it for every guard.
+  - The reason is read only in quotes, `PAIR_OK="<why>"`: in free prose nothing says where it begins and ends. It is asked only where the
+    gate is not green, since a green gate leaves nothing to escape.
 - `red_refused`: a verdict on a red gate is voided by `red_voids`, so a review let through there is spent for nothing. The refusal stops
   at `red`: a running gate may still go green, so there `PAIR_OK` holds. Without `PAIR_OK` a red gate is refused by `green_first`.
   - `GATE_RED_OK` is for a reading that goes into a research file, say, and not into a verdict; `red_voids` still applies to it. The

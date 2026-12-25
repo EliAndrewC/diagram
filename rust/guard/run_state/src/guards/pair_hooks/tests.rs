@@ -383,7 +383,11 @@ fn a_review_needs_a_green_gate_unless_pair_ok() {
 // Asserts REVIEW_ON_GREEN_GATE.green_first.
 #[test]
 fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
-    let ok = Fixture::new("pair-ok", "Agent", &review("m1 PAIR_OK because asked"));
+    let ok = Fixture::new(
+        "pair-ok",
+        "Agent",
+        &review(r#"m1 PAIR_OK="its gate still runs""#),
+    );
     ok.set("named", "m1\n");
     assert!(ok.judge().is_empty());
     let unkeyed = Fixture::new("unkeyed", "Agent", &review("m1"));
@@ -392,6 +396,60 @@ fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
     assert!(
         refusal(&unkeyed.judge()).contains("no green gate") && !unkeyed.has("pairing-state.json")
     );
+}
+
+// Taken bare, or from a mention, `PAIR_OK` would start a review with no green gate and leave the audit no reason to read; asked where the
+// gate is green, it would hold a review that needs no escape.
+// Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
+// Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
+// Asserts REVIEW_ON_GREEN_GATE.one_sided_escape.
+#[test]
+fn pair_ok_owes_its_reason_and_the_bypass_record_keeps_it() {
+    let bypass = |f: &Fixture| -> Vec<String> {
+        let dir = l7r_records::records::log_dir(&f.clone, l7r_records::records::BYPASS);
+        let months = std::fs::read_dir(dir).into_iter().flatten().flatten();
+        let files = months.flat_map(|m| std::fs::read_dir(m.path()).unwrap().flatten());
+        files
+            .map(|e| std::fs::read_to_string(e.path()).unwrap())
+            .collect()
+    };
+    for (n, prompt) in [
+        "m1 PAIR_OK",
+        "m1 PAIR_OK because asked",
+        "m1, whose guard reads `PAIR_OK=` in a prompt",
+        r#"m1 PAIR_OK="now""#,
+        r#"m1 PAIR_OK="a b""#,
+    ]
+    .iter()
+    .enumerate()
+    {
+        let bare = Fixture::new(&format!("pair-bare-{n}"), "Agent", &review(prompt));
+        bare.set("named", "m1\n");
+        let said = bare.judge();
+        assert!(!said.is_empty(), "{prompt}: let through");
+        assert!(refusal(&said).contains("PAIR_OK needs a REASON"));
+        assert_eq!(bypass(&bare), Vec::<String>::new(), "{prompt}");
+        bare.set("green", "");
+        assert!(bare.judge().is_empty(), "{prompt}: a green gate asks none");
+    }
+    // the refusal's own form quoted before the use is passed over; a longer token is no `PAIR_OK`
+    let ok = Fixture::new(
+        "pair-reason",
+        "Agent",
+        &review(r#"m1 (PAIR_OK="<why>") PAIR_OK="its gate still runs""#),
+    );
+    ok.set("named", "m1\n");
+    assert!(ok.judge().is_empty());
+    let kept = bypass(&ok);
+    assert_eq!(kept.len(), 1);
+    assert!(kept[0].contains("PAIR_OK: its gate still runs"));
+    let longer = Fixture::new(
+        "pair-longer",
+        "Agent",
+        &review(r#"m1 REPAIR_OK="its gate still runs""#),
+    );
+    longer.set("named", "m1\n");
+    assert!(refusal(&longer.judge()).contains("no green gate"));
 }
 
 // Judged by the clone's stamp, a snapshotted unit would be held whenever another builder's edit turned the clone red, its rounds counted
@@ -424,7 +482,7 @@ fn a_snapshotted_unit_is_judged_by_its_snapshots_gate() {
 // Asserts REVIEW_ON_GREEN_GATE.red_refused.
 #[test]
 fn a_red_paired_gate_refuses_a_review_pair_ok_or_not() {
-    let both = r#"m1 PAIR_OK REVIEW_PREREQ_OK="the earlier rounds were not reviewable""#;
+    let both = r#"m1 PAIR_OK="its gate still runs" REVIEW_PREREQ_OK="the earlier rounds were not reviewable""#;
     let red = Fixture::new("gate-red", "Agent", &review(both));
     red.set("named", "m1\n").set("gate-state", "red\n");
     let why = refusal(&red.judge());

@@ -12,8 +12,7 @@ that reading.
   - The checks' own reader splits on whitespace alone, so it refuses `read-only`. The reason for the difference is not recorded.
   - A decision may ask more of its own token, as `docs/process/FILE_LINE_CAP/` does, and never less. What each token opens, and for
     which cases, is the decision's whose guard reads it.
-  - The code falls short of the rule. `PAIR_OK` in an agent's prompt passes with no reason, and so does
-    `ESCALATION_OK`. `EXPEDITE_OK`, `CHECK_ORDER_OK`, `AGENT_PREFIX_OK`, `WAVE_OK`, `GP_OK` and a file's own
+  - The code falls short of the rule. `ESCALATION_OK` in an agent's prompt passes with no reason. `EXPEDITE_OK`, `CHECK_ORDER_OK`, `AGENT_PREFIX_OK`, `WAVE_OK`, `GP_OK` and a file's own
     `CONFLICT_MARKERS_OK` are asked for two words and not for the eight characters.
     `make land` takes any `ARBITER_OK`, a single word too, and logs none.
   - In a command, words after a bare token are a reason only in a comment. Elsewhere they are the command's own, so
@@ -28,7 +27,7 @@ that reading.
     was not ported; `tests/hooks/test-guard-log.sh` holds a row for each guard, not for each token.
   - That an entry names its rule, and that a guard's tests write to a log of their own, are `GUARD_FIRINGS_LOGGED`'s rules
     (`rule_named`, `suites_log_apart`).
-  - The code falls short here too. `PAIR_OK` and `ESCALATION_OK` in a prompt are logged without what the session said.
+  - The code falls short here too. `ESCALATION_OK` in a prompt is logged without what the session said.
     `GATE_RED_OK`, `GLYPH_DUE_OK` and `REVIEW_PREREQ_OK` keep their reason in the bypass records but not in the guard log.
     `CHECK_ORDER_OK`'s reason goes into the bundle's manifest alone, and `EXPEDITE_OK`'s into the line the push prints.
 - **`used_not_mentioned`: a session that looks up how an escape works must not take it by looking.** Some guards clear their state when they are

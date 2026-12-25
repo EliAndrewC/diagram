@@ -140,3 +140,14 @@
 - **Taken**: the text stands, decided before the conversion ("the gate itself runs as typed, holding no turn's end (since feature 383)"; "Escape a dispatch's `PAIR_OK` with a reason, logged to `.git/l7r-records/bypass-log/`"), and the code is to follow, filed as 524 T83 and 526 T16. The `PAIR_OK` fault is filed twice and not divided: 523 T21, filed first, holds it whole, among six escapes that miss the shared floor or log no reason, and 526 T16 holds it alone. Whichever is built first ends it for both.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a builder reads that `make done` may not run alone and that the review goes beside the gate, when it goes only after green; a reader takes a lone `make done` to be refused or to need `PAIR_OK`, and expects a review already running; a wrong write passes, a review dispatch with no reason going out while the gate is not green, its log unable to say why.
 - **Reopens**: a gate run by `make done` alone, with no review asked beside it, is followed by a landing whose map fault a review started with that gate would have caught (524 T83); builders running lone gates under the as-typed rule again leave the review to memory, and one sits on a feature's critical path as the 17-minute one did (524 T83); `PAIR_OK` dispatches beside a running gate are refused for want of a reason, and the reasons then logged never change how any one-sided review is judged (526 T16).
+
+## `PAIR_OK` holds its reason (2026-12-25, 526 T16)
+
+- **Weighed**: a reason in quotes alone, against one in free prose too; and the reason asked wherever the token
+  stands, against only where the gate is not green.
+- **Taken**: `one_sided_escape`: `PAIR_OK="<why>"`, held to `GUARD_ESCAPE_STATES_REASON.reason_floor`, the first
+  reason that clears it taken and logged; asked only where the gate is not green. This ends the fault 526 T16, 523 T53 and part of 523
+  T21 held.
+- **Rejected**: free prose: no reader can find where such a reason ends, so a mention would pass as one.
+- **Rejected**: the reason asked on a green gate: a review that needs no escape would be refused for naming the token.
+- **Reopens**: a dispatch with a sound reason in free prose refused, once its form was printed to it.

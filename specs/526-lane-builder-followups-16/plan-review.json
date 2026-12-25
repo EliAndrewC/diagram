@@ -1012,6 +1012,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T16": {
+   "section_sha256": "3d8adbe2f6b0db4b1381815555e596065742c74c958ea0fad5b6eef09df0d937",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Only the quoted form PAIR_OK=\"<why>\" is read, its reason held to the shared floor and written to the bypass record and the guard log; the refusal prints the form",
+     "class": "within",
+     "why": "The task's decided text is that PAIR_OK is escaped with a reason and logged; a bare or mentioned token passing is the fault named."
+    },
+    {
+     "id": "D2",
+     "summary": "The first quoted reason passing the floor is taken, and the token is matched by its whole name",
+     "class": "within",
+     "why": "How the reason is found; it lets no reasonless review out and drops nothing asked."
+    },
+    {
+     "id": "D3",
+     "summary": "A token with no sound reason is refused only where the gate is not green; on a green gate the prompt goes out and no escape is logged",
+     "class": "within",
+     "why": "The task's effect is a review with no reason going out while the gate is not green. On a green gate nothing is escaped, so no reason is owed."
+    },
+    {
+     "id": "D4",
+     "summary": "The reason is asked before the red gate, and a red gate still refuses a reasoned PAIR_OK unless GATE_RED_OK stands beside it",
+     "class": "within",
+     "why": "An order of checks that loosens nothing: both the reason and the red-gate refusal hold."
+    },
+    {
+     "id": "D5",
+     "summary": "PAIR_OK alone is mended here; ESCALATION_OK and the other escapes short of the floor or the log are left to 523 T52, 516 T47 and 523 T21",
+     "class": "within",
+     "why": "The task's line names PAIR_OK's site alone. The other sites are named with the open tasks holding them, so the rule is still carried through (RN-259) and no exception to it is made. Those tasks being open is the plan's statement, not checked: the bundle does not hold them."
+    },
+    {
+     "id": "D6",
+     "summary": "The code is fixed to the decisions' text, and the two decisions' notes calling this a fault of the code are then updated",
+     "class": "within",
+     "why": "The task's line says fix: code, the decision's text standing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1359,6 +1403,18 @@
   },
   "### T37 Approach (checklist part A)": {
    "sha256": "e1896781ea8b9acc349bba32f66758418aef5d46a39211b36788167d75581ca1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T16 (process-drift in 524 T51's close-out: `PAIR_OK` passes with no reason)": {
+   "sha256": "077a8d8c366c054abd02b623b56d2a1c2d15cc96fddcc45f982b0bed85bedc39",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "351f87594c4a274a5d29279aa6f44fe8648cfa5fb6c0eb42b358539dc58b438f",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3797,6 +3853,52 @@
      "summary": "Part A: one landing, no order, no performance work, done by the named tests and no kept ref standing for a commit staging holds.",
      "class": "within",
      "why": "Restates the approach and adds no limit on what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T16 (process-drift in 524 T51's close-out: `PAIR_OK` passes with no reason)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Only the quoted form PAIR_OK=\"<why>\" is read, its reason held to the shared floor and written to the bypass record and the guard log; the refusal prints the form",
+     "class": "within",
+     "why": "The task's decided text is that PAIR_OK is escaped with a reason and logged; a bare or mentioned token passing is the fault named."
+    },
+    {
+     "id": "D2",
+     "summary": "The first quoted reason passing the floor is taken, and the token is matched by its whole name",
+     "class": "within",
+     "why": "How the reason is found; it lets no reasonless review out and drops nothing asked."
+    },
+    {
+     "id": "D3",
+     "summary": "A token with no sound reason is refused only where the gate is not green; on a green gate the prompt goes out and no escape is logged",
+     "class": "within",
+     "why": "The task's effect is a review with no reason going out while the gate is not green. On a green gate nothing is escaped, so no reason is owed."
+    },
+    {
+     "id": "D4",
+     "summary": "The reason is asked before the red gate, and a red gate still refuses a reasoned PAIR_OK unless GATE_RED_OK stands beside it",
+     "class": "within",
+     "why": "An order of checks that loosens nothing: both the reason and the red-gate refusal hold."
+    },
+    {
+     "id": "D5",
+     "summary": "PAIR_OK alone is mended here; ESCALATION_OK and the other escapes short of the floor or the log are left to 523 T52, 516 T47 and 523 T21",
+     "class": "within",
+     "why": "The task's line names PAIR_OK's site alone. The other sites are named with the open tasks holding them, so the rule is still carried through (RN-259) and no exception to it is made. Those tasks being open is the plan's statement, not checked: the bundle does not hold them."
+    },
+    {
+     "id": "D6",
+     "summary": "The code is fixed to the decisions' text, and the two decisions' notes calling this a fault of the code are then updated",
+     "class": "within",
+     "why": "The task's line says fix: code, the decision's text standing."
     }
    ]
   }
