@@ -1,0 +1,10 @@
+# at 459d1f23a2, 2026-12-25T05:22Z; share.awk is the text below
+awk -f share.awk $(git ls-files 'docs/records/measurements/2026-12-*/citation-trials/*.md') > shares.tsv
+# columns: the day of the figures file (its name cut, as it is another decision's), runner tokens, close-out tokens, share %, runner dispatches, all dispatches; 26 of 103 files had no such table and are left out
+# medians: column 4 34.8, column 3 2,074,306, column 2 630,906
+# per figures file: the close-out table's runner row and its total, tokens; builder rows inside it
+FNR==1{ if(f!="") out(); f=FILENAME; r=t=b=0; ta=rn=0 }
+/^\| *`?close-out-runner`? *\|/{ n=split($0,a,"|"); x=a[n-1]; gsub(/[^0-9]/,"",x); r=x+0; y=a[3]; gsub(/[^0-9]/,"",y); rn=y; intab=1 }
+/^\| *\**(total|Total)\** *\|/{ if(r>0&&t==0){ n=split($0,a,"|"); x=a[n-1]; gsub(/[^0-9]/,"",x); t=x+0; y=a[3]; gsub(/[^0-9]/,"",y); ta=y } }
+function out(){ if(r&&t) printf "%s\t%d\t%d\t%.1f\t%s\t%s\n", f,r,t,100*r/t,rn,ta; else printf "%s\tNOTABLE\n", f }
+END{out()}

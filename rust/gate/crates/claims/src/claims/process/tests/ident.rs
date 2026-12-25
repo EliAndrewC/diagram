@@ -30,6 +30,7 @@ fn other(root: &Path) {
     );
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged.
 #[test]
 fn an_ident_bundles_its_own_owed_citations_alone() {
     let root = world("process-ident");
@@ -50,6 +51,7 @@ fn an_ident_bundles_its_own_owed_citations_alone() {
     assert_eq!(units(&out), [WAIT, WAITS]);
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged.
 #[test]
 fn an_ident_owing_nothing_says_so_and_one_cited_nowhere_is_refused() {
     let root = world("process-ident-none");

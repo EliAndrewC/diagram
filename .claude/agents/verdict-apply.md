@@ -16,7 +16,7 @@ went through with it - 490 T01's format runs, 2026-12-18.)
 
 ## When to dispatch this agent
 
-<!-- PROCESS: NONE - 485 T132's kind, which no process decision holds yet. -->
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied -->
 The saved `close-out` workflow (`.claude/workflows/close-out.js`, 485 T133) dispatches this agent for each fix round of a procedure task's `process-format` run (its step 1),
 in place of filing, briefing and dispatching a whole builder (feature 485 T132; its procedure is
 `docs/process/procedures/verdict-apply.md`). WHY: on five close-outs a builder's fix round took 14-59 turns and 220k-1,142k

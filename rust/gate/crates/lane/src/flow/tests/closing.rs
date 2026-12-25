@@ -19,6 +19,7 @@ fn hand_in(tree: &std::path::Path, task: &str, msg: &str) -> Reply {
     l7r_gate_land::hand_in_with(&[task.to_owned(), FEATURE.to_owned()], tree, &var)
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
 #[test]
 fn a_conversion_handed_in_is_closed_out_in_a_light_tree_and_one_hand_in_ticks_both() {
     let w = World::new("flow-closing");

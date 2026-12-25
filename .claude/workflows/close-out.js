@@ -5,6 +5,7 @@ export const meta = {
   phases: [{ title: 'Format' }, { title: 'Claims' }, { title: 'Record' }],
 }
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.order_is_code
 // WHY A SCRIPT (485 T133; the GM 2026-12-16: "scripting the close-out sequence since making things mechanical is almost always a
 // win"): the close-out-cycle agent's own turns were 25% of five close-outs' cost (7.4M of 29.2M weighted, 85-142 turns each,
 // scratchpad closeout-cost.md) though its order is fixed. Here the order is code: each judgment is an agent call of its defined type
@@ -22,6 +23,7 @@ for (const k of ['tree', 'feature', 'task', 'ident', 'procedure', 'brief_at']) {
   if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, as? (the close-out task, in the pool tree held for it), run?, format?, fallback?, rerun?, filed?}: ${k} missing`)
 }
 const { tree: TREE, feature: F, task: T, ident: ID } = A
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task
 // IN A BUILDER'S POOL TREE ONLY AS A CLOSE-OUT TASK (500 T62): `as` names the conversion's own close-out task, whose builder holds the
 // tree. Nothing is committed, ticked or filed there (make tick and make file-staged refuse a pool tree, 500 T21): each step stages its
 // work, and the builder's `make builder-done T=<as>` carries it all in one commit that ticks both tasks. A pool tree with no `as`, or
@@ -152,6 +154,7 @@ const unnamed = (step, r) => {
   return { stop: `${step} returned no bundle path (${r.path || 'empty'}), so no judge was dispatched` }
 }
 // `lacks` reads a reply for what its record command would refuse, asked for once more with it named, then left to that refusal
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once
 // JUDGES THAT READ THE SAME TEXT ARE ASKED AT ONCE (the GM, 2026-12-24: "why can't it be parallelized?"): each reads its own bundle, a copy
 // no fix moves. Each is first asked in one round and any second ask is made after it, one at a time, so the order of the calls, which a
 // resume's cache is read by, never hangs on which judge ended first. An ask is `{type, step, bundle, name, todo, more, lacks}`; the
@@ -407,6 +410,7 @@ const asides = (ap, step) => {
   return { n: owed.length, items: owed }
 }
 
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied
 // A FACT THAT STANDS IN THE CODE IS READ, NOT BUILT (490 T68): verdict-apply reads no source, so a FIX whose fact stands in the code
 // was set aside to a whole builder (490 T61: 2.2M tokens, 9.7 min for trial 2's). Trial 3's six such findings were settled by
 // reading the facts once and giving verdict-apply the same findings with each FIX completed: 6 applied, 0 set aside, 62 s, about
@@ -494,18 +498,21 @@ let formatRuling = ''
 // a resume: `run` the run to start at, or `format` a verdict or ruling already settled (a `continue` ruling whose fixes are made)
 let runNo = A.format ? 4 : Number(A.run || 1)
 let classed = false
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed
 // A DRIFTED CLAIM WHOSE FIX IS CODE IS A TASK OF ITS OWN (490 T80): 490 T73 fixed two guard faults inside trial 3's close-out, 86 of its
 // 140 active minutes (about 79 of them on checks) and 6.2 of its 11.5 M tokens, and its new code drifted again (T78). So the
 // `fix: code` claims are filed as ordinary tasks, one a source file (fileCode), with no close-out's hold, and settled for this close, their task named in the
 // ident's history.md (why.md holds no task id, process-format.md's why_no_ids); the fix round changes no code. A fault whose effect opens `a wrong write passes` is filed DETECTION=1, ranked first after an owed repair.
 // The second pass marks what was filed `known (<feature> T<n>)`, which settles it; a code fault new there is filed and named
 // with no third pass, and the text claims left go to the arbiter.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied
 // THE TEXT'S ROUND IS NO BUILDER'S (490 T91): 490 T81's fix round (T84) and naming round (T88) were each a task with its builder, 17.3 and
 // 5.0 minutes, 1.52M and 1.13M tokens, for a few lines of the ident's text. So a claim whose fix is the text is written as a verdict
 // verdict-apply takes (`process_drift`, its FIX the judge's note), what it sets aside read once by the fix-reader, and a runner
 // step appends the filed faults to history.md; a builder gets only what those leave, and a MISLABELED citation, which stands outside
 // the directory. A finding whose effect is `none` is listed in the run's line, applied nowhere and put to no arbiter, and no
 // second pass runs for it; where its fix is code it is filed and named all the same.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side
 // WHICH OF THE TWO THE OLD DECISION SUPPORTS (500 T98): the text a conversion's claims are held against was written by that conversion,
 // so a difference alone names no side - 500 T60's close-out filed as faults of `tmp.rs` three behaviors its header states as chosen
 // (451 T158), and wrote into history.md that the text stood. So a conversion's drift bundle is given the old decision.md and history.md
@@ -540,6 +547,7 @@ const driftOwed = text => {
   const none = left.filter(c => c.verdict === 'DRIFTED' && NO_EFFECT.test(c.note))
   return { code: left.filter(isCode), text: left.filter(c => !isCode(c) && !none.includes(c)), none }
 }
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed
 // A FAULT AN OPEN TASK HOLDS IS NOT FILED AGAIN (500 T87): the first two conversions closed filed 500 T77 beside T65 and 500 T82 and T83
 // beside T68, each a fault their own builder had filed, though `filed` named both tasks, its words matching no claim's key. So the open
 // tasks the conversion's builder filed (its report's `filed: T<n>`), those `filed` names and those whose line says the task found them,
@@ -590,7 +598,8 @@ const heldCode = async (pass, claims) => {
 }
 // the entries of `filed` whose task settled no claim, each named in the run's line: a wrong claim or task given is seen there
 const unmatched = () => FILED.filter(f => !filedCode.some(c => refOf(c) === refOf(f))).map(f => `${refOf(f)} ${f.key}`).join('; ') || 'none'
-// The code claims filed, ONE TASK A SOURCE FILE (494 T62; the GM 2026-12-06: small fixes sharing a file fold into one task), each fault
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed
+// The code claims filed, ONE TASK A SOURCE FILE (494 T62, whose line credits the GM, 2026-12-06), each fault
 // its own numbered item, DETECTION=1 where any lets a wrong write through: 490 T92's five faults of one file were five tasks. One step
 // a task, so a resume past a refused filing files none twice. Every filing answers the rank `make task-add` asks a fix (501 T23):
 // DETECTION=1, or BLOCKING=0 - with neither it is refused and the close-out stops (500 T42). No word of the GM calls one a priority,
@@ -621,6 +630,7 @@ const fileCode = async (pass, code) => {
 }
 // the delta's base is HEAD's merge base with staging, as a filing's is (delta_base::unchecked, 511 T09): what stands there was checked at its own
 // hand-in, and main lacked 1,847 commits on 2026-12-23 (511 T27). In a subshell, so no later hand-in reads it; empty with no staging: main's.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop
 // ONE RULE FOR A RED (500 T46): the ident's directory, a citation of it and a file changed here stop the step; any other red is printed as passed
 // over. Trial 15 (500 T33, 2026-12-21) stopped at its naming on an uncited setting of another crate that `staging` held red, which
 // verdict-apply had passed over twice. Between the rounds `--of` reads what an edit of a few lines can move; the whole tree is judged
@@ -727,6 +737,7 @@ const driftNaming = async (pass, named) => {
 
 // 1, 3-4. the format runs, the process claims triage, then the ident's citations judged; the code's faults filed and named, one fix
 // round on the text, then both once more, then the arbiter.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once
 // THE FIRST CLAIMS PASS READS BESIDE THE FIRST FORMAT RUN (the GM, 2026-12-24): both judge the text as handed in, each from its own bundle,
 // and their fixes are then applied one after another, the format's first. Nothing stands as judged on text that moved after: each
 // verdict is recorded at the fingerprints its bundle read, so `make claims-triage` and `make claims-bundle` owe again whatever a fix
@@ -737,6 +748,7 @@ let drift = 'none owed'
 let passes = 0
 let textFixed = false
 const triageBundle = pass => [`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed a line ending TRIAGE=<the file it recorded>: "NONE" in line, that line whole in text and the file's path in path. Else return the bundle's directory in path and "BUNDLE" in line.`, 3]
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged
 const driftBundle = pass => [`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}${CONVERSION ? ` OLD=${ID}` : ''}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 4]
 // A pass's reading, with the first format run's beside it where `format` is that run, `{bundle, step, file}`: every judge asked, every
 // verdict recorded, nothing fixed. Returns `{stop}`, else the claims found and, with a format run, its bundle's step and its reply.

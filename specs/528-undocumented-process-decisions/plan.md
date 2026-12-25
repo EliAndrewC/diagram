@@ -2,29 +2,24 @@
 
 Each task documents one group of the survey's findings, by `findings/how.md`.
 
-<!-- plan-archive: T03 to T06 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T12 (<why: the finding or measurement that files it>)
+<!-- plan-archive: T03 to T12 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+### T12 Approach (checklist part A)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-<!-- plan-archive: T14 to T83 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T74 Approach (checklist part A)
-
-1. **The goal, in the world.** Someone about to change how a decision is judged reads what was chosen and why, in one place the code names.
-2. **The constraints.** The spec's FR-002 to FR-006, `findings/how.md`, `docs/process/process-format.md`.
-3. **Where each comes from.** G: the GM's request of 2026-12-24 (`request.md`); O: the format's rules, checked by `check process-idents`.
-4. **Do they describe the world here?** Yes: each rule was read in the code that carries it, and each reason in its source.
-5. **The order.** The files, then the citations, then the outcomes in the group's file.
-6. **The exits.** Green: `make builder-checks` and a CLEAR review. Red: what failed recorded and the task set down, a claim that it cannot
-   be done ruled through `make arbiter-ask`.
-7. **The search smell.** none
-8. **The budget.** One hand-in.
-9. **Done, measured.** `check process-idents` passes, and no finding of the group is without an outcome.
-10. **Before moving a constant.** n/a: none moves.
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: nothing is fixed.
-
-**Performance work?** no
-
-**Decided by a measurement?** No.
+1. **The goal, in the world.** Someone changing how a conversion is closed out reads one card that says what was chosen and why, and finds
+   it from the script, the agents and the hand-in's code.
+2. **The constraints.** `findings/how.md`; `docs/process/process-format.md`'s rules; no tool's behavior changed; a light tree, where
+   nothing compiles.
+3. **Where each comes from.** G: the GM, 2026-12-24, this feature's `request.md`: "Document the current state of it, and then do the
+   annotation in the code and in the documentation". O: `how.md` and the light tree's limit.
+4. **Do they describe the world here?** Yes: each site was opened. A rule's reason is from its task's line, the GM's words in the
+   feature's request, the audit entry or the site's own comment, whichever states it; not every task's plan section was read.
+5. **The order.** The rules placed, then cited, then the files written, then `refs.json`.
+6. **The exits.** Green: the ident check and `make builder-checks` clean. Red: what failed recorded and the task set down, a claim that
+   it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One commit.
+9. **Done, measured.** `check process-idents --of CLOSE_OUT_RUN_BY_SCRIPT` finds no problem (observed 2026-12-25), and all 13 lines of the group
+   file hold an outcome.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
 

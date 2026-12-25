@@ -10,6 +10,7 @@ omitClaudeMd: true
 ## When to dispatch this agent
 
 <!-- PROCESS: COORDINATOR_ONLY_ORCHESTRATES -->
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.order_is_code -->
 Only the saved close-out workflow (`.claude/workflows/close-out.js`, feature 485 T133) dispatches it, once for each mechanical
 step between the close-out's judgments: a Workflow script reaches no shell, so each `make` it owes runs here. WHY: the GM
 (2026-12-16, request.md): "scripting the close-out sequence since making things mechanical is almost always a win" - the

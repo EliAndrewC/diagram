@@ -139,6 +139,9 @@ format runs wherever a fix moved the text. The rest runs in this order; the task
 landing's first pass only once its record below is written (plan D5, D6; 485 T04).
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.order_is_code -->
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once -->
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied -->
 
 <!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.two_fix_rounds -->
 - process-format under its stopping rule: `make process-format-bundle IDENTS=<IDENT>` (later runs `PREVIOUS=`), one `process-format` dispatch on it,
@@ -167,14 +170,17 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
     `TRIAGE=` (485 T20); a triage's `triage.json` names the claims owed nothing `checked`, which `make procedure-close` takes.
   - The reply is saved with its bundle's `triage.json` beside it (511 T13): `make procedure-close` reads there which claims the triage
     showed, so a reply that names only other decisions' claims stands with that file and is refused without it.
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged -->
 - The ident's new citations judged: `make claims-bundle KIND=process IDENT=<IDENT> OLD=<IDENT>` bundles every claim citing the ident
   that owes `process-drift` (new, or its unit moved), one `process-drift` dispatch on its MANIFEST, its reply recorded by
   `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`; it prints that none is owed where none is (485 T28).
   - Pitfall: the triage shows only claims whose decision text moved, so a citation the run added is never in it (485 T24's
     18 new citations, its triage `NONE`).
+  <!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side -->
   - `OLD=` puts the old `decision.md` and `history.md` beside the new text (500 T98): a claim is the code's fault only where they or a
     recorded ruling decided what the code does not do (`decided: "<words>"`); where the new text says more, or the code states its
     behavior as chosen, the text is mended.
+  <!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed -->
   - DRIFTED claims whose fix is code are filed, one task a source file (494 T62; `DETECTION=1` where one lets a wrong write
     through), named in `history.md` by a runner step and settled for this close (490 T80); one on the text goes to
     `verdict-apply`, a builder taking what it leaves (490 T91), then the arbiter; effect `none` starts no second run.

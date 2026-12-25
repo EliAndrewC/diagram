@@ -55,10 +55,6 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
@@ -345,6 +341,9 @@
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",

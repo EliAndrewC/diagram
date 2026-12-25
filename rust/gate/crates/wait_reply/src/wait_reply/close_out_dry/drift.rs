@@ -65,6 +65,7 @@ pub(super) fn drift_run_with(args: &Value, drift: &Value, over: &Value) -> (Stri
     scene_run(args, "", &scene)
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
 #[test]
 fn a_drift_claim_whose_fix_is_code_is_filed_and_settled_for_the_close() {
     let code = "DRIFTED - `sep` over-reads \"$x\"; fix: code; effect: a safe write is refused";
@@ -110,6 +111,7 @@ fn a_drift_claim_whose_fix_is_code_is_filed_and_settled_for_the_close() {
     assert_eq!(of_type(&calls, "round-arbiter"), 0);
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
 #[test]
 fn a_code_fault_alone_owes_a_round_that_names_its_task() {
     let code = "DRIFTED - x; fix: code; effect: a safe write is refused";
@@ -195,6 +197,7 @@ const T81_TEXT: &str = "DRIFTED - the rollback is deliberate and refuses a held 
 const HELP: &str =
     "DRIFTED - the help should name that exception; fix: code; effect: none (help text only)";
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied.
 #[test]
 fn t81_s_two_drift_replies_owe_no_builder() {
     let message = "DRIFTED - ADD should name `.worktrees/`; fix: code; effect: a session is told the wrong directory";
@@ -236,6 +239,7 @@ fn a_drift_finding_with_effect_none_is_listed_and_starts_no_second_round() {
 }
 
 // What verdict-apply and the fix-reader leave of the text, and a MISLABELED citation, are the builder's, which changes no code.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied.
 #[test]
 fn a_drift_text_fix_left_over_goes_to_the_builder() {
     let text = "DRIFTED - the card omits it; fix: claim; effect: a reader is misled";
@@ -415,6 +419,7 @@ fn a_drift_note_of_an_odd_shape_still_makes_a_short_entry() {
 // alone would rule both the code's.
 const TMP: &str = "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs";
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side.
 #[test]
 fn a_conversion_files_only_a_fault_the_old_decision_supports() {
     let landed = format!("{TMP}::landed#X");

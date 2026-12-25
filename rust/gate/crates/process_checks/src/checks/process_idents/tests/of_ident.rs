@@ -10,6 +10,7 @@ use crate::checks::tests::{based, commit, held as repo, put};
 const MODES: [&str; 2] = ["--of", "--of-whole"];
 
 // Catches a close-out stopped by a red the base already held, or one whose own red is passed over.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop.
 #[test]
 fn another_task_s_problem_is_said_and_passed_over_and_the_ident_s_own_refuses() {
     let root = repo("pi-of");
@@ -45,6 +46,7 @@ fn another_task_s_problem_is_said_and_passed_over_and_the_ident_s_own_refuses() 
 }
 
 // Catches a citation line the close-out added, malformed or beside a setting, that waits for the filing to be judged.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop.
 #[test]
 fn a_file_changed_here_is_judged_between_the_rounds_its_settings_too() {
     let root = repo("pi-of-delta");

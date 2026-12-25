@@ -47,6 +47,7 @@ fn has(text: &str, words: &str) {
 }
 
 // One file's five faults are one task, each a numbered item, with DETECTION=1 since some let a wrong write through.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
 #[test]
 fn the_code_faults_of_one_file_are_filed_as_one_task() {
     let (result, calls) = drift_run(&json!([five()]), &json!({}));
@@ -94,6 +95,7 @@ fn the_code_faults_of_one_file_are_filed_as_one_task() {
 }
 
 // Refused at the cap, or as Closed, the filing is made again in the successor named, and every later one is made there.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
 #[test]
 fn a_filing_refused_at_the_cap_goes_to_the_successor() {
     let first = drifted(&[("a.rs::f#X", SAFE), ("b.rs::g#X", SAFE)]);
@@ -150,6 +152,7 @@ fn a_filing_no_successor_takes_stops_at_its_step() {
 }
 
 // A resume told that a fault is filed already files only the others and names it.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
 #[test]
 fn a_resume_files_only_the_faults_not_filed_before_it() {
     let args = json!({"filed": [format!("485 T99 {HOOKS}::(file)#X")]});

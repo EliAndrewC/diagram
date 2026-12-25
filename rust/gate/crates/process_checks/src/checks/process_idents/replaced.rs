@@ -61,6 +61,7 @@ fn old(root: &Path, name: &str) -> Result<Option<(String, String)>, String> {
 // # Errors
 //
 // [`old`]'s.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept
 pub(super) fn section(root: &Path, name: &str, later: bool) -> Result<String, String> {
     let Some((commit, text)) = old(root, name)? else {
         return Ok(format!(

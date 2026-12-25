@@ -24,6 +24,7 @@ fn held_run(filed: &Value, open: &str, replies: &[&str]) -> (String, Vec<Value>)
 }
 
 // Catches a claim filed beside the open task that holds it, one no task holds left out, and a held claim no history entry names.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
 #[test]
 fn a_fault_an_open_task_holds_is_settled_by_it_and_the_rest_filed() {
     let filed = json!(["485 T65 make land's refusal names the old lane tree"]);
@@ -62,6 +63,7 @@ fn a_fault_an_open_task_holds_is_settled_by_it_and_the_rest_filed() {
 }
 
 // Catches a fault filed on a reply that left a claim out or named a task that is not open, and a second reply not taken.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
 #[test]
 fn an_unanswered_claim_is_asked_once_more_then_stops_with_nothing_filed() {
     let one = "1. NOT HELD - none";
@@ -117,6 +119,7 @@ mod e2e {
     // The open tasks' own command, run as the script sends it on real `bash`: the command's own text is what it tests. Catches a task of the
     // builder's report, of `filed` or found by the conversion, in a successor too, left out, and a closed one, the conversion,
     // its close-out or another conversion's task put in.
+    // Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
     #[test]
     fn the_open_tasks_are_the_report_s_the_session_s_and_those_the_conversion_found() {
         let d = scratch("close-out-held");

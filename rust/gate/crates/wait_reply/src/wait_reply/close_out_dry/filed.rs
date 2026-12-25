@@ -106,6 +106,7 @@ fn the_close_out_s_hold_is_dropped_after_its_filing_and_a_refused_free_stops_it(
 // In the pool tree held for it, a close-out task's run commits, ticks and files nothing: its builder's hand-in does. The run in a tree of
 // its own keeps every one of them. Catches a commit, `make tick` or `make file-staged` sent in a pool tree, where each is refused, and a
 // verdict-apply sent without `HELD=1`, which would commit.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
 #[test]
 fn a_close_out_task_s_run_leaves_its_one_commit_to_its_builder() {
     let own = json!({"tree": "/diagram/.worktrees/light1", "as": "T140"});
@@ -137,6 +138,7 @@ fn a_close_out_task_s_run_leaves_its_one_commit_to_its_builder() {
 }
 
 // A pool tree without the close-out task, that task named in another tree, or a malformed id is refused before any step runs.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
 #[test]
 fn a_pool_tree_and_a_close_out_task_go_together_or_nothing_runs() {
     for (tree, own) in [

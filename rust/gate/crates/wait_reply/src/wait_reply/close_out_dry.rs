@@ -262,6 +262,7 @@ fn a_fix_round_s_brief_refused_for_a_tree_waits_and_asks_again() {
 // `rust/guard/session/src/guards/workflow_hooks.rs`), or the guard refuses the whole close-out. A script change naming a type the guard
 // does not admit fails here, in its builder's checks; the guard's whole verdict over this file is its own test,
 // `workflow_hooks::tests::the_repositorys_close_out_passes_the_guard`.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.order_is_code.
 #[test]
 fn every_type_the_close_out_names_is_one_the_workflow_guard_admits_there() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -773,6 +774,7 @@ fn facts_run(
     scene_run(&json!({}), "", &scene)
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied.
 #[test]
 fn a_finding_set_aside_for_a_fact_in_the_code_is_completed_and_applied_with_no_builder() {
     let none = json!({});
@@ -813,6 +815,7 @@ fn a_finding_set_aside_for_a_fact_in_the_code_is_completed_and_applied_with_no_b
     assert_eq!(of_type(&calls, "builder"), 1);
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied.
 #[test]
 fn a_fact_reading_that_does_not_account_for_each_finding_sends_them_all_to_the_builder() {
     let none = json!({});

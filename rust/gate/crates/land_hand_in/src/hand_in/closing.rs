@@ -21,6 +21,7 @@ fn line_of<'a>(text: &'a str, task: &str) -> Option<&'a str> {
 }
 
 // Each conversion a close-out task of this hand-in closes, named built here.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task
 pub fn named(f: &mut Found) {
     let mut built = Vec::new();
     for task in f.tasks().to_vec() {
@@ -40,6 +41,7 @@ pub fn named(f: &mut Found) {
 
 // The hand-in's commit `message` with each conversion it leaves to a close-out saying so, that task filed where none stands, and what
 // was filed.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task
 pub(super) fn left(hand: &Hand, message: String) -> Result<(String, String), String> {
     let (mut message, mut said) = (message, String::new());
     for task in hand.f.tasks() {
@@ -99,6 +101,7 @@ fn pointed(message: &str, task: &str, rest: &str) -> String {
 mod tests {
     use super::pointed;
 
+    // Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
     #[test]
     fn a_message_points_its_conversion_at_the_close_out_once() {
         let want = "s\n\nLeaves open: T1 -> T2\n\nDecisions: none\n";

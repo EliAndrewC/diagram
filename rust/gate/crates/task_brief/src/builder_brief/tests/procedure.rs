@@ -710,6 +710,7 @@ fn converted(root: &Path) {
 // A verdict-apply step is no task - the close-out cycle dispatches the `verdict-apply` agent on a format verdict - and `make
 // task-add` refuses filing one, but its tag can be written on a line by hand. The brief refuses such a line before any tree is
 // taken, naming the agent's dispatch, alone or in a bundle, whether or not its file stands at the tree's base.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied.
 #[test]
 fn a_verdict_apply_line_is_refused_as_no_builder_s_task() {
     let (dir, root) = world("brief-procedure-apply");

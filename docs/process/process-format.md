@@ -145,6 +145,7 @@ each says what breaks it.
   tooling. `check process-idents --delta` refuses one citing a new-layout ident bare - it names `<IDENT>.<rule>`, on the card - and
   `make builder-done` refuses the work until, for each decision whose exits it changes, `history.md` changes with it, naming the
   task, or MSG says `Rule unchanged: <IDENT> - <why>` (`process_idents/exits.rs` in `rust/gate/crates/process_checks/`).
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept -->
 - `old_rules_kept` (judged): a conversion keeps every rule of the `decision.md` it replaced. The bundle carries that file as it
   stood at the conversion's base commit, and the agent rules each old rule KEPT, CHANGED (its condition, its reach, its figure or
   its escape is another) or LOST (no file states it); a CHANGED or LOST one is BROKEN unless a `history.md` entry records the

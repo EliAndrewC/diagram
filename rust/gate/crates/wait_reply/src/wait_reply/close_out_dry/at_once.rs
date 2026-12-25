@@ -27,6 +27,7 @@ fn in_order(calls: &[Value], labels: &[&str]) {
 
 // Catches a judge that waits for another it does not depend on, a fix applied beside any other call, and a claim whose text a format fix
 // moved recorded with no pass after it.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once.
 #[test]
 fn the_first_format_run_and_claims_pass_read_at_once_and_their_fixes_follow_one_by_one() {
     let aside = "no_history at docs/process/X/why.md (its fact is not in the verdict)";
@@ -132,6 +133,7 @@ fn a_triage_owed_is_recorded_before_the_drift_bundle_is_made() {
 }
 
 // The text's one fix round, left unspent by the first pass, is still there for what a format fix made drift, and only once.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once.
 #[test]
 fn a_format_fix_that_makes_a_claim_drift_leaves_the_text_its_fix_round() {
     let left = drifted(&[(CARD, TEXT)]);
@@ -163,6 +165,7 @@ fn a_format_fix_that_makes_a_claim_drift_leaves_the_text_its_fix_round() {
 
 // In a held tree the figures are written beside the record and staged by the step after both; one whose record was run again is
 // brought up to date. In a tree of its own, where the record commits and files, they follow it.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once.
 #[test]
 fn the_figures_are_written_beside_a_held_tree_s_record_alone() {
     let own = json!({"tree": "/diagram/.worktrees/light1", "as": "T140"});

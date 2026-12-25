@@ -129,6 +129,7 @@
   "named_by": [
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/CLAUDE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/procedures/close-out.md",

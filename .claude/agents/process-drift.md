@@ -57,6 +57,7 @@ The citation's words are one or more idents, comma-separated, or one of two word
 
 ## A conversion's bundle: which of the two was decided
 
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side -->
 Where the MANIFEST says an ident was converted, its `CLAUDE.md` and `why.md` are new writing, and the decision they restate is in
 `idents/<IDENT>/old/` (its `decision.md` and `history.md` before the conversion). A difference between the code and the new text
 then names no side by itself (500 T98: 500 T60's judge filed as faults three behaviors a file's own header states as chosen). Read

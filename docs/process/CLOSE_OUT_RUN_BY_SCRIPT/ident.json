@@ -1,0 +1,51 @@
+{
+  "label": "RULED",
+  "summary": "A conversion's close-out is a task of its own, run by a script that holds its order and gives each judgment to an agent",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "close-out-runner takes over half of the tokens in more than half of the last 20 close-outs, or verdict-apply sets aside over half of the findings in as many; or the last old-layout decision is converted"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": ".claude/workflows/close-out.js holds the order, the branches, what goes to a builder, what is filed and which red stops it"
+    },
+    {
+      "kind": "tool",
+      "what": "make builder-done files the close-out, ticks the conversion with it and refuses a conversion's work outside its scope (rust/gate/crates/land_hand_in/src/hand_in/closing.rs and procedure.rs)"
+    },
+    {
+      "kind": "tool",
+      "what": "make process-format-bundle and make claims-bundle OLD= put the old decision beside the new text, and make claims-checked refuses a code fault that quotes no decision"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the token tables of docs/records/measurements/*/citation-trials/, read by awk for close-out-runner's share of each close-out, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/claims/src/claims/process/tests.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
+    {"tests": "rust/gate/crates/claims/src/claims/process/tests/converted.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
+    {"tests": "rust/gate/crates/claims/src/claims/process/tests/ident.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
+    {"tests": "rust/gate/crates/claims/src/claims/process/tests/layouts.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
+    {"tests": "rust/gate/crates/claims/src/claims/process/tests/summary.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs", "why": "which hand-in asks for a plan section, PLAN_REVIEWED_BEFORE_TICK's to state"},
+    {"tests": "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs", "why": "the opening check's refusals of a verdict or a call it cannot read"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/of_ident.rs", "why": "how the check matches an ident's values and refuses a bad call"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs", "why": "the old history carried in the bundle, a source of its entries' reasons, not the old rules"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/close_out.rs", "why": "the hold that keeps the lane's runner off a fix round the close-out briefs itself"},
+    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs", "why": "how a brief carries and checks any procedure, not the close-out"},
+    {"tests": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs", "why": "a step's own form, its resume, its fallback or its stop by name, which no card rule states"},
+    {"tests": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/at_once.rs", "why": "a step's own form, its resume, its fallback or its stop by name, which no card rule states"},
+    {"tests": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/base.rs", "why": "a step's own form, its resume, its fallback or its stop by name, which no card rule states"},
+    {"tests": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/cap.rs", "why": "a step's own form, its resume, its fallback or its stop by name, which no card rule states"},
+    {"tests": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs", "why": "a step's own form, its resume, its fallback or its stop by name, which no card rule states"},
+    {"tests": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs", "why": "a step's own form, its resume, its fallback or its stop by name, which no card rule states"},
+    {"tests": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs", "why": "a step's own form, its resume, its fallback or its stop by name, which no card rule states"},
+    {"tests": "rust/guard/shared/records/src/procedure/close_out.rs", "why": "how a close-out's task line is written, read and looked for in a feature and its successors, a parser"}
+  ]
+}

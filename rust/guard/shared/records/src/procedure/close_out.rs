@@ -14,6 +14,7 @@ pub const NAME: &str = "close-out";
 const WORDS: &str = "the close-out of ";
 
 // The line, with its tag, of the close-out of `task` of feature `feature`, the conversion of decision `ident`.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task
 #[must_use]
 pub fn title(feature: &str, task: &str, ident: &str) -> String {
     tagged(

@@ -4817,6 +4817,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T12": {
+   "section_sha256": "d73c4fb3d53d195a0332fd2120b8c861c02cbf29720137c708673b3ef993ab76",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T12-approach",
+     "summary": "One new decision with ten rules, each cited where it is carried; comments and documents alone change.",
+     "class": "within",
+     "why": "The request asks for new idents and rules to be documented and annotated in code and documentation; FR-006 and SC-004 hold code changes to comments."
+    },
+    {
+     "id": "T12-1",
+     "summary": "The findings get an ident of their own, after three existing decisions were weighed by the placement checklist.",
+     "class": "within",
+     "why": "The request names new idents as an outcome, and its second message asks for a check of whether another decision already holds it; FR-003 gives the ident by that checklist."
+    },
+    {
+     "id": "T12-2",
+     "summary": "Findings that state the same rule are merged into one, and finding 08.26 is split over two rules.",
+     "class": "within",
+     "why": "Every finding named still lands on a rule, so nothing is dropped, and merging answers the GM's concern about duplicates."
+    },
+    {
+     "id": "T12-3",
+     "summary": "A rule no finding named, same_text_read_at_once, is added from the audit record.",
+     "class": "within",
+     "why": "The request is to find all effectively new rules and document the current state; adding one the survey missed widens coverage, with its source named."
+    },
+    {
+     "id": "T12-4",
+     "summary": "Finding 06.15 is left to the group of DECISION_FILES_HELD_TO_FORMAT, whose finding 04.7 states it.",
+     "class": "within",
+     "why": "It is documented once, with the stopping rule it belongs to, not left undocumented; this avoids the duplicate the GM warned of."
+    },
+    {
+     "id": "T12-5",
+     "summary": "old_rules_kept is held on this card though process-format.md words it as a format standard.",
+     "class": "within",
+     "why": "A placement of a documented rule, which FR-003 leaves to the checklist; nothing asked for is left out."
+    },
+    {
+     "id": "T12-6",
+     "summary": "The scope question at the hand-in cites this ident in place of PLAN_REVIEWED_BEFORE_TICK.tick_held; the tests on tick_held keep that citation and gain this one.",
+     "class": "within",
+     "why": "Corrects an annotation to the rule the site carries (FR-005). Judged as a change to comments alone, as the section's Approach states; the bundle holds no diff to confirm it."
+    },
+    {
+     "id": "T12-7",
+     "summary": "The files say no GM ruling was found for folding faults of one file into one task, and the script's comment credits the task line instead.",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, and where none records it the files say so."
+    },
+    {
+     "id": "T12-approach-4",
+     "summary": "Reasons are taken from the task's line, the GM's words, the audit entry or the site's comment; not every task's plan section was read.",
+     "class": "within",
+     "why": "FR-004 asks for a named source, not for every source to be read, and each reason is said to have one; the limit is stated openly."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {

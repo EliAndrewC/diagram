@@ -36,6 +36,7 @@ fn read(root: &Path, name: &str) -> String {
     std::fs::read_to_string(root.join("b-old").join(name)).unwrap_or_default()
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side.
 #[test]
 fn a_conversion_s_bundle_holds_the_decision_it_rewrote() {
     let root = world("process-old");
@@ -80,6 +81,7 @@ fn a_conversion_s_bundle_holds_the_decision_it_rewrote() {
     assert!(!manifest.contains("WAS CONVERTED") && !manifest.contains("opens with"));
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side.
 #[test]
 fn a_conversion_s_code_fault_names_what_decided_it() {
     let root = world("process-old-reply");

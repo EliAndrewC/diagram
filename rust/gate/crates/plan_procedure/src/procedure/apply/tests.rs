@@ -25,6 +25,7 @@ reasons_sourced: BROKEN\nAT: docs/process/NO_POLLING/why.md, \"- **`waiter`**\"\
 tested_behaviors_stated: BROKEN\nAT: rust/guard/src/x/tests.rs, `a_test`\nWHY: w\nFIX: say it in the card\n";
 
 // The verb opens a format fix round for the apply step, which would otherwise be briefed as a whole builder's task.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied.
 #[test]
 fn procedure_apply_opens_on_a_verdict_with_broken_findings_and_names_the_ident_s_files() {
     let root = repo();
@@ -103,6 +104,7 @@ fn procedure_apply_refuses_an_ident_not_in_the_new_layout_and_a_bad_call() {
 
 // The opening check names the file a finding's FIX cites a rule in, the one line the step may add there: set aside, one comment line
 // outside the directory would take a builder's round.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied.
 #[test]
 fn procedure_apply_names_the_code_file_a_finding_s_citation_goes_in() {
     let root = repo();

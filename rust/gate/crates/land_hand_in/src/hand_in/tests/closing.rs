@@ -13,6 +13,7 @@ const PROCEDURE: &str = "# x\n\n## Opening check\n\nreplaces: plan review\n\n- O
 
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
 #[test]
 fn a_conversion_s_hand_in_files_its_close_out_whose_own_hand_in_ticks_both() {
     closes_out("hand-in-closing", "", "449");
@@ -22,6 +23,7 @@ fn a_conversion_s_hand_in_files_its_close_out_whose_own_hand_in_ticks_both() {
 // conversion in its own feature.
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
 #[test]
 fn a_full_feature_s_conversion_is_closed_out_from_its_successor() {
     let full: String = (10..107).map(|n| format!("- [x] T{n} done\n")).collect();

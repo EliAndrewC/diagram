@@ -67,6 +67,7 @@ fn a_mixed_hand_in_asks_nothing_of_its_procedure_task_s_close_out() {
 // ask for. A file outside it is refused by name and the work left as it stood. Once the file is taken out, the work is handed in, its
 // box left open. A resume is asked too, of what its builder added since the stop.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.scope_asked_at_hand_in.
 #[test]
 fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
     let (fx, tree) = super::at_hand_in("hand-in-procedure-scope");

@@ -43,6 +43,7 @@ fn verdict_apply() -> String {
 }
 
 // Catches a step between the rounds that asks the whole tree, and so stops on another task's red, and an apply that files by itself.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop.
 #[test]
 fn between_the_rounds_the_ident_alone_is_asked_and_nothing_is_filed() {
     let (_, calls) = drift_run(&json!([drifted(&[(CARD, CODE)])]), &json!({}));
@@ -58,6 +59,7 @@ fn between_the_rounds_the_ident_alone_is_asked_and_nothing_is_filed() {
 }
 
 // Catches a filing with no whole-tree run before it, and a close-out that files more than once.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop.
 #[test]
 fn the_whole_tree_is_judged_once_and_the_one_filing_follows_it() {
     let (_, calls) = dry_run(&json!({}), "");

@@ -13,7 +13,8 @@ sections named Weighed, Taken, Rejected and Reopens hold a team decision's writt
 
 ## When to dispatch this agent
 
-<!-- PROCESS: NONE - 490 T68's step of 485 T132's kind, which no process decision holds yet. -->
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied -->
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed -->
 The saved `close-out` workflow (`.claude/workflows/close-out.js`, `factsRead`) dispatches it on what `verdict-apply` set aside, and
 so does the session in a format round it runs by hand (`docs/process/procedures/verdict-apply.md`). WHY (490 T68): `verdict-apply`
 reads no source, so a finding whose fact stands in the code went to a whole builder (490 T61: 2.2M tokens, 9.7 min), where

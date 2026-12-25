@@ -9,6 +9,7 @@
 // what is owed, and, where the delta holds no file of settings, the tree's settings, of which it reads those the ident's values name.
 // `--of-whole`, once before the filing, judges the whole tree, which can also find another ident's file that names a rule the
 // close-out took out.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop
 
 use std::path::Path;
 

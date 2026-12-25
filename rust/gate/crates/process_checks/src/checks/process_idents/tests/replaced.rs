@@ -32,6 +32,7 @@ fn bundle(root: &Path, name: &str) -> String {
     bundle_text(root, name, &root.join("bundle.md"))
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept.
 #[test]
 fn a_conversion_s_bundle_holds_the_decision_it_replaced() {
     let root = repo("pf-replaced");
@@ -63,6 +64,7 @@ fn a_conversion_s_bundle_holds_the_decision_it_replaced() {
     assert_eq!(place(&uncommitted), place(&landed));
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept.
 #[test]
 fn an_ident_first_written_in_the_new_layout_replaced_no_decision() {
     // no commit yet at all: nothing can have been replaced
@@ -83,6 +85,7 @@ fn an_ident_first_written_in_the_new_layout_replaced_no_decision() {
     }
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept.
 #[test]
 fn a_bundle_is_refused_where_the_old_decision_cannot_be_read() {
     let ask = ["--format-bundle", "--idents", "OLD_RULE"];
@@ -128,6 +131,7 @@ fn a_bundle_is_refused_where_the_old_decision_cannot_be_read() {
     refused(&root, "took it out, and git has no text before it");
 }
 
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept.
 #[test]
 fn a_later_run_carries_it_for_the_changed_and_the_broken_rules() {
     let root = repo("pf-replaced-later");

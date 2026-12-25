@@ -12,7 +12,7 @@
 // with it ([`citable`]), since setting it aside would take a builder's round for one comment line. The close-out's scope check
 // (`close/scope.rs`) refuses a line added there that is no comment.
 // REFUSED otherwise, naming the route that stands: a fix-round builder (the close-out workflow's step 1) or the run again.
-// PROCESS: NONE - no process decision holds this kind yet.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied
 
 use std::fmt::Write as _;
 use std::path::Path;

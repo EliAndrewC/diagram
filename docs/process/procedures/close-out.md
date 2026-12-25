@@ -9,7 +9,7 @@ Feature 500 T62 (the GM, `F500/request.md`, "2026-12-22: close-outs their own ty
 its spec names with room (`-> 504:T3`; with none the hand-in is refused, naming the claim of one). The scheduler offers it to a
 light builder as any docs task, a fresh one, never the conversion's. The one hand-in ticks both tasks.
 
-<!-- PROCESS: NONE - 500 T62's kind, which no process decision holds yet. -->
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task -->
 
 ## Opening check
 
@@ -25,6 +25,7 @@ Run by `make builder-brief` before the tree is taken; a refusal names what stand
 
 ## Working checklist
 
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.order_is_code -->
 - Run the saved workflow once, `Workflow({name: "close-out", args: <the args your PROCEDURE line prints>})`, `tree` your own TREE.
   It runs the format rounds, the claims triage and drift, `make procedure-close`, the ledger rows and the figures, staging each
   and committing none (`process-decision-conversion.md`'s Close-out says what each step asks).
@@ -38,6 +39,7 @@ Run by `make builder-brief` before the tree is taken; a refusal names what stand
   - Pitfall: after `ONTO_STAGING=1`, launch `Workflow({scriptPath: "<TREE>/.claude/workflows/close-out.js", args})`, never by
     `name`: the name runs the copy your session read at its start, not the one the tree now holds.
   - Pitfall: a stop you cannot mend is reported, the tree held; never hand in a close-out that is not `recorded`.
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed -->
 - Change only the decision's directory, the comments citing it and the records the workflow writes.
   - Pitfall: a code fault the drift check finds is a filed task (`make task-add`), never an edit here.
 

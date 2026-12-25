@@ -86,6 +86,7 @@ The four capture rules (483 T29, plan D16), what a decision must capture so it i
 - `history_on_change` - each change to a rule's behavior that the files show (a rule named for a later task, a figure or limit
   changed) has its `history.md` entry weighing it; a rule whose behavior the card or why.md states with no entry behind the
   change breaks it. The task-line check refuses a marked line (`changes <IDENT>.<rule>`); report what it cannot see.
+<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept -->
 - `old_rules_kept` - a converted ident's bundle holds "The old decision this directory replaced". List every rule that text states -
   each thing refused, let through, reset, counted, escaped or limited, a clause of one long table cell as much as a sentence -
   and find it in the new files. Rule each KEPT (the same cases, in whatever words), CHANGED (a case, a figure, a reach or an escape

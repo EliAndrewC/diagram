@@ -31,6 +31,7 @@ pub(super) fn section_for(kind: &str, dir: &Path, tasks: &[String]) -> Section {
 
 // The refusal of a hand-in whose work, uncommitted on `tree`'s HEAD, holds a file out of the scope of one of its tasks
 // ([`out_of_scope`]), nothing done; none where each is within it. `kept` is the work's commit where this run made one.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.scope_asked_at_hand_in
 pub fn refused(f: &Found, tree: &Path, kept: Option<&str>) -> Option<String> {
     let why = out_of_scope((tree, kept), f.feature(), f.tasks());
     (!why.is_empty()).then(|| format!("hand-in: refused - nothing done: the work reaches past what its procedure's close-out takes (make procedure-close, 495 T60); answer each in {}, then run make builder-done again:\n  {}\n", tree.display(), why.join("\n  ")))
@@ -39,7 +40,7 @@ pub fn refused(f: &Found, tree: &Path, kept: Option<&str>) -> Option<String> {
 // Each file the work changes out of the scope of a task of `tasks` whose procedure replaces the plan review, named with its task and
 // the close-out's own refusal ([`l7r_gate_plan_procedure::procedure::scope_at_hand_in`]); none where no such task is handed in. A work that cannot
 // be read is a refusal, never a clear.
-// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.scope_asked_at_hand_in
 pub(super) fn out_of_scope(
     (tree, kept): (&Path, Option<&str>),
     feature: &str,

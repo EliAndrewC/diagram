@@ -1,0 +1,93 @@
+## The new citations judged too (2026-12-15, 485 T28)
+
+- **Weighed**: leaving a conversion's citations to the claims triage, or judging every one that owes a check.
+- **Rejected**: the triage alone: it covers only claims whose decision text moved, so it answered `NONE` for 485 T24, which had added 18.
+- **Taken**: `new_citations_judged`.
+- **Reopens**: a triage that shows added citations as well.
+
+## The order held by a script (2026-12-16, 485 T56, T133; the GM's words in 485 request.md, on the close-out cost measurement)
+
+- **Weighed**: who holds the close-out's fixed order: the main session, one defined agent (485 T56), one Rust command, the wave workflow,
+  or a workflow of its own.
+- **Rejected**: the main session: one close-out took it about 25 turns.
+- **Rejected**: the defined agent, `close-out-cycle`: 85 to 142 turns a close-out spent on an order that never changes.
+- **Rejected**: one Rust command: each step's prompt is built from the replies before it, so the script would still call a shell each step.
+- **Rejected**: the wave workflow: its units are known before the run, and a close-out's are not.
+- **Taken**: `order_is_code`.
+- **Reopens**: `close-out-runner` taking over half of the tokens in more than half of the last 20 close-outs (a GUESS).
+
+## A text fix applied, not built (2026-12-16 to 2026-12-19, 485 T132, 490 T68, T91)
+
+- **Weighed**: a whole builder for each fix round, a builder with a slimmer brief, the agent running the close-out editing the text
+  itself, or one agent applying the verdict.
+- **Rejected**: the slimmer brief: the plan gates, the brief and the hand-in were themselves the cost.
+- **Rejected**: the agent running the close-out: its context and its model are its dispatcher's.
+- **Taken**: `text_fix_applied`; the set-aside facts read once by `fix-reader` (490 T68); a drift finding on the text sent the same way,
+  since two such builder rounds took 45% of one close-out's minutes and 48% of its tokens (490 T91).
+- **Reopens**: over half of the findings set aside in more than half of the last 20 close-outs (a GUESS).
+
+## Code faults filed, not fixed (2026-12-18 to 2026-12-24, 490 T80, 494 T62, 500 T87, 522 T92)
+
+- **Weighed**: fixing a code fault in the close-out that finds it, filing one task a fault, or one task a source file.
+- **Rejected**: fixing it there: 490 T73's two took 6.2 of its close-out's 11.5M tokens as well as most of its minutes.
+- **Rejected**: one task a fault: 490 T92's five faults of one file stopped its close-out at the feature's task cap.
+- **Rejected**: matching a fault to an open task by its key: a builder names it in other words, so 500 T77, T82 and T83 repeated open
+  tasks.
+- **Taken**: `faults_filed_not_fixed`, the successors' tasks read since 522 T92. 494 T62 credits the one-task-a-file rule to the GM, 2026-12-06;
+  his words found of that time (RN-094) ask whether small cleanups should be one task and do not rule it.
+- **Reopens**: a filed fault that let a wrong write through before its task was built.
+
+## The scope asked before the hand-in (2026-12-19, 495 T60)
+
+- **Weighed**: asking a conversion's scope at the close-out's record alone, in the hand-in's first pass, or before the hand-in acts.
+- **Rejected**: the record alone: 495 T46 and T52 each stopped there with every review passed, and each needed the round arbiter.
+- **Rejected**: the first pass: the commit built by then holds the file, so a builder who took it out would be refused again.
+- **Taken**: `scope_asked_at_hand_in`.
+- **Reopens**: a file the hand-in passed and the close-out's record refused.
+
+## A close-out made a task (2026-12-22, 500 T62; the GM's words in 500 request.md, "close-outs their own type of task")
+
+- **Weighed**: a coordinator's script starting headless helpers in the coordinator's tree, or a docs task of the conversion's feature.
+- **Rejected**: the script: it ran outside the scheduler, in a tree the coordinator needed.
+- **Taken**: `own_docs_task`.
+- **Reopens**: conversions waiting on their close-outs while light trees stand free.
+
+## The old decision read beside the new (2026-12-22, 500 T85, T98)
+
+- **Weighed**: judging a conversion on its new files alone, or beside the decision it replaced.
+- **Rejected**: the new files alone: four format runs passed 500 T58 with a rule narrowed from an engine edit to a `.py` edit, and 500 T60's
+  claims were judged against sentences the conversion had just written.
+- **Taken**: `old_rules_kept` for the format review (500 T85) and `old_decision_names_the_side` for the drift review (500 T98). A rule lost or
+  changed is the condition on which the GM's approval of the full conversion stops (500 request.md, 2026-12-22).
+- **Reopens**: the last old-layout decision converted, which leaves neither rule a case.
+
+## Another task's red passed over (2026-12-23, 500 T46)
+
+- **Weighed**: stopping on any red of the tree, or on the close-out's own.
+- **Rejected**: any red: 500 T33's close-out stopped on a setting that `staging` held red, which `verdict-apply` had passed over twice.
+- **Taken**: `own_reds_stop`, one rule for every step.
+- **Reopens**: a red passed over that the close-out had caused.
+
+## The same text read at once (2026-12-24, no task; the GM's question and the choice in `docs/process/audits/close-out.md`)
+
+- **Weighed**: one agent at a time throughout; the reviews of one text at once; the second claims pass beside the second format run too; or
+  the drift review split over several judges.
+- **Rejected**: one at a time: 24 close-outs took a median of 41 minutes.
+- **Rejected**: the second claims pass beside the second format run: that run's fixes would leave a claim no fix round.
+- **Rejected**: several judges: one reads a whole bundle in 0.7 minutes.
+- **Taken**: `same_text_read_at_once`.
+- **Reopens**: a verdict recorded on text a later fix moved, or a median not 4 minutes lower over the next 20 close-outs (a GUESS).
+
+## An ident of its own (2026-12-25, 528 T12)
+
+- **Weighed**: which decision owns the close-out, whose procedures and agents said that none did: `COORDINATOR_ONLY_ORCHESTRATES`,
+  `PLAN_REVIEWED_BEFORE_TICK`, `AGENT_WAVE_THROUGH_WORKFLOW`, or an ident of its own.
+- **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says what the coordinating session may do, and a builder now runs the close-out.
+- **Rejected**: `PLAN_REVIEWED_BEFORE_TICK`: it holds a task until the close-out's record stands, whoever makes it and however.
+- **Rejected**: `AGENT_WAVE_THROUGH_WORKFLOW`: it lets this workflow name its agent types, and says nothing of what they do.
+- **Taken**: this ident, each rule as the code and its sources have it; no behavior changed. The one more format run on text written
+  after the last (495 T22) is part of `docs/process/process-format.md`'s stopping rule and is left to the decision that holds it.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T05-22-44Z/` - over 77 close-outs, `close-out-runner` took a median of 35% of a close-out's tokens
+    (7% to 59%) and a close-out a median of 2.07M; raw tokens, so not to be set beside the weighted 25% of `order_is_code`.
+- **Reopens**: a rule of the close-out found in its code that this card does not hold.

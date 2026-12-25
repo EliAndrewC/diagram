@@ -1,0 +1,592 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/close-out-runner.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.order_is_code -->"
+    },
+    {
+      "file": ".claude/agents/fix-reader.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed -->"
+    },
+    {
+      "file": ".claude/agents/fix-reader.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied -->"
+    },
+    {
+      "file": ".claude/agents/process-drift.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side -->"
+    },
+    {
+      "file": ".claude/agents/process-format.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept -->"
+    },
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied -->"
+    },
+    {
+      "file": "docs/process/procedures/close-out.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed -->"
+    },
+    {
+      "file": "docs/process/procedures/close-out.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.order_is_code -->"
+    },
+    {
+      "file": "docs/process/procedures/close-out.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.order_is_code -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied -->"
+    },
+    {
+      "file": "docs/process/procedures/verdict-apply.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop -->"
+    },
+    {
+      "file": "docs/process/procedures/verdict-apply.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied -->"
+    },
+    {
+      "file": "docs/process/process-format.md",
+      "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept -->"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/process.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/process.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/closing.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/closing.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.scope_asked_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.scope_asked_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/apply.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/of_ident.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/close_out.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure/close_out.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/close-out-runner.md",
+    ".claude/agents/fix-reader.md",
+    ".claude/agents/process-drift.md",
+    ".claude/agents/process-format.md",
+    ".claude/agents/verdict-apply.md",
+    ".claude/workflows/close-out.js",
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+    "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
+    "docs/process/procedures/close-out.md",
+    "docs/process/procedures/process-decision-conversion.md",
+    "docs/process/procedures/verdict-apply.md",
+    "docs/process/process-format.md",
+    "rust/gate/crates/claims/src/claims/process.rs",
+    "rust/gate/crates/claims/src/claims/process/tests/converted.rs",
+    "rust/gate/crates/claims/src/claims/process/tests/ident.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/closing.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs",
+    "rust/gate/crates/lane/src/flow/tests/closing.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/apply.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/of_ident.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/of_ident.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs",
+    "rust/gate/crates/task_add/src/task_add/close_out.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/at_once.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/base.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/cap.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs",
+    "rust/guard/shared/records/src/procedure/close_out.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/CLAUDE.md",
+      "name": "docs/process/procedures/process-decision-conversion.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "docs/process/audits/close-out.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "485 T24"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "485 T28"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "485 T56"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "485 T132"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "490 T68"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "490 T73"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "490 T80"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "490 T91"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "490 T92"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "494 T62"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "495 T22"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "495 T46"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "495 T60"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "500 T33"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "500 T46"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "500 T58"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "500 T60"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "500 T62"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "500 T77"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "500 T85"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "500 T87"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "500 T98"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "522 T92"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "528 T12"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": ".claude/workflows/close-out.js"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/process/tests.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/process/tests/converted.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/process/tests/ident.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/process/tests/layouts.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/process/tests/summary.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/closing.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/of_ident.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/close_out.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/at_once.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/base.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/cap.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/guard/shared/records/src/procedure/close_out.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/why.md",
+      "name": "docs/process/process-format.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/close-out-runner.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.order_is_code"
+    },
+    {
+      "file": ".claude/agents/fix-reader.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
+      "file": ".claude/agents/fix-reader.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": ".claude/agents/process-drift.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
+    },
+    {
+      "file": ".claude/agents/process-format.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept"
+    },
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": ".claude/workflows/close-out.js",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
+      "file": ".claude/workflows/close-out.js",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
+    },
+    {
+      "file": ".claude/workflows/close-out.js",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
+    },
+    {
+      "file": ".claude/workflows/close-out.js",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.order_is_code"
+    },
+    {
+      "file": ".claude/workflows/close-out.js",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": ".claude/workflows/close-out.js",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop"
+    },
+    {
+      "file": ".claude/workflows/close-out.js",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once"
+    },
+    {
+      "file": ".claude/workflows/close-out.js",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "docs/process/procedures/close-out.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
+      "file": "docs/process/procedures/close-out.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.order_is_code"
+    },
+    {
+      "file": "docs/process/procedures/close-out.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.order_is_code"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "docs/process/procedures/verdict-apply.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop"
+    },
+    {
+      "file": "docs/process/procedures/verdict-apply.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "docs/process/process-format.md",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/process.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/process.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/process/tests/converted.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/process/tests/ident.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/closing.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.scope_asked_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.scope_asked_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/closing.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/apply.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/of_ident.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/of_ident.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/close_out.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.order_is_code"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/at_once.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/base.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/cap.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    },
+    {
+      "file": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure/close_out.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
+    }
+  ]
+}

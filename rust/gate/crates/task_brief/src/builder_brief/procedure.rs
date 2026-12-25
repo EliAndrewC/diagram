@@ -37,6 +37,7 @@ use super::STAGING;
 pub const CONVERSION: &str = "process-decision-conversion";
 
 // The verdict-apply kind's name: a step the close-out cycle dispatches, never a task filed or briefed.
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.text_fix_applied
 pub const APPLY: &str = "verdict-apply";
 
 // Why a line tagged [`APPLY`] is no task, said alike by `make task-add`'s refusal of its filing and the brief's of a line written
