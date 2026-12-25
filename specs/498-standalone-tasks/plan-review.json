@@ -312,6 +312,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T33 (every new task of a feature is a file, whoever files it)": {
+   "sha256": "2929dd7a2bd61b0f24fe95f6555f9f77c9151dc68e057e1a8fcd8fa56e495182",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "a79ffed782c7c692dbf851d0b438eac9ea3b2bab4b97421bc7b173d4124d6220",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3048,6 +3060,78 @@
      "summary": "Done is SC-004's third search finding none of the eleven; the hits left are the lookup's own code (lookup.rs, numbered.rs) and tests",
      "class": "within",
      "why": "SC-003 says of this same search that the rest is the lookup itself and tests; numbered.rs, which takes a path to its number, is part of what FR-006 gives the lookup. The remaining hits are listed openly, not carved out of the task's eleven."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T33 (every new task of a feature is a file, whoever files it)",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T33-default",
+     "summary": "make task-add F=<n> with no FORM= files a file, chosen in cli_into so the tier review's carry, the coordinator's filing and a close-out's fix round take it",
+     "class": "within",
+     "why": "The GM: 'all new tasks each get their own separate file, both for feature tasks and standalone tasks'; FR-005."
+    },
+    {
+     "id": "T33-fold",
+     "summary": "FOLD_INTO= alone writes its note where its task stands and files no task",
+     "class": "within",
+     "why": "A note on an existing task is no new task; a task that is a file gets it in its file."
+    },
+    {
+     "id": "T33-no-feature",
+     "summary": "No F= and no FORM= stays refused; a standalone task is asked for by FORM=file",
+     "class": "within",
+     "why": "A standalone task can still be filed, as a file, with no spec; the refusal only asks which kind is meant."
+    },
+    {
+     "id": "T33-form-line",
+     "summary": "FORM=line can still be asked for until T36 takes it out, after the move (T13) and before T14",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against 'all new tasks each get their own separate file' this lets a new task be a line, but only where someone types it: no tool passes it, T13 turns open lines into files, and the block files its removal as T36 inside this feature, so the end state is all that was asked. The reason the plan gives (notes, a filing cut short) covers the code that writes a line, not the option. The ruling rests on the option being unused and on T36 landing before the feature closes, not on that reason; dropping or deferring T36 past T14 would be a new narrowing."
+    },
+    {
+     "id": "T33-late-note",
+     "summary": "The box a line's late note becomes at its host's tick (tick/late.rs) stays a line, as T23 decided",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from FORM=line. The purpose is that filings at once change no line of a shared list; here the host is a line, so its tick already changes that list in the same change and the box touches no further file. It can arise only while a host is a line, and the move turns open lines into files (D1)."
+    },
+    {
+     "id": "T33-reply-id",
+     "summary": "A filing's reply names the task by its id in its feature (T36), with the file it stands in",
+     "class": "within",
+     "why": "The number is what FR-006 refers by; the file in a reply is output, not a stored reference."
+    },
+    {
+     "id": "T33-open-new",
+     "summary": "The task a claims carry opens is a file, by one shared writer, its id past the feature's own and those reserved by other trees",
+     "class": "within",
+     "why": "FR-005, and SC-001's two filings at once giving two ids."
+    },
+    {
+     "id": "T33-landing",
+     "summary": "The landing takes the carried file out of its own tree and replays the row at staging's tip, which makes the file there",
+     "class": "within",
+     "why": "Mechanism only: the task still arrives as a file."
+    },
+    {
+     "id": "T33-close-out",
+     "summary": "A conversion's close-out goes through the same writer, though the task's line did not name it",
+     "class": "within",
+     "why": "It carries out 'all new tasks'; it widens the task's line, not the request."
+    },
+    {
+     "id": "T33-approach",
+     "summary": "Lines already open are worked as before; order after T23, T32, T34 and before T12; one landing; done is tests of each filer and a hand-in",
+     "class": "within",
+     "why": "The changeover of FR-005 and D1; nothing asked is left out."
     }
    ]
   }

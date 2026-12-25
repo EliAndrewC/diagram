@@ -1,9 +1,9 @@
 // The carried claims findings and the known drifts a landing records are filed onto `staging`, because a landing writes no
 // tracked file onto main. The first pass and the claims wait run `claims carry` and `claims known` in the landing's tree, which
-// write their rows there (`claims-carried.jsonl` with a new open box in tasks.md, `gm-review.jsonl` with the GM's box). Each row
+// write their rows there (`claims-carried.jsonl` with a new open task's own file, `gm-review.jsonl` with the GM's box). Each row
 // HEAD lacks is then read off, those files are put back as HEAD holds them, and the rows are written again by the same writers
-// (`claims::carry_keys`, `gm_review::add_row`) in a scratch tree at `staging`'s tip, so a new box takes the next id of
-// `staging`'s tasks.md and not of the landing's. That commit goes onto `staging` by the filing's own steps
+// (`claims::carry_keys`, `gm_review::add_row`) in a scratch tree at `staging`'s tip, so a new task takes the next id of
+// `staging`'s tasks and not of the landing's. That commit goes onto `staging` by the filing's own steps
 // (`file_staged::file_rows`) and reaches main with the next batch.
 //
 // The claims gate, which the landing asks again, reads `staging`'s rows beside its own tree's (`claims`' `carry/staged.rs`), so

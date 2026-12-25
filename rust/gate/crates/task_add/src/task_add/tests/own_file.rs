@@ -1,4 +1,4 @@
-// `make task-add FORM=file` - a task of one file, a feature's or a standalone one: what the file holds, that nothing else tracked
+// `make task-add` - a task of one file, a feature's or a standalone one: what the file holds, that nothing else tracked
 // changes, ids no two filings share, and each way it is refused with nothing left behind.
 
 use std::path::{Path, PathBuf};
@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::put;
 use l7r_records::features::task_file;
 
-use super::super::own_file::form;
+use super::super::own_file::{form, Form};
 use super::super::wrote::Wrote;
 use super::{landed, quick_repo, words};
 use crate::held::{cites, one_check};
@@ -170,7 +170,8 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         line.stdout
     );
     let (said, _) = file(&root, &["9001"], "and a file's", &[kind]);
-    assert!(said.stdout.contains("F9001.T12 filed"), "{}", said.stderr);
+    let named = "task-add: T12 filed in specs/9001-x/tasks/F9001.T12.md\n";
+    assert!(said.stdout.contains(named), "{}", said.stderr);
 }
 
 // A draft's own header is taken, a field like a known one is warned of, and an unknown one is filed without a word.
@@ -256,13 +257,43 @@ fn a_filing_whose_words_cannot_stand_is_refused_with_nothing_written() {
     refused(&root, &[], "t", &docs, "with its filing checklist");
     assert_eq!(changed(&root), before);
     for (words, why) in [
-        (&["--form", "line"][..], "FORM=line is no form"),
+        (&["--form", "box"][..], "FORM=box is no form"),
         (&["--form"], "FORM= is no form"),
     ] {
         let said = super::cli(&super::words(words), &root, "t");
         assert!(said.stderr.contains(why), "{}", said.stderr);
     }
-    assert_eq!(form(&super::words(&["9001"])).unwrap(), None);
+}
+
+// With no `FORM=` a feature's task is a file, whichever caller files it; a note is written where its task stands; a filing that names no
+// feature is refused with the usage, no standalone task made of it; and `FORM=line` still writes a line.
+#[test]
+fn a_feature_s_task_is_a_file_unless_a_line_is_asked_for() {
+    let (_dir, root) = world("own-file-default");
+    let none = env_of(&[]);
+    let nine = super::words(&["9001"]);
+    let asked = |w: &[&str], env| form(&super::words(w), env).unwrap();
+    assert_eq!(asked(&["9001"], &none), Form::File(nine.clone()));
+    assert_eq!(
+        asked(&["9001", "--form", "line"], &none),
+        Form::Line(nine.clone())
+    );
+    let fold = env_of(&[("TASK_FOLD_INTO", "T01")]);
+    assert_eq!(asked(&["9001"], &fold), Form::Line(nine.clone()));
+    let (said, wrote) = super::super::cli_wrote_with(&nine, &root, "a carried find", &none);
+    let named = "task-add: T10 filed in specs/9001-x/tasks/F9001.T10.md\n";
+    assert!(said.stdout.contains(named), "{}", said.stderr);
+    assert_eq!((wrote.inserted.len(), wrote.moved.len()), (0, 1));
+    let before = changed(&root);
+    assert_eq!(before, "?? specs/9001-x/tasks/F9001.T10.md\n");
+    let bare = super::words(&["--performance"]);
+    let (usage, _) = super::super::cli_wrote_with(&bare, &root, "no feature named", &none);
+    assert!(usage.stderr.starts_with("usage: "), "{}", usage.stderr);
+    assert_eq!(changed(&root), before);
+    let (said, _) = super::super::cli_wrote_with(&nine, &root, "a note", &fold);
+    assert!(said.stdout.contains("folded into T01"), "{}", said.stderr);
+    let list = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    assert_eq!(list, "- [ ] T01 one\n      folded in: a note\n");
 }
 
 #[test]
@@ -283,7 +314,7 @@ fn a_filing_with_no_feature_for_it_or_red_in_quick_leaves_nothing() {
     let red = "t cites FR-444";
     let gone = "S1 withdrawn, its file removed: make quick's checks fail";
     refused(&root, &[], red, &[KIND], gone);
-    let again = "file it again: make task-add F=9001 FORM=file TITLE=";
+    let again = "file it again: make task-add F=9001 TITLE=";
     refused(&root, &["9001"], red, &[KIND], again);
     assert_eq!(changed(&root), before);
     // no folder left for a file withdrawn, and its id the next one's

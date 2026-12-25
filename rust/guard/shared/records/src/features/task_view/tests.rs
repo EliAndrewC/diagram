@@ -284,3 +284,28 @@ fn a_place_in_a_file_s_section_is_its_line_there() {
         Some(("S2.md".to_owned(), 6))
     );
 }
+
+// Catches a new task written under another's id or over its file, a tag left in the title, and a malformed file kept.
+#[test]
+fn a_new_task_is_a_file_that_reads_back_and_writes_over_none() {
+    let t = tree("specs/498-x");
+    let d = t.path().join("specs/498-x");
+    let path = open_new(
+        &d,
+        "T21",
+        "[kind: docs/tooling] [bugfix] mend it [lands-open]",
+    )
+    .unwrap();
+    assert_eq!(path, d.join("tasks/F498.T21.md"));
+    let want = "---\nid: F498.T21\ntitle: mend it [lands-open]\nkind: docs/tooling\nbugfix: yes\nresearch: rendering\n---\n\n";
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), want);
+    assert_eq!(file_of(&d, "T21"), Some((path, true)));
+    let twice = open_new(&d, "T21", "another").unwrap_err();
+    assert!(twice.contains("F498.T21.md: "), "{twice}");
+    assert!(open_new(&d, "21", "no id").is_err());
+    assert!(!d.join("tasks/F498.21.md").exists());
+    // a standalone task stands in its home itself, made with it
+    let home = t.path().join("specs/open/standalone-tasks");
+    let path = open_new(&home, "S4", "alone").unwrap();
+    assert_eq!(path, home.join("S4.md"));
+}
