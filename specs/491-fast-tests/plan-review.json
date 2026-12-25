@@ -1248,6 +1248,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T71 (bundle and record)": {
+   "sha256": "3a39f493c26491a51134056f51e43dfee12d7c214249294f4956f4645b9c42e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "3c38b62177fe67a29947c54a85e9d369c8674f44362d406479012a571b1a7be0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "893ef611c18fbd1a98cd7557ce7ab93b71475f82c888d44c74c836c114ceec33",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8818,6 +8836,85 @@
      "why": "The live call is measured before and after, as asked. The green exit requires its count to fall, and no part of the measurement is given up."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T71 (bundle and record)",
+    "### T71 Approach (checklist part A)",
+    "### T71 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "fixtures-held-in-memory",
+     "summary": "Speed the tests by moving their fixtures onto a git held in memory (commits, refs, index), not by rewriting each test or its module's decisions",
+     "class": "within",
+     "why": "The GM's 2026-12-21 words ask for the tests over 100 ms, and probably 10 ms, to be fixed; they set a time, not a means. Mending the shared cause fixes them all. The repository's state is given as values and no git process runs, which is what FR-001 and SC-001 are for. No decision code is rewritten."
+    },
+    {
+     "id": "files-stay-on-disk",
+     "summary": "The fixtures still write their files to disk; only git's part is held in memory",
+     "class": "within",
+     "why": "Taking files as values is the session's task line, not the GM's words or a requirement. The GM's bars are times, and a test still over one after this owes a mend, or a row with its reason."
+    },
+    {
+     "id": "product-spawn-seam",
+     "summary": "Bare starts of git the tests reach go through l7r_base::spawn, the command and its refusal the same",
+     "class": "within",
+     "why": "The seam the fix needs; behavior unchanged, as FR-004 asks."
+    },
+    {
+     "id": "held-git-checked-against-real",
+     "summary": "What the git in memory lacks is added with an e2e script step run on a real repository and on one in memory; an unknown command stops the test",
+     "class": "within",
+     "why": "Keeps the replaced git honest and drops nothing asked for."
+    },
+    {
+     "id": "no-git-tests-profiled",
+     "summary": "Slow tests that start no git are profiled and mended in code or fixture; another program is answered in process where the seam allows",
+     "class": "within",
+     "why": "Extends the fix to slow tests of every cause, as the GM asked. Where the seam does not allow it, the kept-test rule still applies: over 100 ms only when the program is the test's subject."
+    },
+    {
+     "id": "kept-real-program",
+     "summary": "A test over 100 ms may stay when what a real program does is its subject, in its module's e2e, at most five a module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Leaves some tests over 100 ms unfixed, against 'definitely fixing anything over 100ms'. The same day's words allow for 'extremely special circumstances', and FR-003 and D4 of the accepted spec and plan keep up to KEPT_E2E such tests, each with its reason. A value in place of the program would remove what the test checks."
+    },
+    {
+     "id": "kept-wait",
+     "summary": "A test over 100 ms may stay when a wait is its subject",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the real program, since FR-003 names only real-git tests. Where time really passing is what is checked, a clock given as a value removes the subject: the GM's 'extremely special circumstances', and his 2026-12-16 'not every test will be that quick'. It is confined to waits that are the subject, and each has a row with its milliseconds and reason. It does not cover a wait longer than its subject needs."
+    },
+    {
+     "id": "lower-bar-left-with-reason",
+     "summary": "Tests of 10 to 99 ms not brought under 10 ms are left, each with its row and reason in kept-slow/T71.tsv",
+     "class": "within",
+     "why": "The GM's words for this band are 'probably anything over 10ms if that seems doable'; a reason for each one left is what that asks."
+    },
+    {
+     "id": "tests-keep-names-and-assertions",
+     "summary": "Every other test keeps its name and assertions",
+     "class": "within",
+     "why": "Meets FR-004: no test is removed, so no decision loses its check, and branch coverage is not reduced."
+    },
+    {
+     "id": "other-sites-left-to-their-tasks",
+     "summary": "owed is T69's, arbiter, pages and research T68's, claims T72's, the rest the census's other tasks'",
+     "class": "within",
+     "why": "A division of the census among named tasks, not a drop: each site has its owner."
+    },
+    {
+     "id": "measurement-and-record",
+     "summary": "Serial milliseconds before and after by the census's scripts, with the host's load, in kept-slow/T71.tsv and the report; no results file of its own",
+     "class": "within",
+     "why": "Every slow test's before and after is recorded, which is what the 2026-12-21 ask needs. FR-006's tier split belongs to the landing of a module begun under FR-005; this is a census task on the later amendment, and the section does not say the split is waived."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -12602,6 +12699,82 @@
      "summary": "Done is shown by one test of invoked counted before and after, and by the live calls counted again on the built guard, those figures in the task's report",
      "class": "within",
      "why": "The live call is measured before and after, as asked. The green exit requires its count to fall, and no part of the measurement is given up."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T71": {
+   "section_sha256": "f95b93ac3c3ceb00a4aa7f487c17c669ad9adcef7cbb470e804d7058adbfa9df",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "fixtures-held-in-memory",
+     "summary": "Speed the tests by moving their fixtures onto a git held in memory (commits, refs, index), not by rewriting each test or its module's decisions",
+     "class": "within",
+     "why": "The GM's 2026-12-21 words ask for the tests over 100 ms, and probably 10 ms, to be fixed; they set a time, not a means. Mending the shared cause fixes them all. The repository's state is given as values and no git process runs, which is what FR-001 and SC-001 are for. No decision code is rewritten."
+    },
+    {
+     "id": "files-stay-on-disk",
+     "summary": "The fixtures still write their files to disk; only git's part is held in memory",
+     "class": "within",
+     "why": "Taking files as values is the session's task line, not the GM's words or a requirement. The GM's bars are times, and a test still over one after this owes a mend, or a row with its reason."
+    },
+    {
+     "id": "product-spawn-seam",
+     "summary": "Bare starts of git the tests reach go through l7r_base::spawn, the command and its refusal the same",
+     "class": "within",
+     "why": "The seam the fix needs; behavior unchanged, as FR-004 asks."
+    },
+    {
+     "id": "held-git-checked-against-real",
+     "summary": "What the git in memory lacks is added with an e2e script step run on a real repository and on one in memory; an unknown command stops the test",
+     "class": "within",
+     "why": "Keeps the replaced git honest and drops nothing asked for."
+    },
+    {
+     "id": "no-git-tests-profiled",
+     "summary": "Slow tests that start no git are profiled and mended in code or fixture; another program is answered in process where the seam allows",
+     "class": "within",
+     "why": "Extends the fix to slow tests of every cause, as the GM asked. Where the seam does not allow it, the kept-test rule still applies: over 100 ms only when the program is the test's subject."
+    },
+    {
+     "id": "kept-real-program",
+     "summary": "A test over 100 ms may stay when what a real program does is its subject, in its module's e2e, at most five a module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Leaves some tests over 100 ms unfixed, against 'definitely fixing anything over 100ms'. The same day's words allow for 'extremely special circumstances', and FR-003 and D4 of the accepted spec and plan keep up to KEPT_E2E such tests, each with its reason. A value in place of the program would remove what the test checks."
+    },
+    {
+     "id": "kept-wait",
+     "summary": "A test over 100 ms may stay when a wait is its subject",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the real program, since FR-003 names only real-git tests. Where time really passing is what is checked, a clock given as a value removes the subject: the GM's 'extremely special circumstances', and his 2026-12-16 'not every test will be that quick'. It is confined to waits that are the subject, and each has a row with its milliseconds and reason. It does not cover a wait longer than its subject needs."
+    },
+    {
+     "id": "lower-bar-left-with-reason",
+     "summary": "Tests of 10 to 99 ms not brought under 10 ms are left, each with its row and reason in kept-slow/T71.tsv",
+     "class": "within",
+     "why": "The GM's words for this band are 'probably anything over 10ms if that seems doable'; a reason for each one left is what that asks."
+    },
+    {
+     "id": "tests-keep-names-and-assertions",
+     "summary": "Every other test keeps its name and assertions",
+     "class": "within",
+     "why": "Meets FR-004: no test is removed, so no decision loses its check, and branch coverage is not reduced."
+    },
+    {
+     "id": "other-sites-left-to-their-tasks",
+     "summary": "owed is T69's, arbiter, pages and research T68's, claims T72's, the rest the census's other tasks'",
+     "class": "within",
+     "why": "A division of the census among named tasks, not a drop: each site has its owner."
+    },
+    {
+     "id": "measurement-and-record",
+     "summary": "Serial milliseconds before and after by the census's scripts, with the host's load, in kept-slow/T71.tsv and the report; no results file of its own",
+     "class": "within",
+     "why": "Every slow test's before and after is recorded, which is what the 2026-12-21 ask needs. FR-006's tier split belongs to the landing of a module begun under FR-005; this is a census task on the later amendment, and the section does not say the split is waived."
     }
    ],
    "verdict": "CLEAR"

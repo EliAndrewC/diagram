@@ -40,18 +40,18 @@ pub(super) fn remove(path: &Path) -> Result<(), String> {
     written(root, &text, &left)
 }
 
-// The rows of the files under the directory `from` given their paths under `to`, both from `root`, whose baseline is then staged.
+// The row of the file `from`, or the rows of the files under the directory `from`, given their paths under `to`, both from `root`, whose baseline is then staged.
 //
 // # Errors
 // A baseline that cannot be written.
 pub fn moved(root: &Path, from: &str, to: &str) -> Result<(), String> {
     let text = std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default();
-    let (from, to) = (format!("{from}/"), format!("{to}/"));
+    let under = format!("{from}/");
     let now: String = text
         .split_inclusive('\n')
         .map(|line| {
-            if names(line, &|file| file.starts_with(&from)) {
-                line.replacen(&from, &to, 1)
+            if names(line, &|file| file == from || file.starts_with(&under)) {
+                line.replacen(from, to, 1)
             } else {
                 line.to_owned()
             }

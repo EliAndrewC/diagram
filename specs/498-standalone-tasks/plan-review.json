@@ -228,6 +228,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T30 (what stands in the wrong folder for its state is named at every push, and one command moves it)": {
+   "sha256": "c0eee9200ea998f40aac6957d7da34e09848aa38dfdc6c539d5cf2d98d96ab19",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "0874f4fe7f98956ee67c0ea22f4caba8945ca0977e42c2a3ac45bf3c5069f3d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T23 (what still knew a task as a line alone takes its file too)": {
+   "sha256": "3f39866a4b6fa7ba4f5a694fd4aa6cf048d32283794c63efaeaed8bc5d1d5523",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "beace99d47becf075ae608997e87d9bc796f874c2f5d40d99c397d710e9fa183",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2346,6 +2370,243 @@
      "why": "T10's line and FR-012 ask for the move, not this check; the spec's edge case stays owed by the same feature, in a task that lands before T13, before which no feature is moved. It is reassigned, not dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T30 (what stands in the wrong folder for its state is named at every push, and one command moves it)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T30-1",
+     "summary": "The question is asked of the whole tree, not of a change's delta",
+     "class": "within",
+     "why": "T30's line leaves where it is asked to be decided; asking of everything covers a state that turned with no change to the files."
+    },
+    {
+     "id": "T30-2",
+     "summary": "Asked in the existing open-features --check row, at every push and in every hand-in's first pass",
+     "class": "within",
+     "why": "T30's line asks for a check and leaves its place open."
+    },
+    {
+     "id": "T30-3",
+     "summary": "A wrong folder refuses the push, even for a hand-in that did not cause it, and the refusal names the command",
+     "class": "within",
+     "why": "The folder is what the request makes the state's mark (open/ and closed/); a refusal holds that and drops nothing asked."
+    },
+    {
+     "id": "T30-4",
+     "summary": "A stray whose state no change to it recorded is moved by make open-features SETTLE=1, run by whoever meets the refusal, not automatically by every hand-in and filing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The proposal the GM answered says closing moves a file by itself, and here someone runs a command. FR-012 asks the move in the change that records the closing, with no step to REMEMBER: T10 still does that for every recorded close or reopen, and here the refusal supplies the step, so nobody has to remember it and no hand-in passes with the stray left. The edge case T30 builds, as the plan quotes it, asks that the check name such a stray, not move it. The ruling rests on this and not on the 90 s cost the plan gives, which would not justify it alone."
+    },
+    {
+     "id": "T30-5",
+     "summary": "A change of the state rule carries the moves it causes in its own hand-in",
+     "class": "within",
+     "why": "This is FR-012's move in the change that records it."
+    },
+    {
+     "id": "T30-6",
+     "summary": "A task is judged by its header: an open file with a DONE verify or withdrawn is named, and a closed one with no verify, built-inside or withdrawn; an open file's not-yet-run verify stands",
+     "class": "within",
+     "why": "It settles how a task's wrong folder is told; standalone tasks and features' tasks are both covered."
+    },
+    {
+     "id": "T30-7",
+     "summary": "A malformed task file is left to the lists, which report its fault",
+     "class": "within",
+     "why": "FR-004 has it reported and never dropped; its state cannot be read from a broken header."
+    },
+    {
+     "id": "T30-8",
+     "summary": "A feature or task in both folders is named at each place and moved by nothing",
+     "class": "within",
+     "why": "It is named, as asked; no requirement asks a tool to choose between two copies, and choosing could discard work."
+    },
+    {
+     "id": "T30-9",
+     "summary": "In the flat layout no feature is named before T13's move; standalone tasks are asked about from now",
+     "class": "within",
+     "why": "The flat layout has no open or closed folder for a feature to be wrong in, and T30 lands before T13, so nothing asked goes unchecked once the folders exist."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T23 (what still knew a task as a line alone takes its file too, and a feature's new task is a file)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "folded-note",
+     "summary": "A folded note stands as a 'folded in:' line at the opening of the file's text, printed by line and left out of section, owing no new plan review; written under the tree's lock with no in-flight mark",
+     "class": "within",
+     "why": "FR-005: what a line holds stands in the task's one file, and the same tools work both; the review rule is the line's own"
+    },
+    {
+     "id": "late-note-file",
+     "summary": "A late note of a file task becomes a task file of its own at the tick",
+     "class": "within",
+     "why": "The GM: tasks each get their own separate file"
+    },
+    {
+     "id": "late-note-line",
+     "summary": "A line's late note stays a line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The note's text already stands in tasks.md and the tick that splits it off edits that same list, so it is not his 'new task on an existing feature which doesn't update the rest of the feature'; a file would spare no shared edit. D1 leaves existing lines until the move, which turns every open one into a file (SC-005)"
+    },
+    {
+     "id": "tag-field",
+     "summary": "A tag is a header field; a line's tag as before",
+     "class": "within",
+     "why": "D1's table and FR-002's key: value header"
+    },
+    {
+     "id": "carry",
+     "summary": "A carried finding is added to the file's title; the task a carry opens is a file, put back by the landing",
+     "class": "within",
+     "why": "FR-005 and D1's table: the line's text is the title"
+    },
+    {
+     "id": "conversion-queue",
+     "summary": "A conversion filed as a file gets no queue entry; touches and waits-on hold it",
+     "class": "within",
+     "why": "FR-005 and D1's table put the queue entry in the file"
+    },
+    {
+     "id": "git-history",
+     "summary": "as_lines turns a task file's add or removal in git log -p into a line's; an edit of a file shows none",
+     "class": "within",
+     "why": "Serves FR-005's 'the same tools work both'; the readers look for filings and ticks alone"
+    },
+    {
+     "id": "plan-history",
+     "summary": "A commit changing a task's file is a version of the plan; the lint names the file and its line",
+     "class": "within",
+     "why": "FR-005: the plan section stands in the file"
+    },
+    {
+     "id": "default-task-add",
+     "summary": "make task-add F= files a file, with its place on the priority's list, hold, run list and fold hint; a title's waits becomes waits-on",
+     "class": "within",
+     "why": "FR-005's default, FR-013 for the place out of git"
+    },
+    {
+     "id": "fold-into",
+     "summary": "FOLD_INTO= works on either form",
+     "class": "within",
+     "why": "It files no new task"
+    },
+    {
+     "id": "close-out-line",
+     "summary": "CLOSE_OUT= goes on filing its task as a line",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-005: a feature's new tasks are files as soon as the tools work them, and filing one changes no other tracked file; the GM: 'all new tasks each get their own separate file'. The section gives no reason, says nothing that makes a file impossible here, and names no end to the exception. The task line's 'apart' is the session's wording, not his"
+    },
+    {
+     "id": "inner-callers-line",
+     "summary": "A caller inside the tools that names no form still files a line until T12's move",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The same words of FR-005 and of the GM: who files the task makes no difference in either. The callers are not named and no reason is given; the carry, itself a tool, files a file in this same section, so it is possible. Each such line goes on editing the shared list, which is the conflict his request is to end"
+    },
+    {
+     "id": "task-move-left",
+     "summary": "make task-move does not carry an open task file of a closing feature; left to T32, before T12, while the default is made a file here",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A landing of its own is fine; the order is not. FR-005 makes files the default 'as soon as the tools work them', and here the default comes while a known tool leaves an open task behind in a closing feature, a wrong outcome that the default makes the common case. T32 is tied to T12 and not to the default"
+    }
+   ],
+   "tasks": [
+    "T23"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T23 (what still knew a task as a line alone takes its file too)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "folded-note-place",
+     "summary": "A folded note is a 'folded in: ' line at the opening of the file's text, printed under the box, left out of the section, so it owes no new plan review; written under the tree's lock with no in-flight mark",
+     "class": "within",
+     "why": "FR-005: what stands in a task's line today stands in its one file, and the same tools work both; a note on a line owes no new review either."
+    },
+    {
+     "id": "late-note-file",
+     "summary": "A file task's late note becomes a task file of its own at the tick, F498.T06a.md",
+     "class": "within",
+     "why": "FR-001 and FR-005: a new task is one file, its name the id; D1 takes a letter after the number."
+    },
+    {
+     "id": "late-note-line",
+     "summary": "A line's late note stays a line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The note already stands in the list inside its host's line, and it is split off by the tick, which edits that list anyway, so no filing gains a shared-file edit and the request's purpose (new tasks reach develop as new files, without conflicts) is untouched. D1's move turns every open line into a file, this one included."
+    },
+    {
+     "id": "tag-field",
+     "summary": "A tag is a header field, blocking: yes or bugfix: yes, written by task-tag and promise-ruled; a line's tag is written as before",
+     "class": "within",
+     "why": "FR-002 and D1's table: one field for each other tag; both forms are worked until the move."
+    },
+    {
+     "id": "carried-finding-title",
+     "summary": "A carried claims finding is added to a file task's title",
+     "class": "within",
+     "why": "It stands where the line has it (FR-005); the title may change since the file's name is the id alone (the GM's words)."
+    },
+    {
+     "id": "conversion-no-queue-entry",
+     "summary": "A conversion filed as a file gets no queue entry; its files are touches and its waits are waits-on",
+     "class": "within",
+     "why": "FR-005 and D1's table put the queue entry's content in the file."
+    },
+    {
+     "id": "git-history-as-lines",
+     "summary": "A task file added or removed in git's history reads as its line added or removed; an edit of a file shows no line",
+     "class": "within",
+     "why": "The same tools work both forms (FR-005); an edit is neither a filing nor a tick, so nothing those readers count is lost."
+    },
+    {
+     "id": "plan-history-and-lint",
+     "summary": "A commit changing a task's file counts as a version of the plan, and the lint names a finding by the file and its line",
+     "class": "within",
+     "why": "FR-005: the plan section stands in the file, and the tools that read it follow it there."
+    },
+    {
+     "id": "form-file-parity",
+     "summary": "A FORM=file task gets its priority list place, hold or run list place, fold hint and CLOSE_OUT=, and a title's waits becomes waits-on",
+     "class": "within",
+     "why": "The same tools work both kinds (FR-005). CLOSE_OUT= now files a file, which answers round 1's close-out-line. Its place is status kept out of git (FR-013, D1), and waits-on takes FR-002's full id form."
+    },
+    {
+     "id": "default-to-T33",
+     "summary": "The default form is not changed here; a filer that names no form, and the task a claims carry opens, write a line until T33, after T32 and before T12",
+     "class": "within",
+     "why": "FR-005 makes a feature's new tasks files 'as soon as the tools work them'. make task-move does not work them yet and would leave an open task behind, so the condition is not met. The default for every filer, the inner callers included, is kept whole and ordered right behind the tool it needs, with no exception left standing; this answers round 1's inner-callers-line."
+    },
+    {
+     "id": "task-move-to-T32",
+     "summary": "make task-move does not carry an open task file of a closing feature; left to T32, before T33 and T12",
+     "class": "within",
+     "why": "Round 1 refused this only while the default became a file here, which would have put every new task in the gap's way. The default now waits on the fix, so this is an order of landings and nothing asked for is dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2795,6 +3056,81 @@
      "summary": "The check that names a feature in the wrong folder for its state is not built here but filed as T30, to land before T13.",
      "class": "within",
      "why": "T10's line and FR-012 ask for the move, not this check; the spec's edge case stays owed by the same feature, in a task that lands before T13, before which no feature is moved. It is reassigned, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T23": {
+   "section_sha256": "a711c3ac975d7ad2b888981f14ff95be43c2cdcebd67f2422f5f94482fac3f99",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "folded-note-place",
+     "summary": "A folded note is a 'folded in: ' line at the opening of the file's text, printed under the box, left out of the section, so it owes no new plan review; written under the tree's lock with no in-flight mark",
+     "class": "within",
+     "why": "FR-005: what stands in a task's line today stands in its one file, and the same tools work both; a note on a line owes no new review either."
+    },
+    {
+     "id": "late-note-file",
+     "summary": "A file task's late note becomes a task file of its own at the tick, F498.T06a.md",
+     "class": "within",
+     "why": "FR-001 and FR-005: a new task is one file, its name the id; D1 takes a letter after the number."
+    },
+    {
+     "id": "late-note-line",
+     "summary": "A line's late note stays a line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The note already stands in the list inside its host's line, and it is split off by the tick, which edits that list anyway, so no filing gains a shared-file edit and the request's purpose (new tasks reach develop as new files, without conflicts) is untouched. D1's move turns every open line into a file, this one included."
+    },
+    {
+     "id": "tag-field",
+     "summary": "A tag is a header field, blocking: yes or bugfix: yes, written by task-tag and promise-ruled; a line's tag is written as before",
+     "class": "within",
+     "why": "FR-002 and D1's table: one field for each other tag; both forms are worked until the move."
+    },
+    {
+     "id": "carried-finding-title",
+     "summary": "A carried claims finding is added to a file task's title",
+     "class": "within",
+     "why": "It stands where the line has it (FR-005); the title may change since the file's name is the id alone (the GM's words)."
+    },
+    {
+     "id": "conversion-no-queue-entry",
+     "summary": "A conversion filed as a file gets no queue entry; its files are touches and its waits are waits-on",
+     "class": "within",
+     "why": "FR-005 and D1's table put the queue entry's content in the file."
+    },
+    {
+     "id": "git-history-as-lines",
+     "summary": "A task file added or removed in git's history reads as its line added or removed; an edit of a file shows no line",
+     "class": "within",
+     "why": "The same tools work both forms (FR-005); an edit is neither a filing nor a tick, so nothing those readers count is lost."
+    },
+    {
+     "id": "plan-history-and-lint",
+     "summary": "A commit changing a task's file counts as a version of the plan, and the lint names a finding by the file and its line",
+     "class": "within",
+     "why": "FR-005: the plan section stands in the file, and the tools that read it follow it there."
+    },
+    {
+     "id": "form-file-parity",
+     "summary": "A FORM=file task gets its priority list place, hold or run list place, fold hint and CLOSE_OUT=, and a title's waits becomes waits-on",
+     "class": "within",
+     "why": "The same tools work both kinds (FR-005). CLOSE_OUT= now files a file, which answers round 1's close-out-line. Its place is status kept out of git (FR-013, D1), and waits-on takes FR-002's full id form."
+    },
+    {
+     "id": "default-to-T33",
+     "summary": "The default form is not changed here; a filer that names no form, and the task a claims carry opens, write a line until T33, after T32 and before T12",
+     "class": "within",
+     "why": "FR-005 makes a feature's new tasks files 'as soon as the tools work them'. make task-move does not work them yet and would leave an open task behind, so the condition is not met. The default for every filer, the inner callers included, is kept whole and ordered right behind the tool it needs, with no exception left standing; this answers round 1's inner-callers-line."
+    },
+    {
+     "id": "task-move-to-T32",
+     "summary": "make task-move does not carry an open task file of a closing feature; left to T32, before T33 and T12",
+     "class": "within",
+     "why": "Round 1 refused this only while the default became a file here, which would have put every new task in the gap's way. The default now waits on the fix, so this is an order of landings and nothing asked for is dropped."
     }
    ],
    "verdict": "CLEAR"

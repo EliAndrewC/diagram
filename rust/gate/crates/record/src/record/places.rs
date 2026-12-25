@@ -48,12 +48,13 @@ pub const MOST_VAR: &str = "L7R_RECORD_PLACES_MOST";
 // PROCESS: GUESS
 const PUSH_MOST: &str = "900";
 
-// How a call waits: its looks, its notices, its longest wait (None: no end), and where it says so.
+// How a call waits: its looks, its notices, its longest wait (None: no end), where it says so, and what passes the time between two looks.
 pub struct Wait<'a> {
     pub poll: Duration,
     pub notice: Duration,
     pub most: Option<Duration>,
     pub say: &'a dyn Fn(&str),
+    pub pause: &'a dyn Fn(Duration),
 }
 
 // How often a waiter looks again.
@@ -109,7 +110,7 @@ pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Option<File> {
             (wait.say)(&format!("record: waiting - {count} of the record's heavy commands run at once on this machine (make tiers, record-places), held by {holders}"));
             said = Some(Instant::now());
         }
-        std::thread::sleep(wait.poll);
+        (wait.pause)(wait.poll);
     }
 }
 
@@ -131,7 +132,7 @@ pub fn held(
     args: &[String],
     var: &dyn Fn(&str) -> String,
     cwd: &Path,
-    say: &dyn Fn(&str),
+    (say, pause): (&dyn Fn(&str), &dyn Fn(Duration)),
 ) -> Option<File> {
     let command = heavy(area, args)?;
     let dir = Some(PathBuf::from(var(DIR_VAR))).filter(|d| !d.as_os_str().is_empty())?;
@@ -145,8 +146,14 @@ pub fn held(
         notice: NOTICE,
         most: var(MOST_VAR).parse().ok().map(Duration::from_secs),
         say,
+        pause,
     };
     take(&dir, l7r_lane::tiers::record_places_at(cwd), &who, &wait)
+}
+
+// A wait's line, on stderr.
+fn said(line: &str) {
+    eprintln!("{line}");
 }
 
 fn env(key: &str) -> String {
@@ -157,7 +164,7 @@ fn env(key: &str) -> String {
 #[must_use]
 pub fn held_here(area: &str, args: &[String]) -> Option<File> {
     let cwd = std::env::current_dir().unwrap_or_default();
-    held(area, args, &env, &cwd, &|line| eprintln!("{line}"))
+    held(area, args, &env, &cwd, (&said, &std::thread::sleep))
 }
 
 // [`held_here`] for a row the push checks run in their own process, `words` its command form. A hand-in names its base in
@@ -167,9 +174,8 @@ pub fn held_in_push(words: &[&str]) -> Option<File> {
     let (area, args) = words.split_first()?;
     let args: Vec<String> = args.iter().map(|&a| a.to_owned()).collect();
     let cwd = std::env::current_dir().unwrap_or_default();
-    held(area, &args, &|k| push_var(&env, k), &cwd, &|line| {
-        eprintln!("{line}");
-    })
+    let var = |k: &str| push_var(&env, k);
+    held(area, &args, &var, &cwd, (&said, &std::thread::sleep))
 }
 
 // `key` as the push checks read it from `var`: a landing's longest wait where the call names none.

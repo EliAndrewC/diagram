@@ -298,7 +298,7 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
 
 // When each task was ticked: the first commit adding its `- [x] Txx` line, to the feature's `tasks.md`, or to `tasks-done.md` or
 // one of its parts where the tick archived the task in the same write. A task ticked in `tasks.md` and archived later keeps the
-// time of its tick, the earlier commit.
+// time of its tick, the earlier commit. A task that is a file of its own is ticked by its file's move to `tasks/closed/`.
 //
 // # Errors
 //
@@ -308,16 +308,23 @@ pub fn task_ticks(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised>
     let mut paths = vec!["--".to_owned()];
     for home in super::super::events::homes(root, name) {
         paths.extend(
-            ["tasks.md", "tasks-done.md", "archive/tasks-done"].map(|f| format!("{home}/{f}")),
+            [
+                "tasks.md",
+                "tasks-done.md",
+                "archive/tasks-done",
+                "tasks/closed",
+            ]
+            .map(|f| format!("{home}/{f}")),
         );
     }
     let text = git(
         root,
-        &["log", "--reverse", "--format=@@%ct", "-p"]
+        &["log", "--reverse", "--no-renames", "--format=@@%ct", "-p"]
             .into_iter()
             .chain(paths.iter().map(String::as_str))
             .collect::<Vec<_>>(),
     )?;
+    let text = l7r_records::features::task_diff::as_lines(&text);
     let mut out: Vec<(String, f64)> = Vec::new();
     let mut when = 0.0;
     for line in py_lines(&text) {

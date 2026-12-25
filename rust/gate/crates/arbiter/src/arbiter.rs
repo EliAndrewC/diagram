@@ -238,12 +238,15 @@ static STATUS_UNBUILT: LazyLock<Regex> =
 //
 // - No spec.md: the Affects check (`open-features --check`) and `make file-staged` name that themselves.
 // - A spec filed, withdrawn or superseded, with no tasks.md: it implements nothing.
+//
+// A spec.md that is there but cannot be read (not UTF-8, no permission) owes it: what cannot be told is refused (519 T81).
 // PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
 // PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt
 #[must_use]
 pub fn spec_owes(d: &Path) -> bool {
-    let Ok(body) = std::fs::read_to_string(d.join("spec.md")) else {
-        return false;
+    let body = match std::fs::read_to_string(d.join("spec.md")) {
+        Ok(body) => body,
+        Err(e) => return e.kind() != std::io::ErrorKind::NotFound,
     };
     let says = |r: &Regex| r.is_match(&body).unwrap_or(false);
     let planned = l7r_records::features::spec_dir::has_tasks(&d);

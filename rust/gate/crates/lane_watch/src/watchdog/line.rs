@@ -12,12 +12,13 @@
 //   waiting is idle on purpose, and no fault.
 // - [`STAGE`]: a stage the line shows at work with no process of it alive for [`LINE_S`]; or validation shown at work that long while it
 //   is switched off, whatever is alive: the line and the setting disagree.
+// - `super::research`: a research place empty for [`LINE_S`] with work waiting for it.
 // - [`GROWN`]: the queued count a third above its lowest of the last [`WINDOW_S`]. Once said, it is measured again from there.
 // - [`PRIORITY`]: a task the GM named a priority neither landed nor moved for [`PRIORITY_S`]. Which tasks those are, and what counts as
 //   a move, is `live.rs`'s.
 //
-// HOW LONG A FAULT HAS STOOD is kept in [`FILE`], because a watchdog ends at each wake and another starts. For [`OVER`], [`EMPTY`] and
-// [`STAGE`] only the time watched counts: between two checks at most [`GAP_S`], so an hour with no watchdog is not an hour the fault
+// HOW LONG A FAULT HAS STOOD is kept in [`FILE`], because a watchdog ends at each wake and another starts. For [`OVER`], [`EMPTY`],
+// [`STAGE`] and the research places only the time watched counts: between two checks at most [`GAP_S`], so an hour with no watchdog is not an hour the fault
 // was seen to stand. [`PRIORITY`] and [`GROWN`] go by the clock.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,7 +27,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::stall::said;
-use super::Finding;
+use super::{research, Finding};
 
 // Knob (`LANE_WATCHDOG_LINE_S`): how long the line must show a builder count passed, an empty tree or a stage with no process. A stage
 // needs some such wait, since a runner has no process for a moment between two commands.
@@ -115,6 +116,8 @@ pub struct Waiting {
 // What the line is compared with.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Asked {
+    // The coordinator's tree, whose files a command names.
+    pub clone: std::path::PathBuf,
     // The recorded builder count, and the light builders'.
     pub count: usize,
     pub lights: usize,
@@ -124,6 +127,8 @@ pub struct Asked {
     // The stages shown at work with no process alive: the stage and its step.
     pub idle: Vec<(&'static str, String)>,
     pub priorities: Vec<Waiting>,
+    // The research places standing empty with work waiting for them ([`super::research`]).
+    pub research: Option<crate::research::Look>,
 }
 
 // How long one fault has been seen to stand.
@@ -235,6 +240,15 @@ pub fn found(
     out.extend(off((shown, asked), record, &mut seen, now, b));
     out.extend(idle(asked, record, &mut seen, now, b));
     out.extend(priorities(asked, record, &mut seen, now, b));
+    if let Some(l) = &asked.research {
+        let s = record.see(research::KIND, now);
+        seen.push(research::KIND.to_owned());
+        let after = (s.watched >= b.line_s).then(|| minutes(now - s.since));
+        out.extend(after.map(|m| {
+            let (line, more) = research::said(l, &asked.clone, m);
+            finding(research::KIND, research::KIND, s.since, line, more)
+        }));
+    }
     let standing: BTreeSet<String> = seen.into_iter().collect();
     record.stood.retain(|k, _| standing.contains(k));
     out.extend(grown(shown.queued, record, log, now));

@@ -29,6 +29,7 @@ use crate::{log, moves};
 pub mod account;
 pub mod alone;
 pub mod builder;
+pub mod capped;
 pub mod disk;
 pub mod finished;
 pub mod reap;
@@ -255,9 +256,11 @@ fn start_with(
         }
         None => Stdio::null(),
     };
+    let path = capped::path(common, tree, std::env::var_os("PATH"))?;
     let mut command = Command::new(program);
     crate::ask::no_caller_words(&mut command);
     account.apply(&mut command);
+    command.envs(path.map(|p| ("PATH", p)));
     command
         .args(args)
         .current_dir(tree)

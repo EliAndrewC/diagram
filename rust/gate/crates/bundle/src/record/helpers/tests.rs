@@ -467,7 +467,7 @@ fn quote_verbatim_writes_its_json_from_a_linked_worktree() {
         format!("gitdir: {}\n", s(&root.join(".git/worktrees/linked"))),
     )
     .unwrap();
-    cached(&wt);
+    cached(&root);
     let got = quote_verbatim(&a(&["--root", &s(&wt), "0001"]), &root);
     assert_eq!(got.code, 0, "{}", got.stderr);
     assert!(root.join(".git/quote-verbatim/0001.json").is_file());

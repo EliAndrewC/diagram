@@ -143,3 +143,39 @@ fn a_prefix_two_commits_share_is_nowhere_and_none_landed_is_said() {
     assert!(r.named[0].ends_with("yyy..."), "{:?}", r.named);
     assert_eq!(r.filed, 2);
 }
+
+// A task filed as a file of its own is a filing, its tags read as a line's; its edit and its tick are none.
+// Asserts NEW_TASKS_COUNTED_BY_KIND.regression_tagged.
+#[test]
+fn a_task_filed_as_a_file_is_a_filing() {
+    let dir = tempfile_dir();
+    let root = dir.path();
+    let (_, inside) = world(root);
+    let own = "specs/471-x/tasks/F471.T11.md";
+    let text = |more: &str| {
+        format!("---\nid: F471.T11\ntitle: a slip\nregresses: {inside}\n{more}---\n\nWhy.\n")
+    };
+    commit(root, "2026-12-01T22:10:00Z", &[(own, &text(""))]);
+    commit(
+        root,
+        "2026-12-01T22:20:00Z",
+        &[(own, &text("bugfix: yes\n"))],
+    );
+    std::fs::remove_file(root.join(own)).unwrap();
+    let closed = "specs/471-x/tasks/closed/F471.T11.md";
+    commit(root, "2026-12-01T22:30:00Z", &[(closed, &text(""))]);
+    let at = |t: &str| ts(t).unwrap();
+    let filed = |from: &str| {
+        let window = (at(from), at("2026-12-01T23:00:00Z"));
+        filed_in(root, window, "").unwrap()
+    };
+    let found = filed("2026-12-01T22:05:00Z");
+    assert_eq!(found.len(), 1);
+    assert_eq!(
+        (found[0].feature.as_str(), found[0].id.as_str()),
+        ("471-x", "T11")
+    );
+    let title = format!("[regresses: {inside}] [touches: none] a slip");
+    assert_eq!(found[0].title, title);
+    assert!(filed("2026-12-01T22:15:00Z").is_empty());
+}

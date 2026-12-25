@@ -89,7 +89,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     assert_eq!(
         said.stdout,
         format!(
-            "task-add: S1 filed in {rel}\ntask-add: make quick's checks over it: clean (1 run)\n"
+            "task-add: S1 filed in {rel}\ntask-add: make quick's checks over it: clean (1 run)\ndetection: standalone S1 is held by no filing hold - the scheduling policy ranks it first after an owed repair and make prioritize's names (477 T626)\ntask-add: given no place on the priority's list (PRIORITY=no)\n"
         )
     );
     let task = read(&root, &rel);
@@ -216,12 +216,10 @@ fn a_filing_whose_words_cannot_stand_is_refused_with_nothing_written() {
     let malformed = "the task's file would be malformed: `waits-on` names `T118`";
     refused(&root, &[], "t", &lone, malformed);
     refused(&root, &[], "(waits: T01 lands) t", &[KIND], "give WAITS=");
-    for (name, why) in [
-        ("TASK_FOLD_INTO", "FOLD_INTO= is a line's"),
-        ("TASK_CLOSE_OUT", "CLOSE_OUT= is a line's"),
-    ] {
-        refused(&root, &[], "t", &[KIND, (name, "T01")], why);
-    }
+    let unknown = "(waits: T09 lands) t";
+    refused(&root, &["9001"], unknown, &[KIND], "give WAITS=");
+    let fold = [KIND, ("TASK_FOLD_INTO", "T01")];
+    refused(&root, &[], "t", &fold, "FOLD_INTO= writes a note");
     for (draft, why) in [
         ("none.md", "SECTION=none.md is not a file"),
         ("twice.md", "the field `title` is given twice"),
@@ -293,4 +291,50 @@ fn a_file_another_writer_edited_while_quick_ran_is_left() {
         assert_ne!(said.code, 0);
         assert!(said.stderr.contains(why), "{}", said.stderr);
     }
+}
+
+// What a line gets at its end a file gets: its waits read from the title, the hint of a task over the same files, and the hold of a paused
+// pool or of a close-out's fix round.
+#[test]
+fn a_file_gets_the_waits_the_hint_and_the_hold_a_line_gets() {
+    let (_dir, root) = world("own-file-ends");
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [ ] T01 mend rust/a/b.rs\n",
+    );
+    let common = l7r_base::layout::common_dir(&root).unwrap();
+    let env = [
+        KIND,
+        ("TASK_WAITS", "S4"),
+        ("TASK_FILES", "rust/a/b.rs"),
+        ("TASK_CLOSE_OUT", "T01"),
+        ("TASK_PRIORITY", ""),
+    ];
+    let title = "(waits: T01 lands) mend it";
+    let (said, _) = file(&root, &["9001"], title, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    // its plan.md holds T09
+    let task = read(&root, "specs/9001-x/tasks/F9001.T10.md");
+    assert_eq!(task.title, "mend it");
+    assert_eq!(task.waits_on, ["F9001.T01", "S4"]);
+    for told in [
+        "task-add: T10 and open T01 (its line) both name rust/a/b.rs",
+        "task-add: 9001 T10 is held from the run list for T01's close-out",
+    ] {
+        assert!(said.stdout.contains(told), "{told}: {}", said.stdout);
+    }
+    let held = std::fs::read_to_string(common.join(l7r_lane::pool_hold::FILE)).unwrap();
+    assert!(held.contains("9001 T10"), "{held}");
+}
+
+// A conversion's file touches its ident's directory, which its queue entry would name.
+#[test]
+fn a_conversion_s_file_names_its_ident_s_directory() {
+    use super::super::procedure::touched;
+    let line = "[procedure: process-decision-conversion] convert `SOME_RULE`";
+    assert_eq!(touched(line).unwrap(), "docs/process/SOME_RULE");
+    assert_eq!(touched("convert `SOME_RULE`"), None);
+    let twice = "[procedure: process-decision-conversion] `A_RULE` and `B_RULE`";
+    assert_eq!(touched(twice), None);
 }

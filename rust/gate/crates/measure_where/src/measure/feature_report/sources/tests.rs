@@ -105,6 +105,13 @@ fn the_spec_tasks_and_starts_are_read() {
     git(&d, "2026-11-01T15:00:00Z", &["commit", "-qm", "901 T04"]);
     assert_eq!(task_ticks(&d, "901-s").unwrap().len(), 4);
     assert_eq!(tasks_done(&s).unwrap(), (4, 4));
+    // a task that is a file of its own ticks as its file moves
+    let own = "---\nid: F901.T05\ntitle: five\n---\n";
+    put(&d, "specs/901-s/tasks/closed/F901.T05.md", own);
+    git(&d, "2026-11-01T16:00:00Z", &["add", "-A"]);
+    git(&d, "2026-11-01T16:00:00Z", &["commit", "-qm", "901 T05"]);
+    let ticks = task_ticks(&d, "901-s").unwrap();
+    assert_eq!(ticks.last().unwrap().0, "T05");
     let starts = task_starts(&d, "901-s").unwrap();
     assert_eq!(
         starts.iter().map(|s| s.0.as_str()).collect::<Vec<_>>(),

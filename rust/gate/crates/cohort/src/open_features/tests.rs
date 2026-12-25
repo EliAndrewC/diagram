@@ -533,3 +533,31 @@ fn the_check_names_a_moved_feature_where_it_stands() {
         r.stderr
     );
 }
+
+// The check refuses what stands in the wrong folder for its state, whoever touched it, and gives the command that moves it; that command
+// moves it and leaves what stands in both folders to its reader.
+#[test]
+fn the_check_names_what_stands_in_the_wrong_folder_and_settle_moves_it() {
+    let dir = repo("todo-astray");
+    let root = dir.to_string_lossy().into_owned();
+    let at = |folder: &str| format!("specs/{folder}/features/8-y/tasks.md");
+    commit(&dir, &at("open"), "- [x] T1\n");
+    let r = run(&dir, &["--root", &root, "--check"]);
+    assert_eq!(
+        (r.code, r.stderr.as_str()),
+        (1, "open-features: 1 in the wrong folder for the state:\n  specs/open/features/8-y  (closed: every task ticked)\nMove them: make open-features SETTLE=1 (it stages the moves; they go in with your commit).\n")
+    );
+    let r = run(&dir, &["--root", &root, "--settle"]);
+    assert_eq!(
+        (r.code, r.stdout.as_str()),
+        (0, "open-features: specs/open/features/8-y moved to specs/closed/features/ (closed: every task ticked)\n")
+    );
+    assert!(dir.join(at("closed")).is_file());
+    assert_eq!(run(&dir, &["--root", &root, "--check"]).code, 0);
+    let r = run(&dir, &["--root", &root, "--settle"]);
+    assert!(r.stdout.ends_with("stands in the folder of its state\n"));
+    put(&dir, &at("open"), "- [ ] T1\n");
+    let r = run(&dir, &["--root", &root, "--settle"]);
+    assert_eq!((r.code, r.stdout.as_str()), (1, ""));
+    assert!(r.stderr.starts_with("open-features: 2 in both the open and the closed folder:\n  specs/closed/features/8-y  (in both folders)\n"), "{}", r.stderr);
+}
