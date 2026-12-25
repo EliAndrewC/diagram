@@ -15,6 +15,8 @@ call them drafts that are not in force: that was true before the sign-off, not n
 - `moves.md` - the eight questions for a thing moved, renamed, split or deleted, and which of them each kind of move answers. Written
   2026-12-25 (S1096), after the sign-off, and not yet read by the GM.
 - `rule-text.md` - the nine questions for a page someone will act on, by whether it is new, changed, put right or standing. Not yet gone through by the GM.
+- `reviews.md` - the ten questions for work on the agents that judge: a new review, what one is told, when it is owed, or a standing one.
+  Written on 2026-12-25 (S1099), after the sign-off: the GM has not read it. It is not 495's `review.md`, named below.
 - `types.md` (as signed) - the eleven types of work and the signs that suggest them: when a task's types are settled.
 - `shapes.md` (as signed) - the four shapes of a feature, and how a task gets its feature's shape.
 - `overhaul.md`, `changeover.md` (as signed) - the ten questions of each of those two shapes, answered once for the feature.
