@@ -117,3 +117,14 @@
 - **Rejected**: CPU used as the sign of work: a compiler that loops would hold its token for ever.
 - **Taken**: `hung_build_cut`, the 10 minutes unchanged.
 - **Reopens**: a build cut while it worked, or a hung one that held a token past the limit.
+
+## A build ends with the run it was made for (2026-12-25, 527 T01)
+
+- **Weighed**: no build for a suite in a builder's tree; a build ended with its run at once; or one ended a while after. On 2026-12-24 522 T33's
+  build still waited for a compiler token 22 minutes after its run was dead.
+- **Rejected**: no build: it is made only for a tree's own work on the guard, which the suite is to try and no kept build holds.
+- **Rejected**: at once: a call cut and made again would lose its place in the compiler line every time.
+- **Rejected**: ending only a build that still waits: one that compiles holds a token for nobody. A link broken by the cut is healed by the
+  wrapper.
+- **Taken**: `build_ends_with_run`, two minutes; `hung_build_cut` says so.
+- **Reopens**: a run made again that found its build ended, or a guard build seen past two minutes after its run.

@@ -80,7 +80,7 @@ step "check coverage-marks"           "$G" check coverage-marks --root "$ROOT"
 # the rules that only a read of the whole tree can ask, once unit tests of the crates that hold them (491 T30)
 step "check tree-scans"               "$G" check tree-scans --root "$ROOT"
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested
-step "guard deps --check"             env L7R_GUARD_BUILD_SECS=600 "$GUARD" deps --check
+step "guard deps --check"             env L7R_GUARD_RUN=$$ L7R_GUARD_BUILD_SECS=600 "$GUARD" deps --check
 step "make-docs --check"              "$G" make-docs . --check
 step "layout_carry --selftest"        bash "$LAYOUT" --selftest
 

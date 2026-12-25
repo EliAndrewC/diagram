@@ -20,6 +20,7 @@ suite_engine() {
 # none kept (the correctness tier's tree asks for an engine alone: it runs develop's kept tools, `tools_which`, and builds the engine its
 # snapshot holds). The answer is kept in <stamp> for the suite's later calls. L7R_SUITE_OTHER, a file made where the build is of other code
 # than the tree's, tells hookrun.sh to stamp nothing: a stamp would hold the suite green for the run that judges the tree's own.
+# SUITE_BY is that outermost suite, <pid>.<start>, which a build made for it ends with (GUARD_EDIT_OK: 527 T01, `run_watch` in l7r-guard.sh).
 # SUITE_RUN is set for any suite's call: the launcher then takes no kept build that leaves out the tree's edits (489 T66).
 suite_kept() {
   local tree=$1 name=$2 stamp=$3 seams=$4 p=$$ s a key= was= bin=
@@ -33,7 +34,7 @@ suite_kept() {
     p=${s[1]}
   done
   [ -n "$key" ] || [ "${L7R_SUITE_BUILD:-}" = kept ] || return 1
-  SUITE_RUN=1 # PROCESS: NONE
+  SUITE_RUN=1 SUITE_BY=$key # PROCESS: NONE
   declare -F tools_newest > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
   tools_cargo; tools_at "$TOOLS_REAL"; tools_clone_of "$tree"
   local own=("$@")

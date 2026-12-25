@@ -125,6 +125,72 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T01": {
+   "section_sha256": "6b7cbf946b8434721fd0bd86bb14128b964f1bd84aad4981d3a231e0b92a0831",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "ended-not-never-started",
+     "summary": "The build is started for the suite run and ended after it, rather than never started in a builder's tree",
+     "class": "within",
+     "why": "The task line offers both ('is not started there, or ends with the run that started it'); the run's tree had edited the guard's own code, the case the 2026-12-23 rule allows."
+    },
+    {
+     "id": "two-minutes-grace",
+     "summary": "The build ends once its run has been gone 120 s with no other run asking, not at the moment the run ends",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says 'ends with the run'. Taken to the second, a builder's call cut at about 170 s and made again would lose its place in the compiler line each time, so a wait longer than one call would never end and the suite could never run. The grace is bounded, and the build that waited 22 minutes behind a dead run is still ended."
+    },
+    {
+     "id": "compiling-ended-too",
+     "summary": "A build already compiling is ended as well as one waiting for a token",
+     "class": "within",
+     "why": "The line makes no exception for a compiling build; this declines to add one."
+    },
+    {
+     "id": "asked-by-a-make-target",
+     "summary": "A build that a make target's call, naming no run, has since asked for is not ended with the first run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Another caller is waiting on that same build; ending it would cut work that is wanted. The purpose is to end a guard build no one will run, which this no longer is."
+    },
+    {
+     "id": "asked-by-a-hook",
+     "summary": "A build that a hook's call, naming no run, has since asked for is not ended with the first run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the make target, since a hook does not wait. The hook is what runs the guard, and its own build is left to finish under 451 T452; ending the shared one would only have the hook's next call start the same build again at the back of the line, so ending it saves nothing."
+    },
+    {
+     "id": "session-leader-only",
+     "summary": "The watch does nothing where the build does not lead its own session",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The end is a TERM to every process of the session; where the build does not lead it, that session is the caller's and the signal would kill the caller. The wrapper starts each build with setsid, so the build this task is about is always covered."
+    },
+    {
+     "id": "newest-run-owns",
+     "summary": "guard.run holds the newest run's pid and start time, and a run made again takes the build over",
+     "class": "within",
+     "why": "It says which run the build ends with; a build taken over still ends with the run that wants it."
+    },
+    {
+     "id": "class-of-sites",
+     "summary": "Four suite-run sites name their run; l7r-gate.sh's detached build, started for a hook, is left as it is",
+     "class": "within",
+     "why": "The line is about a build left by a suite run. The gate's build has no run to end with, so it is outside the line, and the four sites go beyond the one named."
+    },
+    {
+     "id": "rule-recorded",
+     "summary": "build_ends_with_run is added to the process card and hung_build_cut reworded to allow it",
+     "class": "within",
+     "why": "It records the behavior the line asks for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -196,6 +262,18 @@
   },
   "### T91 Approach (checklist part A)": {
    "sha256": "f4add4ad6ff7d230bcd12205b4a6bfa7b83753744331906822ba266e0bc10b4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T01 (a builder's suite run leaves a build of the guard behind it)": {
+   "sha256": "5c9fdb2d0e34231eed04edf3f258d893b7862f13693bba9903c5f89a35268c72",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "920777e21960452ceda6173e04bc79af4862110f5486d7731a39796a159ec886",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -533,6 +611,74 @@
      "summary": "Exits: green on make builder-checks; red is recorded and set down, a claim that it cannot be done going to the arbiter; one landing",
      "class": "within",
      "why": "Working procedure; it drops no part of the task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T01 (a builder's suite run leaves a build of the guard behind it)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "ended-not-never-started",
+     "summary": "The build is started for the suite run and ended after it, rather than never started in a builder's tree",
+     "class": "within",
+     "why": "The task line offers both ('is not started there, or ends with the run that started it'); the run's tree had edited the guard's own code, the case the 2026-12-23 rule allows."
+    },
+    {
+     "id": "two-minutes-grace",
+     "summary": "The build ends once its run has been gone 120 s with no other run asking, not at the moment the run ends",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says 'ends with the run'. Taken to the second, a builder's call cut at about 170 s and made again would lose its place in the compiler line each time, so a wait longer than one call would never end and the suite could never run. The grace is bounded, and the build that waited 22 minutes behind a dead run is still ended."
+    },
+    {
+     "id": "compiling-ended-too",
+     "summary": "A build already compiling is ended as well as one waiting for a token",
+     "class": "within",
+     "why": "The line makes no exception for a compiling build; this declines to add one."
+    },
+    {
+     "id": "asked-by-a-make-target",
+     "summary": "A build that a make target's call, naming no run, has since asked for is not ended with the first run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Another caller is waiting on that same build; ending it would cut work that is wanted. The purpose is to end a guard build no one will run, which this no longer is."
+    },
+    {
+     "id": "asked-by-a-hook",
+     "summary": "A build that a hook's call, naming no run, has since asked for is not ended with the first run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the make target, since a hook does not wait. The hook is what runs the guard, and its own build is left to finish under 451 T452; ending the shared one would only have the hook's next call start the same build again at the back of the line, so ending it saves nothing."
+    },
+    {
+     "id": "session-leader-only",
+     "summary": "The watch does nothing where the build does not lead its own session",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The end is a TERM to every process of the session; where the build does not lead it, that session is the caller's and the signal would kill the caller. The wrapper starts each build with setsid, so the build this task is about is always covered."
+    },
+    {
+     "id": "newest-run-owns",
+     "summary": "guard.run holds the newest run's pid and start time, and a run made again takes the build over",
+     "class": "within",
+     "why": "It says which run the build ends with; a build taken over still ends with the run that wants it."
+    },
+    {
+     "id": "class-of-sites",
+     "summary": "Four suite-run sites name their run; l7r-gate.sh's detached build, started for a hook, is left as it is",
+     "class": "within",
+     "why": "The line is about a build left by a suite run. The gate's build has no run to end with, so it is outside the line, and the four sites go beyond the one named."
+    },
+    {
+     "id": "rule-recorded",
+     "summary": "build_ends_with_run is added to the process card and hung_build_cut reworded to allow it",
+     "class": "within",
+     "why": "It records the behavior the line asks for."
     }
    ]
   }

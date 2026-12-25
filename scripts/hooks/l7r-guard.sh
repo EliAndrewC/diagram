@@ -196,7 +196,7 @@ failed_builder() {
 # build.log, holding guard.lock - taken by the call and handed down, so no second call starts another - and the call stops WAITING at
 # the limit and runs the last good binary, as it did. The build writes its result when it ends: the good binary's copy and self-check,
 # or guard.failed, each stamped with the build's START time, so a source edited while it ran is newer than what it built and the next
-# call builds again. Its one cut left is for a HUNG build, unstamped as any build at a limit was: one that has written no file for
+# call builds again. It is cut where its run is gone (`run_watch`, below) and where it is HUNG, unstamped as any build at a limit was: one that has written no file for
 # L7R_GUARD_DETACHED_SECS (600 s, a GUESS knob) while its cargo runs (`cargo_run`, below).
 #
 # A NEVER-BUILT GUARD BEFORE A MAKE STEP (451 T286): hooks run the mirror's copy of this script, so a tree's own binary is first built
@@ -234,11 +234,12 @@ build() {
     secs=$L7R_GUARD_COLD_SECS lock="-w $L7R_GUARD_COLD_SECS"
     echo "l7r-guard: no guard binary has been built in $TREE yet; building it first (up to $secs s; its log $LOG)" >&2
   fi
+  run_named
   exec 9> "$TARGET/guard.lock"
   flock $lock 9 && stale || { exec 9>&-; return 0; }  # another call is building, or built it since this one looked
   : > "$LOG"  # truncated under the lock: a second call never truncates the log of the build it skipped
   # the build, detached, inherits fd 9 and so the lock; this call lets its own copy go and waits on the lock for what is left of its limit
-  L7R_GUARD_DETACHED=$secs L7R_GUARD_CHEAP=$CHEAP setsid bash "$HERE/${BASH_SOURCE[0]##*/}" < /dev/null >> "$LOG" 2>&1 &
+  L7R_GUARD_DETACHED=$secs L7R_GUARD_CHEAP=$CHEAP L7R_GUARD_RUN=${L7R_GUARD_RUN:-${SUITE_BY:-}} setsid bash "$HERE/${BASH_SOURCE[0]##*/}" < /dev/null >> "$LOG" 2>&1 &
   exec 9>&-
   wait=$secs
   # what the wait for the lock left of a cold call's bound (451 T286); a hook's call never waited, so its limit stands whole
@@ -284,6 +285,43 @@ hung_watch() {
     elif awk -v s="$secs" -v a="${since/,/.}" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { exit !(b - a >= s) }'; then
       : > "$cut"; kill -TERM "$pid" 2>/dev/null; return 0
     fi
+  done
+}
+
+# A BUILD ENDS WITH THE RUN IT WAS MADE FOR (GUARD_EDIT_OK: 527 T01 - a build is ended, no guard decision changed): a run of the suites
+# names itself, L7R_GUARD_RUN its pid, and a suite run by hand is found by `suite_kept` (SUITE_BY). `build` writes the newest such run,
+# its pid and start, in guard.run, and the detached build watches it: once it has been gone for L7R_GUARD_RUN_GONE_SECS the build ends,
+# still in line for a compiler token or compiling. WHY: 522 T33's build in b11 stood in that line 22 minutes after its run was dead
+# (2026-12-24). NOT AT ONCE: a builder's make is cut at about 170 s and asked again, and ended at once each call would start again at the
+# back of the line. A call that names no run takes guard.run away, and the build finishes as T452 has it. A compile cut mid-write that
+# breaks the next link is healed there (T449).
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.build_ends_with_run
+# run_id <pid>[.<start>]: that process's <pid>.<start>, nothing where it is gone
+run_id() {
+  local pid=${1%%.*} s a
+  read -r s 2>/dev/null < "/proc/$pid/stat" || return 0
+  read -r -a a <<< "${s##*) }"; printf '%s.%s\n' "$pid" "${a[19]}"
+}
+# run_named: guard.run as this call has it
+run_named() {
+  local run=${L7R_GUARD_RUN:-${SUITE_BY:-}}
+  if [ -n "$run" ]; then run_id "$run" > "$TARGET/guard.run"; elif [ -e "$TARGET/guard.run" ]; then rm -f "$TARGET/guard.run"; fi
+}
+# run_watch: in a build's own session alone, whose every process it ends (cargo too, which `timeout` puts in a group of its own)
+run_watch() {
+  # PROCESS: GUESS - two minutes, the time in which a call made again takes the build over
+  local secs=${L7R_GUARD_RUN_GONE_SECS:-120} tick since= run f
+  for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
+  [ "$(ps -o sid= -p $$ | tr -d ' ')" = "$$" ] || return 0
+  tick=$(awk -v s="$secs" 'BEGIN { t = s / 20; print (t > 5) ? 5 : (t < 0.1) ? 0.1 : t }')
+  while sleep "$tick"; do
+    [ -e "$TARGET/guard.run" ] || return 0
+    run=; read -r run 2>/dev/null < "$TARGET/guard.run"
+    if [ -n "$run" ] && [ "$(run_id "$run")" = "$run" ]; then since=; continue; fi
+    since=${since:-$EPOCHREALTIME}
+    awk -v s="$secs" -v a="${since/,/.}" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { exit !(b - a >= s) }' || continue
+    echo "l7r-guard: the build was ended: the run it was made for has been gone for $secs s (527 T01); the next call builds again" >> "$LOG"
+    pkill -TERM -s "$$"; return 0
   done
 }
 
@@ -391,7 +429,9 @@ detached_build() {
 }
 if [ -n "${L7R_GUARD_DETACHED:-}" ]; then
   hook=$L7R_GUARD_DETACHED; unset L7R_GUARD_DETACHED
-  detached_build "$hook"; exit 0
+  watch=; [ -z "${L7R_GUARD_RUN:-}" ] || { run_watch & watch=$!; }
+  unset L7R_GUARD_RUN
+  detached_build "$hook"; [ -z "$watch" ] || kill "$watch" 2>/dev/null; exit 0
 fi
 
 # GUARD_EDIT_OK: feature 449 T205 - THE RUN'S FRESH BINARY, as `l7r-gate.sh`'s: `make hooks-test` asks once, before its fan-out,
@@ -405,7 +445,7 @@ if [ -n "${L7R_GUARD_FRESH:-}" ] && [ "$L7R_GUARD_FRESH" = "$GOOD" ] && [ -x "$G
   fi
 elif stale || failed_builder; then
   # A SHELL SUITE'S CALL RUNS A KEPT GUARD (516; `lib/suite-build.sh`). The shim's target and cargo are this tree's own: no fixture's seam
-  seams=${L7R_TOOLS_DIR:-}$SEAM SUITE_BIN=
+  seams=${L7R_TOOLS_DIR:-}$SEAM SUITE_BIN= SUITE_BY=
   SUITE_WORDS=("$@")
   if [ -z "$HOOK$OWN" ] && [ -r "$HERE/lib/suite-build.sh" ] && . "$HERE/lib/suite-build.sh" && suite_kept "$TREE" l7r-guard "$TARGET/.suite.l7r-guard" "$seams" "${SOURCES[@]}"; then
     [ -z "${L7R_GUARD_PRINT_FRESH:-}" ] || { printf '%s\n' "$SUITE_BIN"; exit 0; }

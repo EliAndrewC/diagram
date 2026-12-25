@@ -267,7 +267,7 @@ case ${1:-} in
   W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
   export L7R_SUITE_BUILD=${L7R_SUITE_BUILD:-kept} L7R_SUITE_OTHER="$W/other-build"  # the programs from a kept build (516, lib/suite-build.sh)
   # the guard built first, outside any hook's 45 s, as the full run builds it (451 T449)
-  gfresh=$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" --only "${B%.sh}" 2> "$W/guard-fresh" < /dev/null) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
+  gfresh=$(L7R_GUARD_RUN=$$ L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" --only "${B%.sh}" 2> "$W/guard-fresh" < /dev/null) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
   export L7R_GUARD_FRESH=$gfresh
   sha=$(suite_key "$G" "$B" "$jobs")
   for j in $jobs; do HOOKS_HELD=1 "$0" "$W" "$GITDIR" "$B" "$j" "$sha"; done

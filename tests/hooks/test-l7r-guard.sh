@@ -404,6 +404,45 @@ grep -q "the build was cut: it wrote no file for 1 s" "$W/target/build.log" && o
 [ ! -e "$W/target/guard.failed" ] && ok || bad "hung limit: not stamped failed"
 check "hung limit: the next call builds again" "$(run ok v31)" "v31 PreToolUse"
 
+# 6h1. A BUILD ENDS WITH THE RUN IT WAS MADE FOR (527 T01): 522 T33's build still stood in line for a token 22 minutes after its run was
+# dead. A run here is a process of this test's own (`sleep`), named on the call, its two minutes turned down. Catches: a build that
+# watches no run, one ended under a living run or one that took it over, and one a call of no run asked for ended with another's
+ended() { local n=0; while building "$W/target" && [ "$n" -lt 600 ]; do sleep 0.05; n=$((n+1)); done; ! building "$W/target"; }
+for_run() { L7R_BUILD_SLOT_DIR="$SL" L7R_BUILD_TOKENS=1 L7R_GUARD_BUILD_SECS=0.3 L7R_GUARD_RUN_GONE_SECS=1 L7R_GUARD_RUN=$1 run "$2" "$3" > /dev/null 2>&1; }
+gone_said() { grep -c "the run it was made for has been gone for 1 s" "$W/target/build.log"; }
+end_run() { kill "$1"; wait "$1" 2>/dev/null; }
+# (the token held here to an end of this case's own: hold_lock lets go by itself at 20 s)
+exec 8> "$SL/token-0"; flock 8
+touch_sources; : > "$CALLS"
+sleep 60 8>&- & run1=$!; for_run "$run1" ok v32 8>&-; sleep 2
+check "its run: a build in line for its token goes on while the run lives" "$(building "$W/target" && echo waiting):$(gone_said)" "waiting:0"
+sleep 60 8>&- & run2=$!; for_run "$run2" ok v32 8>&-; end_run "$run1"; sleep 2
+check "its run: a second run takes the build over from the first, gone" "$(building "$W/target" && echo waiting):$(gone_said)" "waiting:0"
+end_run "$run2"
+ended && ok || bad "its run: a build in line for its token ends once its run is gone"
+check "its run: ...cargo never started, and said" "$(calls):$(gone_said)" "0:1"
+[ ! -e "$W/target/guard.failed" ] && ok || bad "its run: not stamped failed"
+exec 8>&-; settle
+check "its run: the next call builds again" "$(run ok v33):$(calls)" "v33 PreToolUse:1"
+# ...one that compiles is ended with its cargo
+touch_sources; : > "$CALLS"; rm -f "$CALLS.pid"; sleep 60 & run1=$!; for_run "$run1" hung v34; await_calls 1; end_run "$run1"
+ended && ok || bad "its run: a build that compiles ends once its run is gone"
+settle; hung=$(cat "$CALLS.pid" 2>/dev/null)
+[ -n "$hung" ] && ! kill -0 "$hung" 2>/dev/null && ok || bad "its run: its cargo ended with it [$hung]"
+# ...a call that names no run wants the build too: it is left to finish
+touch_sources; : > "$CALLS"; sleep 60 & run1=$!; HOLD=$H for_run "$run1" slowok v35; run ok v35b > /dev/null 2>&1 & other=$!
+n=0; while [ -e "$W/target/guard.run" ] && [ "$n" -lt 600 ]; do sleep 0.05; n=$((n+1)); done
+end_run "$run1"; sleep 2
+check "its run: a build a call of no run asked for goes on" "$(building "$W/target" && echo building):$(gone_said)" "building:0"
+touch "$H"; wait "$other"; settle; rm -f "$H"
+check "its run: ...and the next call runs what it built" "$(run broken v35c 2>/dev/null):$(calls)" "v35 PreToolUse:1"
+# ...the runs of suites name themselves, and a suite run by hand is found: here the outermost is this one
+for f in Makefile tests/hooks/hookrun.sh; do grep -Eq 'gfresh=.*L7R_GUARD_RUN=\$+ .*L7R_GUARD_PRINT_FRESH=1' "$ROOT/$f" && ok || bad "its run: $f names its run"; done
+grep -q 'L7R_GUARD_RUN=\$\$ .*deps --check' "$ROOT/scripts/gates/static-run.sh" && ok || bad "its run: static-run.sh names its run"
+by=$(unset L7R_SUITE_BUILD; TOOLS_REAL=; tools_cargo() { :; }; tools_at() { :; }; tools_clone_of() { TOOLS_CLONE=; }; tools_builder_tree() { false; }; tools_newest() { false; }
+  . "$ROOT/scripts/hooks/lib/suite-build.sh"; suite_kept "$W" l7r-guard "$W/suite.stamp" "" "$T/rust"; echo "$SUITE_BY")
+case $by in "$$".[0-9]*) ok ;; *) bad "its run: a suite run by hand is named by its pid and start [$by, this one $$]" ;; esac
+
 # 6h. A HOOK'S CALL BESIDE A GOOD BINARY DOES NOT WAIT FOR ITS BUILD (462 T573; the GM 2026-11-28: "Waiting 45 seconds for a 63-second
 # compilation seems like the worst of both worlds"): a hook's call waited 45 s on a 67.9 s build and then ran the last good binary. A call
 # the launcher marks (L7R_GUARD_HOOK=1) with a good binary runs it at once, the build left detached and said so in build.log by the

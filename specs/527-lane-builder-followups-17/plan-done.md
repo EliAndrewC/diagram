@@ -110,3 +110,61 @@
 **Performance work?** no
 
 **Decided by a measurement?** no
+<!-- plan-archive: archived 2026-12-25 -->
+### T01 (a builder's suite run leaves a build of the guard behind it)
+
+- **Approach**: `scripts/hooks/l7r-guard.sh`'s `build` starts each build detached (`setsid`, 451 T452) so that one past its call's limit finishes for the
+  next call. Nothing ties it to the run it was started for, so one still in line for a compiler token waits on after that run is dead. A
+  run made for suites now names itself on its call (`L7R_GUARD_RUN`, its pid). The build watches it, and ends, waiting or
+  compiling, once the run has been gone for 120 s (`L7R_GUARD_RUN_GONE_SECS`, a GUESS) and no other run has asked for it since.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the watch on the run | the "its run" cases of `tests/hooks/test-l7r-guard.sh` | n/a, no map code | none | none |
+
+### T01 Approach (checklist part A)
+
+1. **The goal, in the world.** No guard build outlives by more than two minutes the suite run that wanted it, and a run made again at once still finds its build.
+2. **The constraints.** `TOOL_BUILD_SHARED_BY_CONTENT`: `builder_build_cheap` (a builder's tree builds the guard only for work of its own on it),
+   `suite_waits_no_compile`, and `hung_build_cut`, whose words "ended only where it hangs" this narrows and so changes. 451 T452: a hook's build is
+   left to finish.
+3. **Where each comes from.** G: the task line, "the build is not started there, or ends with the run that started it"; and its rule of 2026-12-23, that no tool is
+   built in a builder's tree but for work on that tool's own code. O: 522 T33's report.
+4. **Do they describe the world here?** 522 T33's run in b11 (2026-12-24) had edited `make_only_hooks.rs`, the guard's own code, so its build was
+   the one the rule allows, and two of its calls ended at the 600 s limit while the build still waited for a token 22 minutes after, its parent dead
+   (measured 2026-12-25 (522 T33's report and the task line, read)).
+5. **The order.** After T73, landed. T02 (develop's tools refreshed from a suite's temporary folder) is another starter, and stays open.
+6. **The exits.** Green: the guard's suite with its new cases. Red: what failed recorded and the task set down, a claim
+   that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** By the suite: a build waiting for its token whose run is gone ends, frees `guard.lock` and stamps nothing failed; one compiling
+   ends with its cargo; one whose run lives, or that a second run took over, or that a call of no run asked for, goes on.
+10. **Before moving a constant.** None moves; 120 s is new, a GUESS and a knob.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** It holds a place in the machine's compiler line, then a token and memory, for a guard no one will run.
+
+Decisions:
+
+- **Ended, not "never started".** The run needs that build: the suite is to try the guard's changed code, and a kept build does not hold it.
+- **Two minutes, not at once.** A builder's `make` is cut at about 170 s (its brief's own `timeout`, a GUESS) and asked again (`scripts/container/builder/common.md`, FOREGROUND), and the wrapper's own
+  line says "run again and it carries on". Ended at once, each call would start again at the back of the compiler line and a wait longer
+  than one call would never end. A run made again within the time takes the build over: the newest run's pid and start time stand in `guard.run`.
+- **A build that compiles is ended too.** The task's words make no exception, and it holds a token. 451 T452 left builds to finish because one
+  cut in its writing could break the next link; that is healed once by the wrapper itself (451 T449), and it now happens only to an abandoned build.
+- **A build that anyone else asked for is left alone.** A call that names no run (a hook's, a `make` target's) takes `guard.run` away, and the build finishes as before.
+- **How it is ended.** The build leads a session of its own, so every process of that session is sent TERM, cargo and its compilers among them; the
+  watch does nothing where the build does not lead its session. The lock, slot and token go with the processes holding them.
+- **The class.** Sites that ask for the guard's build with a long limit for a run: `tests/hooks/hookrun.sh` (`make guard-messages SUITE=`, `make
+  hooks-test SUITE=`), the Makefile's `hooks-test`, and `scripts/gates/static-run.sh`; and a suite run by hand, whose own calls build (`lib/suite-build.sh` already finds
+  the outermost suite). All four name their run, observed 2026-12-25, method: `git grep` for `L7R_GUARD_BUILD_SECS` and for `setsid` over
+  `scripts/`, `tests/hooks/hookrun.sh` and the Makefile. Left as it is: `scripts/gates/l7r-gate.sh`'s detached build, started for a hook that waits
+  for none, so there is no run for it to end with.
+- **The rule is recorded**: `TOOL_BUILD_SHARED_BY_CONTENT.build_ends_with_run`, new, in the card, `why.md` and `history.md`, and `hung_build_cut` reworded to allow it.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

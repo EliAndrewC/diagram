@@ -23,6 +23,9 @@ Each tree compiled its own tools, so the machine spent its compiler on programs 
 - **`hung_build_cut`**: the clock runs only while cargo does, on its compiler token, so a build that waits for a kept build, a slot or a
   token is not taken for a hung one. A file written is the sign of work. No other tool's build has such a limit; why this one is the guard's
   alone is not recorded.
+- **`build_ends_with_run`**: such a build is wanted by its run alone, and left behind it holds a place in the compiler line and then a token.
+  Two minutes, because a builder's `make` is cut after about three and asked again: ended at once, each call would start at the back of the
+  line. A hook's build has no run to end with and is left to finish, for the next call.
 - **`hook_never_compiles`**: a build inside a hook holds the call for minutes. A few checks skipped at the start of a new container are the
   accepted price: the launcher exits 75, and a tree that builds its own tools starts one detached build, where no compile runs. A stale
   binary answers and starts no build, since the rule is for a tool that is not there.
