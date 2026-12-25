@@ -107,11 +107,12 @@ implementation: a VERTEX-only test misses what passes BETWEEN the vertices (a st
 
 ## The paired gate
 
-<!-- PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares -->
-`make verify T=<task(s)>` starts the gate and the settlement-review together, both in the review tree at a commit of the bundle's own
-files (feature 451 T164, `docs/process/reviews.md`), and `pair-hooks` refuses either alone
-(`PAIR_OK="<reason>"` takes a one-sided case and logs it) - the review dispatched from memory, LAST, once cost a
-17-minute wait at the end of a fix (feature 151).
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares, REVIEW_ON_GREEN_GATE.green_first, REVIEW_ON_GREEN_GATE.gate_as_typed -->
+`make verify T=<task(s)>` starts the gate and takes the snapshot of each unit that owes a review, both in the review tree at a commit
+of the bundle's own files (feature 451 T164, `docs/process/reviews.md`). The reviews are dispatched once that gate reports green:
+`pair-hooks` refuses one before then (`PAIR_OK="<reason>"` in its prompt lets it go while the gate is not green, never on a red
+one, and logs it). The gate itself may run alone: `make done` runs as typed and asks no review. `make verify` prepares the reviews
+because one dispatched from memory, last, once cost a 17-minute wait at the end of a fix (feature 151).
 
 ## The push
 

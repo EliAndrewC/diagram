@@ -27,7 +27,7 @@
     },
     {
       "file": "docs/guidance/engine/loop.md",
-      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares -->"
+      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares, REVIEW_ON_GREEN_GATE.green_first, REVIEW_ON_GREEN_GATE.gate_as_typed -->"
     },
     {
       "file": "docs/process/reviews/part-1.md",
@@ -346,6 +346,14 @@
     {
       "file": "Makefile",
       "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
+    },
+    {
+      "file": "docs/guidance/engine/loop.md",
+      "rule": "REVIEW_ON_GREEN_GATE.gate_as_typed"
+    },
+    {
+      "file": "docs/guidance/engine/loop.md",
+      "rule": "REVIEW_ON_GREEN_GATE.green_first"
     },
     {
       "file": "docs/guidance/engine/loop.md",
