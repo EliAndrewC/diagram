@@ -112,3 +112,9 @@ The session's finding: a feature's tasks are lines of shared files today, and th
 
 The move (T13) was held until he had reviewed the types of work (495 T43); he has. The four gaps the Changeover questions showed
 (specs/495-task-procedures-by-kind-3/question-lists/changeover.md) are settled by a task of their own before it.
+
+## 2026-12-25: a filing does not kick off tests at the promotion
+
+> Oh, yeah. Also what does it mean filings promoting since 11:57 in my status line? Like, it says testing. Does that mean that when we file new tasks, that that kicks off the compiler to run tests as part of the promotion? Surely that shouldn't be a thing that we do. We should add that to the promotion cleanup feature as a really high priority thing to fix, like maybe the first thing that we fix.
+
+(the GM, 2026-12-25, at about 12:00 PM ET; copied from feature 525's request, whose first item this is; built as standalone task S1524)
