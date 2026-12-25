@@ -1,10 +1,12 @@
 ## What a guide is for (2026-12-22, 503 FR-014 and FR-015; carried out by 503 T04 to T08, T13, T14, T78 and T84)
 
-- **Weighed**: the guides left as they had grown, or each one read against what a new session needs; and which folders get one.
+- **Weighed**: the guides left as they had grown, or each one read against what a new session needs. For which folders get one, 503
+  FR-015 states the test taken and no other; it asked that each folder passed over be listed with its reason.
 - **Rejected**: leaving them: the root file's first sentence told of a package deleted since. The GM's words are in 503's request, under
   2026-12-22, about 10:37.
 - **Rejected**: a short copy of a module's account kept in the guide beside its comment: the 148 rows of six such parts were
-  held against the modules' comments, none held anything its module lacked, and the parts were deleted (503 T84).
+  held against the modules' comments, and none held anything its module lacked (`specs/503-top-level-tidy/sweep/gate-guide.md`). 503 T84's
+  line asked for the parts to be cut short; they were deleted (b855894983), since each crate's `CLAUDE.md` already said what a short one would.
 - **Taken**: `what_and_when_to_open`, `kept_where_needed`, `given_where_names_do_not_tell` and `module_explains_itself`.
 - **Reopens**: a session misled by a guide, or one that opened the wrong files for want of one.
 

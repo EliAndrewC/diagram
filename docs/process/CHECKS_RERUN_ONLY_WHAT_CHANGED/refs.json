@@ -104,6 +104,7 @@
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
@@ -314,6 +315,10 @@
     {
       "file": "Makefile",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun"
     },
     {
       "file": "docs/process/process-decisions/part-2.md",

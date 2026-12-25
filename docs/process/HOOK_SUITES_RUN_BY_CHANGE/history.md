@@ -38,6 +38,14 @@
   green.
 - **Reopens**: more than 6 trees writing one suite's greens, or a suite run again on content whose green is among those kept.
 
+## A suite whose messages were not kept runs (2026-11-26, 451 T281)
+
+- **Weighed**: the messages a suite rendered in one store shared by all trees, where one tree's run overwrote another's, or in a store for
+  each tree, which a skipped suite does not fill.
+- **Taken**: a store for each tree, a green suite's messages kept beside its green; in `affected_alone`, a suite with none kept runs
+  again, since the full run judges every suite's messages.
+- **Reopens**: suites run again for want of kept messages often enough to lengthen the full run.
+
 ## The correctness tier runs the changed hooks' suites (2026-11-29, 461 T182)
 
 - **Weighed**: nearly every suite depends on the guard's or the gate's binary, so a promotion ran 34 to 136 suites in a ten-minute span.
@@ -80,6 +88,12 @@
   `PUSH_NEEDS_GREEN_GATE.hooks_test_skipped`. The ruling has all the hook tests run once any hook has changed: they are all asked then, and
   a suite already green on the same content stands on that green.
 - **Reopens**: a suite red in a full run although no hook path had changed.
+
+## A fix-up's attempt runs what the fix reached (2026-12-05, 468 T203)
+
+- **Weighed**: at `CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun`, where the choice was made.
+- **Taken**: the exception to `affected_alone`: the suites the fix-up's files do not reach stand on the red attempt's greens.
+- **Reopens**: a suite red on `develop` that a fix-up's attempt had kept.
 
 ## The tier counts its own greens (2026-12-07, 477 T84)
 
@@ -143,7 +157,8 @@
 
 ## A suite on no roster refused (2026-12-19, 496 T31; placed 2026-12-25, 528 T64)
 
-- **Weighed**: three suites that no roster name ran, one of them red from 2026-12-01 to 2026-12-19. Only a shard without its suite was
+- **Weighed**: three suites that no roster name ran, one with a failing case, seen on 2026-12-18. The case held to a
+  rule 473 T03 had changed on 2026-12-01 (496 T31's plan section). Only a shard without its suite was
   refused. That every guard has a test is older (127 FR-015 and FR-016; the guide to writing a guard dates the ruling to 2026-08-24).
 - **Weighed**: which decision owns it: this one, `CHECK_PROVEN_TO_FIRE`, `TESTS_WRITTEN_WITH_CODE` or `GATE_RUNS_WHOLE_SUITE`.
 - **Taken**: `suite_on_no_roster_refused`, here: the roster is the list the skip picks from, so changing how it is made means weighing
@@ -156,7 +171,8 @@
 ## A suite whose files moved keeps no green (2026-12-25, 524 T92)
 
 - **Weighed**: a suite's green was kept at the key taken as the whole run started, so an edit made before the suite ran, then put back,
-  left content green that no suite had run on.
+  left content green that no suite had run on. It was found while mending the area stamp's fault, which is what the task's line files
+  (524 T92's plan section, "THE SAME CAUSE elsewhere").
 - **Taken**: in `green_kept_by_content`, the key taken again once the suite is green. It costs one more derivation a job, 0.27 s
   (measured 2026-12-25, `time` of one call in a pool tree).
 - **Rejected**: one check at the end of the run that takes back the greens it kept: a run killed before it would leave them standing, and

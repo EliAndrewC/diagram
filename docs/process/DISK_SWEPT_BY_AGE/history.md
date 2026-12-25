@@ -110,7 +110,8 @@
 - **Weighed**: 105.8 GB of builds no code could use after crates were split, and an age rule reading a disk that records no reads,
   so that unread and unwritten could not be told apart.
 - **Taken**: `dead_builds`, on the GM's go-ahead in 494 T97; `incremental_by_age` judges incremental directories alone, by their writes.
-- **Rejected**: a record of the units our builds used, since the record would cost build time; and a disk that records
+- **Rejected**: a record of the units our builds used, since the tool, guard, lint and coverage builds keep none (494 T97's
+  plan section, D7); and a disk that records
   reads, which the GM declined because it slows the builds.
 - **Reopens**: a live unit rebuilt because it was taken, or a dead unit standing a day after its tree's `Cargo.lock` changed.
 - **Measurements**:
@@ -146,12 +147,13 @@
 ## 2026-12-22: the builds an added dependency leaves (501 T89)
 
 - **Weighed**: 95.7 GB of builds the crate splits had left, of which `dead_builds` found 0.5 GB, since a crate that gains a dependency
-  leaves nothing gone from the `Cargo.lock`; 27 GiB of disk free, and the GM's words in 501 T89: "freeing up more space than we have to
-  is bad if it makes compiles take longer".
+  leaves nothing gone from the `Cargo.lock`; 27 GiB of disk free, and the GM's words in 501 T89, which put compile time
+  before space freed.
 - **Taken**: `dead_builds` reads each crate's `Cargo.toml` too, and starts when one moves. A prompt's start passes over the trees that
   have not moved. Swept on a copy, the next build compiled none of the units taken; the real run freed 82.2 GB beside running builds
   (`docs/process/DISK_SWEPT_BY_AGE/measurements/2026-12-22/501-t89-dead-units/results.md`).
-- **Rejected**: taking what is merely old. And a change to `low_disk`, whose last two shares any running build holds: with 107 GB of
+- **Rejected**: taking what is merely old, since a build still in use would be compiled again (the GM's words in 501 T89). And a change to
+  `low_disk`, whose last two shares any running build holds: with 107 GB of
   317 free after the run, above its 20%, nothing calls for them now.
 - **Reopens**: a live unit rebuilt because it was taken; or the disk below 20% free with the dead builds swept and a build always
   running, when `idle_profiles` and `variants_last` would never get their turn.
@@ -175,11 +177,17 @@
   eight hours after its scratch had been moved by hand. 523 T49 asked for the output of gone trees and the builders' `tool/`; 516 T34
   for an end to the scratch in `/tmp`.
 - **Taken**: `swept_hourly` and its rules, beside the sweeps at a prompt. `old_versions` changes the earlier choice that no unit goes by
-  age while the disk is not short (494 T97, 501 T89): it needs a later build of the same thing as well as the day.
+  age while the disk is not short (494 T97, 501 T89): it needs a later build of the same thing as well as the day. Commit b1534d8382
+  (2026-12-24) made it; neither 523 T49 nor 516 T34 asks for it, and no ruling that allows it is recorded.
+- **Taken**: the hourly sweep's exception to `dead_directory`, which had asked for proof since 2026-11-22: a directory naming no tree goes
+  once idle 24 h. The case was the output of removed trees that nothing cleared, 24 folders of about 17 GB (523 T49). The 24 h is
+  `old_versions`' knob, taken for a reason not recorded.
   The watchdog goes by the last sweep that ended, never by a process, and also says one that freed next to nothing on a filling disk.
-- **Rejected**: shortening `STALE_HOURS`, whose rule keeps each crate's newest whatever the age; and deleting scratch where it stands.
-- **Reopens**: builds slowed because a warm tree's units or incremental directories were taken; or the disk below the gate's floor with
-  the hourly sweeps ending on time.
+- **Rejected**: shortening `STALE_HOURS`, whose rule keeps each crate's newest whatever the age; and deleting scratch where it stands,
+  since a mistake could
+  not then be undone.
+- **Reopens**: builds slowed because a warm tree's units or incremental directories were taken; a directory naming no tree taken
+  that something still built into; or the disk below the gate's floor with the hourly sweeps ending on time.
 
 ## The pool's cap kept warm: a rule of its own (2026-12-25, 528 T65)
 
