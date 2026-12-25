@@ -3,11 +3,11 @@ kind: adopted
 title: the coordinator's handover file, written by hand (its restart half retired)
 for: make coordinator-handover writes the coordinating session's state (<git common dir>/l7r-handover/<utc>.md) when the session or the GM asks for it - a record read after a compaction where the summary lost a state or the GM's words; every coordinator Stop notes its session and transcript for the command (rust/guard/builders/src/guards/pool_idle_hooks/handover.rs). The Stop hold past handover-at and the /clear hand-off that 470 T59 and T87 built are retired (477 T269)
 measured: 2026-12-09
-first-audit: the hand-run handovers over 30 days (l7r-handover/log.jsonl's lines), and for each whether a session read it after a compaction
+first-audit: the hand-run handovers over the span of the last 4,000 landed tasks (l7r-handover/log.jsonl's lines), and for each whether a session read it after a compaction
 measurement: 477 T01 (docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md): 2 handovers (2026-12-03 at 207k, held by the rule; 2026-12-04 at 285k, run by hand), 0 /clear restarts, and 17 compactions past 200k since the last handover with 0 holds - the GM chose autocompact over the restart, so the restart half never ran. The handover written by a smoke run on 2026-12-02 was 361 lines, 34 KB (about 9k tokens), every section under SECTION_LINES, 615 of the GM's messages left out and the last 30 kept
 command: make coordinator-handover; jq -c '{utc,session,tokens}' <git common dir>/l7r-handover/log.jsonl; make rust-test CRATE=rust/gate/crates/measure_session ONLY="measure::handover::"
-falsifier: no handover run by hand in 30 days (the command and the Stop's note then retired too), or a session that read one after a compaction re-asked the GM or missed a builder or repair the file held
-threshold: kept while at least one hand-run handover a month is read after a compaction (GUESS)
+falsifier: no handover run by hand over the last 4,000 landed tasks (a GUESS, about 30 days of them; the command and the Stop's note then retired too), or a session that read one after a compaction re-asked the GM or missed a builder or repair the file held
+threshold: kept while at least one hand-run handover over the last 4,000 landed tasks is read after a compaction (GUESS)
 cost: each handover is one make run (seven make targets, a few seconds) and a read of about 9k tokens; each coordinator Stop writes one small session.json
 last-audited: 2026-12-09
 cadence-days: 30
