@@ -5,7 +5,8 @@
 mod case_tables;
 pub use l7r_event_log::guards::event_log_hooks;
 pub use l7r_guard_builders::guards::{
-    builder_confine_hooks, builder_stop_hooks, last_run_hooks, pool_idle_hooks,
+    builder_confine_hooks, builder_memory_hooks, builder_stop_hooks, last_run_hooks,
+    pool_idle_hooks,
 };
 pub use l7r_guard_command_rules::guards::{
     context_cap_hooks, gate_hooks, gate_write_hooks, guard_file_hooks, make_only_hooks,

@@ -654,6 +654,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T24 (the GM, 2026-12-21, RN-226: \"some maximum amount of RAM that a single builder is allowed to take up\", from the measurements)": {
+   "sha256": "e41ebbdb0a791098f5723ae0c0cc9cf276f7a2d320d22232eb5345a0d081f6e9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "5565f87c55d9cd6f1dbbb2ac35a506ff06e039c8d9a977e952880cbf935d3531",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5162,6 +5174,80 @@
      "why": "Ordinary work order; it drops nothing on the session's own word."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T24 (the GM, 2026-12-21, RN-226: \"some maximum amount of RAM that a single builder is allowed to take up\", from the measurements)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The cap is 3 GiB on a tree's summed PSS, from the measured peaks",
+     "class": "within",
+     "why": "RN-226: 'certainly not more than three', to be decided from measurements; the p10/median/p90/p99 of peak and mean are given and 3 is read from them."
+    },
+    {
+     "id": "D1-setting",
+     "summary": "The cap is builder-mem-gib of make tiers, default 3, 0 for no cap",
+     "class": "within",
+     "why": "RN-222: a count is a setting the orchestrator changes without a task."
+    },
+    {
+     "id": "D2-warns-only",
+     "summary": "Crossing the cap warns the builder and stops nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "'Maximum ... allowed to take up' could be read as enforced. Compiles: seven of the eight crossings were the checks' own, so stopping at the cap would end ordinary work, not haywire work. The runaway script, judged apart: the GM defines haywire as 'an action which it has not realized the significance of', which telling the builder answers, and he asks for 'some kind of check', never a kill; memguard's kill still stands behind it."
+    },
+    {
+     "id": "D2-delivery",
+     "summary": "The warning is written by the sampler and printed at the builder's next Bash call that ends or fails; a runaway foreground call is heard only as it ends, perhaps after memguard's kill",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Short of warning before memguard's kill in every case, but a builder waiting on its own foreground call takes no turn in which to read anything, so earlier word is impossible in that case. A background run is warned of at the next call, and the kill is explained where it came first."
+    },
+    {
+     "id": "D2-once",
+     "summary": "One warning a crossing, its peak kept while unread, again only after a fall under the cap; a line a crossing in sampler.log",
+     "class": "within",
+     "why": "How the warning repeats is left open; every crossing is still said and logged."
+    },
+    {
+     "id": "D3",
+     "summary": "The message says to work in parts, and that a compile of the checks' own needs nothing done",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM says anytime a builder takes 4.7 GB it has gone haywire; this excuses one class from action. That class is run by the checks, not chosen by the builder, and was back under the cap within 6 samples. It is still warned of and logged, so only the advice differs."
+    },
+    {
+     "id": "outside-tree",
+     "summary": "A process working outside the tree (started in /tmp) is in no tree's sum, so is not capped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task is the cap set from 501 T12's figures, and this is what T12's sum counts; the cap is held against the same quantity it was measured on. The GM accepts the builder's figure as 'more or less' and 'only ... approximate', wanting categories and thresholds. The gap is stated, not hidden."
+    },
+    {
+     "id": "sweep",
+     "summary": "A warning whose tree is released or held by another task is removed",
+     "class": "within",
+     "why": "The cap is on a single builder; another's warning is not its own."
+    },
+    {
+     "id": "method",
+     "summary": "The figures are read by read.py over tree_pss across three days, with the last 38 hours apart",
+     "class": "within",
+     "why": "The decision is based on measurements over a few days, as asked; which reader computes them is not a matter of the GM's words."
+    },
+    {
+     "id": "follow-up",
+     "summary": "Done is measured by the first week's crossings in sampler.log against the guard log's warnings",
+     "class": "within",
+     "why": "A check on the result; it takes nothing from the request."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6623,6 +6709,78 @@
      "summary": "tasks.md, plan-review.json and request.md get no change",
      "class": "within",
      "why": "The line is about plan stubs; the plan gives for each file why the shared-body loss cannot happen there or is already covered."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T24": {
+   "section_sha256": "e71536e5da39e1a773e52e291cfc49bd8f770b42efbcc5fc496422a457a12675",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The cap is 3 GiB on a tree's summed PSS, from the measured peaks",
+     "class": "within",
+     "why": "RN-226: 'certainly not more than three', to be decided from measurements; the p10/median/p90/p99 of peak and mean are given and 3 is read from them."
+    },
+    {
+     "id": "D1-setting",
+     "summary": "The cap is builder-mem-gib of make tiers, default 3, 0 for no cap",
+     "class": "within",
+     "why": "RN-222: a count is a setting the orchestrator changes without a task."
+    },
+    {
+     "id": "D2-warns-only",
+     "summary": "Crossing the cap warns the builder and stops nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "'Maximum ... allowed to take up' could be read as enforced. Compiles: seven of the eight crossings were the checks' own, so stopping at the cap would end ordinary work, not haywire work. The runaway script, judged apart: the GM defines haywire as 'an action which it has not realized the significance of', which telling the builder answers, and he asks for 'some kind of check', never a kill; memguard's kill still stands behind it."
+    },
+    {
+     "id": "D2-delivery",
+     "summary": "The warning is written by the sampler and printed at the builder's next Bash call that ends or fails; a runaway foreground call is heard only as it ends, perhaps after memguard's kill",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Short of warning before memguard's kill in every case, but a builder waiting on its own foreground call takes no turn in which to read anything, so earlier word is impossible in that case. A background run is warned of at the next call, and the kill is explained where it came first."
+    },
+    {
+     "id": "D2-once",
+     "summary": "One warning a crossing, its peak kept while unread, again only after a fall under the cap; a line a crossing in sampler.log",
+     "class": "within",
+     "why": "How the warning repeats is left open; every crossing is still said and logged."
+    },
+    {
+     "id": "D3",
+     "summary": "The message says to work in parts, and that a compile of the checks' own needs nothing done",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM says anytime a builder takes 4.7 GB it has gone haywire; this excuses one class from action. That class is run by the checks, not chosen by the builder, and was back under the cap within 6 samples. It is still warned of and logged, so only the advice differs."
+    },
+    {
+     "id": "outside-tree",
+     "summary": "A process working outside the tree (started in /tmp) is in no tree's sum, so is not capped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task is the cap set from 501 T12's figures, and this is what T12's sum counts; the cap is held against the same quantity it was measured on. The GM accepts the builder's figure as 'more or less' and 'only ... approximate', wanting categories and thresholds. The gap is stated, not hidden."
+    },
+    {
+     "id": "sweep",
+     "summary": "A warning whose tree is released or held by another task is removed",
+     "class": "within",
+     "why": "The cap is on a single builder; another's warning is not its own."
+    },
+    {
+     "id": "method",
+     "summary": "The figures are read by read.py over tree_pss across three days, with the last 38 hours apart",
+     "class": "within",
+     "why": "The decision is based on measurements over a few days, as asked; which reader computes them is not a matter of the GM's words."
+    },
+    {
+     "id": "follow-up",
+     "summary": "Done is measured by the first week's crossings in sampler.log against the guard log's warnings",
+     "class": "within",
+     "why": "A check on the result; it takes nothing from the request."
     }
    ],
    "verdict": "CLEAR"

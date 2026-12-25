@@ -1,0 +1,147 @@
+$ read.py 2026-12-22T00:45 2026-12-25T01:10
+samples 17939 2026-12-22T00:45:53Z 2026-12-25T01:09:50Z tasks 668
+peak {0.1: 0.22, 0.5: 0.43, 0.9: 1.43, 0.99: 3.24, 1: 4.6}
+mean {0.1: 0.09, 0.5: 0.14, 0.9: 0.26, 0.99: 0.46, 1: 0.78}
+tree-samples 193617 {0.5: 0.11, 0.9: 0.43, 0.99: 1.21, 0.999: 2.33, 1: 4.6}
+cap 1 tasks over 115 tree-samples over 3113 episodes 566
+cap 1.25 tasks over 88 tree-samples over 1783 episodes 380
+cap 1.5 tasks over 60 tree-samples over 1038 episodes 259
+cap 1.75 tasks over 48 tree-samples over 606 episodes 158
+cap 2 tasks over 38 tree-samples over 354 episodes 91
+cap 2.5 tasks over 16 tree-samples over 146 episodes 36
+cap 3 tasks over 8 tree-samples over 35 episodes 15
+cap 4 tasks over 2 tree-samples over 3 episodes 2
+502 T28 2026-12-23T09:43:10Z 4.6 rustc 5 top 0.31 /home/agent/.cache/l7r-cargo-target/b2/tool/l7r-rust test --dependents --crate rust/guard/shared/lane --crate  shared 10.49
+501 T51 2026-12-22T00:56:41Z 4.07 rustc 12 top 0.36 /home/agent/.cache/l7r-cargo-target/b3/tool/l7r-rust test --dependents --crate rust/guard/shared/base --crate  shared 7.36
+491 T44 2026-12-22T04:22:37Z 3.77 rustc 12 top 0.48 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git shared 8.83
+503 T37 2026-12-22T21:01:06Z 3.52 rustc 1 top 3.37 python3 /tmp/503-t37-gm.py shared 8.52
+500 T42 2026-12-22T05:50:36Z 3.37 rustc 12 top 0.44 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work --tier check /diagram/.git shared 9.23
+501 T62 2026-12-22T02:09:44Z 3.36 rustc 12 top 0.3 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work --tier check /diagram/.git shared 7.12
+501 T84 2026-12-22T17:07:18Z 3.24 rustc 9 top 0.34 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git shared 9.08
+491 T58 2026-12-22T04:50:14Z 3.14 rustc 10 top 0.89 /home/agent/.cache/l7r-cargo-target/pages/tool/l7r-embed serve --cache /diagram/.tooling/model-cache shared 9.05
+502 T88 2026-12-23T10:57:14Z 2.99 rustc 8 top 0.35 /home/agent/.cache/l7r-cargo-target/b5/tool/l7r-rust check --dependents --crate rust/gate/crates/core --crate  shared 9.57
+501 T09 2026-12-22T04:26:26Z 2.91 rustc 13 top 0.33 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git shared 6.9
+501 T97 2026-12-22T15:40:58Z 2.91 rustc 9 top 0.9 /home/agent/.cache/l7r-cargo-target/coordinator/tool/l7r-embed serve --cache /diagram/.tooling/model-cache shared 7.84
+501 T93 2026-12-22T16:06:39Z 2.79 rustc 8 top 0.9 /home/agent/.cache/l7r-cargo-target/coordinator/tool/l7r-embed serve --cache /diagram/.tooling/model-cache shared 8.53
+EPISODES
+2 501 T51 2026-12-22T00:55:06Z samples 8 max 4.07 rustc 12 top 0.36 ate rust/guard/session --crate rust/gate/crates/measure_lane
+2 501 T51 2026-12-22T00:57:04Z samples 4 max 3.88 rustc 12 top 0.36 ate rust/guard/session --crate rust/gate/crates/measure_lane
+2 501 T51 2026-12-22T02:52:38Z samples 10 max 3.49 rustc 12 top 0.34 d/shared/queue --crate rust/gate/crates/task_add --crate ...
+2 501 T62 2026-12-22T01:53:51Z samples 3 max 2.07 rustc 11 top 0.41 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2 501 T62 2026-12-22T02:07:09Z samples 13 max 3.36 rustc 12 top 0.3 r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+2 501 T62 2026-12-22T02:10:36Z samples 3 max 2.51 rustc 8 top 0.3 r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+2 491 T36 2026-12-22T03:17:35Z samples 10 max 2.45 rustc 11 top 0.45 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2 491 T36 2026-12-22T03:21:16Z samples 21 max 2.74 rustc 11 top 0.6 t / -name l7r_gate_task_brief-* -perm -u+x -type f -mmin -60
+2 491 T36 2026-12-22T04:59:44Z samples 3 max 2.75 rustc 11 top 0.42 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2 491 T44 2026-12-22T03:26:59Z samples 3 max 2.22 rustc 12 top 0.34 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2 491 T44 2026-12-22T04:22:14Z samples 4 max 3.77 rustc 12 top 0.48 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2 491 T58 2026-12-22T04:49:35Z samples 5 max 3.14 rustc 10 top 0.89 s/tool/l7r-embed serve --cache /diagram/.tooling/model-cache
+2 497 T87 2026-12-22T03:45:36Z samples 3 max 2.29 rustc 10 top 0.34 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2 497 T87 2026-12-22T03:46:40Z samples 4 max 2.37 rustc 12 top 0.3 r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+2 501 T09 2026-12-22T04:25:33Z samples 5 max 2.91 rustc 13 top 0.33 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2 500 T42 2026-12-22T04:39:43Z samples 6 max 3.2 rustc 12 top 0.89 s/tool/l7r-embed serve --cache /diagram/.tooling/model-cache
+2 500 T42 2026-12-22T05:49:10Z samples 11 max 3.37 rustc 12 top 0.44 r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+2 498 T06 2026-12-22T07:25:27Z samples 9 max 2.69 rustc 8 top 0.35 ate/crates/task_base --crate rust/gate/crates/lane_dispa ...
+2 500 T45 2026-12-22T06:29:36Z samples 6 max 2.5 rustc 7 top 0.55 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2 500 T62 2026-12-22T08:19:03Z samples 3 max 2.09 rustc 9 top 0.34 d/shared/queue --crate rust/gate/crates/task_base --crat ...
+2 498 T05 2026-12-22T19:33:17Z samples 3 max 2.39 rustc 8 top 0.42 owed --root /diagram/.worktrees/pages6 --q 0387 --unanswered
+2 501 T84 2026-12-22T16:58:40Z samples 33 max 2.81 rustc 9 top 0.33 rd/shared/hooks --crate rust/guard/shared/event_log --cr ...
+2 501 T84 2026-12-22T17:06:45Z samples 4 max 3.24 rustc 9 top 0.34 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2 501 T84 2026-12-22T17:08:01Z samples 36 max 2.84 rustc 9 top 0.33 rd/shared/hooks --crate rust/guard/shared/event_log --cr ...
+2 501 T93 2026-12-22T16:05:15Z samples 9 max 2.79 rustc 8 top 0.9 r/tool/l7r-embed serve --cache /diagram/.tooling/model-cache
+2 500 T97,501:T91 2026-12-22T17:50:56Z samples 4 max 2.43 rustc 11 top 0.29 mod --permission-mode bypassPermissions --name diagram - ...
+2 500 T97,501:T91 2026-12-22T17:53:34Z samples 25 max 2.35 rustc 11 top 0.33 mod --permission-mode bypassPermissions --name diagram - ...
+2 500 T97,501:T91 2026-12-22T17:59:04Z samples 3 max 2.23 rustc 12 top 0.39 mod --permission-mode bypassPermissions --name diagram - ...
+2 500 T97,501:T91 2026-12-22T18:01:28Z samples 4 max 2.48 rustc 12 top 0.34 mod --permission-mode bypassPermissions --name diagram - ...
+2 503 T37 2026-12-22T21:00:34Z samples 3 max 3.52 rustc 1 top 3.37 python3 /tmp/503-t37-gm.py
+2 502 T28 2026-12-23T09:40:28Z samples 9 max 4.6 rustc 5 top 0.31 gate/crates/lane_tier --crate rust/gate/crates/lane_snapshot
+2 502 T26 2026-12-23T08:57:56Z samples 4 max 2.25 rustc 8 top 0.25 spare /tmp/cc-daemon-1000/939665dd/spare/eecdd002.claim.sock
+2 502 T88 2026-12-23T10:56:28Z samples 7 max 2.99 rustc 8 top 0.35 crate rust/gate/crates/record --crate rust/guard/shared/lane
+2 498 T07 2026-12-23T12:22:34Z samples 7 max 2.53 rustc 7 top 0.34 /gate/crates/task_tick --crate rust/gate/crates/task_add ...
+2.5 501 T51 2026-12-22T00:55:06Z samples 8 max 4.07 rustc 12 top 0.36 ate rust/guard/session --crate rust/gate/crates/measure_lane
+2.5 501 T51 2026-12-22T00:57:04Z samples 4 max 3.88 rustc 12 top 0.36 ate rust/guard/session --crate rust/gate/crates/measure_lane
+2.5 501 T51 2026-12-22T02:52:49Z samples 9 max 3.49 rustc 12 top 0.34 d/shared/queue --crate rust/gate/crates/task_add --crate ...
+2.5 501 T62 2026-12-22T02:07:48Z samples 3 max 2.91 rustc 12 top 0.3 r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+2.5 501 T62 2026-12-22T02:08:54Z samples 6 max 3.36 rustc 12 top 0.3 r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+2.5 491 T36 2026-12-22T03:22:36Z samples 4 max 2.71 rustc 12 top 0.64 t / -name l7r_gate_task_brief-* -perm -u+x -type f -mmin -60
+2.5 491 T44 2026-12-22T04:22:25Z samples 3 max 3.77 rustc 12 top 0.48 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2.5 500 T42 2026-12-22T04:40:16Z samples 3 max 3.2 rustc 12 top 0.89 s/tool/l7r-embed serve --cache /diagram/.tooling/model-cache
+2.5 500 T42 2026-12-22T05:49:10Z samples 11 max 3.37 rustc 12 top 0.44 r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+2.5 498 T06 2026-12-22T07:25:39Z samples 3 max 2.69 rustc 8 top 0.35 ate/crates/task_base --crate rust/gate/crates/lane_dispa ...
+2.5 498 T06 2026-12-22T07:26:25Z samples 4 max 2.62 rustc 8 top 0.44 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+2.5 501 T84 2026-12-22T17:00:12Z samples 18 max 2.81 rustc 9 top 0.33 rd/shared/hooks --crate rust/guard/shared/event_log --cr ...
+2.5 501 T84 2026-12-22T17:08:12Z samples 34 max 2.84 rustc 9 top 0.33 rd/shared/hooks --crate rust/guard/shared/event_log --cr ...
+2.5 501 T93 2026-12-22T16:06:27Z samples 3 max 2.79 rustc 8 top 0.9 r/tool/l7r-embed serve --cache /diagram/.tooling/model-cache
+2.5 502 T28 2026-12-23T09:41:06Z samples 6 max 4.6 rustc 5 top 0.31 gate/crates/lane_tier --crate rust/gate/crates/lane_snapshot
+2.5 502 T88 2026-12-23T10:56:51Z samples 4 max 2.99 rustc 8 top 0.35 crate rust/gate/crates/record --crate rust/guard/shared/lane
+3 501 T51 2026-12-22T00:55:29Z samples 6 max 4.07 rustc 12 top 0.36 ate rust/guard/session --crate rust/gate/crates/measure_lane
+3 501 T51 2026-12-22T00:57:15Z samples 2 max 3.88 rustc 12 top 0.36 ate rust/guard/session --crate rust/gate/crates/measure_lane
+3 501 T51 2026-12-22T02:53:18Z samples 3 max 3.49 rustc 12 top 0.34 d/shared/queue --crate rust/gate/crates/task_add --crate ...
+3 501 T51 2026-12-22T02:54:05Z samples 2 max 3.32 rustc 12 top 0.34 d/shared/queue --crate rust/gate/crates/task_add --crate ...
+3 501 T62 2026-12-22T02:09:31Z samples 3 max 3.36 rustc 12 top 0.3 r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+3 491 T44 2026-12-22T04:22:37Z samples 1 max 3.77 rustc 12 top 0.48 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+3 491 T58 2026-12-22T04:48:52Z samples 1 max 3.1 rustc 12 top 0.89 s/tool/l7r-embed serve --cache /diagram/.tooling/model-cache
+3 491 T58 2026-12-22T04:50:14Z samples 1 max 3.14 rustc 10 top 0.89 s/tool/l7r-embed serve --cache /diagram/.tooling/model-cache
+3 500 T42 2026-12-22T04:40:49Z samples 1 max 3.2 rustc 12 top 0.89 s/tool/l7r-embed serve --cache /diagram/.tooling/model-cache
+3 500 T42 2026-12-22T05:49:22Z samples 5 max 3.32 rustc 12 top 0.45 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+3 500 T42 2026-12-22T05:50:36Z samples 1 max 3.37 rustc 12 top 0.44 r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+3 500 T42 2026-12-22T05:51:12Z samples 2 max 3.32 rustc 12 top 0.44 r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+3 501 T84 2026-12-22T17:07:18Z samples 1 max 3.24 rustc 9 top 0.34 ent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+3 503 T37 2026-12-22T21:00:46Z samples 2 max 3.52 rustc 1 top 3.37 python3 /tmp/503-t37-gm.py
+3 502 T28 2026-12-23T09:42:05Z samples 4 max 4.6 rustc 5 top 0.31 gate/crates/lane_tier --crate rust/gate/crates/lane_snapshot
+
+$ read.py 2026-12-23T11:00 2026-12-25T01:10
+samples 9828 2026-12-23T11:00:06Z 2026-12-25T01:09:50Z tasks 508
+peak {0.1: 0.22, 0.5: 0.42, 0.9: 1.07, 0.99: 1.82, 1: 2.53}
+mean {0.1: 0.09, 0.5: 0.13, 0.9: 0.23, 0.99: 0.41, 1: 0.76}
+tree-samples 100270 {0.5: 0.1, 0.9: 0.38, 0.99: 0.88, 0.999: 1.49, 1: 2.53}
+cap 1 tasks over 59 tree-samples over 648 episodes 173
+cap 1.25 tasks over 34 tree-samples over 278 episodes 97
+cap 1.5 tasks over 14 tree-samples over 95 episodes 47
+cap 1.75 tasks over 7 tree-samples over 32 episodes 14
+cap 2 tasks over 2 tree-samples over 12 episodes 6
+cap 2.5 tasks over 1 tree-samples over 1 episodes 1
+cap 3 tasks over 0 tree-samples over 0 episodes 0
+cap 4 tasks over 0 tree-samples over 0 episodes 0
+498 T07 2026-12-23T12:22:52Z 2.53 rustc 7 top 0.34 /home/agent/.cache/l7r-cargo-target/b7/tool/l7r-rust test --dependents --crate rust/guard/shared/records --cra shared 8.75
+511 T29 2026-12-23T13:55:06Z 2.25 rustc 8 top 0.29 claude bg-spare --bg-spare /tmp/cc-daemon-1000/939665dd/spare/eecdd002.claim.sock shared 8.93
+511 T93 2026-12-23T21:23:44Z 1.97 rustc 8 top 0.37 claude bg-spare --bg-spare /tmp/cc-daemon-1000/939665dd/spare/eecdd002.claim.sock shared 7.72
+511 T22 2026-12-23T22:59:34Z 1.94 rustc 6 top 0.36 claude bg-spare --bg-spare /tmp/cc-daemon-1000/939665dd/spare/eecdd002.claim.sock shared 8.13
+491 T41 2026-12-24T10:27:15Z 1.88 rustc 6 top 0.5 claude bg-spare --bg-spare /tmp/cc-daemon-1000/939665dd/spare/eecdd002.claim.sock shared 8.64
+511 T04 2026-12-23T13:16:54Z 1.82 rustc 8 top 0.46 /home/agent/.cache/l7r-tools/good.04f72e355ed4cad298568d9e41c4b61de2de68fc/l7r-gate record record-owed --root  shared 9.01
+511 T23 2026-12-23T20:39:09Z 1.76 rustc 8 top 0.39 /home/agent/.cache/l7r-tools/good/l7r-gate record site shared 8.37
+519 T36 2026-12-24T18:19:13Z 1.74 rustc 27 top 0.46 /home/agent/.cache/l7r-tools/good/l7r-gate lane watchdog shared 8.95
+502 T36 2026-12-23T14:38:46Z 1.73 rustc 7 top 0.3 claude bg-spare --bg-spare /tmp/cc-daemon-1000/939665dd/spare/eecdd002.claim.sock shared 8.11
+500 T44 2026-12-24T02:44:30Z 1.68 rustc 8 top 0.55 /home/agent/.cache/l7r-tools/good/l7r-gate lane watchdog shared 7.34
+491 T92 2026-12-24T09:41:14Z 1.68 rustc 8 top 0.45 /home/agent/.cache/l7r-tools/good/l7r-gate lane watchdog shared 8.6
+498 T18 2026-12-24T18:44:25Z 1.61 rustc 7 top 0.52 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work --tier check /diagram/.git shared 6.89
+EPISODES
+2 498 T07 2026-12-23T12:22:34Z samples 7 max 2.53 rustc 7 top 0.34 /gate/crates/task_tick --crate rust/gate/crates/task_add ...
+
+$ read.py 2026-12-24T15:49 2026-12-25T01:10
+samples 2389 2026-12-24T15:49:11Z 2026-12-25T01:09:50Z tasks 129
+peak {0.1: 0.26, 0.5: 0.44, 0.9: 0.91, 0.99: 1.61, 1: 1.74}
+mean {0.1: 0.1, 0.5: 0.14, 0.9: 0.2, 0.99: 0.23, 1: 0.28}
+tree-samples 24762 {0.5: 0.1, 0.9: 0.32, 0.99: 0.6, 0.999: 1.0, 1: 1.74}
+cap 1 tasks over 7 tree-samples over 24 episodes 16
+cap 1.25 tasks over 4 tree-samples over 9 episodes 8
+cap 1.5 tasks over 2 tree-samples over 6 episodes 5
+cap 1.75 tasks over 0 tree-samples over 0 episodes 0
+cap 2 tasks over 0 tree-samples over 0 episodes 0
+cap 2.5 tasks over 0 tree-samples over 0 episodes 0
+cap 3 tasks over 0 tree-samples over 0 episodes 0
+cap 4 tasks over 0 tree-samples over 0 episodes 0
+519 T36 2026-12-24T18:19:13Z 1.74 rustc 27 top 0.46 /home/agent/.cache/l7r-tools/good/l7r-gate lane watchdog shared 8.95
+498 T18 2026-12-24T18:44:25Z 1.61 rustc 7 top 0.52 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work --tier check /diagram/.git shared 6.89
+491 T46 2026-12-24T17:04:13Z 1.41 rustc 6 top 0.5 /home/agent/.cache/l7r-tools/good/l7r-gate lane watchdog shared 7.48
+498 T10 2026-12-24T20:15:09Z 1.33 rustc 8 top 0.45 /home/agent/.cache/l7r-tools/good/l7r-gate record site shared 7.92
+519 T35 2026-12-24T17:40:02Z 1.25 rustc 6 top 0.43 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work --tier check /diagram/.git shared 0.0
+526 T59 2026-12-24T22:32:06Z 1.03 rustc 6 top 0.41 /home/agent/.cache/l7r-tools/good/l7r-gate lane watchdog shared 7.15
+491 T49 2026-12-24T16:38:36Z 1.0 rustc 6 top 0.59 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work --tier check /diagram/.git shared 7.8
+498 T23 2026-12-24T23:10:59Z 0.98 rustc 8 top 0.42 /home/agent/.cache/l7r-tools/good/l7r-gate lane watchdog shared 6.95
+491 T67 2026-12-24T18:13:21Z 0.97 rustc 6 top 0.47 /home/agent/.cache/l7r-tools/good/l7r-gate lane watchdog shared 7.18
+523 T55 2026-12-24T17:03:35Z 0.94 rustc 6 top 0.52 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work --tier check /diagram/.git shared 8.11
+522 T36 2026-12-25T00:12:55Z 0.93 rustc 9 top 0.28 claude bg-spare --bg-spare /tmp/cc-daemon-1000/939665dd/spare/9270c360.claim.sock shared 7.05
+526 T46 2026-12-24T20:48:27Z 0.92 rustc 7 top 0.29 /home/agent/.cache/l7r-tools/good/l7r-gate lane --work --tier check /diagram/.git shared 8.01
+EPISODES
+

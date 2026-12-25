@@ -47,6 +47,7 @@ use crate::Reply;
 pub mod adjust;
 pub mod off_pool;
 pub mod others;
+pub mod over;
 pub mod pss;
 pub mod report;
 
@@ -553,6 +554,7 @@ pub fn work(
     );
     let mut swept = 0;
     let mut last = others::Last::new();
+    let mut over = over::Over::default();
     let mut adjuster = adjust::Adjuster::seeded(&env.samples(), at0, env.every_s);
     let why = loop {
         let at = clock();
@@ -592,6 +594,10 @@ pub fn work(
             l7r_gate_memory::mem_limit::write(&env.slots, l7r_gate_memory::mem_limit::USED, used);
         }
         append(&env.samples(), &row.to_string());
+        // a builder whose tree passed the memory one builder may take
+        for line in over.after(env, &row, at) {
+            append(&dir.join(LOG), &line);
+        }
         // the weekly percentage, where it moved since the usage log's last line
         super::usage_log::moved(&env.common, &env.usage, at);
         // and the work done since each task's hand-in

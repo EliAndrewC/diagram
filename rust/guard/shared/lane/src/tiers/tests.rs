@@ -100,6 +100,8 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             // start-room-mib, then start-stall-pct
             "2560",
             "10",
+            // builder-mem-gib
+            "3",
         ]
     );
     assert_eq!(whole(&common, RUN_FOLLOW_DEPTH), Ok(2));
