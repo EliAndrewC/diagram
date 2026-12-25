@@ -27,3 +27,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T17 [detection] [bugfix] [kind: local/tooling] a page session started by hand claims its tasks: make page-session takes TASKS= (or TASKS=none with a reason) and writes each into l7r-lane/research-taken.txt for its tree, as the runner does for a session it starts, and refuses a task another live tree has claimed; without it the runner gave 521 T03 and T04 to pages2 and pages3 on 2026-12-24 while pages8 had both under way since the morning
       research: rendering
+- [ ] T19 [detection] [bugfix] [kind: local/tooling] a launcher's build of a tool is cut at 600 s of clock, its wait for a compile place counted, so with all eight places held a build is ended before it has started or halfway, and its asker starts again from nothing: five times in one-two and once in b4 on 2026-12-24; the limit counts from the moment the place is had, and is not raised
+      research: rendering
