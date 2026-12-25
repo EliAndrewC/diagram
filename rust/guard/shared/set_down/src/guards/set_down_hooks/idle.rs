@@ -59,7 +59,7 @@ const MONITOR_SECS: u64 = 1_800;
 // bound after it. Within it a builder that goes quiet as the session's last Stop is written crosses the bound, and so does one
 // whose watch runs to the Monitor's cap and ends unheard, and no later Stop need arm another check. Live work that outlasts even
 // this is handed on ([`watched`]) by one short wake, whose Stop arms the next check.
-// PROCESS: SESSION_SET_DOWN_CHECKED
+// PROCESS: GUESS - no process decision owns this wait yet.
 pub(super) const WAIT_SECS: u64 = MONITOR_SECS + stalls::STALL_SECS;
 
 // How often the idle check looks again while a builder's live work runs on, in seconds: `L7R_IDLE_RECHECK_SECS`, a GUESS of 60.
@@ -155,6 +155,9 @@ pub fn idle_check_with(input: &Value, procs: &dyn Procs) -> Option<String> {
 // [`idle_check_with`], where `first` reads the Stop's input before the wait and its words, where it has any, are the answer: a reading
 // too slow for the Stop itself. It runs once the transcript's length is taken, so a turn that begins while it reads silences the
 // idle check as one begun in the wait does, and its seconds are part of the wait.
+// PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says
+// PROCESS: SESSION_SET_DOWN_CHECKED.active_silent
+// PROCESS: SESSION_SET_DOWN_CHECKED.coordinator_only
 #[must_use]
 pub fn idle_check_after(
     input: &Value,

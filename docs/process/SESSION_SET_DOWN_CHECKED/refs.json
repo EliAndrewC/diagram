@@ -55,7 +55,7 @@
     },
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
-      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED"
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.active_silent"
     },
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
@@ -75,6 +75,14 @@
     },
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.coordinator_only"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
       "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says"
     },
     {
@@ -84,10 +92,6 @@
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/last_words.rs",
       "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.running_read_in_order"
-    },
-    {
-      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
-      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED"
     },
     {
       "file": "scripts/hooks/l7r-hook",
@@ -108,11 +112,15 @@
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
+    "docs/process/audits/citation-trials/524-T53.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
+    "docs/records/review-ledger/2026-12-128.md",
     "rust/gate/crates/task_tick/src/set_down.rs",
     "rust/gate/crates/task_tick/src/set_down/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/readings.rs",
@@ -122,7 +130,6 @@
     "rust/guard/shared/set_down/src/guards/set_down_hooks/builders.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/last_words.rs",
-    "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/gm_wait.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs",
@@ -133,6 +140,18 @@
     "tests/hooks/test-set-down-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "specs/385-approach-checklist/plan-review.json"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/024-T165-T183.md"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "specs/461-landing-lane/archive/plan-review/013-T95-T104.json"
+    },
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
       "name": "385 T70"
@@ -152,6 +171,14 @@
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
       "name": "451 T183"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "451 T193"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "461 T104"
     },
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
@@ -180,6 +207,10 @@
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
       "name": "524 T96"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "527 T14"
     },
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
@@ -232,9 +263,53 @@
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
       "name": "docs/process/COORDINATOR_KEPT_AWAKE"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "name": "docs/process/WAIT_BOUNDED_BY_PRODUCER"
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_SET_DOWN_CHECKED.active_silent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_SET_DOWN_CHECKED.coordinator_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_SET_DOWN_CHECKED.held_unnamed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_SET_DOWN_CHECKED.idle_check_says"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_SET_DOWN_CHECKED.read_error_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_SET_DOWN_CHECKED.runner_counted"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_SET_DOWN_CHECKED.running_read_in_order"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_SET_DOWN_CHECKED.said_once"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_SET_DOWN_CHECKED.waiting_unnamed"
+    },
     {
       "file": "rust/gate/crates/task_tick/src/set_down.rs",
       "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"

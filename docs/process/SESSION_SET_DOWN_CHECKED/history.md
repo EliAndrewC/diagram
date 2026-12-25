@@ -1,9 +1,10 @@
 ## A turn that ends quietly, or one held until the feature is set down (2026-10-18, 385 T70)
 
 - **Weighed**: a check every ten minutes, a guard at each Stop, and a turn that ends on a question as a second way out.
-- **Taken**: `open_work_told` and `read_error_passes`, by a guard at the Stop, since a check on a timer would only sample what a Stop sees
-  every time (385 T70, D89, D90). The GM asked for the check in 385 amendment 8.
-- **Rejected**: the question as a way out: the plan review showed that it passes the quiet turn the guard exists for.
+- **Taken**: `open_work_told` and `read_error_passes`, by a guard at the Stop. None of 385 T70, D89 and D90 gives a reason for the
+  Stop over a timer. The GM asked for the check in 385 amendment 8.
+- **Rejected**: the question as a way out: the plan review of 385 T70 showed that it passes the quiet turn the guard exists for
+  (`specs/385-approach-checklist/plan-review.json`, "T70-A2 question escape dropped").
 - **Reopens**: a set-down given for a wait on the GM in more than 10 of the last 50 landed tasks (a GUESS).
 
 ## Launches and notices as two sets, or in order (2026-11-21, 451 T65)
@@ -24,19 +25,34 @@
 
 ## The same block again and again (2026-11-23, 451 T171)
 
-- **Weighed**: the block in full at each Stop, against once while its words are unchanged.
-- **Taken**: `said_once`: most of the repeats told the session nothing new. A compaction, a clear or a resume forgets what was said.
+- **Weighed**: the block in full at each Stop, against once in full and then as one line while its words are unchanged.
+- **Taken**: `said_once`, for why.md's reason (about 550 and 150 messages in one session, 451 T171). Each repeat was then one line,
+  `still: <its first 8 words> - unchanged since HH:MM`, and still a refusal; 451 T183 ended the line.
 - **Reopens**: a session that lost the block by another way than those three and was not told again.
 
 ## A block at the Stop, or a check once idle (2026-11-23, 451 T183)
 
 - **Weighed**: the block at each Stop, a cron, a notification hook, and a background Stop hook that can wake the session.
+  For an unchanged block: 451 T171's one line, or silence.
 - **Taken**: `idle_check_says`, `active_silent` and `held_unnamed`. The GM proposed the shape and approved it (451 request.md, 2026-11-23).
-  Replayed on that day's Stops, the session's 69 blocks came to 4, none of them this decision's.
-- **Taken**: an unchanged block is not repeated even as one line, `said_once`.
+  451 T183 measured 23 turns since 14:42 spent only answering Stop blocks.
+- **Taken**: an unchanged block is not said again at all, `said_once`.
 - **Rejected**: the block at the Stop: it fired while the session rightly waited, and under rulings that held new work.
-- **Rejected**: a cron, which always submits a prompt, and a notification hook, which cannot reach the session.
+- **Rejected**: a cron, which always submits a prompt, and a notification hook, which cannot reach the session. Both reasons are
+  451 T183's plan section's, from the hooks reference (`specs/451-time-retro-and-efficiency/archive/plan-done/024-T165-T183.md`,
+  "The idle-check mechanism and its evidence").
+- **Rejected**: 451 T171's one line for an unchanged block. 451 T183 gives no reason for ending it.
 - **Reopens**: a builder's slot that stands free while others run, found to cost more than the turns saved.
+
+## A listed shell whose producer is dead: running, or not (2026-11-23, 451 T193)
+
+- **Weighed**: every entry of the harness's list as running work, as 451 T183 had it, against setting aside a shell or monitor that
+  waits on a dead producer.
+- **Taken**: `active_silent`'s exception, for why.md's reason. 451 T193's line records a builder that waited about an hour on a page
+  session that had already ended, while the idle check stayed silent because a tracked agent counted as running. The line does not
+  record the step from an agent to a listed shell or monitor.
+- **Rejected**: every entry as running: such a wait would keep the check silent with nothing at work behind it.
+- **Reopens**: a wait read as dead whose producer was still at work.
 
 ## Which sessions are checked (2026-12-04, 468 T81 and 470 T110; 2026-12-21, 500 T29)
 
@@ -57,11 +73,31 @@
 - **Taken**: `runner_counted`. The coordinator was told that nothing ran while five of the runner's builders held trees.
 - **Reopens**: a dead builder whose tree and record keep the check silent.
 
+## Silence on any read error, or on some (2026-11-21, 451 T102; 2026-11-23, 451 T183; 2026-11-28, 461 T104)
+
+- **Weighed**: silence on any read error, as 385 D89 had it, against saying the block where the read that failed only chooses or holds
+  back the task it names.
+- **Taken**: `read_error_passes` as the card gives it, in three steps: a wait that cannot be read counts as no wait (451 T102), a ruling
+  log that cannot be read holds nothing (451 T183), and a policy pick that cannot be read is said in the block, before the feature's own
+  next task (461 T104).
+- **Taken**: a missing transcript reads as nothing running, so the block is said. 385 T70's own code did this beside D89's words, and no
+  source gives a reason.
+- **Rejected**: an unreadable pick passed over in silence: 461 T104's plan review found that it turns the enforcement off exactly when
+  the state is broken (`specs/461-landing-lane/archive/plan-review/013-T95-T104.json`, "T104 Decision 6").
+- **Reopens**: a block said over an unreadable hold, wait or pick that sent a session to work it should not have started.
+
 ## What the card takes from the check's code (2026-12-24, 524 T53)
 
 - **Weighed**: a rule here for all that the idle check does, against the rules this decision recorded.
-- **Taken**: the recorded rules alone. The naming of a stalled builder and the block for parked stages were never placed in a decision, and
-  524 T96 is filed to place them.
+- **Taken**: the recorded rules alone. The naming of a stalled builder, the block for parked stages, the repeated looks while
+  work runs and the wake that ends them were never placed in a decision, and 524 T96 is filed to place them.
 - **Reopens**: 524 T96 placing them here.
 - **Measurements**: how often the check spoke
   - `2026-12-24T17-22-54Z`: the firings since 2026-11-23, by kind
+
+## Where the code and the text disagreed at the close-out (524 T53, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `waits` in `readings.rs` (527 T14): `if let Some(at) = until_waits(title)` takes a clock time typed in the task's line as a wait, with no landing behind it.
+- **Taken**: the text stands, as the 451 T102 entry decided, and the code is to follow, filed as 527 T14.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a task whose line only gives a time is passed over by the idle check and the policy's pick until then, with no landing or reason behind the wait.
+- **Reopens**: a task held only by an outside clock time, such as a quota's reset, is named as the next and its start fails because that hour has not come (527 T14).

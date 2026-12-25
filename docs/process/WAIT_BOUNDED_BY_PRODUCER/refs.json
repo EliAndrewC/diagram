@@ -111,6 +111,7 @@
     "docs/process/NO_POLLING/refs.json",
     "docs/process/NO_POLLING/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -550,6 +551,14 @@
     },
     {
       "file": "docs/process/FINISHED_RUN_REPORTED/history.md",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
     {
