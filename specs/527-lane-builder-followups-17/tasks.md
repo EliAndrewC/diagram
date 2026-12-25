@@ -67,3 +67,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T34 [bugfix] [kind: local/tooling] the close-out workflow and make procedure-close class a format finding by different texts: close-out-runner.md's sort compares its WORDS with the previous run's text alone, new_ground in rust/gate/crates/plan_procedure/src/procedure/close.rs with every earlier run's, so words that stood at run 2, were gone at run 3 and came back in a drift entry are new ground to the first, which asks no arbiter, and old to the second, which refuses the record (524 T58, 526 T07: 1 finding of 3); one reading for both
       research: rendering
+- [ ] T36 [detection] [bugfix] [kind: local/tooling] make guard-messages started in the background hangs on a cat until its stdin is /dev/null (522 T53's builder, 2026-12-24): a suite's program reads the caller's stdin where none is given it; the target runs its suites with stdin from /dev/null
+      research: rendering
