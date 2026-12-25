@@ -1,7 +1,6 @@
-// A hand-in waits for its dependency's repair. A hand-in's `done` line names the commits its tree's base held that `origin/main`
-// lacked (`built_on`, written by `make builder-done`; recorded then because the base ref goes when the tree is released), in a
-// file beside the pool's log (`lane_log::built`). Those commits are read, and not the tasks its task line names, because a
-// hand-in can rest on a change its line never named. The hand-in
+// A hand-in waits for its dependency's repair. A hand-in's `done` line says what its tree's base held, by the base's commit or by a list
+// (`lane_log::built`; written by `make builder-done`, because the base ref goes when the tree is released). What the base held is read,
+// and not the tasks its task line names, because a hand-in can rest on a change its line never named. The hand-in
 // waits where one of those commits, X, has been ejected from `staging` by a revert this snapshot holds, the base did not hold that
 // revert too, and no later hand-in of X's tasks (its repair, or work that supersedes it) is on `staging` up to the snapshot's tip, nor
 // the repair of a repair ejected in its turn (`later.rs`).
@@ -146,16 +145,20 @@ fn documents(tree: &Path, change: &str) -> bool {
 // after the dependent, that its revert does not hold and that is not ejected. A dependency with no such repair on the chain (one on `develop` already, or
 // none) names nothing: the prefix holds its repair, or the wait holds the chain. An unreverted red change's own repair is named the
 // same way, the change as its dependent. Each repair is named with the red changes it is fixed on top of ([`Logs::under`]).
+//
+// # Errors
+//
+// A base git could not read.
 pub(super) fn repaired(
     common: &Path,
     tree: &Path,
     chain: &[String],
     pool: &Rows,
     lane: &[Value],
-) -> Vec<Repair> {
+) -> Result<Vec<Repair>, String> {
     let logs = Logs::new(pool, lane);
     let apart = built::rows(common);
-    let (built, ejected) = logs.built(&apart, chain);
+    let (built, ejected) = logs.built(common, &apart, chain)?;
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
     let mut out: Vec<Repair> = unreverted::standing(common, chain, pool, lane)
         .into_iter()
@@ -194,11 +197,15 @@ pub(super) fn repaired(
             }
         }
     }
-    out
+    Ok(out)
 }
 
 // The waits of the chain `develop`..`at`: each unreverted red change whose repair it lacks (`unreverted.rs`), waiting on itself,
 // then each dependent of an ejected change, in the chain's order.
+//
+// # Errors
+//
+// A base git could not read.
 pub(super) fn all(
     common: &Path,
     tree: &Path,
@@ -206,10 +213,10 @@ pub(super) fn all(
     chain: &[String],
     pool: &Rows,
     lane: &[Value],
-) -> Vec<Wait> {
+) -> Result<Vec<Wait>, String> {
     let logs = Logs::new(pool, lane);
     let apart = built::rows(common);
-    let (built, ejected) = logs.built(&apart, chain);
+    let (built, ejected) = logs.built(common, &apart, chain)?;
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
     let mut found: Vec<Wait> = unreverted::standing(common, chain, pool, lane)
         .into_iter()
@@ -251,10 +258,14 @@ pub(super) fn all(
             });
         }
     }
-    found
+    Ok(found)
 }
 
 // The first wait of the chain `develop`..`at`: the one whose cut stands earliest.
+//
+// # Errors
+//
+// A base git could not read.
 pub(super) fn first(
     common: &Path,
     tree: &Path,
@@ -262,9 +273,9 @@ pub(super) fn first(
     chain: &[String],
     pool: &Rows,
     lane: &[Value],
-) -> Option<Wait> {
-    let waits = all(common, tree, at, chain, pool, lane);
-    waits.into_iter().min_by_key(|w| w.cut)
+) -> Result<Option<Wait>, String> {
+    let waits = all(common, tree, at, chain, pool, lane)?;
+    Ok(waits.into_iter().min_by_key(|w| w.cut))
 }
 
 // The commit the snapshot `develop` `d`..`at` is cut to where a hand-in in it waits (`d` itself where nothing before the cut is
@@ -272,7 +283,7 @@ pub(super) fn first(
 //
 // # Errors
 //
-// The `waits` line that could not be written.
+// The `waits` line that could not be written, or a base git could not read: no snapshot runs past a wait that was not asked.
 pub(super) fn cut(
     common: &Path,
     tree: &Path,
@@ -283,7 +294,7 @@ pub(super) fn cut(
     let chain = chain(tree, d, at);
     let pool = crate::log::pool(common);
     let lane = log::read(common);
-    let Some(w) = first(common, tree, at, &chain, &pool, &lane) else {
+    let Some(w) = first(common, tree, at, &chain, &pool, &lane)? else {
         return Ok(None);
     };
     let to = w

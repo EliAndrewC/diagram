@@ -53,6 +53,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/bases.rs", "why": "Its tests hold which hand-ins the correctness tier makes wait by the base their done lines name, and that a base git cannot read is an error; no rule of the tick's speaks of either."},
     {"tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/count.rs", "why": "Its tests hold how long the status line's queued count is kept and when it is made again, a saving of memory in the line's refresh; none of the decision's rules speaks of that count."},
     {"tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs", "why": "which close-out the ranking offers while a paperwork tree closes its conversion out (500 T62); its tick is asserted at the hand-in"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/another.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},

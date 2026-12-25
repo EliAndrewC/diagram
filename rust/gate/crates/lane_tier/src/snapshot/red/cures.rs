@@ -7,13 +7,13 @@
 // things tell it from a change red by itself, which is red both times in the same case: the failing cases of the two runs ([`apart`]),
 // and the shortest prefix that holds the base of every cure it lacks ([`rooted`]), which has neither of the two reds.
 //
-// What a cure was built on is its `built_on` (`lane_log::built`), every commit its base held that main lacked, needed by it or not. So a
+// What a cure was built on is every commit its base held (`lane_log::built`), needed by it or not. So a
 // cure is not left out of a prefix for lacking one of them: that would leave it out of nearly every prefix, and the red it cures would
 // then be charged to the chain's first change. A cure whose line names nothing is taken to need nothing.
 
 use std::path::Path;
 
-use l7r_lane::lane_log::built::{self, built_on};
+use l7r_lane::lane_log::built::{self, bases::Bases, built_on};
 use l7r_lane::lane_log::names;
 use serde_json::Value;
 
@@ -29,25 +29,37 @@ pub(super) struct Cure {
 }
 
 // The chain's `[blocking]` hand-ins that a prefix lacking one runs with, oldest first. What each was built on is read from the logs under
-// `common`.
+// `common`, a base named by its commit asked which of the chain it holds.
+//
+// # Errors
+//
+// A base git could not read.
 pub(super) fn of(
     common: &Path,
     snap: &Snap,
     lane: &[Value],
     hand_ins: &[log::HandIn],
-) -> Vec<Cure> {
+) -> Result<Vec<Cure>, String> {
     let (pool, apart) = (log::pool(common), built::rows(common));
-    crate::snapshot::direct::blocking(snap.tree, snap.s, snap.chain, hand_ins)
-        .into_iter()
-        .filter_map(|(_, commit)| {
-            let at = snap.chain.iter().position(|x| *x == commit)?;
-            ejectable(snap.tree, &commit, lane).then(|| Cure {
-                at,
-                base: base(snap.chain, &built_on(&pool, &apart, &commit)),
-                commit,
+    let found: Vec<(usize, String)> =
+        crate::snapshot::direct::blocking(snap.tree, snap.s, snap.chain, hand_ins)
+            .into_iter()
+            .filter_map(|(_, commit)| {
+                let at = snap.chain.iter().position(|x| *x == commit)?;
+                ejectable(snap.tree, &commit, lane).then_some((at, commit))
             })
+            .collect();
+    let named: Vec<String> = found.iter().map(|(_, c)| c.clone()).collect();
+    let asked: Vec<&str> = snap.chain.iter().map(String::as_str).collect();
+    let bases = Bases::read(common, &pool, &named, &asked)?;
+    Ok(found
+        .into_iter()
+        .map(|(at, commit)| Cure {
+            at,
+            base: base(snap.chain, &built_on(&pool, &apart, &bases, &commit)),
+            commit,
         })
-        .collect()
+        .collect())
 }
 
 // The length of the shortest prefix of `chain` that holds each of the commits `on` the chain has.

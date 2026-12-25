@@ -50,7 +50,8 @@ pub(super) fn blocking(
                 && red::inside(&spans, at).is_empty()
                 && !ran_red(own, &c)
                 && kept::standing(own, &c).is_none()
-                && waits::first(common, tree, &c, &chain[..=at], &pool, &lane).is_none();
+                && waits::first(common, tree, &c, &chain[..=at], &pool, &lane)
+                    .is_ok_and(|w| w.is_none());
             taken.then_some((c, tasks))
         })
 }
