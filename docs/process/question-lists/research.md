@@ -4,19 +4,20 @@ Written on 2026-12-25 (S1101) from the questions the GM signed off on 2026-12-22
 come first. The trial of the first lists (S1092) has not run, so nothing here is tuned by it, and he has not read this page yet. `make task-add` writes its questions
 into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090).
 
-Research is work on the record of history behind the maps: its questions, sources, quotations and translations, and the tools that
-keep them ([types.md](types.md)). The two collections hold no question gathered from research work itself. So this list draws on those
-asked of every type of work, and on the two under other types that name Research. None was made up to fill it. There are eight, and no
-kind of work answers more than six.
+Research is a search of the internet for sources we do not have yet, and nothing else ([types.md](types.md); the GM, 2026-12-25,
+S1578). It is asked the column **A finding**, questions 1, 3, 4 and 5. This list was written when the type also took in work on the
+record we hold and on its tools. That work now has another type, and answers that type's list.
+
+The two collections hold no question gathered from research work itself. So this list draws on those asked of every type of work, and on the two under other types that name Research. None was made up to fill it. There are eight.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
 review nobody asked for. The rules are in [answering.md](answering.md). No question here starts an agent. A bar marked GUESS has not
 been measured.
 
-The three columns are the kinds of work. **A finding** is a new question, or a new answer on a page that stands. **A correction**
-changes words, a quotation or a place in the record, and looks nothing new up. **A tool** is a program, a check or a rule that keeps
-the record. Work of two kinds answers both columns.
+**A finding** is a new question, or a new answer on a page that stands, from a source found by the search. **A correction** and **a
+tool** are no longer sorts of Research, so file no new task under them: a correction is Rule text, and a tool is most often a Check
+([types.md](types.md) says which). The two columns stand for the tasks filed with them before, until S1586 takes them out.
 
 | # | The question | A finding | A correction | A tool |
 |---|---|---|---|---|

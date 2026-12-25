@@ -5,7 +5,8 @@ Written on 2026-12-25 (S1097), at the GM's word that the lists still missing be 
 into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090). The trial of the first two lists (S1092) will tune this one as well.
 
 Rule text is any page someone will act on: a process decision, a guide, the instructions a builder or an agent reads, a checklist, the
-record of the GM's rulings ([types.md](types.md)). These nine questions are for a **new** rule or page, a rule that is **changed**,
+record of the GM's rulings, and what is written in the research record without a new search ([types.md](types.md)).
+These nine questions are for a **new** rule or page, a rule that is **changed**,
 words that are **put right** because they no longer say what holds, and a **standing** page that is being looked at again. They go in
 order: if the second answer is "not needed", the rule is not written, and the rest are not asked.
 
@@ -24,6 +25,10 @@ you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Y
 | 7 | What makes it hold, and what will show that it does? | yes | yes | no | yes |
 | 8 | Is it written down what was chosen, and what was turned down? | yes | yes | no | no |
 | 9 | Who reads it, how often, and is it worth its length? | yes | yes | no | yes |
+
+**A page of the research record**, corrected or written from sources we already hold, is **put right**. Answer 5 sentence by sentence,
+each laid beside the words it quotes, and call a guess a guess. In answer 4, name the notes, drawing pages, pop-ups and code that say the
+old thing, and the number of checks the change sets off (`make record-owed`). Finish it before the first of them is asked for.
 
 **A process decision's own files** are judged against their format by the `process-format` agent when they are converted. Its passing
 verdict, named, answers 5, 6 and 8, which its rules already ask. Where the verdict comes only after the hand-in, name the task that

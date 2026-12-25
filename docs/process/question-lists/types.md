@@ -2,7 +2,9 @@
 
 The GM signed this page off on 2026-12-22 (495 T43; written by 495 T37, 2026-12-19; the shapes added after his first round and moved
 to [shapes.md](shapes.md) after his second, 500 T54, 2026-12-22). No tool reads this file; `make specs-move`
-(498 T12) and what reads or files a task after it (498 T37) have its types and signs copied in `work_type.rs`.
+(498 T12) and what reads or files a task after it (498 T37) have its types and signs copied in `work_type.rs`. Research was given a
+narrower meaning by the GM on 2026-12-25 (S1578), and Rule text took what it lost; the copy in `work_type.rs` still has the old signs
+until S1586 lands.
 
 A **type** says what a piece of work is about, so that the questions worth asking about such work can be kept in one place. There
 are eleven, in two groups. The first eight say what the work touches; the last three say what it does. A task can be of several
@@ -15,8 +17,8 @@ types, and then each type's questions apply to it: making a hook faster is both 
 | **Task handling** | how a task is filed, kept, ranked and given to a builder | 355 |
 | **Check** | a test, or a program that passes or fails the work | 244 |
 | **Review** | a judgment made by an agent, and when one is owed | 233 |
-| **Rule text** | the written rules and guides that people and agents follow | 264 |
-| **Research** | the research record and its sources | 53 |
+| **Rule text** | the written rules and guides that people and agents follow, and what we write in the record without a new search | 264 |
+| **Research** | a search of the internet for sources we do not have | 53, by its older, wider meaning |
 | **Map** | the map and building engine, and what it draws | 16 |
 | **Measurement** | finding a figure, or the tool that finds it | 101 |
 | **Speed-up** | the same result, faster or cheaper | 79 |
@@ -96,23 +98,36 @@ The agents that judge work, what they are given to read, when a review is owed, 
 The process decisions, the guides, the instructions builders read, and the record of the GM's rulings. What counts is that someone
 will act on the words. A comment in code is not this, unless it names a process decision.
 
+Documentation in the research record is here too: a page reworded, joined or corrected, a finding written down from a source we already
+hold, a figure looked up in our own archive. Nothing new is searched for, so it is not Research.
+
 - **Signs**: `docs/process`, `docs/guidance/`, `docs/gm-rulings`, `CLAUDE.md`, `scripts/container/`, `process-format`, the name of a
-  process decision in capitals, and the words "process decision" and "constitution".
+  process decision in capitals, and the words "process decision" and "constitution". In the record: `research/questions/`,
+  `research/sources/`, "page session", a brief named `briefs/c<n>`, where the line asks for no new search.
 - **Examples**:
   - 486 T24: a ruling's page still described the old way a box was ticked.
   - 485 T37: the conversion procedure did not say how to cite a decision in a protected file.
   - 483 T29: four rules on what a process decision must record were written into its format.
+  - 480 T10: two corrections the checks asked for on the page of teapot prices.
+  - 474 T11: two true statements whose footnotes did not quote the line they rest on.
 
 ### Research
 
-Questions, sources, quotations, translations, and the tools that keep them.
+New research alone: a search of the internet for sources we do not have yet. The GM, 2026-12-25: "research tasks should be limited to
+doing new research, i.e. doing internet searches for new academic papers and wikipedia articles, etc. Looking things up in our existing
+corpus shouldn't count as research - that's documentation."
 
-- **Signs**: `research/`, `rust/gate/crates/research`, `rust/gate/crates/record`, `rust/gate/crates/pages`, `quote-check`,
-  `source-reader`, `translation-check`, `translation-owed`, `record-owed`, "page session", a brief named `briefs/c<n>`.
+So these are not Research, and each takes the type it is by:
+
+- Writing in the record from what we hold, or looking something up there: Rule text.
+- A tool of the record or the archive that says whether something is right or was fetched: Check.
+- A check of a page, a quotation, a translation or a claim by an agent, and when one is owed: Review.
+- The program that starts and watches page sessions: Task handling, or Lane from the hand-in on.
+
+- **Signs**: "research pass", "search pass", `research-pass`, "search the web". A path in the record or its tools is no sign.
 - **Examples**:
   - 454 T04: what sea freight cost.
-  - 480 T10: two corrections the checks asked for on the page of teapot prices.
-  - 474 T11: two true statements whose footnotes did not quote the line they rest on.
+  - 417 T29: 247 choices in the map code that nobody had looked up, put through search passes.
 
 ### Map
 

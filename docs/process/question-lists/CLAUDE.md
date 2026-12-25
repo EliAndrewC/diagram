@@ -21,11 +21,11 @@ A list written since then (`speed-ups.md`) says so at its head.
   Written on 2026-12-25 (S1099), after the sign-off: the GM has not read it. It is not 495's `review.md`, named below.
 - `speed-ups.md` - the ten questions for work that only makes something faster or cheaper, and two more where that work is on the maps;
   they took the place of the performance checklist's seven.
-- `research.md` - the eight questions for work on the research record, by the kind of work: a finding, a correction or a tool. Written on
-  2026-12-25 (S1101), after the sign-off: the GM has not read it yet.
+- `research.md` - the questions for new research, a search of the internet for new sources; two of its columns are for older tasks (S1578).
+  Written on 2026-12-25 (S1101), after the sign-off: the GM has not read it yet.
 - `maps.md` - the six questions for work on what the engine draws and on its claims about why, by the kind of change (S1102, not yet seen
   by the GM).
-- `types.md` (as signed) - the eleven types of work and the signs that suggest them: when a task's types are settled.
+- `types.md` (as signed, but for what Research means: the GM, 2026-12-25) - the eleven types of work and the signs that suggest them: when a task's types are settled.
 - `shapes.md` (as signed) - the four shapes of a feature, and how a task gets its feature's shape.
 - `overhaul.md`, `changeover.md` (as signed) - the ten questions of each of those two shapes, answered once for the feature.
 - `questions-1.md`, `questions-2.md`, `questions-2-again.md` (as signed) - every question collected, by type, with its source: when
