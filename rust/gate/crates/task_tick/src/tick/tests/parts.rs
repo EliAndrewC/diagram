@@ -16,7 +16,7 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     let dir = held_repo("built-inside-parts");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
-    let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n\nBuilt here: T05 - the half it absorbed\n\n";
+    let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered, for T05 too\n\nBuilt here: T05 - the half it absorbed\n\n";
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
     let mut plan = format!("# plan\n\n## Task sections\n\n{host}{stub}\n");
     for n in 20..=31 {

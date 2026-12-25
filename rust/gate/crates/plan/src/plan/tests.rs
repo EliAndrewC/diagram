@@ -725,7 +725,10 @@ fn the_door_keeps_only_the_push_s_bypass_record_and_the_tick_s_asks_are_public()
         run(&root, &["door", "active-task", &top]).stdout,
         "[null,\"\"]\n"
     );
-    assert_eq!(super::approach_refusal(&dir, &root, "T05"), None);
+    assert_eq!(
+        super::approach_refusal(&dir, &root, "T05", None, true),
+        None
+    );
     assert_eq!(super::archive_finished(&dir), Vec::<String>::new());
     assert!(!super::section_wording_only("x"));
 }

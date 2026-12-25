@@ -7,7 +7,7 @@ A task's approach is answered in its plan before its tick, and again after a tri
 - `map_work_questioned`: work on a map answers, in the same plan section, the questions of its occasion in
   `docs/process/map-work-checklist.md` too, a line each. No tool asks them, so nothing is refused.
 - `where_section_owed`: every task answers them, but one briefed past review-tier `builder` and one whose procedure replaces the plan
-  review.
+  review. A task built inside another's section is answered for by that section's Approach, which names it.
 
 **Refused**, by `make tick` and `make decide`:
 

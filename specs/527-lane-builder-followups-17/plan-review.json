@@ -1227,6 +1227,69 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T76": {
+   "section_sha256": "1f41d8d9b9d28cfc6c5f6175df838ef5e473966d63904429dac01edd54d8e1c7",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach-host-answers",
+     "summary": "For a task built inside another's section, the host's blocks that name it answer for it, read in plan.md and plan-done.md; without part_a only what a trigger owes is asked",
+     "class": "within",
+     "why": "The task line asks exactly that the host's Approach answer for T<n> before the tick; reading the archive only finds an answer already given."
+    },
+    {
+     "id": "T76-D1",
+     "summary": "The task's name must stand in the Approach's items, outside any Built here: line",
+     "class": "within",
+     "why": "It makes the ask stricter: a stub line saying what was built does not count as an answer."
+    },
+    {
+     "id": "T76-D2",
+     "summary": "make decide asks the same of each Built here: task; an ALSO= host is asked at the tick alone",
+     "class": "within",
+     "why": "The decided text is 'before that task is ticked', and the tick still asks in the ALSO= case; the earlier ask at make decide is additional."
+    },
+    {
+     "id": "T76-D3",
+     "summary": "A host whose procedure replaces the plan review, or one briefed past review-tier builder, owes no part A for the task it built either",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both are the two exceptions where_section_owed already holds, which the task line names as the standing ones; each case taken alone leaves the host owing no part A, so there is no host Approach that could answer for the built-inside task. No third exception is made, and an owed part B is still asked (D4)."
+    },
+    {
+     "id": "T76-D4",
+     "summary": "An owed part B is asked at every review tier and of a procedure's task; a built-inside task's stands in the host's section, naming the task",
+     "class": "within",
+     "why": "It widens the ask to where the decision's trigger_answered applies; placing it in the host's section only says where it is written."
+    },
+    {
+     "id": "T76-D5",
+     "summary": "Every tick asks the Approach and any owed part B, a build half's included; a hand-in that ticks nothing (a build half, or procedure tasks alone) asks nothing early, and the later tick asks in full",
+     "class": "within",
+     "why": "This removes the exception the last round blocked. The decided text binds the ask to the tick; as the plan states it, neither kind of hand-in ticks a task and the tick that follows asks at Section::Owed, so only the moment of an early pass is put off and no task is ticked unasked."
+    },
+    {
+     "id": "Other-sites",
+     "summary": "The approach verb asks one task's own block and takes no host; the built_inside filters in ruled and ruled_for stay",
+     "class": "within",
+     "why": "Neither is a tick: the verb is a query, and the filters choose which tasks a gate's ruling charges, so neither lets a task be ticked unanswered."
+    },
+    {
+     "id": "The-text",
+     "summary": "part-3.md's sentence, the card, why.md, history.md and common-end.md are brought to the decision",
+     "class": "within",
+     "why": "The task line names this sentence, with refusal.rs, as the fix."
+    },
+    {
+     "id": "Built-here-T77",
+     "summary": "T77 is built in the same landing, since both rewrite one match arm",
+     "class": "within",
+     "why": "Grouping only; the Approach items name T77 and answer for it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1694,6 +1757,18 @@
   },
   "### T75 Approach (checklist part A)": {
    "sha256": "303a1c2e5c748e03aeeb4a19e11bf92339510a05c066a9e87f1740923148f9d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T76 (a task built inside another's section was ticked with no Approach answering for it)": {
+   "sha256": "dbdf27d6039918b58888ba8ae88735f54ab2d8e1e2683632ca02a4833a4df915",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (checklist part A)": {
+   "sha256": "a9297c3611d0628a97e6a66fe45376e71575ca3fe236ac23d8d4102686ffa8f2",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4560,6 +4635,140 @@
      "summary": "Which cargo subcommands and make -f forms are read is left to 522 T83 and T88",
      "class": "within",
      "why": "The task line itself places this work beside those two tasks; the forms it names are plain cargo check, already matched, and are refused by this plan."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T76 (a task built inside another's section was ticked with no Approach answering for it)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach-host-blocks",
+     "summary": "With a host, the host's Approach blocks that name the task answer for it, read in plan.md and plan-done.md",
+     "class": "within",
+     "why": "This is what T76's line asks: the host's Approach answers for T<n> before T<n> is ticked. Reading the archive only finds a block already written."
+    },
+    {
+     "id": "Approach-hand-in",
+     "summary": "The tick asks the Approach of every task but a build half's hand-in, whose section is still to be written",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Unlabeled carve-out. T76's line quotes the decision as answered for each task before that task is ticked, and counts only where_section_owed's two exceptions; T76-D3 says those two stand as they are. This is a further one, and the section names no later point at which the hand-in's task is asked. As written, a task can be ticked with no Approach answering for it, the fault T76 exists to close. To clear it: state that the hand-in does not tick the task, or name the later step that refuses it until its Approach (and any owed part B) stands, with its test; or ask at the hand-in too."
+    },
+    {
+     "id": "T76-D1",
+     "summary": "The task's name must stand in the Approach's items, outside any Built here: line; no heading names it",
+     "class": "within",
+     "why": "Says how the host's Approach shows it answers for the task; a Built here: line alone does not count, which is the stricter reading."
+    },
+    {
+     "id": "T76-D2",
+     "summary": "make decide asks the same of each task a Built here: line names; a task handed in under ALSO= is asked at the tick alone",
+     "class": "within",
+     "why": "An added earlier ask. The ALSO= case is still refused at the tick, which is where the decision's words put the requirement."
+    },
+    {
+     "id": "T76-D3",
+     "summary": "A host whose procedure replaces the plan review, or one briefed past review-tier builder, owes no part A for the task it built either",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "T76's line faults a third exception to where_section_owed's two and leaves those two standing. A task built inside has no section of its own, so the section the exceptions are read on is the host's. Each case judged: procedure host, no plan section is owed to carry a part A; host past tier builder, the same standing exception. Ruled on the two exceptions as the section and the task line state them; the decision's card is not in the bundle."
+    },
+    {
+     "id": "T76-D4",
+     "summary": "An owed part B is asked at every review tier and of a procedure's task; a built-inside task's stands in the host's section and names the task",
+     "class": "within",
+     "why": "Widens the ask, dropping nothing; the place of the block is a means."
+    },
+    {
+     "id": "Other-sites",
+     "summary": "The approach verb takes no host, and the two built_inside filters in ruled and ruled_for stay",
+     "class": "within",
+     "why": "The verb is not the tick, and the tick and make decide both ask with the host. The filters are said to choose which tasks a gate's ruling charges, not whether an answer is asked."
+    },
+    {
+     "id": "The-text",
+     "summary": "part-3.md's sentence, the card, why.md, history.md and common-end.md are changed to say the host's Approach answers",
+     "class": "within",
+     "why": "The line names this sentence together with refusal.rs as the fix."
+    },
+    {
+     "id": "Built-here-T77",
+     "summary": "T77 is built in this section, since both rewrite the one match arm",
+     "class": "within",
+     "why": "Grouping only; its effect as stated is asked in T76-D4 and tested by item 9. T77's own line is not in the bundle, so it is judged on this section's words."
+    }
+   ],
+   "tasks": [
+    "T76"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T76 (a task built inside another's section was ticked with no Approach answering for it)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach-host-answers",
+     "summary": "For a task built inside another's section, the host's blocks that name it answer for it, read in plan.md and plan-done.md; without part_a only what a trigger owes is asked",
+     "class": "within",
+     "why": "The task line asks exactly that the host's Approach answer for T<n> before the tick; reading the archive only finds an answer already given."
+    },
+    {
+     "id": "T76-D1",
+     "summary": "The task's name must stand in the Approach's items, outside any Built here: line",
+     "class": "within",
+     "why": "It makes the ask stricter: a stub line saying what was built does not count as an answer."
+    },
+    {
+     "id": "T76-D2",
+     "summary": "make decide asks the same of each Built here: task; an ALSO= host is asked at the tick alone",
+     "class": "within",
+     "why": "The decided text is 'before that task is ticked', and the tick still asks in the ALSO= case; the earlier ask at make decide is additional."
+    },
+    {
+     "id": "T76-D3",
+     "summary": "A host whose procedure replaces the plan review, or one briefed past review-tier builder, owes no part A for the task it built either",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both are the two exceptions where_section_owed already holds, which the task line names as the standing ones; each case taken alone leaves the host owing no part A, so there is no host Approach that could answer for the built-inside task. No third exception is made, and an owed part B is still asked (D4)."
+    },
+    {
+     "id": "T76-D4",
+     "summary": "An owed part B is asked at every review tier and of a procedure's task; a built-inside task's stands in the host's section, naming the task",
+     "class": "within",
+     "why": "It widens the ask to where the decision's trigger_answered applies; placing it in the host's section only says where it is written."
+    },
+    {
+     "id": "T76-D5",
+     "summary": "Every tick asks the Approach and any owed part B, a build half's included; a hand-in that ticks nothing (a build half, or procedure tasks alone) asks nothing early, and the later tick asks in full",
+     "class": "within",
+     "why": "This removes the exception the last round blocked. The decided text binds the ask to the tick; as the plan states it, neither kind of hand-in ticks a task and the tick that follows asks at Section::Owed, so only the moment of an early pass is put off and no task is ticked unasked."
+    },
+    {
+     "id": "Other-sites",
+     "summary": "The approach verb asks one task's own block and takes no host; the built_inside filters in ruled and ruled_for stay",
+     "class": "within",
+     "why": "Neither is a tick: the verb is a query, and the filters choose which tasks a gate's ruling charges, so neither lets a task be ticked unanswered."
+    },
+    {
+     "id": "The-text",
+     "summary": "part-3.md's sentence, the card, why.md, history.md and common-end.md are brought to the decision",
+     "class": "within",
+     "why": "The task line names this sentence, with refusal.rs, as the fix."
+    },
+    {
+     "id": "Built-here-T77",
+     "summary": "T77 is built in the same landing, since both rewrite one match arm",
+     "class": "within",
+     "why": "Grouping only; the Approach items name T77 and answer for it."
     }
    ]
   }

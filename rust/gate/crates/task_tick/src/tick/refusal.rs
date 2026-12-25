@@ -487,8 +487,8 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         note,
         ..
     } = *ask;
-    // a task built inside another's section is judged by its host's: the plan gate is asked of the host, no Approach block of its own is
-    // asked, and [`inside_refusal`] is asked beside the rest
+    // a task built inside another's section is judged by its host's: the plan gate is asked of the host, and the host's Approach, not a
+    // block of its own, must answer for it; [`inside_refusal`] is asked beside the rest
     // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
     let host = l7r_gate_plan::plan::built_inside(dir, task);
     let gated = host.as_ref().map_or(task, |h| h.task.as_str());
@@ -565,10 +565,20 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         l7r_gate_review_owed::reviews::checkpoint::hold(root, None),
         // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
         // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
+        // PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
+        // what a trigger owes is asked at every review tier and of a procedure's task too, part A only where a section is owed; a build
+        // half's hand-in is asked neither
+        if ask.section == Section::Closing {
+            String::new()
+        } else {
+            let inside = host.as_ref().map(|h| h.task.as_str());
+            let part_a = !(later || procedure);
+            l7r_gate_plan::plan::approach_refusal(dir, root, task, inside, part_a)
+                .unwrap_or_default()
+        },
         match &host {
             Some(h) => inside_refusal(ask, h, &text, &plan_text)?,
-            None if later || procedure => String::new(),
-            None => l7r_gate_plan::plan::approach_refusal(dir, root, task).unwrap_or_default(),
+            None => String::new(),
         },
         match &ask.changed {
             Some(changed) => {

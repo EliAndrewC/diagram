@@ -519,7 +519,7 @@ fn a_fix_landing_with_its_task_holds_that_landing_s_first_pass_no_longer() {
 fn absorbed(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
     let dir = held_repo(tag);
     let root = root_of(&dir);
-    let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n\nBuilt here: T05 - the half it absorbed\n\n";
+    let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered, for T05 too\n\nBuilt here: T05 - the half it absorbed\n\n";
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
     let plan = format!("{host}{stub}\n## T06 the task\n\n### T06 Approach (checklist part A)\n\n1. **one** answered\n\n");
     put(&root, "specs/9001-x/plan.md", &plan);
@@ -618,6 +618,69 @@ fn a_task_built_inside_a_host_not_clear_or_with_its_own_section_filled_is_refuse
     assert!(!first(&["T05"])[0].refusal.contains("built inside"));
 }
 
+// Closing with its host, a task's constraints are still questioned: the host's Approach must name it outside the `Built here:` line, in a
+// block that leaves nothing unanswered. Past the builder's review tier no section is owed, and it is not asked.
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
+// Asserts TASK_APPROACH_ANSWERED.answered_before_tick.
+#[test]
+fn a_task_built_inside_a_section_whose_approach_does_not_name_it_is_refused() {
+    let (_dir, root, plan) = absorbed("built-inside-unnamed");
+    let unnamed = plan.replace(", for T05 too", "");
+    put(&root, "specs/9001-x/plan.md", &unnamed);
+    // the host's section is reviewed CLEAR as it stands, so its Approach alone refuses
+    let sec = l7r_base::plan_text::task_sections(&unnamed)
+        .remove("T01")
+        .unwrap();
+    let digest = l7r_base::sha256::hex(sec.as_bytes());
+    let review =
+        serde_json::json!({"tasks": {"T01": {"verdict": "CLEAR", "section_sha256": digest}}});
+    put(&root, "specs/9001-x/plan-review.json", &review.to_string());
+    let refusal = || first_of(&root, &["T01", "T05"]).remove(1).refusal;
+    let said = refusal();
+    assert!(said.contains("T05 is built inside T01's section, whose Approach block does not name T05 - in `### T01 Approach` of 9001-x/plan.md answer part A for T05 too"), "{said}");
+    assert!(!said.contains("CLEAR"), "{said}");
+    crate::tests::at_tier(&root, "develop-to-main");
+    assert_eq!(refusal(), "");
+}
+
+// What a trigger owes a task is asked at every review tier, though its section is not.
+// Asserts TASK_APPROACH_ANSWERED.trigger_answered.
+#[test]
+fn a_part_a_trigger_owes_holds_the_tick_past_the_builder_s_review_tier() {
+    let dir = held_repo("owed-past-tier");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    let tasks = "- [ ] T05 a task of a Decisions list\n- [ ] T06 left open\n";
+    put(&root, "specs/9001-x/tasks.md", tasks);
+    put(&root, "specs/9001-x/plan.md", "# plan\n");
+    let list = "## A. the approach\n\n1. one\n\n## B. when it resists\n\n1. two\n";
+    put(&root, "docs/process/approach-checklist.md", list);
+    crate::tests::at_tier(&root, "develop-to-main");
+    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let asked = |section| {
+        let ids = words(&["T05"]);
+        let all = checks(&root, &d, "n", &ids, false, &env, section);
+        all.unwrap().remove(0).refusal
+    };
+    assert_eq!(asked(Section::Owed), "");
+    let row = serde_json::json!([{"feature": "9001-x", "task": "T05", "trigger": "hour:9001-x@2", "part": "B", "utc": "2026-10-17T21:40:00Z"}]);
+    put(&root, ".git/approach-owed.json", &row.to_string());
+    let said = asked(Section::Owed);
+    let want = "hour:9001-x@2 at 2026-10-17T21:40:00Z owes T05 the checklist's part B";
+    assert!(said.contains(want), "{said}");
+    // a build half's hand-in ticks nothing and is not asked; the tick asks whatever the hand-in was
+    assert_eq!(asked(Section::Closing), "");
+    let ticked = tick(&ask(&root, &d, "T05", "n"), false, true);
+    assert!(
+        ticked.stderr.contains("owes T05 the checklist's part B"),
+        "{}",
+        ticked.stderr
+    );
+    let answered = "# plan\n\n### T05 part B (2026-10-17T21:45Z)\n\n1. the law\n";
+    put(&root, "specs/9001-x/plan.md", answered);
+    assert_eq!(asked(Section::Owed), "");
+}
+
 // A task built inside a host already archived to plan-done.md, with no plan.md left and no stub of its own, closes and nothing is removed;
 // a plan.md that cannot be read as text raises the tick.
 #[test]
@@ -625,7 +688,7 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     let dir = held_repo("built-inside-archived");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
-    let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n\nBuilt here: T05 - the half it absorbed\n\n";
+    let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered, for T05 too\n\nBuilt here: T05 - the half it absorbed\n\n";
     put(&root, "specs/9001-x/plan-done.md", host);
     put(
         &root,

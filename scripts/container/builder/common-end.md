@@ -50,8 +50,8 @@ bar split before the conversion rollout). Every builder reads both.
   2026-12-03 3 of the first 9 verification tasks ended "already built", each costing the session three commands.
 <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->
 - A builder that ABSORBS a filed task T<n> (builds its work inside its own task): at review-tier `builder` it writes `Built here:
-  T<n> - <what was built>` on a line of its own in its own plan section, before its plan review, and leaves T<n>'s stub unfilled
-  (451 T307); past it, it adds `ALSO=T<n>` to `make builder-done` (468 T161). Either way its hand-in ticks T<n> in the same commit
+  T<n> - <what was built>` on a line of its own in its own plan section, names T<n> in the Approach items its constraints touch (527
+  T76), before its plan review, and leaves T<n>'s stub unfilled (451 T307); past it, it adds `ALSO=T<n>` to `make builder-done` (468 T161). Either way its hand-in ticks T<n> in the same commit
   (494 T79): the session owes nothing for it, so FOR THE SESSION does not name it. WHY: without it T<n>'s tick is refused for its
   stub (451 T393, T398, T366, T395, T410), or T<n> stays the pool-idle Stop's pick (470 T115); left to the session, 496 T25 stood
   open for 5 h 26 min on 2026-12-19.

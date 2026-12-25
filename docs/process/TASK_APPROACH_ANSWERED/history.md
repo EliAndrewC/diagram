@@ -155,3 +155,13 @@
 - **Taken**: the text stands, decided before the conversion ("answers every item of its part A for each task before that task is ticked"; "the tick refuses until a block of that part stamped at or after it answers every item. No escape"; "`make tick` refuses a task whose block is missing or short" and "the tick refuses until a block of that part stamped at or after it answers every item"), and the code is to follow, filed as 527 T76, 527 T77.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a reader following this text ticks a task built inside another's section though no Approach answered for it; a wrong write passes: make tick ticks a `Built here:` task whose constraints no Approach block answered; a wrong write passes: make tick ticks a task past tier builder with its part B still in approach-owed.json; `Some(h) => inside_refusal(..)` asks a built-inside task for no Approach, and `None if later || procedure => String::new()` drops an owed part B with part A.
 - **Reopens**: hosts' reviews are found to have questioned every constraint of each `Built here:` task, though the host's Approach never named that task (527 T76); tasks built inside a host's section are found, case after case, to rest on no constraint that the host's own Approach had not already traced (527 T77); part B answers written past tier builder after an `hour:` or `red-gate@` ruling are found to change no approach that the tier's batched review had not already changed (527 T77); tasks ticked through these arms with a part B owed, or no Approach naming them, are found never to have needed rework for a constraint nobody had traced (527 T77).
+
+## 2026-12-25: the host's Approach answers by name, and an owed part is asked at every tier (527 T76, 527 T77)
+
+- **Weighed**: how a section's Approach shows that it answers for a task built inside it: a heading listing both, the task's name in the
+  block's items, or the section's CLEAR alone.
+- **Taken**: `where_section_owed`: the name in the items, asked by `make decide` and the tick. `trigger_answered`: what a trigger owes is
+  asked past review-tier `builder` and of a procedure's task too.
+- **Rejected**: the heading: it fills the task's stub, and the tick refuses a filled one.
+- **Rejected**: the CLEAR alone: the review may never have been told that the task had constraints of its own.
+- **Reopens**: Approaches are found to name the tasks built inside them in a word, their constraints questioned nowhere.

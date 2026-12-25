@@ -181,3 +181,25 @@ fn a_bundle_s_approach_block_answers_for_each_task() {
     let missing = super::super::approach::refusal(&dir, &root, "T08").unwrap_or_default();
     assert!(missing.contains("no `### T08 Approach` block"), "{missing}");
 }
+
+// `make decide` asks a section's Approach of each task it says was built inside it, as the tick does, so the review reads it whole.
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
+#[test]
+fn decide_asks_the_approach_for_each_task_built_inside_the_section() {
+    let line = "Built here: T08 - the lane\n\n### T05, T06, T07 Approach";
+    let plan = BUNDLE
+        .replace("### T05, T06, T07 Approach", line)
+        .replace("\n### T08 the next\n\n- a lane\n", "");
+    let (root, dir) = bundle_feature(&plan);
+    std::fs::create_dir_all(root.join("docs/process")).unwrap();
+    let list = "# Checklist\n\n## A. At task start\n\n1. **The goal.** x\n";
+    std::fs::write(root.join("docs/process/approach-checklist.md"), list).unwrap();
+    let refused = run(&root, &["decide", "375", "T05,T06,T07"]);
+    assert_eq!(refused.code, 2, "{}", refused.stdout);
+    let said = "T08 is built inside T05's section, whose Approach block does not name T08";
+    assert!(refused.stderr.contains(said), "{}", refused.stderr);
+    let named = plan.replace("T07: the gate.", "T07: the gate; T08: the lane.");
+    std::fs::write(dir.join("plan.md"), named).unwrap();
+    let decided = run(&root, &["decide", "375", "T05,T06,T07"]);
+    assert_eq!(decided.code, 0, "{}", decided.stderr);
+}

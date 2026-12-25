@@ -187,17 +187,48 @@ pub(super) fn future_refusal(plan: &str, now: Option<&str>) -> Option<String> {
     Some(format!("stamped after the clock ({}Z): {} - stamp a part B with the time it is written (feature 385 T50)", clock.chars().take(16).collect::<String>(), ahead.join("; ")))
 }
 
+// Whose blocks answer for `task`: its own, or, where it is built inside `host`'s section, those of the host's that name it outside a
+// `Built here:` line - a heading naming it would fill the stub its tick removes, and that line says what was built, not what it stands on.
+#[derive(Clone, Copy)]
+struct Whose<'a> {
+    task: &'a str,
+    host: Option<&'a str>,
+}
+
+impl Whose<'_> {
+    // The task whose section holds the blocks.
+    fn home(&self) -> &str {
+        self.host.unwrap_or(self.task)
+    }
+
+    // Whether a block of the home's answers for the task.
+    // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
+    fn answered_by(&self, body: &str) -> bool {
+        self.host.is_none() || {
+            let built: Vec<usize> = super::inside::named(body).iter().map(|n| n.0).collect();
+            let name = re(&format!(r"\b{}\b", fancy_regex::escape(self.task)));
+            let mut at = 0;
+            body.split_inclusive('\n').any(|line| {
+                let start = at;
+                at += line.len();
+                !built.contains(&start) && name.is_match(line).unwrap_or(false)
+            })
+        }
+    }
+}
+
 // (a block exists, the items the most complete block stamped at or after `since` leaves unanswered): every one of `items`, and
 // each of `asked` the block writes but leaves empty.
 fn best(
     plan: &str,
-    task: &str,
+    whose: Whose<'_>,
     part: &str,
     (items, asked): (&[u32], &[u32]),
     since: Option<i64>,
 ) -> (bool, Vec<u32>) {
-    let found: Vec<Vec<u32>> = task_blocks(plan, task, part)
+    let found: Vec<Vec<u32>> = task_blocks(plan, whose.home(), part)
         .iter()
+        .filter(|(_, b)| whose.answered_by(b))
         .filter(|(h, _)| since.is_none_or(|s| parse_utc(h).is_some_and(|t| t >= s)))
         .map(|(_, b)| {
             let mut left = unanswered(b, items);
@@ -332,15 +363,64 @@ pub(super) fn apart(plan: &str, tasks: &[String]) -> Option<String> {
 // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
 // PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
 pub(super) fn refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String> {
+    refusal_of(spec_dir, root, task, None, true)
+}
+
+// [`refusal`] of `task`, built inside `host`'s section where one is given: the host's blocks that name it answer for it. Without
+// `part_a`, where no section is owed (past review-tier `builder`, or a procedure in the plan review's place), only what a trigger owes is
+// asked.
+// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
+// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
+pub(super) fn refusal_of(
+    spec_dir: &Path,
+    root: &Path,
+    task: &str,
+    host: Option<&str>,
+    part_a: bool,
+) -> Option<String> {
     let text = super::once::text(&spec_dir.join("plan.md"));
     let path = checklist(root)?;
     if let Some(ahead) = future_refusal(&text, None) {
         return Some(ahead);
     }
     let lines = std::fs::read_to_string(path).unwrap_or_default();
-    let (items, asked) = split_items(&lines, "A");
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-    let (exists, missing) = best(&text, task, "A", (&items, &asked), None);
+    // A bundle's part B stands with its first task's sections, which that task's tick may archive before the others', as a host's tick
+    // does its Approach.
+    let done = super::once::plan_done(spec_dir);
+    let both = format!("{text}\n{done}");
+    let whose = Whose { task, host };
+    if part_a {
+        let part_a_text = if host.is_some() { &both } else { &text };
+        if let Some(why) = part_a_refusal(part_a_text, &lines, whose, &name) {
+            return Some(why);
+        }
+    }
+    for row in owed_entries(root) {
+        if row["feature"] != *name || row["task"] != task {
+            continue;
+        }
+        if let Some(why) = owed_refusal(&both, &lines, whose, &row) {
+            return Some(why);
+        }
+    }
+    None
+}
+
+// Why no block of `text` answers the checklist's part A for the task, or None.
+// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
+fn part_a_refusal(text: &str, lines: &str, whose: Whose<'_>, name: &str) -> Option<String> {
+    let (items, asked) = split_items(lines, "A");
+    let task = whose.task;
+    let (exists, missing) = best(text, whose, "A", (&items, &asked), None);
+    if let Some(host) = whose.host.filter(|_| !exists || !missing.is_empty()) {
+        let what = if exists {
+            format!("leaves part A item(s) {} unanswered", joined(&missing))
+        } else {
+            format!("does not name {task}")
+        };
+        return Some(format!("{task} is built inside {host}'s section, whose Approach block {what} - in `### {host} Approach` of {name}/plan.md answer part A for {task} too, naming it in the items its own constraints touch"));
+    }
     if !exists {
         return Some(format!("{task} has no `### {task} Approach` block in {name}/plan.md - answer every item of the checklist's part A ({}) before it is ticked (feature 385 D8)", joined(&items)));
     }
@@ -350,36 +430,33 @@ pub(super) fn refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String
             joined(&missing)
         ));
     }
-    // A bundle's part B stands with its first task's sections, which that task's tick may archive before the others'.
-    let done = super::once::plan_done(spec_dir);
-    let both = format!("{text}\n{done}");
-    for row in owed_entries(root) {
-        if row["feature"] != *name || row["task"] != task {
-            continue;
-        }
-        let part = row["part"]
-            .as_str()
-            .filter(|p| !p.is_empty())
-            .unwrap_or("B");
-        let utc = row["utc"].as_str().unwrap_or("None");
-        let (owed, asked) = split_items(&lines, part);
-        let (exists, missing) = best(
-            &both,
-            task,
-            part,
-            (&owed, &asked),
-            parse_utc(&minute_of(utc)),
-        );
-        if !exists || !missing.is_empty() {
-            let what = if exists {
-                format!("item(s) {} unanswered", joined(&missing))
-            } else {
-                "no block stamped after it".to_owned()
-            };
-            return Some(format!("{} at {utc} owes {task} the checklist's {}: {what} - add `### {task} {} (<UTC>)` stamped at or after it, directly after {task}'s other sections (feature 385 D9; {PLACE})", row["trigger"].as_str().unwrap_or("None"), part_title(part), heads(part)));
-        }
-    }
     None
+}
+
+// Why no block of `text` answers what `row`'s trigger owes the task, or None.
+// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
+fn owed_refusal(text: &str, lines: &str, whose: Whose<'_>, row: &Value) -> Option<String> {
+    let part = row["part"]
+        .as_str()
+        .filter(|p| !p.is_empty())
+        .unwrap_or("B");
+    let utc = row["utc"].as_str().unwrap_or("None");
+    let (owed, asked) = split_items(lines, part);
+    let since = parse_utc(&minute_of(utc));
+    let (exists, missing) = best(text, whose, part, (&owed, &asked), since);
+    if exists && missing.is_empty() {
+        return None;
+    }
+    let what = if exists {
+        format!("item(s) {} unanswered", joined(&missing))
+    } else {
+        "no block stamped after it".to_owned()
+    };
+    let (task, home) = (whose.task, whose.home());
+    let naming = whose
+        .host
+        .map_or_else(String::new, |_| format!(", naming {task} in its items"));
+    Some(format!("{} at {utc} owes {task} the checklist's {}: {what} - add `### {home} {} (<UTC>)` stamped at or after it{naming}, directly after {home}'s other sections (feature 385 D9; {PLACE})", row["trigger"].as_str().unwrap_or("None"), part_title(part), heads(part)))
 }
 
 // When a task of the feature at `dir` was last ticked, in seconds, wherever the feature stood then; 0 where none was.

@@ -59,6 +59,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.beside_its_task"
     },
     {
@@ -68,6 +72,18 @@
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
@@ -127,7 +143,23 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
@@ -144,6 +176,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
@@ -522,6 +558,10 @@
       "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
       "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
     },
@@ -562,6 +602,10 @@
       "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
       "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
     },
@@ -600,6 +644,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
       "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
@@ -626,6 +674,10 @@
       "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/tests/bundle.rs",
+      "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/set_down.rs",
       "rule": "TASK_APPROACH_ANSWERED.set_down_waits_ruling"
     },
@@ -639,7 +691,19 @@
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_answered"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
       "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_answered"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests.rs",

@@ -9,7 +9,7 @@ use serde_json::json;
 use super::super::tests::{git, repo};
 use super::{
     apart, best, future_refusal, future_stamps, in_flight, owe, owe_all, owed_entries, parse_utc,
-    part_items, refusal, ruled, ruled_for, split_items, unanswered,
+    part_items, refusal, refusal_of, ruled, ruled_for, split_items, unanswered, Whose,
 };
 
 const CHECKLIST: &str = "# Checklist\n\n## A. At task start\n\n1. **The goal.** x\n2. **The constraints.** y\n3. **Where from.** z\n\n## B. When the work resists\n\n1. **What refuses.** a\n2. **Again.** b\n\n## C. Habits\n\n1. **Edit once.** c\n";
@@ -41,6 +41,11 @@ fn feature() -> (l7r_base::tempdir::TempDir, PathBuf) {
     )
     .unwrap();
     (root, dir)
+}
+
+// A task answered for by its own blocks.
+fn own(task: &str) -> Whose<'_> {
+    Whose { task, host: None }
 }
 
 fn why(dir: &Path, root: &Path, task: &str) -> String {
@@ -136,6 +141,52 @@ fn a_trigger_owes_a_block_stamped_after_it() {
         Some("2026-10-17T22:00:00Z")
     )
     .contains("Approach (re-answered 2026-10-17T22:00Z)"));
+}
+
+// A task built inside a host's section is answered for by the host's blocks that name it, wherever the host's section stands; the
+// `Built here:` line inside a block is no answer. Part B is asked of the same section, part A put off or not.
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
+// Asserts TASK_APPROACH_ANSWERED.trigger_answered.
+#[test]
+fn a_host_s_blocks_answer_for_a_task_built_inside_it_only_where_they_name_it() {
+    let (root, dir) = feature();
+    let asked =
+        |part_a: bool| refusal_of(&dir, &root, "T03", Some("T01"), part_a).unwrap_or_default();
+    let write = |name: &str, text: &str| std::fs::write(dir.join(name), text).unwrap();
+    let line = PLAN.replacen(
+        "3. **Where from.** R.\n",
+        "3. **Where from.** R.\n\nBuilt here: T03 - its lane\n",
+        1,
+    );
+    write("plan.md", &line);
+    let said = asked(true);
+    let want = "T03 is built inside T01's section, whose Approach block does not name T03";
+    assert!(said.contains(want), "{said}");
+    assert_eq!(asked(false), "");
+    let named = line.replacen("the law.", "the law; T03: the lane's.", 1);
+    write("plan.md", &named);
+    assert_eq!(asked(true), "");
+    write("plan.md", &named.replacen("3. **Where from.** R.\n", "", 1));
+    let said = asked(true);
+    let want = "whose Approach block leaves part A item(s) 3 unanswered";
+    assert!(said.contains(want), "{said}");
+    // the host's section archived by its own tick
+    write("plan.md", "# Plan\n");
+    write("plan-done.md", &named);
+    assert_eq!(asked(true), "");
+    // a part B owed: by a block of the host's that names it
+    let at = Some("2026-10-17T21:40:00Z");
+    owe(&root, "999-x", "T03", "hour:999-x@2", "B", at);
+    let said = asked(false);
+    assert!(said.contains("no block stamped after it - add `### T01 part B (<UTC>)` stamped at or after it, naming T03 in its items, directly after T01's other sections"), "{said}");
+    let part_b = "# Plan\n\n### T01 part B (2026-10-17T21:45Z)\n\n1. the lane law\n2. R, checked\n";
+    write("plan.md", part_b);
+    assert!(asked(true).contains("no block stamped after it"));
+    write(
+        "plan.md",
+        &part_b.replacen("the lane law", "T03: the lane law", 1),
+    );
+    assert_eq!(asked(true), "");
 }
 
 // Asserts TASK_APPROACH_ANSWERED.trigger_owes.
@@ -272,10 +323,13 @@ fn item_12_is_owed_only_by_a_section_that_writes_it() {
 fn the_most_complete_block_counts() {
     let plan = "### T01 Approach\n\n1. a\n\n### T01 Approach\n\n1. a\n2. b\n";
     assert_eq!(
-        best(plan, "T01", "A", (&[1, 2, 3], &[]), None),
+        best(plan, own("T01"), "A", (&[1, 2, 3], &[]), None),
         (true, vec![3])
     );
-    assert_eq!(best(plan, "T09", "A", (&[1], &[]), None), (false, vec![1]));
+    assert_eq!(
+        best(plan, own("T09"), "A", (&[1], &[]), None),
+        (false, vec![1])
+    );
 }
 
 // Asserts TASK_APPROACH_ANSWERED.every_task_in_flight.

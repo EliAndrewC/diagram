@@ -182,6 +182,8 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     // the work touches the naming file and carries the refs.json out of date
     put(&w.tree, "docs/named.md", "under FLOW_RULE, again\n");
     put(&w.tree, refs, &base.replace("named.md", "stale.md"));
+    let list = "## A. At task start\n\n1. one\n";
+    put(&w.tree, "docs/process/approach-checklist.md", list);
     let stub = l7r_gate_plan::plan::template::stubs("T02")[1].clone();
     let plan = format!("# Plan - feature 900, the flow test's feature\n\n## T01 the flow's first task\n\nBuilt here: T02 - the same work, which it absorbed\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n\n{stub}");
     put(&w.tree, &format!("{SPEC}/plan.md"), &plan);
@@ -198,8 +200,16 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     // a refused hand-in logs no line of the usage log
     let usage = || std::fs::read_to_string(w.common.join("l7r-events/usage/usage.jsonl"));
     assert!(usage().is_err());
-    // answered: the review recorded
+    // the review recorded, but the host's Approach names no T02: refused still, for T02 alone
     let record = format!("{SPEC}/plan-review.json");
+    put(&w.tree, &record, &format!("{}\n", reviewed(&plan, "CLEAR")));
+    let unnamed = w.hand_in();
+    assert_eq!(unnamed.code, 2, "{}\n{}", unnamed.stdout, unnamed.stderr);
+    let why = "T02 is built inside T01's section, whose Approach block does not name T02";
+    assert!(unnamed.stderr.contains(why), "{}", unnamed.stderr);
+    // answered: it names T02, and is reviewed again
+    let plan = plan.replace("**one** answered", "**one** answered, for T02 too");
+    put(&w.tree, &format!("{SPEC}/plan.md"), &plan);
     put(&w.tree, &record, &format!("{}\n", reviewed(&plan, "CLEAR")));
     handed(&w.hand_in());
     // its own line, unknown where no home is set, the hand-in standing all the same

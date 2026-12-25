@@ -300,6 +300,14 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         .iter()
         .filter_map(|t| approach::refusal(&dir, &top, t))
         .collect();
+    // each task the section says was built inside it, asked here so that the review reads a section already whole
+    // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
+    checklist.extend(
+        inside::named(&section)
+            .iter()
+            .filter(|(_, t, _)| !members.contains(t))
+            .filter_map(|(_, t, _)| approach::refusal_of(&dir, &top, t, Some(&lead), true)),
+    );
     checklist.extend(approach::apart(&plan, &members));
     let shown = members.join(", ");
     checklist.extend(checklist::refusal(&top, &dir, &section, &shown));
@@ -589,10 +597,19 @@ fn door(words: &[String]) -> crate::Reply {
     }
 }
 
-// Why `make tick` may not tick `task` for its approach, or None.
+// Why `make tick` may not tick `task` for its approach, or None: `host` the task whose section it is built inside, whose Approach answers
+// for it; `part_a` false where no section is owed, so that only what a trigger owes is asked.
+// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
+// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
 #[must_use]
-pub fn approach_refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String> {
-    approach::refusal(spec_dir, root, task)
+pub fn approach_refusal(
+    spec_dir: &Path,
+    root: &Path,
+    task: &str,
+    host: Option<&str>,
+    part_a: bool,
+) -> Option<String> {
+    approach::refusal_of(spec_dir, root, task, host, part_a)
 }
 
 // The plan's finished sections moved to plan-done.md; the task ids moved.

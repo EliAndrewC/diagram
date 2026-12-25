@@ -16,8 +16,9 @@ can make the session ask in time where each constraint comes from, and whether i
   - a task whose procedure replaces the plan review: it is held on its close-out.
 
   A build half's hand-in is not asked, since its section is its closing half's to write and the unfilled stub would always refuse it; the
-  tick still asks. The code falls short of this rule in one place, a fault that is filed: it ticks a task built inside another's
-  section (`Built here:`) without asking that the section's Approach answers for it.
+  tick still asks. A task built inside another's section (`Built here:`) is no third: that section's Approach answers for it, and must
+  name it, since a constraint of its own is otherwise never questioned. A heading naming it would fill the stub its tick removes, so
+  the name stands in the items.
 - **`answered_before_tick`: the tick is where a task without its answers can still be stopped.** It names the missing numbers. `make decide`
   asks the same, so the review reads a section already whole. Whether an answer is a good one is the reviewer's to judge: the check reads
   the number at the start of a line and no more. Of several blocks the most complete counts. Instead of an escape, write the lines.
@@ -27,7 +28,7 @@ can make the session ask in time where each constraint comes from, and whether i
   carries minutes, so the trigger's seconds are left out of the comparison; one stamped a minute earlier is still refused. A bundle's
   answer is read in the plan's archive too, where the first task's tick may have moved it before the others are ticked. What is owed is
   kept in the repository's common git directory: a task is built in one tree and landed from another. The rule holds at every review
-  tier. The code does not ask it past review-tier `builder`, a fault that is filed.
+  tier, and for a task under a procedure: they owe no plan section, but work that resisted them resisted all the same.
 - **`stamp_not_ahead`: a stamp typed ahead of the clock would pass as written after a trigger that had not yet come.** Any task's block
   of the plan is read, to the minute. Instead, stamp the block with the time it is written.
 - **`beside_its_task`: a section added at the plan's end can stop a merge that no later edit can mend.** Only the tasks being

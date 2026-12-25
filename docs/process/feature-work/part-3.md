@@ -60,8 +60,9 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   is its unfilled stub (or none) and the host's plan review therefore rules on. The host's hand-in (`make builder-done`) then
   ticks T<n> in its one commit (494 T79) with ` built inside T<host>` appended to its box, removes its stub and writes a
   `TaskBuiltInside` event line; one left open under a ticked host is a line of `make owed`, and `make tick` ticks it. T<n> is
-  judged by the host's plan gate and its current CLEAR verdict, not an Approach block of its own. Refused at the tick: its own
-  section filled in, the host's section not CLEAR, the host neither in the hand-in nor ticked. `make task-withdraw` still refuses
+  judged by the host's plan gate, its current CLEAR verdict and its Approach, which answers part A for T<n> too and names it in the
+  items its own constraints touch. Refused at the tick: its own section filled in, the host's section not CLEAR, the host's Approach
+  not naming T<n> or leaving an item unanswered (`make decide` asks this too), the host neither in the hand-in nor ticked. `make task-withdraw` still refuses
   a task whose code is carried; `make builder-done ALREADY_BUILT=` closes one whose commit is on `staging`, its box naming the commit (ticked with its section kept where that is filled in),
   unless the newest such commit leaves the task open (`Leaves open:`) (519 T37); a task moved from another
   feature is asked under each id it had before too, by `specs/task-map.tsv` (493 T52).
