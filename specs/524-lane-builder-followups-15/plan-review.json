@@ -959,6 +959,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T66 (the lane's direct route pushes a blocking hand-in to main with no audit entry asked, left by 523 T09)": {
+   "sha256": "37e83f7cea6472070dec1bffec3a5ba910bf1495dcc9b6021e40b1a026d1c955",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "f6c957519203877af134107f620672715eff6f802fa26af9157ce248eae68646",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1854,6 +1866,76 @@
      "summary": "measure_hooks.rs, the other writer of an empty detail, is left as it is because its row carries the command it judged",
      "class": "within",
      "why": "The task names the audit register's record() alone, and a row that carries its command can be judged."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T66 (the lane's direct route pushes a blocking hand-in to main with no audit entry asked, left by 523 T09)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T66-1",
+     "summary": "The direct route asks the audit register's delta check of what main would take, from origin/main as fetched, before its push",
+     "class": "within",
+     "why": "It is what the task line asks, at the place it names."
+    },
+    {
+     "id": "T66-2",
+     "summary": "A refusal pushes nothing; the direct line's why gives the first finding and the change is left to the develop-to-main batch",
+     "class": "within",
+     "why": "Asking before the push means a refusal stops it. Only refused work waits, the batch asks the same check, and the plan states that cost."
+    },
+    {
+     "id": "T66-3",
+     "summary": "Both roads are asked: develop's whole tip and the pick of the blocking changes, the tier's tree brought to the commit first",
+     "class": "within",
+     "why": "Covers every way the route reaches main; nothing is carved out."
+    },
+    {
+     "id": "T66-4",
+     "summary": "Reuses land_filing's file_staged::register::refusals, made public, which spares work staying under specs/",
+     "class": "within",
+     "why": "The check filings already use, with the scope it already has. Work wholly under specs/ adds no mechanism's code, so the task's leak is still closed."
+    },
+    {
+     "id": "T66-5",
+     "summary": "Where git fails and the check cannot be asked, nothing is pushed and why says so",
+     "class": "within",
+     "why": "The strict reading: no push goes unasked, and the batch asks again."
+    },
+    {
+     "id": "T66-6",
+     "summary": "alone.rs and filings.rs, the other callers of direct::push, are left unchanged",
+     "class": "within",
+     "why": "The task names the direct route alone, and the plan gives where each other caller is already asked; no known leak is left."
+    },
+    {
+     "id": "T66-7",
+     "summary": "The hand-in and the builder's checks go on asking nothing",
+     "class": "within",
+     "why": "Keeps 516 T01 as it stands; the task asks for the check at the route, not back in the hand-in."
+    },
+    {
+     "id": "T66-8",
+     "summary": "The decision's card, why.md and history.md are updated; COVERAGE_FLOOR_FULL.direct_route_unasked is unchanged",
+     "class": "within",
+     "why": "Records the fix where the rule lives; the coverage rule is a different subject the task does not touch."
+    },
+    {
+     "id": "T66-9",
+     "summary": "Tests: an agent file with no entry is refused by each road, red on the old code first; one with its entry goes; the lane flow test gets the refused case",
+     "class": "within",
+     "why": "Shows the check refuses bad work and passes good work, on both roads."
+    },
+    {
+     "id": "T66-10",
+     "summary": "Whether any of the past direct pushes carried a mechanism with no entry was not looked at",
+     "class": "within",
+     "why": "Said openly; the task line itself says found by reading, not seen to happen, and asks for no sweep of past pushes."
     }
    ]
   }

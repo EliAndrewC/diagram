@@ -616,3 +616,40 @@ fn a_box_the_snapshot_holds_and_a_filing_archived_meanwhile_is_promoted_in_the_a
     assert!(w.ticked_at(DEVELOP, "T03"));
     assert_eq!(w.tasks_at(DEVELOP).matches("T03 the flow's").count(), 1);
 }
+
+// A `[blocking]` HAND-IN WITH A MECHANISM NO AUDIT ENTRY NAMES: promoted onto `develop`, and not offered to main by the direct route, which
+// asks the audit register first; with its entry in, the route comes to its push (this world's refuses every one).
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing.
+#[test]
+fn a_blocking_hand_in_with_no_audit_entry_is_promoted_and_kept_off_main() {
+    let w = World::new("flow-direct-audit");
+    let lane = w.lane();
+    let blocking = |task: &str, file: &str, text: &str| {
+        git(&lane, &["checkout", "-q", "--detach", STAGING]);
+        // T01's line stays beside T02's, so that the route still reads it as blocking
+        let path = "specs/901-b/tasks.md";
+        let held = std::fs::read_to_string(lane.join(path)).unwrap_or_default();
+        let tasks = format!("{held}- [x] {task} [blocking] the lane is broken\n");
+        l7r_gate_core::ci::fixtures::put(&lane, path, &tasks);
+        l7r_gate_core::ci::fixtures::put(&lane, file, text);
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", &format!("901 {task}: the work")]);
+        git(&lane, &["update-ref", STAGING, "HEAD"]);
+        let done = serde_json::json!({"utc": "2026-12-25T00:00:00Z", "event": "done", "tree": "t",
+            "detail": format!("901 {task}"), "commit": git(&lane, &["rev-parse", "HEAD"]), "handed_in": true});
+        let log = w.common.join(l7r_base::names::POOL_LOG);
+        let text = std::fs::read_to_string(&log).unwrap_or_default();
+        std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+        assert!(w.promote_by(&|_, _| 0));
+        assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+        let lines = crate::log::read(&w.common).to_vec();
+        let direct = lines.iter().rfind(|l| l["event"] == "direct").unwrap();
+        assert_eq!(direct["pushed"], false);
+        direct["why"].as_str().unwrap().to_owned()
+    };
+    let why = blocking("T01", ".claude/agents/new-check.md", "a\n");
+    assert!(why.contains("new-check") && why.contains("audit"), "{why}");
+    let entry = "---\nkind: adopted\ntitle: t\nfor: f\nmeasured: 2026-12-18\nmeasurement: m\ncommand: c\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: never\ncadence-days: 7\ncovers: .claude/agents/new-check.md\n---\nWhy.\n";
+    let why = blocking("T02", "docs/process/audits/new-check.md", entry);
+    assert!(why.contains("the flow test pushes nothing"), "{why}");
+}

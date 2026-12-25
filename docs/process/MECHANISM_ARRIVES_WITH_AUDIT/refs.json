@@ -122,6 +122,10 @@
       "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
     }
@@ -152,6 +156,9 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/register.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+    "rust/gate/crates/lane/src/flow/tests/promotion.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/direct/audited.rs",
     "scripts/gates/static-run.sh"
   ],
   "names": [
@@ -260,6 +267,10 @@
       "name": "524 T62"
     },
     {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "524 T66"
+    },
+    {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/checks/src/checks/audit_register.rs"
     },
@@ -282,6 +293,18 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/lane/src/flow/tests/promotion.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/direct.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/CLAUDE.md",
@@ -512,6 +535,18 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/promotion.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/audited.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
     },
     {
       "file": "scripts/gates/static-run.sh",

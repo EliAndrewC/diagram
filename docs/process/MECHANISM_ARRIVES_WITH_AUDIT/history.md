@@ -136,3 +136,13 @@
   them together, so one moved between files adds nothing. Both standing phases are covered by the landing phases' entry.
 - **Rejected**: naming the two other files beside the first, since the next phase can be written in a fourth.
 - **Reopens**: a phase is named through a constant or a variable, which the reader takes no name from.
+
+## 2026-12-25: asked on the direct road to main (524 T66)
+
+- **Weighed**: the fault 523 T09 left with no task: since 516 T01 the hand-in asks nothing, and blocking work is pushed to main with no
+  landing. The route was in use, 36 pushes in the lane's log by this date; none was looked at for a missing entry.
+- **Taken**: `asked_at_landing` holds on that road too, asked of what main would take, against main as just fetched. A refusal leaves
+  the work to the batch, as a change that does not apply to main is left.
+- **Rejected**: asking it in the hand-in again, which 516 T01 took out. Sending the work back at once: the batch does that already, and
+  the entry may stand in a change the batch carries beside it.
+- **Reopens**: blocking work is held off main by an entry somebody else left malformed.

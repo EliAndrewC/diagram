@@ -51,8 +51,8 @@ which the same check prints; its escape opens both.
 
 - `asked_at_landing`: a builder's checks and the hand-in run only what needs a builder's answer at once, and this waits for the landing,
   where work leaves `develop`. `make builder-checks BUILDER_AUDIT_REGISTER=1` asks it early. The cost is that a missing entry can stop
-  a whole batch. One road to main asks nothing, a fault of the code: work tagged as blocking all other work is pushed straight to main
-  after the correctness tests alone.
+  a whole batch. Work tagged as blocking all other work goes straight to main, past the landing, so the lane asks it of exactly what
+  main would take, just before that push. Work refused there is not sent back: it waits for the batch, where the landing asks again.
 - `filing_asked`: a session's filing passes no builder and no review, so what it adds unnamed would stop a batch none of whose work was
   at fault. A filing under `specs/` alone is not asked: nothing there is a mechanism or an entry, and an entry someone else left
   malformed must not stop a task being filed. Where the filing also moves `develop`, one that touches an entry or a saved measurement is

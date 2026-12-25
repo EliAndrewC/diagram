@@ -984,7 +984,7 @@ mod own_passes;
 mod pages;
 mod plan_rows;
 pub use plan_rows::file_rows;
-mod register;
+pub mod register;
 mod replay;
 mod rolled;
 mod sections;
