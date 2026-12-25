@@ -147,6 +147,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_EVENTS_LOGGED.md",
     "docs/records/review-ledger/2026-12-108.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/measure_where/src/measure/events.rs",
     "rust/gate/crates/measure_where/src/measure/events/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",

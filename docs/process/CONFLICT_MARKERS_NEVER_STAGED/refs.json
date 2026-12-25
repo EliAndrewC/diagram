@@ -94,6 +94,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
     "docs/records/measurements/2026-12-19/citation-trials/LIVE_RUN_NOT_ABANDONED.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "docs/records/review-ledger/2026-12-45.md",
     "rust/gate/crates/checks/src/checks/conflict.rs",
     "rust/gate/crates/checks/src/checks/conflict/tests.rs",

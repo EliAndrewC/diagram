@@ -58,3 +58,19 @@
     2026-12-24 and 2026-12-25, after 511 T15, 27 filed, 23 stopped on a conflict, 1 was refused by a check and none failed for its
     build.
 - **Reopens**: a rule of the queue's end found in the code that this card does not hold.
+
+## Which stopped ends a carry rule could settle (2026-12-25, F527.T99)
+
+- **Weighed**: for each file the 23 stopped ends of 2026-12-24 and 2026-12-25 named, a rule of the carry's, or the stop kept.
+- **Rejected**: a rule for question pages: no end's whole merge left one in conflict, and two changes of one judged text want a reader.
+- **Rejected**: a rule for the one end that stopped on a `tasks.md` line both sides changed, and for the one on `research/to-download/`:
+  one case each.
+- **Taken**: no rule here changed. Four carry rules are filed as S42: the glossary's two assembled files, a review-ledger part both sides
+  added, an archive row both sides wrote, and works-cited entries merged by words. S44 has a page tree's own merge ask the carry's rules.
+- **Measurements**: `measurements/queue-stops.sh`.
+  - `measurements/results/2026-12-25T09-02-33Z/` - 21 of the 23 trees had taken `staging` or `develop` in. For 12 of them git's merge of the whole
+    tree was clean: the replay had stopped on a commit whose conflict the tree's own merge had settled, which
+    `FILING_REPLAYED_NEVER_MERGED.own_merge_taken` has filed since 527 T15, after nearly all of these ends. The merges of the other 9 left
+    `glossary.json` in 7, a feature's list of pages in 7, the glossary's variant index in 3, archive rows in 2 and works-cited entries
+    in 2. Of the 2 trees that had taken neither in, one stopped on a ledger part and one on a `tasks.md`.
+- **Reopens**: an end stopped, once S42 and S44 have landed, on a file those rules name.

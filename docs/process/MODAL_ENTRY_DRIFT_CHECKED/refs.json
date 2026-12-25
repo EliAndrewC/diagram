@@ -159,6 +159,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
     "docs/records/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
     "docs/records/review-ledger/2026-12-115.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "research/editing-the-record.md",
     "research/record-checks.md",
     "rust/gate/crates/bundle/src/record/bundle/modal.rs",

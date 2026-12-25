@@ -157,6 +157,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/GLYPH_CHECK_HOURLY.md",
     "docs/records/review-ledger/2026-12-102.md",
     "docs/records/review-ledger/2026-12-103.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/reviews/src/reviews/glyph.rs",
     "rust/gate/crates/reviews/src/reviews/glyph/tests.rs",
     "rust/gate/crates/reviews/src/reviews/owed.rs",

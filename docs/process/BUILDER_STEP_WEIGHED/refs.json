@@ -64,6 +64,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/audits/builder-steps.md",
     "docs/process/builder-step-checklist.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/checks/src/checks/builder_steps.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/list.rs",

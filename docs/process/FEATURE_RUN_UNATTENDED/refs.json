@@ -34,6 +34,7 @@
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/feature-work/part-1.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/task_tick/src/set_down.rs",
     "rust/gate/crates/task_tick/src/set_down/tests.rs"
   ],
