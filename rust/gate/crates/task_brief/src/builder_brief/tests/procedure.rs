@@ -659,6 +659,13 @@ fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
     let path = format!("l7r-process-format/{later}/NO_POLLING.md");
     let first_line = serde_json::json!({"message": {"content": format!("judge {path}")}});
     put(&agent, "agent-1.jsonl", &format!("{first_line}\n"));
+    // written after its bundle, as an agent's file is: one older than every unjudged bundle is passed over unopened
+    let year_2100 = std::time::UNIX_EPOCH + std::time::Duration::from_secs(4_102_444_800);
+    std::fs::File::options()
+        .write(true)
+        .open(agent.join("agent-1.meta.json"))
+        .and_then(|f| f.set_modified(year_2100))
+        .unwrap();
     held("a newer bundle an agent was sent on");
     std::fs::remove_dir_all(&agent).unwrap();
     assert!(pool_of(&root).is_empty());

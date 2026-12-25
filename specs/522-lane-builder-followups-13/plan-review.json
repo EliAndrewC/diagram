@@ -398,6 +398,300 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "b4311bbcaf7dbdd86bffa099f7fee0e2a450abf2bec1caa481568087d2a01373",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At hand-in-base staged the hand-in itself asks the closing check, through the push's own judgment, and refuses when it cannot be asked; the four reports are written",
+     "class": "within",
+     "why": "The task asks for the cause of the hand-in getting through, a mend with a test, and the four reports; the cause is traced and the mend is at the route that let it through."
+    },
+    {
+     "id": "D2",
+     "summary": "466's route is traced (file-staged before 477 T34, then a push to main by hand) and gets no new code; whether MAIN_PUSH_OK was given stays unknown",
+     "class": "within",
+     "why": "Answers round 1's block: both steps are named with commits and times, the row names 466 over the range, file-staged asks the check now and a session's push to main is refused without an escape. The unknown left is said, and no open route hangs on it."
+    },
+    {
+     "id": "D3",
+     "summary": "The lane's filings batch and direct route push develop to main without the push table, and are left so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They write no status line and carry only commits that entered through staging, where each writer that can turn one is asked with this fix; the purpose, no feature closed without its report, is met upstream. This ruling covers the closing row only."
+    },
+    {
+     "id": "D4",
+     "summary": "A batch's fix-up is asked nothing about closing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its job is its batch's coverage, lint and format; it turns no feature's status, so there is no closing to ask of it, and none of the four closings came that way."
+    },
+    {
+     "id": "D5",
+     "summary": "Every touched closed feature is asked, not only one this change closes",
+     "class": "within",
+     "why": "The same question as the push asks; wider, not narrower."
+    },
+    {
+     "id": "D6",
+     "summary": "No escape is given at the hand-in; CLOSE_OK stays the push's and make land's",
+     "class": "within",
+     "why": "Takes nothing from what was asked and matches the tick; a refusal is paid with one command."
+    },
+    {
+     "id": "D7",
+     "summary": "The push table's other rows stay the promotion's at staged",
+     "class": "within",
+     "why": "The task is about the closing row alone; the other rows keep their present place."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T33": {
+   "section_sha256": "d54252f84206f36e321885986fd67f7da36f8a23ccdb2ca71db23e744ced1939",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "BINARIES reads l7r-gate(?:-[a-z]+)? and names l7r-pool; both BINARY (path or name) and BOUND (bound name) use it",
+     "class": "within",
+     "why": "Covers every program the task line lists: the l7r-gate-<area> programs and l7r-pool, in each form of a run."
+    },
+    {
+     "id": "D2",
+     "summary": "The wrappers (l7r-gate.sh, l7r-guard.sh, l7r-hook) and a mention still pass",
+     "class": "within",
+     "why": "Existing behavior under the same process decision (mention_passes and the wrappers), not a new carve-out; the task names only programs run outside make."
+    },
+    {
+     "id": "D3",
+     "summary": "The refusal's wording is not changed",
+     "class": "within",
+     "why": "The task asks that the programs be refused, and says nothing of the wording."
+    },
+    {
+     "id": "D4",
+     "summary": "A new test reads every program from the tracked manifests and asserts each is refused by path, by name and by a bound name",
+     "class": "within",
+     "why": "Serves the task's own cause, a list kept by hand; it widens the protection past the programs named."
+    },
+    {
+     "id": "D5",
+     "summary": "The test is re-run through rust/Cargo.lock, so a second [[bin]] in an existing crate is caught at the next run of the crate's tests, not at once",
+     "class": "within",
+     "why": "A stated limit on when a future omission is noticed, in a test the task did not ask for. Every program the task names, and every one built today, is refused; nothing asked for is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "No other site is changed: a search of rust/guard found no other list of binaries to refuse",
+     "class": "within",
+     "why": "The task names this one list; the search looks past it and leaves no known fault."
+    },
+    {
+     "id": "D7",
+     "summary": "why.md and history.md of the process decision are updated, the card's rule kept as written",
+     "class": "within",
+     "why": "The rule is kept and the code brought to it; the rule is not relaxed."
+    },
+    {
+     "id": "D8",
+     "summary": "Built on staging's tip after 491 T86, one pattern with no lookaround; 522 T34 and T88 keep their own rules",
+     "class": "within",
+     "why": "Order and form of the work; the other tasks are filed separately and nothing of T33 is moved to them."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T45": {
+   "section_sha256": "b161fc2a36f5cce10c0bebfcc7838428a5e3a24705862cb3a14f03345c49df9d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T45-1",
+     "summary": "Every changed hold is written back and its message kept; messages joined one a line, each worded as before",
+     "class": "within",
+     "why": "It is the fix the task line names (code follows the standing text): each held text the call changed is written back and the call is told of each."
+    },
+    {
+     "id": "T45-2",
+     "summary": "A hold answered once in a call is not answered again where a text kept under the call's id and its tree's both name it",
+     "class": "within",
+     "why": "Removes only a duplicate answer about the same hold; the hold is still restored and named."
+    },
+    {
+     "id": "T45-3",
+     "summary": "The kept text of every answered hold is retaken after the last write-back, not after its own",
+     "class": "within",
+     "why": "Bookkeeping needed once several holds are written back in one call; it covers answered holds only, so an unrestored hold's kept text is not overwritten."
+    },
+    {
+     "id": "T45-4",
+     "summary": "A write-back that could not read or write the plan (None) is passed over as before; its kept text stays for a later call's end",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule's write-back is physically impossible while the plan cannot be read or written; nothing was written back to tell of, the kept text is retained so the restore is retried at a later call's end, and the other holds are still handled. It does not touch the task's case, two writable held sections."
+    },
+    {
+     "id": "T45-5",
+     "summary": "The refusal path still answers at the first held text, and no other return site is changed",
+     "class": "within",
+     "why": "A refusal stops the whole call, so no second held text is changed; the task names restore's loop alone."
+    },
+    {
+     "id": "T45-6",
+     "summary": "The rule's text is unchanged; why.md loses its falls-short bullet and history.md gains an entry",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is code."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T46": {
+   "section_sha256": "5f19889743449fd38b8d630774d6c71981dc61aba05827707acad1b84e853e4f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every make apply-edits call of a command is judged in command order, through the shared make-call reading (values), and the first refusal answers for the whole command; the single-capture APPLY pattern is deleted",
+     "class": "within",
+     "why": "It is the fix both items of the task line ask for: a second reply is held to the freeze and to the round's own blocks. Answering with the first refusal still stops the whole command."
+    },
+    {
+     "id": "D2",
+     "summary": "A FROM= ending in ; or ), before the goal or in front of make is now judged too",
+     "class": "within",
+     "why": "Same cause (a private pattern beside the shared reading) and same effect as the task line names; it narrows nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "FREEZE_OK and the refusals' wording stay as they are, and a mention of the command is not a call",
+     "class": "within",
+     "why": "The task line says the decision's text stands and asks for no change to the last resort; no new exemption is made."
+    },
+    {
+     "id": "D4",
+     "summary": "No other site is changed; fields.rs T_ARGS is left as the event log's",
+     "class": "within",
+     "why": "The task line names apply_refusal only, and the plan says the site left refuses nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "A reply named through a shell variable or a loop (FROM=$R) still passes unjudged; not fixed here, filed as 527 T13",
+     "class": "within",
+     "why": "The task line asks for the second call of a command to be judged, from the single capture; FR-001 has each task worked as its own line says. A single FROM=$R passes unjudged as well, so it is another cause, neither made nor widened here, and the plan files it as a task rather than excusing it. It is a real gap, so it is within only as filed work, not as an accepted exception to the rule."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T85": {
+   "section_sha256": "e933703a1854e71e0533e3d6fcd7a56f11dfa12526cb702536bf65423e0e55db",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "wanted reads the first bytes of any file its extension list and the name Makefile do not settle, not of a dotless name alone",
+     "class": "within",
+     "why": "This is the fix the task line asks for: the #! line read under any unlisted extension, so the code meets the decision's text."
+    },
+    {
+     "id": "D2",
+     "summary": "a file with a document or data extension (md, html, txt, json, jsonl, toml, tsv, csv, log, svg) is never read for a #! line, so a script saved as walk.py.txt is not capped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says a script with an unlisted extension; these ten are unlisted and are left out. The exclusion is in the decision's own terms as the section states them (constraint 2: a document and data are not read), and each of the ten names a document or data format. The one kind that meets a #! line in the tree is .txt: three saved measurement records of 147, 69 and 59 lines, records and not run code. The harm the task names (.pl, .bash) is still refused, and an extension outside the ten is read. Rests on the section's statement of the decision's text; the card is not in the bundle."
+    },
+    {
+     "id": "D3",
+     "summary": "#![ (a Rust attribute) is not a #! line",
+     "class": "within",
+     "why": "An inner attribute names no interpreter, so it is not the #! line the rule means; a .rs file is code by its extension already."
+    },
+    {
+     "id": "D4",
+     "summary": "no extension is added to SOURCE_EXTS; a .pl with no #! line stays unread",
+     "class": "within",
+     "why": "The rule reaches code by its extension or its #! line in languages the tree holds, and the task's fault is the unread #! line; the condition is removed for the whole class rather than two examples listed."
+    },
+    {
+     "id": "D5",
+     "summary": "why.md drops its 'falls short of the rule', history.md takes an entry, the card's rule stands",
+     "class": "within",
+     "why": "The task line says the decision stands and the code is what is fixed; the admission is untrue once it is."
+    },
+    {
+     "id": "D6",
+     "summary": "the same condition in opener.rs is left as it is and nothing is filed",
+     "class": "within",
+     "why": "The task names wanted alone. As the section states it, opener answers another question, an unknown file is treated as code (the strict side) and no tracked file is affected, so no wrong outcome is left."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T22": {
+   "section_sha256": "18946f0d4baa2b6e526d8c5335a8884541f67f56835bfcebba7d1475614473b6",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "judge asks writes_root_makefile before the reasoned comment is honored, and refuses a shell write of the root Makefile with or without a reason, naming the permit and the Edit tool",
+     "class": "within",
+     "why": "This is the task's defect fixed in code, as its line decides (fix: code)."
+    },
+    {
+     "id": "D2",
+     "summary": "A live permit does not open the shell route; a Makefile below the root keeps the comment",
+     "class": "within",
+     "why": "The decision's text gives the root Makefile only the permit and the Edit tool, and it names the root Makefile alone."
+    },
+    {
+     "id": "D3",
+     "summary": "A write the walk cannot place, by an unset variable in its path, still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The command does not say which file it writes, so the guard cannot know it is the root Makefile. Refusing every unplaced write would shut the recorded escape (fault_escaped) on commands that write something else. Every placed form is refused, so the task's purpose holds."
+    },
+    {
+     "id": "D4",
+     "summary": "A find -exec write still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3: the files written are what find matches when it runs, which the guard cannot read from the command. The comment stays required, and refusing would leave correct commands on other files no way on."
+    },
+    {
+     "id": "D5",
+     "summary": "A command that only reads the file, or changes its mode, passes as before",
+     "class": "within",
+     "why": "The task is about a wrong write putting markers in the file; neither command changes its content."
+    },
+    {
+     "id": "D6",
+     "summary": "The guard-write refusal says the root Makefile takes make guard-edit alone",
+     "class": "within",
+     "why": "The task's line names this refusal as offering the comment with no exception for the file."
+    },
+    {
+     "id": "D7",
+     "summary": "For work-budget.json the refusal's text is brought to what the code does (the comment, never for a figure); the Edit route's budget_text stays with 519 T64",
+     "class": "within",
+     "why": "The task's line names this disagreement and its decided fix is only for the root Makefile. The plan cites budget_by_its_targets for the direction, and the remaining text is held by a named task."
+    },
+    {
+     "id": "D8",
+     "summary": "The shared shell walk leaves a command's comment out, by the function steps.rs already uses, so every guard reading the walk gains it; a # inside quotes or a word stays text",
+     "class": "within",
+     "why": "Without it, cp /tmp/x Makefile # a note is read as a write of note and the task's own refusal misses it. It is a wrong write passing, found in this work and fixed here, and it widens what is caught rather than excepting anything."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -423,6 +717,102 @@
    "sha256": "2766ed4ef0f8c398a032df041dec7bf2f3b17bfbd684f6b16f759d67b59975ab",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T36 (four features closed with no report.md: 456, 457, 458 and 466)": {
+   "sha256": "d8e919e575fb10d838689bc2be1d21f71e83ce5f464fdc2616514d1afbc68c5b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "fae771e6c6867d0646a33f50b30fa93a4f745bc4d972c61010f0c8ee98aff1d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 (the make-only guard let the gate's area programs and `l7r-pool` run outside make)": {
+   "sha256": "41b51d51b81a85a751cb9ec2864c30921fd6b21fe132cef1f72e7f625dad368e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "183887e8d7cc0129b3dda4895823d760b041d10329fd0fb05935b42f34a4bc36",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T45 (process-drift in 519 T86's close-out: `restore` puts back one changed held text of two)": {
+   "sha256": "01a61fef260a012356ba4afebd0fbbf14f0de5a07296fb5be4a08935a87c8950",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "6ec7f30a581fd7db5408819edeac1b918276eb043eabddd9ed79dacd9e2be54f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T46 (the freeze judges every `make apply-edits` of a command: process-drift in 519 T86's close-out)": {
+   "sha256": "3a7b2a031ffc4b0dbbcb78846c795472bc162d4e0ff75f16b931ede2d244af5a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "258193479879eaed88f8dcb715a303f26aa677685d7eec3822bbd1b1a560e2b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T75 (a git command's redirect into gm-assistant's main tree passes every guard; found by 522 T06)": {
+   "sha256": "652763c6d517569648f404a6c8573d734bddb2dc270c7453e940fd1e9022392d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "37df1c7d497a46908eacdfda4788bef0ffeb1548e4548bf5f28a1be956c1789c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T85 (the length check never reads the `#!` line of a script with an unlisted extension: process-drift in T01's close-out)": {
+   "sha256": "fa7011f1f54e74e6fb88b86b2f0ebdec940e2779fff23fce71b8a6e1b1267983",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "5e1278844976e89e6402622e444e1397df60b11e1edd5c567ee522e139b07209",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 (a shell write of the root Makefile passed on a comment the decision says it does not take)": {
+   "sha256": "6ad93ba1659d89cfcc380e6a14092a90232423ae19e8afcae81afd94c5873e14",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "24fd59545aa8381c45d74ae3520f0687e1feba855c9f7f9425b29c478c5a015a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T52 (522 T02's process-drift round: a finished run's report made at a turn's end reaches no session)": {
+   "sha256": "d36d4a2dadbff0213a257778c6f0e6bfb7d4675fb671470ba4e8610e1d2db9d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T52 Approach (checklist part A)": {
+   "sha256": "7fa402cc994f3db82f165f8b48237ee510a35a718f1443fcf88ac720ee514b26",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   }
  },
@@ -510,6 +900,593 @@
      "summary": "The step-back stays suspended and is not removed.",
      "class": "within",
      "why": "The task line records the suspension by 405 T43 as the standing state; the section leaves it unchanged and neither restores nor deletes what 383's GM request asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T36 (four features closed with no report.md: 456, 457, 458 and 466)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At staged the hand-in itself asks the push's closing judgment (closing_owed); a refusal, or a check that cannot be asked, commits nothing",
+     "class": "within",
+     "why": "The task line asks that what let 2cf1bd312f through be found and mended with a test; the plan traces it to the first pass skipped at staged and mends that point with the push's own judgment."
+    },
+    {
+     "id": "D2",
+     "summary": "466's status line was turned by a session commit (1a0df69413), and how that reached main past the push's closing row is left untraced; only its report is written",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line files four features under one fault against every_route_asks and asks why the closing row did not stop it. The plan finds 466 has a different cause and leaves that cause open: a closed feature with no report reached main past the very row the fix relies on. That is evidence of a check passing bad work, and the plan gives no reason it is not (a row younger than the commit, a CLOSE_OK given). A session's own commit is not among the ways onto staging the plan lists, so its goal (no feature reads closed on staging with its report unwritten) is not shown to be met, and 'Found and left? none' is not true. Tracing it is not impossible, and nothing in the line exempts it. To clear: trace 466's route and state it; if the hole is still live, mend it here or file it as a named task and say so under Found and left; if it is closed already or was a recorded escape, say which."
+    },
+    {
+     "id": "D3",
+     "summary": "A batch's fix-up is still asked nothing at the hand-in",
+     "class": "within",
+     "why": "The line asks about a task's hand-in. As the plan describes it, a fix-up writes no feature's status, so it closes nothing the check could name, and the batch's tasks were each asked at their own hand-in."
+    },
+    {
+     "id": "D4",
+     "summary": "Every closed feature the change touches is asked, not only one it closes",
+     "class": "within",
+     "why": "The wider question, and the same one the push asks; it narrows nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "No CLOSE_OK escape at the hand-in",
+     "class": "within",
+     "why": "Stricter than the push, as the tick is; no case is carved out."
+    },
+    {
+     "id": "D6",
+     "summary": "The other rows of the push table stay with the promotion at staged",
+     "class": "within",
+     "why": "The line names the closing row only; the other rows are unchanged and still asked at the promotion."
+    },
+    {
+     "id": "D7",
+     "summary": "All four reports are written by make feature-report WRITE=1",
+     "class": "within",
+     "why": "What the line asks, by the command it names."
+    }
+   ],
+   "tasks": [
+    "T36"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T36 (four features closed with no report.md: 456, 457, 458 and 466)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At hand-in-base staged the hand-in itself asks the closing check, through the push's own judgment, and refuses when it cannot be asked; the four reports are written",
+     "class": "within",
+     "why": "The task asks for the cause of the hand-in getting through, a mend with a test, and the four reports; the cause is traced and the mend is at the route that let it through."
+    },
+    {
+     "id": "D2",
+     "summary": "466's route is traced (file-staged before 477 T34, then a push to main by hand) and gets no new code; whether MAIN_PUSH_OK was given stays unknown",
+     "class": "within",
+     "why": "Answers round 1's block: both steps are named with commits and times, the row names 466 over the range, file-staged asks the check now and a session's push to main is refused without an escape. The unknown left is said, and no open route hangs on it."
+    },
+    {
+     "id": "D3",
+     "summary": "The lane's filings batch and direct route push develop to main without the push table, and are left so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They write no status line and carry only commits that entered through staging, where each writer that can turn one is asked with this fix; the purpose, no feature closed without its report, is met upstream. This ruling covers the closing row only."
+    },
+    {
+     "id": "D4",
+     "summary": "A batch's fix-up is asked nothing about closing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its job is its batch's coverage, lint and format; it turns no feature's status, so there is no closing to ask of it, and none of the four closings came that way."
+    },
+    {
+     "id": "D5",
+     "summary": "Every touched closed feature is asked, not only one this change closes",
+     "class": "within",
+     "why": "The same question as the push asks; wider, not narrower."
+    },
+    {
+     "id": "D6",
+     "summary": "No escape is given at the hand-in; CLOSE_OK stays the push's and make land's",
+     "class": "within",
+     "why": "Takes nothing from what was asked and matches the tick; a refusal is paid with one command."
+    },
+    {
+     "id": "D7",
+     "summary": "The push table's other rows stay the promotion's at staged",
+     "class": "within",
+     "why": "The task is about the closing row alone; the other rows keep their present place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T33 (the make-only guard let the gate's area programs and `l7r-pool` run outside make)",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "BINARIES reads l7r-gate(?:-[a-z]+)? and names l7r-pool; both BINARY (path or name) and BOUND (bound name) use it",
+     "class": "within",
+     "why": "Covers every program the task line lists: the l7r-gate-<area> programs and l7r-pool, in each form of a run."
+    },
+    {
+     "id": "D2",
+     "summary": "The wrappers (l7r-gate.sh, l7r-guard.sh, l7r-hook) and a mention still pass",
+     "class": "within",
+     "why": "Existing behavior under the same process decision (mention_passes and the wrappers), not a new carve-out; the task names only programs run outside make."
+    },
+    {
+     "id": "D3",
+     "summary": "The refusal's wording is not changed",
+     "class": "within",
+     "why": "The task asks that the programs be refused, and says nothing of the wording."
+    },
+    {
+     "id": "D4",
+     "summary": "A new test reads every program from the tracked manifests and asserts each is refused by path, by name and by a bound name",
+     "class": "within",
+     "why": "Serves the task's own cause, a list kept by hand; it widens the protection past the programs named."
+    },
+    {
+     "id": "D5",
+     "summary": "The test is re-run through rust/Cargo.lock, so a second [[bin]] in an existing crate is caught at the next run of the crate's tests, not at once",
+     "class": "within",
+     "why": "A stated limit on when a future omission is noticed, in a test the task did not ask for. Every program the task names, and every one built today, is refused; nothing asked for is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "No other site is changed: a search of rust/guard found no other list of binaries to refuse",
+     "class": "within",
+     "why": "The task names this one list; the search looks past it and leaves no known fault."
+    },
+    {
+     "id": "D7",
+     "summary": "why.md and history.md of the process decision are updated, the card's rule kept as written",
+     "class": "within",
+     "why": "The rule is kept and the code brought to it; the rule is not relaxed."
+    },
+    {
+     "id": "D8",
+     "summary": "Built on staging's tip after 491 T86, one pattern with no lookaround; 522 T34 and T88 keep their own rules",
+     "class": "within",
+     "why": "Order and form of the work; the other tasks are filed separately and nothing of T33 is moved to them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T45 (process-drift in 519 T86's close-out: `restore` puts back one changed held text of two)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-1",
+     "summary": "Every changed hold is written back and its message kept; messages joined one a line, each worded as before",
+     "class": "within",
+     "why": "It is the fix the task line names (code follows the standing text): each held text the call changed is written back and the call is told of each."
+    },
+    {
+     "id": "T45-2",
+     "summary": "A hold answered once in a call is not answered again where a text kept under the call's id and its tree's both name it",
+     "class": "within",
+     "why": "Removes only a duplicate answer about the same hold; the hold is still restored and named."
+    },
+    {
+     "id": "T45-3",
+     "summary": "The kept text of every answered hold is retaken after the last write-back, not after its own",
+     "class": "within",
+     "why": "Bookkeeping needed once several holds are written back in one call; it covers answered holds only, so an unrestored hold's kept text is not overwritten."
+    },
+    {
+     "id": "T45-4",
+     "summary": "A write-back that could not read or write the plan (None) is passed over as before; its kept text stays for a later call's end",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule's write-back is physically impossible while the plan cannot be read or written; nothing was written back to tell of, the kept text is retained so the restore is retried at a later call's end, and the other holds are still handled. It does not touch the task's case, two writable held sections."
+    },
+    {
+     "id": "T45-5",
+     "summary": "The refusal path still answers at the first held text, and no other return site is changed",
+     "class": "within",
+     "why": "A refusal stops the whole call, so no second held text is changed; the task names restore's loop alone."
+    },
+    {
+     "id": "T45-6",
+     "summary": "The rule's text is unchanged; why.md loses its falls-short bullet and history.md gains an entry",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is code."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T46 (the freeze judges every `make apply-edits` of a command: process-drift in 519 T86's close-out)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every make apply-edits call of a command is judged in command order, through the shared make-call reading (values), and the first refusal answers for the whole command; the single-capture APPLY pattern is deleted",
+     "class": "within",
+     "why": "It is the fix both items of the task line ask for: a second reply is held to the freeze and to the round's own blocks. Answering with the first refusal still stops the whole command."
+    },
+    {
+     "id": "D2",
+     "summary": "A FROM= ending in ; or ), before the goal or in front of make is now judged too",
+     "class": "within",
+     "why": "Same cause (a private pattern beside the shared reading) and same effect as the task line names; it narrows nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "FREEZE_OK and the refusals' wording stay as they are, and a mention of the command is not a call",
+     "class": "within",
+     "why": "The task line says the decision's text stands and asks for no change to the last resort; no new exemption is made."
+    },
+    {
+     "id": "D4",
+     "summary": "No other site is changed; fields.rs T_ARGS is left as the event log's",
+     "class": "within",
+     "why": "The task line names apply_refusal only, and the plan says the site left refuses nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "A reply named through a shell variable or a loop (FROM=$R) still passes unjudged; not fixed here, filed as 527 T13",
+     "class": "within",
+     "why": "The task line asks for the second call of a command to be judged, from the single capture; FR-001 has each task worked as its own line says. A single FROM=$R passes unjudged as well, so it is another cause, neither made nor widened here, and the plan files it as a task rather than excusing it. It is a real gap, so it is within only as filed work, not as an accepted exception to the rule."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T75 (a git command's redirect into gm-assistant's main tree passes every guard; found by 522 T06)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T75-D1",
+     "summary": "A write counts as git's own, and is left to repo-safety-hooks, only where the program is git, the target is no redirect and the subcommand is no reading one that fills a file",
+     "class": "within",
+     "why": "It is the task line's fix: exempt git's own writes and keep its redirect's target. It carries out the GM-approved guard against edits inside the gm-assistant tree (429 item 3)."
+    },
+    {
+     "id": "T75-D2",
+     "summary": "The same change also refuses files filled by a reading git subcommand's output option (diff --output, archive -o, format-patch)",
+     "class": "within",
+     "why": "A second site of the same exemption, with the same outcome: a changed file in the main tree. It closes the approved guard and leaves nothing asked for out."
+    },
+    {
+     "id": "T75-D3",
+     "summary": "Git's own writes (commit, worktree add, a branch) stay exempt in this guard",
+     "class": "within",
+     "why": "The task line says to exempt git's own writes, and 429 item 3 names repo-safety-hooks as the guard for git writes there."
+    },
+    {
+     "id": "T75-D4",
+     "summary": "claims_file_hooks.rs's piece_touches and gate_write_hooks.rs's git exemptions are left as they are",
+     "class": "within",
+     "why": "They guard other files under other rules (the claims sheet, the checks' records), not the gm-assistant tree this task is about."
+    },
+    {
+     "id": "T75-D5",
+     "summary": "Redirects to /dev/null, 2>&1, files outside the tree or in its separate trees, and GM_TREE_OK still pass",
+     "class": "within",
+     "why": "None of these writes an unescaped file into the main tree; the request is about edits inside that tree, and the plan keeps the existing escape without widening it."
+    },
+    {
+     "id": "T75-D6",
+     "summary": "The refusal's words are not touched; 522 T74 holds them",
+     "class": "within",
+     "why": "The task line asks for the write to be refused, not for new wording."
+    },
+    {
+     "id": "T75-D7",
+     "summary": "git pull, worktree add, clone, init, fetch and a writing branch passing both guards is not fixed here but filed as 527 T11, to land before T87",
+     "class": "within",
+     "why": "The task is a redirect's file dropped with git's own writes; which git verbs are refused is another decision's rule. The plan records the defect, its effect, a task and an order, so it is not dropped."
+    },
+    {
+     "id": "T75-D8",
+     "summary": "Tests in the guard's tests.rs and test-gm-tree-hooks.sh cover refused and passed commands; the process card, why.md and history are updated",
+     "class": "within",
+     "why": "The task line asks for a test, and the records describe the changed guard."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T85 (the length check never reads the `#!` line of a script with an unlisted extension: process-drift in T01's close-out)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "wanted reads the first bytes of any file its extension list and the name Makefile do not settle, not of a dotless name alone",
+     "class": "within",
+     "why": "This is the fix the task line asks for: the #! line read under any unlisted extension, so the code meets the decision's text."
+    },
+    {
+     "id": "D2",
+     "summary": "a file with a document or data extension (md, html, txt, json, jsonl, toml, tsv, csv, log, svg) is never read for a #! line, so a script saved as walk.py.txt is not capped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says a script with an unlisted extension; these ten are unlisted and are left out. The exclusion is in the decision's own terms as the section states them (constraint 2: a document and data are not read), and each of the ten names a document or data format. The one kind that meets a #! line in the tree is .txt: three saved measurement records of 147, 69 and 59 lines, records and not run code. The harm the task names (.pl, .bash) is still refused, and an extension outside the ten is read. Rests on the section's statement of the decision's text; the card is not in the bundle."
+    },
+    {
+     "id": "D3",
+     "summary": "#![ (a Rust attribute) is not a #! line",
+     "class": "within",
+     "why": "An inner attribute names no interpreter, so it is not the #! line the rule means; a .rs file is code by its extension already."
+    },
+    {
+     "id": "D4",
+     "summary": "no extension is added to SOURCE_EXTS; a .pl with no #! line stays unread",
+     "class": "within",
+     "why": "The rule reaches code by its extension or its #! line in languages the tree holds, and the task's fault is the unread #! line; the condition is removed for the whole class rather than two examples listed."
+    },
+    {
+     "id": "D5",
+     "summary": "why.md drops its 'falls short of the rule', history.md takes an entry, the card's rule stands",
+     "class": "within",
+     "why": "The task line says the decision stands and the code is what is fixed; the admission is untrue once it is."
+    },
+    {
+     "id": "D6",
+     "summary": "the same condition in opener.rs is left as it is and nothing is filed",
+     "class": "within",
+     "why": "The task names wanted alone. As the section states it, opener answers another question, an unknown file is treated as code (the strict side) and no tracked file is affected, so no wrong outcome is left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T22 (a shell write of the root Makefile passed on a comment the decision says it does not take)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A shell write placed on the root Makefile is refused with or without a guard-edit-ok reason, by the Edit route's own root_makefile test and the guard_write shell walk",
+     "class": "within",
+     "why": "This is the task line's fix: the root Makefile takes only the permit, enforced in code, the decision's text standing."
+    },
+    {
+     "id": "D2",
+     "summary": "A live permit does not open the shell route",
+     "class": "within",
+     "why": "The block quotes why.md: the file takes only the permit and the Edit tool. Stricter, not narrower."
+    },
+    {
+     "id": "D3",
+     "summary": "A write the walk cannot place, by an unset variable in its path, still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule covers one file, and the command's text does not say which file this is, so the rule cannot be applied to it. Refusing without a way on would stop correct writes of other files, against fault_escaped, and the comment still requires a stated reason."
+    },
+    {
+     "id": "D4",
+     "summary": "A find -exec write still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3: the files are what find matches at run time, so the text places none of them. Same result: the guard cannot know the root Makefile is written, and refusing outright would leave correct commands no way on."
+    },
+    {
+     "id": "D5",
+     "summary": "A Makefile below the root keeps the comment; a command that only reads the root Makefile or changes its mode passes as before",
+     "class": "within",
+     "why": "The decision's exception is for the root Makefile alone, and the task is about writes that go through without a permit; neither a read nor a mode change can put a marker in the file."
+    },
+    {
+     "id": "D6",
+     "summary": "The guard-write refusal names make guard-edit alone for the root Makefile",
+     "class": "within",
+     "why": "The task line names the offered comment as part of the fault."
+    },
+    {
+     "id": "D7",
+     "summary": "For work-budget.json the refusal's text is corrected to the comment the code takes, not the code made to refuse it; the Edit route's budget_text stays with 519 T64",
+     "class": "within",
+     "why": "The task's decided rule is on the root Makefile only. The mismatch it notes in passing is resolved to budget_by_its_targets as the block states it, and the remaining text has a named task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T22 (a shell write of the root Makefile passed on a comment the decision says it does not take)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "judge asks writes_root_makefile before the reasoned comment is honored, and refuses a shell write of the root Makefile with or without a reason, naming the permit and the Edit tool",
+     "class": "within",
+     "why": "This is the task's defect fixed in code, as its line decides (fix: code)."
+    },
+    {
+     "id": "D2",
+     "summary": "A live permit does not open the shell route; a Makefile below the root keeps the comment",
+     "class": "within",
+     "why": "The decision's text gives the root Makefile only the permit and the Edit tool, and it names the root Makefile alone."
+    },
+    {
+     "id": "D3",
+     "summary": "A write the walk cannot place, by an unset variable in its path, still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The command does not say which file it writes, so the guard cannot know it is the root Makefile. Refusing every unplaced write would shut the recorded escape (fault_escaped) on commands that write something else. Every placed form is refused, so the task's purpose holds."
+    },
+    {
+     "id": "D4",
+     "summary": "A find -exec write still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3: the files written are what find matches when it runs, which the guard cannot read from the command. The comment stays required, and refusing would leave correct commands on other files no way on."
+    },
+    {
+     "id": "D5",
+     "summary": "A command that only reads the file, or changes its mode, passes as before",
+     "class": "within",
+     "why": "The task is about a wrong write putting markers in the file; neither command changes its content."
+    },
+    {
+     "id": "D6",
+     "summary": "The guard-write refusal says the root Makefile takes make guard-edit alone",
+     "class": "within",
+     "why": "The task's line names this refusal as offering the comment with no exception for the file."
+    },
+    {
+     "id": "D7",
+     "summary": "For work-budget.json the refusal's text is brought to what the code does (the comment, never for a figure); the Edit route's budget_text stays with 519 T64",
+     "class": "within",
+     "why": "The task's line names this disagreement and its decided fix is only for the root Makefile. The plan cites budget_by_its_targets for the direction, and the remaining text is held by a named task."
+    },
+    {
+     "id": "D8",
+     "summary": "The shared shell walk leaves a command's comment out, by the function steps.rs already uses, so every guard reading the walk gains it; a # inside quotes or a word stays text",
+     "class": "within",
+     "why": "Without it, cp /tmp/x Makefile # a note is read as a write of note and the task's own refusal misses it. It is a wrong write passing, found in this work and fixed here, and it widens what is caught rather than excepting anything."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T52 (522 T02's process-drift round: a finished run's report made at a turn's end reaches no session)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T52-A1",
+     "summary": "report() marks nothing; the caller writes the mark where the line reaches the session",
+     "class": "within",
+     "why": "The task's own ask: mark a run told only where its line reaches the session."
+    },
+    {
+     "id": "T52-A2",
+     "summary": "A prompt prints the line and writes the mark on pass, once no guard refused the prompt",
+     "class": "within",
+     "why": "170 FR-004's first point, the next prompt, with the mark tied to delivery."
+    },
+    {
+     "id": "T52-A3",
+     "summary": "A Stop refused over a live run carries the line after the refusal, also on the short repeat, and marks it",
+     "class": "within",
+     "why": "170 FR-004's turn-end point, through a channel the session reads."
+    },
+    {
+     "id": "T52-A4",
+     "summary": "A Stop this guard does not refuse says nothing of a finished run; told_once and its card are rewritten to match, and the turn-end line is dropped",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "170 FR-004 names two points, the second 'at turn end, where a Stop hook says so rather than letting the turn close on a claim that the run is still going'. This lets the turn close on that claim. The ground given, that no channel exists that does not hold the turn, is not impossibility: Claude Code's hooks page (read 2026-12-24) gives Stop hookSpecificOutput.additionalContext, 'Non-error feedback for Claude. The conversation continues so Claude can act on it'. One continuation per run, bounded by the seen mark, is what 'rather than letting the turn close' describes, and is not blocking the work. Deferring to the next prompt defeats the purpose: where the completion notice was missed, no prompt need come, which is FR-004's own four-hour incident."
+    },
+    {
+     "id": "T52-A5",
+     "summary": "The dead waiter's line moves from the Stop to the prompt only; dead_waiter_reported is rewritten to 'at a prompt'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It drops the turn-end telling on the same ground as T52-A4, which fails the same way: additionalContext reaches the session at a Stop. A session ending its turn on a waiter whose producer is dead gets no completion to prompt it, so the prompt-only telling is absent where it is needed. The block cites the GM's 2026-09-12 dead-waiter rule without its words, and the bundle does not hold them; nothing shown from it supports prompt-only."
+    },
+    {
+     "id": "T52-S1",
+     "summary": "pool_idle_hooks.rs's Stop print is left as it is",
+     "class": "within",
+     "why": "T52 is the finished-run guard's telling and mark; that line marks nothing, so it is outside the task's ask."
+    },
+    {
+     "id": "T52-O1",
+     "summary": "T52 lands before T53, which widens which runs are said",
+     "class": "within",
+     "why": "Ordering only; nothing asked is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T52 (522 T02's process-drift round: a finished run's report made at a turn's end reaches no session)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T52-A1",
+     "summary": "report() marks nothing; the caller writes the mark where the line reaches the session",
+     "class": "within",
+     "why": "The task line's own instruction: mark a run told only where its line reaches the session."
+    },
+    {
+     "id": "T52-A2",
+     "summary": "A prompt prints the line and writes the mark only once no guard refused the prompt",
+     "class": "within",
+     "why": "Keeps FR-004's next-prompt moment and withholds the mark where the line is lost."
+    },
+    {
+     "id": "T52-A3",
+     "summary": "A Stop refused over a live run carries the finished run's line outside the shortened repeat, and marks it",
+     "class": "within",
+     "why": "Restores FR-004's turn-end report where the refusal used to drop it."
+    },
+    {
+     "id": "T52-A4",
+     "summary": "An unrefused Stop says the finished run as added context, which keeps the turn going once; marked on pass, and the next Stop is silent; report_only is reworded to say so",
+     "class": "within",
+     "why": "Answers round 1's finding: FR-004's turn-end moment is kept and now reaches the model. FR-004 asks that a Stop hook say so rather than letting the turn close on a false claim, so one continuation is what it asks for; nothing is refused and the next Stop passes, so it does not block the work."
+    },
+    {
+     "id": "T52-A5",
+     "summary": "The dead waiter's line stays at the Stop, as added context, but each loop is said once instead of at every Stop, by a mark kept until no such loop is left",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Answers round 1's finding: the Stop moment is kept. Every-Stop repetition in a channel that continues the turn would never let a turn end while the loop lives, which defeats a rule that reports and does not hold. The old repeats reached no model, so one line that is read tells the session more than before, and a second loop is still said by itself."
+    },
+    {
+     "id": "T52-A6",
+     "summary": "protocol.rs: at a Stop a printed line joins a notice beside it instead of replacing it",
+     "class": "within",
+     "why": "Without it another guard's printed line would drop the report, the same loss the task exists to end."
+    },
+    {
+     "id": "T52-A7",
+     "summary": "pool_idle_hooks.rs's printed hold line at a passing Stop is left as it is",
+     "class": "within",
+     "why": "The task is a finished run marked told by an unread line; this line marks nothing and is no report of a run, so nothing asked for is left out."
+    },
+    {
+     "id": "T52-A8",
+     "summary": "Runs of other targets and the older of two finished runs are left to T53, worked next",
+     "class": "within",
+     "why": "Already filed as its own task in this feature before T52; an order of work, not a case dropped."
     }
    ]
   }

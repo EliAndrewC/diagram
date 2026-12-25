@@ -1,9 +1,10 @@
 // `finished-run-hooks`: a run that has finished cannot be reported as still going. Three rules:
-// - A finished run that the session was not told about is said at the next prompt or turn end.
+// - A finished run that the session was not told about is said at its next prompt or turn end, and marked told only where the line
+//   reaches it: at a Stop that is this guard's refusal or added context, since a line printed there reaches no model.
 // - A turn may not close over a gate, test or check run (`runs::VERDICT_RUNS`) that is still going and that nothing will wake the
 //   session for. It is refused once for each root make, and a second attempt closes the turn. That second attempt is the way out, since a Stop payload carries no
 //   command that could hold an escape.
-// - A waiter whose producer is dead is reported at a turn's end, where no make run of the tree is still going.
+// - A waiter whose producer is dead is reported once at a turn's end, where no make run of the tree is still going.
 //
 // [`cli`] holds the modes run by hand and through `scripts/hooks/finished-run-hooks.sh`, which `l7r-gate reviews prereq` asks for
 // the live runs.
@@ -11,12 +12,12 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+use l7r_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
 
 pub mod runs;
 
@@ -127,10 +128,25 @@ pub(crate) fn human(secs: i64) -> String {
     }
 }
 
-// One line about the newest finished run the session has not been told about, or nothing.
+// A finished run the session has not been told of: its line, and what [`told`] writes once that line reaches the session.
+#[derive(Debug, PartialEq)]
+pub(crate) struct Report {
+    pub line: String,
+    // A finished run as a refusal over a live run says it: another run, since both may be of one target.
+    pub beside: String,
+    pub mark: Value,
+}
+
+// Marks a report told, in the tree's own git dir.
+pub(crate) fn told(mark: &Value) {
+    let _ = std::fs::write(field(mark, "file"), field(mark, "text"));
+}
+
+// The newest finished run the session has not been told about, or nothing. It marks nothing: only the caller knows whether the line
+// reaches the session, and a run marked told by a line nobody read is never said.
 // PROCESS: FINISHED_RUN_REPORTED.told_once
 // PROCESS: FINISHED_RUN_REPORTED.own_tree_run
-pub(crate) fn report(clone: &Path, mark: bool, now: i64) -> Option<String> {
+pub(crate) fn report(clone: &Path, now: i64) -> Option<Report> {
     // the tree's own last run is the one its gate named in its git dir (`last-run-record`, written by `l7r-gate log run`). The
     // store of run records is shared by the clone's trees, so its newest is another tree's run as often as not, and a tree that
     // names none is told of none
@@ -156,15 +172,19 @@ pub(crate) fn report(clone: &Path, mark: bool, now: i64) -> Option<String> {
         })
     };
     let age = crate::guards::measure_hooks::parse_utc(&get("utc")).map_or(0, |at| now - at);
-    if mark {
-        let _ = std::fs::write(&seen, &name);
-    }
     let (target, result, seconds, when) =
         (get("target"), get("result"), get("seconds"), human(age));
-    Some(if result == "green" || result == "already-verified" {
+    let line = if result == "green" || result == "already-verified" {
         format!("finished-run: `make {target}` finished {when} ago: {result} ({seconds}s). It is NOT still running.")
     } else {
         format!("finished-run: `make {target}` finished {when} ago and it is {result} ({seconds}s) - NOT still running. Read it before you report on it.")
+    };
+    Some(Report {
+        line,
+        beside: format!(
+            "Another run, `make {target}`, finished {when} ago: {result} ({seconds}s). Read it before you report on it."
+        ),
+        mark: json!({"file": seen, "text": name}),
     })
 }
 
@@ -204,19 +224,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     let fire = |kind: &str, detail: &str, rule: &str| {
         log::fire("finished-run", kind, detail, rule, &event.input, session);
     };
-    let mut lines = Vec::new();
-    // PROCESS: FINISHED_RUN_REPORTED.told_once
-    // PROCESS: FINISHED_RUN_REPORTED.report_only
-    if let Some(out) = report(&clone, true, c.now) {
-        lines.push(out.clone());
-        if stop {
-            lines.push(
-                "finished-run: do not end a turn saying a run is still going when this one is not."
-                    .to_owned(),
-            );
-        }
-        fire("reminded", &out, "finished-not-running");
-    }
+    let finished = report(&clone, c.now);
     if stop {
         let transcript = Path::new(field(&event.input, "transcript_path"));
         let me = field(&event.input, "session_id");
@@ -226,17 +234,91 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         // every other hook's block
         // PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`
         let mut waits = Vec::new();
-        if let Some(refusal) = hold(&clone, c, (transcript, me), (&mut lines, &mut waits), &fire) {
-            let words = l7r_base::once::say(said.as_deref(), "finished-run", &refusal, c.now);
-            return vec![Answer::Refuse(words)];
+        let Some(refusal) = hold(&clone, c, (transcript, me), &mut waits, &fire) else {
+            l7r_base::once::clear(said.as_deref(), "finished-run");
+            return at_the_end(&clone, c, finished, &fire);
+        };
+        let mut words = l7r_base::once::say(said.as_deref(), "finished-run", &refusal, c.now);
+        // every refusal reaches the session, so the finished run rides on this one and is told; it stands outside the text said
+        // once, whose repeat is one line
+        // PROCESS: FINISHED_RUN_REPORTED.told_once
+        if let Some(r) = finished {
+            fire("reminded", &r.line, "finished-not-running");
+            told(&r.mark);
+            words = format!("{words}\n{}", r.beside);
         }
-        l7r_base::once::clear(said.as_deref(), "finished-run");
+        return vec![Answer::Refuse(words)];
     }
-    if lines.is_empty() {
-        Vec::new()
-    } else {
-        vec![Answer::Print(lines.join("\n"))]
+    // PROCESS: FINISHED_RUN_REPORTED.told_once
+    finished.map_or_else(Vec::new, |r| {
+        fire("reminded", &r.line, "finished-not-running");
+        vec![Answer::Print(r.line), once_passed(r.mark)]
+    })
+}
+
+// A mark written once the call has passed every guard: a refusal or a hold by another drops this guard's line.
+fn once_passed(mark: Value) -> Answer {
+    Answer::OnPass(OnPass {
+        apply: told,
+        with: mark,
+    })
+}
+
+// What a turn's end that nothing refuses says, as added context, the one channel there that the model reads. It keeps the turn going
+// for the session to act on, so each run and each waiter is said once: said at every Stop, it would never let the turn end.
+fn at_the_end(
+    clone: &Path,
+    c: &Ctx,
+    finished: Option<Report>,
+    fire: &dyn Fn(&str, &str, &str),
+) -> Vec<Answer> {
+    let (mut lines, mut marks) = (Vec::new(), Vec::new());
+    // PROCESS: FINISHED_RUN_REPORTED.told_once
+    // PROCESS: FINISHED_RUN_REPORTED.report_only
+    if let Some(r) = finished {
+        fire("reminded", &r.line, "finished-not-running");
+        lines.push(r.line);
+        marks.push(once_passed(r.mark));
     }
+    if let Some((line, mark)) = dead_waiters(clone, c) {
+        fire("reminded", &line, "waiter-on-a-dead-producer");
+        lines.push(line);
+        marks.push(once_passed(mark));
+    }
+    if !lines.is_empty() {
+        marks.insert(0, Answer::Notice(lines.join("\n")));
+    }
+    marks
+}
+
+// The tree's waiters whose producer is dead and which no turn's end has named yet; none while a make run of the tree is going.
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
+fn dead_waiters(clone: &Path, c: &Ctx) -> Option<(String, Value)> {
+    if !c.procs.live_runs(clone).is_empty() {
+        return None;
+    }
+    let file = l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("dead-waiter.told");
+    let stale = c.procs.stale_waiters(&c.tree, Some(clone));
+    if stale.is_empty() {
+        let _ = std::fs::remove_file(&file);
+        return None;
+    }
+    let earlier = std::fs::read_to_string(&file).unwrap_or_default();
+    let new: Vec<&String> = stale
+        .iter()
+        .filter(|s| !earlier.lines().any(|e| e == s.as_str()))
+        .collect();
+    (!new.is_empty()).then(|| {
+        let named: String = new.iter().map(|s| format!("  pid {s}\n")).collect();
+        let pids: Vec<&str> = new.iter().filter_map(|s| s.split(' ').next()).collect();
+        (
+            format!(
+                "A WAITER IS SPINNING ON A DEAD PRODUCER (nothing writes its file any more):\n{named}Read what the file DOES have, then: kill {}",
+                pids.join(" ")
+            ),
+            json!({"file": file, "text": stale.join("\n")}),
+        )
+    })
 }
 
 // The task id a run's output names: the harness's shell writes `<tmp>/<project>/<session>/tasks/<id>.output`.
@@ -339,15 +421,14 @@ fn starter(
 }
 
 // The turn may not close over a run that is still going and ends in a verdict ([`runs::VERDICT_RUNS`]), unless something will wake the session for it or it is another session's.
-// Where no run is going, a waiter on a dead producer is reported. The refusal's words, when there is one.
-// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
+// The refusal's words, when there is one.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`
 fn hold(
     clone: &Path,
     c: &Ctx,
     (transcript, me): (&Path, &str),
-    (lines, waits): (&mut Vec<String>, &mut Vec<String>),
+    waits: &mut Vec<String>,
     fire: &dyn Fn(&str, &str, &str),
 ) -> Option<String> {
     // the mark is the tree's: the runs it lists are this tree's, and another tree's empty list would clear a shared one
@@ -355,16 +436,6 @@ fn hold(
     let live = c.procs.live_runs(clone);
     if live.is_empty() {
         let _ = std::fs::remove_file(&told);
-        let stale = c.procs.stale_waiters(&c.tree, Some(clone));
-        if !stale.is_empty() {
-            lines.push(
-                "A WAITER IS SPINNING ON A DEAD PRODUCER - it will never finish on its own:"
-                    .to_owned(),
-            );
-            lines.extend(stale.iter().map(|s| format!("  pid {s}")));
-            lines.push("Nothing is writing that file any more. Read what it DOES have, then stop the loop by its pid.".to_owned());
-            fire("reminded", &stale.join("\n"), "waiter-on-a-dead-producer");
-        }
         return None;
     }
     let logs = l7r_base::layout::log_path(clone, "_");
@@ -430,15 +501,15 @@ const GATE_WORDS: &[&str] = &["done", "idle-tests"];
 
 // One run left unwatched: its pid, target and output, and the wait on it. Where the wait names the output, the line does not name it
 // twice. Only a gate prints the words its loop greps for: any other run is waited on by its pid, then its output read, since a grep
-// for words it never prints, or of `(no file)`, would never end. The wait by pid is a `tail --pid` and no loop, since `no-poll`
+// for words it never prints, or of `(no file)` or `/dev/null`, would never end. The wait by pid is a `tail --pid` and no loop, since `no-poll`
 // refuses a loop that sleeps on a pid.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`
 #[must_use]
 pub fn run_said(pid: u32, target: &str, detail: &str) -> String {
     if detail.contains("/verify-gate") {
-        return format!("  pid {pid} `make {target}`, output in {detail}\n  wait on it: `make verify-wait`, run_in_background - it ends when the gate does");
+        return format!("  pid {pid} `make {target}`, output in {detail}\n  wait on it: `make verify-wait`, run_in_background");
     }
-    if detail == "(no file)" {
+    if ["(no file)", "/dev/null"].contains(&detail) {
         return format!("  pid {pid} `make {target}`, no output file: wait on it in the background: tail --pid={pid} -f /dev/null");
     }
     if !GATE_WORDS.contains(&target) {
@@ -456,7 +527,7 @@ pub fn run_said(pid: u32, target: &str, detail: &str) -> String {
 pub fn refusal_of(runs: &[String], git_dir: &Path) -> String {
     format!(
         "A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT:\n{}\n\
-Then REPORT WHAT IT SAID. (A run started with run_in_background needs NO loop.) Ending the turn on purpose: end it again.",
+Then REPORT WHAT IT SAID. Ending the turn on purpose: end it again.",
         l7r_base::listed::capped_kept(runs, "  ", git_dir)
     )
 }
@@ -476,9 +547,11 @@ pub(crate) fn with(args: &[String], c: &Ctx) -> Reply {
     let arg = args.get(1).map_or("", String::as_str);
     let clone = Path::new(arg);
     match (args.first().map_or("", String::as_str), arg.is_empty()) {
-        ("check", false) => say(report(clone, false, c.now).into_iter().collect()),
+        ("check", false) => say(report(clone, c.now).map(|r| r.line).into_iter().collect()),
         ("seen", false) => {
-            let _ = report(clone, true, c.now);
+            if let Some(r) = report(clone, c.now) {
+                told(&r.mark);
+            }
             say(Vec::new())
         }
         ("live", false) => say(c.procs.live_runs(clone).iter().map(|(p, t)| format!("{p} {t}")).collect()),

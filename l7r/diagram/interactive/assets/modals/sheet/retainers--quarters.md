@@ -14,9 +14,12 @@ retainers on duty in Edo shared one, the two juniors cooking by turns, while eac
 
 Guesses:
 - That a county office's whole staff lived on its grounds: an intendant's office is known to have kept its junior officials'
-  quarters and a storehouse keepers' rowhouse there, and an intendant governed with about ten retainers of the shogunate and a few local hires, but no source says who else lived inside, and at one such office, Omori, a mid-ranking official lived in a house of their own in the town; at Sano, a domain's distant office, the staff lived in the town as a rule though rowhouses stood on its grounds.
+  quarters and a storehouse keepers' rowhouse there, and an intendant governed with about ten retainers of the shogunate and a few local hires, but no source counts who lived inside or says whether all its staff did, and at one such office, Omori, a mid-ranking official lived in a house of their own in the town; at Sano, a domain's distant office, the staff lived in the town as a rule though rowhouses stood on its grounds.
 - That a few men share each dwelling, and so how many bays the rowhouse runs to: the cases found run from one man to a dwelling, at a town magistracy, to three retainers to a
   dwelling.
+- How long the rowhouse is drawn, from about 45 ft to at most about 145 ft: rows of about 270 to 300 ft are recorded at a castle and at a town magistracy,
+  and no measured row of staff dwellings as short as 45 ft was found. No page read gives the length of such a row at an intendant's office.
+- {0099#lodging-doors-facing-court}
 
 Depiction: The plan draws the quarters as a rowhouse, long and narrow, never a square block, divided into dwellings, each with a door of its
 own, and draws nothing in it as a bunk or a bunk room.
@@ -24,5 +27,5 @@ own, and draws nothing in it as a bunk or a bunk room.
 Name: retainers' quarters
 Covers: the senior retainers' quarters, a family rowhouse for married retainers, and their labels
 Sources: jinya-kotobank, jinya-jawiki, hatchobori-jawiki, edo-hantei-jawiki, mitamura-nagaya-tcpip, hoppou-shibata-ashigaru, omori-daikansho-kunishitei, kaibara-jinya-tamba, shibata-ashigaru-nagaya, kanra-ashigaru-nagaya, sakai-hanshiro-bakumatsu, takayama-jinya-jawiki
-Entry: research/questions/0097-staff-rowhouses-and-barracks-nagaya.html, research/questions/0331-where-an-offices-staff-lived.html, research/questions/0090-magistrates-compounds-jinya-and-yamen.html
-Drawing: research/questions/0097-staff-rowhouses-and-barracks-nagaya.drawing.html
+Entry: research/questions/0097-staff-rowhouses-and-barracks-nagaya.html, research/questions/0331-where-an-offices-staff-lived.html, research/questions/0090-magistrates-compounds-jinya-and-yamen.html, research/questions/0580-what-stood-around-a-hearing-court-and-who-could-watch.html
+Drawing: research/questions/0097-staff-rowhouses-and-barracks-nagaya.drawing.html, research/questions/0099-the-hearing-court-shirasu.drawing.html

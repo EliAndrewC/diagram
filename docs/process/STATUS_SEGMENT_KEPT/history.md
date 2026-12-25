@@ -21,3 +21,11 @@
 - **Reopens**: the timeouts still counted below, whose cause has not been looked for.
 - **Measurements**: the redraws that still run out of time
   - `2026-12-23T17-31-51Z`: 1,220 since 2026-12-17, 423 of them on 2026-12-22, so the gaps have not ended
+
+## A builder that asked the session something: empty, or waiting (2026-12-24, the GM, 2:30 PM ET; in no task, the commit that adds this entry)
+
+- **Weighed**: (his words stand in the message of the commit that adds this entry) the tree shown as empty at once, as waiting at once, or as waiting once the question has stood.
+- **Rejected**: empty: light3 (524 T90) was shown so for 20 minutes while a round arbiter ruled on its question. Waiting at once: it
+  would show a fault where there is none.
+- **Taken**: `asking_not_empty`.
+- **Reopens**: a question that stood past the bound and that the line did not name.

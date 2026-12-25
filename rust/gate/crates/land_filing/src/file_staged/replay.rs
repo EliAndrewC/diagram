@@ -25,7 +25,7 @@ pub(super) type Replayed = Result<(String, usize, Vec<String>), Stop>;
 
 // The refs whose commits are never the clone's own: main's reach `staging` by the taking of main (`take_main.rs`), `develop`'s are
 // `staging`'s promoted - a sync's merge of either brings commits the replay leaves to them.
-const NOT_OWN: [&str; 2] = ["refs/remotes/origin/main", "refs/heads/develop"];
+pub(super) const NOT_OWN: [&str; 2] = ["refs/remotes/origin/main", "refs/heads/develop"];
 
 // `head`'s own commits that `tip` lacks, oldest first: `tip...head`'s right side. Left out are merges, a commit whose change `tip` holds
 // (its patch id), a task filing `tip` holds by its boxes' ids and words and its plan lines (`carry/taken/filed.rs`), and [`NOT_OWN`]'s

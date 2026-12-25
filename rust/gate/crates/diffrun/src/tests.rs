@@ -10,6 +10,7 @@ use crate::{cli, Ctx};
 mod checkout;
 mod jobs;
 mod reuse;
+pub(crate) mod stand_in;
 
 // A side of the runner's tests. It starts as few programs as it can, since each adds milliseconds to every side and a test runs up to
 // fourteen sides. The stamp that `hello` writes is fixed for each side and different between the two, so the `stamp` normalization always
@@ -33,6 +34,12 @@ case "$mode" in
   code) [ -n "$d" ] && exit 5; exit 0 ;;
 esac
 "#;
+
+// The fixture's one setup command, a `sh -c` script: this head, the world's `out` directory, and the rest from here. The flaky check is in
+// the same `sh`, since a second program would slow every side.
+const SETUP_HEAD: &str = "[ -z \"$FAILSETUP\" ] && mkdir -p ";
+const SETUP_NEXT: &str = " && echo seed > ";
+const SETUP_REST: &str = "{OUT}/seed.txt && echo st > {WORLD}/status && if [ -n \"$FLAKY\" ] && [ \"$DIFF_RUN_SIDE\" = old ]; then [ ! -e \"$ROOTDIR/flaky\" ] || exit 1; touch \"$ROOTDIR/flaky\"; fi";
 
 struct Fx {
     dir: TempDir,
@@ -70,9 +77,8 @@ impl Fx {
         json!({
             "vars": {"OUT": "{WORLD}/out"},
             "world": {
-                // one setup command, the flaky check in the same `sh`, since a second program would slow every side
                 "setup": [
-                    ["sh", "-c", "[ -z \"$FAILSETUP\" ] && mkdir -p {OUT} && echo seed > {OUT}/seed.txt && echo st > {WORLD}/status && if [ -n \"$FLAKY\" ] && [ \"$DIFF_RUN_SIDE\" = old ]; then [ ! -e \"$ROOTDIR/flaky\" ] || exit 1; touch \"$ROOTDIR/flaky\"; fi"]
+                    ["sh", "-c", format!("{SETUP_HEAD}{{OUT}}{SETUP_NEXT}{SETUP_REST}")]
                 ],
                 "files": ["out", "server.log"],
                 "ignore": [".git"],
@@ -482,7 +488,7 @@ fn a_side_that_fails_to_run_is_reported_and_kept_nowhere() {
 // since every command runs under the same short timeout.
 //
 // The timeout is measured, not fixed, since on a loaded machine even `true` can take longer than one test second. Just before the case,
-// `true` is run five times through the runner's own `run::command`, and the timeout is ten times the slowest of them, rounded up to whole
+// `true` is run five times through the runner's own `run::started`, and the timeout is ten times the slowest of them, rounded up to whole
 // test seconds. A quiet machine keeps it near one second (50 ms) and a loaded one widens it as its starts slow. The real `sleep` that the
 // new side runs outlasts it by at least a second.
 #[test]
@@ -494,7 +500,7 @@ fn a_side_that_outruns_its_timeout_is_stopped_and_named() {
     let slowest = (0..5)
         .map(|_| {
             let t = std::time::Instant::now();
-            crate::run::command(
+            crate::run::started(
                 &["true".to_owned()],
                 fx.root(),
                 &env,
@@ -575,28 +581,14 @@ fn a_git_revision_fingerprints_a_side() {
     let fx = Fx::new();
     let repo = fx.root().join("repo");
     let git = |args: &[&str]| {
-        assert!(std::process::Command::new("git")
-            .arg("-C")
-            .arg(&repo)
-            .args(args)
-            .output()
-            .unwrap()
-            .status
-            .success());
+        let said = l7r_base::testkit::git::run(&repo.to_string_lossy(), args);
+        assert!(said.ok(), "{args:?}: {}", said.err);
     };
     std::fs::create_dir_all(&repo).unwrap();
     git(&["init", "-q"]);
     std::fs::write(repo.join("f"), "1").unwrap();
     git(&["add", "f"]);
-    git(&[
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "commit",
-        "-qm",
-        "one",
-    ]);
+    git(&["commit", "-qm", "one"]);
     let mut v = Fx::base(&three());
     // a declared directory's `.git` is git's store, not a source: the revision is read through `{"git", "rev"}`
     v["sides"]["old"]["fingerprint"] =

@@ -60,6 +60,41 @@ pub fn reminded_path(common: &Path) -> PathBuf {
     lane_dir(common).join(REMINDED)
 }
 
+// Whether the hold `s` under `common` is the GM's own: he switched validation off, or its reason or holder names him. He knows of it, so
+// it is not news at each Stop.
+#[must_use]
+pub fn gms(common: &Path, s: &Standing) -> bool {
+    let names = |t: &str| t.split(|c: char| !c.is_alphanumeric()).any(|w| w == "GM");
+    crate::validation::off(common) || names(&s.hold.reason) || names(&s.hold.who)
+}
+
+// The file that records when a hold of the GM's was last said, in the lane's directory: the hold's key and the time.
+pub const SAID: &str = "deliberate-said.json";
+// How long after a passing Stop said a hold of the GM's another says it again: a day.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
+pub const SAID_AGAIN_S: f64 = 24.0 * 60.0 * 60.0;
+
+// [`line`] at `now` (seconds since the epoch), but for a hold of the GM's own ([`gms`]) once in [`SAID_AGAIN_S`]: at every Stop it stood in
+// the session 590 times on 2026-12-24. A record that cannot be written gives the line all the same.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
+#[must_use]
+pub fn line_due(common: &Path, clone: &Path, s: &Standing, now: f64) -> Option<String> {
+    if gms(common, s) {
+        let file = lane_dir(common).join(SAID);
+        let key = format!("hold@{}", s.hold.utc);
+        let said = std::fs::read_to_string(&file)
+            .ok()
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+            .filter(|v| v["key"] == key.as_str())
+            .and_then(|v| v["t"].as_f64());
+        if said.is_some_and(|t| now - t < SAID_AGAIN_S) {
+            return None;
+        }
+        let _ = std::fs::write(&file, json!({"key": key, "t": now}).to_string() + "\n");
+    }
+    Some(line(s, clone))
+}
+
 // The bound: `DELIBERATE_STOP_REMIND_S` from `env`, else [`REMIND_S`]; a value that is no number is the default's.
 // PROCESS: `LANE_HOLD_RELEASED.standing_bound`
 #[must_use]

@@ -48,8 +48,19 @@ const LIGHT: [(&str, &str); 29] = [
     ("uncited", "75"),
 ];
 
-// `f` with a wait of short times (its notice and its longest, in ms; no longest, no end), and what it said.
+// `f` with a wait of its own times (its notice and its longest, in ms; no longest, no end), and what it said. No time passes between
+// two looks.
 fn said<T>(notice: u64, most: Option<u64>, f: impl FnOnce(&Wait) -> T) -> (T, Vec<String>) {
+    said_while(notice, most, &|_| {}, f)
+}
+
+// [`said`], `pause` called between two looks.
+fn said_while<T>(
+    notice: u64,
+    most: Option<u64>,
+    pause: &dyn Fn(Duration),
+    f: impl FnOnce(&Wait) -> T,
+) -> (T, Vec<String>) {
     let lines = RefCell::new(Vec::new());
     let say = |l: &str| lines.borrow_mut().push(l.to_owned());
     let got = f(&Wait {
@@ -57,6 +68,7 @@ fn said<T>(notice: u64, most: Option<u64>, f: impl FnOnce(&Wait) -> T) -> (T, Ve
         notice: Duration::from_millis(notice),
         most: most.map(Duration::from_millis),
         say: &say,
+        pause,
     });
     (got, lines.into_inner())
 }
@@ -70,14 +82,17 @@ fn a_call_past_the_count_waits_naming_the_holders_and_takes_the_place_let_go() {
         (take(&dir, 2, "one", w), take(&dir, 2, "two", w))
     });
     assert!(first.is_some() && second.is_some() && quiet.is_empty());
-    // let go while the third waits: the wait is said at each notice, and the place is the third's
-    let gone = std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_millis(300));
-        drop(first);
-    });
-    let (third, lines) = said(0, None, |w| take(&dir, 2, "three", w));
-    gone.join().unwrap();
-    assert!(third.is_some() && !lines.is_empty(), "{lines:?}");
+    // let go at the third's second pause: the wait is said at each notice, and the place is the third's
+    let (first, pauses) = (RefCell::new(first), RefCell::new(Vec::new()));
+    let pause = |poll| {
+        pauses.borrow_mut().push(poll);
+        if pauses.borrow().len() == 2 {
+            first.borrow_mut().take();
+        }
+    };
+    let (third, lines) = said_while(0, None, &pause, |w| take(&dir, 2, "three", w));
+    assert!(third.is_some() && lines.len() == 2, "{lines:?}");
+    assert_eq!(pauses.into_inner(), [Duration::from_millis(5); 2]);
     assert!(lines[0].contains("waiting - 2 of") && lines[0].ends_with("held by one; two"));
     let mark = std::fs::read_to_string(dir.join("place-0")).unwrap();
     assert_eq!(mark, "three");
@@ -116,7 +131,7 @@ fn a_heavy_command_alone_holds_a_place_and_only_where_the_wrapper_names_the_dire
             &words[1..],
             var,
             Path::new("/no/such/tree"),
-            &|_| {},
+            (&|_| {}, &|_| {}),
         )
     };
     for command in HEAVY {
@@ -185,6 +200,7 @@ fn the_record_gate_s_longest_wait_alone_ends_a_wait() {
         .map(|_| said(0, None, |w| take(tmp.path(), 3, "a holder", w)).0)
         .collect();
     assert!(holders.iter().all(Option::is_some));
+    let paused = RefCell::new(Vec::new());
     let asked = |most: &'static str, say: &dyn Fn(&str)| {
         let var = |k: &str| match k {
             DIR_VAR => dir.clone(),
@@ -196,7 +212,7 @@ fn the_record_gate_s_longest_wait_alone_ends_a_wait() {
             &["record-owed".to_owned()],
             &var,
             Path::new("/no"),
-            say,
+            (say, &|poll| paused.borrow_mut().push(poll)),
         )
     };
     let lines = RefCell::new(Vec::new());
@@ -209,6 +225,7 @@ fn the_record_gate_s_longest_wait_alone_ends_a_wait() {
         holders.borrow_mut().clear();
     });
     assert!(waited.is_some() && lines.borrow()[0].contains("waiting - 3 of"));
+    assert_eq!(paused.take(), [super::POLL]);
 }
 
 // A landing's push checks, told no base, wait 15 minutes at most; a hand-in's, told one, wait with no end; a wait the call names

@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
-use fancy_regex::Regex;
+use fancy_regex::{Captures, Regex};
 
 use super::shape::{strip_heredocs, strip_quotes};
 
@@ -13,25 +13,33 @@ use super::shape::{strip_heredocs, strip_quotes};
 // string, and then past any words that run the command after them: a further `(` or `{`, a shell keyword, a wrapper with its
 // options (`timeout`, `flock`, `nice`, `nohup`, `setsid`, `time`, `env`, `command`, `exec`, `sudo`, `builtin`) or `VAR=value`. A
 // wrapper missing here hides the make behind it from every guard.
+//
+// NO LOOKAROUND AND NO `\b` STANDS HERE: with either, each pattern built on it is over a hundred engines (`regex.rs`'s header).
 pub const POS: &str = concat!(
     r#"(?:^|[\n;|&(]|\{\s|(?:^|[\s/])(?:ba|da|z)?sh\s+(?:-[a-z]+\s+)*-[a-z]*c\s+["'])\s*(?:"#,
     r"[({]\s*",
     r"|(?:if|then|do|else|elif|while|until|!)\s+",
-    r"|timeout\s+(?:-[ks]\s*\S+\s+|--?[a-z][\w-]*(?:=\S+)?\s+)*\S+\s+",
+    // a wrapper by its name, by its path or behind a `\` (`/usr/bin/env make static`)
+    r#"|\\?(?:[^\s;&|()'"]*/)?(?:"#,
+    r"timeout\s+(?:-[ks]\s*\S+\s+|--?[a-z][\w-]*(?:=\S+)?\s+)*\S+\s+",
     r"|flock\s+(?:-[wE]\s*\S+\s+|-\S+\s+)*\S+\s+",
     r"|nice\s+(?:-n\s*\S+\s+|-\S+\s+)*",
     r"|nohup\s+",
     r"|setsid\s+(?:-\S+\s+)*",
     // GNU time's options too, `-f`/`-o` and `--format`/`--output` with their value (`/usr/bin/time -f "WALL %e s" make done`);
     // the value is never read as the make
-    r"|time\s+(?:-[fo]\s*\S+\s+|--(?:format|output)(?:=|\s+)\S+\s+|-(?![fo]\s|-(?:format|output)\s)\S+\s+)*",
+    r"|time\s+(?:-[fo]\s*\S+\s+|--(?:format|output)(?:=|\s+)\S+\s+|-",
+    // the rest of any other option: a word that is not `f`, `o`, `-format` or `-output`, spelled letter by letter
+    r"(?:[^\sfo-]\S*|[fo]\S+|-(?:[^\sfo]\S*",
+    r"|f(?:[^\so]\S*|o(?:[^\sr]\S*|r(?:[^\sm]\S*|m(?:[^\sa]\S*|a(?:[^\st]\S*|t\S+)?)?)?)?)?",
+    r"|o(?:[^\su]\S*|u(?:[^\st]\S*|t(?:[^\sp]\S*|p(?:[^\su]\S*|u(?:[^\st]\S*|t\S+)?)?)?)?)?",
+    r")?)\s+)*",
     r"|env\s+(?:-u\s*\S+\s+|-\S+\s+)*",
     // `command -v make` looks make up and runs nothing: only its `-p` is read past
     r"|command\s+(?:-p\s+)*",
     r"|(?:exec|sudo)\s+(?:-\S+\s+)*",
+    r")",
     r"|builtin\s+",
-    // a wrapper by its path or behind a `\` (`/usr/bin/env make static`): the path read past, the wrapper by the lines above
-    r#"|\\?(?:[^\s;&|()'"]*/)?(?=(?:timeout|flock|nice|nohup|setsid|time|env|command|exec|sudo)\s)(?<=[\\/])"#,
     r"|[A-Za-z_][A-Za-z0-9_]*=\S*\s+",
     r")*"
 );
@@ -44,10 +52,11 @@ fn re(pattern: &str) -> Regex {
 
 // A call: make (or `$(MAKE)`) at a command position, its words read after it; or the gate's crate-scoped form `l7r-gate.sh rust
 // <cmd>`, which `make rust-<cmd>` runs. make by its path or behind a `\` is make (`/usr/bin/make static`, `\make static`), where
-// `/tmp/mymake` is another program.
+// `/tmp/mymake` is another program. The character that ends make is matched too, so a scan goes on from the end of the first group:
+// that character can open the next command.
 static CALL: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r"{POS}(?:(?:\$\(MAKE\)|\\?(?:[^\s;&|()=]*/)?make)(?=[\s;&|)`]|$)|(?:\S*/)?l7r-gate\.sh\s+rust\s+([a-z][\w-]*))"
+        r"{POS}(?:(\$\(MAKE\)|\\?(?:[^\s;&|()=]*/)?make)(?:[\s;&|)`]|$)|(?:\S*/)?l7r-gate\.sh\s+rust\s+([a-z][\w-]*))"
     ))
 });
 // The gate's path quoted whole (`"$root/scripts/gates/l7r-gate.sh" rust test`), unquoted before the quotes are blanked.
@@ -77,14 +86,19 @@ const TAKES_ARG: [&str; 10] = [
 // The flags whose argument is optional, taken only when it is a number (`-j 4 done`).
 const TAKES_NUMBER: [&str; 4] = ["-j", "--jobs", "-l", "--load-average"];
 
+// `rest` up to the end of its simple command.
+fn simple(rest: &str) -> &str {
+    let end = rest
+        .find([';', '|', '&', '\n', ')', '`'])
+        .unwrap_or(rest.len());
+    &rest[..end]
+}
+
 // The goals of one make call, read from the words after `make` up to the end of its simple command. A flag, its argument, a
 // `VAR=value` and a path are passed over; any other word (a redirect, a stray number) ends the call. True where the word that
 // ended it may name a goal this reading cannot see (`make $T`), so that the call is not taken for one with no goal.
 fn goals_of(rest: &str, out: &mut Vec<String>) -> bool {
-    let end = rest
-        .find([';', '|', '&', '\n', ')', '`'])
-        .unwrap_or(rest.len());
-    let mut words = rest[..end].split_whitespace().peekable();
+    let mut words = simple(rest).split_whitespace().peekable();
     while let Some(word) = words.next() {
         if TAKES_ARG.contains(&word) {
             words.next();
@@ -127,17 +141,79 @@ pub fn invoked(cmd: &str) -> Vec<String> {
     let unquoted = GATE_QUOTED.replace_all(cmd, "l7r-gate.sh");
     let clean = strip_quotes(&strip_heredocs(&unquoted));
     let mut out = Vec::new();
-    for c in CALL.captures_iter(&clean).map_while(Result::ok) {
-        if let Some(gate) = c.get(1) {
+    let mut at = 0;
+    while let Ok(Some(c)) = CALL.captures_from_pos(&clean, at) {
+        let end = |n: usize| c.get(n).map_or(clean.len(), |m| m.end());
+        if let Some(gate) = c.get(2) {
             out.push(format!("rust-{}", gate.as_str()));
+            at = end(0);
         } else {
-            let (end, before) = (c.get(0).map_or(clean.len(), |m| m.end()), out.len());
-            if !goals_of(&clean[end..], &mut out) && out.len() == before {
+            at = end(1);
+            let before = out.len();
+            if !goals_of(&clean[at..], &mut out) && out.len() == before {
                 out.push(DEFAULT_GOAL.to_owned());
             }
         }
     }
     out
+}
+
+// What stands for a quoted value while the quotes around it are blanked: this, its place in the list, this again.
+const KEPT: char = '\u{1}';
+
+// The value of `name=` in every call of `cmd` that runs `goal`, in command order: `make apply-edits FROM=a && make apply-edits FROM=b`
+// gives a and b. The calls are [`invoked`]'s, a mention never one. `name=` is read wherever make takes it - before or after the goal,
+// or in front of `make` - the last one winning, but one after `make` over one in front of it. A call that gives none is left out; a
+// value the shell would expand is given as it is written.
+#[must_use]
+pub fn values(cmd: &str, goal: &str, name: &str) -> Vec<String> {
+    if !cmd.contains(goal) {
+        return Vec::new();
+    }
+    let mut kept = Vec::new();
+    let quoted = re(&format!(r#"(^|[\s"'])({name}=)("[^"]*"|'[^']*')"#));
+    let joined = strip_heredocs(cmd).replace("\\\n", " ");
+    let marked = quoted.replace_all(&joined, |c: &Captures<'_>| {
+        kept.push(c[3].trim_matches(['"', '\'']).to_owned());
+        format!("{}{}{KEPT}{}{KEPT}", &c[1], &c[2], kept.len() - 1)
+    });
+    let clean = strip_quotes(&marked);
+    let mut out = Vec::new();
+    let mut at = 0;
+    while let Ok(Some(c)) = CALL.captures_from_pos(&clean, at) {
+        // the gate's own form (group 2) runs no target that takes a value
+        let end = |n: usize| c.get(n).map(|m| m.end());
+        at = end(1).or(end(2)).unwrap_or(clean.len());
+        let rest = simple(&clean[at..]);
+        let mut goals = Vec::new();
+        goals_of(rest, &mut goals);
+        if c.get(1).is_some() && goals.iter().any(|g| g == goal) {
+            let given = last_value(rest, name).or_else(|| last_value(&c[0], name));
+            out.extend(given.map(|value| unmarked(value, &kept)));
+        }
+    }
+    out
+}
+
+// The value of the last `name=` among `words`.
+fn last_value<'a>(words: &'a str, name: &str) -> Option<&'a str> {
+    let opens = [';', '|', '&', '(', '{', '"', '\''];
+    words
+        .split_whitespace()
+        .filter_map(|w| {
+            w.trim_start_matches(opens)
+                .strip_prefix(name)?
+                .strip_prefix('=')
+        })
+        .next_back()
+}
+
+// `value` with each marked place given back its text of `kept`.
+fn unmarked(value: &str, kept: &[String]) -> String {
+    let bare = value.trim_matches(['"', '\'']).to_owned();
+    kept.iter().enumerate().fold(bare, |v, (i, text)| {
+        v.replace(&format!("{KEPT}{i}{KEPT}"), text)
+    })
 }
 
 // The set of make targets `cmd` runs: [`invoked`]'s, with order and repeats dropped.

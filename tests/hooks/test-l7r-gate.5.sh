@@ -29,6 +29,8 @@ cat > "$TMP/cargo" <<'EOF'
 s=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done
 echo "mark=${L7R_BUILD_SLOT_HELD:-}$s" >> "$CALLS"
 echo "cargo-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"
+# each build directory whose turn is held as this cargo runs (519 T13)
+for t in "$CARGO_TARGET_DIR"/*/.l7r-turn; do [ -e "$t" ] && ! flock -n "$t" true && echo "$t" >> "$TURNS"; done
 echo "cargo-flags=${CARGO_MAKEFLAGS-unset}" >> "$JOBSLOG"
 # (none looked at under PROBE_GROW: a look holds the token while it lasts, so the broker, choosing at that instant, passed it over for the
 # next and the case read `grown=token-0:free`, 499 T87)
@@ -49,7 +51,7 @@ EOF
 # `--cargo-json` as a gate binary built before it does
 printf '#!/usr/bin/env bash\na=("$@"); for i in "${!a[@]}"; do [ "${a[$i]}" = --cargo-json ] || continue; [ -n "${OLD_GATE:-}" ] && exit 2; cat "${a[$((i + 1))]}" > "$PHASES.json"; done\necho "$*" >> "$PHASES"\n' > "$TMP/phase-gate"
 chmod +x "$TMP/cargo" "$TMP/phase-gate"
-export SLOTS JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUILD_SLOT_DIR="$SLOTS" L7R_TOOL_PHASE_GATE="$TMP/phase-gate" \
+export SLOTS TURNS="$TMP/turns" JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUILD_SLOT_DIR="$SLOTS" L7R_TOOL_PHASE_GATE="$TMP/phase-gate" \
   L7R_MEM_CGROUP="$TMP/cgroup" L7R_GATE_TARGET="$TMP/target" L7R_GATE_CARGO="$TMP/cargo" L7R_BUILD_SLOT_POLL=0.05
 # every section but 18, 20 and 22 holds the two counted slots alone: no room slot past them
 export L7R_BUILD_SLOTS_ROOM=0
@@ -82,6 +84,9 @@ has "gate build: its start mark, a Hold of step tool-build" '"ev":"Hold","src":"
 has "gate build: the mark's tree" "\"clone\":\"$C\",\"make\":\"" "$m"
 has "gate build: the mark's step and name" '"step":"tool-build","name":"l7r-gate","pid":' "$m"
 has "gate build: the mark's slot" '"slot":"wide","who":"tree (pid ' "$m"
+
+is "gate build: it holds its own directory's turn (519 T13)" "$TMP/target/tool/.l7r-turn" "$(last "$TURNS")"
+flock -n "$TMP/target/tool/.l7r-turn" true; is "gate build: the turn let go at its end" 0 $?
 
 # 2. the rust verb builds l7r-rust the same way
 rm -f "$TMP/target/tool/l7r-rust"
@@ -154,6 +159,7 @@ guard() { L7R_GUARD_TARGET="$G" L7R_GUARD_CARGO="$TMP/cargo" "$C/scripts/hooks/l
 fresh; rm -rf "$G"
 echo '{}' | L7R_GUARD_BUILD_SECS=20 guard Stop > /dev/null 2>&1
 is "guard build: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+is "guard build: it holds its own directory's turn" "$G/tool/.l7r-turn" "$(last "$TURNS")"
 has "guard build: its Phase line names l7r-guard" ":0:l7r-guard" "$(last "$PHASES")"
 has "guard build: its line says it is never told" "--wide the guard's build is never told" "$(last "$PHASES")"
 has "guard build: its start mark, rooted at the tree and named l7r-guard" '"step":"tool-build","name":"l7r-guard"' "$(lasthold "$SLOTS/holds.jsonl")"
@@ -308,6 +314,7 @@ cases() { L7R_GUARD_TARGET="$TMP/ctarget" L7R_GUARD_CARGO="$TMP/cargo" "$C/tests
 fresh
 cases
 is "guard cases: their cargo under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+is "guard cases: they hold the checks' directory's turn" "$TMP/ctarget/debug/.l7r-turn" "$(last "$TURNS")"
 has "guard cases: their start mark names its own step" '"step":"guard-cases","name":"l7r_guard"' "$(lasthold "$SLOTS/holds.jsonl")"
 fresh; hold small-0 slot-0 slot-1
 ( sleep 3; kill "$HELD_slot_0" ) &

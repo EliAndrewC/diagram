@@ -1,7 +1,7 @@
 # The GM's words behind the reviewer's notes, 2026-12-05, part 2 of 2
 
 His words of that day that no `request.md` holds, each under its item's id; the note of that id points here (503 T25). An entry
-with no id was copied whole from the part of `docs/gm-rulings/` it names (503 T43).
+with no id was copied whole from the part of `docs/gm-rulings/` it names (503 T43, 516 T82).
 
 ## RN-086: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid
 
@@ -33,6 +33,12 @@ Copied from `docs/gm-rulings/part-12.md`.
 
 The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "How a shakedown run is measured", which applies it): *"every time in the past that we have attempted to Run through a dozen tasks or so at a time, it has resulted in us finding just really ... basic issues where things were not able to land, or they had to be rescued and fixed by hand, or they got stuck"*
 
+## Validation skips the hook tests when no hook changed (2026-12-05)
+
+Copied from `docs/gm-rulings/part-12.md`.
+
+The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "Validation skips the hook tests when no hook changed", which applies it): *"we want to run all hook tests if any hook has changed since the last time we ran the full hook tests in a validation. However, if no hook has changed, then I think it is a waste of time and CPU and everything to be rerunning them. ... our hook tests are essentially, in a lot of ways, just a different project ... I am not concerned about map generation code breaking our hook tests. ... Even though it is run side by side, I think that just the effect on CPU and memory alone is enough for us to want to skip it in that case."*
+
 ## One repair builder for promotion's ejected commits (2026-12-05)
 
 Copied from `docs/gm-rulings/part-12.md`.
@@ -50,3 +56,9 @@ The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/p
 Copied from `docs/gm-rulings/part-12.md`.
 
 The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "The tooling run before the process reviewer and the Rust port, under stop rules", which applies it): *"we can delete the old clone and old trees as soon as the new layout is confirmed to work and we know they have no unsaved work we want to keep. We don't need to wait a day."*
+
+## The host's io is reported, not deciding; its owed steps given back (2026-12-05)
+
+Copied from `docs/gm-rulings/part-2.md`.
+
+The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-10.md`, "The host's io is reported, not deciding; its owed steps given back", which applies it): *"see if there's a way to raise builders back up by making sure your disk threshold is a real and important number and not something misleading or mistaken"*

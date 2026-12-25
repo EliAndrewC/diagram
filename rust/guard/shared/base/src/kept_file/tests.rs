@@ -178,3 +178,24 @@ fn a_rewrite_or_a_torn_state_is_folded_afresh() {
         assert_eq!(folded_batches(&log, &common), ["y", "z"]);
     }
 }
+
+// A list left out of the kept lines is read once, when its line is scanned, and never again from the file: only the bytes around it are
+// kept. A line with no such list, or a torn one, is kept whole; the reading that leaves nothing out keeps an index of its own.
+#[test]
+fn a_kept_line_leaves_out_the_list_named_and_no_more() {
+    use super::text_kept_without;
+    let t = TempDir::new("kept-without");
+    let (log, common) = setup(&t);
+    let lines = "{\"batch\":\"a\",\"on\":[\"x\",\"y\"],\"n\":1}\n{\"batch\":\"b\",\"on\": [\"z\"]}\n{\"batch\":\"c\",\"on\":3}\n{\"on\":[\"no token\"]}\n";
+    let whole = format!("{lines}{{\"batch\":\"d\",\"on\":[\"torn");
+    std::fs::write(&log, &whole).unwrap();
+    let without = || text_kept_without(&log, &common, &TOKENS, Some("on"));
+    let want = "{\"batch\":\"a\",\"on\":[],\"n\":1}\n{\"batch\":\"b\",\"on\": []}\n{\"batch\":\"c\",\"on\":3}\n{\"batch\":\"d\",\"on\":[\"torn";
+    assert_eq!(without(), want);
+    assert_eq!(without(), want, "from the kept spans");
+    assert!(text_kept(&log, &common, &TOKENS).contains("[\"x\",\"y\"]"));
+    assert_eq!(index_files(&common).len(), 2);
+    // the list's bytes are not read again: blanked in place, they change nothing
+    std::fs::write(&log, whole.replace("\"x\",\"y\"", "       ")).unwrap();
+    assert_eq!(without(), want);
+}

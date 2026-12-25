@@ -9,6 +9,8 @@
 // A MOVE of a task is a line of the pool's log that takes, briefs or hands it in, or a line of the lane's log naming its commit. A
 // builder at work in its tree is moving it now, so its clock starts when that builder stops. It has LANDED once its box is ticked and
 // its commit, where the pool's log holds one, is on `develop`.
+//
+// A WAIT EXPLAINED ([`moving`]) is not said: its clock starts again, so it is asked again after another whole bound.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -17,11 +19,15 @@ use l7r_base::builder_pool::Tree as Held;
 use l7r_lane::lane_wake::ancestry;
 use l7r_lane::pool_hold;
 use l7r_lane_facts::agent;
-use l7r_queue::builder_queue::policy::run::{mark, Mark};
+use l7r_queue::builder_queue::policy::{
+    self,
+    awaits::{awaits, Awaits},
+    run::{left_out, mark, Mark},
+};
 use serde_json::Value;
 
 use super::{Asked, Shown, Tree, Waiting};
-use crate::watchdog::orphan;
+use crate::watchdog::{orphan, Finding};
 
 // The stages' names in a finding.
 const PROMOTION: &str = "promotion";
@@ -58,6 +64,8 @@ pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: 
         off,
         idle,
         priorities: priorities(common, &clone, &held, shown, count),
+        research: crate::research::look(common, proc),
+        clone,
     }
 }
 
@@ -101,7 +109,8 @@ fn validates(common: &Path, proc: &Path, held: &[Held], briefs: &[String]) -> bo
     if stands(common, proc, "land") {
         return true;
     }
-    let batches = crate::log::batches(&crate::log::read(common));
+    let mut log = crate::wake::seen::Seen::of(common);
+    let batches = crate::log::batches(log.read());
     batches.iter().filter(|b| b.open()).any(|b| {
         let repairs: Vec<&str> = b
             .lines
@@ -131,11 +140,16 @@ fn details(detail: &str, name: &str) -> bool {
     key == k && ids.split(',').any(|x| x.trim() == id)
 }
 
-// Whether a builder works in a tree of `held` that holds the task `task`: held, and not one `shown` calls empty or waiting.
+// Whether a builder works in a tree of `held` that holds the task `task`: held, and not one `shown` names as standing with
+// no builder.
 fn worked(held: &[Held], shown: &Shown, task: &str) -> bool {
     held.iter().any(|t| {
         let key = t.feature.split('-').next().unwrap_or_default();
-        let mut idle = shown.empty.iter().chain(&shown.waiting);
+        let mut idle = shown
+            .empty
+            .iter()
+            .chain(&shown.waiting)
+            .chain(&shown.asking);
         details(&format!("{key} {}", t.tasks.join(",")), task) && !idle.any(|n| *n == name(t))
     })
 }
@@ -148,7 +162,8 @@ fn priorities(
     shown: &Shown,
     count: usize,
 ) -> Vec<Waiting> {
-    let pool = crate::log::pool_lean(common);
+    let moves = MOVES.map(|m| format!("\"{m}\""));
+    let pool = crate::log::pool_holding(common, &moves.each_ref().map(String::as_str));
     let marks = pool_hold::named::read(common);
     let listed = match pool_hold::run::read(common) {
         Some(r) => r.priority,
@@ -208,6 +223,57 @@ fn priorities(
     out
 }
 
+// Whether something in motion explains why the priority `name` has not moved, so that nobody owes it an act:
+// - it is handed in and its hand-in was not ejected: promotion carries it, whose own stalls the watchdog says (`super::super::stall`);
+// - the ranking leaves it out because it is in work, waits for a time its line gives, or waits for a task a builder is at work on
+//   now ([`worked`]) - the one that holds its files, or any its line waits on. A tree that stands empty explains nothing.
+//
+// It ranks the whole pool, so it is asked only of a priority about to be said.
+#[must_use]
+pub fn moving(common: &Path, shown: &Shown, name: &str) -> bool {
+    let pool = crate::log::pool_lean(common);
+    let done = pool
+        .iter()
+        .rev()
+        .filter(|l| MOVES.iter().any(|m| l["event"] == *m))
+        .find(|l| details(l["detail"].as_str().unwrap_or_default(), name))
+        .filter(|l| l["event"] == "done")
+        .and_then(|l| l["commit"].as_str());
+    if let Some(commit) = done {
+        let landed = ancestry::contained(common, [commit], "refs/heads/develop");
+        let out = |l: &Value| l["event"] == "eject" && l["change"] == commit;
+        let ejected = || crate::log::read(common).iter().any(out);
+        if !landed.contains(commit) {
+            return !ejected();
+        }
+    }
+    let ranking = policy::ranked(&crate::git::pool_tree(common), "");
+    let key = name.split(' ').next().unwrap_or_default();
+    match left_out(&ranking, name).map(|why| awaits(key, &why)) {
+        Some(Awaits::Itself) => true,
+        Some(Awaits::Tasks(on)) => {
+            let held: Vec<Held> = l7r_base::builder_pool::read(common)
+                .into_iter()
+                .filter(|t| !t.free())
+                .collect();
+            on.iter().any(|t| worked(&held, shown, t))
+        }
+        Some(Awaits::Other) | None => false,
+    }
+}
+
+// The tasks among the priority findings `found` whose wait is explained ([`moving`]).
+#[must_use]
+pub fn explained(common: &Path, shown: &Shown, found: &[Finding]) -> Vec<String> {
+    found
+        .iter()
+        .filter(|f| f.kind == super::PRIORITY)
+        .filter_map(|f| f.evidence["task"].as_str())
+        .filter(|t| moving(common, shown, t))
+        .map(str::to_owned)
+        .collect()
+}
+
 // The time of the task `name`'s last move: its newest line of the pool's log `pool`, or of the lane's log naming its commit.
 fn moved(common: &Path, pool: &[Value], name: &str, commit: Option<&str>) -> Option<f64> {
     let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
@@ -219,12 +285,9 @@ fn moved(common: &Path, pool: &[Value], name: &str, commit: Option<&str>) -> Opt
         .and_then(at);
     let lane = commit.and_then(|c| {
         let short = c.get(..10).unwrap_or(c);
-        crate::log::read(common)
-            .iter()
-            .rev()
-            .take_while(|l| own.is_none_or(|o| at(l).is_none_or(|t| t >= o)))
-            .find(|l| l.to_string().contains(short))
-            .and_then(at)
+        let mut last = None;
+        crate::log::each(&crate::log::path(common), &[short], &mut |l| last = at(&l));
+        last
     });
     own.into_iter().chain(lane).reduce(f64::max)
 }

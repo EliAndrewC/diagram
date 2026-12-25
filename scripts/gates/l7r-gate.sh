@@ -203,7 +203,7 @@ own_detached() {
   fi
 }
 # WHICH COPY RUNS: DEVELOP'S KEPT ONE (`tools_which`, ../hooks/lib/tool-source.sh, whose header says who still builds): `l7r-gate` and
-# `l7r-rust` are compiled in one place, develop's refresh (464 T62), and a call in the coordinator's, a review, land, pages, light or
+# `l7r-rust` are compiled in one place, develop's refresh (464 T62), and a call in the coordinator's, promotion's check, a review, land, pages, light or
 # paperwork tree or the main checkout, a hook's query (`L7R_GATE_HOOK`) and a runner's (`L7R_GATE_TOOLS=1`, set by the lane crate on its
 # query, spawn and exec) in any tree run it, print-fresh among them. None of them compiles: with none kept a call waits for develop's
 # refresh and with none after it is refused, and a hook's query is skipped (exit 75). L7R_GATE_OWN_BUILD=1 is the one way to
@@ -244,6 +244,8 @@ if [ "$TOOLS_WHICH" = kept ]; then
     elif [ -n "${L7R_GATE_NO_BUILD:-}" ]; then echo "l7r-gate: not built, and L7R_GATE_NO_BUILD builds none" >&2; exit 1
     else tools_kept_wait "$SHARED" && use_kept || { tools_no_compile "$TREE" "$SHARED"; exit 1; }; fi
   fi
+  # a command that copy does not know, in promotion's check tree, where nothing compiles: left to validation, no red
+  [ -n "$HOOK$match${L7R_GATE_PRINT_FRESH:-}" ] || ! tools_left "$TREE" "$SHARED" "$@" || exit 0
   if [ -z "$match" ] && [ "$ask" != tools ] && [ "$TOOLS_BIN" != "$BIN" ]; then
     # a run's first ask names the build by its own folder, which no later refresh rewrites, and the run's calls are handed it
     # (`make hooks-test`), writing the tree's sources as the read recorder's c-tree lines
@@ -260,7 +262,7 @@ if [ "$TOOLS_WHICH" = kept ]; then
     # DEVELOP'S COPY OLDER THAN THE DATA IT READS, where git can tell: said once a make, by no hook, runner or call that takes what there is
     case ${1:-} in layout|log|escape|json-field|--version) ;; *)
       [ -n "$HOOK${L7R_GATE_STALE_OK:-}${L7R_GATE_NO_BUILD:-}${L7R_GATE_PRINT_FRESH:-}${L7R_GATE_KEPT_SAID:-}" ] || ! tools_behind "$TREE" "$SHARED" "${1:-}" "$TARGET/tool" \
-        || echo "l7r-gate: develop's $SHARED, ${sha:0:10}, runs this; ${TREE##*/} is ahead of it in $TOOLS_CRATE or what that builds on, so it may misread data written for the newer code, until develop takes that; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own" >&2 ;;
+        || echo "l7r-gate: develop's $SHARED, ${sha:0:10}, runs this; ${TREE##*/} is ahead of it in $TOOLS_CRATE or what that builds on, so it may misread data written for the newer code, until develop takes that$(tools_never "$TREE" || echo "; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own")" >&2 ;;
     esac
   fi
   if [ -z "$HOOK$match${L7R_GATE_PRINT_FRESH:-}" ]; then
@@ -399,7 +401,7 @@ elif stale; then
     SUITE_WORDS=("$@"); suite_kept "$TREE" "$SHARED" "$TARGET/tool/.suite.$SHARED$TAG" "${L7R_TOOLS_DIR:-}${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" \
       "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" && { RUN=$SUITE_BIN; run_it "$@"; }
   fi
-  # A TREE THAT DID NOT EDIT THE TOOLS RUNS THEIR SHARED BUILD (feature 461 T213): a builder's, check or lane tree whose sources of
+  # A TREE THAT DID NOT EDIT THE TOOLS RUNS THEIR SHARED BUILD (feature 461 T213): a builder's tree whose sources of
   # this binary (the walk's, above) equal a kept good build's commit - most trees, at each handout, carry and hand-in - would build
   # the same program again: those builds were 43.8% of the machine's compiler looks (T207's census, 2026-11-29). Asked only here,
   # where it would else build, and only where the tree-own rule above did not already send it to the tools; a tree that edits a tool
@@ -571,7 +573,7 @@ elif stale; then
     # a binary the store served says nothing of how old cargo's own state here is, so its next build is told wide (497 T90)
     if [ -e "$BIN.served" ]; then BUILD_SLOT_TOLD= BUILD_SLOT_WHY="the last build was another tree's"
     else HOME=$real build_slot_tell "$BIN.began" "$TREE" "$own" "$BIN"; fi
-    L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile $PROFILE ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
+    L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL BUILD_SLOT_TARGET=$TARGET/$OUT HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile $PROFILE ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
   }
   COMMAND=${1:-}
   if tool_store_turn take_slot; then

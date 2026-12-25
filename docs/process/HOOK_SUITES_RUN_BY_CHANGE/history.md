@@ -71,6 +71,16 @@
   guards, with no miss to answer.
 - **Reopens**: a promotion's full run red in the suite of a guard that reaches the changed module only through another.
 
+## No hook changed, no hook test (2026-12-05, 516 T82)
+
+- **Weighed**: running the hook tests in every validation, against running them only where a hook had changed since their last full run.
+  The GM ruled for the second: `specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`, "Validation skips the hook tests when no hook
+  changed".
+- **Taken**: `affected_alone`, which held the same choice for each suite already. The skip of the whole target is
+  `PUSH_NEEDS_GREEN_GATE.hooks_test_skipped`. The ruling has all the hook tests run once any hook has changed: they are all asked then, and
+  a suite already green on the same content stands on that green.
+- **Reopens**: a suite red in a full run although no hook path had changed.
+
 ## The tier counts its own greens (2026-12-07, 477 T84)
 
 - **Weighed**: the tier passed over the `l7r-guard` suite on a green from a builder's tree, while each of its own runs of the same

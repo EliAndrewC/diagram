@@ -10,6 +10,10 @@
       "citation": "# PROCESS: TARGET_TIME_RATCHETED.full_runs_only"
     },
     {
+      "file": "docs/process/efficiency-tooling.md",
+      "citation": "<!-- PROCESS: TARGET_TIME_RATCHETED.short_for_many -->"
+    },
+    {
       "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.done_on_the_median"
     },
@@ -81,6 +85,7 @@
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/history.md",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
+    "docs/process/efficiency-tooling.md",
     "docs/process/performance-checklist.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -106,7 +111,15 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "docs/process/efficiency-tooling.md"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-07.md"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -123,6 +136,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "481 T12"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "516 T84"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -161,6 +178,10 @@
     {
       "file": "Makefile",
       "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "docs/process/efficiency-tooling.md",
+      "rule": "TARGET_TIME_RATCHETED.short_for_many"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost.rs",

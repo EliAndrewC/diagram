@@ -7,7 +7,7 @@ use std::path::Path;
 use l7r_base::pyjson::{falsy, py_text};
 use serde_json::Value;
 
-use super::{feature_dir_in, mine, name_of, owed, text, Env};
+use super::{feature_dir_in, mine, name_of, owed, text, Env, Queues};
 
 // Whose a trigger is: its feature's directory name and its page queue, each "" where nothing says.
 struct Whose {
@@ -56,7 +56,9 @@ fn round_row(t: &str, v: &Value) -> bool {
 }
 
 // The round triggers ruled together with those the caller names, named ones included: each owed one of a named trigger's feature and page
-// queue, or of the active feature's where none is named or a named one is not owed yet. A spec or plan review's own is in neither.
+// queue, or of the active feature's where none is named or a named one is not owed yet. A spec or plan review's own is in neither. Outside the pages
+// trees, a round a running page queue rules ([`Queues`]) is left to it, named or not: its sessions rule their own, and a second
+// arbiter was sent over six of them (516 T67).
 #[must_use]
 pub fn batch_triggers(root: &Path, extra: &[String]) -> Vec<String> {
     batch_triggers_in(root, extra, &l7r_base::env::opt)
@@ -75,11 +77,15 @@ pub fn batch_triggers_in(root: &Path, extra: &[String], env: Env) -> Vec<String>
     if whose.is_empty() || whose.len() < named.len() {
         whose.push(Whose::active(root, env));
     }
+    // a pages tree's batch is its queue's own, so only another tree's leaves a running queue's rounds out
+    let queues = queue_of(root).is_empty().then(|| Queues::of(root, env));
+    let left = |v: &Value| queues.as_ref().is_some_and(|q| q.hold(v));
     let mut out: Vec<String> = rows
         .iter()
         .filter(|(t, v)| round_row(t, v) && whose.iter().any(|w| w.with(&Whose::of_row(v))))
         .map(|(t, _)| t)
         .chain(named)
+        .filter(|t| !rows.get(t.as_str()).is_some_and(left))
         .cloned()
         .collect();
     out.sort();
@@ -87,7 +93,8 @@ pub fn batch_triggers_in(root: &Path, extra: &[String], env: Env) -> Vec<String>
     out
 }
 
-// How many owed round triggers `batch` leaves out that [`super::aside`] does not name: the other features' and page queues' record rounds.
+// How many owed round triggers `batch` leaves out that [`super::aside`] does not name: the other features' and page queues' record rounds, a
+// running queue's among them.
 #[must_use]
 pub fn rounds_left_in(root: &Path, batch: &[String], env: Env) -> usize {
     owed(root)

@@ -1,0 +1,49 @@
+- 0251: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'price of (farm)?land|land price' l7r pool
+- 0388: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'gravestone|grave plot|tombstone' l7r pool (its hits: pop-ups on household graves; no price)
+- 0394: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'amulet|talisman|exorcis|diviner|kito' l7r pool (two pop-ups name a talisman on an altar, no price)
+- 0416: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'funeral|coffin|cremat|incense money' l7r pool (its hits: the burial ground's and other pop-ups; no price)
+- 0417: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'bride-price|betrothal|dowry' l7r pool (no match)
+- 0261: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kimono price|cloth price|price of (cloth|silk|cotton)' l7r pool
+- 0270: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'padlock|lock price' l7r pool
+- 0275: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'laborer.?s wage|day wage' l7r pool (its hits are glossary definitions)
+- 0276: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kitchen knife|sickle price' l7r pool (its hits are one glossary definition)
+- 0315: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'firewood price|water seller' l7r pool
+- 0337: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'mat price|rope price|bale price' l7r pool
+- 0376: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pawn|second-hand|ronin' l7r pool (its hits: glossary entries and two hearing-court pop-ups; no price)
+- 0427: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'piecework|spinning|weaving|reeling|sewing' l7r pool
+- 0476: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tailor|seamstress|sewing' l7r pool
+- 0477: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'mending|patched|fengqiong' l7r pool (two hits, a dike's patched mud and a patched threshold: neither is clothes)
+- 0478: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'debtor|creditor|collect a debt' l7r pool (its hits: a magistracy's shrine notes, "a creditor's respect"; no price)
+- 0479: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'debtor|creditor|collect a debt' l7r pool (its hits: a magistracy's shrine notes, "a creditor's respect"; no price)
+- 0480: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'bankrupt|cancel.*debt|default on' l7r pool
+- 0481: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'bankrupt|cancel.*debt|default on' l7r pool
+- 0482: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'debtor|creditor|collect a debt' l7r pool (its hits: a magistracy's shrine notes, "a creditor's respect"; no price)
+- 0483: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tailor|seamstress|sewing' l7r pool
+- 0485: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'arai-hari|re-dye|laundry' l7r pool
+- 0486: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'secondhand|used clothes|old-clothes' l7r pool (its hits are all "a secondhand summary" of a book)
+- 0487: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'secondhand|used clothes|old-clothes' l7r pool
+- 0488: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'debtor|creditor' l7r pool (its hits: a magistracy's shrine notes, "a creditor's respect"; no price)
+- 0489: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tailor|mending|laundry|secondhand|used clothes' l7r pool (its five hits are all "secondhand" of a source)
+- 0493: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'wakugi|iron nail|nail price' l7r pool
+- 0494: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'padlock|hinge|lock price' l7r pool (its hits are glossary words, no price)
+- 0496: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'barber|hairdresser|bathhouse' l7r pool (its hits: the bath-room pop-up and one hamlet's note; no price)
+- 0497: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'masseur|letter-writer|seamstress|umbrella' l7r pool
+- 0498: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pawnbroker|moneylender|interest rate' l7r pool
+- 0500: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'bankrupt|cancel.*debt|default on' l7r pool
+- 0502: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'interest rate|moneylender|usury' l7r pool
+- 0503: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'interest rate|moneylender|usury' l7r pool
+- 0504: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'indebted|in debt|domain.*debt' l7r pool
+- 0505: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'indebted|in debt|domain.*debt' l7r pool
+- 0507: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'wakugi|iron nail|nail price' l7r pool
+- 0511: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pawnbroker|moneylender|interest rate' l7r pool
+- 0514: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'cooking pot|kettle|tinker' l7r pool
+- 0515: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'cooking pot|kettle|tinker' l7r pool
+- 0517: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tatami price|re-?cover|omote-?gae' l7r pool (its hits: "recovered" in two hamlets' notes and a paddy pop-up; no price)
+- 0518: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'futon|bedding price|re-?paper' l7r pool
+- 0521: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'barber|hairdresser|bathhouse' l7r pool (its hits: the bath-room pop-up and one hamlet's note; no price)
+- 0522: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'umbrella|tansu|chest price' l7r pool
+- 0523: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'waraji|geta|sandal' l7r pool (its hits are glossary definitions, and "vegetable" and "together")
+- 0566: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'money suit|kanekuji|lawsuit' l7r pool
+- 0567: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'interest rate|loan' l7r pool
+- 0568: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'moneylender|money changer|ryogae' l7r pool
+- 0572: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'umbrella|tansu|chest price' l7r pool

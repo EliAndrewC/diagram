@@ -165,7 +165,7 @@ Q="$T/q"; mkdir -p "$Q/scripts/gates"; cp "$SRC/Makefile" "$Q/"; cp "$SRC/script
 cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 [ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || exit 0
-[ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
+[ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; echo "\$EPOCHREALTIME a slow step" >> "\$L7R_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
 [ "\$1" != escape ] || { grep -q ' '; exit; }
 case \$1 in rust | check) ;; *) exit 0 ;; esac
 step="\$1 \$2"; case "\$*" in *--refresh-work*) step="\$step --refresh-work" ;; esac
@@ -229,10 +229,12 @@ steps code '' STAGING_CONFLICT_OK=one
 ok "an escape of one word is no reason" '[ "$RC" != 0 ] && [ "$ASKED" = "rust base" ] && case $OUT in *"two words or more"*) true ;; *) false ;; esac'
 steps code '' STAGING_CONFLICT_OK="measuring it first"
 ok "a stated reason goes on" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ]'
-for red in 1 2 124; do
+for red in 1 2; do
   echo "$red" > "$T/meets"; steps code ''
   ok "exit $red is no answer: one line, and the checks go on" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && [ "$(grep -c "not asked whether" <<< "$OUT")" = 1 ]'
 done
+echo 124 > "$T/meets"; steps code ''
+ok "no answer in its time is a refusal, which says what the time went to" '[ "$RC" != 0 ] && [ "$ASKED" = "rust base" ] && case $OUT in *"not answered in 10 s. The time went to: starting the program "*" s, a slow step "*" s"*"the coordinating session must look"*) true ;; *) false ;; esac'
 for target in rust-test crate-checks; do
   echo 3 > "$T/meets"; rm -f "$T/met" "$T/steps"; run "$Q" "$target" CRATE=rust/gate
   ok "make $target refuses it too, nothing compiled" '[ "$RC" != 0 ] && told && [ ! -e "$T/steps" ] && [ "$(cat "$T/met")" = "meets-staging compile" ]'

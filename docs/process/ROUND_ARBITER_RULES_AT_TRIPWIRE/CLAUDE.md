@@ -7,7 +7,8 @@ Past a check's round cap or at a tripwire, the round arbiter's one ruling binds 
 - `round_capped`: a check's round on one unit past its kind's cap (2 a unit; a spec review's 5) holds that unit's dispatch
   (`round:<unit>@<n>`). A `continue` lifts the cap one round. A spec changed after its FAITHFUL starts a new count.
 - `quote_fix_held`: a quote-check footnote flagged in `HOLD_AT` (2) rounds, changed between them, holds its page's next
-  quote-check dispatch on the page's round trigger.
+  quote-check dispatch on the page's round trigger. One trigger a page and round names every such
+  footnote, and its ruling clears them all.
 - `reversal_tripped`: an Edit putting back text an earlier Edit of the file replaced, or a block a page or pop-up dropped
   coming back (`SIMILAR`, 0.6 of its words), holds the check dispatches of the session or builder that made it.
 - `red_gate_held`: a second red `make done` in a row holds the next `make done`, and `make land` on an engine landing.
@@ -19,6 +20,7 @@ Past a check's round cap or at a tripwire, the round arbiter's one ruling binds 
 - `ruling_binds`: one ruling a trigger, `continue`, `accept` or `process-fault`, never asked again; the round
   triggers owed at once of one feature and page queue get one, by `BATCH=1` (`TRIGGERS=<one of them>` where the feature is not
   the active one). The other queues' neither join it nor refuse it, and their dispatch holds stand.
+  Outside the pages trees, a batch leaves a running page queue's rounds to it, one `TRIGGERS=` names too.
 - `asked_first`: any other process stop - a cap, a waiver, a stuck choice of route - is `make arbiter-ask SUBJECT= WHY=`
   before the GM; no guard enforces it, only the Makefile's route.
 - `fix_held`: a ruling's `tooling_fix` holds the feature's `make tick` until `make arbiter-fix-done` or

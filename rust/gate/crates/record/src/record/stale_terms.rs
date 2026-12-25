@@ -461,11 +461,9 @@ fn read_ref(clone: &Path, reference: &str, feature: &str) -> Files {
     .1;
     let mut out = Files::new();
     for full in names.split_whitespace() {
-        let shown = Command::new("git")
-            .arg("-C")
-            .arg(clone)
-            .args(["show", &format!("{reference}:{full}")])
-            .output();
+        let mut ask = Command::new("git");
+        ask.arg("-C").arg(clone);
+        let shown = l7r_base::spawn::output(ask.args(["show", &format!("{reference}:{full}")]));
         if let Some(text) = shown.ok().and_then(|o| String::from_utf8(o.stdout).ok()) {
             out.insert(full[base.len()..].to_owned(), text);
         }

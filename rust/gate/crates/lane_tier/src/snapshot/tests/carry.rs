@@ -43,6 +43,15 @@ fn pool_line(w: &World, line: &Value) {
 
 // `file` handed in as feature 77's `task` onto `staging`, its `done` line naming `built_on` and `repair_of` where given.
 fn hand(w: &World, task: &str, file: &str, built_on: &[&str], repair_of: Option<&str>) -> String {
+    let mut own = json!({"built_on": built_on});
+    if let Some(r) = repair_of {
+        own["repair_of"] = json!(r);
+    }
+    keep(w, task, file, &own)
+}
+
+// The same, `own` the fields of the `done` line beside those every hand-in's has.
+pub(super) fn keep(w: &World, task: &str, file: &str, own: &Value) -> String {
     let side = side(w);
     std::fs::write(side.join(file), format!("{task}\n")).unwrap();
     git(&side, &["add", "-A"]);
@@ -54,11 +63,11 @@ fn hand(w: &World, task: &str, file: &str, built_on: &[&str], repair_of: Option<
     let sha = git(&side, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &sha]);
     let mut line = json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "done", "tree": "t",
-        "detail": format!("77 {task}"), "commit": sha, "handed_in": true, "base": "staged", "built_on": built_on});
-    if let Some(r) = repair_of {
-        line["repair_of"] = json!(r);
+        "detail": format!("77 {task}"), "commit": sha, "handed_in": true, "base": "staged"});
+    for (k, v) in own.as_object().unwrap() {
+        line[k] = v.clone();
     }
-    pool_line(w, &line);
+    pool_line(w, &l7r_lane::lane_log::built::set_apart(&w.common, line));
     sha
 }
 
@@ -71,7 +80,7 @@ fn of_pool(w: &World) -> usize {
 
 // The lane's eject of `x` (`task`, its `file`) on `staging` as `land`'s `eject_revert.rs` writes it: the revert commit, its
 // `revert` and `eject` lines filing `repair`.
-fn eject(w: &World, x: &str, task: &str, file: &str, repair: &str) -> String {
+pub(super) fn eject(w: &World, x: &str, task: &str, file: &str, repair: &str) -> String {
     let side = side(w);
     git(&side, &["rm", "-q", file]);
     let subject = format!(

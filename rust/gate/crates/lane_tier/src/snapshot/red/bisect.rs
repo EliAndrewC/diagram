@@ -14,6 +14,7 @@
 // as to any green prefix.
 
 use std::collections::HashMap;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -22,14 +23,14 @@ use l7r_gate_land_base::branches::{self, short, DEVELOP};
 use l7r_gate_land_filing::fast_track::{promote, Unmoved};
 use serde_json::{json, Value};
 
-use super::cures::{self, lacking, rootless, Cure};
+use super::cures::{self, apart, lacking, rooted, rootless, Cure};
 use super::fixed::{self, Fixed};
 use super::known::{Known, Runs};
 use super::named;
 use super::stray::{self, Stray};
 use super::{
-    ejectable, git, hand_ins, inside, is_merge, one, spans, stuck, tip, Repair, Snap, Span, Tier,
-    REPORTED, REPORTED_STEPS,
+    ejectable, git, hand_ins, inside, is_merge, one, owe_develop, spans, stands, stuck, tip, Own,
+    Repair, Snap, Span, Tier, REPORTED, REPORTED_STEPS,
 };
 use crate::attribute::{self, cases};
 use crate::log;
@@ -49,10 +50,13 @@ impl From<String> for End {
 }
 
 // What a search found: the chain index of the first red prefix's last commit, with the repair or cure charged in its place, or a
-// prefix red on another case of the snapshot's suite (`stray.rs`).
+// prefix red on another case of the snapshot's suite (`stray.rs`), or the chain indexes of the changes one or more of which brought the red,
+// where no run tells which (`bisect/brought.rs`), or a red that `develop` holds itself (`bisect/base.rs`).
 enum Found {
     Red(usize, Option<String>),
     Stray(Stray),
+    Untold(Range<usize>),
+    Develops(Own),
 }
 
 // The repairs the prefix ending at chain index `last` lacks while holding their dependents (step 2b).
@@ -67,6 +71,7 @@ fn wanting(repairs: &[Repair], last: usize) -> Vec<&Repair> {
 // the checks it runs. A fix on `staging` may name one of the units, and those that are hook suites are run by name (`named.rs`).
 // `known` holds the answers of the trees already run with these units and checks.
 struct With<'a> {
+    lane: &'a [Value],
     spans: &'a [Span],
     cures: &'a [Cure],
     repairs: &'a [Repair],
@@ -92,9 +97,10 @@ pub(super) fn bisect(
     units: &[String],
 ) -> Result<bool, String> {
     let spans = spans(snap.chain, lane);
-    let cures = cures::of(snap, lane, hand_ins, &log::pool(t.common));
+    let cures = cures::of(t.common, snap, lane, hand_ins)?;
     let known = Runs::of(snap);
     let with = With {
+        lane,
         spans: &spans,
         cures: &cures,
         repairs,
@@ -109,6 +115,11 @@ pub(super) fn bisect(
     let (found, instead) = match search(t, snap, &with, &mut develop) {
         Ok(Found::Red(found, instead)) => (found, instead),
         Ok(Found::Stray(s)) => return stray::again(t, snap, &develop.tip, units, &s),
+        Ok(Found::Untold(among)) => {
+            let d = develop.tip.as_str();
+            return hand_ins::untold(t, snap, hand_ins, (units, among, d)).map(|()| false);
+        }
+        Ok(Found::Develops(own)) => return owe_develop(t, snap, &own).map(|()| false),
         Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| false),
         Err(End::Failed(e)) => return Err(e),
     };
@@ -133,6 +144,9 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     // the snapshot's failing cases, against which each red prefix's are read
     let first = cases(&std::fs::read_to_string(snap.attempt).unwrap_or_default());
     let mut strayed = None;
+    if let Some(own) = base::standing(t, snap, with)? {
+        return Ok(Found::Develops(own));
+    }
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
         // asked between prefixes, since it takes the tier's tree
         if let Some(f) = tip::mends(t, snap)? {
@@ -181,13 +195,20 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     if let Some(f) = tip::mends(t, snap)? {
         return Err(End::Fixed(f));
     }
+    if let Some(own) = base::under(t, snap, with, found)? {
+        return Ok(Found::Develops(own));
+    }
     if let Some(repair) = red_repair(t, snap, with, found, &repaired_at)? {
         return Ok(Found::Red(found, Some(repair.clone())));
     }
-    // step 2a: the first red prefix ran with a cure - run alone, green, the red is the cure's own with it. One that lacks what a cure
-    // was built on was run alone already, red ([`asked`])
-    let cure = lacking(with.cures, found + 1).first().copied();
-    if let Some(cure) = cure.filter(|_| !rootless(with.cures, found + 1)) {
+    // step 2a: the first red prefix lacks what a cure was built on, and was run alone already, red ([`asked`])
+    let among = found..rooted(with.cures, found + 1);
+    if among.end > found + 1 {
+        let by = brought::by(t, snap, with, found)?;
+        return Ok(by.map_or_else(|| Found::Untold(among), |i| Found::Red(i, None)));
+    }
+    // or it ran with a cure - run alone, green, the red is the cure's own with it
+    if let Some(cure) = lacking(with.cures, found + 1).first() {
         if prefix(t, snap, &uncured(with), found + 1, Run::Alone)?.0 != Ran::Red {
             return Ok(Found::Red(found, Some(cure.commit.clone())));
         }
@@ -206,13 +227,43 @@ fn uncured<'a>(with: &With<'a>) -> With<'a> {
 // The prefix of length `k` as the search asks it, and the run it is judged by. One red with a cure whose base it lacks (step 2a,
 // `cures.rs`) is run once more without its cures: not red then, the red is no change's of the prefix, and the search goes on past it. A
 // cure that is red itself is found at its own place in the chain.
+//
+// Red then too, it may be red for two reasons, neither a change's of the prefix: the absent base with the cures, and without them the
+// red they mend. The shortest prefix that holds the cures' base has neither. So this one is passed over as well where that one is not
+// red, or where two of the three runs share no failing case ([`two_reds`]). Else it is red for the search, and which change brought the
+// red is asked before the charge (`bisect/brought.rs`).
 fn asked(t: &Tier, snap: &Snap, with: &With, k: usize) -> Result<(Prefixed, Run), End> {
     let cured = prefix(t, snap, with, k, Run::Search)?;
     if cured.0 != Ran::Red || !rootless(with.cures, k) {
         return Ok((cured, Run::Search));
     }
     let alone = prefix(t, snap, &uncured(with), k, Run::Alone)?;
-    Ok((alone, Run::Alone))
+    if alone.0 != Ran::Red {
+        return Ok((alone, Run::Alone));
+    }
+    let cured = attempt_of(snap, k, Run::Search);
+    let bare = attempt_of(snap, k, Run::Alone);
+    let (_, tree, repaired, at) = alone;
+    let passed = |ran| Ok(((ran, tree, repaired, at), Run::Alone));
+    if two_reds(&cured, &bare, with.units) {
+        return passed(Ran::Another);
+    }
+    let base = rooted(with.cures, k);
+    let rooted = attempt_of(snap, base, Run::Search);
+    if prefix(t, snap, with, base, Run::Search)?.0 != Ran::Red
+        || two_reds(&cured, &rooted, with.units)
+        || two_reds(&bare, &rooted, with.units)
+    {
+        return passed(Ran::Another);
+    }
+    passed(Ran::Red)
+}
+
+// Whether the runs of the attempt files `one` and `other` are red for two reasons in each of `units` ([`apart`]).
+fn two_reds(one: &Path, other: &Path, units: &[String]) -> bool {
+    let read = |p| std::fs::read_to_string(p).unwrap_or_default();
+    let (one, other) = (read(one), read(other));
+    !units.is_empty() && units.iter().all(|u| apart(&one, &other, u))
 }
 
 // `develop` moved to the green prefix of length `k`, whose tree was run at the commit `at`, in `tree`; kept where it stands over a
@@ -388,13 +439,17 @@ fn prefix(t: &Tier, snap: &Snap, with: &With, k: usize, run: Run) -> Result<Pref
     };
     let Checked { code, red, ran, .. } = checked;
     let _ = git(&tree, &["reset", "-q", "--hard"]);
+    let without = match run {
+        Run::Without(i) => Some(&snap.chain[i]),
+        _ => None,
+    };
     let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
     line(
         t.common,
         "run",
         &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes, "checks": ran,
                 "attempt": attempt.to_string_lossy(), "reverted": applied, "repaired": repaired, "cured": picked,
-                "alone": run == Run::Alone, "before": run == Run::Before, "another": came == Ran::Another, "same": same}),
+                "without": without, "alone": run == Run::Alone, "before": run == Run::Before, "another": came == Ran::Another, "same": same}),
     )?;
     Ok((came, tree, repaired, at))
 }
@@ -419,24 +474,29 @@ fn other(
 ) -> bool {
     let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
     let now = read(attempt);
-    let units = || {
-        let events = super::events(t.common, span);
-        attribute::reds(&events, span, &Place::read(tree, &events), &now)
-            .into_iter()
-            .filter(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)))
-            .map(|r| r.unit)
-            .collect()
-    };
+    let units = || units_of(t, tree, span, &now);
     attribute::another((&read(snap.attempt), with.units), &now, &units)
 }
 
+// The red units of a prefix run in `tree` over `span`, its output `now`, a reported check's left out.
+fn units_of(t: &Tier, tree: &Path, span: (&str, &str), now: &str) -> Vec<String> {
+    let events = super::events(t.common, span);
+    attribute::reds(&events, span, &Place::read(tree, &events), now)
+        .into_iter()
+        .filter(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)))
+        .map(|r| r.unit)
+        .collect()
+}
+
 // Which run of a prefix: the search's; one again without its cures, or with a repair alone (steps 2a and 2b; its attempt file
-// `-alone`); or the one before a change the record placed a suite's red on ([`stands_before`]; `-before`).
+// `-alone`); the one before a change the record placed a suite's red on ([`stands_before`]; `-before`); or the one with the change at a
+// chain index reverted (`bisect/brought.rs`; `-without-<index>`).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Run {
     Search,
     Alone,
     Before,
+    Without(usize),
 }
 
 // The attempt file of the prefix of length `k` run before a placed change ([`stands_before`]).
@@ -447,9 +507,10 @@ pub(super) fn before_attempt(snap: &Snap, k: usize) -> PathBuf {
 // The attempt file of the `run` of the prefix of length `k`.
 fn attempt_of(snap: &Snap, k: usize, run: Run) -> PathBuf {
     let tail = match run {
-        Run::Search => "",
-        Run::Alone => "-alone",
-        Run::Before => "-before",
+        Run::Search => String::new(),
+        Run::Alone => "-alone".to_owned(),
+        Run::Before => "-before".to_owned(),
+        Run::Without(i) => format!("-without-{i}"),
     };
     snap.attempt
         .with_file_name(format!("{}-p{k}{tail}.log", snap.id))
@@ -523,7 +584,8 @@ fn checked(
 // ending just before the change the record charged them to (`develop` for 0). Only its hook checks are run, each suite by name,
 // with the chain's spans, cures and the `repairs` its prefix wants, as the bisection runs one. None where no check runs suites,
 // where no unit is a suite's, or where a fix on `staging` mends the red meanwhile; the record's charge then stands. A prefix that lacks
-// what a cure was built on is run once more without its cures, and a suite counts only where it is red both times (`cures.rs`).
+// what a cure was built on is run once more without its cures, and a suite counts only where it is red both times and
+// not for two reasons (`cures.rs`).
 pub(super) fn stands_before(
     t: &Tier,
     snap: &Snap,
@@ -546,8 +608,9 @@ pub(super) fn stands_before(
         return Ok(Vec::new());
     }
     let spans = spans(snap.chain, lane);
-    let cures = cures::of(snap, lane, hand_ins, &log::pool(t.common));
+    let cures = cures::of(t.common, snap, lane, hand_ins)?;
     let with = With {
+        lane,
         spans: &spans,
         cures: &cures,
         repairs,
@@ -569,7 +632,10 @@ pub(super) fn stands_before(
     if red.is_empty() || !rootless(&cures, k) {
         return Ok(red);
     }
-    red_of(&uncured(&with), Run::Alone, red)
+    let mut red = red_of(&uncured(&with), Run::Alone, red)?;
+    let (before, bare) = (before_attempt(snap, k), attempt_of(snap, k, Run::Alone));
+    red.retain(|u| !two_reds(&before, &bare, std::slice::from_ref(u)));
+    Ok(red)
 }
 
 // The repair `r` applied uncommitted in `tree`, at the prefix of length `k`, behind each red change it is fixed on top of that the prefix
@@ -638,6 +704,11 @@ pub(super) fn apply_revert(tree: &Path, e: &str, r: &str) -> Result<(), String> 
 fn within(spans: &[Span], k: usize) -> Vec<&Span> {
     k.checked_sub(1).map_or_else(Vec::new, |l| inside(spans, l))
 }
+
+mod base;
+pub(super) mod beyond;
+mod brought;
+pub(super) mod placed;
 
 #[cfg(test)]
 mod tests;

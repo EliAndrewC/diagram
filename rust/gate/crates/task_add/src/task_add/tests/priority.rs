@@ -146,13 +146,15 @@ fn a_fold_is_asked_too_and_its_answer_places_the_box_it_goes_under() {
 
 // Asserts BUILDER_SCHEDULING_POLICY.priority_asked.
 #[test]
-fn a_file_of_its_own_takes_no_place() {
+fn a_file_of_its_own_takes_its_place_too() {
     let w = World::new("priority-file");
     let form = &["9001", "--form", "file"];
     let more = |p| [("TASK_PRIORITY", p)];
-    w.refused(&w.add(form, "one", &more("first")), "takes no place on");
     w.refused(&w.add(form, "one", &[]), "PRIORITY=first (the head");
     ok(&w.add(form, "one", &more("no")));
+    assert!(w.list().is_empty());
+    ok(&w.add(form, "two", &more("first")));
+    assert_eq!(w.list(), ["9001 T03"]);
 }
 
 // A close-out's fix round is its close-out's to brief: asked nothing, and given no place.

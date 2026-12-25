@@ -322,8 +322,12 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     };
     // a note folded into the task while its builder was at work, or filed after its last hand-in, may not be built: it is kept open as a
     // box of its own and not archived with the task
-    let (text, kept_open) = late::split(root, dir, &text, task);
-    let (new, line) = match tick_text(dir, &text, task, note, boxes) {
+    let late = match late::split(root, dir, &text, task) {
+        Ok(late) => late,
+        Err(why) => return raised("tick", out, &err, &why),
+    };
+    let text = &late.text;
+    let (new, line) = match tick_text(dir, text, task, note, boxes) {
         Ok(done) => done,
         Err(Refused::Value(why)) => {
             return reply(
@@ -356,6 +360,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         }
     }
     let written = crate::open_tasks::write(dir, crate::open_tasks::lists(&new))
+        .and_then(|()| late.write(dir))
         .and_then(|()| file_closed(dir, task, note, host.as_ref()));
     if let Err(why) = written {
         return raised("tick", out, &err, &why);
@@ -378,7 +383,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         "ticked {shown}\n{remaining} task(s) still open in {}",
         rel.display()
     );
-    for said in &kept_open {
+    for said in &late.said {
         let _ = writeln!(out, "{said}");
     }
     if let Some((_, said)) = &gm_said {

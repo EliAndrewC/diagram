@@ -23,8 +23,8 @@ where a round is wasted: at the dispatch, and at the edit.
 - Covers the ten checks that read a page or a pop-up, and an Edit, a Write or a MultiEdit of its file. `impl-drift` and `claims-triage`
   freeze nothing: what they judge is a claim in code or a procedure, not a page. That a shell command writing the page is not read, only
   `make apply-edits`, is a boundary no source explains.
-- The code reads only the first `make apply-edits` of a command, so a second one chained after it is not judged, here or under
-  `round_edits_alone`. A fault, filed.
+- Every `make apply-edits` of a command is judged, here and under `round_edits_alone`, and one refused holds the whole command. A reply
+  named through a shell variable is not read, so not judged. A fault, filed.
 - A dispatch not yet launched freezes the page for 120 s (`PENDING_S`), and one sent in a check wave for 30 minutes (`WAVE_PENDING_S`,
   a GUESS), since a long wave queues for its agents. No source gives the basis of the 120 s. Past either it counts for nothing. A wave
   a guard refused has its dispatches dropped at once, so none freezes a page.
@@ -74,8 +74,8 @@ where a round is wasted: at the dispatch, and at the edit.
 - The shell reading of `plan_text_held` cannot place what a program will write, so a change can slip by it. It runs after a command that
   failed as after one that passed. Each place the held text stands is put back by itself, and one that cannot be found, or that is new, is
   named with the `git diff` that shows it, never reported as restored.
-- The code falls short where one call changes two held texts: it puts back and names the first alone, and the other stays changed. A
-  fault, filed.
+- Every held text the call changed is put back and named, not the first alone: two plan reviews can run in one tree, and one command can
+  change both sections.
 - It stops at the call's one end event. A command moved to the background, or one that detaches its writer, writes after that event, and
   the write is put back only at a later call's end. Accepted: `make plan-verdict` still refuses the verdict.
 - No escape: it undoes only a change to text under review. Make the change once the review has returned.

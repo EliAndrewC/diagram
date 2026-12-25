@@ -14,8 +14,9 @@ Every wait the no-poll guard lets through ends: with its writer gone, at its cei
   `"` and `$` escaped, so the command still parses; outside quotes or inside single ones it is added as it stands.
 - `no_self_match`: a `pgrep -f` or `pkill -f` pattern that still matches its own command's text after `NO_POLLING`'s
   corrections is refused, `POLL_OK` or not, naming the PID and log forms to wait by instead.
-- `dead_waiter_reported`: a loop holding a `sleep` one of whose existing paths `writer_alive` reads gone is named with its pid,
-  to read, then stop: at a Stop with no make run of the session's tree going, each loop run in that tree; at the idle check,
+- `dead_waiter_reported`: a loop holding a `sleep`, one of the files that end it read gone by `writer_alive`, is named with its pid,
+  to read, then stop: at a Stop with no make run of the session's tree going, each loop run in that tree, said once for each
+  loop as added context; at the idle check,
   each among the shells writing into its `tasks/<id>.output`, whatever tree it runs in.
 
 **Escapes**: none. Which waits stand and how they are corrected are `NO_POLLING`'s (`docs/process/NO_POLLING/`).

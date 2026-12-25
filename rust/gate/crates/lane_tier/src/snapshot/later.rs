@@ -13,13 +13,19 @@
 // The way back, from a mend to the red changes it is fixed on top of ([`Logs::under`]), is read by the bisection alone.
 
 use std::collections::{BTreeSet, VecDeque};
+use std::path::Path;
 
+use l7r_gate_land_base::branches::STAGING;
+use l7r_lane::lane_log::built::{bases::Bases, built_on};
 use l7r_lane::lane_log::tail::Rows;
 use l7r_lane::lane_log::{names, HandIn, Mentions};
 use serde_json::Value;
 
-use super::waits::{built_on, repair_of, revert_of};
+use super::waits::{repair_of, revert_of};
 use crate::log;
+
+// What each change of a chain was built on, and those of all of them ejected since.
+type Built<'b> = (Vec<Vec<&'b str>>, BTreeSet<&'b str>);
 
 // What one reading of a chain reads: every hand-in, the pool's log, the lane's and its index.
 pub(super) struct Logs<'a> {
@@ -135,14 +141,40 @@ impl<'a> Logs<'a> {
             .collect()
     }
 
-    // What each change of `chain` was built on, and those of them all ejected since, each asked once.
-    pub fn built(&self, chain: &[String]) -> (Vec<Vec<&'a str>>, BTreeSet<&'a str>) {
-        let built: Vec<Vec<&str>> = chain.iter().map(|c| built_on(self.pool, c)).collect();
+    // What each change of `chain` was built on, the lists set apart from the pool's log in `apart`, and those of them all ejected since,
+    // each asked once. Of a base named by its commit the repository of `common` is asked what the waits read alone: the changes reverted
+    // on `staging`, and their reverts.
+    //
+    // # Errors
+    //
+    // A base git could not read.
+    pub fn built<'b>(
+        &self,
+        common: &Path,
+        apart: &'b Rows,
+        chain: &[String],
+    ) -> Result<Built<'b>, String>
+    where
+        'a: 'b,
+    {
+        let reverts = self.lane.iter().filter(|l| l["event"] == "revert");
+        let asked: BTreeSet<&'b str> = reverts
+            .filter(|l| l["branch"] == STAGING)
+            .flat_map(|l| {
+                let with = l["with"].as_array().into_iter().flatten();
+                with.chain([&l["reverted"], &l["to"]])
+            })
+            .filter_map(Value::as_str)
+            .collect();
+        let asked: Vec<&str> = asked.into_iter().collect();
+        let bases = Bases::read(common, self.pool, chain, &asked)?;
+        let on = |c: &String| built_on(self.pool, apart, &bases, c);
+        let built: Vec<Vec<&str>> = chain.iter().map(on).collect();
         let all: BTreeSet<&str> = built.iter().flatten().copied().collect();
         let ejected = all
             .into_iter()
             .filter(|x| self.index.ejected(x, self.lane))
             .collect();
-        (built, ejected)
+        Ok((built, ejected))
     }
 }

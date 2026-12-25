@@ -51,14 +51,16 @@ wait that can only find itself, and a waiter already spinning is named.
   them is unexplained.
 - **`dead_waiter_reported`: a spinning loop is invisible to a look by hand.** At any instant the visible process is the loop's
   own `sleep`, so a census by process age misses the loop and one by name sees only `sleep`; so every process's command line is
-  asked whether it is a loop holding a `sleep`, and each existing path in it is put to `writer_alive`, but the harness's shell
-  snapshot, which opens every Bash command, and an executable, which is run, not watched; the loop is reported on the first
-  path that reads gone. Why every path is asked rather than the one the loop watches is unexplained, and filed. The
+  asked whether it is a loop holding a `sleep`, and each existing file it waits on is put to `writer_alive`: one its condition
+  names, or its body where the condition is always true. A file named beside the loop may be finished long since, a loop ended by a
+  process or a clock waits on no file, the kernel's files have no writer, and an executable is run, not watched. The loop is reported
+  on the first file that reads gone. The
   guard's own process and its ancestors are set aside by pid, not by pattern, since the command that searches for `until grep`
   holds those words. It reports and does not hold the turn: the loop is harmless, not knowing about it is not. The Stop names only
   loops whose working directory lies in the session's own tree (its nearest enclosing `.git`), whatever file they watch and
   wherever it lies, in that tree or out (a path that does not exist is passed over), and no loop run from another tree, even on this tree's file: the line is drawn at the loop, since the remedy is to stop the loop by its pid and another
-  session's loop is not this one's to stop. Where a make run of the tree is still going, the Stop speaks of that run instead
-  (`LIVE_RUN_NOT_ABANDONED`) and names no waiter; why the two are not said together is unexplained. The idle check takes the
+  session's loop is not this one's to stop. Where a make run of the tree is still going, no waiter is
+  named; why is unexplained. A loop is named once, since the added context that
+  the model reads keeps the turn going, and one named at every Stop would never let it end. The idle check takes the
   census over every tree and keeps the session's own background shells, those whose stdout or stderr is its `<session>/tasks/<id>.output`
   (`SESSION_SET_DOWN_CHECKED`); why the line is drawn there is unexplained.

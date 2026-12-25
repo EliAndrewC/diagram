@@ -101,7 +101,7 @@ fn saying(raw: &str) -> &str {
 
 // Does the shell `command` only watch: every make or gate call in it the watchdog's or the lane's wait, a `cd` aside? One the
 // shell's words cannot be read from counts as work.
-fn watches(command: &str) -> bool {
+pub(super) fn watches(command: &str) -> bool {
     let spaced = command.replace("&&", " && ").replace(';', " ; ");
     let words = shlex(&spaced).unwrap_or_default();
     let mut calls = words

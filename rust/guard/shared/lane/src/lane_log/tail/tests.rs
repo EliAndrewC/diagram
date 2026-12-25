@@ -258,7 +258,7 @@ fn released_rows_are_dropped_unless_held_or_another_directory_s() {
 #[test]
 fn a_short_log_s_rows_are_kept_for_the_text_they_came_from() {
     let t = TempDir::new("tail-whole");
-    let [lane, pool] = super::KEPT_LOGS.map(|n| t.path().join(n));
+    let [lane, pool, _] = super::KEPT_LOGS.map(|n| t.path().join(n));
     let of = |file: &Path| -> Vec<u64> {
         super::rows(file)
             .iter()
@@ -286,6 +286,11 @@ fn a_short_log_s_rows_are_kept_for_the_text_they_came_from() {
     big(&lane, 10_000);
     assert_eq!(of(&lane).len(), 10_000);
     assert!(!same(&lane));
+    append(&lane, "{\"event\":\"done\",\"n\":4,\"built_on\":[\"a1\"]}");
+    let rows = super::rows(&lane);
+    assert_eq!((rows.len(), rows.built_on(10_000)), (10_001, vec!["a1"]));
+    assert!(rows[10_000].get("built_on").is_none());
+    assert_eq!(format!("{:?}", super::Rows::default()), "[]");
     let other = t.path().join("other.jsonl");
     std::fs::write(&other, "{\"n\":7}\n").unwrap();
     assert!(of(&other) == [7] && !same(&other));
@@ -324,7 +329,9 @@ fn a_hand_in_s_built_on_is_kept_beside_its_row() {
     let within: Vec<bool> = held.iter().map(|v| v.get("built_on").is_some()).collect();
     assert_eq!(within, [false, false, false, true, true, true]);
     assert_eq!(held.built.names.len(), 3);
-    assert!(!held.texts[0].contains("a1") && held.texts[0].contains("\"base\":\"staged\""));
+    // a list of the line's own that is not its first, and a deeper one, stay in their rows
+    let deep = "{\"event\":\"done\",\"of\":{\"built_on\":[\"a1\"]}}";
+    assert!(super::object(deep).unwrap().1.is_none());
     let lean = crate::lane_log::lines_with(&file, &["\"base\""]);
     assert_eq!(
         (lean.len(), &lean[0]),
@@ -342,4 +349,47 @@ fn a_hand_in_s_built_on_is_kept_beside_its_row() {
         append(&file, "\n");
     }
     assert_eq!(lists(&held), off_lists);
+}
+
+// A poll on a long log: with another thread's reading held, a log grown by one line has only that line parsed and added, whichever reader
+// asks. Catches a poll that parses the whole log again, copies the rows a reader holds, or keeps the whole log's text.
+#[test]
+fn a_poll_on_a_long_log_parses_and_keeps_only_what_was_added() {
+    let t = TempDir::new("tail-poll");
+    let file = t.path().join("lane.jsonl");
+    big(&file, 20_000);
+    enable();
+    // the first append makes the room the later ones are written in
+    drop(super::rows(&file));
+    append(&file, "{\"event\":\"run\"}\n");
+    let first = super::rows(&file);
+    for n in 1..50 {
+        let held = super::rows(&file);
+        append(&file, "{\"event\":\"run\"}\n");
+        let before = rchar();
+        let now = super::rows(&file);
+        assert_eq!(
+            crate::lane_log::lines_with(&file, &["\"run\""]).len(),
+            n + 1
+        );
+        assert!(rchar() - before < 4_096);
+        assert_eq!((held.len(), now.len()), (20_000 + n, 20_001 + n));
+        assert!(now.values.beside(&first.values));
+    }
+}
+
+// Catches the token sets of a runner that lives for days piling up: past the cap they start over, and still find their lines.
+#[test]
+fn the_token_sets_kept_are_capped() {
+    let t = TempDir::new("tail-sets");
+    let file = t.path().join("lane.jsonl");
+    std::fs::write(&file, "{\"event\":\"run\"}\n").unwrap();
+    enable();
+    for n in 0..=super::SETS {
+        let other = format!("\"r{n}\"");
+        let tokens = [other.as_str(), "\"run\""];
+        assert_eq!(crate::lane_log::lines_with(&file, &tokens).len(), 1);
+    }
+    let kept = super::KEPT.lock().unwrap();
+    assert_eq!(kept[&file].holding.len(), 1);
 }

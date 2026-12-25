@@ -1,7 +1,7 @@
 A coordinating session that ends its turn is woken only by something it left running or by the GM's next message. Whatever it
 owes then waits on the GM noticing, for as long as the GM is away. So an end of turn with work owed leaves a wake source behind,
 and each rule here is either one or a check that one runs. No one layer sees every case: the lane's wait knows the lane alone, a
-Stop rule judges only at the end of a turn and only what it was written for, and a promise in words is read by no code.
+Stop rule only the end of a turn and what it was written for, and no code reads a promise in words.
 
 - **`coordinator_alone`: the duty is the coordinator's.** A subagent's Stop passes: the boundary is the Stop rule's first scope,
   the main session's stop, and no source gives its reason. A session the lane's runner started (its environment marker) passes
@@ -25,12 +25,10 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   runner is no death, the grace running from its release. A line that owes nothing - a batch landed, main fast-forwarded, a
   heartbeat while the lane's log still moves - wakes nothing, and is printed summed up ahead of the next line that does; a wake
   costs a turn of the session's whole context. A batch whose gate hangs writes nothing, so the wait writes the stall's line
-  itself once a live runner's open batch has written no line for 45 minutes (GUESS: 1.6 times the slowest honest attempt, 28.5
-  minutes, measured from the lane's log) and nothing alive works it - no running check, no held repair; a stall whose fix-up
+  itself once a live runner's open batch has written no line for 45 minutes (GUESS: 1.6 times that slowest attempt) and nothing alive works it - no running check, no held repair; a stall whose fix-up
   builder's transcript stands silent past the bound names that builder, its tree and pid; a batch awaiting its fix-up builder is
-  waiting - neither dead nor stalled, its runner idle on purpose - and is said once at 3 hours (GUESS, no fix-up time yet
-  measured). Past every line, the heartbeat: the Stop holds, and the wait writes a line each ceiling, while the
-  lane's work has waited an hour (GUESS, the period of the hourly check it replaced) to reach `develop` - `staging` ahead of it, a
+  neither dead nor stalled, and is said once at 3 hours (GUESS). The heartbeat: the Stop holds, and the wait writes a line each ceiling, while the
+  lane's work has waited an hour (GUESS) to reach `develop` - `staging` ahead of it, a
   batch open, a hand-in it lacks. `origin/main` unmoved behind `develop` holds nothing, since it blocks no further work. It counts
   from the later of the correctness tier's last move of `develop` and the arrival of the oldest work waiting, so a lane idle
   because nothing was handed in is no stall, and a batch still forming, or a lane whose runner wrote a batch's line within the
@@ -72,13 +70,14 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   edit of a file the coordinator keeps, and no filing runs. It passes a commit a filing has already held back for what its
   directory owes, and what a running `spec-cycle`, `spec-amend`, `tier-cycle` or `verdict-apply` agent writes, its own to file:
   its feature's directory and the records, a verdict-apply's decision directories; the coordinator's work beside it is held.
-  It reads the coordinator's tree wherever in the repository the turn ends. The escapes, each two words or more and recorded,
-  are for a filing that truly waits, as on the GM's words. Its limit: a filing put off in words alone (`file it`) is owed as
+  It reads the coordinator's tree wherever in the repository the turn ends. The escapes, `make stop-pass RULE=unfiled` for
+  this hold, each two words or more and recorded, are for a filing that truly waits, as on the GM's words. Its limit: a filing put off in words alone (`file it`) is owed as
   before.
 - **`watchdog_idle_wake`: a session stopped past every Stop rule is seen by nothing until the GM.** The watchdog asks, every 60
   s (GUESS), what the Stop rules hold a stop over - an owed item come due by its date or its condition, a free tree with work offered
   (`POOL_TREES_KEPT_BUSY`'s pick; where the lane's runner hands the work out, only once the runner has not filled the tree in 10
-  minutes, a GUESS, and has no brief under way, the wake naming what refused it), a dispatch the lane owes, open owed items with nothing running - and a builder tree held 10
+  minutes, a GUESS, and has no brief under way, the wake naming what refused it; a light tree only where fewer than
+  their count work and none was taken for an hour, a GUESS), a dispatch the lane owes, open owed items with nothing running - and a builder tree held 10
   minutes (GUESS) with no live builder and a command of any session's or agent's Bash tool still 20 minutes (GUESS: no CPU, no
   output, no process started or ended), which no Stop rule asks: an agent's hung `find` stood an hour and a half on 2026-12-18 until
   the GM saw it. The wake names its owner and the kill, and kills nothing, since a command may be meant to wait. It steps the lane-wait's own wait too, so the lane's lines need
@@ -109,6 +108,10 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   lives and the tier has not run since it was placed. The 3 minutes are past the ordinary: of 392 gaps between batches in the three days to 2026-12-24 the median was 28 s and
   the 95th percentile 130 s. Do instead of waiting it out: act on what the line names, the lock's holder, the dead runner or the
   repair nobody works. Its limit: a red whose search has stopped with no line reads as in test, and is `watchdog_idle_wake`'s.
+- **`research_idle`: an empty research place showed nowhere, so the GM saw it first.** Research was started by hand. The GM, 2026-12-24:
+  "It just ends up being treated like a thing that you have to remember to do, which, as per our project guidelines, is never how things
+  are supposed to work." This line says where the runner's hand-out (`POOL_TREES_KEPT_BUSY.runner_dispatches`) fails. Do instead: the
+  command it prints. Its limits: a wait in words it does not know reads as none, and an idle session counts as at work.
 - **`watchdog_guarded`: everything down is seen through the watchdog, so its own absence must be seen by something else.** On
   2026-12-24 the session stopped it to take up new code, told the GM it would come back by itself, and it stood off until the GM
   asked: "if the watchdog is ever not running for any length of time, then there should be a background service or something that
@@ -140,7 +143,8 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   does not have a way to detect the difference between something that has been deliberately stopped for a reason and is
   currently stopped correctly, versus something that is not functioning". So under a hold, `lane_wait_running` holds no Stop,
   the watchdog finds no stall but `promotion_idle`'s, and the wait writes its heartbeat owing nothing. Do instead: the
-  coordinator's passing Stop prints the hold's one line, and `LANE_HOLD_RELEASED`'s reminder says a forgotten hold once. What
+  coordinator's passing Stop prints the hold's one line, once a day where the GM
+  placed it, since he knows of it, and `LANE_HOLD_RELEASED`'s reminder says a forgotten hold once. What
   the hold did not stop still holds: `owed_dispatch_stop`, since a hold stops landings, not a tier review, and `unwoken_stop`,
   since the owed list's dates are the session's own. A pool pause is no such stop of the lane (`pause_holds_wake`).
 - **`restart_on_update`: an update reaches a running session only by a restart, and a restart ends its wake sources.** The command

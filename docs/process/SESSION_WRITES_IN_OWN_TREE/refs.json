@@ -80,7 +80,10 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/REVIEWED_TREE_FROZEN/refs.json",
     "docs/process/REVIEWED_TREE_FROZEN/why.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/audits/citation-trials/524-T56.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-4.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -89,6 +92,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-25/citation-trials/SESSION_WRITES_IN_OWN_TREE.md",
+    "docs/records/review-ledger/2026-12-129.md",
     "rust/guard/shared/tree_walk/src/tree.rs",
     "rust/guard/shared/tree_walk/src/tree/bind.rs",
     "rust/guard/shared/tree_walk/src/tree/class.rs",
@@ -112,6 +117,10 @@
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
       "name": "docs/process/worktrees/part-4.md"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/012-T78-T85.md"
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
@@ -175,6 +184,10 @@
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "467 T10"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
       "name": "476 T83"
     },
     {
@@ -200,6 +213,10 @@
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
       "name": "526 T04"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "527 T20"
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
@@ -243,6 +260,54 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.escape_reasoned"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.git_forms_read"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.named_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.program_judged"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.quoted_word_whole"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.reads_unheld"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.records_outside"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.text_resolved"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unmovable_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.write_moved"
+    },
     {
       "file": "docs/process/worktrees/part-2.md",
       "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"

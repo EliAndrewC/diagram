@@ -10,7 +10,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::io::BufRead as _;
 use std::path::Path;
 
 pub use l7r_lane::lane_log::{
@@ -38,22 +37,49 @@ pub fn pool(common: &Path) -> std::sync::Arc<l7r_lane::lane_log::tail::Rows> {
     l7r_lane::lane_log::tail::rows(&common.join(l7r_base::names::POOL_LOG))
 }
 
-// The pool's log under `common`, read a line at a time and each line kept without its `built_on`: for a reader that never asks what a
-// hand-in was built on. Those lists of commits are most of the log's bytes, so with them a reading held over 130 MB (2026-12-24).
+// Each object of the log `file` whose line holds one of `tokens`, in order, handed to `each`. The file is read a step at a time and no other
+// line parsed, so a reader holds only what it keeps: a check of a long-lived process, asked once a minute, that parses a whole log for a
+// few of its lines makes and frees over 90 MB each time.
+pub fn each(file: &Path, tokens: &[&str], each: &mut dyn FnMut(Value)) {
+    use l7r_lane::lane_log::{follow::Mark, tail::exact};
+    let mut take = |line: &str| {
+        let held = tokens.iter().any(|t| line.contains(t));
+        let v = held.then(|| serde_json::from_str::<Value>(line).ok());
+        if let Some(v) = v.flatten().filter(Value::is_object) {
+            each(exact(v));
+        }
+    };
+    let last = Mark::default().follow(file, &mut |l| take(l.unwrap_or_default()));
+    take(&last.unwrap_or_default());
+}
+
+// The objects [`each`] gives, together.
+#[must_use]
+pub fn holding(file: &Path, tokens: &[&str]) -> Vec<Value> {
+    let mut out = Vec::new();
+    each(file, tokens, &mut |v| out.push(v));
+    out
+}
+
+// [`holding`] over the pool's log under `common`, each line kept without its `built_on`: for a reader that never asks what a hand-in was
+// built on. Those lists of commits are most of the log's bytes, so with them a reading held over 130 MB (2026-12-24).
+#[must_use]
+pub fn pool_holding(common: &Path, tokens: &[&str]) -> Vec<Value> {
+    let mut out = Vec::new();
+    let file = common.join(l7r_base::names::POOL_LOG);
+    each(&file, tokens, &mut |mut v| {
+        if let Some(o) = v.as_object_mut() {
+            o.shift_remove("built_on");
+        }
+        out.push(v);
+    });
+    out
+}
+
+// [`pool_holding`] of every line.
 #[must_use]
 pub fn pool_lean(common: &Path) -> Vec<Value> {
-    let Ok(f) = std::fs::File::open(common.join(l7r_base::names::POOL_LOG)) else {
-        return Vec::new();
-    };
-    std::io::BufReader::new(f)
-        .lines()
-        .map_while(Result::ok)
-        .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
-        .filter_map(|mut v| {
-            v.as_object_mut()?.shift_remove("built_on");
-            Some(v)
-        })
-        .collect()
+    pool_holding(common, &[""])
 }
 
 // The commits of `hand_ins` that have landed on `rev`: those `rev` holds, and those whose every task `rev` ticks, whether it

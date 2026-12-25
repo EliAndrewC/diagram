@@ -4,7 +4,11 @@
 //
 // A VERSION IS THE WHOLE PLAN AT ITS COMMIT: a plan rolled over into `plan/` parts is read with each part it lists at that commit
 // (`plan_parts::full_with`), and the versions are the commits that changed plan.md or a part. From plan.md's commits alone, a section
-// edited in its part would have no earlier text.
+// edited in its part would have no earlier text. A commit that changed a task's own file (`tasks/F498.T06.md`) is a version too: the plan
+// with the sections of the files it changed ([`changed_files`]), so each text such a file ever had is in the version that wrote it.
+//
+// A FEATURE MOVES between the spec root's folders with its state, so a version is read where its commit has the plan ([`places`]), and
+// the thread's stores and the index on disk name the plan by the first of those places wherever it stands: a move rereads nothing.
 //
 // EACH VERSION IS FETCHED AND PARSED ONCE A THREAD: a commit's plan never changes, so its blocks and task sections are indexed by digest
 // the first time any History reads it, and every History and question after shares them. A landing asks many questions a task, each
@@ -29,6 +33,10 @@ use super::sections::{block_digest, digest, digests};
 use crate::codeid::common_git_dir;
 use index::Index;
 use l7r_records::features::archive::plan_parts;
+use l7r_records::features::lookup::is_home_dir;
+use l7r_records::features::spec_dir;
+use l7r_records::features::task_file;
+use l7r_records::features::{task_diff, task_view::with_sections};
 
 mod index;
 
@@ -153,7 +161,7 @@ fn remember(rel: &str, commit: &str, version: Version) -> Rc<Version> {
     version
 }
 
-// (plan.md's commits at a reference, newest first; its path in the repository).
+// (plan.md's commits at a reference, newest first; the first of its [`places`], which names it).
 type Listed = Rc<(Vec<String>, String)>;
 
 // plan.md's earlier versions, newest first.
@@ -232,7 +240,7 @@ impl History {
         *self.revisions.borrow_mut() = Some(listed);
     }
 
-    // (plan.md's commits at the reference, newest first; its path in the repository).
+    // (plan.md's commits at the reference, at each of its places, newest first; the first of them).
     fn list(&self) -> (Vec<String>, String) {
         let name = self.name();
         let mut rel = self
@@ -242,16 +250,20 @@ impl History {
         if rel.is_empty() {
             rel = self.git(&["rev-parse", "--show-prefix"]).trim().to_owned() + &name;
         }
-        // a commit that changed only a rolled-over part is a version of the plan too
-        let revs = self.git(&[
-            "log",
-            "--format=%H",
-            &self.reference,
-            "--",
-            &name,
-            plan_parts::DIR,
-        ]);
-        (revs.split_whitespace().map(str::to_owned).collect(), rel)
+        let mut places = places(&rel);
+        // a commit that changed only a rolled-over part, or a task's own file, is a version of the plan too
+        let mut paths = task_files(self.dir(), &places);
+        for place in &places {
+            paths.push(from_top(place));
+            paths.push(from_top(&beside(place, plan_parts::DIR)));
+        }
+        let mut args = vec!["log", "--format=%H", &self.reference, "--"];
+        args.extend(paths.iter().map(String::as_str));
+        let revs = self.git(&args);
+        (
+            revs.split_whitespace().map(str::to_owned).collect(),
+            places.swap_remove(0),
+        )
     }
 
     // The index of `rel` this History reads: the thread's, loaded from the clone's git directory on its first use there.
@@ -417,57 +429,153 @@ fn kept_text(file: &Path, commit: &str, block: bool, key: &str, sha: &str) -> Op
     (at == sha).then(|| index::touch(&path)).map(|()| text)
 }
 
-// Each of `revs`' version of `rel`, read WHOLE (a plan rolled over into `plan/` parts with each part it lists at the same commit,
-// `plan_parts::full_with`) by two `cat-file --batch` at most - the plans, then the parts they list - and parsed; None for one that
-// could not be read whole, a listed part missing included.
+// Every path the plan at `rel`, from the repository's root, may have had: its feature's in each folder of the spec root, or `rel` alone
+// where it is no feature's.
+fn places(rel: &str) -> Vec<String> {
+    let mut parts = rel.rsplit('/');
+    let file = parts.next().unwrap_or_default();
+    let all = spec_dir::places(parts.next().unwrap_or_default(), file);
+    if all.iter().any(|p| p == rel) {
+        return all.to_vec();
+    }
+    vec![rel.to_owned()]
+}
+
+// The path of `file` in the directory of the plan at `place`.
+fn beside(place: &str, file: &str) -> String {
+    place
+        .rsplit_once('/')
+        .map_or_else(|| file.to_owned(), |(dir, _)| format!("{dir}/{file}"))
+}
+
+// The pathspec of `path` from the repository's root, whatever directory git is asked in.
+fn from_top(path: &str) -> String {
+    format!(":/{path}")
+}
+
+// The pathspecs of the tasks that are files of their own beside the plan at each of `places`, or of the standalone tasks where the
+// feature directory `dir` is their home.
+fn task_files(dir: &Path, places: &[String]) -> Vec<String> {
+    let files: &[&str] = if is_home_dir(dir) {
+        &["S*.md"]
+    } else {
+        &task_diff::FILES
+    };
+    places
+        .iter()
+        .flat_map(|place| files.iter().map(move |f| from_top(&beside(place, f))))
+        .collect()
+}
+
+// The task files beside the plan at each of `places` (its feature directory now `dir`) that each of `revs` changed, as (commit, path
+// from the repository's root), by one `git log`; a merge's by its first parent.
+fn changed_files(dir: &Path, revs: &[&str], places: &[String]) -> Vec<(String, String)> {
+    // with no commit named, git would read HEAD
+    if revs.is_empty() {
+        return Vec::new();
+    }
+    let mut args = vec![
+        "log",
+        "--no-walk=unsorted",
+        "-m",
+        "--first-parent",
+        "--diff-filter=d",
+        "--no-renames",
+        "--name-only",
+        "--format=@@%H",
+    ];
+    args.extend(revs);
+    args.push("--");
+    let files = task_files(dir, places);
+    args.extend(files.iter().map(String::as_str));
+    let mut git = Command::new("git");
+    git.arg("-C").arg(dir).args(args);
+    let said = l7r_base::spawn::output(&mut git).map(|o| o.stdout);
+    let said = String::from_utf8_lossy(&said.unwrap_or_default()).into_owned();
+    let mut commit = "";
+    let mut out = Vec::new();
+    for line in said.lines().filter(|l| !l.is_empty()) {
+        match line.strip_prefix("@@") {
+            Some(sha) => commit = sha,
+            None => out.push((commit.to_owned(), line.to_owned())),
+        }
+    }
+    out
+}
+
+// Each of `revs`' version of the plan `rel` names, read WHOLE at the first of its [`places`] the commit has it at (a plan rolled over
+// into `plan/` parts with each part it lists at the same commit, `plan_parts::full_with`, and each task file the commit changed) by two
+// `cat-file --batch` at most - the plans, then the parts they list and the files - and parsed; None for one that could not be read
+// whole, a listed part missing included. A plan.md that is not there is an empty plan where the commit changed a task's file, since a
+// feature of such files alone has none.
 fn fetch(dir: &Path, revs: &[&str], rel: &str) -> Vec<Option<Version>> {
-    let heads = blobs(
-        dir,
-        &revs
-            .iter()
-            .map(|r| format!("{r}:{rel}"))
-            .collect::<Vec<_>>(),
-    );
+    let places = places(rel);
+    let names: Vec<String> = revs
+        .iter()
+        .flat_map(|r| places.iter().map(move |place| format!("{r}:{place}")))
+        .collect();
+    // each commit's plan.md, by the place it has it at; the first place, which names the plan, where it has none
+    let heads: Vec<(&str, Option<String>)> = blobs(dir, &names)
+        .chunks(places.len())
+        .map(|held| {
+            let at = held.iter().position(Option::is_some).unwrap_or_default();
+            (places[at].as_str(), held[at].clone())
+        })
+        .collect();
     #[cfg(test)]
     count(revs.len(), revs.len());
-    let base = rel
-        .rsplit_once('/')
-        .map_or(String::new(), |(d, _)| format!("{d}/"));
-    let at_rev = |r: &str, part: &str| format!("{r}:{base}{part}");
+    let at_rev = |r: &str, place: &str, part: &str| format!("{r}:{}", beside(place, part));
+    let files = changed_files(dir, revs, &places);
+    let named = files.iter().map(|(sha, path)| format!("{sha}:{path}"));
     let asks: Vec<String> = revs
         .iter()
         .zip(&heads)
-        .flat_map(|(r, head)| {
+        .flat_map(|(r, (place, head))| {
             plan_parts::listed(head.as_deref().unwrap_or_default())
                 .into_iter()
-                .map(|part| at_rev(r, &part))
+                .map(|part| at_rev(r, place, &part))
         })
+        .chain(named)
         .collect();
     let parts: HashMap<String, Option<String>> =
         asks.iter().cloned().zip(blobs(dir, &asks)).collect();
     revs.iter()
         .zip(heads)
-        .map(|(r, head)| {
-            let head = head?;
+        .map(|(r, (place, head))| {
+            let own: Vec<task_file::Listed> = files
+                .iter()
+                .filter(|(sha, _)| sha == r)
+                .map(|(sha, path)| {
+                    let text = parts.get(&format!("{sha}:{path}")).cloned().flatten();
+                    let name = path.rsplit('/').next().unwrap_or_default();
+                    task_file::Listed {
+                        path: path.clone(),
+                        open: true,
+                        task: task_file::read(name, &text.unwrap_or_default()),
+                    }
+                })
+                .collect();
+            let head = head.or_else(|| (!own.is_empty()).then(String::new))?;
             let missing = std::cell::Cell::new(false);
             let whole = plan_parts::full_with(&|f| {
                 if f == plan_parts::PLAN {
                     return Some(head.clone());
                 }
-                let got = parts.get(&at_rev(r, f)).cloned().flatten();
+                let got = parts.get(&at_rev(r, place, f)).cloned().flatten();
                 missing.set(missing.get() || got.is_none());
                 got
             });
             (!missing.get()).then(|| Version {
                 whole: true,
-                ..Version::of(&whole)
+                ..Version::of(&with_sections(whole, &own, true))
             })
         })
         .collect()
 }
 
 // Each object `names` (`<rev>:<path>`) names, read by one `cat-file --batch`; None for one that could not be read whole.
-fn blobs(dir: &Path, names: &[String]) -> Vec<Option<String>> {
+#[must_use]
+pub fn blobs(dir: &Path, names: &[String]) -> Vec<Option<String>> {
     if names.is_empty() {
         return Vec::new();
     }

@@ -111,24 +111,42 @@ impl World {
         let tr = transcript.unwrap_or_else(|| Path::new(""));
         let got = transcript.map_or_else(|| self.run("Stop"), |t| self.stop_in(t));
         assert_eq!(got, Vec::new());
-        let (mut lines, mut waits) = (Vec::new(), Vec::new());
+        let mut waits = Vec::new();
         let held = hold(
             &self.clone,
             &self.ctx(),
             (tr, "t"),
-            (&mut lines, &mut waits),
+            &mut waits,
             &|_, _, _| {},
         );
-        assert_eq!((held, lines), (None, Vec::new()));
+        assert_eq!(held, None);
         waits.join("\n")
     }
 }
 
 fn printed(got: &[Answer]) -> String {
     match got {
-        [Answer::Print(t)] => t.clone(),
+        [Answer::Print(t), Answer::OnPass(_)] => t.clone(),
         other => format!("{other:?}"),
     }
+}
+
+// The context a Stop adds, its marks after it.
+fn noticed(got: &[Answer]) -> String {
+    match got {
+        [Answer::Notice(t), Answer::OnPass(_), ..] => t.clone(),
+        other => format!("{other:?}"),
+    }
+}
+
+// Applies the writes an event's answers keep for its passing, as the protocol does where no guard refuses or holds it.
+fn passed(got: Vec<Answer>) -> Vec<Answer> {
+    for a in &got {
+        if let Answer::OnPass(w) = a {
+            (w.apply)(&w.with);
+        }
+    }
+    got
 }
 
 fn refused(got: &[Answer]) -> String {
@@ -141,8 +159,8 @@ fn refused(got: &[Answer]) -> String {
 #[test]
 fn a_duration_reads_as_a_person_would_say_it() {
     assert_eq!(
-        (printed(&[]), refused(&[])),
-        ("[]".to_owned(), "[]".to_owned())
+        (printed(&[]), refused(&[]), noticed(&[])),
+        ("[]".to_owned(), "[]".to_owned(), "[]".to_owned())
     );
     assert_eq!(
         (human(30), human(600), human(14_400)),
@@ -162,19 +180,54 @@ fn a_finished_run_is_surfaced_once_with_its_age() {
         "",
     )
     .unwrap();
-    assert!(report(&w.clone, false, 1_000_000_060)
+    assert!(report(&w.clone, 1_000_000_060)
         .unwrap()
+        .line
         .contains("finished 60s ago and it is failed (47s) - NOT still running."));
-    let told = printed(&w.run("Stop"));
-    assert!(told.contains("failed") && told.contains("do not end a turn"));
-    assert!(w.run("UserPromptSubmit").is_empty());
+    // a call that another guard refuses or holds drops the line, so the mark waits for the call to pass
+    assert!(printed(&w.run("UserPromptSubmit")).contains("failed"));
+    assert!(noticed(&w.run("Stop")).contains("failed"));
+    // a turn's end says it as context, the one form there that the model reads, and once
+    let end = noticed(&passed(w.run("Stop")));
+    assert!(end.contains("it is failed (47s) - NOT still running"));
+    assert!(w.run("Stop").is_empty() && w.run("UserPromptSubmit").is_empty());
     std::thread::sleep(std::time::Duration::from_millis(5));
     w.record("b.json", "not a time", "green");
-    let green = printed(&w.run("UserPromptSubmit"));
-    assert!(
-        green.contains("finished 0s ago: green (47s). It is NOT still running.")
-            && !green.contains("do not end")
+    let green = printed(&passed(w.run("UserPromptSubmit")));
+    assert!(green.contains("finished 0s ago: green (47s). It is NOT still running."));
+    assert!(w.run("Stop").is_empty());
+}
+
+// A run whose output goes to `/dev/null` leaves nothing to grep: a loop on it would never end, so it is waited on by its pid.
+// Asserts LIVE_RUN_NOT_ABANDONED.wait_named.
+#[test]
+fn a_gate_whose_output_is_thrown_away_is_waited_on_by_its_pid() {
+    assert_eq!(
+        super::run_said(7, "done", "/dev/null"),
+        "  pid 7 `make done`, no output file: wait on it in the background: tail --pid=7 -f /dev/null"
     );
+}
+
+// A refusal reaches the session, so a finished run is said in it and marked, its line outside the text that a repeat shortens.
+// Asserts FINISHED_RUN_REPORTED.told_once.
+#[test]
+fn a_finished_run_rides_on_the_refusal_of_a_live_one() {
+    let w = world("rides");
+    let log = w.root.join("run.log");
+    std::fs::write(&log, "").unwrap();
+    w.add(100, "make", 1, &w.clone, &["make", "done"], Some(&log));
+    w.record("a.json", "2001-09-09T01:46:40Z", "failed");
+    let first = refused(&w.run("Stop"));
+    assert!(
+        first.contains("IS STILL RUNNING")
+            && first.contains("Another run, `make done`, finished 0s ago: failed (47s). Read it")
+    );
+    assert!(w.run("UserPromptSubmit").is_empty());
+    std::fs::remove_file(w.clone.join(".git/live-run.told")).unwrap();
+    w.record("b.json", "2001-09-09T01:46:40Z", "green");
+    let again = refused(&w.run("Stop"));
+    assert!(again.contains("green (47s)") && again.len() < first.len());
+    assert!(w.run("UserPromptSubmit").is_empty());
 }
 
 // Asserts FINISHED_RUN_REPORTED.own_tree_run.
@@ -583,13 +636,26 @@ fn a_waiter_on_a_dead_producer_is_reported_and_the_marker_cleared() {
     std::fs::write(w.clone.join(".git/live-run.told"), "9").unwrap();
     let cmd = format!("until grep -q X {}; do sleep 3; done", dead.display());
     w.add(300, "bash", 1, &w.clone, &["bash", "-c", &cmd], None);
-    let said = printed(&w.run("Stop"));
+    // said as context, and once for each waiter, since said at every Stop it would never let the turn end
+    let said = noticed(&passed(w.run("Stop")));
     assert!(
         said.contains("SPINNING ON A DEAD PRODUCER")
             && said.contains(&format!("  pid 300 {}", dead.display()))
-            && said.contains("stop the loop by its pid")
+            && said.ends_with("then: kill 300")
     );
     assert!(!w.clone.join(".git/live-run.told").exists());
+    assert!(w.run("Stop").is_empty());
+    w.add(301, "bash", 1, &w.clone, &["bash", "-c", &cmd], None);
+    let second = noticed(&passed(w.run("Stop")));
+    assert!(second.contains("  pid 301 ") && !second.contains("  pid 300 "));
+    assert!(w.run("Stop").is_empty());
+    // with the waiters gone the mark goes too
+    for pid in ["300", "301"] {
+        std::fs::remove_dir_all(w.procs().root.join(pid)).unwrap();
+    }
+    assert!(w.clone.join(".git/dead-waiter.told").exists());
+    assert!(w.run("Stop").is_empty());
+    assert!(!w.clone.join(".git/dead-waiter.told").exists());
 }
 
 #[test]
@@ -748,8 +814,8 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&tree);
     w.clone = tree.clone();
     w.record("a.json", "2001-09-09T01:46:40Z", "green");
-    assert!(report(&tree, true, 1_000_000_060).is_some());
-    assert!(report(&tree, true, 1_000_000_060).is_none());
+    super::told(&report(&tree, 1_000_000_060).unwrap().mark);
+    assert!(report(&tree, 1_000_000_060).is_none());
     assert_eq!(
         std::fs::read_to_string(own.join("finished-run.seen")).unwrap(),
         "a.json"
@@ -772,9 +838,9 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
         log.join("b.json").display().to_string(),
     )
     .unwrap();
-    assert!(report(&clone, true, 1_000_000_060)
-        .unwrap()
-        .contains("green"));
+    let other = report(&clone, 1_000_000_060).unwrap();
+    assert!(other.line.contains("green"));
+    super::told(&other.mark);
     assert_eq!(
         std::fs::read_to_string(
             l7r_event_log::guards::event_log_hooks::own_git_dir(&clone).join("finished-run.seen")
@@ -782,7 +848,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
         .unwrap(),
         "b.json"
     );
-    assert!(report(&tree, true, 1_000_000_060).is_none());
+    assert!(report(&tree, 1_000_000_060).is_none());
     let out = w.root.join("run.log");
     std::fs::write(&out, "").unwrap();
     w.add(100, "make", 1, &tree, &["make", "done"], Some(&out));
@@ -809,8 +875,8 @@ fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
         r#"{"utc": "2001-09-09T01:46:40Z", "target": "done", "result": "green"}"#,
     )
     .unwrap();
-    assert_eq!(report(&tree, true, 1_000_000_060), None);
-    assert_eq!(report(&clone, true, 1_000_000_060), None);
+    assert_eq!(report(&tree, 1_000_000_060), None);
+    assert_eq!(report(&clone, 1_000_000_060), None);
 }
 
 // In the develop branch layout every tree is nested in the main checkout and its `.git` is a file. A run is the nearest tree's, the

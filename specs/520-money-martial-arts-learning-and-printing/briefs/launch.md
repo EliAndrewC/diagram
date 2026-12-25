@@ -30,7 +30,7 @@ bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" C p3-search s
 
 - **What waits on another feature** (2026-12-23): questions written in the page trees and not landed: 0497 and 0511 (`pages10`, feature 507), 0515 (`pages2`, feature 515), 0518 (`pages3`, feature 517). No queue waits for them: a figure of theirs goes under `WAITS ON:`, and T04 (#59), T06 (#60) or T08 (#61) names it once it has landed.
 - **Keys other page trees were defining** (2026-12-23) stand in each brief, "Keys other trees held". No queue waits for them. The ones that weigh most are queue C's: `dai-nihon-komonjo-14-ndl-1909013` (`pages2`) and `todaiji-bukka-shokko-ndl-2552103` (`pages7`), Nara's scripture-copying office.
-- **The archive searches owed: all twelve.**
+- **The archive searches: all twelve done, none owed (2026-12-24, the table below).** What follows is how they were run.
   - **HOLD: OFF since 2026-12-23, 4:50 PM Eastern** (ON from 2026-12-22): every tree's searches share one model, about 0.93 GB in all.
   - **When it says OFF**: the queue's search or write session, or its next continuation, runs its own queue's searches FIRST, one after another, in the background, as `export L7R_GATE_STALE_OK=1; <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
@@ -40,9 +40,9 @@ bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" C p3-search s
 
 | Queue | KEYS | Questions | State |
 |---|---|---|---|
-| A | 520a-1, 520a-2, 520a-3, 520a-4 | #59 Q1 to Q4 | all owed |
-| B | 520b-1, 520b-2, 520b-3, 520b-4 | #60 Q1 to Q4 | all owed |
-| C | 520c-1, 520c-2, 520c-3, 520c-4 | #61 Q1 to Q4 | all owed |
+| A | 520a-1, 520a-2, 520a-3, 520a-4 | #59 Q1 to Q4 | all done 2026-12-24 (`qa-handoff.md`, `qa-handoff-2.md`) |
+| B | 520b-1, 520b-2, 520b-3, 520b-4 | #60 Q1 to Q4 | all done 2026-12-24 (`qb-handoff.md`, `qb-handoff-2.md`) |
+| C | 520c-1, 520c-2, 520c-3, 520c-4 | #61 Q1 to Q4 | all done 2026-12-23 (`passes/c-writing-1b`, `-2b`, `-3` and `-4b`) |
 
 In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED. The Japanese and Chinese words are what is searched for; the search briefs give the reading and meaning of the chief ones.
 

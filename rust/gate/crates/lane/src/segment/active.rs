@@ -8,7 +8,9 @@
 // A held tree with no builder in which its own hand-in or filing still runs ([`own_work`]) is named by that work
 // ([`Active::handing_in`], [`Active::filing`]). The other held trees with no builder are named as waiting ([`Active::waiting`])
 // where `make pool-hold` holds every task of theirs (`orphan::on_hold`), since such a tree stands idle on purpose, and as empty
-// ([`Active::empty`]) otherwise. Left out of both is a tree whose brief is under way, and, unless its builder's end is
+// ([`Active::empty`]) otherwise. A tree whose builder ended with a question for the session (`orphan::asked`) is never empty, since the
+// session holds it: once the question has stood unanswered for [`ASKING_S`] it is named as waiting for an answer
+// ([`Active::asking`]), and until then the line leaves it out ([`Active::asked`]). Left out of both is a tree whose brief is under way, and, unless its builder's end is
 // recorded, one that was taken or briefed within `stopped::GRACE_S`: its builder is being started.
 //
 // The builders that the lane's runners started for a repair are outside the builder count (`repairs::runner_held_for`), so they
@@ -61,6 +63,21 @@ pub(super) struct Active {
     // The names of those with neither a builder nor such work in them whose every task `make pool-hold` holds, then of the rest.
     pub(super) waiting: Vec<String>,
     pub(super) empty: Vec<String>,
+    // The names of those whose builder's question to the session has stood for [`ASKING_S`], and of those whose question is younger.
+    pub(super) asking: Vec<String>,
+    pub(super) asked: Vec<String>,
+}
+
+// How long a builder's question to the session stands before the line names its tree, in seconds: the knob [`ASKING_KNOB`], or a GUESS of
+// 15 minutes, within which the session's next turn mostly answers it.
+// PROCESS: GUESS
+// PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty
+const ASKING_S: f64 = 15.0 * 60.0;
+const ASKING_KNOB: &str = "STATUS_ASKING_S";
+
+// [`ASKING_S`], or the seconds the knob's value `set` gives where it is a number.
+pub(super) fn asking_s(set: Option<String>) -> f64 {
+    set.and_then(|v| v.trim().parse().ok()).unwrap_or(ASKING_S)
 }
 
 // The builders' trees held under `logs`' git common directory whose builder is active at `now`, the processes read under `proc`
@@ -106,7 +123,17 @@ pub(super) fn count(
     let (waiting, empty): (Vec<&Tree>, Vec<&Tree>) =
         idle.partition(|t| orphan::on_hold(&on_hold, &briefs, t));
     out.waiting = waiting.into_iter().map(name).collect();
-    out.empty = empty.into_iter().map(name).collect();
+    let secs = now.duration_since(SystemTime::UNIX_EPOCH);
+    let secs = secs.unwrap_or_default().as_secs_f64();
+    let bound = asking_s(l7r_base::env::opt(ASKING_KNOB));
+    // PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty
+    for t in empty {
+        match orphan::asked(common, &briefs, t) {
+            Some(at) if secs - at >= bound => out.asking.push(name(t)),
+            Some(_) => out.asked.push(name(t)),
+            None => out.empty.push(name(t)),
+        }
+    }
     let outside = repairs::runner_held_for(logs, &working);
     // the repair of a light task holds a light tree, and is counted by its mark alone
     let light = |t: &&Tree| t.light() && !outside.iter().any(|(o, _)| o.tree == t.tree);
@@ -130,7 +157,7 @@ fn name(t: &Tree) -> String {
 // The brief lines of the pool's log under `common`.
 fn briefs(common: &Path) -> Vec<Value> {
     let log = common.join(l7r_base::names::POOL_LOG);
-    l7r_lane::lane_log::lines_with(&log, &["\"brief\""])
+    l7r_lane::lane_log::kept::lines_kept(&log, common, &["\"brief\""])
 }
 
 // The trees of `idle`, held with no builder at work, that stand empty at `now` by the pool's log's `briefs`: one whose

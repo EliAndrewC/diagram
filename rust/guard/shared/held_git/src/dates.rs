@@ -2,7 +2,8 @@
 
 // The seconds since 1970 of `text`, which `@<seconds>` names outright. One in another form stops the test.
 pub(super) fn seconds(text: &str) -> u64 {
-    if let Some(Ok(at)) = text.strip_prefix('@').map(str::parse) {
+    let at = text.trim_end_matches(" +0000").strip_prefix('@');
+    if let Some(Ok(at)) = at.map(str::parse) {
         return at;
     }
     let fields: Vec<u64> = text
@@ -41,6 +42,11 @@ fn month_length(year: u64, month: u64) -> u64 {
         4 | 6 | 9 | 11 => 30,
         _ => 31,
     }
+}
+
+// `at`, seconds since 1970, as `--date=iso` shows it in UTC.
+pub(super) fn spaced(at: u64) -> String {
+    shown(at).replace('T', " ").replace('Z', " +0000")
 }
 
 // `at`, seconds since 1970, as a commit's `%aI` in UTC, whatever zone the commit was given its date in.

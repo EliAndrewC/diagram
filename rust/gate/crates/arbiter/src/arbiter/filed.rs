@@ -75,7 +75,7 @@ fn committed_alone(tree: &Path, rel: &str, msg: &str) -> Result<(), String> {
     let add = ["add", "--", rel];
     let commit = ["commit", "-q", "-m", msg, "--only", "--", rel];
     for args in [&add[..], &commit[..]] {
-        let ran = Command::new("git").arg("-C").arg(tree).args(args).output();
+        let ran = l7r_base::spawn::output(Command::new("git").arg("-C").arg(tree).args(args));
         let ran = ran.map_err(|e| format!("git could not run: {e}"))?;
         if !ran.status.success() {
             return Err(String::from_utf8_lossy(&ran.stderr).trim().to_owned());

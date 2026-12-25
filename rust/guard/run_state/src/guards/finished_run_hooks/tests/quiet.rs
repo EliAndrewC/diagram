@@ -23,7 +23,7 @@ impl World {
             &self.clone,
             &self.ctx(),
             (Path::new(""), "t"),
-            (&mut Vec::new(), &mut Vec::new()),
+            &mut Vec::new(),
             &|kind, detail, rule| fired.borrow_mut().push(format!("{kind} {rule} {detail}")),
         );
         fired.into_inner()

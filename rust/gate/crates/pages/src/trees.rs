@@ -10,7 +10,9 @@
 // after the knob was lowered. The tree chosen: the first idle one whose work `staging` holds, brought to `staging`'s tip (a queue that
 // starts from an old page writes over a newer one); else the first of the set not made yet, made there; else the first idle one that
 // still holds work its last filing left. A resumed session's tree is the one it ran in, since its transcript stands under that tree's
-// name.
+// name. A start that names its tree (`make page-session TREE=pages4`, `--tree pages4` ahead of the briefs) gets that one or none.
+//
+// A tree in which a session stands that no queue started is at work too (`page_queue::occupied`): never handed out, and counted.
 
 use std::path::{Path, PathBuf};
 
@@ -34,7 +36,7 @@ const STAGING: &str = "refs/heads/staging";
 // git in `tree`: its output, or its words where it failed.
 fn git(tree: &Path, args: &[&str]) -> Result<String, String> {
     let mut cmd = std::process::Command::new("git");
-    let out = cmd.arg("-C").arg(tree).args(args).output();
+    let out = l7r_base::spawn::output(cmd.arg("-C").arg(tree).args(args));
     let out = out.map_err(|e| format!("git: {e}"))?;
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
@@ -51,7 +53,8 @@ fn number(role: &str) -> usize {
 }
 
 // The pages trees on disk, in their order: each a checkout where the layout makes its role.
-fn made(layout: &Layout) -> Vec<PathBuf> {
+#[must_use]
+pub fn made(layout: &Layout) -> Vec<PathBuf> {
     let first = layout.role_tree(&pages_nth(1));
     let beside = first.parent().map(std::fs::read_dir);
     let mut out: Vec<(usize, PathBuf)> = beside
@@ -68,7 +71,8 @@ fn made(layout: &Layout) -> Vec<PathBuf> {
 }
 
 // Whether `staging` holds every commit of `tree` and no tracked file of it is changed; true of the commits where there is no `staging`.
-fn filed(tree: &Path) -> bool {
+#[must_use]
+pub fn filed(tree: &Path) -> bool {
     let clean = git(tree, &["status", "--porcelain", "--untracked-files=no"]);
     let held = git(tree, &["rev-parse", "-q", "--verify", STAGING]).is_err()
         || git(tree, &["merge-base", "--is-ancestor", "HEAD", STAGING]).is_ok();
@@ -101,28 +105,43 @@ fn running(tree: &Path, q: &page_queue::Running) -> String {
     )
 }
 
-// The tree a queue of `briefs` runs in, and a note to say of it.
+// How `tree` is at work, for a refusal; none where it is idle.
+fn at_work(tree: &Path, proc: &Path) -> Option<String> {
+    let queue = page_queue::running(tree, proc).map(|q| running(tree, &q));
+    let stands = || {
+        let said = format!("{} (a session stands in it)", tree.display());
+        page_queue::occupied(tree, proc).then_some(said)
+    };
+    queue.or_else(stands)
+}
+
+// The tree a queue of `briefs` runs in, and a note to say of it; the tree the briefs' leading `--tree <name>` names, or none.
 fn take(w: &World, briefs: &[String]) -> Result<(PathBuf, String), String> {
+    let named = briefs
+        .split_first()
+        .filter(|(f, _)| *f == "--tree")
+        .and_then(|(_, rest)| rest.first());
+    let wanted = |t: &Path| named.is_none_or(|n| pages_role(t).as_ref() == Some(n));
     let layout = Layout::of(w.cwd).ok_or("no git tree holds the working directory")?;
     let count = l7r_lane::tiers::research_trees(layout.common());
     let trees = made(&layout);
-    let busy = |t: &Path| page_queue::running(t, w.proc);
+    let busy = |t: &Path| at_work(t, w.proc);
     for sid in resumed(briefs) {
         if let Some(tree) = home_of(&trees, w.home, sid) {
             return match busy(tree) {
-                Some(q) => Err(format!("session {sid} ran in {}, where a queue is running - resume it once that queue has ended (ALL DONE in its run log)", running(tree, &q))),
+                Some(q) => Err(format!("session {sid} ran in {q}, where a queue is running - resume it once that queue has ended (ALL DONE in its run log)")),
                 None => Ok((tree.clone(), String::new())),
             };
         }
     }
-    let queues: Vec<String> = trees
-        .iter()
-        .filter_map(|t| busy(t).map(|q| running(t, &q)))
-        .collect();
+    let queues: Vec<String> = trees.iter().filter_map(|t| busy(t)).collect();
     if queues.len() >= count {
         return Err(format!("{count} research queue(s) run at once (make tiers SET=research-trees=<n> REASON=\"<why>\" sets the count) and {} are running: {} - start this one once one has ended (ALL DONE in its run log)", queues.len(), queues.join("; ")));
     }
-    let idle: Vec<&PathBuf> = trees.iter().filter(|t| busy(t).is_none()).collect();
+    let idle: Vec<&PathBuf> = trees
+        .iter()
+        .filter(|t| wanted(t) && busy(t).is_none())
+        .collect();
     if let Some(tree) = idle.iter().find(|t| filed(t)) {
         // brought to `staging`'s tip; a checkout git refuses (an untracked file in its way) leaves the tree as it stands, said
         let note = match git(tree, &["checkout", "-q", "--detach", STAGING]) {
@@ -137,7 +156,10 @@ fn take(w: &World, briefs: &[String]) -> Result<(PathBuf, String), String> {
         return Ok(((*tree).clone(), note));
     }
     let unmade = (1..=count).map(|n| layout.role_tree(&pages_nth(n)));
-    if let Some(tree) = unmade.into_iter().find(|t| !t.join(".git").exists()) {
+    if let Some(tree) = unmade
+        .into_iter()
+        .find(|t| wanted(t) && !t.join(".git").exists())
+    {
         let owner = layout.main_checkout();
         let at = git(&owner, &["rev-parse", "-q", "--verify", STAGING]);
         let at = at.unwrap_or_else(|_| "HEAD".to_owned());
@@ -150,12 +172,29 @@ fn take(w: &World, briefs: &[String]) -> Result<(PathBuf, String), String> {
             format!("made {path}, a further research tree"),
         ));
     }
-    // every tree of the set is made and fewer queues run than the count, so one is idle
-    let tree = idle.first().ok_or("no pages tree is idle")?;
+    // every tree of the set is made and fewer queues run than the count, so one is idle, but for a tree named that is at work
+    let tree = idle
+        .first()
+        .ok_or("the pages tree it names is at work, or is none")?;
     Ok(((*tree).clone(), format!("{} still holds work its last queue left unfiled (make file-pages files its commits); this queue's end files those too", tree.display())))
 }
 
+// The tree a queue of no work named would run in, by its place among the `count`: one idle and filed, else the first not made; none
+// where each is at work or holds unfiled work.
+#[must_use]
+pub fn next(layout: &Layout, count: usize, proc: &Path) -> Option<PathBuf> {
+    let made = made(layout);
+    let free = made.iter().find(|t| at_work(t, proc).is_none() && filed(t));
+    let unmade = || {
+        (1..=count)
+            .map(|n| layout.role_tree(&pages_nth(n)))
+            .find(|t| !t.join(".git").exists())
+    };
+    free.cloned().or_else(unmade)
+}
+
 // `l7r-gate page-session --take <brief>...`: the tree on stdout, a note of it on stderr; exit 2 where none can be taken.
+#[must_use]
 pub fn take_cli(w: &World, briefs: &[String]) -> Reply {
     match take(w, briefs) {
         Ok((tree, note)) => {
@@ -176,17 +215,20 @@ pub fn take_cli(w: &World, briefs: &[String]) -> Reply {
 
 // `l7r-gate page-session --idle`: each pages tree with no queue running, a line each on stdout, the others named on stderr; exit 2 where
 // there is none.
+#[must_use]
 pub fn idle_cli(w: &World) -> Reply {
     let trees = Layout::of(w.cwd).map(|l| made(&l)).unwrap_or_default();
     let (mut out, mut err) = (String::new(), String::new());
     for t in &trees {
-        match page_queue::running(t, w.proc) {
-            None => out += &format!("{}\n", t.display()),
+        match at_work(t, w.proc) {
+            None => {
+                out.push_str(&t.to_string_lossy());
+                out.push('\n');
+            }
             Some(q) => {
-                err += &format!(
-                    "page-session: a queue is running in {}, whose end files that tree itself\n",
-                    running(t, &q)
-                );
+                err.push_str("page-session: a queue is running in ");
+                err.push_str(&q);
+                err.push_str(", whose end files that tree itself\n");
             }
         }
     }

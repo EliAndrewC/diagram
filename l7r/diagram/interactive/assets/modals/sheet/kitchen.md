@@ -20,7 +20,7 @@ sixth of the house by one of its two official measures.
 Guesses:
 - {0107#kitchen-has-door-outside-2}
 - A second outside door, or a way of its own to carry food to the rooms, wherever a plan draws one: no source shows either.
-- {0091#kitchen-s-size}
+- The kitchen's size on the plan, about 24 by 18 ft or a little smaller, whatever the size of the house it serves: only one kitchen, the Hagi house's, is measured, by one of two measures that disagree.
 - That the kitchen and its service ground stand to the side and rear of the house, away from the gate: the kitchen is
   recorded within the house, to its side, and a secondhand summary of one book counts a kitchen yard among the four kinds of Kanazawa's samurai gardens, but no source says which side of the lot it took, and at one middle-rank retainer's house, at Shiroishi, the gate leads along the wall straight to the kitchen entrance.
 

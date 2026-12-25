@@ -5,8 +5,8 @@
 // its tree the next task, and each wake re-reads the whole session.
 //
 // WHICH TASKS: the run list's where one stands (`make pool-run`). With none, every pick of the policy's
-// ranking, under a stand-in for a list (`l7r_lane::pool_hold::run::dispatching`), save a documentation or measurement task, whose
-// light builder is started apart. "The run list" below is either.
+// ranking, under a stand-in for a list (`l7r_lane::pool_hold::run::dispatching`), save a research task, whose session is started in a
+// pages tree (`crate::research::start`). "The run list" below is either.
 //
 // WHICH RUNNER: promotion's at the `staged` base, validation's elsewhere ([`with_beside_as`], `l7r_lane::lane_wake::in_promotion`).
 // Validation can be held or switched off for days, and starting builders is no part of putting work on main.
@@ -486,61 +486,6 @@ fn lives(proc: &Path, d: &Value) -> bool {
     agent::lives(proc, d["pid"].as_u64().unwrap_or(0), marker)
 }
 
-// What a run builder's report `text` owes the session: none where its STATE says it handed in (or stopped before building) and
-// its FOR THE SESSION field says nothing - `nothing owed`, `none`, or a blank heading with no item under it; else its items
-// ([`session_of`]), or what is missing.
-#[must_use]
-pub fn owes(text: Option<&str>) -> Option<String> {
-    let Some(text) = text else {
-        return Some("it wrote no report".to_owned());
-    };
-    let state = text
-        .lines()
-        .map(str::trim)
-        .find_map(|l| l.strip_prefix("STATE:").map(str::trim))
-        .unwrap_or_default();
-    let session = session_of(text);
-    let handed = state.contains("handed in") || state.contains("stopped before building");
-    let nothing = |s: &str| s.starts_with("nothing owed") || s.trim_end_matches('.') == "none";
-    match session.as_deref() {
-        Some(s) if handed && nothing(s) => None,
-        Some(s) if handed => Some(format!("FOR THE SESSION: {s}")),
-        Some(s) => Some(format!("STATE: {state} - FOR THE SESSION: {s}")),
-        None => Some(format!(
-            "its report has no FOR THE SESSION line (STATE: {state})"
-        )),
-    }
-}
-
-// The FOR THE SESSION field of report `text`, none where it has no such heading: the heading's own words, or where it stands
-// blank the lines under it (a leading `- ` or `* ` cut), up to a blank line past them or the next field's heading
-// (`CANDIDATES:`), joined by ` | ` - `none` where there are none. Builders often list their items under a blank heading, and a
-// wake that quoted the heading alone would say nothing.
-fn session_of(text: &str) -> Option<String> {
-    let mut lines = text.lines().map(str::trim);
-    let own = lines
-        .find_map(|l| l.strip_prefix("FOR THE SESSION:"))?
-        .trim();
-    if !own.is_empty() {
-        return Some(own.to_owned());
-    }
-    let heading = |l: &str| {
-        l.split_once(':').is_some_and(|(h, _)| {
-            !h.is_empty() && h.chars().all(|c| c.is_ascii_uppercase() || c == ' ')
-        })
-    };
-    let items: Vec<&str> = lines
-        .skip_while(|l| l.is_empty())
-        .take_while(|l| !l.is_empty() && !heading(l))
-        .map(|l| l.trim_start_matches(['-', '*']).trim())
-        .collect();
-    Some(if items.is_empty() {
-        "none".to_owned()
-    } else {
-        items.join(" | ")
-    })
-}
-
 // The end (see the module's comment): each run-list builder the runner started whose process no longer lives (`proc`) is read
 // from its report at `now`, with one `owed` line, waking only where [`owes`] says so or where an earlier builder of the same
 // repair also ended with it still open, and one [`ENDED`] move. One that owes and stopped in the tree its task still holds is
@@ -839,12 +784,11 @@ pub fn handouts_until(
         return made;
     }
     made.extend(landed(common, now));
+    made.extend(crate::research::start::sweep(common, env, now, stopping));
     let retry_s = crate::locks::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
-    // at the weekly soft cap the runner pauses the pool itself, once
     made.extend(soft_cap::at_cap(common, env, now));
     // a soft cap's pause holds none of the runner's builders on an API key with budget left
     let keyed = soft_cap::passes(common, env);
-    // a wind-down briefs no listed task; its ends and landings are still read
     if l7r_lane::lane_hold::winding(common).is_some() {
         return made;
     }
@@ -883,7 +827,7 @@ pub const CGROUP: &str = "LANE_RUN_CGROUP";
 // Whether the container has room in memory for one more builder (`l7r_gate_memory::mem_limit::start_room`), by the figures the clone of
 // `common` records (`l7r_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
 // would pass or fail by what else the machine does.
-pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
+pub(crate) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
     let own = || crate::gate::exe().map(|_| "/sys/fs/cgroup".to_owned());
     let cgroup = env(CGROUP).or_else(own);
     cgroup.is_none_or(|c| {
@@ -892,8 +836,7 @@ pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool 
     })
 }
 
-// The moves the lane's log takes as memory begins to refuse the starts and as it ends: with them the starts refused can be set beside the
-// tasks handed in.
+// The moves the lane's log takes as memory begins to refuse the starts and as it ends, to be set beside the tasks handed in.
 pub const NO_ROOM: &str = "run-no-room";
 pub const ROOM: &str = "run-room";
 
@@ -979,6 +922,8 @@ pub mod one_path;
 // a brief refused, and for how long
 pub mod refused;
 // whether a builder is finished, or its report a draft
+mod asks;
+pub use asks::{asks, owes};
 pub mod report;
 // the restarts past the runner's own, each a fresh reviewer's to decide
 pub mod restart;

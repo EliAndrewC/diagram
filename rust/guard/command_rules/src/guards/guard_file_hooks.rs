@@ -12,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::escape::{enough, reason};
+use l7r_base::escape::{edit_reason, edit_texts, enough};
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::shape::executing_backticks;
@@ -184,7 +184,7 @@ fn real_path(file: &str) -> String {
 }
 
 // Whether `path` is the Makefile at the top of its checkout.
-fn root_makefile(path: &str) -> bool {
+pub(crate) fn root_makefile(path: &str) -> bool {
     path.ends_with("/Makefile")
         && Path::new(path)
             .parent()
@@ -329,18 +329,8 @@ pub(crate) fn permit_reason(file: &str, at: f64) -> String {
 
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
 // Whether this edit adds a marker to the file.
-fn adds_marker(input: &Value, file: &str) -> bool {
-    let (old, new) = if input.get("content").is_some() {
-        (
-            std::fs::read_to_string(file).unwrap_or_default(),
-            field(input, "content").to_owned(),
-        )
-    } else {
-        (
-            field(input, "old_string").to_owned(),
-            field(input, "new_string").to_owned(),
-        )
-    };
+fn adds_marker(input: &Value) -> bool {
+    let (old, new) = edit_texts(input);
     new.matches(TOKEN).count() > old.matches(TOKEN).count()
 }
 
@@ -392,6 +382,12 @@ fn no_marker_text(file: &str) -> String {
     if file.ends_with("/docs/settings/work-budget.json") {
         return budget_text(file);
     }
+    let marker = if root_makefile(&real_path(file)) {
+        "."
+    } else {
+        ", or put a new GUARD_EDIT_OK in the edit
+with a reason of two words and eight characters or more."
+    };
     format!(
         "BLOCKED: {file} is a GUARD, not ordinary source.
 
@@ -400,8 +396,7 @@ from blocking something you want), run
 
     make guard-edit FILE={file} WHY=\"<why this edit is legitimate>\"
 
-and make the same edit again (the root Makefile takes only this), or put GUARD_EDIT_OK in the edit
-with a reason of two words and eight characters or more. Put the reason in the commit message too.
+and make the same edit again{marker} Put the reason in the commit message too.
 
 (rust/guard/command_rules/src/guards/guard_file_hooks.rs)"
     )
@@ -452,16 +447,11 @@ pub(crate) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
     if !held(file) {
         return Vec::new();
     }
-    if root_makefile(
-        &std::fs::canonicalize(file)
-            .map_or_else(|_| file.to_owned(), |p| p.to_string_lossy().into_owned()),
-    ) && adds_marker(input, file)
-    {
+    if root_makefile(&real_path(file)) && adds_marker(input) {
         return refuse("makefile-marker", MAKEFILE_MARKER.to_owned());
     }
     // PROCESS: GUARD_EDIT_STATES_REASON.reason_stated
-    if body.contains(TOKEN) {
-        let why = reason(&body, TOKEN);
+    if let Some(why) = edit_reason(input, TOKEN) {
         if !enough(&why) {
             return refuse("GUARD_EDIT_OK-no-reason", MARKER_NO_REASON.to_owned());
         }

@@ -58,6 +58,10 @@
       "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.writer_alive`"
     },
     {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs/watched.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`"
+    },
+    {
       "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.clause_escaped`"
     },
@@ -111,6 +115,7 @@
     "docs/process/NO_POLLING/refs.json",
     "docs/process/NO_POLLING/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -128,6 +133,8 @@
     "rust/guard/run_state/src/guards/finished_run_hooks.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs/watched.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs/watched/tests.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
     "rust/guard/shared/base/src/wait.rs",
     "rust/guard/shared/base/src/wait/tests.rs",
@@ -261,6 +268,10 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
       "name": "501 T77"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "name": "522 T52"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
@@ -553,6 +564,14 @@
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
     {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
@@ -610,6 +629,14 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs/watched.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs/watched/tests.rs",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
     {

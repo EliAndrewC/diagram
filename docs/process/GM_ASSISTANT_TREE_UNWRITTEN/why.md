@@ -5,8 +5,6 @@ writes did not see it, since an edit is no git write.
 `no_main_tree_write` covers the file tools and Bash because either leaves the same uncommitted change. It stops at
 `/host-l7r-repo/gm-assistant`, the tree the incident was in.
 
-- Fault of the code: a git command's redirect into the tree (`git show HEAD:a.md > <a file there>`) passes. The guard leaves out
-  every target of a git command, the redirect's file with it, and the git-write guard refuses git's writing verbs alone.
 - A script or program file run there is not followed, so what it writes is not seen. No source explains this limit.
 
 `two_routes` offers what leaves the main tree clean: a separate copy holds the edit until it is committed, and an issue leaves the
@@ -34,7 +32,9 @@ directory (`.git/l7r-*`) pass too, being no part of a checkout. For the rest of 
 stands at gm-assistant.
 
 `git_writes_left` keeps one guard to a git write. It holds however git is spelled (by its path, behind `timeout` or a `VAR=`), so
-that the spelling never decides the answer.
+that the spelling never decides the answer. It stops at git's own writes: `git show HEAD:a.md > <a file there>` and `git diff
+--output=<a file there>` read the repository and leave a changed file in the tree, and the git-write guard, which refuses git's
+writing verbs alone, passes both.
 
 `escape_bash_only` is for the one case neither route serves: the GM asking for a change in the main tree itself. The file tools
 have none because the separate copy was their route.

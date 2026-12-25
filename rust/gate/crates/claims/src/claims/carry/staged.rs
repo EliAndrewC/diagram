@@ -7,6 +7,8 @@
 use std::path::Path;
 use std::process::Command;
 
+use l7r_records::features::lookup;
+
 const STAGING: &str = "refs/heads/staging";
 
 // `staging`'s whole tasks.md (its rolled-over parts too) and carry record of the feature directory `d` names; "" for each it lacks.
@@ -32,7 +34,11 @@ pub(super) fn gm_reviews(root: &Path) -> Vec<String> {
         &["ls-tree", "-r", "--name-only", STAGING, "--", "specs"],
     )
     .lines()
-    .filter(|f| l7r_records::features::lookup::read(f).is_some_and(|r| r.file == "gm-review.jsonl"))
+    .filter(|f| {
+        lookup::read(f).is_some_and(|r| r.file == "gm-review.jsonl")
+            || f.strip_suffix("/gm-review.jsonl")
+                .is_some_and(|d| lookup::is_home_dir(Path::new(d)))
+    })
     .map(|f| git(root, &["show", &format!("{STAGING}:{f}")]))
     .collect()
 }

@@ -16,7 +16,7 @@
 // ([`driver`], `l7r-gate land --merge-union %O %A %B %P`): the ledger by [`merged`], ours the clone and theirs main; every other union
 // file, and the ledger where the rule does not apply, by `git merge-file --union`, which is what git's own driver writes.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use l7r_gate_reviews::reviews::ledger_passes::line_key;
@@ -32,10 +32,16 @@ pub const NO_UNION: &str = "merge.union.driver=false";
 pub(super) const BY_ROW: &str = "each row kept once";
 pub(super) const UNION: &str = "git's union";
 
-// Does `.gitattributes` give `path` git's union merge?
-pub(super) fn is_union(root: &Path, path: &str) -> Result<bool, String> {
-    let said = git(root, &["check-attr", "merge", "--", path])?.1;
-    Ok(said.trim_end().ends_with(": merge: union"))
+// Those of `paths` that `.gitattributes` gives git's union merge.
+pub fn unions(root: &Path, paths: &[&String]) -> Result<HashSet<String>, String> {
+    if paths.is_empty() {
+        return Ok(HashSet::new());
+    }
+    let mut args = vec!["-c", "core.quotePath=false", "check-attr", "merge", "--"];
+    args.extend(paths.iter().map(|p| p.as_str()));
+    let said = git(root, &args)?.1;
+    let union = |l: &str| l.strip_suffix(": merge: union").map(str::to_owned);
+    Ok(said.lines().filter_map(union).collect())
 }
 
 // `git merge-file -p --union` of the three stages' files (base, ours, theirs): what the pick's own union driver writes.

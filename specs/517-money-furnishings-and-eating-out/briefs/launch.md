@@ -25,20 +25,23 @@ All seven read `shared.md` first. Each queue is expected to run one continuation
   - **HOLD: OFF since 2026-12-23, 4:50 PM Eastern** (ON from 2026-12-22): every tree's searches share one model, about 0.93 GB in all.
   - **When it says OFF**: the queue's write session, or its next continuation, runs its own queue's searches FIRST, one after another, in the background, as `export L7R_GATE_STALE_OK=1; <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
+  - **The word half of 517a-1, 517a-2, 517b-3 and 517b-4 ran 2026-12-24** (method: one scan of each key's TERMS, and some sixty pairs of words more, over the archive's texts, two words of a set within 120 characters of each other and a sum of money beside them; every hit in a source the page did not cite was read). Written in: 0517, 0518, 0522 and 0523. The meaning half has not run: that session was forbidden it, for memory.
+  - **The word half of 517c-1 and 517c-2 ran 2026-12-24** (method: one scan of each key's TERMS with some thirty pairs of words more, two words of a set within 120 characters of each other and a sum of money beside them; 79 and 15 sources hit). Written in: 0526 (a retainer's soba, about 1860; a cookshop's bowl at Kaifeng) and 0535 (noon meals on the road, 1419 and 1563). Read and left out: a rice brokers' New Year feast at Edo at "gold 8 monme 2 bu" a head (`kikkoman-kuramae-fudasashi`: the unit cannot be told, nor whether a restaurant served it). 517d-3 and 517d-4 had their word half the same day, on 0536 to 0538.
+  - **Why the meaning half of all eight is not run at the close (T08)**: the page sessions of 2026-12-24 were forbidden any search by meaning, the machine being short of memory. So each "nothing found" on the pages keeps its provisional mark in the page's own comment, and one is run again by whoever next works on that question.
   - **The state of each goes in the queue's OWN handoff** (`done <date>`, or killed), its new finds beside it. The coordinating session brings the table up to date from the handoffs. One killed for memory stays owed and is not started again at that size.
   - **One still owed when its queue has landed**: before T08 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.
 - **At each landing**: a figure a queue left under `FOR THE MERGE:` or `WAITS ON:` is written in, or the other question named by file, by a page session once both have landed, before the reply on that issue (T04 for #54, T06 for #55); what stands under `FOR A CORRECTION TASK:` the coordinating session makes a task.
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
-| A | 517a-1 | #54 Q1 | owed |
-| A | 517a-2 | #54 Q2 | owed |
-| B | 517b-3 | #54 Q3 | owed |
-| B | 517b-4 | #54 Q4 | owed |
-| C | 517c-1 | #55 Q1 | owed |
-| C | 517c-2 | #55 Q2 | owed |
-| C | 517d-3 | #55 Q3 | owed |
-| C | 517d-4 | #55 Q4 | owed |
+| A | 517a-1 | #54 Q1 | word half read 2026-12-24; meaning half not run, for the reason below |
+| A | 517a-2 | #54 Q2 | word half read 2026-12-24; meaning half not run, for the reason below |
+| B | 517b-3 | #54 Q3 | word half read 2026-12-24; meaning half not run, for the reason below |
+| B | 517b-4 | #54 Q4 | word half read 2026-12-24; meaning half not run, for the reason below |
+| C | 517c-1 | #55 Q1 | word half read 2026-12-24; meaning half not run, for the reason below |
+| C | 517c-2 | #55 Q2 | word half read 2026-12-24; meaning half not run, for the reason below |
+| C | 517d-3 | #55 Q3 | word half read 2026-12-24; meaning half not run, for the reason below |
+| C | 517d-4 | #55 Q4 | word half read 2026-12-24; meaning half not run, for the reason below |
 
 **Use these commands, not the passes'.** In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED.
 

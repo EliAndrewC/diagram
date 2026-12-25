@@ -290,6 +290,9 @@ const SCRIPT: &[Step] = &[
     Git("log --no-walk=unsorted --format=%H%x00%B%x1e"),
     Git("log --no-walk=unsorted --ignore-missing --format=%H%x00%B%x1e HEAD origin/main"),
     Git("merge-base --is-ancestor side HEAD"),
+    Git("merge-base --octopus HEAD side HEAD~1"),
+    Git("merge-base --octopus side"),
+    Git("merge-base --octopus side nowhere"),
     // a merge with nothing to do, one that only moves the branch, and one that joins two sides by itself
     Git("merge -q --no-edit side"),
     Git("checkout -q side"),
@@ -527,6 +530,9 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
     };
     let kinds = "--batch-check=%(objectname) %(objecttype)";
     let asks = "HEAD:a.md\nHEAD:none.md\nnowhere:a.md\nHEAD:whole.md\n";
+    // files asked by their ids, one of them of no file held
+    let ids =
+        "c3392815ddc19598f8b105d806e7d57a8f721294\n0123456789012345678901234567890123456789\n";
     let questions = |at: &str| {
         let [ours, base] = ["whole.md", "a.md"].map(|f| format!("{at}/{f}"));
         let joins = ["merge-file", "-p", &ours, &base, &base];
@@ -540,6 +546,7 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
             given(at, &["rev-parse", "--show-toplevel"], None),
             given(at, &["cat-file", "--batch"], Some(asks)),
             given(at, &["cat-file", kinds], Some(asks)),
+            given(at, &["cat-file", "--batch"], Some(ids)),
             // three files joined, asked where no repository is
             given("/", &joins, None),
         ]
@@ -611,6 +618,23 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             let form = ["--date=unix", "--format=%H %gd", name, "--"];
             given(at, 1, &[&["log", "-g", most][..], &form].concat(), "")
         };
+        // two changes of one file, dated, with their patches
+        for (date, text) in [(1_600_002_000, "a\n"), (1_600_003_000, "a\nb\n")] {
+            std::fs::write(format!("{at}/f.md"), text).unwrap();
+            git(date, &["add", "f.md"]);
+            let when = format!("--date=@{date} +0000");
+            git(date, &["commit", "-q", &when, "-m", "f"]);
+            ids.push(git(date, &["rev-parse", "HEAD"]));
+        }
+        let shown = [
+            "log",
+            "-p",
+            "--format=--- %h %ad %cI %s",
+            "--date=iso",
+            "-20",
+        ];
+        let shown = [&shown[..], &["--", "f.md"]].concat();
+        let since = "--since=@1600002500 +0000";
         let format = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
         let on_stdin = format!("{}\n{}\n", ids[1], ids[2]);
         let unknown = "0123456789abcdef0123456789abcdef01234567";
@@ -630,6 +654,8 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
                 &["log", "--format=@@commit %cs", "develop", "--"],
                 "",
             ),
+            given(at, 1, &shown, ""),
+            given(at, 1, &[&["log", since][..], &shown[1..]].concat(), ""),
             given(at, 1, &moved("refs/heads/develop"), ""),
             given(at, 1, &moved("refs/remotes/origin/main"), ""),
             given(at, 1, &moved("refs/remotes/origin/new"), ""),
@@ -730,11 +756,14 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             ),
             given("/", 1, &["--git-dir", &common, "rev-parse", "develop"], ""),
         ];
-        // the ids differ between the two gits: each is named by its commit
+        // the ids differ between the two gits: each is named by its commit; a patch's two header lines are the real one's alone
         said.map(|(ok, mut text)| {
-            for (id, name) in ids.iter().zip(["<a>", "<b>", "<c>", "<d>", "<e>", "<f>"]) {
-                text = text.replace(id, name);
+            for (n, id) in ids.iter().enumerate() {
+                let name = format!("<{n}>");
+                text = text.replace(id, &name).replace(&id[..7], &name);
             }
+            let kept = |l: &&str| !l.starts_with("index ") && !l.starts_with("new file mode ");
+            let text: String = text.split_inclusive('\n').filter(kept).collect();
             (ok, text.replace(at, "<top>"))
         })
     };

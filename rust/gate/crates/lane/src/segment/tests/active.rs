@@ -10,7 +10,7 @@ use l7r_gate_core::ci::fixtures::put;
 use l7r_queue::handout::idle::at_work::LIVE_S;
 use serde_json::json;
 
-use super::super::active::{count, Active};
+use super::super::active::{asking_s, count, Active};
 
 // `secs` before now as the event log stamps it (`2026-12-12T20:11:03.516Z`).
 fn stamp(secs: u64) -> String {
@@ -184,6 +184,54 @@ fn a_held_tree_whose_every_task_is_on_hold_is_waiting_not_empty() {
     let a = read(root);
     assert_eq!(a.waiting, ["b9", "b1", "b2"]);
     assert!(a.empty.is_empty());
+}
+
+// A held tree whose builder ended with a question for the session is not empty: left out of the line while the question is young, named as
+// waiting for an answer once it has stood, and empty again where the report asks nothing or a later brief answered it.
+// Asserts STATUS_SEGMENT_KEPT.asking_not_empty.
+#[test]
+fn a_held_tree_whose_builder_asked_the_session_is_not_empty() {
+    let dir = repo("lane-segment-active-asking");
+    let root = dir.path();
+    let tree = |name: &str| format!("{}/{name}", root.display());
+    let held = |name: &str, task: &str| json!({"tree": tree(name), "feature": "524-x", "tasks": [task], "since": stamp(9000)});
+    let registry = json!({"trees": [held("light3", "T90"), held("b1", "T91"), held("b2", "T92"), held("b3", "T93")]});
+    put(root, ".git/builder-pool.json", &format!("{registry:#}"));
+    let report = |task: &str, field: &str, secs: u64| {
+        let rel = format!(".git/l7r-reports/524-{task}.md");
+        put(
+            root,
+            &rel,
+            &format!("STATE: stopped\nFOR THE SESSION: {field}\n"),
+        );
+        let f = std::fs::File::options()
+            .write(true)
+            .open(root.join(rel))
+            .unwrap();
+        f.set_modified(SystemTime::now() - Duration::from_secs(secs))
+            .unwrap();
+    };
+    report("T90", "which of the two?", 1000);
+    report("T91", "which of the two?", 60);
+    report("T92", "nothing owed", 1000);
+    report("T93", "which of the two?", 8000);
+    let brief = json!({"utc": stamp(7000), "event": "brief", "tree": tree("b3")});
+    put(root, ".git/builder-pool.log", &format!("{brief}\n"));
+    let a = read(root);
+    assert_eq!(
+        (a.asking, a.asked),
+        (vec!["light3".to_owned()], vec!["b1".to_owned()])
+    );
+    assert_eq!(a.empty, ["b2", "b3"]);
+}
+
+// Asserts STATUS_SEGMENT_KEPT.asking_not_empty.
+#[test]
+fn the_knob_moves_how_long_a_question_stands_before_it_is_named() {
+    let given = |v: &str| asking_s(Some(v.to_owned())).to_string();
+    assert_eq!(given(" 60 "), "60");
+    assert_eq!(given("soon"), "900");
+    assert_eq!(asking_s(None).to_string(), "900");
 }
 
 // A tree whose restart is under review, or whose review ruled STOP, has no builder in it, so it is named and not counted; else

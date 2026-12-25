@@ -203,3 +203,11 @@
 - **Taken**: the filed red the change cannot affect, the round arbiter's ruling (ask:preflight-ok-case), which narrows the
   escape and does not widen it, for the reason why.md's `cheap_first` gives.
 - **Reopens**: a `PREFLIGHT_OK` whose logged reason names no filed task, or a filed red the change could affect skipped by it.
+
+## 2026-12-24: the engine line is read as it is written now (516 T09)
+
+- **Weighed**: the test of `quick_engine_last` looked for the engine line by the launcher's full path. Once the line kept that path in a
+  variable the test found no engine line, and passed whatever the order.
+- **Taken**: both ways of calling the launcher are read, and a `_quick:` with no engine line the test can read fails it.
+- **Rejected**: the new form alone added: the next change of form would pass in silence as this one did.
+- **Reopens**: `make quick` no longer builds the engine.

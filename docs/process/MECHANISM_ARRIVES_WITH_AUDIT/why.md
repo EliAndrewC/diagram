@@ -28,8 +28,8 @@ a miss is taken as cheaper than a false refusal.
   `scripts/land-tooling.sh` and `scripts/sync-with-main.sh` name it. The code reads further than the rule: it also takes
   what a called script names in its turn, to any depth. Only shell scripts are read.
   A script named through a variable no plain loop binds is missed, and one a message only mentions is
-  taken as called; both are accepted. Two misses are faults of the code: `make land`'s phases are read in one file, and two stand in
-  others; and the list of landing gates is read from its first line, while its names stand on the lines below.
+  taken as called; both are accepted. One miss is a fault of the code: `make land`'s phases are read in one file, and two stand in
+  others.
 - `agent_file`: an agent file is how a review or check that is an agent's comes into force. No source says why a skill or a saved
   workflow is not read beside it.
 - `prose_by_hand`: a standing order in a document costs time as a guard does, but no path or name tells it from any other sentence. It
@@ -59,7 +59,8 @@ which the same check prints; its escape opens both.
   asked again, since an entry may stand on `staging` alone.
 - `delta_alone`: the base is the one the landing or filing names, else where the work left `origin/main`. Without that, work would be
   refused for what other work waiting beside it adds. No escape is needed: what it leaves out is never refused.
-- `adder_named_last`: the landing shows only the start and end of a long refusal, and the lane finds the change to blame by a path in it.
+- `adder_named_last`: the landing shows only a long refusal's first three lines and its last, and the lane finds the change to blame by a
+  path in them. So up to four findings are shown; of more, the rest are counted, and come at the next landing or by running the check.
   A refusal naming no file stops the lane instead of returning the work. The rule stops nothing, so it has no escape.
   No source says why a landing script's caller is not named. The limit: a change that only adds the call to an existing script is not
   found by the path the refusal prints.

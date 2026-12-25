@@ -1,7 +1,6 @@
 // The record's rules on fixture repositories.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use super::{
     already_verified, cli, lane_run, read, record, second_red_gate, state_file, utc, write, Run,
@@ -9,14 +8,8 @@ use super::{
 };
 
 fn git(dir: &Path, args: &[&str]) {
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap()
-        .status
-        .success());
+    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
 fn put(dir: &Path, rel: &str, text: &str) {

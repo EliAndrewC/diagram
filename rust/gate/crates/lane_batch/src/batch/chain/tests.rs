@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 
+use l7r_lane::lane_log::built::bases::Bases;
 use serde_json::{json, Value};
 
 use super::chained;
@@ -62,7 +63,7 @@ fn run_off(
     };
     let rows = pool.to_vec().into();
     let built_on = |c: &str| -> Vec<String> {
-        crate::snapshot::waits::built_on(&rows, c)
+        l7r_lane::lane_log::built::built_on(&rows, &rows, &Bases::default(), c)
             .into_iter()
             .map(str::to_owned)
             .collect()
@@ -139,7 +140,9 @@ fn carried_ahead_names_the_changes_a_later_one_is_built_on() {
     ];
     let all = log::hand_ins(&pool);
     let rows = pool.to_vec().into();
-    let kept = super::carried_ahead(&all, &|c| crate::snapshot::waits::built_on(&rows, c));
+    let kept = super::carried_ahead(&all, &|c| {
+        l7r_lane::lane_log::built::built_on(&rows, &rows, &Bases::default(), c)
+    });
     assert_eq!(kept, [B39]);
 }
 

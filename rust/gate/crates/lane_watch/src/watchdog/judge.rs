@@ -3,7 +3,8 @@
 //
 // - it closed an item of the owed list (the item's `done` stamp);
 // - it briefed a builder (a `brief` line of the pool's log);
-// - it filed a task (a commit on `develop` or `staging` that adds an open box to a feature's `tasks.md`, by its commit time); or
+// - it filed a task (a commit on `develop` or `staging` that adds an open box to a feature's `tasks.md`, or a task's own file, by its
+//   commit time); or
 // - it made the dispatch the wake named (the clone's event logs hold it since the wake).
 //
 // A wake whose window has not passed is pending and not judged. A filing is seen only once it is committed (`make file-staged`),
@@ -11,12 +12,14 @@
 
 use std::path::Path;
 
+use l7r_records::features::task_diff;
 use serde_json::Value;
 
 use super::{lines, stamp};
 
 // The commit times (epoch seconds) of the commits on `develop` and `staging` under `common` from `since` to `until` that add an
-// open box (`- [ ] T<n>`) to a feature's `tasks.md`: the session's filings. None where git reads none.
+// open box (`- [ ] T<n>`) to a feature's `tasks.md`, or a task's own file to its `tasks/`: the session's filings. None where git reads
+// none.
 fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
     let (since, until) = (
         format!("--since=@{since:.0}"),
@@ -28,6 +31,7 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
         "--no-merges",
         "-p",
         "-U0",
+        "--no-renames",
         "--format=commit-at %ct",
         &since,
         &until,
@@ -36,17 +40,19 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
         "staging",
         "--",
     ]);
-    // the `tasks.md` of every feature, in either layout of the spec directories
+    // the `tasks.md` and the task files of every feature, in either layout of the spec directories, and the standalone tasks' files
     git.args(l7r_gate_core::spec_dir::pathspecs("tasks.md"));
+    git.args(l7r_gate_core::spec_dir::pathspecs(task_diff::FILES[0]));
+    git.arg(task_diff::STANDALONE_FILES[0]);
     let out = l7r_base::spawn::output(&mut git)
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .map(|o| task_diff::as_lines(&String::from_utf8_lossy(&o.stdout)))
         .unwrap_or_default();
     let mut at = 0.0;
     let mut found = Vec::new();
     for l in out.lines() {
         if let Some(t) = l.strip_prefix("commit-at ") {
             at = t.parse().unwrap_or_default();
-        } else if l.starts_with("+- [ ] T") {
+        } else if l.starts_with("+- [ ] T") || l.starts_with("+- [ ] S") {
             found.push(at);
         }
     }

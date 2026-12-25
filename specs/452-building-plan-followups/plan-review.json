@@ -44,9 +44,9 @@
    "declared": "spec-fidelity"
   },
   "### T22 Approach (checklist part A)": {
-   "sha256": "1bffbdc51a1af44fedb63ca9477dab634764dcc9528625c4ed949f31dc0b1040",
+   "sha256": "03a83a3c31af0dd8c92c8909e221b1a58e7d87450c09c56871b104d099126761",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-24",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   },
   "### T001 (<why: the finding or measurement that files it>)": {
@@ -56,9 +56,9 @@
    "declared": "spec-fidelity"
   },
   "### T001 Approach (checklist part A)": {
-   "sha256": "611c25843f4878a680d202ffeec8eeb05981a9158e2449d8c94f898dab973ca1",
+   "sha256": "d3be645750e57a42edeef460fb43d0580ac74851cf05f423d26322c26b4c3ac0",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-24",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   },
   "### T002 (<why: the finding or measurement that files it>)": {
@@ -68,9 +68,9 @@
    "declared": "spec-fidelity"
   },
   "### T002 Approach (checklist part A)": {
-   "sha256": "555fdc238051ba7ac248974233efe9d50be7c4a2117122380a232e989e026ab8",
+   "sha256": "56f5fd6b795c6082dbba7b5878f6325994c785ad00efbbdfda45a5a325f13ae2",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-24",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   },
   "### T003 (<why: the finding or measurement that files it>)": {
@@ -128,9 +128,9 @@
    "declared": "spec-fidelity"
   },
   "### T016 Approach (checklist part A)": {
-   "sha256": "f563ca726672487f86036929aae30cbaa4ef0345cf76061330188057e51a1f3f",
+   "sha256": "39523a5f1f46a698a42233ea92dc43f62665198fb6cfb27633caa4f6e0eb9aec",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-24",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   },
   "### T017 (<why: the finding or measurement that files it>)": {
@@ -140,9 +140,9 @@
    "declared": "spec-fidelity"
   },
   "### T017 Approach (checklist part A)": {
-   "sha256": "7f58432adb4c3e11aeb2bd0873ba0184a3ee8ba16131a24400ee486fde77482c",
+   "sha256": "1365e808c5d70b66a6712cd49c4973f49f384cb93da241d14f649f390dc609ee",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-24",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   },
   "### T007, T008, T009, T010, T011, T012, T013, T014, T015, T21, T23 (bundle)": {
@@ -155,6 +155,114 @@
    "sha256": "6f03395f0c237ae4a68a36dc8f0a3a5a0774e6fecb6d9a9a02619abc1d03bd26",
    "verdict": "CLEAR",
    "reviewed": "2026-11-24",
+   "declared": "spec-fidelity"
+  },
+  "### T24 (<why: the finding or measurement that files it>)": {
+   "sha256": "8c296cb61d29561767bd907bb3876642c117283e74a2593add2441d8fbf9683c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "38cba4dd5ee189d3e58e145c5a7e60adf55496c827bb5349f5d72b3ca0e68a4c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)": {
+   "sha256": "5b9bb58cdffab5a88c2f7071f3bc595ae30baefca200cdde9266fe0ae4a223a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "84c20eaddac5cb35faee10e4cd3df3f6eb2e241858098a1ca88088903a9e8eda",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (<why: the finding or measurement that files it>)": {
+   "sha256": "75fdb11595d7a218fbb7a0745ef66616dcae6fc88946c542e8886f8973f72b30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "dea7ccd5cac3381f60549b4854b15d26ceb21b12644769d28e3abe03007626ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T28 (<why: the finding or measurement that files it>)": {
+   "sha256": "4217e53c61d48afa3e4b676593fbf1dfd800da34bc7e26f9ef27f711d50e7bd8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "48336f29edc0e4ce1824ce5013101782a21fa48a174ae58b23f2588a1f9303d1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T29 (<why: the finding or measurement that files it>)": {
+   "sha256": "4ce389c06d1f034e94eb371e4d477c0bf70428469527cd9f7254f3f37866236e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "417bb4049d258a5733655a4e2ab275b65e133d289082edf99cb4f356211167f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 (449's found-triage of 2026-11-24: the kitchen row gave a frequency for any house)": {
+   "sha256": "fc4351fe9b4d099a39ba4b7b28860dc7be2f0bfbcaa4cab1274956687665420d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T001 (449 T386, building-review 2026-11-23: the county sheet's menservants' room had no headcount)": {
+   "sha256": "7ceeeb93aed93e5563ecb6744721f4c10eed80abc1605e76f61c01bfa74a6aeb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T002 (449 T387, building-review 2026-11-23: three lodging doors on the county sheet's hearing court)": {
+   "sha256": "220d410f5fce0264b99a3114ca0793c1b11d19aaa245179f89025970ddd3c827",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T016 (449 T398: the drawing page seated the gatekeepers beside the gate only)": {
+   "sha256": "dcbe2108bfa63cf2bd988b4f76d1cadc2a0badca095afb9ee4806a2d155f0a50",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T017 (449 T410: the Shibata passage names a post with no gloss)": {
+   "sha256": "c6bad974486e44bd9ffd31f6ed66e55cb0359cf0f38a8f536daca07b99e20bac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T28 (escalation-check 2026-11-24: statements credited to the GM with no recorded words)": {
+   "sha256": "1207e19f40bf03b364be45d4c371e94b265b3fcbf70028a856d959d4440b4c4c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T29 (modal-form rounds 2 and 3, 2026-11-25: the item on short rows named one sheet)": {
+   "sha256": "8bd59ead0b8118819d1a4362708fb706f3621f69c596c75529b37e6a516cd1ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (449 T425: building-plan pages said less, or other, than the code they govern)": {
+   "sha256": "f25c4670c67317993b82df8bd877f3d0a430ac42a5e724fd679368cf1b3bc64f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   }
  },
@@ -657,6 +765,317 @@
      "summary": "Audit readings that did not hold recorded; service-gate citation of the pass dropped; 0218's silence on form/material left with the claim carrying the GUESS",
      "class": "within",
      "why": "Each is either fixed here within FR-004's files or found not to be a defect (the claim already says what the page holds)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T24 (<why: the finding or measurement that files it>)",
+    "### T24 Approach (checklist part A)",
+    "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+    "### T26 Approach (checklist part A)",
+    "### T27 (<why: the finding or measurement that files it>)",
+    "### T27 Approach (checklist part A)",
+    "### T28 (<why: the finding or measurement that files it>)",
+    "### T28 Approach (checklist part A)",
+    "### T29 (<why: the finding or measurement that files it>)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-1",
+     "block": "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+     "summary": "Words only: no map moves.",
+     "class": "within",
+     "why": "The task line asks for pop-up words and a source; FR-006 forbids moving a Mode B map, and nothing in the line asks for a redrawn sheet."
+    },
+    {
+     "id": "T26-2",
+     "block": "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+     "summary": "The guess on a row's length, both ends (longest and shortest drawn), goes on the retainers' quarters pop-up.",
+     "class": "within",
+     "why": "The task line names that pop-up and both guesses; both are carried."
+    },
+    {
+     "id": "T26-3",
+     "block": "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+     "summary": "sheet/barracks already holds the longest length; it gets no shortest-length bullet here.",
+     "class": "within",
+     "why": "The longest end is there as asked. The shortest end on this pop-up is T29's own open line in this same feature (reword row-of-48-ft, then add it back to sheet/barracks), so it is sequenced and not dropped; block item 5 names T29."
+    },
+    {
+     "id": "T26-4",
+     "block": "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+     "summary": "sheet/karo-s-house owes neither guess, because its Drawing names 0106's page and not 0097's.",
+     "class": "within",
+     "why": "The task line's own condition: each guess goes on 'the pop-up whose Drawing: names 0097's drawing page'. The condition decides it, not a carve-out by the plan."
+    },
+    {
+     "id": "T26-5",
+     "block": "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+     "summary": "sheet/guest-quarters keeps its alcove sentence, backed by a new finding in 0104 citing two sources.",
+     "class": "within",
+     "why": "The task line offers a source or an inference label; the plan takes the first."
+    },
+    {
+     "id": "T26-6",
+     "block": "### T26 Approach (checklist part A)",
+     "summary": "The new bullet is written out and refers to no item of 0097, so it does not depend on T29's rewording.",
+     "class": "within",
+     "why": "How the bullet is written is the plan's to choose; the reader is told the same guess."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T001 (449 T386, building-review 2026-11-23: the county sheet's menservants' room had no headcount)",
+    "### T001 Approach (checklist part A)",
+    "### T002 (449 T387, building-review 2026-11-23: three lodging doors on the county sheet's hearing court)",
+    "### T002 Approach (checklist part A)",
+    "### T016 (449 T398: the drawing page seated the gatekeepers beside the gate only)",
+    "### T016 Approach (checklist part A)",
+    "### T017 (449 T410: the Shibata passage names a post with no gloss)",
+    "### T017 Approach (checklist part A)",
+    "### T22 (449's found-triage of 2026-11-24: the kitchen row gave a frequency for any house)",
+    "### T22 Approach (checklist part A)",
+    "### T28 (escalation-check 2026-11-24: statements credited to the GM with no recorded words)",
+    "### T28 Approach (checklist part A)",
+    "### T29 (modal-form rounds 2 and 3, 2026-11-25: the item on short rows named one sheet)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T22-1",
+     "summary": "The rear-door guess keeps 'often' and names the late Edo middle-ranking warrior houses it is said of; the row is rendered from it",
+     "class": "within",
+     "why": "T22's line offers citing what the pages say or dropping the frequency; this is the first, and FR-007 asks that the doc give what its cited pages give."
+    },
+    {
+     "id": "T001-1",
+     "summary": "0331 gains the menial-staff list; one dated absence note on families or single men and on men to a room",
+     "class": "within",
+     "why": "FR-001 takes the finding or the absence into the record. T29's block carries what 0331 now says of Joge into the barracks pop-up."
+    },
+    {
+     "id": "T001-2",
+     "summary": "No headcount stated and the room not redrawn; what to draw is left to T030, the GM's",
+     "class": "narrowing",
+     "why": "The task line wanted a headcount and a room no wider a man than the junior samurai's. No page read gives a number, so there is no finding for the sheet to follow, and an invented one would break the record. The choice stays open before the GM.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T002-1",
+     "summary": "The finding goes into a new question, 0580, beside 0099",
+     "class": "within",
+     "why": "Where the finding is filed does not reduce it; FR-001 asks for it in the record, cited."
+    },
+    {
+     "id": "T002-2",
+     "summary": "The three lodging doors stay drawn on the unscreened court; what to draw is left to T030, the GM's",
+     "class": "narrowing",
+     "why": "No page read settles whether lodgings could face the court, so the finding does not dictate a redraw, and the choice is put to the GM, not dropped.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T002-3",
+     "summary": "The task is done with the record pages alone: the GUESS label is on 0099's drawing page, and nothing says the county sheet's notes or pop-up carry it or cite 0580 or 0099",
+     "class": "narrowing",
+     "why": "FR-001 has the county example's sheet, notes and pop-up follow the finding, and SC-001 has the county sheet cite the page. The block's own item 12 gives the harm as the SHEET having no word that the doors are guessed, and no step puts that word on the sheet. The deferral to T030 covers only what to draw; a citation or a Guesses item needs no such choice, as T29 shows for the row's length. Nothing makes it impossible and no reason is given.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T016-1",
+     "summary": "The drawing page gives both seats, and the distance behind is a GUESS",
+     "class": "within",
+     "why": "This is what the task line and FR-005 ask."
+    },
+    {
+     "id": "T017-1",
+     "summary": "No gloss for the rope office, since no page read records its work; the notes say so",
+     "class": "within",
+     "why": "FR-005 and the task line owe the gloss only once a source gives it."
+    },
+    {
+     "id": "T017-2",
+     "summary": "A glossary term banner-bearer now wins over banner",
+     "class": "within",
+     "why": "The task line asks that the tooltip be checked; the wrong one found is fixed."
+    },
+    {
+     "id": "T28-1",
+     "summary": "The listed attributions are taken as done by other features' page sessions, on the check of unbacked attributions naming none",
+     "class": "within",
+     "why": "The block claims the work is done, not that it is cut. The bundle does not let that claim be verified."
+    },
+    {
+     "id": "T28-2",
+     "summary": "The hamlet rules left stand cited (0019) or labeled GUESS or CONVENTION (0060, 0029)",
+     "class": "within",
+     "why": "The task asks a grounds note or a search pass for reasoning with no source; the passages and surveys were read, and each rule now has a source or a label."
+    },
+    {
+     "id": "T29-1",
+     "summary": "The item names no plan, converts its ken, and returns to sheet/barracks' Guesses tab",
+     "class": "within",
+     "why": "This is the task line's instruction."
+    },
+    {
+     "id": "T29-2",
+     "summary": "The item says 33 ft where it said 48 ft, from the drawn barracks of about 33, 35 and 45 ft",
+     "class": "within",
+     "why": "It brings the guess to the shortest row the hand sheets draw, as FR-005 asks of a drawing page."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T001 (449 T386, building-review 2026-11-23: the county sheet's menservants' room had no headcount)",
+    "### T001 Approach (checklist part A)",
+    "### T002 (449 T387, building-review 2026-11-23: three lodging doors on the county sheet's hearing court)",
+    "### T002 Approach (checklist part A)",
+    "### T016 (449 T398: the drawing page seated the gatekeepers beside the gate only)",
+    "### T016 Approach (checklist part A)",
+    "### T017 (449 T410: the Shibata passage names a post with no gloss)",
+    "### T017 Approach (checklist part A)",
+    "### T22 (449's found-triage of 2026-11-24: the kitchen row gave a frequency for any house)",
+    "### T22 Approach (checklist part A)",
+    "### T28 (escalation-check 2026-11-24: statements credited to the GM with no recorded words)",
+    "### T28 Approach (checklist part A)",
+    "### T29 (modal-form rounds 2 and 3, 2026-11-25: the item on short rows named one sheet)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-1",
+     "summary": "The rear-door frequency is kept and tied to the late Edo houses of middle-ranking warriors its source speaks of; the kitchen row is rendered from the guess",
+     "class": "within",
+     "why": "The task offers citing what the pages say or dropping the frequency; this is the first"
+    },
+    {
+     "id": "T001-1",
+     "summary": "0331 gains a list on the menial staff, and one dated absence note for families or single men and for how many to a room",
+     "class": "within",
+     "why": "FR-001 asks for the finding or the absence in the record, cited. The sheet's barracks pop-up follows 0331, Joge included, by T29"
+    },
+    {
+     "id": "T001-2",
+     "summary": "No headcount stated and the room not redrawn; what to draw is left to T030, the GM's",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The search found no number, so a headcount cannot be stated from a source; the absence is recorded and the choice goes to the GM rather than being settled silently"
+    },
+    {
+     "id": "T002-1",
+     "summary": "A new question, 0580, holds what stood round a hearing court, since 0099 would pass the size cap",
+     "class": "within",
+     "why": "FR-001 asks that the finding be in the record, not on which page"
+    },
+    {
+     "id": "T002-2",
+     "summary": "The three lodging doors stay drawn on the unscreened court until the GM's word on T030",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No page read shows or forbids such doors, so the finding requires no redraw; the doors are labeled a GUESS and the choice goes to the GM"
+    },
+    {
+     "id": "T002-3",
+     "summary": "The county sheet's pop-up sheet/retainers--quarters carries the guess on its Guesses tab and names 0580 and 0099's drawing page",
+     "class": "within",
+     "why": "This is what the last round found missing: FR-001 has the sheet's pop-up follow the finding and SC-001 has the sheet cite the page; step 9 now holds the task to the pop-up's checks"
+    },
+    {
+     "id": "T016-1",
+     "summary": "0093's drawing page gives both gatehouse seats, and the distance behind the gate is labeled a GUESS",
+     "class": "within",
+     "why": "Exactly the task's line and FR-005"
+    },
+    {
+     "id": "T017-1",
+     "summary": "The rope office takes no gloss, and the notes of 0334 and 0097 say its work is not recorded",
+     "class": "within",
+     "why": "FR-005 and the task owe a gloss only once a source gives it; the search was made and found none"
+    },
+    {
+     "id": "T017-2",
+     "summary": "A glossary term of its own for banner-bearer, so the banner tooltip no longer lands inside it",
+     "class": "within",
+     "why": "The task asked for that check; this fixes what it found"
+    },
+    {
+     "id": "T28-1",
+     "summary": "The attributions list was worked by other features' page sessions and is closed on the check of unbacked attributions; 0222's default was searched and dropped, and the true-size docs quote the GM's recorded words",
+     "class": "within",
+     "why": "The task asks for the rewording as each page is next edited, by whichever session; dropping an unsupported default does no less than relabeling it"
+    },
+    {
+     "id": "T28-2",
+     "summary": "The hamlet rules stay, 0019 cited, 0060 and 0029 labeled GUESS or CONVENTION",
+     "class": "within",
+     "why": "The task asks for a grounds note or a search pass on reasoning with no source; the rules are now cited or labeled and credited to no one"
+    },
+    {
+     "id": "T29-1",
+     "summary": "The short-row item names no plan, converts its ken, and goes back on sheet/barracks' Guesses tab",
+     "class": "within",
+     "why": "The task's own line"
+    },
+    {
+     "id": "T29-2",
+     "summary": "The item says 33 ft where it said 48 ft, the shortest barracks drawn as measured",
+     "class": "within",
+     "why": "FR-005: a drawing page says what the drawing does"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T27 (449 T425: building-plan pages said less, or other, than the code they govern)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-1",
+     "summary": "Words only: the pages, claims and pop-up are restated; no constant and no map moves",
+     "class": "within",
+     "why": "The task line asks for pages restated; FR-005 has each drawing page say what the drawing does, and FR-006 moves no Mode B map."
+    },
+    {
+     "id": "T27-2",
+     "summary": "0038's drawing page gains a GUESS that a roofed thing under 100 sq ft casts its shadow from 6 ft",
+     "class": "within",
+     "why": "The bullet, label and figures the task line names; labeled a guess because a search found no height."
+    },
+    {
+     "id": "T27-3",
+     "summary": "0090's drawing page gives the notice board about 40 ft from its gate, a GUESS with its reason, and the claim cites it",
+     "class": "within",
+     "why": "The task line asks for the 40 ft with its reason on the page and the claim taking the page's label."
+    },
+    {
+     "id": "T27-4",
+     "summary": "0001 is left as it now reads: a provincial city's 3,000 are the households within the walls and the samurai country estates around it; the claim cites that line",
+     "class": "within",
+     "why": "It is the GM's ruling of 2026-11-24 as the task line quotes it; the page is said to carry it already, so only the claim is owed."
+    },
+    {
+     "id": "T27-5",
+     "summary": "The notice board's pop-up shows the 40 ft as a guess",
+     "class": "within",
+     "why": "Not named in the task line, but the pop-up repeats the page's figure and label, which FR-005's purpose covers; it narrows nothing."
+    },
+    {
+     "id": "T27-6",
+     "summary": "Order pages, claims, pop-up; one landing; done when impl-drift and the checks of pages, claims and pop-up pass",
+     "class": "within",
+     "why": "Order and proof of the work asked; no part of the task is dropped or deferred."
     }
    ]
   }

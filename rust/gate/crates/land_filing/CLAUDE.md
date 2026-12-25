@@ -20,7 +20,7 @@ In `src/file_staged/`:
 - What is held back while the rest goes: `held.rs`, `held/closing.rs`; `kept_ref.rs` keeps the session's place beside it.
 - Long files cut into parts: `rolled.rs` before the filing, `settled.rs` (plan.md, tasks.md, the archive and
   the review ledger) after its merge.
-- How it reaches the tip: `replay.rs`; `carried.rs` for the session's uncommitted edits.
+- How it reaches the tip: `replay.rs`; `own_merge.rs` where that stops and the tree merged `staging` in itself; `carried.rs` for the session's uncommitted edits.
 - What a stopped filing says: `stopped.rs`, `archive_stop.rs`.
 
 In `src/fast_track/`:

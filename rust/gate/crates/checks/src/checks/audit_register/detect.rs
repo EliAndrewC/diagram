@@ -402,7 +402,7 @@ fn file_at(root: &Path, rev: Option<&str>, path: &str) -> String {
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // Where a landing's named steps are written, the text that opens a step's name there, and the kind: the push's checks table
 // (`Row("<name>"`), the landing's phases written in `lib.rs` (`self.phase("<name>"`; its other files' are not read) and the gate scripts
-// its first pass runs (`GATES`, every quoted name on its line).
+// its first pass runs (`GATES`, every quoted name of its list, on however many lines).
 const STEPS: [(&str, &str, &str); 3] = [
     (
         "rust/gate/crates/cohort/src/push.rs",
@@ -421,18 +421,29 @@ const STEPS: [(&str, &str, &str); 3] = [
     ),
 ];
 
-// The step names `text` holds after `opener`: the name a quote-ended opener opens, or every quoted name on an opener's line.
+// The step names `text` holds after `opener`: the name a quote-ended opener opens, or every quoted name of the list an opener declares.
 pub(super) fn step_names(text: &str, opener: &str) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    for line in text.lines() {
-        let Some((_, after)) = line.split_once(opener) else {
-            continue;
-        };
-        let parts: Vec<&str> = after.split('"').collect();
-        if opener.ends_with('"') {
-            out.insert(parts[0].to_owned());
-        } else {
-            out.extend(parts.iter().skip(1).step_by(2).map(|n| (*n).to_owned()));
+    if opener.ends_with('"') {
+        return text
+            .lines()
+            .filter_map(|l| l.split_once(opener))
+            .filter_map(|(_, after)| after.split('"').next())
+            .map(str::to_owned)
+            .collect();
+    }
+    text.split(opener).skip(1).flat_map(listed).collect()
+}
+
+// The quoted names of the list `declared` opens with, up to its `];`: rustfmt writes a list past its line's width a name a line. A
+// comment among them is no name.
+fn listed(declared: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for line in declared.lines() {
+        let code = line.split("//").next().unwrap_or(line);
+        let names = code.split("];").next().unwrap_or(code);
+        out.extend(names.split('"').skip(1).step_by(2).map(str::to_owned));
+        if code.contains("];") {
+            break;
         }
     }
     out
@@ -544,6 +555,8 @@ pub(super) fn landing_recipes(makefile: &str) -> String {
 }
 
 mod scripts;
+#[cfg(test)]
+mod tests;
 
 use scripts::landing_scripts;
 

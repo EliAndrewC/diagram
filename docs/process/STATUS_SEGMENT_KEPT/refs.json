@@ -2,6 +2,14 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/kept.rs",
       "citation": "// PROCESS: STATUS_SEGMENT_KEPT.blank_logged"
     },
@@ -23,7 +31,9 @@
     }
   ],
   "named_by": [
+    "rust/gate/crates/lane/src/segment/active.rs",
     "rust/gate/crates/lane/src/segment/kept.rs",
+    "rust/gate/crates/lane/src/segment/tests/active.rs",
     "rust/gate/crates/lane/src/segment/tests/kept.rs"
   ],
   "names": [
@@ -44,8 +54,20 @@
       "name": "503 T43"
     },
     {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "524 T90"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/active.rs"
+    },
+    {
       "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
       "name": "rust/gate/crates/lane/src/segment/kept.rs"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/tests/active.rs"
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
@@ -57,6 +79,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "rule": "STATUS_SEGMENT_KEPT.asking_not_empty"
+    },
     {
       "file": "rust/gate/crates/lane/src/segment/kept.rs",
       "rule": "STATUS_SEGMENT_KEPT.blank_logged"
@@ -76,6 +102,10 @@
     {
       "file": "rust/gate/crates/lane/src/segment/kept.rs",
       "rule": "STATUS_SEGMENT_KEPT.waits_when_empty"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/active.rs",
+      "rule": "STATUS_SEGMENT_KEPT.asking_not_empty"
     },
     {
       "file": "rust/gate/crates/lane/src/segment/tests/kept.rs",

@@ -1,5 +1,5 @@
 {"ident":"BUILDER_TREES_FROM_POOL","file":"tests/hooks/test-builder-pool-hooks.sh","unstated":20}
-{"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-escalation-hooks.sh","unstated":113}
+{"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-escalation-hooks.sh","unstated":111}
 {"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-pool-idle-hooks.sh","unstated":56}
 {"ident":"GUARD_MESSAGE_TERSE","file":"tests/hooks/test-blocked-fetch-hooks.sh","unstated":22}
 {"ident":"GUARD_MESSAGE_TERSE","file":"tests/hooks/test-ledger-hooks.sh","unstated":25}

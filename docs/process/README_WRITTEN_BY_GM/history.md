@@ -2,7 +2,8 @@
 
 - **Weighed**: a README that a session may write like any file, or none at all; a rule in words, or a hook that refuses; and, for
   the hook, any file name that begins with the word, or the whole name with at most one extension.
-- **Taken**: none at all, on the GM's words of that day (`docs/gm-rulings/part-12.md`, "A README is written by a human, for a human"):
+- **Taken**: none at all, on the GM's words of that day
+  (`specs/503-top-level-tidy/rulings-2026-08-24.md`, "A README is written by a human, for a human"):
   `readme_refused`, `knowledge_home` and `wrong_readme_reported`, the first held by a hook that matches the whole name.
   `why.md` has the reasons.
 - **Rejected**: an escape. Whatever a session would put in a README belongs where a session reads, so no case for one was seen. Any

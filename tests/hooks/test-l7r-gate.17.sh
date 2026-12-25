@@ -35,7 +35,7 @@ ran='kept l7r-gate x,kept l7r-mode-a z,kept l7r-guard w'
 is "staging's newer Rust, not built: the kept programs, no cargo, and the runner told to stamp nothing" "$ran||other" "$(suite "$B")"
 is "L7R_SUITE_BUILD=own, the whole hooks-test's: the tree's own of each" "|l7r_gate,l7r_guard,l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=own)"
 is "a fixture's seams and no word, no suite's call: a builder's tree builds the engine alone" "kept l7r-gate x,kept l7r-guard w|l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=)"
-is "the correctness tier's tree: what it promotes is built" "|l7r_gate,l7r_guard,l7r_mode|" "$(suite "$K")"
+is "the correctness tier's tree: the kept tools, the engine it promotes built alone" "kept l7r-gate x,kept l7r-guard w|l7r_mode|other" "$(suite "$K")"
 echo 'fn c() {}' >> "$B/rust/gate/src/lib.rs"
 is "an uncommitted edit of the gate: the gate built, the others kept" "kept l7r-mode-a z,kept l7r-guard w|l7r_gate|other" "$(suite "$B")"
 git -C "$B" commit -qam own; is "its commit, on neither branch: built" "kept l7r-mode-a z,kept l7r-guard w|l7r_gate|other" "$(suite "$B")"

@@ -9,6 +9,9 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
+use l7r_base::names::{key_for, STANDALONE};
+use l7r_records::features::{task_file, task_view};
+
 use super::index::{field, is, live_rows, owed, Cur, Index, INDEX};
 use super::report::{base_tree, classify, load_deferred, open_findings, Base};
 use crate::record::repo::{fail, git, read_text, Fail};
@@ -24,11 +27,14 @@ pub const KNOWN_KIND: &str = "known-drift";
 pub const ACCEPTED: &str = "a known drift accepted by the round arbiter";
 const BY_ARBITER: &str = "accepted by the round arbiter";
 
-static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[( |x)\] (T\d+)\b(.*)$"));
+static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[( |x)\] ([ST]\d+)\b(.*)$"));
 static GM_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[ x]\] GM review\b"));
-static TASK_NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"feature (\d{3}) (T\d+)"));
-static KNOWN_LINE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\Aknown: (.*) - a known drift \((\d{3}) (T\d+[a-z]?)\) to record"));
+// The task a claim's text names: a feature's, or a standalone one.
+static TASK_NAMED: LazyLock<Regex> =
+    LazyLock::new(|| re(r"feature (\d{3}) (T\d+)|\b(?:standalone|task) (S\d+)\b"));
+static KNOWN_LINE: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"\Aknown: (.*) - a known drift \((\d{3}|standalone) ([ST]\d+[a-z]?)\) to record")
+});
 // This module's patterns, for the command's start to compile side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 4] = [&BOX, &GM_BOX, &TASK_NAMED, &KNOWN_LINE];
 
@@ -176,13 +182,10 @@ fn file_into(text: &str, task: &str, keys: &[String], by: &str) -> Result<String
         }
         let whole = c.get(0).unwrap_or_else(|| unreachable!());
         let line = whole.as_str();
-        let (body, tail) = line
-            .strip_suffix(LANDS_OPEN)
-            .map_or((line, ""), |b| (b, LANDS_OPEN));
         return Ok(format!(
-            "{}{body}; carried by {by}: {}{tail}{}",
+            "{}{}{}",
             &text[..whole.start()],
-            keys.join(", "),
+            carrying(line, keys, by),
             &text[whole.end()..]
         ));
     }
@@ -303,6 +306,14 @@ pub fn carry(
     file_keys(&d, task, keys, ruling)
 }
 
+// The task line, or the title of a task's own file, `line` with `keys` carried into it by `by`.
+fn carrying(line: &str, keys: &[String], by: &str) -> String {
+    let (body, tail) = line
+        .strip_suffix(LANDS_OPEN)
+        .map_or((line, ""), |b| (b, LANDS_OPEN));
+    format!("{body}; carried by {by}: {}{tail}", keys.join(", "))
+}
+
 // `keys` filed into feature directory `d`: into its open `task`, or a new box where `task` is "" - its tasks.md and its carry
 // record written; what was done. The landing replays a carry onto `staging` through it
 // (`rust/gate/crates/land_run/src/carry_filed.rs`).
@@ -311,11 +322,16 @@ pub fn carry(
 //
 // A ticked or missing `task`, or a file that cannot be read or written.
 pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<String, String> {
-    // a task's box is filed into in the file it stands in, a rolled-over part where one holds it; a new box goes into tasks.md
-    let tasks = if task.is_empty() {
-        d.join("tasks.md")
+    // a task is filed into where it stands, its own file, tasks.md or a rolled-over part; a new box goes into tasks.md
+    let own = if task.is_empty() {
+        None
     } else {
-        l7r_records::features::archive::tasks_parts::holding(d, task)
+        task_view::file_of(d, task)
+    };
+    let tasks = match &own {
+        Some((path, _)) => path.clone(),
+        None if task.is_empty() => d.join("tasks.md"),
+        None => l7r_records::features::archive::tasks_parts::holding(d, task),
     };
     let text = read_text(&tasks)?;
     let by = if ruling.is_empty() {
@@ -336,6 +352,13 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
         return Err(format!(
             "{task} is ticked; file into an open task, or leave T= off for a new one"
         ));
+    } else if own.is_some() {
+        let faults = |why: Vec<String>| why.join("; ");
+        let (fields, _) = task_file::split(&text).map_err(faults)?;
+        let title = fields.iter().find(|(key, _)| *key == "title");
+        let title = carrying(title.map_or("", |(_, title)| title), keys, &by);
+        let text = task_file::with_field(&text, "title", &title).map_err(faults)?;
+        (text, task.to_owned())
     } else {
         (file_into(&text, task, keys, &by)?, task.to_owned())
     };
@@ -355,7 +378,7 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
         .map_err(fail)?;
     std::io::Write::write_all(&mut f, line.as_bytes()).map_err(fail)?;
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    Ok(format!("claims-carry: {} finding(s) filed into {name} {task}; commit tasks.md and {RECORD} with the landing", keys.len()))
+    Ok(format!("claims-carry: {} finding(s) filed into {name} {task}; commit {} and {RECORD} with the landing", keys.len(), tasks.strip_prefix(d).unwrap_or(&tasks).display()))
 }
 
 // The claim key a classified line names (the verdict padded to 14 characters, then `<key> - <note>`).
@@ -378,7 +401,15 @@ pub fn known_drifts(
             Some(row) if is(v, "verdict", "DRIFTED") => TASK_NAMED
                 .captures_iter(&row.claim.account)
                 .map_while(Result::ok)
-                .map(|c| (c[1].to_owned(), c[2].to_owned()))
+                .map(|c| {
+                    let group = |i: usize| c.get(i).map_or("", |m| m.as_str());
+                    let id = if group(3).is_empty() {
+                        group(2)
+                    } else {
+                        group(3)
+                    };
+                    (key_for(group(1), id).to_owned(), id.to_owned())
+                })
                 .collect(),
             _ => Vec::new(),
         };
@@ -405,7 +436,8 @@ pub fn known_drifts(
             let specs = spec_glob(root, &feat, Some("tasks.md"));
             let found = match specs.first() {
                 Some(p) => {
-                    read_text(p)?;
+                    // the standalone tasks' home has no list
+                    read_or_empty(p)?;
                     // read whole, a rolled-over tasks.md's parts too
                     let text =
                         l7r_records::features::task_view::open_tasks(p.parent().unwrap_or(p));
@@ -434,8 +466,12 @@ pub fn known_drifts(
 }
 
 // The directories of the features numbered `feat`, sorted, directly under `specs/` or under `specs/closed/features/`; with a
-// `leaf`, that file of each that has it.
+// `leaf`, that file of each that has it. The standalone tasks' home by their word, its file whether or not it is there.
 pub fn spec_glob(root: &Path, feat: &str, leaf: Option<&str>) -> Vec<PathBuf> {
+    if feat == STANDALONE {
+        let home = l7r_records::features::spec_dir::dir(root, feat);
+        return vec![leaf.map_or(home.clone(), |l| home.join(l))];
+    }
     let prefix = format!("{feat}-");
     let mut out: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
@@ -451,6 +487,7 @@ pub fn spec_glob(root: &Path, feat: &str, leaf: Option<&str>) -> Vec<PathBuf> {
 pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
     let mut files: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
+        .chain(spec_glob(root, STANDALONE, None))
         .map(|d| d.join("gm-review.jsonl"))
         .filter(|p| p.exists())
         .collect();

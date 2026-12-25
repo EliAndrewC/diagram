@@ -5,7 +5,7 @@
 //
 // The risk: a world that differs from a fresh one can make two sides agree falsely. So the reset restores everything a case can change,
 // and tests hold it to that. After cases that write, delete, add ignored and untracked files, change the index, commit, and write under
-// `.git/`, `reuse_tests.rs` compares a reset world with a fresh one: every path with its bytes and mode, the index, the refs and `git
+// `.git/`, `reuse/tests/e2e.rs` compares a reset world with a fresh one: every path with its bytes and mode, the index, the refs and `git
 // status`. The runner's tests (`tests/reuse.rs`) compare the results a case gives in each. The steps of the reset:
 // - the world outside the checkout is emptied (the setup writes there, and runs again after);
 // - the checkout's `.git` is put back whole from a copy taken when the world was made, its index with it. The case's index is never read,
@@ -247,5 +247,6 @@ pub fn release(held: Option<Held>) {
 }
 
 #[cfg(test)]
-#[path = "reuse_tests.rs"]
-mod tests;
+mod tests {
+    mod e2e;
+}

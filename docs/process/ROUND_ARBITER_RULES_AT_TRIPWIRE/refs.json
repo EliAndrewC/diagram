@@ -261,6 +261,7 @@
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
+    "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/ident.json",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
@@ -301,6 +302,7 @@
     "rust/guard/shared/check_rounds/src/checks/arbiter/batch.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter/batch/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs",
+    "rust/guard/shared/check_rounds/src/checks/arbiter/queues/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/budget.rs",
     "rust/guard/shared/check_rounds/src/checks/fixloop.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
@@ -325,6 +327,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-10-04.md"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "specs/514-money-debt-and-clothing-care/arbiter.jsonl"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -441,6 +447,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "516 T67"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "526 T75"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -789,6 +799,10 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
@@ -923,6 +937,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter/queues/tests.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/budget.rs",

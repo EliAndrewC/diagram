@@ -136,3 +136,20 @@ fn an_old_layout_ident_an_unknown_one_or_a_missing_refs_json_exits_2() {
         missing.stderr
     );
 }
+
+// Catches a standalone task that the citing code names left off the list, and an `S9` that names no filed task put on it.
+#[test]
+fn a_standalone_task_is_listed_where_one_is_filed() {
+    let root = repo("pi-history-gaps-standalone");
+    new_ident(&root, "NEW_RULE");
+    let code = format!("{}// By S2, on an S9 disk.\n", cite("//", "NEW_RULE"));
+    put(&root, GUARD, &code);
+    let own = "specs/closed/standalone-tasks/S2.md";
+    put(&root, own, "---\nid: S2\ntitle: two\n---\n\nWhy.\n");
+    commit(&root);
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    let out = run(&root, &["--history-gaps", "NEW_RULE"]);
+    let line = format!("- standalone S2 ({GUARD}): {own}: - [x] S2 [touches: none] two\n");
+    assert!(out.stdout.ends_with(&line), "{}", out.stdout);
+    assert!(!out.stdout.contains("S9"), "{}", out.stdout);
+}

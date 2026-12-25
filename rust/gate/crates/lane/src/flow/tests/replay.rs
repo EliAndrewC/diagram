@@ -71,3 +71,37 @@ fn a_filing_staging_holds_is_skipped(w: &World) {
     assert!(w.taken_at(&tip).is_empty());
     assert_eq!(git(c, &["rev-parse", "HEAD"]), tip);
 }
+
+// THE TREE'S OWN MERGE OF `staging` TAKEN WHERE THE REPLAY STOPS. The coordinator's tree settles a conflict by merging `staging` in, and
+// another writer moves `staging` before the filing: the replay of the older commit alone conflicts again, so `staging` takes the tree's
+// merge, its own tip first.
+#[test]
+fn a_filing_whose_tree_merged_staging_itself_files_though_staging_moved_since() {
+    let w = World::new("flow-filing-own-merge");
+    let c = &w.coordinator;
+    let rel = "docs/one.md";
+    let committed = |tree: &std::path::Path, text: &str, subject: &str| {
+        put(tree, rel, text);
+        git(tree, &["add", "-A"]);
+        git(tree, &["commit", "-qm", subject]);
+        git(tree, &["rev-parse", "HEAD"])
+    };
+    let start = git(c, &["rev-parse", "HEAD"]);
+    let theirs = committed(c, "the other writer's\n", "the other writer's one");
+    git(&w.root, &["update-ref", STAGING, &theirs]);
+    git(c, &["checkout", "-q", "--detach", &start]);
+    committed(c, "the coordinator's\n", "900: one");
+    // the merge conflicts, and the next commit settles it
+    let _ = l7r_gate_land_base::unfinished::git(c, &["merge", "-q", "--no-commit", STAGING]);
+    let merge = committed(c, "both\n", "staging merged in");
+    w.file_tasks(&|text| text.replace("the flow's second task", "a task, once"));
+    let tip = w.tip(STAGING);
+    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    let filed = w.tip(STAGING);
+    let parents = git(&w.root, &["log", "-1", "--format=%P", &filed]);
+    assert_eq!(parents, format!("{tip} {merge}"));
+    let text = git(&w.root, &["show", &format!("{filed}:{rel}")]);
+    assert_eq!(text, "both");
+    assert!(w.tasks_at(&filed).contains("a task, once"));
+}

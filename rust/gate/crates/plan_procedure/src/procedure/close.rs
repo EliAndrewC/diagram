@@ -133,9 +133,14 @@ impl Runs {
             .filter_map(|b| b.parent().and_then(run))
             .collect();
         judged.extend(named.clone());
-        // the transcripts are read only where some bundle has no verdict
-        if all.iter().any(|r| !judged.contains(r)) {
-            let prompts = prompts(projects);
+        // the transcripts are read only where some bundle has no verdict, and none from before the oldest such bundle: an agent sent
+        // on a bundle has its files written after it. A run whose name is no time bounds nothing.
+        let unjudged = all.iter().filter(|r| !judged.contains(r));
+        let oldest = unjudged
+            .map(|r| l7r_base::iso::parse(r).unwrap_or(f64::MIN))
+            .reduce(f64::min);
+        if let Some(oldest) = oldest {
+            let prompts = prompts(projects, oldest);
             let sent = |r: &&String| {
                 let path = format!("{RUNS}/{r}/{ident}.md");
                 prompts.iter().any(|p| p.contains(&path))
@@ -178,8 +183,9 @@ fn verdicts(common: &Path) -> Vec<String> {
 }
 
 // The prompt of each process-format agent under `projects` (`<project>/<session>/subagents/`, a workflow's under its
-// `workflows/<run>/`): its `.meta.json` names its type, its transcript's first record its prompt.
-fn prompts(projects: &Path) -> Vec<String> {
+// `workflows/<run>/`): its `.meta.json` names its type, its transcript's first record its prompt. A `.meta.json` last written before
+// `since` is passed over by its file time, unopened: the sessions keep thousands of them (17,769 on 2026-12-24, 526 T45).
+fn prompts(projects: &Path, since: f64) -> Vec<String> {
     let sessions = entries(projects).into_iter().flat_map(|p| entries(&p));
     sessions
         .map(|s| s.join("subagents"))
@@ -190,6 +196,7 @@ fn prompts(projects: &Path) -> Vec<String> {
         })
         .flat_map(|dir| entries(&dir))
         .filter(|p| p.to_string_lossy().ends_with(".meta.json"))
+        .filter(|p| !written_before(p, since))
         .filter(|p| {
             let meta = std::fs::read_to_string(p).unwrap_or_default();
             let meta: Value = serde_json::from_str(&meta).unwrap_or_default();
@@ -201,6 +208,14 @@ fn prompts(projects: &Path) -> Vec<String> {
             )
         })
         .collect()
+}
+
+// Whether `path` was last written before `since`, in epoch seconds; not where the file system gives no time.
+fn written_before(path: &Path, since: f64) -> bool {
+    let modified = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+    modified
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .is_some_and(|d| d.as_secs_f64() < since)
 }
 
 // The runs of `all` before the one `named`; none where none is named.

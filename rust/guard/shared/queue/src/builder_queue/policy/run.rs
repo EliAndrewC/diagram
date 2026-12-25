@@ -310,24 +310,29 @@ fn why_of(r: &super::Ranking, name: &str) -> String {
 // out of it is seen nowhere else while there is a pick. A ticked one is no longer the priority's ([`unticked`]).
 #[must_use]
 pub fn priority_over(r: &super::Ranking) -> Vec<(usize, Passed)> {
-    let offered = |t: &str| r.work.iter().any(|w| has(&w.work.key, &w.work.tasks, t));
-    let why = |t: &str| {
-        let tree = r.held.iter().find(|h| has(&h.feature, &h.tasks, t));
-        let owed = r.owed.iter().find(|o| o.name() == t);
-        match (tree, owed) {
-            (Some(h), _) => format!("in flight ({})", h.tree.display()),
-            (None, Some(o)) => format!("handed in: {}", o.why()),
-            (None, None) => why_of(r, t),
-        }
-    };
     r.priority
         .iter()
-        .filter(|(_, t)| !offered(t))
-        .map(|(n, t)| {
-            let (name, why) = (t.clone(), why(t));
-            (*n, Passed { name, why })
+        .filter_map(|(n, t)| {
+            let (name, why) = (t.clone(), left_out(r, t)?);
+            Some((*n, Passed { name, why }))
         })
         .collect()
+}
+
+// Why the ranking `r` offers no work of the task `name`; none where it offers it.
+#[must_use]
+pub fn left_out(r: &super::Ranking, name: &str) -> Option<String> {
+    let offered = |w: &Ranked| has(&w.work.key, &w.work.tasks, name);
+    if r.work.iter().any(offered) {
+        return None;
+    }
+    let tree = r.held.iter().find(|h| has(&h.feature, &h.tasks, name));
+    let owed = r.owed.iter().find(|o| o.name() == name);
+    Some(match (tree, owed) {
+        (Some(h), _) => format!("in flight ({})", h.tree.display()),
+        (None, Some(o)) => format!("handed in: {}", o.why()),
+        (None, None) => why_of(r, name),
+    })
 }
 
 // The names of the priority `first` whose box is not ticked, each with its place in it (from 1); one whose hand-in waits on the
@@ -404,7 +409,7 @@ const TAKEN_SAID: usize = 5;
 // nothing is: the session set no list and waits for none of its tasks, the runner tries each refused one again itself, and handing
 // them back would name to the session, one after another, whatever the ranking holds that cannot be briefed yet.
 //
-// A light task is no pick of the runner's under the stand-in ([`left_light`]), so it stays the session's.
+// A research task is no pick of this walk under the stand-in ([`left_research`]).
 //
 // Asked for the session alone - its offers (`make builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog's
 // free tree) and the departure test of its own `make builder-brief` - never by the runner's own walk
@@ -447,7 +452,7 @@ pub fn runners<'a>(
         let ours = repair || run.takes(&name);
         ours && w.work.command.starts_with("make builder-brief ")
             && !given_back(&name)
-            && (repair || !left_light(&run, &lights, &w.work.key, &w.work.tasks))
+            && (repair || !left_research(&run, &lights, &w.work.key, &w.work.tasks))
     });
     (
         kept,
@@ -456,11 +461,11 @@ pub fn runners<'a>(
 }
 
 // GUARD_EDIT_OK: feature 511 T23 - adding an operation, a light task left by the runner with no run list standing
-// Whether the runner leaves `tasks` of feature `key` under `run`: a light builder's, under the stand-in alone. Light builders are
-// started apart from the runner, with their scripts' memory capped, which its launch does not do. A list that names one asks for it.
+// Whether the runner's walk leaves `tasks` of feature `key` under `run`: research, every one of them, under the stand-in alone. Its session
+// is started in a pages tree, by the lane's own research places (`lane_dispatch`'s `research/start.rs`). A list that names one asks for it.
 #[must_use]
-pub fn left_light(run: &Run, lights: &Lights, key: &str, tasks: &[String]) -> bool {
-    run.stands_in() && lights.takes(key, tasks)
+pub fn left_research(run: &Run, lights: &Lights, key: &str, tasks: &[String]) -> bool {
+    run.stands_in() && lights.research(key, tasks)
 }
 
 // The lines that say the picks `taken` by the runner ([`runners`]): the first few by name, the rest counted.

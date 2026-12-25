@@ -696,3 +696,48 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
     std::fs::write(d.join("specs/432-x/gm-review.jsonl"), format!("{q}\n")).unwrap();
     assert!(refused(&stop_with(&input, &d), "432 T43 (432#0)"));
 }
+
+// The shell in the main checkout, whose files are behind, reads the coordinator's tree: a question he has answered there is not said,
+// and one open there alone is, once, whichever tree the next Stop stands in.
+#[test]
+fn a_gm_held_task_is_read_in_the_coordinator_s_tree() {
+    use l7r_base::builder_pool::{write, Tree, COORDINATOR};
+    let d = world("gm-ready-tree");
+    let tree = d.join(".worktrees/coordinator");
+    let own = d.join(".git/worktrees/coordinator");
+    for at in [
+        &tree,
+        &own,
+        &d.join("specs/432-x"),
+        &tree.join("specs/432-x"),
+    ] {
+        std::fs::create_dir_all(at).unwrap();
+    }
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
+    std::fs::write(own.join("commondir"), "../..\n").unwrap();
+    let entry = Tree {
+        tree: tree.clone(),
+        feature: String::new(),
+        tasks: vec![COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    write(&d.join(".git"), &[entry]).unwrap();
+    let task = "- [ ] T43 (waits: T42 lands) HELD FOR THE GM\n- [x] T42 lists\n";
+    let open = json!({"kind": "question", "status": "kept", "question": "his review (432 T43)"});
+    let mut answered = open.clone();
+    answered["reviewed"] = json!("2026-12-22");
+    let ask = |at: &Path, row: &serde_json::Value| {
+        std::fs::write(at.join("specs/432-x/tasks.md"), task).unwrap();
+        std::fs::write(at.join("specs/432-x/gm-review.jsonl"), format!("{row}\n")).unwrap();
+    };
+    let input =
+        |cwd: &Path| json!({"session_id": "t", "last_assistant_message": "done", "cwd": cwd});
+    ask(&d, &open);
+    ask(&tree, &answered);
+    assert!(stop_with(&input(&d), &d).is_empty());
+    ask(&d, &answered);
+    ask(&tree, &open);
+    assert!(refused(&stop_with(&input(&d), &d), "432 T43 (432#0)"));
+    assert!(stop_with(&input(&tree), &tree).is_empty());
+    assert!(stop_with(&input(&d), &d).is_empty());
+}

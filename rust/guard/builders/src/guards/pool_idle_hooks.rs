@@ -23,7 +23,7 @@
 //
 // THE LANE'S HOLD, A DELIBERATE STOP (`l7r_lane::lane_hold`, [`deliberate`]): a standing `make lane-hold` is a stop someone chose, and it
 // stops every runner, so while it stands the lane rule's stall holds are not asked (`Lane::Stalled`, `Lane::Held`) and a passing Stop
-// prints the hold's one line. An owed dispatch, or an owed list with nothing to wake the session, still blocks the Stop, since the lane's
+// prints the hold's one line, once a day where the hold is the GM's own. An owed dispatch, or an owed list with nothing to wake the session, still blocks the Stop, since the lane's
 // hold stopped neither. Where hand-ins wait under it past `LANE_HOLD_STALE_S` (30 minutes, a GUESS knob), or it has stood
 // `DELIBERATE_STOP_REMIND_S` (two hours, a GUESS knob), the Stop is held ONCE a hold with a reminder naming it and `make lane-release`,
 // so a hold placed for a hand landing is not forgotten once the landing ends; no escape is asked. The reminder is for the session
@@ -208,11 +208,13 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .collect();
     // the line saying that this Stop lifted a soft cap's pause goes last in the block, or is printed where nothing blocks
     let lifted = lifted.filter(|one| block.is_empty() || writeln!(block, "{one}").is_err());
-    // a passing Stop under a hold prints its one line
+    // a passing Stop under a hold prints its one line; the GM's own hold is said to the coordinator alone, once a day
     let said = held
         .zip(clone)
+        .zip(read.as_ref())
         .filter(|_| block.is_empty())
-        .map(|(s, c)| format!("pool-idle: {}", l7r_lane::deliberate::line(&s, c)));
+        .and_then(|((s, c), r)| deliberate::passing(c, r.common(), here.as_deref(), &s))
+        .map(|line| format!("pool-idle: {line}"));
     // THE READING IS NOT FREED: freeing the two logs' parsed values was a measurable share of the whole Stop's work, and the hook's
     // process ends with its answer; it holds no file or lock, so leaving it to the exit loses nothing.
     std::mem::forget(read);

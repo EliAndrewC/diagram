@@ -27,18 +27,15 @@ fn put(root: &Path, rel: &str, text: &str) {
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .unwrap();
+    let mut ask = Command::new("git");
+    let done = l7r_base::spawn::output(ask.arg("-C").arg(root).args(args)).unwrap();
     assert!(done.status.success());
 }
 
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = scratch(tag);
-    git(&root, &["init", "-q"]);
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     root
@@ -741,12 +738,12 @@ fn every_verb_answers_through_the_command_line() {
     );
     let abs = root.join("drafts/d.md").display().to_string();
     assert_eq!(run(&["add", &abs], &c).code, 0);
-    git(&root, &["checkout", "-q", CANON]);
+    git(&root, &["checkout", "-q", "--", CANON]);
     assert_eq!(run(&["check", "--base", "HEAD"], &c).code, 0);
     put(&root, PART, "# T\n");
     let refused = run(&["check", "--base", "HEAD"], &c);
     assert!(refused.code == 1 && refused.stderr.starts_with("downloads: entries 1 are gone"));
-    git(&root, &["checkout", "-q", CANON]);
+    git(&root, &["checkout", "-q", "--", CANON]);
     let synced_out = run(&["sync"], &c);
     assert!(synced_out
         .stdout

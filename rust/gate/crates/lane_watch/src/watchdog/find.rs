@@ -214,17 +214,19 @@ impl Live<'_> {
     }
 
     // The finding of the work `picks` that a free tree is offered at `now` ([`super::pick::finding`]), the runner given `bound`
-    // seconds where it hands the work out. Each pick's tree is the one longest free among those that would take it, a light
-    // task's being a light tree; one whose `since` does not parse reads as free from the start. A pick names a repair's task bare
+    // seconds where it hands the work out. Each pick's tree is the one longest free among those that would take it; one whose `since`
+    // does not parse reads as free from the start. A light task's is no one tree, but the light trees' count and last change. A pick names a repair's task bare
     // (`offer::named`), so the refusals that count are those of the task and of any repair of it.
     #[must_use]
     pub fn pick(&self, picks: &[String], now: f64, bound: f64) -> Option<Finding> {
-        use super::pick::{finding, Runner, Stood};
+        use super::pick::{finding, Light, Runner, Stood};
         use crate::dispatch::run::refused;
         let Some(run) = refused::hands_out(self.common).filter(|_| !picks.is_empty()) else {
             return finding(picks, None);
         };
-        let lines = crate::log::read(self.common);
+        // the moves of this run, each naming it by its `utc`
+        let of = format!("\"{}\"", run.utc);
+        let lines = crate::log::holding(&crate::log::path(self.common), &[&of]);
         let trees = l7r_base::builder_pool::read(self.common);
         let tree = crate::git::pool_tree(self.common);
         let count = l7r_lane::tiers::lights(self.common);
@@ -232,18 +234,37 @@ impl Live<'_> {
         let stood = |p: &str| {
             let (key, ids) = p.split_once(' ').unwrap_or((p, ""));
             let ids: Vec<String> = ids.split(',').map(str::to_owned).collect();
-            let light = lights.takes(key, &ids);
+            if lights.takes(key, &ids) {
+                let ours = trees.iter().filter(|t| t.light());
+                return Stood {
+                    light: Some(Light {
+                        at_work: l7r_queue::builder_queue::light::held(
+                            self.common,
+                            &crate::real::proc(),
+                            &trees,
+                        )
+                        .len(),
+                        count,
+                        // a take and a release both stamp the tree's `since`
+                        changed: ours
+                            .filter_map(|t| l7r_base::iso::parse(&t.since))
+                            .fold(0.0, f64::max),
+                    }),
+                    ..Stood::default()
+                };
+            }
             let ours = |n: &str| n.split(" (repair ").next() == Some(p);
             Stood {
                 tree: trees
                     .iter()
-                    .filter(|t| t.free() && t.light() == light && t.tree.is_dir())
+                    .filter(|t| t.free() && !t.light() && t.tree.is_dir())
                     .map(|t| {
                         let since = l7r_base::iso::parse(&t.since).unwrap_or(0.0);
                         (t.tree.display().to_string(), since)
                     })
                     .min_by(|a, b| a.1.total_cmp(&b.1)),
                 refused: refused::standing(&lines, &run.utc, &ours),
+                light: None,
             }
         };
         finding(
@@ -305,7 +326,7 @@ impl Live<'_> {
         if gone.is_empty() {
             return gone;
         }
-        let (lines, pool) = (crate::log::read(self.common), self.pool());
+        let (lines, pool) = (self.ends(), self.pool());
         let on_hold = l7r_lane::pool_hold::read(self.common);
         let written = |p: &str| crate::dispatch::reap::written(p);
         gone.into_iter()
@@ -330,7 +351,7 @@ impl Live<'_> {
         if gone.is_empty() {
             return Vec::new();
         }
-        let (lines, pool) = (crate::log::read(self.common), self.pool());
+        let (lines, pool) = (self.ends(), self.pool());
         let written = |p: &str| crate::dispatch::reap::written(p);
         gone.into_iter()
             .filter(|t| {
@@ -345,10 +366,18 @@ impl Live<'_> {
             .collect()
     }
 
+    // The lane log's dispatches and their ends, which [`super::heal::ended_in`] reads.
+    fn ends(&self) -> Vec<Value> {
+        use crate::dispatch::run::{DISPATCHED, ENDED};
+        let of = [DISPATCHED, ENDED].map(|m| format!("\"{m}\""));
+        let of = of.each_ref().map(String::as_str);
+        crate::log::holding(&crate::log::path(self.common), &of)
+    }
+
     // The pool's log, whose `brief`, `done` and `moot` lines say whether a hold's repair is closed
     // ([`super::heal::repair_closed`]).
     fn pool(&self) -> Vec<Value> {
-        crate::log::pool_lean(self.common)
+        crate::log::pool_holding(self.common, &["\"brief\"", "\"repair_of\""])
     }
 
     // The trees held past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no

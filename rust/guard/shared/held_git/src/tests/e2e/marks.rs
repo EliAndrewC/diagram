@@ -20,6 +20,8 @@ const SCRIPT: &[Step] = &[
     Git("rev-list -1 --before=2099-01-01T00:00:00Z HEAD"),
     Git("rev-list -1 --before=2099-01-01T00:00:00Z HEAD -- a.md"),
     Git("rev-list -1 --before=2001-01-01T00:00:00Z HEAD -- a.md"),
+    Git("rev-list -1 --before=@4070908800 HEAD"),
+    Git("rev-list -1 --before=@978307200 HEAD"),
     Git("log --raw --no-abbrev --no-renames --full-history -m --format= --end-of-options HEAD~1..HEAD"),
     Git("log --raw --no-abbrev --no-renames --full-history -m --format= --end-of-options HEAD"),
     Git("hash-object -t tree -w /dev/null"),

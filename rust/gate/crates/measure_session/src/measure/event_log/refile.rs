@@ -53,7 +53,10 @@ use std::path::{Path, PathBuf};
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
+use l7r_base::names::STANDALONE;
 use l7r_event_log::guards::event_log_hooks::{self as writer, brief_feature, Start};
+
+use l7r_records::features::spec_dir;
 
 use super::reply;
 use crate::measure::events::ts;
@@ -181,14 +184,18 @@ impl Facts {
             repair_id: by_repair::id_pattern(),
             repair_named: by_repair::brief_pattern(),
             since: ts(WRITER_SINCE).unwrap_or_else(|e| unreachable!("a fixed time: {e:?}")),
-            task_box: re(r"^- \[[ xX]\] (T\d+[a-z]?)\b"),
-            task_named: re(r"\b(T\d+[a-z]?)\b"),
+            task_box: re(r"^- \[[ xX]\] ([ST]\d+[a-z]?)\b"),
+            // a standalone task's `S2` only after the word that says so: a brief uses the form for other things
+            task_named: re(r"\b(T\d+[a-z]?|(?<=standalone )S\d+|(?<=task )S\d+)\b"),
         }
     }
 
     // The one feature directory a brief's number names, the single `specs/<n>-*` (the writer's `Specs::named`; a brief's word is a
-    // number, never a whole directory name).
+    // number, never a whole directory name), or the standalone tasks' home by their word.
     fn named(&self, word: &str) -> Option<String> {
+        if word == STANDALONE {
+            return Some(spec_dir::name(&spec_dir::dir(&self.root, word)));
+        }
         let prefix = format!("{word}-");
         let mut hits = self.specs.iter().filter(|n| n.starts_with(&prefix));
         match (hits.next(), hits.next()) {
@@ -466,6 +473,7 @@ fn briefed(facts: &mut Facts, brief: &str, feature: &str, task: &str) -> Option<
     let stray = !task.is_empty() && !facts.has(feature, task);
     let named: Vec<String> = brief
         .split(|c: char| !c.is_ascii_digit())
+        .chain(brief.contains(STANDALONE).then_some(STANDALONE))
         .filter(|w| stray && !w.is_empty())
         .filter_map(|n| facts.named(n))
         .collect();

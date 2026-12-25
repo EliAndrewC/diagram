@@ -60,6 +60,17 @@ fn a_bundle_no_agent_was_sent_on_is_no_run() {
     assert!(sole(&got, "is not the verdict on X_Y's newest"), "{got:?}");
 }
 
+// Writes the files of an agent `agent` of type `kind`, sent on `bundle`, in `dir`; the path of its `.meta.json`.
+fn send(dir: &std::path::Path, agent: &str, kind: &str, bundle: &str) -> std::path::PathBuf {
+    std::fs::create_dir_all(dir).unwrap();
+    let meta = dir.join(format!("agent-{agent}.meta.json"));
+    std::fs::write(&meta, json!({"agentType": kind}).to_string()).unwrap();
+    let first = json!({"message": {"content": format!("Read the bundle {bundle} and rule the ident in it.")}});
+    let transcript = dir.join(format!("agent-{agent}.jsonl"));
+    std::fs::write(transcript, format!("{first}\n")).unwrap();
+    meta
+}
+
 // The other evidence of a run: a process-format agent sent on the bundle, its verdict not yet saved, in a session's own `subagents`
 // or a workflow's. An agent of another type whose prompt names the bundle (a runner, a measurer) is none.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
@@ -69,33 +80,55 @@ fn a_bundle_a_process_format_agent_was_sent_on_is_a_run() {
     let common = root.join(".git");
     let projects = root.join("projects");
     let session = projects.join("-p/s1/subagents");
-    let sent = |dir: &std::path::Path, agent: &str, kind: &str, bundle: &str| {
-        std::fs::create_dir_all(dir).unwrap();
-        let meta = json!({"agentType": kind}).to_string();
-        std::fs::write(dir.join(format!("agent-{agent}.meta.json")), meta).unwrap();
-        let first = json!({"message": {"content": format!("Read the bundle {bundle} and rule the ident in it.")}});
-        std::fs::write(
-            dir.join(format!("agent-{agent}.jsonl")),
-            format!("{first}\n"),
-        )
-        .unwrap();
-    };
     let [own, flow, other, _] =
         ["1", "2", "3", "4"].map(|d| unjudged(&root, &format!("2026120{d}T000000Z"), "X_Y", &[]));
     let all = |text: &str| Runs::read(&common, &projects, "X_Y", text).all;
     assert!(all("").is_empty());
-    sent(&session, "a", "process-format", &own);
-    sent(
+    send(&session, "a", "process-format", &own);
+    send(
         &session.join("workflows/wf_1"),
         "b",
         "process-format",
         &flow,
     );
-    sent(&session, "c", "measure-reader", &other);
+    send(&session, "c", "measure-reader", &other);
     assert_eq!(all(""), ["20261201T000000Z", "20261202T000000Z"]);
     // the verdict in hand names its own bundle
     let runs = all(&format!("BUNDLE: {other}\n"));
     assert_eq!(runs.last().unwrap(), "20261203T000000Z");
+}
+
+// An agent file last written before the oldest bundle with no verdict is passed over unopened: the agent here names a bundle, so
+// were its file opened the bundle would be a run. The bound is the OLDEST such bundle's time, not the newest's nor a judged one's,
+// and a run directory whose name is no time leaves every file read.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
+#[test]
+fn an_agent_file_older_than_every_bundle_with_no_verdict_is_not_opened() {
+    let root = repo();
+    let common = root.join(".git");
+    let projects = root.join("projects");
+    bundle(&root, "20261130T000000Z", "X_Y", &[]);
+    let older = unjudged(&root, "20261201T000000Z", "X_Y", &[]);
+    unjudged(&root, "20261203T000000Z", "X_Y", &[]);
+    let meta = send(
+        &projects.join("-p/s1/subagents"),
+        "a",
+        "process-format",
+        &older,
+    );
+    let runs_with_it_written = |utc: &str| {
+        let at = std::time::Duration::from_secs_f64(l7r_base::iso::epoch(utc));
+        let file = std::fs::File::options().write(true).open(&meta).unwrap();
+        file.set_modified(std::time::UNIX_EPOCH + at).unwrap();
+        Runs::read(&common, &projects, "X_Y", "").all
+    };
+    let judged_alone = ["20261130T000000Z"];
+    let both = ["20261130T000000Z", "20261201T000000Z"];
+    assert_eq!(runs_with_it_written("2026-11-30T23:59:59Z"), judged_alone);
+    assert_eq!(runs_with_it_written("2026-12-01T00:00:00Z"), both);
+    assert_eq!(runs_with_it_written("2026-12-02T00:00:00Z"), both);
+    unjudged(&root, "by-hand", "X_Y", &[]);
+    assert_eq!(runs_with_it_written("2026-11-30T23:59:59Z"), both);
 }
 
 // A close-out's closing run follows a run that passed, so its findings on text written since are fixed with no further run though

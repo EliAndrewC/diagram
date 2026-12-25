@@ -149,6 +149,22 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-11-26/part-2.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-04.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-05/part-2.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "specs/524-lane-builder-followups-15/request.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "461 T35"
     },
     {
@@ -170,6 +186,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "470 T106"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "470 T119"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
@@ -213,11 +233,19 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "516 T80"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "523 T08"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "523 T94"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "527 T16"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",

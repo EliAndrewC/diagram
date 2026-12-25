@@ -53,6 +53,14 @@ fn categories_go_to_buckets_and_gaps_to_tasks() {
         assert_eq!(named_task(text, &p), want, "{text}");
     }
     assert_eq!(named_task("plan-x-T11", &named_pattern("")), "T11");
+    let alone = named_pattern("standalone");
+    for text in [
+        "make decide T=S2",
+        "plan-standalone-tasks-S2",
+        "standalone S2: x",
+    ] {
+        assert_eq!(named_task(text, &alone), "S2", "{text}");
+    }
     // a Skill row under the category's old name and one under its present name are one column
     for cat in ["spec-kit step", "feature step"] {
         let row = json!({"tool": "Skill", "cat": cat})
@@ -147,6 +155,8 @@ fn ticks_make_windows() {
         ["T01+T02", "T03"]
     );
     assert_eq!(tick_windows(&ticks, wins[1].0 + 1.0).len(), 1);
+    let alone = parse_ticks("@@2026-11-01T08:00:00Z\n+- [x] S2 a\n").unwrap();
+    assert_eq!(alone[0].1, "S2");
 }
 
 // Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
@@ -226,6 +236,12 @@ fn the_command_line_books_by_start_or_by_tick() {
         &projects,
     );
     assert_eq!(since.code, 0);
+    // the standalone tasks' home is asked for by its word
+    let alone = cli(
+        &args(&["standalone", "--root", &root, "--by-tick"]),
+        &projects,
+    );
+    assert_eq!(alone.code, 0, "{}", alone.stderr);
     let by_tick = cli(&args(&["901", "--root", &root, "--by-tick"]), &projects);
     assert!(
         by_tick

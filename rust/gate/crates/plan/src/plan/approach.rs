@@ -15,6 +15,8 @@ use super::now_utc as rfc3339_now;
 use super::sections::re;
 use super::task::active_task;
 use l7r_base::layout;
+use l7r_records::features::archive::tasks_parts;
+use l7r_records::features::spec_dir;
 
 // The name each run is recorded under in the `usage_log`, for `make tool-yield`.
 pub(super) const USAGE_LOG_TOOL: &str = "approach_gate";
@@ -380,23 +382,14 @@ pub(super) fn refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String
     None
 }
 
+// When a task of the feature at `dir` was last ticked, in seconds, wherever the feature stood then; 0 where none was.
 fn last_tick(root: &Path, dir: &Path) -> i64 {
-    super::git_line(
-        root,
-        &[
-            "log",
-            "-1",
-            "--format=%ct",
-            "--grep=ticked",
-            "--",
-            &dir.join("tasks.md").to_string_lossy(),
-            // A tick of a task in a rolled-over part writes the part.
-            &dir.join(l7r_records::features::archive::tasks_parts::DIR)
-                .to_string_lossy(),
-        ],
-    )
-    .parse()
-    .unwrap_or(0)
+    let name = spec_dir::name(dir);
+    // A tick of a task in a rolled-over part, or in a file of its own, writes in the tasks' folder.
+    let paths = ["tasks.md", tasks_parts::DIR].map(|f| spec_dir::places(&name, f));
+    let mut args = vec!["log", "-1", "--format=%ct", "--grep=ticked", "--"];
+    args.extend(paths.iter().flatten().map(String::as_str));
+    super::git_line(root, &args).parse().unwrap_or(0)
 }
 
 // Every task a trigger charges: the active task, and each open task of the feature started since its last tick, since the work that

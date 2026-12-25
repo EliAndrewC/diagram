@@ -17,7 +17,7 @@ use std::process::Command;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_lane::lane_log::ref_name;
 
-use super::super::unfinished::{git, git_dir};
+use super::super::unfinished::{git, git_dir, merge_tree};
 use super::{must, staging};
 
 // Where the commits are kept.
@@ -59,11 +59,37 @@ pub(super) fn snapshot_by(tree: &Path, index: &Path) -> Result<String, String> {
     written(tree, index, &|| staging::all_on(tree, Some(index)))
 }
 
-// [`snapshot_by`] of what `tree` holds at `paths`, the rest as its own index has it: git's walk of the whole tree for new files is most
-// of a snapshot's time. The whole where those alone cannot be written, as beside a path left unmerged.
-pub(super) fn snapshot_of(tree: &Path, index: &Path, paths: &[String]) -> Result<String, String> {
-    written(tree, index, &|| staging::only(tree, index, paths))
-        .or_else(|_| snapshot_by(tree, index))
+// The git tree of the commit `from` with what `tree` holds now at `paths`, each of which stands on disk. The whole work where that cannot
+// be written.
+//
+// It goes through no index of the whole tree, whose 39,000 rows read and written twice took half a second and more: an index of `paths`
+// alone, as `from` has them and then as the tree does, and git lays the difference over `from`. Renames are not looked for: to git
+// every other file of `from` is one the other side added, and a directory's rename would carry them along.
+pub(super) fn snapshot_of(
+    tree: &Path,
+    index: &Path,
+    from: &str,
+    paths: &[String],
+) -> Result<String, String> {
+    let laid = || {
+        let mut args = vec!["ls-tree", "-r", "-z", from, "--"];
+        args.extend(paths.iter().map(String::as_str));
+        let mut set = on_index(tree, index, &["update-index", "-z", "--index-info"]);
+        let rows = by_index(tree, index, &args)?;
+        let put = l7r_gate_core::spawn::fed_bytes(&mut set, rows.into_bytes());
+        let put = put.is_ok_and(|o| o.status.success());
+        let before = by_index(tree, index, &["write-tree"])?;
+        staging::only(tree, index, paths)?;
+        let after = by_index(tree, index, &["write-tree"])?;
+        let config = ["merge.renames=false", "merge.directoryRenames=false"];
+        let merge = merge_tree(tree, &config, Some(&before), [from, &after])?;
+        (put && merge.rc == 0)
+            .then_some(merge.tree)
+            .ok_or(merge.said)
+    };
+    let laid = laid();
+    let _ = std::fs::remove_file(index);
+    laid.or_else(|_| snapshot_by(tree, index))
 }
 
 // The git tree of `tree`'s own index once `staged` has put its work in the copy at `index`, removed after.
@@ -84,13 +110,18 @@ fn written(
     written
 }
 
-// `git args` in `tree` on the index at `index`, its output.
-pub(super) fn by_index(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
+fn on_index(tree: &Path, index: &Path, args: &[&str]) -> Command {
     let mut cmd = Command::new("git");
     cmd.arg("-C")
         .arg(tree)
         .args(args)
         .env("GIT_INDEX_FILE", index);
+    cmd
+}
+
+// `git args` in `tree` on the index at `index`, its output.
+pub(super) fn by_index(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
+    let mut cmd = on_index(tree, index, args);
     let out = l7r_gate_core::spawn::output(&mut cmd).map_err(|e| format!("git: {e}"))?;
     if !out.status.success() {
         let why = String::from_utf8_lossy(&out.stderr);

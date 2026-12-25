@@ -9,6 +9,12 @@ measured and recorded, and the figure itself is a setting.
   The setting takes a whole number, 1 or more; `make builders-set` with no `N=` is refused, naming the form.
   Where no count is recorded, or the record does not read, the default of 4 stands: a GUESS from resources alone, memory having
   peaked at 59% of 10 GiB at four trees against 31% at three. Nothing yet shows that four finishes work faster than three or five.
+  A count is judged on the tasks it lands because that is what more builders are for: waits and memory in use rise with nearly any
+  added builder, so a judgment that let them vote would send back a count that lands more. A kill by the memory guard has no vote
+  either: a load that makes something grow until it is killed is what shows the fault, and a lower count would hide it and leave it in
+  place. The one ground for lowering the count then is other urgent work the kills would hold up, named in the change's `REASON`.
+  The sampler's steps are no such judgment: they lower the count kept filled for a while and leave the recorded one alone.
+  The GM is not asked for a count the measurements support, since he approved those beforehand.
 - **`filled_to_count`: the count is a target and a limit in one.** Below it a free tree is a builder's place lost, so
   `POOL_TREES_KEPT_BUSY` offers a task for it; at it, nothing more is offered, since the count is what the machine was judged to
   carry. A stepped count only ever lowers it: the recorded count is the ceiling someone chose. It is read only while the sampler that
@@ -20,7 +26,9 @@ measured and recorded, and the figure itself is a setting.
   one builder fewer did only some minutes later. It comes back all the way at once, since one builder a gap left places empty for
   most of an hour after the cause had gone. Each step is owed to the reading that took it and given back on that reading's own
   calm, because all readings are calm at once too seldom. At the full memory limit no step is taken on memory: a builder held adds
-  about 0.1 GiB on the mean, and the compiles that fill the memory are bounded by the build slots. The floor of 2 is a GUESS.
+  about 0.1 GiB on the mean, and the compiles that fill the memory are bounded by the build slots.
+  A reading is let step the count only for what it tells of the builders: the host's io was mostly this container's own gate, no
+  builder was slower while it was high and no step lowered it, so a step on it gave up a builder for nothing. The floor of 2 is a GUESS.
 - **`refused_at_count`: a builder at work is a tree held.** Every reading that lowers the count is of a load that builders at work add
   to, and one that has its tree compiles when it will, so the handout is the one place to say no without stopping work. The pool's
   cap cannot do it: it reads the recorded count and refuses only a tree not yet made, so a free warm one would go out whatever the

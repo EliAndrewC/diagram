@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "The status line shows the job line last made while a new one is made beside it, so it never drops out",
+  "summary": "The status line never drops out, and calls a held tree empty only where nothing fills or holds it",
   "triggers": [
     {
       "kind": "event",
@@ -11,6 +11,10 @@
     {
       "kind": "tool",
       "what": "l7r-gate lane segment --cached, run by scripts/statusline-segment (rust/gate/crates/lane/src/segment/kept.rs)"
+    },
+    {
+      "kind": "tool",
+      "what": "the held trees with no builder in them, told apart as the line is made (rust/gate/crates/lane/src/segment/active.rs)"
     }
   ],
   "self_assessment": [
@@ -23,6 +27,10 @@
     {
       "tests": "rust/gate/crates/lane/src/segment/tests/kept.rs",
       "why": "the segment run outside a repository; a test that asserts a rule of this card names it"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/segment/tests/active.rs",
+      "why": "which builders are counted and which held trees are named; the one of a builder's question names its rule"
     }
   ]
 }

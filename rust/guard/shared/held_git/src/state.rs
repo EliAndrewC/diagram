@@ -68,6 +68,9 @@ pub(super) struct Repo {
     pub aside: BTreeMap<String, Aside>,
     // what moved this tree's HEAD, the oldest first, in the reflog's words
     pub logged: Vec<String>,
+    // where this tree's HEAD has stood, the oldest first: when, in seconds, and the commit, as its reflog has them. One that a command
+    // leaves where it stood, as `reset` with no revision does, has no entry here, where git keeps one
+    pub stood: Vec<(u64, String)>,
     pub config: BTreeMap<String, String>,
     // whether the refs and HEAD are written in the git directory too (`mirrored`)
     pub mirrored: bool,
@@ -306,7 +309,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         ],
         "cat-file" => &["-e", "-p", "-s", "-t"],
         "ls-tree" => &["--full-tree", "--name-only", "-d", "-r", "-t", "-z"],
-        "merge-base" => &["--all", "--is-ancestor"],
+        "merge-base" => &["--all", "--is-ancestor", "--octopus"],
         "ls-files" => &[
             "--cached",
             "--error-unmatch",
@@ -359,11 +362,13 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--all",
             "--all-match",
             "--cherry-pick",
+            "--date=iso",
             "--date=unix",
             "--diff-merges=first-parent",
             "--diff-filter=A",
             "--diff-filter=D",
             "--diff-filter=R",
+            "--diff-filter=d",
             "--end-of-options",
             "--first-parent",
             "--full-history",
@@ -532,6 +537,7 @@ impl Repo {
             inode: super::moved::inode(&top.join(".git")),
             aside: BTreeMap::new(),
             logged: Vec::new(),
+            stood: Vec::new(),
             config: BTreeMap::new(),
             mirrored: false,
             failing: Vec::new(),
@@ -574,7 +580,7 @@ impl Repo {
             "rev-list" => ["--since=", "--before="]
                 .iter()
                 .filter_map(|o| f.strip_prefix(o))
-                .any(super::list::of_a_day),
+                .any(|v| super::list::of_a_day(v) || v.starts_with('@')),
             "merge-tree" => f.starts_with("--merge-base="),
             "read-tree" | "checkout-index" => f.starts_with("--prefix="),
             "rev-parse" => f.starts_with("--short="),
@@ -633,7 +639,7 @@ impl Repo {
                 self.names_of(w.free[0])
             }
             "log" if w.has("--no-walk=unsorted") && w.has("--stdin") => self.each_named(w),
-            "log" if w.has("--no-walk=unsorted") => self.messages(&w),
+            "log" if w.has("--no-walk=unsorted") && !w.has("--name-only") => self.messages(&w),
             "log" if w.has("-g") && w.free[0] == super::stash::REF => self.stash_listed(w),
             "log" if w.has("-g") => self.last_moves(&w),
             "stash" => self.stash(args),
@@ -748,8 +754,9 @@ impl Repo {
         fails(0)
     }
 
-    // The files on disk git would list: each tracked one, a marked one as the index has it, and each that `.gitignore` does not name. A rule that opens with `/` is a path
-    // from the top, any other a file's or a directory's name anywhere, whole or as `*<ending>`.
+    // The files on disk git would list: each tracked one, a marked one as the index has it, and each that `.gitignore` does not name. A
+    // rule that opens with `/` is a path from the top, as is one with a `/` inside it, any other a file's or a directory's name
+    // anywhere, whole or as `*<ending>`.
     pub fn work(&self) -> Tree {
         let mut all = self.on_disk();
         self.unignored(&mut all);
@@ -765,8 +772,9 @@ impl Repo {
         let own = std::fs::read_to_string(self.common.join("info/exclude"));
         rules += &format!("\n{}", own.unwrap_or_default());
         let ignored: BTreeSet<&str> = rules.lines().map(|l| l.trim_end_matches('/')).collect();
-        let whole = ignored.iter().filter_map(|l| l.strip_prefix('/'));
-        let whole: Vec<String> = whole.map(str::to_owned).collect();
+        let whole = ignored.iter().filter(|l| l.contains('/'));
+        let whole = whole.map(|l| l.trim_start_matches('/').to_owned());
+        let whole: Vec<String> = whole.collect();
         let endings: Vec<&str> = ignored.iter().filter_map(|l| l.strip_prefix('*')).collect();
         let part_named = |part: &str| {
             ignored.contains(part) || endings.iter().any(|ending| part.ends_with(ending))

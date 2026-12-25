@@ -6,14 +6,18 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_records::features::lookup::PATTERN;
 
 use super::super::sections::re;
 
 // A cited request: `483 request.md`, `483's request.md`, `483 request` or `specs/483-process-ident-format/request.md`.
 static CITED: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?:\b(\d{3})(?:'s)? request(?:\.md)?\b|\bspecs/(?:(?:open|closed)/features/)?(\d{3})-[\w.-]*/request)",
-    )
+    re(&[
+        r"(?:\b(\d{3})(?:'s)? request(?:\.md)?\b|\b",
+        PATTERN,
+        r"(\d{3})-[\w.-]*/request)",
+    ]
+    .concat())
 });
 
 // Each other feature `texts` cite, in order of first citing: (its number, Some((its `request-<n>.md` file name, the file's text)), or None

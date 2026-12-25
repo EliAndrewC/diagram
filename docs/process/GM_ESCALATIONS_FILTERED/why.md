@@ -45,6 +45,11 @@ earlier general instruction of the GM's, shape how it is done, never whether. It
 canon that the record cannot settle stays his, and so does a cost only he can price, money or a tier's scope, though never a
 required fix's own cost.
 
+`answered_question_cut` exists because a question already answered costs the GM a decision he has in effect made, and stalls the work until he
+makes it twice. It covers what the project has written down: its documents, the code's own comments, its past decisions. What the
+research record answers is `MAPS_FOLLOW_RESEARCH_UNASKED.question_cut`'s. It stops at a specific reason to depart, since a document can be stale,
+wrong, or older than a constraint, and he can only judge that where he is told it.
+
 `one_off_owed` reads the whole turn, since a promise is as often said in the middle and not repeated at the end. It reads a short
 list of bookkeeping verbs with a trigger beside them, the one-offs a session defers and drops: file, tag, add, record, write, note,
 update, document, amend, fix, log, raise, rename, remove, delete, and `bring` only as `bring <it> in line`. The list is a GUESS,
@@ -54,7 +59,9 @@ run) are never read, since the lane's rule at the Stop and the watchdog's wakes 
 since his reply opens the turn that does it. Each line
 put off owes an item of its own, unless an open item already holds it: named by its id, or sharing 3 significant words
 (a GUESS; one promise and its item shared five). `I'll file X` followed in that turn by its filing owes nothing; the other verbs have no
-command that shows them done, so `OWED_OK` is their answer. Only a due item is named, since nothing can be done yet about the
+command that shows them done, so `make stop-pass` is their answer: a command, since a line in the message is read by the GM and was
+written into every one. A job, agent or hand session that runs passes the hold, because its end opens a turn; a shell that only watches
+(`make watchdog`) does not. Only a due item is named, since nothing can be done yet about the
 others; where an item's machine date and the day stated in it disagree, the stated day is honored. An event in words is not seen by the hook, so `make owed` alone lists it. The hour is a GUESS, about a
 landing's gate, the wait most items are owed across. An item whose work a running agent holds passes. When an item may wait on a
 condition is `COORDINATOR_KEPT_AWAKE.wait_for_conditions`.
@@ -64,3 +71,8 @@ enforcement: the ruling is that a guard already holds it, that a named one is ex
 across turns until ruled. The hold matches no wording, so one recorded ruling ends it for every promise then open. A Stop passes while the check is out, for 10 minutes (a GUESS, about five times its longest run found,
 110 s), and is then held until it is sent again. A ruling recorded with no check dispatched counts for nothing, only the check's own
 being a judgment. The escape is for a line that promises no change, as one describing a rule that stands.
+
+`lapse_mended` reads with a model because a fault is admitted in any words. It speaks after the turn because a read takes some seconds and
+the GM has the message by then: what it buys is that the fix follows at once, unasked. It is kept to the session's own lapses, where most
+holds were right when measured. The model is told to pass a message where it doubts, and how many lapses it passes was not measured. A
+read that fails holds nothing and leaves a `failed-open` row in the guard log. A message written again after a refused Stop is not read.

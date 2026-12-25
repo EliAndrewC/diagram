@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::*;
-use crate::record::bundle::tests::scratch;
+use crate::record::bundle::tests::held as scratch;
 use crate::record::testkit::{commit, git, put};
 
 // A fixture transcript's modified time, set. The spec rounds sort on it, and the kernel stamps writes made one after another from one
@@ -74,6 +74,15 @@ fn plans_specs_reviews_and_the_feature() {
     put(&root, "home/x/y/subagents/agent-d.jsonl", "not json\n");
     put(&root, "home/x/y/subagents/note.txt", "");
     assert_eq!(reviewed_feature("  specs/500-f/spec.md"), "500-f");
+    // named by its number alone in a later round, or by its path in the open or closed folder
+    for prompt in [
+        "MODE 3 (VERIFY) - round 2 of feature 500-f",
+        "MODE 3 (VERIFY) - round 2 of specs/500-f",
+        "MODE 2 review specs/open/features/500-f/spec.md",
+        "MODE 2 review specs/closed/features/500-f/spec.md",
+    ] {
+        assert_eq!(reviewed_feature(prompt), "500-f", "{prompt}");
+    }
     assert_eq!(reviewed_feature("none"), "");
     assert_eq!(
         first_prompt(&root.join("home/x/y/subagents/agent-d.jsonl")),

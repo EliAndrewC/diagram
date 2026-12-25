@@ -1,5 +1,5 @@
 // The owed list and the promise rulings: the two files the promise rules ([`super::promise`]) read, and their commands - `make
-// owe`, `make owed`, `make owed-done`, `make wait-for`, `make promise-ruled` - with the replay that shows what the detection
+// owe`, `make owed`, `make owed-done`, `make wait-for`, `make promise-ruled`, `make stop-pass` ([`stop_pass`]) - with the replay that shows what the detection
 // reads in a transcript, `l7r-guard --escalation promise-scan <transcript> <YYYY-MM-DD>`.
 //
 // Both files are in the clone's common git directory, one JSON line a row, so writing one is no tracked write and works while a
@@ -32,6 +32,7 @@ pub(crate) use l7r_lane::owed_due::due;
 use l7r_lane::owed_due::{due_or_held, stamp};
 use l7r_lane::wait_for;
 use l7r_lane_facts::wait_cond;
+use l7r_records::features::{task_file, task_view};
 
 // GUESS knob (no measurement yet; `L7R_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
 // and before it is named again. An hour is the order of a landing's gate, the wait most items are owed across.
@@ -448,17 +449,18 @@ fn age(seconds: u64) -> String {
 // - each with its age, and the command that rules them; nothing while none is owed. Without this a trigger can stand unruled for
 // hours while every prompt says `none due`. A builder's own reversal (its row's `by`) is left out: it holds only that builder's
 // dispatches (`checks::arbiter::blocking_for`), so it is not the session's to rule. So is a plan review's trigger while a
-// builder's tree holds its task (`checks::arbiter::plan_tree`): that builder asks for its ruling itself. So is a research page's
-// round while its page queue runs ([`queues`]), whose sessions rule their own; it is named again once that queue ends.
+// builder's tree holds its task (`checks::arbiter::plan_tree`): that builder asks for its ruling itself. So is every round on a research
+// page ([`page_round`]): the session at work on that page rules it, and while it is unruled the page's next check is refused, so it is met
+// where it matters whether or not a queue runs. About 110 of them stood in this line at each prompt of 2026-12-24, and the session was
+// told to leave them. A pop-up's round is left out while its page queue runs (`checks::arbiter::Queues`) and named once that queue ends.
 pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
-    let proc = l7r_base::env::opt(l7r_lane_facts::agent::PROC_ENV);
-    let queues = queues::Queues::read(&dir(clone), Path::new(proc.as_deref().unwrap_or("/proc")));
+    let queues = l7r_check_rounds::checks::arbiter::Queues::of(clone, &l7r_base::env::opt);
     let mut rows: Vec<(f64, String)> = l7r_check_rounds::checks::arbiter::owed(clone)
         .into_iter()
         .filter(|(_, v)| field(v, "kind") != "reversal" || field(v, "by").is_empty())
         .filter(|(t, v)| l7r_check_rounds::checks::arbiter::plan_tree(clone, t, v).is_none())
-        .filter(|(_, v)| !queues.hold(v))
+        .filter(|(_, v)| !page_round(v) && !queues.hold(v))
         .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
         .collect();
     if rows.is_empty() {
@@ -490,6 +492,14 @@ pub(crate) fn arbiter(clone: &Path) -> Option<String> {
         "ARBITER OWED - rule each: make arbiter-bundle TRIGGER=\"<it>\", dispatch `round-arbiter` on its MANIFEST:\n  {}",
         named.join("; ")
     ))
+}
+
+// Whether the owed `row` is a check round on a research page (`q:NNNN`).
+fn page_round(row: &Value) -> bool {
+    l7r_check_rounds::checks::arbiter::record_round(row)
+        && field(row, "unit")
+            .split_once('|')
+            .is_some_and(|(_, subject)| subject.starts_with("q:"))
 }
 
 fn record(guard: &str, event: &str, detail: &str, rule: &str) {
@@ -668,6 +678,13 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
     else {
         return Err(filing());
     };
+    if let Some((path, open)) = l7r_records::features::task_view::file_of(dir, id) {
+        return if open {
+            rank_file(clone, &path, &format!("{f} {id}"))
+        } else {
+            Err(filing())
+        };
+    }
     // the box is tagged in the file it stands in, a rolled-over tasks.md's part where one holds it
     let path = l7r_records::features::archive::tasks_parts::holding(dir, id);
     let text = std::fs::read_to_string(&path).unwrap_or_default();
@@ -683,7 +700,7 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
     let line = text.lines().nth(at).unwrap_or_default();
     let (lead, rest) = line.split_at(line.find(&open).unwrap_or(0) + open.len());
     if policy::bugfix(rest) || policy::blocking(rest) {
-        return Ok(format!("{f} {id} is already ranked (its box is tagged [bugfix] or [blocking]): nothing written"));
+        return Ok(ranked_already(&format!("{f} {id}")));
     }
     let tagged = format!("{lead}{} {rest}", policy::BUGFIX_TAG);
     let mut lines: Vec<&str> = text.lines().collect();
@@ -693,6 +710,15 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         out.push('\n');
     }
     std::fs::write(&path, out).map_err(|e| format!("make promise-ruled: {shown} cannot be written ({e}), so {f} {id} is not ranked; nothing recorded"))?;
+    Ok(ranked(clone, &format!("{f} {id}"), &shown))
+}
+
+fn ranked_already(task: &str) -> String {
+    format!("{task} is already ranked (its box is tagged [bugfix] or [blocking]): nothing written")
+}
+
+// What is said of `task`, tagged in the file `shown`.
+fn ranked(clone: &Path, task: &str, shown: &str) -> String {
     let staged = l7r_lane_facts::knobs::value(clone, l7r_lane_facts::knobs::HAND_IN_BASE)
         .is_ok_and(|v| v == "staged");
     let then = if staged {
@@ -700,7 +726,25 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
     } else {
         "commit it with your next filing"
     };
-    Ok(format!("{f} {id} tagged [bugfix] in {shown}: the scheduling policy's bugfix class ranks it before ordinary work; {then}"))
+    format!("{task} tagged [bugfix] in {shown}: the scheduling policy's bugfix class ranks it before ordinary work; {then}")
+}
+
+// [`rank`] of the open task `task` (`<feature> T<n>`) that is a file of its own, at `path`: its tag is the header's field `bugfix: yes`.
+fn rank_file(clone: &Path, path: &Path, task: &str) -> Result<String, String> {
+    let shown = path.strip_prefix(clone).unwrap_or(path).display();
+    let unread = |why: String| {
+        format!("make promise-ruled: {shown} cannot be tagged ({why}), so {task} is not ranked; nothing recorded")
+    };
+    let text = std::fs::read_to_string(path).map_err(|e| unread(e.to_string()))?;
+    let (fields, _) = task_file::split(&text).map_err(|why| unread(why.join("; ")))?;
+    if fields
+        .iter()
+        .any(|(k, _)| ["bugfix", "blocking"].contains(k))
+    {
+        return Ok(ranked_already(task));
+    }
+    task_view::set_field(path, "bugfix", "yes").map_err(unread)?;
+    Ok(ranked(clone, task, &shown.to_string()))
 }
 
 // The replay: the main session's final messages of `day` in the transcript `path` (each assistant record that ends a turn), with
@@ -799,7 +843,16 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
     if arg(0) == "promise-scan" {
         return Some(scan(arg(1), arg(2)));
     }
-    if !["owe", "owed", "owed-done", "promise-ruled", "wait-for"].contains(&arg(0)) {
+    if ![
+        "owe",
+        "owed",
+        "owed-done",
+        "promise-ruled",
+        "stop-pass",
+        "wait-for",
+    ]
+    .contains(&arg(0))
+    {
         return None;
     }
     let Some(clone) = top_of(Path::new(arg(1))) else {
@@ -810,13 +863,16 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
         "owed" => open_list(&clone),
         "owed-done" => done(&clone, arg(2), arg(3)),
         "wait-for" => wait_cmd(&clone, arg(2), pace),
+        "stop-pass" => stop_pass::pass(&clone, arg(2), arg(3)),
         _ => ruled(&clone, arg(2), arg(3), arg(4)),
     })
 }
 
 mod built_inside;
 mod filing;
-mod queues;
+#[cfg(test)]
+mod queue_tests;
+pub(crate) mod stop_pass;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

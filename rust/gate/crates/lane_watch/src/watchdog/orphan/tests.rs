@@ -166,3 +166,31 @@ fn a_tree_waits_where_all_it_is_held_for_is_on_hold() {
     b9.tasks.clear();
     assert!(!on_hold(&hold(&["r7"]), &[], &b9));
 }
+
+// A builder that ended with a question for the session asked at its report's time, until a later brief of its tree answers it; a report
+// with nothing owed, or none, asked nothing.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_question_for_the_session_stands_until_the_tree_is_briefed_again() {
+    let t = TempDir::new("orphan-asked");
+    let common = t.path();
+    let file = common.join("l7r-reports/477-T440.md");
+    std::fs::create_dir_all(common.join("l7r-reports")).unwrap();
+    let b4 = held("/w/b4", "2026-12-13T13:57:00Z");
+    assert_eq!(super::asked(common, &[], &b4), None);
+    std::fs::write(
+        &file,
+        "STATE: stopped\nFOR THE SESSION: which of the two?\n",
+    )
+    .unwrap();
+    let brief = |tree: &str, utc: &str| json!({"event": "brief", "tree": tree, "utc": utc});
+    let pool = [
+        brief("/w/b4", "2026-12-13T13:57:00Z"),
+        brief("/w/b5", "2999-01-01T00:00:00Z"),
+    ];
+    assert!(super::asked(common, &pool, &b4).is_some());
+    let again = [brief("/w/b4", "2999-01-01T00:00:00Z")];
+    assert_eq!(super::asked(common, &again, &b4), None);
+    std::fs::write(&file, "STATE: stopped\nFOR THE SESSION: nothing owed\n").unwrap();
+    assert_eq!(super::asked(common, &pool, &b4), None);
+}

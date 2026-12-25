@@ -3,6 +3,8 @@
 
 use std::collections::BTreeSet;
 
+use l7r_lane::lane_log::built::{self, bases::Bases};
+use l7r_lane::lane_log::tail::Rows;
 use serde_json::json;
 
 use super::seam::drive;
@@ -84,7 +86,8 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
         batches: &batches,
     };
     let pool = log::pool(l.common);
-    let chain = pick(&w, &pool);
+    let apart = built::rows(l.common);
+    let chain = pick(l.common, &w, (&pool, &apart))?;
     if let Some(wait) = &chain.wait {
         chain_waits(l, &lane, wait)?;
     }
@@ -101,7 +104,7 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
     let id = batch::next_id(&lane);
     // no log is held through the batch, which runs for minutes to hours: rows held here while a sweep's reading takes in an appended
     // line become a second copy of the whole log
-    drop((batches, lane, pool));
+    drop((batches, lane, pool, apart));
     let fin = drive(&desc, step::next, |a| {
         let did = match a {
             Do::Snapshot => {
@@ -128,19 +131,27 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
 }
 
 // The batch picked of `w`, each hand-in carried with the lane's changes it is built on, or the batch cut short before it
-// ([`batch::chained`]), as the pool's lines `pool` name them.
-fn pick<'a>(w: &World<'a>, pool: &l7r_lane::lane_log::tail::Rows) -> batch::Chained<'a> {
-    batch::chained(
+// ([`batch::chained`]), as the pool's lines `pool` and the lists set apart from them (`apart`) name them, or the repository of
+// `common` says of the bases they name.
+fn pick<'a>(
+    common: &std::path::Path,
+    w: &World<'a>,
+    (pool, apart): (&Rows, &Rows),
+) -> Result<batch::Chained<'a>, String> {
+    let waiting: Vec<String> = w.hand_ins.iter().map(|h| h.commit.clone()).collect();
+    let asked: Vec<&str> = waiting.iter().map(String::as_str).collect();
+    let bases = Bases::read(common, pool, &waiting, &asked)?;
+    Ok(batch::chained(
         w,
         batch::form(w, batch::LANE_MAX),
         &|c| {
-            crate::snapshot::waits::built_on(pool, c)
+            built::built_on(pool, apart, &bases, c)
                 .into_iter()
                 .map(str::to_owned)
                 .collect()
         },
         &l7r_lane::lane_log::moots(pool),
-    )
+    ))
 }
 
 // One `waits` line for a hand-in that the batch was cut short of, because a change it is built on cannot be carried: the two

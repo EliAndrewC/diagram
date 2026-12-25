@@ -95,13 +95,14 @@ documented exception"*. Nothing else is carved out: not a
 SUMMARY-ONLY citation clause; the 2026-09-06 sweep that brought the record under it - 780
 footnotes, every one without a recorded SEEN verdict re-fetched - is `specs/195-cite-only-what-can-be-read/`.
 
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.blocked_page_asked_for -->
 **A page the container cannot fetch is not thereby unreadable.** mdpi.com, Wiley, Springer, ScienceDirect and others
-refuse automated fetches while serving a person; when a source matters, the GM downloads it (2026-09-07, `docs/gm-rulings.md`, "A page the container cannot fetch is not thereby unreadable (2026-09-07)") into `l7r/academic-sources/`,
+refuse automated fetches while serving a person; when a source matters, the GM downloads it (2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "A page the container cannot fetch is not thereby unreadable (2026-09-07)") into `l7r/academic-sources/`,
 mounted here at `/host-l7r-repo/academic-sources/`, and `make archive-inbox` moves it into the source archive once it is
 pushed (feature 309; `make archive-find` names the copy). The session reads the copy (an Opus reader per paper, passages
 verbatim with page or section), the footnote links the PUBLIC page and says the copy was read, and the quote-check runs
 against the copy. A paywalled full text whose abstract is public is cited for the abstract's words only. **Whether a page is public is the GM's
-test, not the container's**: the GM has no academic subscription, so a page they can open is open to anyone (GM 2026-09-07, `docs/gm-rulings.md`, "A page the container cannot fetch is not thereby unreadable (2026-09-07)") - a 403 to an automated fetch says nothing about
+test, not the container's**: the GM has no academic subscription, so a page they can open is open to anyone (GM 2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "A page the container cannot fetch is not thereby unreadable (2026-09-07)") - a 403 to an automated fetch says nothing about
 a reader. The Wiley Biological Flora page behind `packer-2017-phragmites` was confirmed public that way. What the paper
 does NOT say is written down where the claim stands - the first six papers read this way (feature 195 T07) supported
 about half of what the record had attributed to them, and the rest is labeled GUESS now.

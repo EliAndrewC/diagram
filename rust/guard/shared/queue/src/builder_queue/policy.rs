@@ -95,6 +95,8 @@ mod ranked;
 pub use ranked::{ranked, ranked_in};
 mod departure;
 pub use departure::{asked, departs, departs_from, handout};
+pub mod awaits;
+pub mod count;
 pub mod kept;
 pub mod queued;
 pub mod run;

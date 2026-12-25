@@ -9,6 +9,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
+use l7r_records::features::archive::plan_parts;
+use l7r_records::features::task_view;
 
 use super::sections::re;
 
@@ -777,12 +779,17 @@ pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) 
 }
 
 // Where offset `at` of `plan`, `spec_dir`'s whole plan as read (`once::read`), stands, as a finding names it: `plan.md:<line>`, or a
-// rolled-over plan's own file and line - a part's `plan/<part>.md:<line>`, or plan.md's line after the parts' list - never the line it
-// has in the whole plan read with its parts inlined.
+// rolled-over plan's own file and line - a part's `plan/<part>.md:<line>`, or plan.md's line after the parts' list - or the task's own
+// file where the section is one's (`tasks/F498.T06.md:<line>`) - never the line it has in the whole plan read with these inlined.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`
 fn place(spec_dir: &Path, plan: &str, at: usize) -> String {
     let read = |rel: &str| l7r_base::held::read(&spec_dir.join(rel));
-    match l7r_records::features::archive::plan_parts::place_with(&read, at) {
+    let base = plan_parts::SERIES.full_with(&read);
+    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let in_file = task_view::place_in(&base, &task_view::of_dir(spec_dir), at, |rel| {
+        l7r_base::held::read(&root.join(rel)).unwrap_or_default()
+    });
+    match in_file.or_else(|| plan_parts::place_with(&read, at)) {
         Some((file, line)) => format!("{file}:{line}"),
         None => format!("plan.md:{}", line_at(plan, at)),
     }

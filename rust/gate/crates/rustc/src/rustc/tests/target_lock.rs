@@ -7,14 +7,17 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use super::pool::pool_at;
 use super::runlock::Stepped;
 use super::slot::{quick, spare, telling};
 use super::{calls, two_crates, world_with, World};
+use l7r_base::poll::until;
+
 use crate::checks::scratch;
 use crate::rustc::cargo_in;
 use crate::rustc::slot::pool::{locked, LOCK_UN};
-use crate::rustc::slot::{around, around_small, try_lock, Slots};
-use crate::rustc::target_lock::{lock_of, wait_free};
+use crate::rustc::slot::{around, around_small, jobs, try_lock, Slots};
+use crate::rustc::target_lock::{lock_of, turn, wait_free};
 
 // What `wait_free` says waiting on `lock`: a notice at each of `notices` seconds, then the ceiling's line at `ceiling` seconds.
 fn waited(lock: &Path, notices: &[u64], ceiling: u64) -> Vec<String> {
@@ -23,8 +26,8 @@ fn waited(lock: &Path, notices: &[u64], ceiling: u64) -> Vec<String> {
         .iter()
         .map(|s| {
             format!(
-                "rust-checks: waiting on this tree's target lock {lock}, {s} s so far - another cargo of this tree \
-                 holds it; no build slot is held meanwhile (feature 461 T253)\n"
+                "rust-checks: waiting on this tree's target lock {lock}, {s} s so far - another build of this tree \
+                 holds it; no compiler token is held meanwhile (519 T13)\n"
             )
         })
         .collect();
@@ -243,4 +246,59 @@ fn the_lock_is_the_profile_s_build_directory_s() {
         of(&["build"], &empty),
         PathBuf::from("/t/debug/.cargo-lock")
     );
+}
+
+// A call in line for a token waited out its build directory before it joined the line; by the time a token is freed, another build of
+// the tree may hold the directory, by cargo's lock or by the turn of a call whose cargo has not locked yet. It gives the token back, so
+// that another tree's build may start on it, stands in no line meanwhile, and joins once the directory is free, holding its turn.
+#[test]
+fn a_call_given_a_token_while_its_target_is_held_gives_it_back_and_waits() {
+    // (looked at until so: a child another test forks may hold a copy of a lock just let go, as `let_go` says)
+    let soon =
+        |so: &mut dyn FnMut() -> bool| until(Duration::from_secs(5), Duration::from_millis(1), so);
+    for by_turn in [false, true] {
+        let dir = scratch(&format!("target-lock-token-{by_turn}"));
+        let target = scratch(&format!("target-lock-token-target-{by_turn}"));
+        let lock = target.join("debug/.cargo-lock");
+        let pool = pool_at(&dir, 1, 0);
+        let (slots, waiting) = telling(&dir, 1);
+        let slots = Slots {
+            pool: Some(pool.clone()),
+            ..slots
+        };
+        let busy = pool.take_free().unwrap();
+        let mut env = BTreeMap::new();
+        let (joined, waited) = std::thread::scope(|s| {
+            let call = s.spawn(|| jobs::bound(&mut env, &slots, &lock));
+            assert!(soon(&mut || pool.wanted()));
+            let own = by_turn.then(|| turn(&lock).unwrap());
+            let cargo = (!by_turn).then(|| held_lock(&target, "debug"));
+            let_go(busy);
+            // it is in the directory's wait, the token given back and its place in line with it
+            waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+            let mut other = None;
+            assert!(soon(&mut || {
+                other = pool.take_first(None).0;
+                other.is_some()
+            }));
+            assert!(soon(&mut || !pool.wanted()));
+            drop((other, own));
+            cargo.map_or((), let_go);
+            call.join().unwrap()
+        });
+        assert!(joined.is_some() && waited.is_some());
+        assert!(turn(&lock).is_none(), "its turn is held while it compiles");
+        drop(joined);
+        assert!(soon(&mut || turn(&lock).is_some()));
+    }
+}
+
+// A turn that cannot be asked for holds nobody up.
+#[test]
+fn a_turn_whose_file_cannot_be_made_is_taken_with_none() {
+    let target = scratch("target-lock-no-turn");
+    std::fs::create_dir_all(target.join("debug/.l7r-turn")).unwrap();
+    let lock = target.join("debug/.cargo-lock");
+    let first = turn(&lock);
+    assert!(first.is_some() && turn(&lock).is_some());
 }

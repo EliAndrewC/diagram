@@ -27,22 +27,17 @@ use super::{iso_of, Key};
 // The marker of a commit's line in the log read here.
 const MARK: &str = "@@commit ";
 
-// The id of a box line `line` opening with `boxed` (`- [ ] ` or `- [x] `): `T<n>`, followed by a space or the line's end.
+// The id of a box line `line` opening with `boxed` (`- [ ] ` or `- [x] `): `T<n>` or `S<n>`, followed by a space or the line's end.
 fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
     let rest = line.strip_prefix(boxed)?;
     let id = rest.split(' ').next()?;
-    (id.len() > 1 && id.starts_with('T') && id[1..].chars().all(|c| c.is_ascii_digit()))
-        .then_some(id)
+    l7r_base::py_text::is_task(id).then_some(id)
 }
 
 // The feature directory of a path inside a feature, in either layout of `specs/`, and whether it is that feature's `tasks.md` or a part
-// it rolled over into, where a box is ticked as in `tasks.md`.
-fn feature_of(path: &str) -> Option<(&str, bool)> {
-    let read = l7r_records::features::lookup::read(path)?;
-    let (feature, file) = match read.unit {
-        l7r_records::features::lookup::Unit::Feature(f) if !read.file.is_empty() => (f, read.file),
-        _ => return None,
-    };
+// it rolled over into, where a box is ticked as in `tasks.md`; a standalone task's list is their home's.
+fn feature_of(path: &str) -> Option<(String, bool)> {
+    let (feature, file) = l7r_records::features::task_diff::list_of(path)?;
     Some((
         feature,
         file == "tasks.md" || l7r_records::features::archive::tasks_parts::is_part(path),
@@ -58,7 +53,7 @@ fn boxes_of(lines: &[&str]) -> (Vec<Key>, BTreeSet<Key>) {
         // a file's diff opens `diff --git a/<path> b/<path>` (no renames read); its `---`/`+++` header lines are no box
         if let Some(paths) = line.strip_prefix("diff --git ") {
             let path = paths.rsplit(" b/").next().unwrap_or_default();
-            file = feature_of(path).map(|(f, t)| (f.to_owned(), t));
+            file = feature_of(path);
         } else if let Some((feature, tasks)) = &file {
             let key = |id: &str| (feature.clone(), id.to_owned());
             if let Some(id) = line.strip_prefix('-').and_then(|l| id_of(l, "- [ ] ")) {
@@ -142,6 +137,8 @@ fn on_rev(
             "specs/",
         ],
     )?;
+    // a task that is a file of its own is ticked by its file's move, read as its line's
+    let log = l7r_records::features::task_diff::as_lines(&log);
     // each commit's (time, open boxes left), oldest first, and every ticked box the window added
     let (mut commits, mut ticked): (Vec<(f64, Vec<Key>)>, BTreeSet<Key>) =
         (Vec::new(), BTreeSet::new());
@@ -199,11 +196,14 @@ pub fn with(landed: Vec<(f64, Key)>, ticked: &[(f64, Key)], lo: f64) -> Vec<(f64
     out
 }
 
-// Catches a standalone task's file read as a feature's tasks: it names no feature, so its boxes are no feature's ticks on develop.
+// Catches a standalone task's list read as another feature's, or its file, which `as_lines` gives as a line of that list, as a list.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[cfg(test)]
 #[test]
-fn a_standalone_task_s_file_is_no_feature_s() {
+fn a_standalone_task_s_list_is_their_home_s() {
     assert_eq!(feature_of("specs/open/standalone-tasks/S118.md"), None);
-    assert_eq!(feature_of("specs/470-x/tasks.md"), Some(("470-x", true)));
+    let of = |name: &str| Some((name.to_owned(), true));
+    let list = "specs/open/standalone-tasks/tasks.md";
+    assert_eq!(feature_of(list), of("standalone-tasks"));
+    assert_eq!(feature_of("specs/470-x/tasks.md"), of("470-x"));
 }

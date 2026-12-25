@@ -5,7 +5,7 @@
 # of CPU summed, to read one JSON input 26 times. `l7r-guard` reads it once and runs every guard's check in one process.
 #
 # WHOSE BINARY: develop's, compiled in one place (`tools_which`, lib/tool-source.sh), for every hook's call and every tree but the ones
-# that try a change: a builder's or the correctness tier's for a command only its code has, one that asks by L7R_GUARD_OWN_BUILD=1, and a tree with no shared tools (a
+# that try a change: a builder's for a command only its code has, one that asks by L7R_GUARD_OWN_BUILD=1, and a tree with no shared tools (a
 # suite's fixture). Those run the binary built from the sources beside this script, when they are newer. The rest of this header is theirs.
 #
 # WHY THE LAST GOOD BINARY (D7; the plan review of 2026-11-07): one binary is every guard, so a broken build must not turn them all
@@ -130,6 +130,7 @@ if [ -z "$SEAM${L7R_GUARD_DETACHED:-}" ] && [ -r "$HERE/lib/tool-source.sh" ] &&
       case ${L7R_GUARD_FRESH:-} in "$TOOLS"/good*/l7r-guard) [ ! -x "$L7R_GUARD_FRESH" ] || TOOLS_BIN=$L7R_GUARD_FRESH ;; esac
       tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
       [ -z "${L7R_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$sha" "${SOURCES[@]}" || : > "$L7R_SUITE_OTHER"
+      [ -n "$ask${L7R_GUARD_PRINT_FRESH:-}" ] || ! tools_left "$TREE" l7r-guard "$@" || exit 0  # promotion's check tree compiles nothing
       if [ -n "${L7R_GUARD_PRINT_FRESH:-}" ]; then
         [ ! -x "$TOOLS/good.$sha/l7r-guard" ] || TOOLS_BIN=$TOOLS/good.$sha/l7r-guard
         printf '%s\n' "$TOOLS_BIN"; exit 0
@@ -285,7 +286,7 @@ detached_build() {
     build_slot_ahead_of "$TREE"
     build_slot_critical_of "$TREE"  # GUARD_EDIT_OK: 494 T58 - a repair promotion waits for builds on the critical slot
     BUILD_SLOT_WHY="the guard's build is never told"  # its Phase line's `wide` (497 T46)
-    L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile $PROFILE -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
+    L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL BUILD_SLOT_TARGET=$TARGET/$OUT HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile $PROFILE -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
   }
   # GUARD_EDIT_OK: 497 T90 - A GUARD BUILT FROM THE SAME SOURCES BY ANOTHER TREE (`lib/tool-store.sh`) is copied in place of a build, and
   # one being built is waited for inside this build's ceiling; it passes the self-check below as a build does. The same code, no guard

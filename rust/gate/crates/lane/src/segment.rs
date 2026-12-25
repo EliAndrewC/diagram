@@ -13,7 +13,8 @@
 //   many work now ([`active`]). The light builders, which compile nothing, follow as `6 + 2doc / 6 builders`, and those the count
 //   does not bound (of a lane repair, a batch's fix-up or a correctness-tier repair) as one sum, `6 + 1fix / 6 builders`. Then
 //   come the held trees with no builder in them, by what still runs there (`l7r_queue::handout::idle::own_work`), `(handing in: b1;
-//   filing: b2; waiting: b9; empty: b3)`, `waiting` those whose every task `make pool-hold` holds, and the tasks that wait for a
+//   filing: b2; waiting: b9; empty: b3; waiting for an answer: light3)`, `waiting` those whose every task `make pool-hold` holds and the
+//   last those whose builder's question to the session stands unanswered, and the tasks that wait for a
 //   builder, `, 17 queued`.
 // - Promotion, from `staging` to `develop` ([`promotion`]): the correctness runner's last snapshot, `<n> promoting since H:MM
 //   (<state>), <m> queued`. A stuck one names each cause and where its repair stands, `stuck - <cause>: <repair state>`
@@ -197,6 +198,7 @@ fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
         builders: f.number("builders"),
         light: f.number("doc"),
         waiting: f.list("waiting"),
+        asking: [f.list("asking"), f.list("asked")].concat(),
         empty: f.list("empty"),
         queued: f.number("queued"),
         promoting,
@@ -206,10 +208,13 @@ fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
 
 // The line's fields under `common`, read from `cwd` with what `asks` says of its refs ([`format::NAMES`]).
 fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
-    let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();
+    // one reading of the logs for the queues and the head; what its parse freed is given back before the text is read beside it
+    let logs = l7r_lane::lane_wake::Reading::slim(common.to_path_buf());
+    let stages = crate::lane::stage_queues(asks, &logs);
+    l7r_base::arena::settle();
+    let text = recent::text(&log::path(common), recent::LOG_END);
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
-    let stages = crate::lane::stage_queues(common, asks);
     let queued = stages.validation;
     let mut said = Said::default();
     let mut f = Fields::default();
@@ -253,7 +258,7 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
         }
     }
     // the head comes last, because it leaves out the builders that the phrases name
-    head((common, asks), cwd, &said, &mut f);
+    head((&logs, asks), cwd, &said, &mut f);
     f
 }
 
@@ -291,20 +296,26 @@ fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
     f.set("filing", active.filing.clone());
     f.set("waiting", active.waiting.clone());
     f.set("empty", active.empty.clone());
+    f.set("asking", active.asking.clone());
+    f.set("asked", active.asked.clone());
     f.count("queued", queued);
 }
 
-// The head of the line under `common`, how many builders are allowed read from `cwd`. The queued tasks are read in the
+// The head of the line over the logs' reading `logs`, how many builders are allowed read from `cwd`. The queued tasks are read in the
 // coordinator's tree, as the handout reads them. The builders that the phrases in `said` name are not counted again.
-fn head((common, asks): (&Path, &dyn Asks), cwd: &Path, said: &Said, f: &mut Fields) {
-    let logs = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+fn head(
+    (logs, asks): (&l7r_lane::lane_wake::Reading, &dyn Asks),
+    cwd: &Path,
+    said: &Said,
+    f: &mut Fields,
+) {
     let active = active::count(
-        &logs,
+        logs,
         &asks.proc(),
         std::time::SystemTime::now(),
         &said.running,
     );
-    let queued = asks.queued(common, &logs);
+    let queued = asks.queued(logs.common(), logs);
     slots(f, &active, builder_queue::builders(Some(cwd)), queued);
 }
 
@@ -838,6 +849,7 @@ mod format;
 pub(crate) mod in_flight;
 pub(crate) mod kept;
 mod rebuild;
+mod recent;
 mod stuck;
 mod tree_hold;
 pub mod waits;

@@ -56,3 +56,15 @@
   refusal, before its next prompt.
 - **Reopens**: for 522 T53, sessions told of two runs ended since their last report being misled by the older, superseded result
   into reporting it as the tree's current state.
+
+## A report at a turn's end that no session read (2026-12-24, 522 T52)
+
+- **Weighed**: how a run finished by a turn's end reaches the session. A line printed at a Stop goes to no model (Claude Code's
+  hooks page, read 2026-12-24), a refusal of the same Stop dropped it, and the run was marked told both times.
+- **Rejected**: the run left unsaid at a Stop for the next prompt, the first plan of 522 T52: its review found that 170 FR-004 asks
+  that the turn not close on the wrong claim, and that a session waiting on a missed end may get no prompt.
+- **Rejected**: a refusal for the report alone, against `report_only`.
+- **Taken**: added context at a Stop that nothing refuses, which keeps the turn going once; the line beside this guard's own refusal
+  where there is one; and the mark only where the line is delivered, in `told_once` and `report_only`.
+- **Reopens**: a turn kept going more than once for one run; a run marked told whose line the session never held, as where a
+  session's structured output ends its turn all the same.

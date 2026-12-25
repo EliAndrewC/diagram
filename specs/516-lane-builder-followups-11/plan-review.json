@@ -299,6 +299,113 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T09": {
+   "section_sha256": "23e5aa436a429f1838b334b1a7015e97f5c3c035e2dd5981cb3c891132288991",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "step_names reads the GATES list to its closing bracket, and a second test fails where any file of STEPS in this repository yields no names",
+     "class": "within",
+     "why": "This is reading (1) of the task line, mended in full; the test guards the same miss."
+    },
+    {
+     "id": "D2",
+     "summary": "order_problems reads both the launcher path and the \"$$g\" form, and no engine line found is itself a problem",
+     "class": "within",
+     "why": "This is reading (2): quick_engine_last is enforced again, and an unread form can no longer pass silently. It widens enforcement and excuses nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "the refusal is reordered: every finding but the last, then skeleton and advice, then the last finding; the short-reason line moves to the top",
+     "class": "within",
+     "why": "This is reading (3): the first and last lines the landing keeps now carry findings with their paths rather than the skeleton and the advice."
+    },
+    {
+     "id": "D4",
+     "summary": "the landing's cut (OWN_FIRST and the last line) is kept, so of more findings than it shows the rest are counted, not named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line gives the cut as the condition the refusal must be readable under, not as the fault; the fault is advice with no path, and only the last of several items seen. Both end: a path is always shown, several items are seen, and the remainder is counted, so none is hidden silently. The cut serves every check, not this one alone."
+    },
+    {
+     "id": "D5",
+     "summary": "the test of the old 600-character tail is replaced by one that applies the landing's own cut to one finding, a pair and as many as are shown",
+     "class": "within",
+     "why": "The task line itself names that test as holding the old form."
+    },
+    {
+     "id": "D6",
+     "summary": "measurement_doc.rs, which seeks the launcher's literal path, is left as it is",
+     "class": "within",
+     "why": "It is not one of the three readings asked for; as the plan states it, no recipe uses the other form today and a missed target would still be refused, so nothing wrong passes and it is no defect."
+    },
+    {
+     "id": "D7",
+     "summary": "landing phases written outside lib.rs are left to 524 T62",
+     "class": "within",
+     "why": "The task line asks for the GATES names step_names misses, not for those phases; the plan states an existing task holds them."
+    },
+    {
+     "id": "D8",
+     "summary": "the wording of adder_named_last and landing_step, and both idents' history, follow the change",
+     "class": "within",
+     "why": "The records are brought to what the code does; the plan states no rule is loosened."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T67": {
+   "section_sha256": "f9745747341a1886f43d8fc102f7de2de16a1e86315433fe3a31ed37e80459d2",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The running-queue reader moves to check_rounds so the owed line and the batch ask one test",
+     "class": "within",
+     "why": "The task line puts the same leave-out on both the ARBITER OWED line and BATCH=1; one shared test is how both keep it. The test goes by whether the page queue runs, which returns the round when that work ends, as the line asks."
+    },
+    {
+     "id": "D2",
+     "summary": "batch_triggers_in leaves out held rounds only where the asking tree is no pages tree; a pages tree's own batch is unchanged",
+     "class": "within",
+     "why": "The task line names the coordinator's batch; the queue must still be able to rule its own rounds."
+    },
+    {
+     "id": "D3",
+     "summary": "Every caller of batch_triggers_in follows: the bundle, the owed-together count, arbiter-ruled's refusal of a lone ruling",
+     "class": "within",
+     "why": "The same leave-out carried to the counts read from the batch, so none demands a round the batch will not give. Nothing asked is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "No exception for a trigger named in TRIGGERS=: it is left out too while its queue runs",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE exception is gone, and the test now asserts a named trigger is left out. This is the task line as written."
+    },
+    {
+     "id": "D5",
+     "summary": "A row naming no queue is left out while any queue of its feature runs",
+     "class": "within",
+     "why": "Every round the line says to leave out is left out. Where the row cannot say whose page it is, this errs toward the line's purpose, that no second arbiter rules a queue's round. A round that was not the queue's is deferred until the queue ends, not lost, and the owed line already uses the same test."
+    },
+    {
+     "id": "D6",
+     "summary": "make arbiter-bundle TRIGGER=, the bundle of a lone trigger, is unchanged",
+     "class": "within",
+     "why": "The task line names the ARBITER OWED line and BATCH=1 only, and the incident was a batch of twelve. The plan states the limit openly."
+    },
+    {
+     "id": "D7",
+     "summary": "No dispatch hold, owed line's wording unchanged, the empty batch's message says some rounds may be a running queue's",
+     "class": "within",
+     "why": "No hold or wording change was asked; the message only explains an empty result."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -426,6 +533,42 @@
    "sha256": "9e3d8bf9056c4597619cf70461ffa9a1d76b2826cb6a7b54766116735155ba77",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T09 (three checks read a form the tree no longer has, found by reading them in 505 T94)": {
+   "sha256": "d8cbe9ef067292a6c5ba14ea89e2e33b24447d628d1d98b68decee6a9d7e2e33",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "483ced994fe8675b083b688f5718ce8069b6a2d8a35df7a78f0bb45bd66bb816",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (a coordinator's arbiter batch leaves out the rounds a running page queue rules)": {
+   "sha256": "62681b80b652aeb4a6a07a91caf88eb1ad16877627f6072da47718759fa7ca41",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "d99cf2f642592918f3ed9b5c842e789e3de35b325a9b4ee010f762c9edd08abf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T72 (503 T43 held entries for a decision then unconverted; 522 T07 has converted it)": {
+   "sha256": "75e8f170aec07cbc59017ba76d7939ba0cec165b86f4f7ee18c18b9ca20d3804",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "72a864fb23147bb43408ed2b2175f3bfe18a912fd48d9e4f450f1268f9beb184",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   }
  },
@@ -1399,6 +1542,213 @@
    ],
    "tasks": [
     "T19"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T09 (three checks read a form the tree no longer has, found by reading them in 505 T94)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "step_names reads the GATES list to its closing bracket, and a second test fails where any file of STEPS in this repository yields no names",
+     "class": "within",
+     "why": "This is reading (1) of the task line, mended in full; the test guards the same miss."
+    },
+    {
+     "id": "D2",
+     "summary": "order_problems reads both the launcher path and the \"$$g\" form, and no engine line found is itself a problem",
+     "class": "within",
+     "why": "This is reading (2): quick_engine_last is enforced again, and an unread form can no longer pass silently. It widens enforcement and excuses nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "the refusal is reordered: every finding but the last, then skeleton and advice, then the last finding; the short-reason line moves to the top",
+     "class": "within",
+     "why": "This is reading (3): the first and last lines the landing keeps now carry findings with their paths rather than the skeleton and the advice."
+    },
+    {
+     "id": "D4",
+     "summary": "the landing's cut (OWN_FIRST and the last line) is kept, so of more findings than it shows the rest are counted, not named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line gives the cut as the condition the refusal must be readable under, not as the fault; the fault is advice with no path, and only the last of several items seen. Both end: a path is always shown, several items are seen, and the remainder is counted, so none is hidden silently. The cut serves every check, not this one alone."
+    },
+    {
+     "id": "D5",
+     "summary": "the test of the old 600-character tail is replaced by one that applies the landing's own cut to one finding, a pair and as many as are shown",
+     "class": "within",
+     "why": "The task line itself names that test as holding the old form."
+    },
+    {
+     "id": "D6",
+     "summary": "measurement_doc.rs, which seeks the launcher's literal path, is left as it is",
+     "class": "within",
+     "why": "It is not one of the three readings asked for; as the plan states it, no recipe uses the other form today and a missed target would still be refused, so nothing wrong passes and it is no defect."
+    },
+    {
+     "id": "D7",
+     "summary": "landing phases written outside lib.rs are left to 524 T62",
+     "class": "within",
+     "why": "The task line asks for the GATES names step_names misses, not for those phases; the plan states an existing task holds them."
+    },
+    {
+     "id": "D8",
+     "summary": "the wording of adder_named_last and landing_step, and both idents' history, follow the change",
+     "class": "within",
+     "why": "The records are brought to what the code does; the plan states no rule is loosened."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T67 (a coordinator's arbiter batch leaves out the rounds a running page queue rules)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The reader of running queues moves to check_rounds so the ARBITER OWED line and the batch ask one test",
+     "class": "within",
+     "why": "The task line asks the same leaving-out of both the owed line and the batch; one shared test is how it is built and drops nothing asked."
+    },
+    {
+     "id": "D2",
+     "summary": "batch_triggers_in leaves out each round that test holds, where the asking tree is no pages tree; a pages tree's own batch is unchanged",
+     "class": "within",
+     "why": "The task line names the coordinator's batch only, and the queue is the one meant to rule its own rounds. The section does not say whether the test holds a row that names no queue on a page a running queue holds."
+    },
+    {
+     "id": "D3",
+     "summary": "Callers of batch_triggers_in follow: the bundle, the owed-together count, and make arbiter-ruled's refusal of a lone ruling",
+     "class": "within",
+     "why": "The same rule reaching each place that gathers rounds; it widens consistency and leaves nothing out."
+    },
+    {
+     "id": "D4",
+     "summary": "Exception: a trigger the caller names in TRIGGERS= stays in the coordinator's batch, itself alone, though a running queue is ruling it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line has the coordinator's batch leave out a live queue's round, with no case for a named one, and the section's own goal is one arbiter per round: the queue's while it runs, the coordinator's after. The exception lets a second arbiter rule a round the queue is ruling, the fault being fixed. Its ground is that a check of the coordinator's can be held by that round and the refusal names it; but by the section's own account that hold ends without the exception, when the queue rules the round or when the queue ends and the round is back in the batch. So the rule is awkward there, not impossible. As the refusal names the trigger, following it would lead straight to the double ruling. Bounding it to one round makes the harm smaller, not absent."
+    },
+    {
+     "id": "D5",
+     "summary": "No dispatch hold is changed and the owed line keeps its wording",
+     "class": "within",
+     "why": "The task line asks for neither; the owed line's leaving-out is already built by 735090ba09."
+    },
+    {
+     "id": "D6",
+     "summary": "The empty batch's message says that some rounds may be a running queue's",
+     "class": "within",
+     "why": "Tells the caller why the batch is empty; it follows from the leaving-out."
+    }
+   ],
+   "tasks": [
+    "T67"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T67 (a coordinator's arbiter batch leaves out the rounds a running page queue rules)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The running-queue reader moves to check_rounds so the owed line and the batch ask one test",
+     "class": "within",
+     "why": "The task line puts the same leave-out on both the ARBITER OWED line and BATCH=1; one shared test is how both keep it. The test goes by whether the page queue runs, which returns the round when that work ends, as the line asks."
+    },
+    {
+     "id": "D2",
+     "summary": "batch_triggers_in leaves out held rounds only where the asking tree is no pages tree; a pages tree's own batch is unchanged",
+     "class": "within",
+     "why": "The task line names the coordinator's batch; the queue must still be able to rule its own rounds."
+    },
+    {
+     "id": "D3",
+     "summary": "Every caller of batch_triggers_in follows: the bundle, the owed-together count, arbiter-ruled's refusal of a lone ruling",
+     "class": "within",
+     "why": "The same leave-out carried to the counts read from the batch, so none demands a round the batch will not give. Nothing asked is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "No exception for a trigger named in TRIGGERS=: it is left out too while its queue runs",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE exception is gone, and the test now asserts a named trigger is left out. This is the task line as written."
+    },
+    {
+     "id": "D5",
+     "summary": "A row naming no queue is left out while any queue of its feature runs",
+     "class": "within",
+     "why": "Every round the line says to leave out is left out. Where the row cannot say whose page it is, this errs toward the line's purpose, that no second arbiter rules a queue's round. A round that was not the queue's is deferred until the queue ends, not lost, and the owed line already uses the same test."
+    },
+    {
+     "id": "D6",
+     "summary": "make arbiter-bundle TRIGGER=, the bundle of a lone trigger, is unchanged",
+     "class": "within",
+     "why": "The task line names the ARBITER OWED line and BATCH=1 only, and the incident was a batch of twelve. The plan states the limit openly."
+    },
+    {
+     "id": "D7",
+     "summary": "No dispatch hold, owed line's wording unchanged, the empty batch's message says some rounds may be a running queue's",
+     "class": "within",
+     "why": "No hold or wording change was asked; the message only explains an empty result."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T72 (503 T43 held entries for a decision then unconverted; 522 T07 has converted it)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72-1",
+     "summary": "Both entries copied whole into the dated files, compared by script; the sources stay until 503 T73",
+     "class": "within",
+     "why": "The task's own act, his words whole; keeping the source until its own removal task loses none of them."
+    },
+    {
+     "id": "T72-2",
+     "summary": "The 2026-08-24 entry becomes a new rule, answered_question_cut, on the card, with its reason in why.md and entry in history.md; a specific reason to depart from the documents may still go to the GM",
+     "class": "within",
+     "why": "The task asks for the rule in its card, and the block says no rule stated it. Judged on the block's own account of the entry: the bundle does not carry the entry's text."
+    },
+    {
+     "id": "T72-3",
+     "summary": "escalation-check test 2 asks our documents and history, not the research record alone, and cites the rule",
+     "class": "within",
+     "why": "Makes the filter apply the rule as the block states it; it widens the test to the entry's reach and drops nothing."
+    },
+    {
+     "id": "T72-4",
+     "summary": "The 2026-09-12 entry adds no rule: review_filtered already states it, and history.md's first entry names the dated file",
+     "class": "within",
+     "why": "The task wants the rule in the card, and by the block's account it is there; a second copy is not asked for. The entry's text is not in the bundle."
+    },
+    {
+     "id": "T72-5",
+     "summary": "Pointers in research-doctrine/part-1.md and reviews/part-1.md name the dated files; the rulings-b.md lines say moved",
+     "class": "within",
+     "why": "Keeps references to the moved words good; narrows nothing."
+    },
+    {
+     "id": "T72-6",
+     "summary": "Worked after 522 T07 and before 503 T73, in one landing; green is both entries compared the same and make builder-checks",
+     "class": "within",
+     "why": "The task line's own condition is that the decision be converted first; the order and exits leave out no asked work."
+    }
    ]
   }
  ]

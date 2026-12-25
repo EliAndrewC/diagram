@@ -1,5 +1,17 @@
 # 517-money-furnishings-and-eating-out - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T01 [kind: docs/map] S1+C1, queue A: floor mats new and re-covered and how often, bedding, window paper (diagram#54 Q1, Q2) (D1, D2, D5-D7; FR-001, FR-003 to FR-012) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 517a-1 and 517a-2, the word half, on staging at 542b2c0683: a sword dojo's mats of 1841 and the Qing Board's mats (0517), window paper at Jiading and quilts hired in Sichuan (0518). Source-reader, quote-check and source-applicability run and mended; record-owed names no new unit of these but what is past its round cap and was not run: translation-check 0517, record-format 0518. Owed: the half of both searches by meaning, so every not-found stays provisional
+- [x] T02 [kind: docs/map] S2+C2, queue B: chests, umbrellas, straw sandals and clogs and how long sandals lasted (diagram#54 Q3, Q4) (D1, D3, D5-D7; FR-001, FR-003 to FR-012) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 517b-3 and 517b-4, the word half, on staging at 542b2c0683: clogs and an umbrella bought by Fukuzawa (0522, 0523), straw sandals of 1761, 1830, 1848 and 1866 and nine bundles in ten days to Konpira in 1812 (0523). Source-reader, quote-check and source-applicability run and mended. Past their round caps and not run: record-format 0522, translation-check 0522 and 0523, the last quote-check round of 0523. Owed: the half of both searches by meaning, so every not-found stays provisional
+- [x] T03 [kind: docs/map] S3+S4+C3, queue C: noodle shops and eating houses, ordinary restaurants, fine restaurants, a banquet with entertainers (diagram#55 Q1-Q4) (D1, D4-D7; FR-001, FR-003 to FR-011, FR-013) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0526, 0527 and 0535 to 0538 are on staging (d214f6350a and before), two check rounds and the arbiter's rulings in briefs/c3-checks.md; record-owed names no new unit but 0537's translations, past their cap; the reply is on diagram#55
 - [x] T04 [kind: docs/map] What of diagram#54 waited, after T01 and T02: each `WAITS ON:` line of queue A's and queue B's handoffs (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
@@ -7,3 +19,13 @@
 - [x] T05 [kind: docs/map] The reply on diagram#54, after T01, T02 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, sizes and kinds found and empty, how often a mat was re-covered and how long sandals lasted and what is still open, the canon beside (D1-D3, D5, D7; FR-001, FR-002, FR-006 to FR-012)
       research: rendering
       verify: DONE. the reply is on diagram#54: issuecomment-8009209255, 2026-12-23; taken in by gm-assistant (issuecomment-8009284019)
+- [x] T06 [kind: docs/map] What of diagram#55 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. each WAITS ON line of queue C written in at 8e9a296b62 and 595c3bdea2 (0259, 0262, 0526, 0527, 0535, 0537; nine write-ups); source-reader, quote-check, record-format, translation-check (0526, 0535) and source-applicability run once and their findings mended; units moved by those mends alone answered with a reason. Not run: translation-check on 0537, past its cap, the author read the page images; two registry lines wait for pages10's merge (qc-handoff-2.md)
+- [x] T07 [kind: docs/map] The reply on diagram#55, after T03 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, sizes and kinds found and empty, what came with a meal, what made a fine house dear, how the entertainers were paid, and what is still open, the canon beside (D1, D4, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
+      research: rendering
+      verify: DONE. the reply is on diagram#55: issuecomment-8024661796, 2026-12-24; taken in by gm-assistant (issuecomment-8024718026), a follow-up at issuecomment-8045334777; what T06 added is drafted for the coordinating session to post
+- [x] T08 [kind: docs/map] The close, once the three queues, T04 and T06 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=517 reports nothing missing (D1, D7; FR-005)
+      research: rendering
+      verify: DONE. on staging at d52e13f9c9: impl-check F=517 reports nothing missing, 14 lines in implementation-check.md; 517c-1 and 517c-2 read by word (0526, 0535), 517d-3 and 517d-4 earlier the same day; why none was run by meaning is in briefs/launch.md. Past their round cap and not run: record-format 0526, 0535; translation-check 0526; the last quote-check of 0526

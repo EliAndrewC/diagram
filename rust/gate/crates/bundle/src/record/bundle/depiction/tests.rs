@@ -6,7 +6,7 @@ use serde_json::json;
 
 use super::*;
 use crate::record::bundle::modal::{bundle, Ask};
-use crate::record::bundle::tests::scratch;
+use crate::record::bundle::tests::held as scratch;
 use crate::record::bundle::Run;
 use crate::record::testkit::{commit, git, put, WELL};
 
@@ -268,6 +268,6 @@ fn the_rare_paths_of_a_depiction_bundle() {
     };
     assert!(drawing_candidates(&root, &fresh).unwrap().is_empty());
     let bare = crate::checks::scratch("depiction-nocommit");
-    git(&bare, &["init", "-q"]);
+    crate::record::testkit::git_held(&bare);
     assert!(drawing_candidates(&bare, &fresh).unwrap().is_empty());
 }

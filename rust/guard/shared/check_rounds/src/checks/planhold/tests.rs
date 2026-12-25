@@ -836,3 +836,50 @@ fn a_held_section_of_a_moved_feature_is_written_back_where_it_stands() {
     assert!(msg.contains(at), "{msg}");
     assert_eq!(std::fs::read_to_string(&plan).unwrap(), PLAN);
 }
+
+// One call that changes the held text of two reviews has both written back and both named, and nothing is left for a later call's end to
+// find. Would catch a restore that stops at the first hold it wrote back, the second section left changed and unnamed.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
+#[test]
+fn one_call_that_changed_two_held_sections_has_both_written_back() {
+    let root = l7r_base::tempdir::TempDir::new("planhold-two");
+    feature(&root);
+    let plan = root.join("specs/900-a/plan.md");
+    let mut state =
+        json!({"plan_holds": {"h1": running("T01", &[], 900.0), "h2": running("T02", &[], 900.0)}});
+    snapshot(&mut state, Some(&root), 1000.0);
+    let both = PLAN
+        .replace("held body", "CHANGED body")
+        .replace("other text", "CHANGED text");
+    std::fs::write(&plan, both).unwrap();
+    let msg = restore(&mut state, Some(&root), "call");
+    assert_eq!(std::fs::read_to_string(&plan).unwrap(), PLAN);
+    let named = msg.contains("T01's section of") && msg.contains("T02's section of");
+    assert!(named && msg.lines().count() == 2, "{msg}");
+    assert_eq!(restore(&mut state, Some(&root), "later"), "");
+}
+
+// The first held section's heading is gone and the second is changed: the first is named as not written back, the second is written back,
+// and neither is named again. A text kept under the call's own id and its tree's both, of one hold, is answered once.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
+#[test]
+fn a_held_section_gone_does_not_keep_the_next_from_its_write_back() {
+    let root = l7r_base::tempdir::TempDir::new("planhold-gone-two");
+    feature(&root);
+    let plan = root.join("specs/900-a/plan.md");
+    let mut state =
+        json!({"plan_holds": {"h1": running("T01", &[], 900.0), "h2": running("T02", &[], 900.0)}});
+    snapshot(&mut state, Some(&root), 1000.0);
+    let kept = state["plan_snaps"][tree_key(&root)].clone();
+    state["plan_snaps"]["call"] = kept;
+    let gone = PLAN.replace(
+        "## T01 the bath\n\nheld body of the section stands here\n\n",
+        "",
+    );
+    std::fs::write(&plan, gone.replace("other text", "CHANGED text")).unwrap();
+    let msg = restore(&mut state, Some(&root), "call");
+    assert_eq!(std::fs::read_to_string(&plan).unwrap(), gone);
+    let named = msg.contains("T01's section of") && msg.contains("T02's section of");
+    assert!(named && msg.lines().count() == 2, "{msg}");
+    assert_eq!(restore(&mut state, Some(&root), "later"), "");
+}

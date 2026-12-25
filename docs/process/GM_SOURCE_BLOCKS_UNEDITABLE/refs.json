@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/guard/shared/base/src/escape/edit.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/written.rs",
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
@@ -70,6 +74,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",
     "docs/records/review-ledger/2026-12-108.md",
+    "rust/guard/shared/base/src/escape/edit.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",
     "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
     "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs"
@@ -114,6 +119,10 @@
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
       "name": "496 T33"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "519 T63"
     },
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
@@ -168,6 +177,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape/edit.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/written.rs",

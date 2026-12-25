@@ -40,6 +40,8 @@ use l7r_base::names::own;
 use l7r_lane_facts::runner::OPEN_FIELD;
 use serde_json::Value;
 
+pub mod built;
+pub mod follow;
 pub mod kept;
 pub mod promotion;
 pub mod tail;
@@ -57,7 +59,8 @@ pub fn lines_of(file: &Path) -> Vec<Value> {
 
 // [`lines_of`] over only the lines of `file` whose text holds one of `tokens`. The caller names a superset of what it reads, a quoted key
 // or value its readers match, so every line it could read is parsed, and the rest cost a substring search alone. A token is matched as
-// written; no spacing or escape can hide a quoted key that `serde_json` writes, and an extra line kept costs only its parse.
+// written; no spacing or escape can hide a quoted key that `serde_json` writes, and an extra line kept costs only its parse. A hand-in's
+// `done` line comes without its `built_on`, as from the kept rows. The file is read a step at a time and its text never held whole.
 #[must_use]
 pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
     #[cfg(any(test, feature = "test-env"))]
@@ -65,35 +68,17 @@ pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
     if let Some(kept) = tail::lines_holding(file, tokens) {
         return kept;
     }
-    parse_lines(&kept_lines(
-        &std::fs::read_to_string(file).unwrap_or_default(),
-        tokens,
-    ))
-}
-
-// The lines of `text` holding one of `tokens`, in order. For speed each token is searched over the whole text at once, and not a line at a
-// time, and its finds are mapped to their lines.
-fn kept_lines(text: &str, tokens: &[&str]) -> String {
-    let bytes = text.as_bytes();
-    // each line's end, one past its `\n` (the last line's the text's end)
-    let mut ends: Vec<usize> = memchr::memchr_iter(b'\n', bytes).map(|i| i + 1).collect();
-    if ends.last() != Some(&bytes.len()) {
-        ends.push(bytes.len());
-    }
-    let mut keep = vec![false; ends.len()];
-    for t in tokens {
-        for at in memchr::memmem::find_iter(bytes, t) {
-            keep[ends.partition_point(|e| *e <= at)] = true;
-        }
-    }
-    let mut out = String::new();
-    let mut start = 0;
-    for (end, kept) in ends.into_iter().zip(keep) {
-        if kept {
-            out.push_str(&text[start..end]);
-        }
-        start = end;
-    }
+    let mut out = Vec::new();
+    let mut take = |line: &str| {
+        let kept = tail::holds(line.as_bytes(), tokens).then(|| tail::object(line));
+        out.extend(kept.flatten().map(|(v, _)| v));
+    };
+    let last = follow::Mark::default().follow(file, &mut |l| take(l.unwrap_or_default()));
+    // no text, no lines: a missing file, or one that is no UTF-8
+    let Some(last) = last else {
+        return Vec::new();
+    };
+    take(&last);
     out
 }
 
@@ -109,18 +94,24 @@ const MOST_PARTS: usize = 8;
 // their order are those of one thread; a part whose thread cannot start is parsed on the caller's.
 #[must_use]
 pub fn parse_lines(text: &str) -> Vec<Value> {
-    let parts = parts(text, PART_BYTES, MOST_PARTS);
-    if parts.len() < 2 {
-        return objects(text);
-    }
-    on_threads(&parts, objects, std::thread::Builder::new)
+    parse_by(text, objects)
 }
 
-// A part's lines, each line's object in order: [`parse_lines`]' parse of one part.
+// [`parse_lines`] by the parse `each` of a part.
+fn parse_by(text: &str, each: fn(&str) -> Vec<Value>) -> Vec<Value> {
+    let parts = parts(text, PART_BYTES, MOST_PARTS);
+    if parts.len() < 2 {
+        return each(text);
+    }
+    on_threads(&parts, each, std::thread::Builder::new)
+}
+
+// A part's lines, each line's object in order and at its own size ([`tail::exact`]): [`parse_lines`]' parse of one part.
 fn objects(part: &str) -> Vec<Value> {
     part.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(Value::is_object)
+        .map(tail::exact)
         .collect()
 }
 
@@ -565,29 +556,49 @@ pub fn state_of(lines: &[Value]) -> BatchState {
 // Every batch of the log in the order formed, each with its lines (those carrying its id, from its `batch` line on) and state.
 #[must_use]
 pub fn batches(log: &[Value]) -> Vec<Batch> {
+    let mut out = gathered(log);
+    for (b, lines) in &mut out {
+        b.lines = lines.iter().map(|l| (*l).clone()).collect();
+        // The state is read once a batch from all its lines, not once a line: it depends on the lines alone, so the result is the same,
+        // and the logs are long.
+        b.state = state_of(&b.lines);
+    }
+    out.into_iter().map(|(b, _)| b).collect()
+}
+
+// [`batches`] with no batch's lines: for a reader that asks only what each holds and its state, since the lines are copies of half the
+// log.
+#[must_use]
+pub fn batch_states(log: &[Value]) -> Vec<Batch> {
+    let mut out = gathered(log);
+    for (b, lines) in &mut out {
+        let own: Vec<Value> = lines.iter().map(|l| (*l).clone()).collect();
+        b.state = state_of(&own);
+    }
+    out.into_iter().map(|(b, _)| b).collect()
+}
+
+// Each batch of `log` in the order formed, with its lines, its state not read yet.
+fn gathered(log: &[Value]) -> Vec<(Batch, Vec<&Value>)> {
     #[cfg(any(test, feature = "test-env"))]
     FORMED.set(FORMED.get() + 1);
-    let mut out: Vec<Batch> = Vec::new();
+    let mut out: Vec<(Batch, Vec<&Value>)> = Vec::new();
     for line in log {
         let Some(id) = line["batch"].as_str() else {
             continue;
         };
         if line["event"] == "batch" {
-            out.push(Batch {
+            let batch = Batch {
                 id: id.to_owned(),
                 changes: listed(line, "changes").map(str::to_owned).collect(),
                 lines: Vec::new(),
                 state: BatchState::Carrying,
-            });
+            };
+            out.push((batch, Vec::new()));
         }
-        if let Some(b) = out.iter_mut().rev().find(|b| b.id == id) {
-            b.lines.push(line.clone());
+        if let Some((_, lines)) = out.iter_mut().rev().find(|(b, _)| b.id == id) {
+            lines.push(line);
         }
-    }
-    // The state is read once a batch from all its lines, not once a line: it depends on the lines alone, so the result is the same, and the
-    // logs are long.
-    for b in &mut out {
-        b.state = state_of(&b.lines);
     }
     out
 }

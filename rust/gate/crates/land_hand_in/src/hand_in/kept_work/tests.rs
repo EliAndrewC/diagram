@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{holds, pool};
 use super::super::{none as clear, run, Asked};
-use super::WORK;
+use super::{snapshot_by, snapshot_of, WORK};
 
 const T01: &str = "refs/l7r/hand-in-work/9001-T01";
 
@@ -39,6 +39,32 @@ fn a_refused_hand_in_s_work_is_a_commit_with_the_last_edits_and_a_landed_one_s_i
     );
     assert_eq!(hand(&clear).code, 0);
     assert!(!holds(&root, WORK));
+}
+
+// The work at a few paths alone is the tree git writes of the whole work, where nothing else changed: an edit, a file gone and a new one of
+// a directory named. A path git refuses to add is answered by the whole.
+#[test]
+fn the_work_written_from_its_paths_alone_is_the_whole_works_tree() {
+    let (dir, _root, tree) = pool("hand-in-snapshot");
+    put(&tree, "rust/a/one.rs", "fn one() {}\n");
+    put(&tree, "rust/a/gone.rs", "fn gone() {}\n");
+    put(&tree, "rust/b.rs", "fn b() {}\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-q", "-m", "base"]);
+    let from = git(&tree, &["rev-parse", "HEAD"]);
+    put(&tree, "rust/a/one.rs", "fn two() {}\n");
+    put(&tree, "rust/a/new.rs", "fn new() {}\n");
+    std::fs::remove_file(tree.join("rust/a/gone.rs")).unwrap();
+    let index = dir.join("index");
+    let whole = snapshot_by(&tree, &index).unwrap();
+    let of = |paths: &[&str]| {
+        let paths: Vec<String> = paths.iter().map(|p| (*p).to_owned()).collect();
+        snapshot_of(&tree, &index, &from, &paths).unwrap()
+    };
+    assert_eq!(of(&["rust/a"]), whole);
+    assert_eq!(of(&["rust/a", "rust/none.rs"]), whole);
+    assert_ne!(of(&["rust/a/one.rs"]), whole);
+    assert!(!index.exists());
 }
 
 // A git that cannot write the commit refuses the hand-in before anything of the tree has moved.

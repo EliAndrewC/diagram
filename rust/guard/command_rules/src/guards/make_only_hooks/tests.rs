@@ -14,6 +14,7 @@ use l7r_hooks::protocol::{Answer, Event};
 const MAKEFILE: &str = "pack-audit: ## x\n\t@$(RUN).tools.pack_audit $(ARGS)\n# note\nci-status:\n\t$(RUN).ci status $(if $(ROUTE),--route,)\nengine-key:\n\t$(RUN).ci engine-key $(or $(REF),HEAD)\nswitches:\n\t$(SWITCH) show\nmulti:\n\t$(RUN).x a\n\t$(RUN).x b\nnot-run:\n\t@echo hi\nexp: export X=1\n\tignored\nVAR = 1\n\tstray\nci-status:\n\t\n";
 
 mod forms;
+mod programs;
 
 fn v(cmd: &str) -> String {
     classify(cmd)
@@ -351,9 +352,10 @@ fn the_guard_file_refusal_says_its_route_once() {
     for kept in [
         "BLOCKED: a GUARD FILE written from a shell command.",
         "make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool",
-        "<command>  # GUARD_EDIT_OK: <reason>",
-        "a marker INSIDE the text written does not count",
-        "`make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`)",
+        "<command>  # GUARD_EDIT_OK: <reason, 2+ words>",
+        "a marker INSIDE the text written does not count. The root Makefile takes the first alone.",
+        "docs/settings/work-budget.json takes the comment alone, and never for a figure",
+        "`make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)",
     ] {
         assert!(refused(&got, kept), "{kept}: {got:?}");
     }
@@ -404,12 +406,12 @@ fn the_rewrites_and_the_escape() {
         matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(n)] if v["command"] == "make ci-status" && n.contains("`python3 -m l7r.diagram.ci` was rewritten to `make ci-status`"))
     );
     assert!(run(
-        "sed -i s/a/b/ Makefile # GUARD_EDIT_OK: it fired on correct work",
+        "sed -i s/a/b/ scripts/x-hooks.sh # GUARD_EDIT_OK: it fired on correct work",
         &d
     )
     .is_empty());
     assert!(refused(
-        &run("sed -i s/a/b/ Makefile # GUARD_EDIT_OK", &d),
+        &run("sed -i s/a/b/ scripts/x-hooks.sh # GUARD_EDIT_OK", &d),
         "with no reason"
     ));
     let e = Event {
@@ -422,6 +424,53 @@ fn the_rewrites_and_the_escape() {
         input: json!({}),
     };
     assert!(decide(&none, &Session::from_input(&none.input)).is_empty());
+}
+
+// The root Makefile's shell write is refused whatever comment ends the command, in each form the guard can place; a Makefile below the
+// root, another guard file, a read, a copy in scratch and a write it cannot place still pass on the comment.
+#[test]
+fn no_comment_passes_a_shell_write_of_the_root_makefile() {
+    // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
+    let d = world("root-makefile");
+    l7r_base::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
+    std::fs::create_dir_all(d.join("sub")).unwrap();
+    std::fs::write(d.join("w.py"), "open('Makefile', 'w').write('x')\n").unwrap();
+    let full = d.join("Makefile").display().to_string();
+    for cmd in [
+        "sed -i s/a/b/ Makefile".to_owned(),
+        "cd sub && printf x >> ../Makefile".to_owned(),
+        format!("cp /tmp/x {full}"),
+        "python3 -c \"open('Makefile','w').write('x')\"".to_owned(),
+        "python3 w.py".to_owned(),
+        "bash -c 'sed -i s/a/b/ Makefile'".to_owned(),
+        "perl -e 'open(F, \">\", \"Makefile\")'".to_owned(),
+        "for f in a.py Makefile; do sed -i s/a/b/ $f; done".to_owned(),
+    ] {
+        for comment in ["# GUARD_EDIT_OK: a reason here", "# GUARD_EDIT_OK"] {
+            let got = run(&format!("{cmd} {comment}"), &d);
+            let said = refused(&got, "a shell write of the root Makefile");
+            assert!(said, "{cmd} {comment}: {got:?}");
+        }
+    }
+    // a comment that is no escape does not hide the write
+    let noted = run("cp /tmp/x Makefile # a note", &d);
+    assert!(refused(&noted, "a GUARD FILE written"), "{noted:?}");
+    for cmd in [
+        "sed -i s/a/b/ sub/Makefile",
+        "sed -i s/a/b/ docs/settings/work-budget.json",
+        "sed -i s/a/b/ scripts/x-hooks.sh",
+        "grep -n x Makefile",
+        "chmod 644 Makefile",
+        "cp Makefile /tmp/522-copy/Makefile",
+        "sed -i s/a/b/ $F/Makefile",
+        "python3 a.py",
+        "bash -c 'ls Makefile'",
+        "python3 -c \"t = open('Makefile').read(); open('out.txt', 'w').write(t)\"",
+        "perl -e 'print 1' Makefile",
+    ] {
+        let got = run(&format!("{cmd} # GUARD_EDIT_OK: a reason here"), &d);
+        assert!(got.is_empty(), "{cmd}: {got:?}");
+    }
 }
 
 #[test]
@@ -448,7 +497,7 @@ fn an_escape_is_recorded_with_its_reason() {
     l7r_base::env::set("GUARD_LOG_DIR", &*log);
     let why = "it fired on correct work";
     assert!(run(
-        &format!("sed -i s/a/b/ Makefile # GUARD_EDIT_OK: {why}"),
+        &format!("sed -i s/a/b/ scripts/x-hooks.sh # GUARD_EDIT_OK: {why}"),
         &d
     )
     .is_empty());
@@ -973,4 +1022,42 @@ fn the_mask_blanks_a_heredoc_at_its_length() {
     let doc = "<<'EOF'\npython3 -m x\nEOF";
     let masked = super::masked(&format!("cat {doc}\nls"));
     assert_eq!(masked, format!("cat {}\nls", " ".repeat(doc.len())));
+}
+
+// Every pattern here on the command position is built as one engine: a boundary or a lookaround in it makes it over a hundred, at every
+// hook call that reaches it. What such a boundary said is still read: a longer word is another word, and the doubled variable is found
+// after `$(MAKE)` as after make.
+#[test]
+fn the_patterns_on_a_command_position_are_whole_and_still_end_at_a_word() {
+    for pattern in [
+        &super::FOREIGN,
+        &super::ENTRY_MODULE,
+        &super::CARGO,
+        &super::RUSTFMT,
+        &super::BINARY,
+        &super::MAKE_ARGS,
+        &super::AT_MAKE,
+        &super::AT_OVERRIDE,
+    ] {
+        let text = pattern.as_str();
+        assert!(l7r_base::regex::whole(text), "{text}");
+    }
+    for (cmd, want) in [
+        ("cargo tests", "ok"),
+        ("cargo test;ls", "bare-cargo"),
+        ("rustfmt.sh a.rs", "ok"),
+        ("ls a.rs | xargs -r rustfmt", "bare-rustfmt"),
+        ("myxargs rustfmt", "ok"),
+        ("tool/l7r-guard.sh x", "ok"),
+        ("tool/l7r-guard", "bare-binary"),
+        ("b=x/l7r-guard c=y/l7r-gate; $c", "bare-binary"),
+        ("b=x/l7r-guard; $bc", "ok"),
+        ("make;make a Q=1 Q=2", "make-dup-var:Q"),
+        ("make a Q=1;make b Q=2", "ok"),
+        ("makes a Q=1 Q=2", "ok"),
+        ("make a; $(MAKE)b Q=1 Q=2", "make-dup-var:Q"),
+        ("maker REF_OK=1", "ok"),
+    ] {
+        assert_eq!(v(cmd), want, "{cmd}");
+    }
 }

@@ -1,34 +1,27 @@
 // The queue's loop end to end over a scratch tree of the develop branch layout, its agent step a stand-in `claude` on the queue's `PATH`
-// (a shell script that logs its call and does what the files in its directory name: continue, fail once, fail always, or go quiet until
-// the watch ends it): a continuation, a retry, a `then` step's plan, a refusal that stops the queue, a stall resumed to its cap, the
-// retries run out, and every error that ends the queue without `ALL DONE`. No real session starts.
+// (a shell script that logs its call and does what the files in its directory name: continue, fail once or fail with words): a
+// continuation, a retry, a `then` step's plan, a refusal that stops the queue, and every error that ends the queue without `ALL DONE`.
+// A stall resumed to its cap and the retries run out, which run a session many times, hand in the session's run itself. No real session
+// starts.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::process::{Command, ExitStatus};
 
 use serde_json::{json, Value};
 
 use super::super::tests::{checkout, ctx, executable, put, tree, unset_var, write_brief};
 use super::super::watch::Times;
 use super::super::{plan, Ctx};
-use super::{dispatcher, end_gate, headless_env, ledger_rows, session_env, work, Run};
+use super::{
+    dispatcher, end_gate, headless_env, ledger_rows, rows_committed, session_env, to_its_end, work,
+    Run,
+};
 use crate::escape_log;
 
 const STUB: &str = r#"#!/bin/sh
 echo "$L7R_PAGE_SESSION|${L7R_KEY_CAP:-}|${L7R_FEATURE_DIRECTORY:-}|$L7R_DISPATCHER|${TMUX:-}|$1 $2" >> "$STUB/calls"
-if [ -f "$STUB/stall" ]; then
-  # its process entry goes when it does, as a real /proc's would: a stalled session's entry outlived it, so the watch of the next one
-  # found the dead pid before the next stub had written its own, ended nothing, and that session slept its 30 s out to rc=0 - the
-  # test's failure under load (feature 449 T160, observed 2026-11-17); the TERM is raised again so the session still ends by it. The
-  # trap is set BEFORE the entry is written: a watch that ends a session at its first check can signal it the moment the entry is
-  # there (feature 449 T167)
-  trap 'rm -rf "$STUB/proc/$$"; kill $! 2>/dev/null; trap - TERM; kill -TERM $$' TERM
-  rm -rf "$STUB/proc"; mkdir -p "$STUB/proc/$$"
-  printf 'claude\0--session-id\0%s\0' "$L7R_PAGE_SESSION" > "$STUB/proc/$$/cmdline"
-  sleep 30 & wait $!
-fi
 if [ -f "$STUB/fail-with" ]; then cat "$STUB/fail-with" >&2; exit 1; fi
-if [ -f "$STUB/fail-always" ]; then echo '{"is_error": true}'; exit 0; fi
 case "$*" in *continue.md*) if [ -f "$STUB/fail-once" ]; then rm "$STUB/fail-once"; echo 'limit reached' >&2; exit 1; fi;; esac
 if [ -f "$STUB/continue" ]; then mv "$STUB/continue" "$L7R_CONTINUE"; fi
 echo '{"subtype": "success"}'
@@ -160,6 +153,7 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
         proc: w.stub.join("proc"),
         times: quick(),
         gate: w.stub.join("bin/l7r-gate"),
+        session: &to_its_end,
     };
     let log = w.common.join("page-sessions/run-x.log");
     work(&run, queue, &log.to_string_lossy()).unwrap();
@@ -232,7 +226,6 @@ fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
     let c = ctx(&w.root, &esc);
     let b = format!("{}/c.md", w.root);
     put(Path::new(&b), "<!-- page-load: kind=check -->");
-    put(&w.stub.join("stall"), "");
     let queue = queue_of(&c, std::slice::from_ref(&b));
     let sid = queue[0]["sid"].as_str().unwrap().to_owned();
     let projects = super::super::watch::projects_dir(&w.root, &w.home);
@@ -243,6 +236,21 @@ fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
             json!({"type": "queue-operation", "operation": "enqueue", "content": "<task-notification>r</task-notification>"})
         ),
     );
+    // each session is a `sleep` the watch must end, named in the test's `/proc` as its `claude`; its entry goes before the next session's
+    // watch starts, or that watch would find the dead one and end nothing
+    let asked = std::cell::RefCell::new(Vec::new());
+    let session = |cmd: &mut Command| {
+        asked.borrow_mut().push(format!("{:?}", cmd.get_args()));
+        let mut child = Command::new("sleep").arg("30").spawn()?;
+        let entry = w.stub.join("proc").join(child.id().to_string());
+        put(
+            &entry.join("cmdline"),
+            &format!("claude\0--session-id\0{sid}\0"),
+        );
+        let ended = child.wait();
+        std::fs::remove_dir_all(entry)?;
+        ended
+    };
     let run = Run {
         ctx: &c,
         environ: environ(&w, &stub_path(&w)),
@@ -250,6 +258,7 @@ fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
         proc: w.stub.join("proc"),
         times: quick(),
         gate: w.stub.join("bin/l7r-gate"),
+        session: &session,
     };
     let log = Path::new(&w.root).join("run.log");
     work(&run, queue, &log.to_string_lossy()).unwrap();
@@ -262,8 +271,9 @@ fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
         "stalled <0> - idle 0 min, resumed 8 times already; moving on"
     );
     assert_eq!(lines[10], "ended <0> rc=-15");
-    let calls = std::fs::read_to_string(w.stub.join("calls")).unwrap();
-    assert!(calls.lines().nth(1).unwrap().contains("returned.md"));
+    let asked = asked.borrow();
+    assert_eq!(asked.len(), 9);
+    assert!(asked[1].contains("returned.md"), "{asked:?}");
 }
 
 // Asserts HEADLESS_SESSION_RESUMED.failure_resumed.
@@ -278,8 +288,15 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
     let c = ctx(&w.root, &esc);
     let b = format!("{}/c.md", w.root);
     put(Path::new(&b), "<!-- page-load: kind=check -->");
-    put(&w.stub.join("fail-always"), "");
     let queue = queue_of(&c, std::slice::from_ref(&b));
+    // each session ends 0 and says it failed, no process started
+    let said = Path::new(queue[0]["log"].as_str().unwrap()).join("result.json");
+    let asked = std::cell::Cell::new(0);
+    let session = |_: &mut Command| {
+        asked.set(asked.get() + 1);
+        put(&said, "{\"is_error\": true}\n");
+        Ok(ExitStatus::default())
+    };
     let run = Run {
         ctx: &c,
         environ: environ(&w, &stub_path(&w)),
@@ -287,6 +304,7 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
         proc: w.stub.join("proc"),
         times: quick(),
         gate: w.stub.join("bin/l7r-gate"),
+        session: &session,
     };
     let log = Path::new(&w.root).join("run.log");
     work(&run, queue, &log.to_string_lossy()).unwrap();
@@ -297,6 +315,7 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
         1
     );
     assert_eq!(text.matches(" - waiting 0 min ").count(), 44);
+    assert_eq!(asked.get(), 45);
     assert!(text.ends_with(
         "ended <0> rc=0\nruled rc=0: ruled: stub\nfiled rc=0: file-staged: stub filed\nALL DONE\n"
     ));
@@ -340,6 +359,7 @@ fn a_reset_past_the_bound_stops_the_queue_naming_it() {
         proc: w.stub.join("proc"),
         times: quick(),
         gate: w.stub.join("bin/l7r-gate"),
+        session: &to_its_end,
     };
     let log = Path::new(&w.root).join("run.log");
     work(&run, queue, &log.to_string_lossy()).unwrap();
@@ -389,6 +409,7 @@ fn a_raise_ends_the_queue_without_all_done() {
         proc: w.stub.join("proc"),
         times: quick(),
         gate: w.stub.join("bin/l7r-gate"),
+        session: &to_its_end,
     };
     let run = run_with(&stub_path(&w));
     let log = root.join("run.log");
@@ -500,6 +521,7 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
         proc: PathBuf::from("/proc"),
         times: quick(),
         gate: PathBuf::from("/bin/true"),
+        session: &to_its_end,
     };
     ledger_rows(
         &run,
@@ -524,6 +546,48 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     assert!(!Path::new(&bare).join("docs/records/review-ledger").exists());
 }
 
+// Catches a tree filed and still counted as unfiled, for the ledger's rows written into it after its session's last commit.
+#[test]
+fn the_ledger_s_rows_are_committed_and_nothing_else_is() {
+    let d = l7r_gate_core::ci::fixtures::scratch("work-rows");
+    let root = std::fs::canonicalize(&*d).unwrap();
+    let git = |args: &[&str]| {
+        let out = Command::new("git").arg("-C").arg(&root).args(args).output();
+        String::from_utf8(out.unwrap().stdout).unwrap()
+    };
+    git(&["init", "-q"]);
+    git(&["config", "user.name", "t"]);
+    git(&["config", "user.email", "t@t"]);
+    put(&root.join("page.html"), "one");
+    git(&["add", "."]);
+    git(&["commit", "-q", "-m", "a page"]);
+    let at = root.to_string_lossy().into_owned();
+    let esc = escape_log::Env {
+        var: &unset_var,
+        cwd: root.clone(),
+        command: String::new(),
+    };
+    let c = ctx(&at, &esc);
+    let run = Run {
+        ctx: &c,
+        environ: vec![("PATH".to_owned(), "/usr/bin:/bin".to_owned())],
+        home: at.clone(),
+        proc: PathBuf::from("/proc"),
+        times: quick(),
+        gate: PathBuf::from("/bin/true"),
+        session: &to_its_end,
+    };
+    // no rows: no commit
+    rows_committed(&run);
+    assert_eq!(git(&["rev-list", "--count", "HEAD"]), "1\n");
+    // rows in a file made for them, beside a page left changed
+    put(&root.join("docs/records/review-ledger/2026-12.md"), "| a |");
+    put(&root.join("page.html"), "two");
+    rows_committed(&run);
+    assert_eq!(git(&["status", "--porcelain"]), " M page.html\n");
+    assert_eq!(git(&["rev-list", "--count", "HEAD"]), "2\n");
+}
+
 // The queue's end files its tree onto `staging` - the gate's `land --file-pages` run in the tree once the last session has ended, before
 // `ALL DONE`, its words on one line of the run log - so a queue's commits never sit in the pages tree alone. A filing that fails, or a
 // gate that cannot start, is said and the queue still ends.
@@ -546,6 +610,7 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
         proc: w.stub.join("proc"),
         times: quick(),
         gate: w.stub.join("bin/l7r-gate"),
+        session: &to_its_end,
     };
     let log = Path::new(&w.root).join("run.log");
     let at = log.to_string_lossy().into_owned();
@@ -680,6 +745,7 @@ fn the_queue_is_marked_running_from_its_start_to_its_end() {
         proc: w.stub.join("proc"),
         times: quick(),
         gate: w.stub.join("bin/l7r-gate"),
+        session: &to_its_end,
     };
     let at = Path::new(&w.root)
         .join("run.log")

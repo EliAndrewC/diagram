@@ -27,7 +27,7 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> l7r_base::tempdir::TempDir {
     for (rel, text) in files {
         put(&root, rel, text);
     }
-    git(&root, &["init", "-q"]);
+    l7r_gate_core::record::testkit::git_held(&root);
     git(&root, &["add", "-A"]);
     root
 }
@@ -35,18 +35,23 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> l7r_base::tempdir::TempDir {
 const A: &str = "research/questions/0001-a.html";
 const B: &str = "research/questions/0002-b.html";
 
-// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable.
-#[test]
-fn the_selftest_passes_and_a_failure_is_exit_1() {
-    let ok = cli(&words(&["--selftest"]));
-    assert_eq!(ok.stderr, "");
-    assert_eq!(
-        (ok.stdout.as_str(), ok.code),
-        ("fragment-move selftest ok\n", 0)
-    );
-    let failed = selftest_reply(ensure(false, "a check"));
-    assert_eq!(failed.code, 1);
-    assert!(failed.stderr.contains("selftest failed: a check"));
+// On the real git: `--selftest` makes its own repository, as an operator runs it.
+mod e2e {
+    use super::*;
+
+    // Asserts RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable.
+    #[test]
+    fn the_selftest_passes_and_a_failure_is_exit_1() {
+        let ok = cli(&words(&["--selftest"]));
+        assert_eq!(ok.stderr, "");
+        assert_eq!(
+            (ok.stdout.as_str(), ok.code),
+            ("fragment-move selftest ok\n", 0)
+        );
+        let failed = selftest_reply(ensure(false, "a check"));
+        assert_eq!(failed.code, 1);
+        assert!(failed.stderr.contains("selftest failed: a check"));
+    }
 }
 
 // Asserts RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable.

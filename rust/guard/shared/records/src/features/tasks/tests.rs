@@ -257,6 +257,53 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     assert_eq!(super::TextsAt::new(&root, "no-such-rev").get("12"), "");
 }
 
+// Would catch: every feature's texts asked of one git, whose whole reply then stands in memory beside the bodies read of it.
+#[test]
+fn a_long_batch_is_asked_a_part_at_a_time_and_reads_every_name() {
+    use std::os::unix::process::ExitStatusExt as _;
+    let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let seen = std::rc::Rc::clone(&asked);
+    let was = l7r_base::spawn::answering(Some(std::rc::Rc::new(
+        move |_: &std::process::Command, ask: &str| {
+            seen.borrow_mut().push(ask.lines().count());
+            let reply = ask.lines().map(|n| format!("1111 blob {}\n{n}\n", n.len()));
+            Some(std::process::Output {
+                status: std::process::ExitStatus::from_raw(0),
+                stdout: reply.collect::<String>().into_bytes(),
+                stderr: Vec::new(),
+            })
+        },
+    )));
+    let rels: Vec<String> = (0..=2 * ASKED_AT_ONCE).map(|n| format!("f{n}")).collect();
+    let rels: Vec<&str> = rels.iter().map(String::as_str).collect();
+    let mut out = std::collections::HashMap::new();
+    batch(Path::new("/"), &mut out, &rels, &|r| format!("r:{r}"));
+    batch(Path::new("/"), &mut out, &[], &str::to_owned);
+    l7r_base::spawn::answering(was);
+    assert_eq!(*asked.borrow(), [ASKED_AT_ONCE, ASKED_AT_ONCE, 1]);
+    assert!(rels
+        .iter()
+        .all(|r| out[*r].as_deref() == Some(&*format!("r:{r}"))));
+}
+
+// Would catch: a part git failed on read as files that stand empty.
+#[test]
+fn a_part_git_fails_on_reads_as_files_that_are_not_there() {
+    use std::os::unix::process::ExitStatusExt as _;
+    let was = l7r_base::spawn::answering(Some(std::rc::Rc::new(
+        |_: &std::process::Command, _: &str| {
+            Some(std::process::Output {
+                status: std::process::ExitStatus::from_raw(128 << 8),
+                stdout: Vec::new(),
+                stderr: Vec::new(),
+            })
+        },
+    )));
+    let got = blobs(Path::new("/"), "main", "elsewhere", &["a.md"]);
+    l7r_base::spawn::answering(was);
+    assert_eq!(got["a.md"], None);
+}
+
 #[test]
 fn parse_batch_keeps_blobs_skips_missing_and_stops_where_the_reply_is_cut_short() {
     let rels = ["a.md", "gone.md", "tree", "b.md", "c.md"];

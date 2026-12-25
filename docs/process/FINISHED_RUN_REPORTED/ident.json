@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/finished_run_hooks.rs says the tree's last finished run at a prompt and at a Stop, and marks it told"
+      "what": "rust/guard/run_state/src/guards/finished_run_hooks.rs says the tree's last finished run at a prompt and at a Stop, there as added context or in its own refusal, and marks it told where the line reaches the session"
     },
     {
       "kind": "tool",

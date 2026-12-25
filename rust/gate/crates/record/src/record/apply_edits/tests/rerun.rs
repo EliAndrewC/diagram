@@ -19,7 +19,7 @@ fn rerun_on(
     check: &str,
     subject: &str,
 ) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
-    let root = l7r_gate_core::record::testkit::record(tag);
+    let root = l7r_gate_core::record::testkit::held(tag);
     l7r_gate_core::record::testkit::edit_everything(&root);
     super::assemblable(&root);
     let store = answers::store_in(&l7r_base::env::Rooted::with(&*root, &[]));
@@ -105,7 +105,7 @@ fn a_re_run_s_factual_edit_and_a_first_round_s_apply() {
     assert!(!said.stdout.contains("451 T232"), "{}", said.stdout);
     assert!(well(&root).contains("It is a deep one."));
     // the form unit answered once: its round's wording EDIT applies, as before
-    let root = l7r_gate_core::record::testkit::record("apply-edits-rerun-first");
+    let root = l7r_gate_core::record::testkit::held("apply-edits-rerun-first");
     l7r_gate_core::record::testkit::edit_everything(&root);
     super::assemblable(&root);
     let said = run(

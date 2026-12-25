@@ -41,7 +41,6 @@ history, and nothing here is Python.
 | [`rust/gate/crates/pool/cache.md`](../../rust/gate/crates/pool/cache.md) | a map is drawn again, or not, and you do not see why, or you change how maps are drawn |
 | [`docs/process/LEGACY_MAPS_FROZEN/`](../../docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md) | you are about to touch a hand-drawn settlement map or convert one |
 | [`docs/process/when-a-fix-fails.md`](../../docs/process/when-a-fix-fails.md) | a fix is not working and you are about to try another |
-| [`docs/guidance/engine/decisions.md`](../../docs/guidance/engine/decisions.md) | you are about to build on a property of the engine nobody decided |
 | [`docs/process/reviews.md`](../../docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
 | [`docs/guidance/maps/migration-plan.md`](../../docs/guidance/maps/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
 | [`docs/guidance/engine/test-cost.md`](../../docs/guidance/engine/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
@@ -105,10 +104,14 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
   (`make cohort N=48 SEED=<that block's first seed>`), bisecting any new failure: a fixed set of seeds once passed a deletion that a
   fresh seed showed to be a regression.
 - **A CPU-time bound in a test** inflates 2-4x under load on this hybrid CPU: scale it by a calibration loop, never a hard-coded figure.
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided -->
 - **Time is the goal of performance work, calls the measure** (feature 435, the GM 2026-10-27: "timings are not a gate, but improving timings is the goal of any performance improvement ticket"): plan a speed change
   with `docs/process/performance-checklist.md` (`make task-add ... PERF=1`) - where the time goes, whether it removes work or only
   moves it (inlining, merging, writing a builtin out lowers the count, not the time), its growth with size - and read
   a before-and-after timing as evidence, never as a gate.
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->
 - **Counted work is the measure, timings only recorded** (feature 427 T03, the GM 2026-10-26: "keep recording the timings, but
   completely stop using timings as a gate on anything ... the call counts themselves are the thing that we are gating on"): the
   stages' counted operations, `make work-budget` (a hamlet stage) and `make budget-sheets` (a stage of a building or compound sheet),
@@ -151,5 +154,5 @@ change and fails after it is a REGRESSION.
 
 **A fix that FAILED is recorded at the point of change** (a comment beside the code it concerns), so
 a later session does not re-try it. **Before you build on a property of the engine, check whether anyone DECIDED it**
-([`docs/guidance/engine/decisions.md`](../../docs/guidance/engine/decisions.md)); a decision left open
+(`TASK_APPROACH_ANSWERED.property_traced`); a decision left open
 carries its sketch (`PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched`).

@@ -9,3 +9,5 @@ busy machine making the line took longer, so it vanished just when most was goin
 - **`waits_when_empty`: only then is there nothing to lose by waiting.** `WAIT` leaves room inside the half second for the program to
   start.
 - **`blank_logged`: the refresh runs detached and its errors go nowhere**, so without this a gap has no cause anyone can read.
+- **`asking_not_empty`: a question and its answer are ordinary work, and the line should name a tree only where something is wrong.** The question is read in the builder's report, and a later brief of the tree is its answer. An unanswered one
+  does hold a tree, so it is named after the bound, as what it is.

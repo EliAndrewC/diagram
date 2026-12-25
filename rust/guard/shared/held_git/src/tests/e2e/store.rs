@@ -61,7 +61,10 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     ask(&["ls-tree", "-r", "--name-only", tree.trim()], "");
     // one path put in it and one taken out, on the index apart
     ask(&["read-tree", tree.trim()], "");
-    let rows = format!("100644 {new}\tmoved/e/z.md\x000 {}\tn.md\0", "0".repeat(40));
+    let rows = format!(
+        "100644 {new}\tmoved/e/z.md\x00100644 blob {new}\tmoved/listed.md\x000 {}\tn.md\0",
+        "0".repeat(40)
+    );
     ask(&["update-index", "-z", "--index-info"], &rows);
     ask(&["ls-files"], "");
     let (_, tree) = asked(at, &["write-tree"], "");
@@ -75,6 +78,10 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     // a file on disk kept by its name, and a path taken off the index apart, which another it never held is not refused
     ask(&["hash-object", "-w", &format!("{at}/a.md")], "");
     ask(&["hash-object", "-w", &format!("{at}/none.md")], "");
+    // a file that is no text has an id all the same
+    std::fs::write(format!("{at}/bytes.bin"), b"\xff{}").unwrap();
+    ask(&["hash-object", "--stdin-paths"], "bytes.bin\na.md\n");
+    std::fs::remove_file(format!("{at}/bytes.bin")).unwrap();
     ask(&["read-tree", "HEAD"], "");
     for path in ["d/x.md", "none.md"] {
         ask(&["update-index", "--force-remove", "--", path], "");

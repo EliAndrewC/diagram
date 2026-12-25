@@ -60,7 +60,7 @@ The GM's words: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: t
 
 The reviewer reads a sample of what passes in the coordinating session, from time to time, and asks which messages should not have been there. About once a day, not each hour: one hour's messages, or a random sample. What is looked for is whatever wastes turns and tokens: notices of finished jobs, repeats of a hook, replies that say nothing changed.
 **What stood on 2026-12-24**: RN-253 (few turns, short) stood since that morning, and the GM found the session "still super-chatty" at 1:15 PM. Each background command the session starts puts a notice in it when it ends, and the notice starts a turn with a reply. A Stop line about a running make, the documentation launcher's own, sent it back four times in about half an hour. A task of 526 holds both.
-**The reviewer's look**: in the sample, each message by its cause (the GM, a job's end, a hook, a timer) and by what it led to (an act, words alone); the causes that lead to words alone, with their count and tokens a day; for each, whether the job could have run detached with its result in a file.
+**The reviewer's look**: in the sample, each message by its cause (the GM, a job's end, a hook, a timer) and by what it led to (an act, words alone); the causes that lead to words alone, with their count and tokens a day; for each, whether the job could have run detached with its result in a file. Each escape written in more than half of the messages, with its count: one given every time says nothing.
 
 <!-- item: RN-262 -->
 The GM's words: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: a problem the session names comes with its fix (RN-262)", from "Also, if something has to wait 20 minutes".

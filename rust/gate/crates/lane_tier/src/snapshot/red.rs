@@ -8,6 +8,11 @@
 //    A failing test whose units name several changes is one change's red: its crate is run again at each of them but the last, and
 //    only the one it turns red at is ejected for it (`red/contested.rs`).
 //
+// 1a. Before step 1's placement, where a `[blocking]` hand-in stands on `staging` past the snapshot's end, the checks are run on
+//     `develop` (`check-<n>-p0.log`). The red the hand-in mends is `develop`'s own and in every prefix, and no run of the snapshot can
+//     hold the mend. Where `develop` is red in the snapshot's red too, nothing is placed, bisected or ejected, and one line that owes
+//     nothing says so: the snapshot that holds the hand-in judges the red (`red/bisect/beyond.rs`).
+//
 // 2. Else bisected by prefix over the first-parent chain `develop`..S (`crate::bisect`, `red/bisect.rs`). Each prefix is run as
 //    the snapshot was, with its own `run` line (`prefix`, `k`) and attempt file (`check-<n>-p<k>.log`), and a green prefix moves
 //    `develop` to its last commit at once (a `moved` line with `prefix`). The last commit of the first red prefix is the failing
@@ -33,7 +38,11 @@
 //
 //     A prefix may lack a change the blocking one was built on, and be red with it for that absence alone. Such a red prefix is
 //     run without any cure at once, and that run is its answer: the search goes on past it where it is not red alone, and a
-//     blocking change red itself is found at its own place in the chain (`red/cures.rs`).
+//     blocking change red itself is found at its own place in the chain (`red/cures.rs`). Where it is red alone too, the red may
+//     be the one the blocking change mends. The search goes on past it then, where the two runs share no failing case or the
+//     shortest prefix that holds what the blocking change was built on is not red.
+//     Where that longer prefix is red too, a change is charged only where that prefix without it is not red or less red, and with none
+//     so shown the red is filed as the hand-ins', nothing ejected (`red/bisect/brought.rs`).
 //
 // 2b. A prefix between a dependent and its dependency's repair (`super::waits::repaired`). A hand-in built on a change ejected
 //     since waits for that change's repair, but once the repair is on the chain a red for another change bisects prefixes that
@@ -68,8 +77,8 @@
 //    owed line names the files and lines the red output points at, the round arbiter is asked once, and no later snapshot whose
 //    chain holds that change is bisected again (`stuck.rs`).
 //
-// 4. A red that is `develop`'s own. Before any placement's ejection or bisection, each crate the snapshot's red `test` units name
-//    is run again on `develop` alone ([`probe`]; one `probe` line each, once a snapshot, the output `check-<n>-develop.log`). A
+// 4. A red that is `develop`'s own. Before any placement's ejection or bisection, each crate the snapshot's red `test` and `build` units
+//    name is run again on `develop` alone ([`probe`]; one `probe` line each, once a snapshot, the output `check-<n>-develop.log`). A
 //    unit whose every crate is red there too is no change's own, unless both outputs name their failing tests and `develop` fails
 //    others than the snapshot does. No change is ejected or bisected for such a unit, because taking changes out of `staging`
 //    cannot cure a red `develop` already has. It is owed as one `develop` repair: an `integrate` entry `why` `develop`, nothing
@@ -78,8 +87,16 @@
 //    every staging change.
 //
 //    A placed change is ejected for its other units alone. With any unit `develop`'s own nothing is bisected, since a bisection
-//    rests on a green `develop`. Only a crate's `test` unit is probed (a lint, a failing test's file or a hook suite is read as
-//    in step 1), and only a crate `develop` holds.
+//    rests on a green `develop`. Only a crate `develop` holds is probed. A failing test's file, which the record charges in place of its
+//    crate, is `develop`'s own where the crate's probe fails the same case of it.
+//
+//    A unit the record places that no probe answers and that is no hook suite's (a shell check's finding, say) is asked of `develop` before
+//    the charge: the snapshot's red checks are run there once, and a unit named there too is `develop`'s own, owed as the same one repair,
+//    its change ejected for its other units alone (`red/bisect/placed.rs`).
+//
+//    Any other red is asked of `develop` where the bisection would rest on it unrun: where the search ends on the first change, or on
+//    one after commits that took `develop`'s answer. The snapshot's red checks are run there, and a red found is owed as the same one
+//    repair, with nothing ejected (`red/bisect/base.rs`).
 //
 // 5. Before the builder of a repair whose red code stands on `staging` is started (a revert that could not be made, develop's own red, the
 //    hand-ins' red), its red tests are run afresh on `staging`'s tip, and the repair is answered moot where they pass (`red/tip.rs`).
@@ -274,8 +291,12 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if !theirs.is_empty() && reds.is_empty() && !mended {
         return Ok(false);
     }
+    let units: Vec<String> = reds.iter().map(|r| r.unit.clone()).collect();
+    if bisect::beyond::stands(t, snap, (&lane, &hand_ins), &units)? {
+        return Ok(false);
+    }
     let held: Vec<(String, String)> =
-        waits::all(t.common, snap.tree, snap.s, snap.chain, &pool, &lane)
+        waits::all(t.common, snap.tree, snap.s, snap.chain, &pool, &lane)?
             .into_iter()
             .map(|w| (w.change, w.repair))
             .collect();
@@ -301,22 +322,28 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if let Some(o) = &own {
         owe_develop(t, snap, o)?;
     }
-    let mine = |u: &String| own.as_ref().is_some_and(|o| o.units.contains(u));
-    let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane);
+    let mut mine = own.map_or_else(Vec::new, |o| o.units);
+    let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane)?;
     // a suite's red that the record placed but that stands before its change too: bisected for, that change not ejected
     let mut spared: Vec<String> = Vec::new();
     if let Verdict::Placed(placed) = verdict {
         // a failing test placed on several changes is charged to the one it turns red at (`red/contested.rs`); not asked where develop
         // is red itself, the units then its own
-        let placed = if own.is_none() {
+        let mut placed = if mine.is_empty() {
             contested::settled(t, snap, &attribute::contested(&reds, &changes), placed)?
         } else {
             placed
         };
-        let placed = placed
-            .into_iter()
-            .map(|(i, units)| (i, units.into_iter().filter(|u| !mine(u)).collect()))
-            .collect();
+        spare(&mut placed, &mine);
+        // a red no probe asks for is asked of develop before the record's charge (`red/bisect/placed.rs`)
+        let unasked = unasked(&reds, &placed, |i| {
+            held.iter().any(|(c, _)| *c == snap.chain[i])
+        });
+        let Some(theirs) = bisect::placed::develops(t, snap, &hand_ins, &unasked)? else {
+            return Ok(false);
+        };
+        spare(&mut placed, &theirs);
+        mine.extend(theirs);
         let (moved, before) = charge(t, snap, (&lane, &hand_ins, &repairs), &held, placed)?;
         if moved || before.is_empty() {
             return Ok(moved);
@@ -336,7 +363,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         }
     }
     // a bisection rests on a green develop: with develop red in the snapshot's red unit it would charge the chain's first change
-    if own.is_some() {
+    if !mine.is_empty() {
         return Ok(false);
     }
     // a chain that holds a change an earlier bisection was stuck on is not bisected again (`stuck.rs`)
@@ -347,11 +374,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         return on_top::held(t, snap, &held).map(|()| false);
     }
     // a red mended on `staging` since the snapshot was cut is the next snapshot's to judge, and nothing is bisected
-    let units: Vec<String> = if spared.is_empty() {
-        reds.iter().map(|r| r.unit.clone()).collect()
-    } else {
-        spared
-    };
+    let units = if spared.is_empty() { units } else { spared };
     if let Some(f) = fixed::on_staging(t.common, snap, &units) {
         return fixed::said(t, snap, &f).map(|()| false);
     }
@@ -364,6 +387,27 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
 
 // The units placed on each change, by its index in the chain.
 type Placed = Vec<(usize, Vec<String>)>;
+
+// `placed` without the `own` units, which are `develop`'s.
+fn spare(placed: &mut Placed, own: &[String]) {
+    for (_, units) in placed {
+        units.retain(|u| !own.contains(u));
+    }
+}
+
+// The `placed` units that neither a crate's probe nor the prefix before their change asks of `develop`, those of a change that `waits`
+// left out, since it is not ejected.
+fn unasked(reds: &[Red], placed: &Placed, waits: impl Fn(usize) -> bool) -> Vec<String> {
+    let asked = |r: &&Red| {
+        !r.probed_crates().is_empty() || r.test_file().is_some() || named::is_suite(&r.unit)
+    };
+    let units = placed.iter().filter(|(i, _)| !waits(*i));
+    units
+        .flat_map(|(_, units)| units)
+        .filter(|u| !reds.iter().filter(asked).any(|r| r.unit == **u))
+        .cloned()
+        .collect()
+}
 
 // Step 1's charge: each change the record `placed` its units on is ejected for them (`one`), with two exceptions. A change that
 // waits for a repair the snapshot lacks is not (`red/on_top.rs`). Nor is one for a hook suite's red that stands on the prefix
@@ -426,25 +470,28 @@ struct Own {
     stands: Option<stands::Stands>,
 }
 
-// Step 4's probe: the red `test` units of the snapshot whose every crate is red on `develop` alone too, asked before placement
-// and bisection alike. None where there is no such unit: a unit of no crate's `test`, a crate `develop` does not hold, a probe
-// green. Each crate is probed once a snapshot, in one tree brought once, and afresh ([`probe`]): it asks whether `develop` is red
-// now, on this machine, which no kept green says.
+// Step 4's probe: the red `test` and `build` units of the snapshot whose every crate is red on `develop` alone too, and the failing
+// tests' files of such a crate ([`shows`]), asked before placement and bisection alike. None where there is no such unit: a unit of no
+// crate's `test` or `build`, a crate `develop` does not hold, a probe green. Each crate is probed once a snapshot, in one tree brought
+// once, and afresh ([`probe`]): it asks whether `develop` is red now, on this machine, which no kept green says.
 fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> {
     let attempt = snap
         .attempt
         .with_file_name(format!("{}-develop.log", snap.id));
     let at = attempt.to_string_lossy().into_owned();
     let mut tree: Option<PathBuf> = None;
-    // every crate a red `test` unit names, once, in the order the reds name them
+    // every crate a red `test` or `build` unit names, once, in the order the reds name them
     let mut dirs: Vec<&String> = Vec::new();
-    for d in reds.iter().flat_map(Red::tested_crates) {
+    for d in reds.iter().flat_map(Red::probed_crates) {
         if !dirs.contains(&d) {
             dirs.push(d);
         }
     }
-    let mut red: Vec<&String> = Vec::new();
+    let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
+    // each crate red there, with its probe's output
+    let mut red: Vec<(&String, String)> = Vec::new();
     for dir in dirs {
+        let before = read(&attempt).len();
         let here = match &tree {
             Some(p) => p.clone(),
             None => tree.insert((t.tree)(snap.d)?).clone(),
@@ -463,20 +510,14 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
             &json!({"id": snap.id, "develop": snap.d, "crate": dir, "code": code, "minutes": minutes, "attempt": at}),
         )?;
         if code != 0 {
-            red.push(dir);
+            let said = read(&attempt).get(before..).unwrap_or_default().to_owned();
+            red.push((dir, said));
         }
     }
-    let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
-    let (whole, probed) = (read(snap.attempt), read(&attempt));
+    let whole = read(snap.attempt);
     let mut units: Vec<String> = Vec::new();
     for r in reds {
-        let crates = r.tested_crates();
-        if !crates.is_empty()
-            && crates.iter().all(|c| red.contains(&c))
-            && !units.contains(&r.unit)
-            // develop red in another test of the crate alone, one the snapshot cures, does not hold the snapshot's red
-            && !attribute::another_of(&whole, &probed, &r.unit)
-        {
+        if shows(r, &whole, &red) && !units.contains(&r.unit) {
             units.push(r.unit.clone());
         }
     }
@@ -489,6 +530,36 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
         attempt: at,
         stands,
     }))
+}
+
+// Whether the probes show the snapshot's red `r`, the `whole` its output, on `develop`: `red` is each crate red there, with its probe's
+// output.
+//
+// A `test` unit is there where each of its crates is red, unless develop is red in another test of them alone, one the snapshot cures. A
+// `build` unit is where no case of its crates fails, since a crate that runs a test was built. A failing test's file, and a path its
+// message names, is where its crate fails a case of that file that the snapshot fails, or names none at all.
+fn shows(r: &Red, whole: &str, red: &[(&String, String)]) -> bool {
+    if let Some(file) = r.test_file() {
+        let unit = format!("{file} test");
+        let holds = |dir: &str| Path::new(file).starts_with(dir);
+        return red
+            .iter()
+            .any(|(dir, said)| holds(dir) && attribute::shown(whole, said, &unit));
+    }
+    let crates = r.probed_crates();
+    let of = |c: &String| red.iter().find(|(dir, _)| *dir == c);
+    let Some(said) = crates
+        .iter()
+        .map(|c| of(c).map(|(_, said)| said.as_str()))
+        .collect::<Option<String>>()
+        .filter(|_| !crates.is_empty())
+    else {
+        return false;
+    };
+    if r.of_step("build") {
+        return attribute::cases(&said).is_empty();
+    }
+    !attribute::another_of(whole, &said, &r.unit)
 }
 
 // Step 4's repair: develop's own red `own` owed as its one repair, an `integrate` entry `why` `develop` with no change ejected,

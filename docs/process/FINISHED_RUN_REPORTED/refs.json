@@ -22,6 +22,14 @@
       "citation": "// PROCESS: FINISHED_RUN_REPORTED.told_once"
     },
     {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: FINISHED_RUN_REPORTED.told_once"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: FINISHED_RUN_REPORTED.told_once"
+    },
+    {
       "file": "scripts/hooks/finished-run-hooks.sh",
       "citation": "# PROCESS: FINISHED_RUN_REPORTED, LIVE_RUN_NOT_ABANDONED"
     }

@@ -118,6 +118,7 @@
     "docs/process/HOUSE_STYLE_CORRECTED/ident.json",
     "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-3.md",
@@ -132,6 +133,7 @@
     "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-25/citation-trials/SESSION_WRITES_IN_OWN_TREE.md",
     "docs/records/review-ledger/2026-12-105.md",
     "docs/records/review-ledger/2026-12-45.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
@@ -288,6 +290,10 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs"
     },
     {
@@ -399,6 +405,10 @@
     {
       "file": "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-25/citation-trials/SESSION_WRITES_IN_OWN_TREE.md",
+      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
       "file": "rust/gate/crates/land_run/src/parity.rs",

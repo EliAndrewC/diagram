@@ -11,7 +11,7 @@
 //
 // A FILING DONE IN ITS OWN TURN OWES NOTHING ([`promises`]): `I'll file X after the landing`, then a `make task-add` or `make claim`
 // later in the same turn whose result is no error. `file` is the one verb with a command that does it; a tag, a
-// note or a spec edit put off and then done is an edit like any other of the work in hand, so its answer stays `OWED_OK`. This spares
+// note or a spec edit put off and then done is an edit like any other of the work in hand, so its answer is `make stop-pass`. This spares
 // a rare case, not a common one.
 //
 // THE WHOLE TURN IS READ, not the final message alone, since a promise is as often said mid-turn (`so I'll tag it once that lands`)
@@ -24,7 +24,8 @@
 // (file, tag, add, record, write, ...) with its trigger in the same sentence or in its list's lead-in, never `restart`, `land`, `brief`,
 // `carry`, `run`; a to-do heading (`Still to do:`) defers its items that open with the bare verb. The lists are fitted to final messages
 // the session wrote (`l7r-guard --escalation promise-scan` shows what they read in a transcript); the escapes are a line of the final
-// message that STARTS `OWED_OK: <reason>` or `PROMISE_OK: <reason>`, two words or more, recorded.
+// message that STARTS `PROMISE_OK: <reason>`, two words or more, recorded, and for the owed and the unfiled holds a command,
+// `make stop-pass` (`owed::stop_pass`): a deferral is held only where nothing of the session's carries it ([`carried`]).
 
 use std::path::Path;
 
@@ -415,14 +416,51 @@ fn gate(
     if hits.is_empty() {
         return Gate::Pass;
     }
+    seen(guard, hits, event, session, clone);
+    Gate::Check
+}
+
+// The hash of the lines `hits` of the rule `guard`, kept as the ones it last held over; a set not seen before is recorded `detected`.
+fn seen(guard: &str, hits: &[&Hit], event: &Event, session: &Session, clone: &Path) -> String {
     let (key, seen) = (sha1::hex(listed(hits).as_bytes()), format!("{guard}_seen"));
     if get(&read_state(clone), &seen) != key {
-        write_fields(clone, &[(seen.as_str(), key)]);
+        write_fields(clone, &[(seen.as_str(), key.clone())]);
         for h in hits {
-            fire("detected", &h.line, h.rule);
+            log::fire(guard, "detected", &h.line, h.rule, &event.input, session);
         }
     }
-    Gate::Check
+    key
+}
+
+// Whether the rule `guard` holds over `hits`: there are some, and `make stop-pass` was not given for these lines.
+fn holds(guard: &str, hits: &[&Hit], event: &Event, session: &Session, clone: &Path) -> bool {
+    !hits.is_empty()
+        && owed::stop_pass::given(clone, guard, &seen(guard, hits, event, session, clone)).is_none()
+}
+
+// The two lines that were these rules' escapes until 2026-12-24. They are read no more, so a message that still carries one is held once a
+// session and told so: the GM reads them, and a session's own notes go on asking for them.
+// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
+fn retired(event: &Event, session: &Session, clone: &Path) -> Option<String> {
+    let message = field(&event.input, "last_assistant_message");
+    let line = ["OWED_OK", "UNFILED_OK"]
+        .into_iter()
+        .find(|t| escape(t, message).is_some())?;
+    let sid = field(&event.input, "session_id");
+    let told = get(&read_state(clone), "lines_retired");
+    if told.split_whitespace().any(|t| t == sid) {
+        return None;
+    }
+    write_fields(clone, &[("lines_retired", format!("{told} {sid}"))]);
+    log::fire(
+        "owed",
+        "blocked",
+        line,
+        "line-retired",
+        &event.input,
+        session,
+    );
+    Some("OWED_OK: and UNFILED_OK: ARE READ NO MORE. Leave both out of this message, later ones and your notes. A hold that still stands names the command that answers it.".to_owned())
 }
 
 // The owed list's rule: a deferred one-off of this turn is owed, and an open item that is due is named, once in each hold interval.
@@ -435,25 +473,23 @@ fn owed_rule(
     clone: &Path,
 ) -> Option<String> {
     let mine: Vec<&Hit> = hits.iter().filter(|h| h.rule == DEFERRAL).collect();
-    match gate("owed", "OWED_OK", &mine, event, session, clone) {
-        Gate::Pass => {}
-        Gate::Refuse(text) => return Some(text),
-        Gate::Check => {
-            let lines: Vec<&str> = mine.iter().map(|h| h.line.as_str()).collect();
-            let message = field(&event.input, "last_assistant_message");
-            let (loose, written) = owed::unheld(clone, &lines, message, &turn.start);
-            let mine: Vec<&Hit> = loose.iter().map(|&i| mine[i]).collect();
-            if written < mine.len() {
-                log::fire(
-                    "owed",
-                    "blocked",
-                    &mine[0].line,
-                    DEFERRAL,
-                    &event.input,
-                    session,
-                );
-                return Some(format!("PROMISED FOR LATER, NOT OWED: this turn puts {} one-off(s) off and the owed list holds {written} written this turn:\n{}\nOne `make owe` each - it works while a gate runs: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\"\n(`make owed` lists the open ones, `make owed-done ID=<n>` closes one.)\nAlready done, or the next step of the work in hand? A line of the final message starting `OWED_OK: <reason>`.", mine.len(), listed(&mine)));
-            }
+    let lines: Vec<&str> = mine.iter().map(|h| h.line.as_str()).collect();
+    let message = field(&event.input, "last_assistant_message");
+    let (loose, written) = owed::unheld(clone, &lines, message, &turn.start);
+    let mine: Vec<&Hit> = loose.iter().map(|&i| mine[i]).collect();
+    if written < mine.len() {
+        if let Some(by) = carried::by(event) {
+            log::fire("owed", "permitted", &by, "carried", &event.input, session);
+        } else if holds("owed", &mine, event, session, clone) {
+            log::fire(
+                "owed",
+                "blocked",
+                &mine[0].line,
+                DEFERRAL,
+                &event.input,
+                session,
+            );
+            return Some(format!("PROMISED FOR LATER, NOT OWED: this turn puts {} one-off(s) off and the owed list holds {written} written this turn:\n{}\nOne each, even while a gate runs: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\"\nAlready done? make stop-pass RULE=owed WHY=\"<2+ words>\", nothing of it in the message.", mine.len(), listed(&mine)));
         }
     }
     let late = owed::remind(clone, owed::now(), field(&event.input, "transcript_path"));
@@ -597,10 +633,12 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
     rules
         .iter()
         .filter_map(|rule| rule(&hits, &turn, event, session, clone))
+        .chain(retired(event, session, clone))
         .map(Answer::Refuse)
         .collect()
 }
 
+mod carried;
 mod defer;
 mod estimate;
 mod underway;

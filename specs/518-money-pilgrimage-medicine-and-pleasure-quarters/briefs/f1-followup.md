@@ -1,5 +1,5 @@
 <!-- page-load: kind=check -->
-You run in the page tree `@TREE@`, headless. Work there and nowhere else.
+You run in the page tree `/diagram/.worktrees/pages10`, headless. Work there and nowhere else.
 
 Read first: `specs/518-money-pilgrimage-medicine-and-pleasure-quarters/briefs/shared.md` (it binds you; procedure of a write session, then of a check session, for what you change) and the handoffs named below. This is a FOLLOW-UP session: the questions stand already and their issue is closed. **The coordinating session gives you leave to edit these standing questions, for the items below alone**, in exception to the rule that a standing page is never corrected by a queue: 0529, 0530, 0531, 0532, 0533, 0534, 0540, 0543, 0544, 0546, 0547, 0550, 0561, 0562. Rule 1 of "You run beside other queues" (no page another tree holds) binds you all the same.
 

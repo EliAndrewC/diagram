@@ -8,9 +8,8 @@
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -66,18 +65,9 @@ pub struct Repo<'a> {
 // Each of `specs` (`<commit>:<path>`) as git holds it, all read from one git process; a spec git cannot name is empty.
 fn blobs(root: &Path, specs: &[String]) -> Vec<Vec<u8>> {
     let input = specs.join("\n") + "\n";
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["cat-file", "--batch"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .and_then(|mut child| {
-            let stdin = child.stdin.take();
-            stdin.map_or(Ok(()), |mut s| s.write_all(input.as_bytes()))?;
-            child.wait_with_output()
-        })
+    let mut ask = Command::new("git");
+    ask.arg("-C").arg(root).args(["cat-file", "--batch"]);
+    let out = l7r_base::spawn::fed(&mut ask, input)
         .map(|o| o.stdout)
         .unwrap_or_default();
     let mut rest = out.as_slice();
@@ -155,18 +145,11 @@ impl<'a> Repo<'a> {
             .collect::<Vec<_>>()
             .join("\n")
             + "\n";
-        let out = Command::new("git")
-            .arg("-C")
-            .arg(self.root)
-            .args(["cat-file", "--batch-check"])
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .spawn()
-            .and_then(|mut child| {
-                let stdin = child.stdin.take();
-                stdin.map_or(Ok(()), |mut s| s.write_all(input.as_bytes()))?;
-                child.wait_with_output()
-            })
+        let mut ask = Command::new("git");
+        ask.arg("-C").arg(self.root);
+        // the format git gives by default, less the size, which is not read
+        ask.args(["cat-file", "--batch-check=%(objectname) %(objecttype)"]);
+        let out = l7r_base::spawn::fed(&mut ask, input)
             .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
             .unwrap_or_default();
         let mut lines = out.lines();

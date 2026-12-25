@@ -5,8 +5,8 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
   are legitimate; making a guard stop blocking something wanted is what the rule is there to catch. The same edit made again with
   its reason passes, and the guard log records it (`guard-permit` or `guard-edit-ok`, listed by `make guard-log
   GUARD=guard-file`); the reason belongs in the commit message too. There is no other escape. The size of a sufficient reason is
-  `GUARD_ESCAPE_STATES_REASON`'s. The rule reads the Edit and Write tools, for no reason a source gives. The code falls short in
-  one case: a marker that already stood in the replaced text passes for the new edit's reason.
+  `GUARD_ESCAPE_STATES_REASON`'s. The rule reads the Edit and Write tools, for no reason a source gives. A marker the
+  replaced text already held gives an earlier edit's reason, so it does not pass a new one; new words in it do.
 - `files_held`: the list is what decides whether a guard fires: its code and data, its hook entries, and the settings and targets
   it guards. The guards' sources and data are held because what a guard refuses is written there. Tests and suites are free
   because they decide nothing a guard refuses. Agent files are free because editing one starts no expensive run, and a prompt
@@ -30,8 +30,8 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
 - `budget_by_its_targets`: the budgets change on a review's verdict or the GM's own words, which the targets check and an edit
   cannot. An existing figure is changed with `make budget-change PHASE=<stage> TO=<ops> WORDS="<the GM's words>"`, and a first one is
   set with `make budget-set`. An edit carrying the marker and a reason still passes, as was decided when the file joined the list. The
-  marker is for an edit of the table that the budget targets do not make, never for a figure they set or change. The refusal
-  wrongly says the file takes no marker.
+  marker is for an edit of the table that the budget targets do not make, never for a figure they set or change. The Edit
+  tool's refusal wrongly says the file takes no marker.
 - `told_on_read`: a refusal was nearly always followed by the same edit with the marker added, so the lesson is given before the
   edit is written, where it costs less. It is a notice and refuses nothing. It reads the Read tool alone, for no reason a source
   gives: a file read by a shell command is told nothing. Nothing is told of a scratch copy, whose edit passes. The code
@@ -41,8 +41,9 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
 - `shell_route`: a write from a shell would otherwise pass by the Edit and Write tools' guard. What to do instead is
   `make guard-edit` and then the Edit tool, or, for a write that stays in the shell, the same command ending in a comment,
   `GUARD_EDIT_OK: <reason>`; no source says when a shell write is to be preferred to the Edit tool. The comment is not for the
-  root Makefile, which takes only the permit and the Edit tool (`makefile_permit_only`); the code falls short there, letting a
-  shell write of that file pass on the comment. A marker inside the text written does not count, since a guard file may hold one
+  root Makefile, which takes only the permit and the Edit tool (`makefile_permit_only`): a shell write of it is refused with the
+  comment too, wherever the guard can place the write on that file. One it cannot place still passes on the comment, since the
+  refusal there may be a fault. A marker inside the text written does not count, since a guard file may hold one
   already. A name fed through `xargs`, or a target in a variable the command does not set, is not seen, because the command is
   read before it runs. A command naming `CDPATH` or `worktree add` is judged by the names alone, scratch included, since either can
   make a path that looks like scratch a tree's and the walk cannot yet see where its writes land: a fixture `Makefile` written in

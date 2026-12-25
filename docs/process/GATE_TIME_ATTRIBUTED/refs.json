@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/iteration-loop/part-2.md",
+      "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.clock_read -->"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
@@ -42,6 +46,7 @@
     "docs/process/audits/citation-trials/522-T04.md",
     "docs/process/audits/compile-noop-threshold.md",
     "docs/process/claims-index.json",
+    "docs/process/iteration-loop/part-2.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -66,6 +71,22 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "docs/process/audits/compile-noop-threshold.md"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "docs/process/iteration-loop/part-2.md"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-08-27.md"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "133 T11"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "133 T32"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -94,6 +115,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "451 T528"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "516 T76"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -172,6 +197,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "docs/process/iteration-loop/part-2.md",
+      "rule": "GATE_TIME_ATTRIBUTED.clock_read"
     },
     {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",

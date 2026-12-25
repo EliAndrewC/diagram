@@ -31,3 +31,7 @@ no work. Each rule here takes out one such false reading.
   crate can build in under a second, and a no-op can wait longer than one. `NOOP_BELOW_S` stands between a crate's
   no-op floor, 0.03 to 0.15 s, and a single crate's real rebuild, over 1 s in nine of ten. The rule moves a count alone: the minutes are
   the same whichever way a line is told.
+- `clock_read`: the GM plans by these figures, so a wrong one misleads him about what kind of task is affordable, not about one task
+  alone. An estimate errs either way: of the two on record one ran half as long again as the clock, the other over three times. It
+  covers a task's time, since both were that; no source says whether it reaches further. No check holds it: a typed figure looks
+  the same as a computed one.

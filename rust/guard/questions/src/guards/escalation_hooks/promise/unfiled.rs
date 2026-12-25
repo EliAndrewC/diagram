@@ -1,7 +1,7 @@
 // A TURN ENDED ON FILINGS NOT FILED: the coordinating session's Stop is held while its tree holds commits `staging` lacks, or tracked
 // edits of the files it keeps (`l7r_paths::coordinator`), and no filing runs. A filing waits on nothing, yet a session tends to put it
-// off, so the block names the `make file-staged` to run; a line of the final message that STARTS `UNFILED_OK: <reason>`, two words or
-// more, recorded, is the escape.
+// off, so the block names the `make file-staged` to run; `make stop-pass RULE=unfiled WHY=` (`owed::stop_pass`) passes the hold over
+// the lines it named, recorded, and asks again for others. No owed item passes it: a filing waits on nothing, so `make owe` refuses one.
 //
 // WHAT IS UNFILED: a commit of `HEAD` whose change `staging` lacks (git's patch id, or by content, [`held`], so one replayed onto
 // `staging` beside other boxes is filed), merges aside; and a changed tracked file `make file-staged` would commit as the
@@ -11,7 +11,8 @@
 // WHAT PASSES:
 // - a commit a filing HELD BACK, whose directory owes its FAITHFUL or its closing: the filing keeps the tree's place in [`KEPT`]
 //   (`rust/gate/crates/land_filing/src/file_staged/kept_ref.rs`), so what that ref holds has been through a filing;
-// - a FILING RUNNING: a background shell of one of [`FILERS`], or another process holding the tree's commit lock ([`LOCK`]);
+// - a FILING RUNNING: a background shell of one of [`FILERS`], or of a script that makes one; a detached make of one standing in the
+//   tree; or another process holding the tree's commit lock ([`LOCK`]);
 // - what a running AGENT THAT COMMITS THERE ([`AGENTS`]) writes, its own to file at its end ([`Agent::owns`]): its feature's
 //   directory and the records, or a verdict-apply's decision directories - never the coordinator's own work beside it.
 // The coordinator's tree is the layout's, judged wherever in the repository the session stands as its turn ends (a `cd` switches
@@ -22,7 +23,7 @@ use std::path::Path;
 use l7r_base::regex::Lazy;
 use serde_json::Value;
 
-use super::{gate, re, short, Gate, Hit, Turn};
+use super::{carried, holds, re, short, Hit, Turn};
 use l7r_base::builder_pool::Base;
 use l7r_base::layout::{Layout, Shape};
 use l7r_base::listed;
@@ -49,8 +50,9 @@ const LOCK: &str = "l7r-clone-commit.lock";
 
 // Whether a listed background task is a shell that files the tree.
 fn files(task: &Value) -> bool {
-    let run = make::targets(field(task, "command"));
-    FILERS.iter().any(|t| run.contains(*t))
+    let command = field(task, "command");
+    let run = make::targets(command);
+    FILERS.iter().any(|t| run.contains(*t)) || carried::scripted(command, &FILERS)
 }
 
 // A running agent that commits in the tree: its kind, and its feature's directory name up to the number's dash (`494-`).
@@ -213,7 +215,7 @@ pub(crate) fn rule(
             command = moves;
         }
     }
-    if open.is_empty() || locked(&tree) {
+    if open.is_empty() || locked(&tree) || carried::makes(&carried::proc(), &tree, &FILERS) {
         return None;
     }
     let shown = listed::capped_kept(&open, "  ", layout.common());
@@ -223,13 +225,11 @@ pub(crate) fn rule(
         line: open.join(";"),
         said: shown.clone(),
     };
-    match gate("unfiled", "UNFILED_OK", &[&hit], event, session, clone) {
-        Gate::Pass => return None,
-        Gate::Refuse(text) => return Some(text),
-        Gate::Check => {}
+    if !holds("unfiled", &[&hit], event, session, clone) {
+        return None;
     }
     log::fire("unfiled", "blocked", &hit.line, "unfiled", input, session);
-    Some(format!("FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work of yours to file:\n{shown}\nRun it now, without waiting for any check or gate: {command}\nMust it stay? A line of the final message starting `UNFILED_OK: <reason>` (two words or more)."))
+    Some(format!("FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work of yours to file:\n{shown}\nRun it now, without waiting for any check or gate: {command}\nMust it stay? make stop-pass RULE=unfiled WHY=\"<2+ words>\", nothing of it in the message."))
 }
 
 mod held;

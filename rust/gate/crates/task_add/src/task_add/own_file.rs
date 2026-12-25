@@ -4,8 +4,11 @@
 //
 // WHERE EACH THING GOES. The title's leading tags, which the same rules ask for as on a line ([`super::marked`]), become fields: `[kind:
 // speed/tooling]` is `kind: speed/tooling`, `[bugfix]` is `bugfix: yes`. `TYPE=`, `WAITS=` (each task by its id, `S118` or `F123.T118`)
-// and `FILES=` are `type`, `waits-on` and `touches`; the research line is `research`. What a line's plan section would hold is the text
-// under the header, with `{T}` for the id. A SECTION= file may open with a header of its own, whose fields are added.
+// and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
+// to `waits-on`; the research line is `research`. What a line's plan section would hold is the text
+// under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
+// id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
+// its own, whose fields are added, `{T}` there the whole id.
 //
 // AS A LINE IS FILED, SO IS A FILE. The id is taken under the feature's filing lock and in its reservations, so the two forms never give
 // one id; `make quick` runs over the file; and its end is a line's: a held pool tree's hand-in takes it, a released tree's is committed
@@ -13,7 +16,8 @@
 // mark: the tree's lock is held from before the file is written until it is kept or gone, so a hand-in meanwhile waits and never takes
 // it half checked.
 //
-// It is given no hold, no place on the run list and no conversion's queue entry, since no tool reads those for a task's file yet.
+// It gets what a line gets at its end: the hint of a task it could fold into, the hold or the run list's place of a filing, and its place on
+// the priority's list. A conversion's queue entry is not written: `touches` names the ident's directory in its place, before `FILES=`.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -23,7 +27,7 @@ use l7r_gate_plan::plan::template::PERFORMANCE;
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
 use l7r_records::features::task_turned::{known, tags};
-use l7r_records::features::{task_file, waits};
+use l7r_records::features::{task_file, tasks, waits};
 
 use super::id::{free, next_id, next_standalone, release, reserve};
 use super::wrote::{Moved, Wrote};
@@ -173,6 +177,9 @@ impl Put for OwnFile<'_> {
 struct Said<'a> {
     title: String,
     tags: Vec<(String, String)>,
+    // what it waits on by its title, and touches by its procedure, each before what the command gives
+    waits_on: String,
+    touches: String,
     // the warnings of its tags likely misspelled
     warned: String,
     physical: bool,
@@ -180,16 +187,26 @@ struct Said<'a> {
     section: &'a str,
 }
 
-// The task's file under `id`, and the warnings of fields likely misspelled; or why it would be malformed.
-fn composed(said: &Said, id: &str, env: Env) -> Result<(String, String), String> {
-    let text = said.text.replace("{T}", id);
+// The task's file under its ids `(own, id)`, as [`Home::next`] gives the two, and the warnings of fields likely misspelled; or
+// why it would be malformed.
+fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, String), String> {
+    let [header, text] = [id, own].map(|t| said.text.replace("{T}", t));
     let (drafted, under) = if text.lines().next().map(str::trim_end) == Some(task_file::FENCE) {
-        task_file::split(&text).map_err(|faults| faults.join("; "))?
+        let of = |text| task_file::split(text).map_err(|faults| faults.join("; "));
+        (of(&header)?.0, of(&text)?.1)
     } else {
         (Vec::new(), text.as_str())
     };
-    let given = |name: &str| super::one_line(&env(name).unwrap_or_default()).into_owned();
-    let given = ["TASK_TYPE", "TASK_WAITS", "TASK_FILES"].map(given);
+    let given = |(own, name): (&str, &str)| {
+        let given = env(name).unwrap_or_default();
+        format!("{own} {}", super::one_line(&given))
+    };
+    let given = [
+        ("", "TASK_TYPE"),
+        (&said.waits_on, "TASK_WAITS"),
+        (&said.touches, "TASK_FILES"),
+    ]
+    .map(given);
     let mut fields = vec![
         ("id", id),
         ("title", &said.title),
@@ -224,23 +241,31 @@ fn composed(said: &Said, id: &str, env: Env) -> Result<(String, String), String>
     }
 }
 
-// Refuses what only a line takes: a value the command gives for a line in tasks.md, or a `(waits: ...)` in the title, which a file says
-// in a field.
-fn no_line_words(title: &str, env: Env) -> Result<(), Reply> {
-    for (name, word) in [
-        ("TASK_FOLD_INTO", "FOLD_INTO="),
-        ("TASK_CLOSE_OUT", "CLOSE_OUT="),
-    ] {
-        if env(name).is_some_and(|v| !strip(&v).is_empty()) {
-            return Err(refusal(&format!(
-                "{word} is a line's in a feature's tasks.md, and FORM=file files a task of its own: give one"
-            )));
-        }
-    }
-    if waits::landing(title).is_some() {
-        return Err(refusal("a task's file says what it waits on in its header: take the title's (waits: ...) out and give WAITS=\"F498.T07 S118\", each task by its id"));
+// Refuses a note under another task, which is no task to file.
+fn no_note(env: Env) -> Result<(), Reply> {
+    if env("TASK_FOLD_INTO").is_some_and(|v| !strip(&v).is_empty()) {
+        return Err(refusal("FOLD_INTO= writes a note under another task, and FORM=file files a task of its own: give one"));
     }
     Ok(())
+}
+
+// `title` without its `(waits: T07 lands)`, and the tasks that names by their ids across features, "" where it waits on no landing.
+// Refused for a standalone task, which has no feature for a bare `T07` to be of, and where the clause names no task of the feature.
+fn waiting(title: String, home: &Home) -> Result<(String, String), Reply> {
+    let Some((left, named)) = waits::cut(&title) else {
+        return Ok((title, String::new()));
+    };
+    let on: Vec<String> = home.number.as_ref().map_or_else(Vec::new, |number| {
+        let all = tasks::all_text(&home.d).unwrap_or_default();
+        let ids = all.lines().filter_map(tasks::line_id);
+        ids.filter(|id| named(id))
+            .map(|id| format!("F{number}.{id}"))
+            .collect()
+    });
+    if on.is_empty() {
+        return Err(refusal("the title's (waits: ...) names no task of the feature it is filed in: take it out and give WAITS=\"F498.T07 S118\", each task by its id"));
+    }
+    Ok((left, on.join(" ")))
 }
 
 // `make task-add FORM=file`, with the `words` left of the command line and `title` on one line.
@@ -256,9 +281,9 @@ pub(super) fn cli(
         return Err(reply(String::new(), USAGE.to_owned(), 2));
     }
     let root = repo_root(cwd);
-    no_line_words(&tagged, env)?;
+    no_note(env)?;
     let (title, wrapped) = marked(&tagged, &root, performance, env, need_kind)?;
-    super::priority::none_for_a_file(&super::priority::asked(&title, env, need_kind)?)?;
+    let place = super::priority::asked(&title, env, need_kind)?;
     let (home, section_path) = home(&root, cwd, args.first(), &title, &section, env)?;
     // the root, not the folder, which may not stand yet: both answer for the clone's review tier
     let list = super::checklist::asked((&root, &root), &title, &section_path, env, need_kind)?;
@@ -267,30 +292,44 @@ pub(super) fn cli(
     let stubless = super::stubless(&root, &section, &extra);
     let raise = |why: String| raised("task-add", String::new(), "", &why);
     let base = super::base_text(stubless, &section, &section_path).map_err(raise)?;
+    // the line it would have been, by which a hint and a list read it
+    let line = title;
+    let touches = super::procedure::touched(&line).unwrap_or_default();
+    let (title, waits_on) = waiting(line.clone(), &home)?;
     let (tags, title, warned) = tags(&title);
     let said = Said {
         title,
         tags,
+        waits_on,
+        touches,
         warned,
         physical,
         text: format!("{base}{extra}"),
         section: &section,
     };
     let _filing = lock(&root, &home.d, env)?;
-    let _tree = in_flight::hold(&root).map_err(raise)?;
-    let mut done = filed(&root, (&home, &said), quick, env, wrote)?;
+    let tree = in_flight::hold(&root).map_err(raise)?;
+    let (own, mut done) = filed(&root, (&home, &said), quick, env, wrote)?;
+    drop(tree);
     done.stderr.insert_str(0, &wrapped);
-    Ok(done)
+    let done = super::fold::told(&root, &home.d, &own, &line, env, done);
+    let done = super::paused(&root, &home.d, &own, done, env);
+    Ok(super::priority::put(
+        (&root, &home.d),
+        (&own, &line),
+        &place,
+        done,
+    ))
 }
 
-// The file written and taken to its end, under the filing's lock and the tree's.
+// The file written and taken to its end, under the filing's lock and the tree's; its id in its feature, and what was said.
 fn filed(
     root: &Path,
     (home, said): (&Home, &Said),
     (quick_ok, lines): (String, Vec<String>),
     env: Env,
     wrote: &mut Wrote,
-) -> Result<Reply, Reply> {
+) -> Result<(String, Reply), Reply> {
     let raise = |why: String| raised("task-add", String::new(), "", &why);
     // the feature as a refusal's `make task-add F=<it>` names it
     let on_command = format!("{} FORM=file", home.number.as_deref().unwrap_or_default());
@@ -304,7 +343,7 @@ fn filed(
     }
     let (own, id) = home.next(root).map_err(raise)?;
     free(root, &id).map_err(|why| refusal(&why))?;
-    let (text, mut warned) = composed(said, &id, env)
+    let (text, mut warned) = composed(said, (&own, &id), env)
         .map_err(|why| refusal(&format!("the task's file would be malformed: {why}")))?;
     if !said.section.is_empty() && super::lacks_red_exit(&said.text) {
         warned.push_str(&super::red_exit_note(said.section));
@@ -329,11 +368,12 @@ fn filed(
         before: None,
         after: Some(put.text.clone()),
     });
-    Ok(match released {
+    let done = match released {
         Some(r) => {
             let paths = [rel.to_string_lossy().into_owned()];
             super::released::commit(root, &r, (&put.id, &paths), done, env)
         }
         None => done,
-    })
+    };
+    Ok((put.own, done))
 }

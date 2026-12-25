@@ -45,6 +45,19 @@ pub fn running(tree: &Path, proc: &Path) -> Option<Running> {
         })
 }
 
+// Whether a session works in `tree`: a queue marked running there ([`running`]), or a `claude` process of `proc` standing in it, which a
+// session started past `make page-session` is.
+#[must_use]
+pub fn occupied(tree: &Path, proc: &Path) -> bool {
+    let stands = |e: std::fs::DirEntry| {
+        let comm = std::fs::read_to_string(e.path().join("comm")).unwrap_or_default();
+        comm.trim_end() == "claude"
+            && std::fs::read_link(e.path().join("cwd")).is_ok_and(|c| c.starts_with(tree))
+    };
+    let mut there = std::fs::read_dir(proc).into_iter().flatten().flatten();
+    running(tree, proc).is_some() || there.any(stands)
+}
+
 // The mark, held while this lives: taken down when it drops.
 #[derive(Debug)]
 pub struct Held(PathBuf);

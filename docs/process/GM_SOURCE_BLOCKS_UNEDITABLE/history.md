@@ -60,3 +60,10 @@
 - **Reopens**: more than 10% of the last 50 landed tasks refused a git write naming only a directory under which no block would
   have changed (each refusal counted as a task of its own, so an upper bound; `make guard-log GUARD=source-block`). The share and
   the window are a GUESS.
+
+## 2026-12-24: a marker that already stood opens nothing (519 T63)
+
+- **Weighed**: mending the guard-file guard alone, where the fault was found, against this guard too, which read its token the same way.
+- **Taken**: both, by one shared reader (`edit_reason`): under `gm_instruction_escape`, a `SOURCE_EDIT_OK` the replaced text held word
+  for word is the instruction for an earlier change, and a new change to the block states its own.
+- **Reopens**: one instruction of the GM's covering several edits of a block, the second refused for repeating the same words.

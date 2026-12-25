@@ -10,32 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] P1+S1+S2+C1, queue A, pilgrimage: a day on the road, a whole pilgrimage, the guides' charges at the shrine, pilgrimage clubs (diagram#56 Q1-Q4) (D1, D2, D5-D7; FR-001, FR-003 to FR-011, FR-012) - briefs/p1-search.md, briefs/s1-write.md, briefs/s2-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades, ranks and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T02 [kind: docs/map] P2+S3+S4+C2, queue B, medicines: patent and household medicines, ginseng and imported drugs, moxa, acupuncture and massage, a course of a physician's medicine (diagram#57 Q1-Q4) (D1, D3, D5-D7; FR-001, FR-003 to FR-011, FR-013) - briefs/p2-search.md, briefs/s3-write.md, briefs/s4-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades, ranks and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T03 [kind: docs/map] P3+S5+S6+C3, queue C, gambling, courtesans' fees by rank, buying out a contract, indenture (diagram#58 Q1-Q4) (D1, D4, D5-D7; FR-001, FR-003 to FR-011, FR-014) - briefs/p3-search.md, briefs/s5-write.md, briefs/s6-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades, ranks and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T04 [kind: docs/map] What of diagram#56 waited, after T01: each `WAITS ON:` line of queue A's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: no `WAITS ON:` line of the handoff is left open; `make record-owed` names no unit of the changed questions
-- [ ] T05 [kind: docs/map] The reply on diagram#56, after T01 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, the days a trip took and how it was paid for, how a club chose, and what is still open, the canon beside (D1, D2, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-012)
-      research: rendering
-      verify: the reply is on diagram#56
-- [ ] T06 [kind: docs/map] What of diagram#57 waited, after T02: each `WAITS ON:` line of queue B's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: no `WAITS ON:` line of the handoff is left open; `make record-owed` names no unit of the changed questions
-- [ ] T07 [kind: docs/map] The reply on diagram#57, after T02 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, a household's year, a course without the visit, and what is still open, the canon beside (D1, D3, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
-      research: rendering
-      verify: the reply is on diagram#57
 - [ ] T08 [kind: docs/map] What of diagram#58 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited

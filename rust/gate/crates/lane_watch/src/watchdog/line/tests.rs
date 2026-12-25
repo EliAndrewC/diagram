@@ -5,8 +5,8 @@ use l7r_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::{
-    found, Asked, Bounds, Record, Shown, Tree, Waiting, EMPTY, FILE, GAP_S, GROWN, LINE_KNOB,
-    LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE, WINDOW_S,
+    found, unexplained, Asked, Bounds, Record, Shown, Tree, Waiting, EMPTY, FILE, GAP_S, GROWN,
+    LINE_KNOB, LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE, WINDOW_S,
 };
 use crate::watchdog::Finding;
 
@@ -81,6 +81,7 @@ fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {
         builders: 14,
         light: 3,
         waiting: vec!["b9".to_owned()],
+        asking: Vec::new(),
         empty: vec!["light4".to_owned(), "light6".to_owned()],
         queued: 50,
         promoting: Some("checking".to_owned()),
@@ -96,6 +97,7 @@ fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {
             words: Some("I thought that was a high priority".to_owned()),
             ..waiting("502 T44", None)
         }],
+        ..Asked::default()
     };
     let (mut r, mut log) = (Record::default(), Vec::new());
     assert_eq!(checks((&shown, &asked), &mut r, &mut log, (0.0, 540.0)), []);
@@ -318,4 +320,77 @@ fn a_bound_is_its_knob_s_or_its_default() {
     assert_eq!(Bounds::of(&|_| None), Ok(B));
     let env = |n: &str| (n == LINE_KNOB).then(|| "30".to_owned());
     assert_eq!(Bounds::of(&env).unwrap().line_s, 30.0);
+}
+
+// The four times the GM found research places empty by eye: said once past ten minutes watched, with the command, and again only after the
+// places were filled between.
+// Asserts COORDINATOR_KEPT_AWAKE.research_idle.
+#[test]
+fn a_research_place_empty_with_work_waiting_is_said_once_with_the_command_that_fills_it() {
+    use crate::research::{Look, Work};
+    let (shown, mut asked) = quiet();
+    let mut look = Look {
+        live: 4,
+        count: 9,
+        work: vec![
+            Work::Unfiled("/w/pages4".into()),
+            Work::Task("507 T09".to_owned()),
+        ],
+    };
+    asked.clone = "/w/coordinator".into();
+    asked.research = Some(look.clone());
+    let (mut r, mut log) = (Record::default(), Vec::new());
+    assert_eq!(checks((&shown, &asked), &mut r, &mut log, (0.0, 540.0)), []);
+    let said = checks((&shown, &asked), &mut r, &mut log, (600.0, 7200.0));
+    assert_eq!(kinds(&said), [crate::watchdog::research::KIND]);
+    assert_eq!(
+        said[0].line,
+        "watchdog: 4 of 9 research places (make tiers, research-trees) are filled, and work has waited for the rest for 10 minutes: \
+         /w/pages4 holds finished work staging lacks, and nobody is in it (and 1 more) - start it: make page-session \
+         BRIEF=/w/coordinator/scripts/container/research-any.md TREE=pages4"
+    );
+    // filled, then empty again with a task alone
+    asked.research = None;
+    checks((&shown, &asked), &mut r, &mut log, (7260.0, 7260.0));
+    look.work.remove(0);
+    asked.research = Some(look);
+    let said = checks((&shown, &asked), &mut r, &mut log, (7320.0, 9000.0));
+    assert_eq!(said.len(), 1);
+    let end = "507 T09, an open research task, can start - start it: make page-session BRIEF=/w/coordinator/scripts/container/research-any.md";
+    assert!(said[0].line.ends_with(end), "{}", said[0].line);
+}
+
+// A wait that something explained is asked again after another whole bound, counted from the explanation.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn an_explained_priority_s_clock_starts_again() {
+    let shown = Shown::default();
+    let asked = Asked {
+        priorities: vec![Waiting {
+            name: "498 T23".to_owned(),
+            moved: Some(0.0),
+            words: None,
+            held: None,
+        }],
+        ..Asked::default()
+    };
+    let mut record = Record::default();
+    let said = |now: f64, record: &mut Record| {
+        found((&shown, &asked), record, &[], now, &B)
+            .iter()
+            .filter(|f| f.kind == PRIORITY)
+            .count()
+    };
+    assert_eq!(said(0.0, &mut record), 0);
+    assert_eq!(said(PRIORITY_S, &mut record), 1);
+    let one = |record: &mut Record| found((&shown, &asked), record, &[], PRIORITY_S, &B);
+    let left = |task: &str, record: &mut Record| {
+        let all = one(record);
+        unexplained(all, record, PRIORITY_S, &[task.to_owned()]).len()
+    };
+    assert_eq!(left("498 T24", &mut record), 1);
+    assert_eq!(left("498 T23", &mut record), 0);
+    record.explained("no such task", PRIORITY_S);
+    assert_eq!(said(2.0 * PRIORITY_S - 1.0, &mut record), 0);
+    assert_eq!(said(2.0 * PRIORITY_S, &mut record), 1);
 }

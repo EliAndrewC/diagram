@@ -59,7 +59,7 @@ pub fn steps(cmd: &str) -> Vec<Step> {
 }
 
 // The text with its comments left out, each to its line's end: a `#` that opens a word outside every quoted string.
-fn uncommented(text: &str) -> String {
+pub(super) fn uncommented(text: &str) -> String {
     let (mut out, mut rest) = (String::with_capacity(text.len()), text);
     while let Some(at) = comment(rest) {
         out.push_str(&rest[..at]);

@@ -187,6 +187,8 @@ fn start(cwd: &Path, exe: &Path) -> std::io::Result<std::process::Child> {
 // where the line could not be put in place, so that a blank redraw that waited for it can say why.
 #[must_use]
 pub(crate) fn refresh(cwd: &Path, asks: &dyn Asks) -> Reply {
+    // the logs are parsed on several threads, and each one's own arena would keep what its part freed
+    l7r_base::arena::cap();
     let code = match asks.clone_dir() {
         Ok(Some(common)) => match made(&common, cwd, asks) {
             Made::Kept => 0,

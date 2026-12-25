@@ -127,7 +127,8 @@ fn the_kind_is_the_tree_s_last_brief_since_its_take() {
 }
 
 // A hand-in's `done` line names the commits of its start base that `origin/main` lacks (`built_on`), so that the correctness tier can
-// hold it while one of them is ejected and unrepaired; a commit that is no hand-in names none.
+// hold it while one of them is ejected and unrepaired: in the lists' own file, never in the log's line, which every reader of the log
+// reads. A commit that is no hand-in names none.
 #[test]
 fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
     let w = world("done-built-on", "T01");
@@ -139,8 +140,18 @@ fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
         w.log("take", "9001 T01", &json!({}));
         line
     };
-    assert_eq!(kept(Some("staged"))["built_on"], json!(held));
+    let lists = || {
+        let text = std::fs::read_to_string(w.common.join(l7r_base::names::POOL_BUILT)).unwrap();
+        let of = |l| serde_json::from_str::<serde_json::Value>(l).unwrap();
+        text.lines().map(of).collect::<Vec<_>>()
+    };
+    assert!(kept(Some("staged")).get("built_on").is_none());
+    assert_eq!(
+        lists(),
+        [json!({"event": "done", "handed_in": true, "commit": SHA, "built_on": held})]
+    );
     assert!(kept(None).get("built_on").is_none());
+    assert_eq!(lists().len(), 1);
 }
 
 // The same command finishes a fix-up's merge owed in its tree, its `done` line written already; with none owed the tree is refused as

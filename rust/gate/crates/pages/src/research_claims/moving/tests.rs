@@ -6,6 +6,7 @@ use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
 use super::super::{cli, Env};
+use super::HOLD_WAIT_S;
 
 const LINES: &str = "# owner | feature | item\nme | 378 | Q=0070 | in progress | 2026-10-02\n";
 
@@ -25,6 +26,8 @@ fn world(tag: &str, text: &str) -> (l7r_base::tempdir::TempDir, Env) {
         sheet: old.join("s.md"),
         // never asked by a move; the real clock, so no closure of this file goes unrun
         today: l7r_gate_core::record::bundle::today,
+        // the program's own: a child another test starts holds the lock's open file for a moment
+        hold_wait: HOLD_WAIT_S,
     };
     (d, env)
 }
@@ -85,7 +88,8 @@ fn a_move_with_no_switch_still_seals_and_an_equal_copy_there_is_reused() {
 // Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn a_held_lock_is_a_claim_mid_write_and_refuses_with_nothing_copied() {
-    let (d, env) = world("claims-move-held", LINES);
+    let (d, mut env) = world("claims-move-held", LINES);
+    env.hold_wait = 0.0;
     let lock = std::fs::OpenOptions::new()
         .append(true)
         .open(d.join("old/s.md.lock"))
@@ -94,6 +98,7 @@ fn a_held_lock_is_a_claim_mid_write_and_refuses_with_nothing_copied() {
     let to = d.join("new");
     let r = run(&env, &["move", "--to", &to.to_string_lossy()]);
     assert_eq!(r.code, 1, "{}", r.stdout);
+    assert!(r.stderr.contains("held past 0 s"), "{}", r.stderr);
     assert!(r.stderr.contains("mid-write"), "{}", r.stderr);
     assert!(!to.exists());
     assert!(writable(&env.sheet));

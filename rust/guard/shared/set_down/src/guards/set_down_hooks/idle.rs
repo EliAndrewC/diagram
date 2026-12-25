@@ -59,7 +59,7 @@ const MONITOR_SECS: u64 = 1_800;
 // bound after it. Within it a builder that goes quiet as the session's last Stop is written crosses the bound, and so does one
 // whose watch runs to the Monitor's cap and ends unheard, and no later Stop need arm another check. Live work that outlasts even
 // this is handed on ([`watched`]) by one short wake, whose Stop arms the next check.
-// PROCESS: SESSION_SET_DOWN_CHECKED
+// PROCESS: GUESS - no process decision owns this wait yet.
 pub(super) const WAIT_SECS: u64 = MONITOR_SECS + stalls::STALL_SECS;
 
 // How often the idle check looks again while a builder's live work runs on, in seconds: `L7R_IDLE_RECHECK_SECS`, a GUESS of 60.
@@ -137,7 +137,7 @@ const FRAGMENT: usize = 12;
 //
 // Otherwise it says the set-down block, once while its text is unchanged, unless a set-down or a ruling holds the work.
 //
-// This form leaves the process table unread; [`idle_check_with`] reads it.
+// This form leaves the process table unread; [`idle_check_with`] reads it, and [`idle_check_after`] asks another reading first.
 #[must_use]
 pub fn idle_check(input: &Value) -> Option<String> {
     idle_check_with(input, &Blind)
@@ -149,6 +149,21 @@ pub fn idle_check(input: &Value) -> Option<String> {
 // PROCESS: SESSION_SET_DOWN_CHECKED.coordinator_only
 #[must_use]
 pub fn idle_check_with(input: &Value, procs: &dyn Procs) -> Option<String> {
+    idle_check_after(input, procs, &|_| None)
+}
+
+// [`idle_check_with`], where `first` reads the Stop's input before the wait and its words, where it has any, are the answer: a reading
+// too slow for the Stop itself. It runs once the transcript's length is taken, so a turn that begins while it reads silences the
+// idle check as one begun in the wait does, and its seconds are part of the wait.
+// PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says
+// PROCESS: SESSION_SET_DOWN_CHECKED.active_silent
+// PROCESS: SESSION_SET_DOWN_CHECKED.coordinator_only
+#[must_use]
+pub fn idle_check_after(
+    input: &Value,
+    procs: &dyn Procs,
+    first: &dyn Fn(&Value) -> Option<String>,
+) -> Option<String> {
     // a subagent, or a session the lane's runner started, is no coordinator, so its Stop wakes nobody
     if !field(input, "agent_id").is_empty() || l7r_lane_facts::agent::headless_here() {
         return None;
@@ -174,7 +189,11 @@ pub fn idle_check_with(input: &Value, procs: &dyn Procs) -> Option<String> {
     ) {
         keep_list(&root, field(input, "session_id"), listed);
     }
-    let secs = secs_of("L7R_IDLE_CHECK_SECS", IDLE_SECS);
+    let began = Instant::now();
+    if let Some(said) = first(input) {
+        return Some(said);
+    }
+    let secs = secs_of("L7R_IDLE_CHECK_SECS", IDLE_SECS).saturating_sub(began.elapsed().as_secs());
     if secs > 0 {
         procs.sleep(Duration::from_secs(secs));
     }

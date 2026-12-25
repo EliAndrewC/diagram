@@ -233,9 +233,9 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     assert_eq!(cli(t2.path(), &|_| None).code, 1);
 }
 
-// A commit on `develop` at `at` (epoch seconds) writing `text` to a feature's `tasks.md` in the repository at `repo`.
-fn tasks_commit(repo: &Path, at: f64, text: &str) {
-    let file = repo.join("specs/477-x/tasks.md");
+// A commit on `develop` at `at` (epoch seconds) writing `text` to `file` of a feature in the repository at `repo`.
+fn tasks_commit(repo: &Path, at: f64, file: &str, text: &str) {
+    let file = repo.join("specs/477-x").join(file);
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     std::fs::write(&file, text).unwrap();
     let date = format!("@{at:.0} +0000");
@@ -301,9 +301,11 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{brief}\n")).unwrap();
     let launch = json!({"t": "2026-12-12T02:01:00.000Z", "ev": "PostToolUse", "tool": "Agent", "bundle": "/c/.git/l7r-lane/reviews/9.md"});
     std::fs::write(events.join("477.jsonl"), format!("{launch}\n")).unwrap();
-    // a filing 2 min after the 4th hour's wake; a tick 2 min after the 5th's
-    tasks_commit(repo, base + 4.0 * 3600.0 + 120.0, "- [ ] T9 a find\n");
-    tasks_commit(repo, base + 5.0 * 3600.0 + 120.0, "- [X] T9 a find\n");
+    // a filing 2 min after the 4th hour's wake, as a standalone task's file; a tick 2 min after the 5th's
+    let own = "---\nid: S9\ntitle: a find\n---\n";
+    let at = |hour: f64| base + hour * 3600.0 + 120.0;
+    tasks_commit(repo, at(4.0), "../open/standalone-tasks/S9.md", own);
+    tasks_commit(repo, at(5.0), "tasks.md", "- [X] T9 a find\n");
     let said = super::judge::report(common, &events, 600.0, base + 10.0 * 3600.0);
     assert_eq!(
         said[0],

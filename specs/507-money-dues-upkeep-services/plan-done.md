@@ -154,3 +154,47 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T07 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D8; FR-007 (history only), FR-009 (one home for a figure).
+3. **Where each comes from.** The FRs named, from `request.md`; the session's rulings as D1 gives them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** In a page tree no queue holds 0315 in, before or after any queue: the pages of the handbook of 1851 and of what 0315 cites read first, then 0315 under `make research-claim`.
+6. **The exits.** Green: landed, or 0315 left as it is with the reason in the task's handoff. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make record-owed` names no unit of 0315; what it says of the bath's price before and after the reform is what its sources bear, a conflict between them shown as one; `make question-sizes` does not list it.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A reader of 0315 who takes 1841 for the year the bath was set at 8 mon meets what the trade's own handbook says beside it; nothing else in the page moves.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-25 -->
+### T09 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D7; FR-005.
+3. **Where each comes from.** The FRs named, from `request.md`; the session's rulings as D1 gives them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After T07 and T08.
+6. **The exits.** Green: `implementation-check.md` landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make impl-check F=507` reports nothing missing.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task closes the feature's record of what no code decides.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

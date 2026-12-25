@@ -365,7 +365,20 @@ fn a_hand_in_red_alone_in_a_test_the_batch_cures_is_not_blamed_for_the_snapshot_
 // built on, it is red for that alone: the red change is ejected, and the blocking one is promoted.
 #[test]
 fn a_blocking_hand_in_is_not_blamed_on_a_prefix_that_lacks_what_it_was_built_on() {
-    let w = World::new("flow-promotion-cure-base");
+    promoted_but_the_red_change("flow-promotion-cure-base", false);
+}
+
+// The same where `develop` holds the red the blocking hand-in mends, so that a prefix without it is red too: the hand-in such a prefix
+// ends at is not ejected for either.
+#[test]
+fn a_hand_in_red_for_a_blocking_one_s_sake_with_it_and_without_it_is_promoted() {
+    promoted_but_the_red_change("flow-promotion-cure-twice", true);
+}
+
+// A hand-in, what the blocking work uses, a red change and the blocking work, promoted: all but the red change is on `develop`. `mends`,
+// a tree without the blocking work is red.
+fn promoted_but_the_red_change(tag: &str, mends: bool) {
+    let w = World::new(tag);
     handed(&w.hand_in());
     let lane = w.lane();
     let put = |file: &str, text: &str, subject: &str| {
@@ -376,6 +389,8 @@ fn a_blocking_hand_in_is_not_blamed_on_a_prefix_that_lacks_what_it_was_built_on(
         git(&lane, &["update-ref", STAGING, "HEAD"]);
         git(&lane, &["rev-parse", "HEAD"])
     };
+    // the bisection's first prefix ends here, before what the blocking work uses
+    put("notes/more.txt", "m\n", "901: a sound change");
     let base = put("notes/base.txt", "b\n", "901: what the blocking work uses");
     put("notes/bad.txt", "b\n", "901: a change red for good");
     let tasks = "- [x] T01 [blocking] the lane is broken\n";
@@ -388,7 +403,8 @@ fn a_blocking_hand_in_is_not_blamed_on_a_prefix_that_lacks_what_it_was_built_on(
     let red = |tree: &Path, _: &str| {
         let has = |f: &str| tree.join(f).exists();
         let absent = has("specs/901-b/tasks.md") && !has("notes/base.txt");
-        i32::from(has("notes/bad.txt") || absent)
+        let unmended = mends && !has("specs/901-b/tasks.md");
+        i32::from(has("notes/bad.txt") || absent || unmended)
     };
     w.promote_by(&red);
     w.promote_by(&red);
@@ -399,10 +415,106 @@ fn a_blocking_hand_in_is_not_blamed_on_a_prefix_that_lacks_what_it_was_built_on(
     let held = git(&w.root, &["ls-tree", "-r", "--name-only", DEVELOP]);
     let has = |f: &str| held.lines().any(|l| l == f);
     assert!(
-        has("specs/901-b/tasks.md") && has("notes/base.txt"),
+        has("specs/901-b/tasks.md") && has("notes/base.txt") && has("notes/more.txt"),
         "{held}"
     );
+    assert!(has(super::WORK), "the first hand-in: {held}");
     assert!(!has("notes/bad.txt"), "{held}");
+}
+
+// A `[blocking]` HAND-IN THAT WAITS for the repair of an ejected change it was built on, `develop` red in what it mends. The snapshot is
+// cut before it and is red for that: the sound hand-in there is not ejected, and is promoted with the blocking one once the repair is in.
+#[test]
+fn a_hand_in_before_a_blocking_one_that_waits_is_not_blamed_for_the_red_it_mends() {
+    let w = World::new("flow-promotion-cure-waits");
+    handed(&w.hand_in());
+    let sound = w.tip(STAGING);
+    let bad = onto_staging(&w, &["notes/bad.txt"], "901: a change red for good");
+    let lane = w.lane();
+    let tasks = "- [x] T01 [blocking] the lane is broken\n";
+    l7r_gate_core::ci::fixtures::put(&lane, "specs/901-b/tasks.md", tasks);
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", "901 T01: the blocking work"]);
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    let done = |detail: &str, commit: &str, on: &[&str]| {
+        let line = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": detail,
+            "commit": commit, "handed_in": true, "base": "staged", "built_on": on});
+        let log = w.common.join(l7r_base::names::POOL_LOG);
+        let text = std::fs::read_to_string(&log).unwrap_or_default();
+        std::fs::write(&log, format!("{text}{line}\n")).unwrap();
+    };
+    done("901 T02", &bad, &[]);
+    done("901 T01", &w.tip(STAGING), &[&bad]);
+    let red = |tree: &Path, _: &str| {
+        let has = |f: &str| tree.join(f).exists();
+        i32::from(has("notes/bad.txt") || !has("specs/901-b/tasks.md"))
+    };
+    w.promote_by(&red);
+    let ejected = || -> Vec<serde_json::Value> {
+        let log = crate::log::read(&w.common).to_vec();
+        let of = log.into_iter().filter(|l| l["event"] == "eject");
+        of.map(|l| l["change"].clone()).collect()
+    };
+    assert_eq!(ejected(), [bad.as_str()], "not the sound {sound}");
+    let fix = onto_staging(&w, &["notes/good.txt"], "901 T02: the red change again");
+    done("901 T02", &fix, &[]);
+    w.promote_by(&red);
+    assert_eq!(ejected(), [bad.as_str()]);
+    assert_eq!(w.tip(DEVELOP), fix);
+    git(&w.root, &["merge-base", "--is-ancestor", &sound, DEVELOP]);
+}
+
+// A RED OF `develop`'S OWN THAT NAMES NO TEST, with no hand-in to mend it: no sound hand-in is ejected, `develop`'s repair is filed, and its
+// hand-in promotes them all.
+#[test]
+fn a_hand_in_is_not_blamed_for_a_silent_red_develop_has_itself() {
+    let w = World::new("flow-promotion-develop-red");
+    handed(&w.hand_in());
+    let sound = w.tip(STAGING);
+    let start = w.tip(DEVELOP);
+    onto_staging(&w, &["notes/second.txt"], "901: a second sound change");
+    let red = |tree: &Path, _: &str| i32::from(!tree.join("notes/mended.txt").exists());
+    w.promote_by(&red);
+    let log = crate::log::read(&w.common).to_vec();
+    assert!(log.iter().all(|l| l["event"] != "eject"), "{log:?}");
+    assert_eq!(w.tip(DEVELOP), start);
+    let repairs = crate::repairs::read(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    assert_eq!(repairs[0]["why"], "develop");
+    let fix = answering(&w, "notes/mended.txt", &repairs[0]["repair"]);
+    w.promote_by(&red);
+    assert_eq!(w.tip(DEVELOP), fix);
+    git(&w.root, &["merge-base", "--is-ancestor", &sound, DEVELOP]);
+}
+
+// A SHELL CHECK'S FINDING THAT `develop` HOLDS ITSELF, in a file a hand-in edits: the record places it on that hand-in, which is not
+// ejected. `develop`'s repair is filed, and its hand-in promotes them both.
+#[test]
+fn a_hand_in_is_not_blamed_for_a_finding_develop_holds_in_a_file_it_edits() {
+    let w = World::new("flow-promotion-develop-finding");
+    handed(&w.hand_in());
+    let start = w.tip(DEVELOP);
+    let sound = onto_staging(&w, &["scripts/tool.sh"], "901: a sound edit of the script");
+    let red = |tree: &Path, _: &str| {
+        if tree.join("notes/mended.txt").exists() {
+            return (0, String::new());
+        }
+        let said = "pipe-race: scripts/tool.sh:6: x\nhooks-test FAILED: pipe-race\n";
+        (2, said.to_owned())
+    };
+    w.promote_check("hooks-changed", &red);
+    let log = crate::log::read(&w.common).to_vec();
+    let placed = log.iter().find(|l| l["event"] == "attribute").unwrap();
+    assert_eq!(placed["how"], "record");
+    assert!(log.iter().all(|l| l["event"] != "eject"), "{log:?}");
+    assert_eq!(w.tip(DEVELOP), start);
+    let repairs = crate::repairs::read(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    assert_eq!(repairs[0]["why"], "develop");
+    let fix = answering(&w, "notes/mended.txt", &repairs[0]["repair"]);
+    w.promote_check("hooks-changed", &red);
+    assert_eq!(w.tip(DEVELOP), fix);
+    git(&w.root, &["merge-base", "--is-ancestor", &sound, DEVELOP]);
 }
 
 // A PLAN STUB REPEATED ON `develop` AND `staging`: crossed filings can leave one stub several times, the same bytes, on both. A section

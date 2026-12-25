@@ -59,14 +59,15 @@ before the move are still read after it.
 - `plan/08-t20-to-t22.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T23 (<why: the finding or measurement that files it>)
+<!-- plan-archive: T33 to T33 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+### T35 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T23 Approach (checklist part A)
+### T35 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -87,15 +88,14 @@ before the move are still read after it.
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T24 to T24 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
-### T28 (<why: the finding or measurement that files it>)
+### T36 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T28 Approach (checklist part A)
+### T36 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -116,61 +116,56 @@ before the move are still read after it.
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T29 to T29 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
+### T33 (every new task of a feature is a file, whoever files it)
 
-### T30 (<why: the finding or measurement that files it>)
+- **Approach**: T06 to T34 taught every tool to work a feature's task that is a file (`tasks/F498.T36.md`), but one was made only where a
+  filer asked for it with `FORM=file`. Now a file is what a filing makes, so that two trees that file at once change no line of one
+  shared list.
+- **`make task-add F=<n>` with no `FORM=` files a file.** The choice is in `cli_into`, through which all pass: the command, the tier
+  review's carry (`cli_wrote_by`), the coordinator's filing (`cli_kind_wrote`) and a close-out's fix round (`CLOSE_OUT=`).
+- **`FOLD_INTO=` alone writes its note where its task stands**, under a line or in a file, and files no task.
+- **No `F=` and no `FORM=` is refused as before**, so that a forgotten `F=` files no standalone task; one is asked for by `FORM=file`.
+- **`FORM=line` asks for a line.** The code that writes one stays until the open lines are gone, since their notes, and a tree's filing cut
+  short, still go through it. Nothing passes `FORM=line` by itself; T36 takes it out after the move, T13.
+- **A filing's reply names the task by the id its feature knows it by**, `task-add: T36 filed in .../tasks/F498.T36.md`, as for a line. The
+  carry writes that id after the feature's number (`498 T36`), and the close-out's script and a builder's report read it; `F498.T36` there
+  would name no task.
+- **The task a claims carry opens** (`claims/carry.rs`) is a file, through one new writer in the shared records crate, `task_view::open_new`. Its
+  id is one past the feature's own and past those a filing in another tree has reserved, which a new line did not look at.
+- **The landing takes that file out of its own tree** (`land_run/cheap.rs`): the carry's reply names the file, and it goes with the carry's
+  row through the put-back there is, which removes what HEAD lacks. The row is replayed at `staging`'s tip as before, which makes the file there.
+- **A conversion's close-out, which its hand-in files** (`task_add/close_out.rs`), wrote its line by itself, past `cli_into`. It goes through the
+  same writer. The task's line did not name it; "whoever files it" does.
+- **The cause, and its other sites**: a new task written as text into `tasks.md`. Found by `git grep` of `add_box(`, `next_id(` and `"- [ ] ` in
+  `rust/` (observed 2026-12-24). Besides the three above there is one: the box that a line's late note becomes at its host's tick
+  (`tick/late.rs`), which T23 decided stays a line, as its host is one.
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T33 Approach (checklist part A)
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T30 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** Two people who file a task each on one feature change no file in common.
+2. **The constraints.** FR-004, FR-005; plan D1; a task that is a line already is worked as before.
+3. **Where each comes from.** G: "each task is only a single file", "each feature should get a tasks/ subdirectory". O: the writers found by the
+   grep above, 2026-12-24.
+4. **Do they describe the world here?** Yes: with no `FORM=` each of the writers above adds to `tasks.md`.
+5. **The order.** After T23, T32 and T34; before T12.
+6. **The exits.** Green: the first tier's checks over the changed crates. Red: what failed recorded and the task set down, a claim that
+   it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
+9. **Done, measured.** Tests that a filing with no form, the carry's, the claims carry's and the close-out's each make one file and leave
+   `tasks.md` as it was; that a note, `FORM=line` and a filing with no feature do as said above; that a landing's tree is left as HEAD holds
+   it with the file on `staging`; and a flow test that files one with no form in a builder's tree and hands it in.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Without it each filing still changes the feature's one list, where two at once conflict.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- `make task-add FORM=line` and the code that writes a line outlast the default, so a line can still be filed after the move. Not fixed here: a
+  line's note goes through that code while lines are open. Filed as T36; lands before T14.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 
-### T31 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T31 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+<!-- plan-archive: T34 to T34 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 

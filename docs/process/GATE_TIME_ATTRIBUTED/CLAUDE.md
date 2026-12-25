@@ -8,6 +8,8 @@ A feature's time is booked to its tasks by piece, and a check's compile time to 
 - `compile_by_crate`: the build phases a run holds are its compile time, whatever the run, and the rest stays the run's own piece.
   `make task-time` lists each of a landed task's compiles with its crates and seconds.
 - `noop_told`: a compile is told a no-op check, not a real build, by a span under `NOOP_BELOW_S` (1.0 s, a GUESS).
+- `clock_read`: the time a task took, wherever a session writes it or tells it, is computed from recorded times (`make task-time`,
+  `make where-time`, or one stamp less another), never typed from an estimate.
 
-These are reports: they refuse nothing and have no escape. A figure that looks wrong is checked against the lines `make task-time`
+These are reports, and `clock_read` a rule for whoever writes a figure: nothing is refused and there is no escape. A figure that looks wrong is checked against the lines `make task-time`
 lists, and a misbooking is filed as a bug.

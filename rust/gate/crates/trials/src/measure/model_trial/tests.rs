@@ -8,14 +8,9 @@ use super::case::{clone_head_at, read_dispatch, set_field, set_model};
 use super::{cli, fold_usage, outside_paths, read, replayable, signature, text_of, Trial};
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(done.status.success());
-    String::from_utf8_lossy(&done.stdout).trim().to_owned()
+    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    assert!(said.ok(), "{args:?}: {}", said.err);
+    said.out.trim().to_owned()
 }
 
 fn words(list: &[&str]) -> Vec<String> {

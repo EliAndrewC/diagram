@@ -22,7 +22,7 @@ fn picked(b: &Bare, on_main: &[&str]) -> (String, Option<(String, String)>) {
         batches: &batches,
     };
     let pool = log::pool(&b.common);
-    let c = pick(&w, &pool);
+    let c = pick(&b.common, &w, (&pool, &built::rows(&b.common))).unwrap();
     let first = |h: &HandIn| h.commit[..1].to_owned();
     (
         c.batch.iter().map(|h| first(h)).collect(),
@@ -115,7 +115,12 @@ fn a_resume_drops_a_superseded_change_unless_a_later_one_of_the_batch_is_built_o
     let newer = hand_in("461", &["T01"], "c");
     let all = [x.clone(), y, newer];
     let ran = |remaining: &[String], pool: &[Value]| {
-        let got = kept(ID, remaining, &all, &pool.to_vec().into())?;
+        let got = kept(
+            ID,
+            remaining,
+            &all,
+            (&pool.to_vec().into(), &Rows::default(), &Bases::default()),
+        )?;
         Ok(got
             .iter()
             .map(|h| h.commit[..1].to_owned())
@@ -131,6 +136,43 @@ fn a_resume_drops_a_superseded_change_unless_a_later_one_of_the_batch_is_built_o
         unknown,
         Err("lane: batch lane-1's change ffffffffff is no hand-in of the pool's log".to_owned())
     );
+}
+
+// A hand-in whose line names the commit its base stood at is batched, or waits, by what that commit's history holds.
+#[test]
+fn a_hand_in_that_names_its_base_waits_on_the_unanswered_change_the_base_holds() {
+    let b = bare("lane-form-base-at");
+    let git = |args: &[&str]| {
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        let mut cmd = std::process::Command::new("git");
+        let cmd = cmd.arg("-C").arg(&b.common).args(who).args(args);
+        let o = l7r_gate_core::spawn::output(cmd).unwrap();
+        assert!(o.status.success(), "{args:?}");
+        String::from_utf8(o.stdout).unwrap().trim().to_owned()
+    };
+    git(&["init", "-q", "--bare", "."]);
+    let empty = git(&["hash-object", "-t", "tree", "-w", "/dev/null"]);
+    let before = git(&["commit-tree", &empty, "-m", "before"]);
+    let on = ["commit-tree", &*empty, "-p", &*before, "-m", "a change"];
+    let mut x = hand_in("461", &["T01"], "a");
+    x.commit = git(&on);
+    b.handed_in(&x, &[]);
+    b.append("batch", &json!({"batch": ID, "changes": [x.commit]}));
+    let out = json!({"batch": ID, "change": x.commit, "repair": "r1", "why": "refusal"});
+    b.append("eject", &out);
+    let end = json!({"batch": ID, "landed": [], "ejected": [x.commit]});
+    b.append("landed", &end);
+    let named = |commit: &str, task: &str, base: &str| {
+        let line = json!({"utc": "u", "event": "done", "handed_in": true, "detail": format!("461 {task}"), "commit": commit, "base_at": base});
+        let at = b.common.join(l7r_base::names::POOL_LOG);
+        let text = std::fs::read_to_string(&at).unwrap();
+        std::fs::write(at, format!("{text}{line}\n")).unwrap();
+    };
+    named(&sha("b"), "T02", &before);
+    assert_eq!(picked(&b, &[]), ("b".to_owned(), None));
+    named(&sha("c"), "T03", &x.commit);
+    let waits = Some(("c".to_owned(), x.commit[..1].to_owned()));
+    assert_eq!(picked(&b, &[]), ("b".to_owned(), waits));
 }
 
 // A hand-in of batch lane-1, which ended with it neither landed nor ejected: waiting, and on the lane by its line.

@@ -7,7 +7,7 @@
 //
 // A MALFORMED FILE IS A LINE TOO, tagged `[malformed]` with what is wrong, so no list drops it.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_base::plan_text::leading_tasks;
 
@@ -16,7 +16,7 @@ use super::archive::tasks_parts;
 use super::lookup::{is_home_dir, place_of, task_file, At, Feature, Folder};
 use super::py_name;
 use super::spec_dir::places;
-use super::task_file::{listed, listed_at, with_field, Listed, TaskFile};
+use super::task_file::{listed, listed_at, split, with_field, written, Listed, TaskFile};
 use super::tasks::{id_key, joined, OPEN};
 
 // The tag of a line whose file cannot be read as a task.
@@ -37,6 +37,11 @@ pub const VERIFY: &str = "verify";
 pub const BUILT_INSIDE: &str = "built-inside";
 // The field a withdrawal writes: its day and why.
 pub const WITHDRAWN: &str = "withdrawn";
+// The field `make task-move` writes: the task's id before it, `F498.T06`. Its line has it as a tag.
+pub const MOVED_FROM: &str = "moved-from";
+// What opens a folded finding's line under a box: `make task-add FOLD_INTO=` (the plan crate's `folded`). A task's file has these lines
+// at the opening of its text ([`notes_of`]).
+pub const FOLDED: &str = "      folded in: ";
 
 // The task files of the feature directory `d`, or every standalone task's where `d` is their home; none where it has no `tasks/`, or it
 // cannot be listed.
@@ -166,7 +171,59 @@ pub fn holding<'f>(files: &'f [Listed], task: &str) -> Option<&'f Listed> {
     files.iter().find(|f| id_key(own_id(f)) == key)
 }
 
-// `file`'s box line, and under it its research and verify lines where it has them.
+// Where `file`, of the feature directory `d` or of the standalone tasks' home, stands on the disk.
+#[must_use]
+pub fn on_disk(d: &Path, file: &Listed) -> PathBuf {
+    place_of(d).0.join(&file.path)
+}
+
+// Where task `task`'s own file in `d` stands, open or finished, and which; none where the task is a line.
+#[must_use]
+pub fn file_of(d: &Path, task: &str) -> Option<(PathBuf, bool)> {
+    let files = of_dir(d);
+    holding(&files, task).map(|f| (on_disk(d, f), f.open))
+}
+
+// The file at `path` with the field `key` given `value`.
+//
+// # Errors
+// The file unreadable or its header with it, or a file that cannot be written.
+pub fn set_field(path: &Path, key: &str, value: &str) -> Result<(), String> {
+    let said = |why: String| format!("{}: {why}", path.display());
+    let text = std::fs::read_to_string(path).map_err(|e| said(e.to_string()))?;
+    let text = with_field(&text, key, value).map_err(|why| said(why.join("; ")))?;
+    std::fs::write(path, text).map_err(|e| said(e.to_string()))
+}
+
+// The folded notes a task's `text` opens with, and the rest. A plan review judges the rest alone, so a note filed after it owes no new
+// one, as under a box.
+#[must_use]
+pub fn notes_of(text: &str) -> (&str, &str) {
+    let long = text
+        .split_inclusive('\n')
+        .take_while(|l| l.starts_with(FOLDED))
+        .map(str::len)
+        .sum();
+    text.split_at(long)
+}
+
+// The task's file `whole` with the folded notes `notes`, whole lines, in place of those it has.
+//
+// # Errors
+// Every fault that leaves its header unread.
+pub fn with_notes(whole: &str, notes: &str) -> Result<String, Vec<String>> {
+    let (fields, text) = split(whole)?;
+    let rest = notes_of(text.trim_start_matches('\n')).1;
+    let rest = rest.trim_start_matches('\n');
+    let gap = if notes.is_empty() || rest.is_empty() {
+        ""
+    } else {
+        "\n"
+    };
+    Ok(written(&fields, &format!("{notes}{gap}{rest}")))
+}
+
+// `file`'s box line, and under it its research line, its folded notes and its verify line where it has them.
 #[must_use]
 pub fn line(file: &Listed) -> String {
     let (mark, id) = (if file.open { ' ' } else { 'x' }, own_id(file));
@@ -212,8 +269,14 @@ pub fn line(file: &Listed) -> String {
         out.extend([" Withdrawn ", why]);
     }
     out.push('\n');
-    for (key, value) in UNDER.iter().filter_map(|name| field(name)) {
-        out.extend(["      ", key, ": ", value, "\n"]);
+    for name in UNDER {
+        // a line's verify line stands last, since a tick keeps only a physical task's boxes after it
+        if name == VERIFY {
+            out.push_str(notes_of(&task.text).0);
+        }
+        if let Some((key, value)) = field(name) {
+            out.extend(["      ", key, ": ", value, "\n"]);
+        }
     }
     out
 }
@@ -305,13 +368,14 @@ pub fn lines(files: &[Listed], open: bool) -> String {
     files.iter().filter(|f| f.open == open).map(line).collect()
 }
 
-// `file`'s text as a plan's section: as it stands where it opens with a heading of the task's own, else under one.
+// `file`'s text as a plan's section, its folded notes left out: as it stands where it opens with a heading of the task's own, else under
+// one.
 #[must_use]
 pub fn section(file: &Listed) -> String {
     let Ok(task) = &file.task else {
         return String::new();
     };
-    let text = task.text.trim();
+    let text = notes_of(&task.text).1.trim();
     if text.is_empty() {
         return String::new();
     }
@@ -327,6 +391,51 @@ pub fn section(file: &Listed) -> String {
     } else {
         format!("### {id} ({})\n\n{text}\n", task.title)
     }
+}
+
+// Where byte `at` of `plan` with the sections of its open task files after it ([`with_sections`]) stands: the file, from the feature's
+// directory, and its 1-based line there, its title's for a heading the file does not have. `text_of` reads a file by its path from the
+// root. None where `at` is in the plan's own text.
+#[must_use]
+pub fn place_in(
+    plan: &str,
+    files: &[Listed],
+    at: usize,
+    text_of: impl Fn(&str) -> String,
+) -> Option<(String, usize)> {
+    if at < plan.len() {
+        return None;
+    }
+    let mut whole = plan.to_owned();
+    for file in files.iter().filter(|f| f.open) {
+        whole = with_sections(whole, std::slice::from_ref(file), true);
+        if at >= whole.len() {
+            continue;
+        }
+        let shown = section(file);
+        let within = at.saturating_sub(whole.len() - shown.len());
+        let text = text_of(&file.path);
+        // the section ends with the file's own text, whatever heading was put over it
+        let own = file
+            .task
+            .as_ref()
+            .map_or("", |t| notes_of(&t.text).1.trim());
+        let heading = shown.trim_end().len() - own.len();
+        let start = text.rfind(own).filter(|_| within >= heading);
+        let to = start.map_or_else(
+            || text.find("\ntitle:").map_or(0, |t| t + 1),
+            |start| start + within - heading,
+        );
+        let line = text[..to.min(text.len())].matches('\n').count() + 1;
+        let name = file.path.rsplit('/').next().unwrap_or_default();
+        let in_tasks = file.path.rsplit_once("/tasks/");
+        let rel = in_tasks.map_or_else(
+            || name.to_owned(),
+            |(_, rel)| format!("{}/{rel}", tasks_parts::DIR),
+        );
+        return Some((rel, line));
+    }
+    None
 }
 
 // `plan` with the sections of those of `files` that are open, or of those that are not, after its own.

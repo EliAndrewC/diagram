@@ -47,6 +47,7 @@ pub mod line;
 pub mod orphan;
 pub mod pick;
 pub mod progress;
+pub mod research;
 pub mod restart;
 pub mod stall;
 pub mod still;
@@ -345,12 +346,15 @@ fn line_faults(
     at: f64,
     bounds: &line::Bounds,
 ) -> Vec<Finding> {
+    use line::live::{asked, explained};
     let log = lines(common);
-    let asked = line::live::asked(common, &real::proc(), shown, briefs, &log);
+    let asked = asked(common, &real::proc(), shown, briefs, &log);
     let mut record = line::Record::read(common);
     let found = line::found((shown, &asked), &mut record, &log, at, bounds);
+    let why = explained(common, shown, &found);
+    let left = line::unexplained(found, &mut record, at, &why);
     record.write(common);
-    found
+    left
 }
 
 // Takes the watchdog's lock under `common`, for a session's own watchdog or for the stand-in (`unattended`), and gives the
@@ -456,6 +460,8 @@ pub fn cli(
     };
     let now = real::now;
     let proc = real::proc();
+    let drop_texts =
+        || l7r_records::features::tasks::listed::release(common.parent().unwrap_or(common));
     let readers = find::Readers {
         due: &|| live.due(now()),
         free_pick: &|| live.pick(&crate::offer::free_pick(common), now(), free_s),
@@ -467,6 +473,8 @@ pub fn cli(
         still: &|| stood_still(common, env, now(), still_s),
         line: &|| {
             let briefs = find::briefs(transcript.as_deref());
+            // the ranking's texts of every feature go before the status line's own reading
+            drop_texts();
             line_faults(common, &shown(common), &briefs, now(), &compared)
         },
         stray: &|| {
@@ -490,14 +498,17 @@ pub fn cli(
             now: &now,
             sleep: &real::sleep,
             find: &|| {
-                if unattended {
+                let found = if unattended {
                     find::standing(&readers)
                 } else {
                     let mut found = find::find(&readers);
                     let active = find::last_write(transcript.as_deref());
                     found.extend(guard::gone(common, &guarded, now(), active));
                     found
-                }
+                };
+                // nor does the sleep to the next check hold them
+                drop_texts();
+                found
             },
             active: &|| find::last_write(transcript.as_deref()),
             // the stand-in takes none of the lane's lines, which stay for the session to read

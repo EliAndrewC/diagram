@@ -84,6 +84,7 @@
     "docs/process/STALE_TERMS_SEARCHED/history.md",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/audits/citation-trials/524-T59.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-1.md",
@@ -94,6 +95,8 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+    "docs/records/measurements/2026-12-25/citation-trials/SPEC_VERDICT_READ_ONCE.md",
+    "docs/records/review-ledger/2026-12-128.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests.rs",
     "rust/gate/crates/ci/src/ci/features.rs",
@@ -149,6 +152,10 @@
       "name": "524 T59"
     },
     {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+      "name": "527 T08"
+    },
+    {
       "file": "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
       "name": "rust/gate/crates/arbiter/src/arbiter.rs"
     },
@@ -197,6 +204,18 @@
     {
       "file": ".claude/agents/spec-amend.md",
       "rule": "SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_VERDICT_READ_ONCE.ruling_stands"
     },
     {
       "file": "docs/process/feature-work/part-1.md",

@@ -1,10 +1,11 @@
 // Tests of the decision over plain text: what changed, what it owes, and each unit's fingerprint.
 
 use super::{
-    claims_of, digest, fingerprint, notes_in, originals_in, owed, pairs_of, question,
-    quotation_key, read_notes, reading, reading_of, stem_of, Keyed, Record, Unit, NOTE,
+    claims_of, digest, fingerprint, mark, notes_in, originals_in, owed, pairs_of, question,
+    quotation_key, read_notes, reading, reading_of, stem_of, Index, Keyed, Record, Unit, NOTE,
     ORIG_STORED,
 };
+use crate::record::testkit;
 
 fn files(pairs: &[(&str, &str)]) -> Keyed<String> {
     let mut k = Keyed::default();
@@ -208,6 +209,20 @@ fn many_notes_files_are_kept_and_the_table_starts_again() {
         Record::of(&files(&named), &files(&[])).notes.iter().count(),
         12
     );
+}
+
+// The base's index is read in threads of its own. A repository a test holds in memory is its thread's, so a reader not given it asked the
+// real git, was refused, and read the whole base as empty with nothing said.
+#[test]
+fn the_index_s_readers_read_a_repository_held_in_memory() {
+    let root = testkit::held("units-index-held");
+    testkit::put(&root, testkit::PAGE, "<h2>Edited</h2>");
+    let mut ix = Index::default();
+    ix.read(&["0094-trade.html".to_owned()], &|name| {
+        testkit::git(&root, &["show", &format!("HEAD:research/questions/{name}")])
+    });
+    assert_eq!(ix.headings.len(), 1);
+    assert!(!ix.headings.contains(&mark("Edited")) && !ix.blocks.is_empty());
 }
 
 // The plain search finds what the two patterns match, on the forms they refuse too: an empty key, an attribute after the key, an
