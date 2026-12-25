@@ -2,11 +2,16 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/guidance/maps/migration-plan/part-1.md",
+      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->"
+    },
+    {
       "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_asked -->"
+      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_asked, NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->"
     }
   ],
   "named_by": [
+    "docs/guidance/maps/migration-plan/part-1.md",
     "docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md",
     "docs/process/LEGACY_MAPS_FROZEN/history.md",
     "docs/process/LEGACY_MAPS_FROZEN/refs.json",
@@ -32,11 +37,19 @@
   ],
   "rules": [
     {
+      "file": "docs/guidance/maps/migration-plan/part-1.md",
+      "rule": "NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion"
+    },
+    {
       "file": "docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md",
       "rule": "NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion"
     },
     {
       "file": "docs/process/LEGACY_MAPS_FROZEN/history.md",
+      "rule": "NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
       "rule": "NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion"
     },
     {

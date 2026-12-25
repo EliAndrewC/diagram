@@ -63,6 +63,7 @@ of the `settlement/` package (towns, cities, the capital) were exercised by no l
 so they were covered by tests instead - until 2026-11-07, when feature 444 deleted the package with the rest of the
 Python engine; the Rust stages in `rust/phases/` draw the hamlet tier alone, and the tiers above have no engine until
 they are ported. The Python gate held ONE floor, 100% over the whole tree (feature 174) - but the engine code the Rust port replaces, `docs/settings/coverage-exempt.json` (feature 448, the GM 2026-11-02, `specs/448-engine-coverage-relax/request.md`, "The GM's words, verbatim (dictated), 2026-11-02").
+<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->
 A frozen map's defects against post-freeze rules are expected, not bugs; the fix is conversion.
 The frozen maps' renders (svg + png) are **write-once exhibits** (GM 2026-08-16), because nothing
 can faithfully re-derive them once the engine drifts. Since feature 178 no render is tracked, so the
