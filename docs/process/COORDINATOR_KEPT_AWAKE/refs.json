@@ -122,6 +122,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/pick.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/progress.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
@@ -526,10 +530,6 @@
   "names": [
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "468 T216"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "470 T33"
     },
     {
@@ -550,10 +550,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "477 T494"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "477 T515"
     },
     {
@@ -563,10 +559,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "477 T547"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "477 T548"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -774,6 +766,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
+      "name": "468 T216"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
       "name": "477 T384"
     },
     {
@@ -795,6 +791,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
       "name": "477 T400"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
+      "name": "477 T494"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
+      "name": "477 T548"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",

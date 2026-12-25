@@ -148,21 +148,6 @@
   the Stop's block (477 T488), and a start at each Stop (477 T515).
 - **Reopens**: a session with no watchdog running and work owed.
 
-## One wake-up a session (2026-12-05, 468 T216; 2026-12-13, 477 T494; 2026-12-15, 477 T548)
-
-- **Weighed**: a second `make lane-wait` of the tree started beside a running one, against refused at `PreToolUse`.
-- **Rejected**: allowed: two ran on 2026-12-05 and the GM saw both in his task list (468 T216).
-- **Taken**: `one_wake_up`, its escape `LANE_WAIT_OK` in the command (468 T216); a
-  lane-wait refused beside a running watchdog too (477 T548).
-- **Reopens**: a wait refused that was the session's only wake source.
-- **Weighed**: a lane-wait beside the watchdog, against the watchdog stepping the wait itself and passing the Held and Stalled
-  holds.
-- **Rejected**: both: two wake-ups fired for one event and were restarted apart, and a dead lane-wait's record held the Stop
-  quiet (477 T548).
-- **Taken**: the watchdog passes the Held and Stalled holds (477 T494) and steps the wait, its lines a wake at once; the blocks
-  name the watchdog alone (477 T548).
-- **Reopens**: a lane line the watchdog stepped and the session never saw.
-
 ## What the watchdog wakes for: every finding, or only the session's work (2026-12-13, 477 T487; 2026-12-15, 477 T547, T558)
 
 - **Weighed**: a wake on every finding or with none named, held trees left to the session, against freeing a self-mending
