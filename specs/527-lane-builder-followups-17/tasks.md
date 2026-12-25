@@ -21,3 +21,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T12 [detection] [bugfix] [kind: local/tooling] a paid CI run for a standalone task (specs/498-standalone-tasks) asks for a FAITHFUL spec, which a standalone task has none of by design, so the run could never start: ci/features.rs passes over the spec question there and asks what the task's own line and plan section owe (found by 498 T28, 2026-12-24)
       research: rendering
+- [ ] T15 [detection] [bugfix] [kind: local/tooling] the filing of a page tree lays each commit on staging one by one and stops at a commit whose conflict the tree's own later merge of staging has settled already, so finished page work cannot be filed: pages3 on 2026-12-24, at research/questions/0268, three sessions in a row, though each had merged staging without a conflict left
+      research: rendering
