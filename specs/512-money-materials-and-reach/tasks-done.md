@@ -1,5 +1,9 @@
 # 512-money-materials-and-reach - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T01 [kind: docs/map] S1+C1, queue A: what stone cost at the quarry and what masons earned (diagram#46 Q1), how far stone and other heavy goods went (diagram#47 Q2) (D1, D2, D5-D7; FR-001 to FR-011) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0458, 0459 and 0464 on staging, their checks in briefs/c1-checks.md; what they left for a correction at c60489e572 (briefs/f1-handoff.md); make record passes, 2026-12-24. 512a-2's meaning search is owed, so 0459's silences stay provisional
 - [x] T03 [kind: docs/map] S3+S4+C3, queue C: goods that spoil, goods light for their value, a rule of reach, and the comparative question on von Thunen and value-to-weight (diagram#47 Q1, Q3, Q4) (D1, D4, D5-D7; FR-001 to FR-011) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
