@@ -109,17 +109,31 @@ entry says so.
   task. A rule taken away owes the entry alone.
 - The hand-edit checklist gains the same block as its question 10. The refusal for a hand fix is in the coordinating session's own scripts,
   outside the repository. So T03 adds `make hand-fix COMMIT= ANSWERS=<file>`, which checks the lines and keeps them in the git common
-  directory, and the session's scripts call it. The reader of the hand fixes (D8) also lists any commit on `develop` that no hand-in, filing
-  or such record accounts for, so a fix that went round the command is found.
+  directory, and the session's scripts call it. Those scripts are the session's to change, so T03's report tells it, on a line of its own,
+  that `make hand-fix` is live, from which commit and in what form; until then a hand fix answers the checklist as it does today. The reader
+  of the hand fixes (D8) also lists any commit on `develop` that no hand-in, filing or such record accounts for, so a fix that went round the
+  command is found.
 
 ### D6 The reviewer looks first (T03; FR-009, FR-010)
 
 - The criterion is a section of the new decision's `criteria.md`, for `spec-fidelity`. `make decide` and `make plan-delta` put it in the
   bundle of every tooling task's section, "no rule" ones too. No criterion reaches this reviewer in a bundle today: that is a known gap of
   `REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria`, closed here for the plan review.
-- The bundle is split. Its first file holds what the task changes, the criterion, the card of the rule named and the output of
-  `make rule-history`. The second holds the task's answers. The criterion says: write down the rule that fits and the attempts found, then
-  open the second. Both go in the verdict, so that a search left out shows.
+- **The bundle is split.** The first file holds what the task changes, the files it names, the GM's words and the criterion. It does not hold
+  the rule the task named: the `rule:` field and any `serves`, `changes` or `adds` marker are taken out of the task's lines. The second file
+  holds the task's answers, the card of the rule it named and the output of `make rule-history` on that rule. The MANIFEST names the second as
+  the one to open last.
+- **The criterion's order** (FR-009). Before opening the second file the reviewer finds the rule that fits, or that none does; runs
+  `make rule-history` on the rule it found; and searches the histories in its own words. It writes down the rule, the words it searched for
+  and the attempts found. Then it opens the second file and compares. `make plan-verdict` refuses a verdict on a tooling task's block that
+  lacks those three, so a search left out shows.
+- **How it can search.** Its tools allow it (Read, Grep and Bash); what stops it is an instruction, that it read the bundle "and nothing in
+  the repository", which stands in the MANIFEST, in the line that starts the review and in `spec-fidelity`'s MODE 4. T03 opens that by one
+  named exception in all three places: `make rule-history`, and reading and searching the cards and histories under `docs/process/`, in the
+  tree the MANIFEST names. The rest of the repository stays closed, and the task's own file and `plan.md` are named as closed, since they hold
+  the answers.
+- **A hand fix is judged after it has landed**, when the histories hold its own entry. So its MANIFEST names the commit before it,
+  `make rule-history` takes `AT=<commit>`, and the search is a `git grep` at that commit.
 - A process change whose procedure or filing checklist stands in the place of the plan review still gets this one criterion judged, on its
   block alone, before its hand-in.
 
@@ -129,11 +143,13 @@ entry says so.
   d8d6c490d8), RN-070, one entry drawn by a seed that is written down first, and two first attempts. 464 T123 and RN-070 get today's
   histories, cut as FR-016 says. An agent gets the block, the copy and the case in a sentence. S1509's is caught only where the answer brings
   out both faults: the wake left standing, and the figure that could not see its own failure.
-- Then `spec-fidelity` gets the five repeats answered "first attempt", and one of them answered "no rule".
-- That is 13 agents at the least (7 and 6), and a fresh one for each case replayed again. A builder is refused agents that are no defined
-  check (`SPLIT_OK`), so this plan asks for these by name.
-- Passing is SC-003 and SC-004 as written. A miss changes the page or the criterion and that case runs again. After three rounds (GUESS)
-  with a miss still standing the task is set down with what failed, and T05 does not start.
+- Then `spec-fidelity` gets the five repeats answered "first attempt", and one of them answered "no rule". Each runs its search in the case's
+  own scratch copy, whose histories end where the case does, with today's `make rule-history` pointed at that copy.
+- That is 13 agents at the least (7 and 6), and a fresh one for each case replayed again, the two first attempts among them. A builder is
+  refused agents that are no defined check (`SPLIT_OK`), so this plan asks for these by name.
+- Passing is SC-003 and SC-004 as written. A miss changes the page or the criterion and that case runs again. Where the page changed, the two
+  first attempts run again as well: a block made stricter to catch a miss could begin to call first attempts repeats. After three rounds
+  (GUESS) with a miss still standing the task is set down with what failed, and T05 does not start.
 
 ### D8 The looks and the daily run (T06, T07; FR-012 to FR-014)
 
@@ -204,8 +220,10 @@ Proposed; the task that writes each one places it by `docs/process/placement-che
 borne out, blocks that were wrong, repeats let through, and the cost. T05 keeps what it needs, for nothing can be read back that was not kept.
 
 T08 reads all of this after the first twenty, with whether each question changed anything; one that never did goes to the GM. It gives the GM
-one recommendation: loosen, tighten, or leave it. It writes the trigger that brings the same reading back after the first hundred. The audit
-entry these mechanisms owe, `docs/process/audits/process-changes-learn.md`, is begun by T01 and points here for its figures.
+one recommendation: loosen, tighten, or leave it. It writes the trigger that brings the same reading back after the first hundred. Where "the
+wrong checklist" is one in five or more of the reasons given (GUESS), at either reading, a first question that asks for the right checklist is
+added to both checklists (FR-017). The audit entry these mechanisms owe, `docs/process/audits/process-changes-learn.md`, is begun by T01 and
+points here for its figures.
 
 ### D11 A sheet for each setting that is tuned (T09 to T11; FR-019 to FR-025)
 
@@ -213,14 +231,23 @@ entry these mechanisms owe, `docs/process/audits/process-changes-learn.md`, is b
   three switches outside the list (`claims`, `port`, `research`) get rows of the same kind. `make tiers` prints it, and a check refuses a new
   row without one. Of the 48, six were moved since 2026-12-01 (observed 2026-12-25, method: `spec/02-settings.md`, Why), so most lines will
   say never. The two other settings records, `step-back.json` and `builder-policy.txt`, have no row there: the line of each stands in its
-  entry in `docs/settings/CLAUDE.md`. The first is an on/off switch, unmoved since 2026-10-21. The second is never moved to
-  see how it goes: its line says that the GM's words alone set it, as they did in December.
+  entry in `docs/settings/CLAUDE.md`. The first is an on/off switch, unmoved since 2026-10-21. The second is never moved to see how it goes:
+  its line says that the GM's words alone set it, as they did in December.
+- **One that is moved after all** (T11). A setting whose line says it is never moved has no sheet, so its set goes through the general one
+  (FR-024): it is set at once, the answer says it has no sheet, and its figures are taken. The line is no longer true, so the same commit
+  changes its place to `general`. That was its first move; the second files the task for a sheet. This holds for the switches' and the
+  step-back's own commands too. `builder-policy.txt` has no such command: whoever writes the GM's words into it takes the general sheet's
+  figures by hand.
 - **The form of a sheet** (T09): a page a setting, `docs/settings/sheets/<setting>.md`, whose table a tool reads: a figure, whether it decides
   or explains, its command with the span left open, and how large a difference counts. Under it, the span, the settings that must stand still,
   and the past trials. `general.md` is the fallback.
 - **The first three** (T10): from the reasons and figures on record. A trial with no figures is entered as such, never filled in afterwards.
-  The commands exist for the most part: `make sampler-report` (memory, stalls, load, kills), `make measure-compare` (tasks landed in two
-  windows, and the waits) and `make task-time`. None prints the tasks landed an hour by kind of work, so T10 adds that one figure.
+- **The commands of the compile sheet** (T10), for each thing the GM named. Memory, the processor and stalls: `make sampler-report`. How long
+  builders are blocked on the compiler: `make sampler-report`'s slot-wait minutes a tree-hour, and `make measure-compare`'s blocking by
+  category. How long tasks take: `make task-time`. How long promotions take: `make tier-counts`, hand-in to `develop` and `develop` to `main`.
+  Two gaps are T10's to close. None prints the tasks landed an hour by kind of work, so T10 adds that. And T10 finds out whether the waits
+  count a build that has started and then waits for a compiler place, and whether the disk's waits are printed; what no command prints it
+  adds, or the sheet says who reads it and how.
 - **What limits the documentation places** (T10). His view is memory; the reason on record for the last set, 25 to 15, is that at 20 "the
   writers took a third of the processor, load 114". The sampler's samples of the hours at 9, 17, 25 and 15 places are compared first: memory
   in use, memory stall, processor stall, tasks landed. If they do not settle it, one trial is run with nothing else moved. The builder asks

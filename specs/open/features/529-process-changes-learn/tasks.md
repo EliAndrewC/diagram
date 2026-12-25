@@ -20,10 +20,10 @@ make task-add F=529 KIND=mechanism/tooling TYPE="Task handling, Rule text" PRIOR
 make task-add F=529 KIND=mechanism/tooling TYPE="Rule text, Task handling" PRIORITY=no WAITS="F529.T01" TITLE="a tooling checklist of its own beside the map one, built on S1103, and no default between them: a filing with no domain is refused and the open tasks without one are given theirs once; the tooling page says what tooling means and holds the short block on the rule, the earlier attempts, why they fell short and the three figures, and whether the first could look good while the complaint goes on, on trial until T05; the hand-edit checklist asks the same; S1509 is the worked example, its first answers beside what they should have been, and its history says why the attempts before it were not enough; S1530 is pointed to (529 plan D3 and D5; FR-001 to FR-003, FR-007, FR-010, FR-011, FR-015)"
 ```
 
-**T03**, medium. Waits on T02.
+**T03**, large. Waits on T02.
 
 ```sh
-make task-add F=529 KIND=mechanism/tooling TYPE="Review" PRIORITY=no WAITS="F529.T02" TITLE="the reviewer of a tooling plan finds the rule that fits and the earlier attempts by itself before it opens the task's answers, and blocks a wrong rule, an attempt left out or a false no-rule; a process change that skips the plan review has its block judged all the same, and make hand-fix keeps the answers of a fix made by hand where they can be judged (529 plan D5 and D6; FR-009, FR-010)"
+make task-add F=529 KIND=mechanism/tooling TYPE="Review" PRIORITY=no WAITS="F529.T02" TITLE="the reviewer of a tooling plan finds the rule that fits, runs its history and searches the histories by itself before it sees the rule the task named or any answer, and blocks a wrong rule, an attempt left out or a false no-rule; a process change that skips the plan review has its block judged all the same, and make hand-fix keeps the answers of a fix made by hand where they can be judged, its report telling the session that it is live for the session's own hand-fix scripts to call (529 plan D5 and D6; FR-009, FR-010)"
 ```
 
 **T04**, medium. Waits on T03. No code.
@@ -53,7 +53,7 @@ make task-add F=529 KIND=mechanism/tooling TYPE="Review, Lane" PRIORITY=no WAITS
 **T08**, small. Waits on T07. No code.
 
 ```sh
-make task-add F=529 KIND=docs/tooling TYPE="Measurement" SORT="one figure" PRIORITY=no WAITS="F529.T07" FIGURES="what the block cost of each task's tokens; how many were repeats, by reason; for each question, how many answers changed what was done; the reviewer's blocks borne out, wrong and missed, and their tokens and minutes" POPULATION="the first twenty process changes that answered the block, all read" BEFORE="the feature's close" TITLE="the first twenty process changes are read: what the block cost, how many were repeats and why, and which question never changed anything, which goes to the GM with its figures; he is told whether to loosen or tighten the reviewer, and the same is read again after a hundred; set down until there are twenty (529 plan D10; FR-017, FR-018)"
+make task-add F=529 KIND=docs/tooling TYPE="Measurement" SORT="one figure" PRIORITY=no WAITS="F529.T07" FIGURES="what the block cost of each task's tokens; how many were repeats, by reason; for each question, how many answers changed what was done; the reviewer's blocks borne out, wrong and missed, and their tokens and minutes" POPULATION="the first twenty process changes that answered the block, all read" BEFORE="the feature's close" TITLE="the first twenty process changes are read: what the block cost, how many were repeats and why, and which question never changed anything, which goes to the GM with its figures; a question that asks for the right checklist is added where the wrong one is often the reason; he is told whether to loosen or tighten the reviewer, and the same is read again after a hundred; set down until there are twenty (529 plan D10; FR-017, FR-018)"
 ```
 
 **T09**, medium. Waits on nothing.
