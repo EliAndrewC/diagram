@@ -1,0 +1,210 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/audits/builder-memory-cap.md",
+      "citation": "<!-- PROCESS: BUILDER_MEMORY_WARNED.cap_is_a_setting -->"
+    },
+    {
+      "file": "docs/process/audits/builder-memory-cap.md",
+      "citation": "<!-- PROCESS: BUILDER_MEMORY_WARNED.tree_sum_judged -->"
+    },
+    {
+      "file": "docs/process/audits/builder-memory-cap.md",
+      "citation": "<!-- PROCESS: BUILDER_MEMORY_WARNED.warned_at_next_call -->"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.cap_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.once_a_crossing"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.own_builder_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.warned_at_next_call"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/pss.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.tree_sum_judged"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.once_a_crossing"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.own_builder_alone"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.warned_at_next_call"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/tree_memory.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.cap_is_a_setting"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/tree_memory.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.own_builder_alone"
+    }
+  ],
+  "named_by": [
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
+    "docs/process/audits/builder-memory-cap.md",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/pss.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/tests/over.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/tests/pss.rs",
+    "rust/guard/builders/src/guards/builder_memory_hooks.rs",
+    "rust/guard/builders/src/guards/builder_memory_hooks/tests.rs",
+    "rust/guard/shared/lane_facts/src/tree_memory.rs",
+    "tests/hooks/test-builder-memory-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
+      "name": "docs/process/audits/builder-memory-cap.md"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
+      "name": "docs/records/measurements/2026-12-24/501-t24-builder-memory/results.md"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
+      "name": "501 T12"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
+      "name": "501 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
+      "name": "528 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/ident.json",
+      "name": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_memory_hooks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/tree_memory.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-24/501-t24-builder-memory/read.py"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/results/2026-12-25T05-08-00Z/commands.txt",
+      "name": "docs/records/measurements/2026-12-24/501-t24-builder-memory/read.py"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/audits/builder-memory-cap.md",
+      "rule": "BUILDER_MEMORY_WARNED.cap_is_a_setting"
+    },
+    {
+      "file": "docs/process/audits/builder-memory-cap.md",
+      "rule": "BUILDER_MEMORY_WARNED.tree_sum_judged"
+    },
+    {
+      "file": "docs/process/audits/builder-memory-cap.md",
+      "rule": "BUILDER_MEMORY_WARNED.warned_at_next_call"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
+      "rule": "BUILDER_MEMORY_WARNED.cap_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
+      "rule": "BUILDER_MEMORY_WARNED.once_a_crossing"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
+      "rule": "BUILDER_MEMORY_WARNED.own_builder_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
+      "rule": "BUILDER_MEMORY_WARNED.warned_at_next_call"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/pss.rs",
+      "rule": "BUILDER_MEMORY_WARNED.tree_sum_judged"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/over.rs",
+      "rule": "BUILDER_MEMORY_WARNED.cap_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/over.rs",
+      "rule": "BUILDER_MEMORY_WARNED.once_a_crossing"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/over.rs",
+      "rule": "BUILDER_MEMORY_WARNED.own_builder_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/over.rs",
+      "rule": "BUILDER_MEMORY_WARNED.warned_at_next_call"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/pss.rs",
+      "rule": "BUILDER_MEMORY_WARNED.tree_sum_judged"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks.rs",
+      "rule": "BUILDER_MEMORY_WARNED.once_a_crossing"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks.rs",
+      "rule": "BUILDER_MEMORY_WARNED.own_builder_alone"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks.rs",
+      "rule": "BUILDER_MEMORY_WARNED.warned_at_next_call"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks/tests.rs",
+      "rule": "BUILDER_MEMORY_WARNED.once_a_crossing"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks/tests.rs",
+      "rule": "BUILDER_MEMORY_WARNED.own_builder_alone"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks/tests.rs",
+      "rule": "BUILDER_MEMORY_WARNED.warned_at_next_call"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/tree_memory.rs",
+      "rule": "BUILDER_MEMORY_WARNED.cap_is_a_setting"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/tree_memory.rs",
+      "rule": "BUILDER_MEMORY_WARNED.own_builder_alone"
+    },
+    {
+      "file": "tests/hooks/test-builder-memory-hooks.sh",
+      "rule": "BUILDER_MEMORY_WARNED.once_a_crossing"
+    },
+    {
+      "file": "tests/hooks/test-builder-memory-hooks.sh",
+      "rule": "BUILDER_MEMORY_WARNED.own_builder_alone"
+    },
+    {
+      "file": "tests/hooks/test-builder-memory-hooks.sh",
+      "rule": "BUILDER_MEMORY_WARNED.warned_at_next_call"
+    }
+  ]
+}

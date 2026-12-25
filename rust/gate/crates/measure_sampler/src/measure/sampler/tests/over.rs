@@ -33,6 +33,7 @@ fn process(proc: &Path, pid: &str, cwd: &Path, kb: u64, args: &str) {
     symlink(cwd, dir.join("cwd")).unwrap();
 }
 
+// Asserts BUILDER_MEMORY_WARNED.once_a_crossing.
 #[test]
 fn a_crossing_is_warned_of_once_with_its_peak_and_again_only_after_a_fall() {
     let (dir, env) = world("over");
@@ -67,6 +68,8 @@ fn a_crossing_is_warned_of_once_with_its_peak_and_again_only_after_a_fall() {
     assert!(file(&env).exists());
 }
 
+// Asserts BUILDER_MEMORY_WARNED.cap_is_a_setting.
+// Asserts BUILDER_MEMORY_WARNED.own_builder_alone.
 #[test]
 fn the_cap_is_the_setting_and_a_warning_goes_with_its_holder() {
     let (_dir, env) = world("over-set");
@@ -92,6 +95,7 @@ fn the_cap_is_the_setting_and_a_warning_goes_with_its_holder() {
     assert!(!gone.exists() && file(&env).exists());
 }
 
+// Asserts BUILDER_MEMORY_WARNED.warned_at_next_call.
 // Would catch the loop never asking: the sampler itself writes the warning and its line.
 #[test]
 fn the_sampler_s_loop_warns() {

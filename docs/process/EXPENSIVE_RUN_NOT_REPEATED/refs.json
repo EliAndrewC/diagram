@@ -81,6 +81,8 @@
   "named_by": [
     "Makefile",
     "docs/guidance/engine/loop.md",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",

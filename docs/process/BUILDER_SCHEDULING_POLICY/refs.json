@@ -164,6 +164,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+    "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
     "docs/process/BUILDER_PRE_REVIEW/history.md",
     "docs/process/BUILDER_PRE_REVIEW/ident.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",

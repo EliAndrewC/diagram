@@ -71,6 +71,7 @@
     "Makefile",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/history.md",
     "docs/process/LATER_ROUND_READS_DIFF/ident.json",
@@ -82,18 +83,45 @@
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/history.md",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
+    "docs/process/audits/citation-trials/526-T48.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-25/citation-trials/STALE_TERMS_SEARCHED.md",
+    "docs/records/review-ledger/2026-12-134.md",
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",
     "tests/hooks/test-review-round-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "specs/440-iteration-tooling-five/request.md"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "specs/441-lattice-search-batched/report-trial.md"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "specs/442-gate-and-review-friction/request.md"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/009-T54-T70.md"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/010-T67-T75.md"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "specs/462-efficiency-backlog/plan-done.md"
+    },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
       "name": "440 T01"
@@ -120,10 +148,6 @@
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
-      "name": "523 T93"
-    },
-    {
-      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
       "name": "526 T48"
     },
     {
@@ -133,6 +157,22 @@
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
       "name": "526 T60"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "526 T76"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "527 T48"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "527 T51"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "527 T56"
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
@@ -167,6 +207,42 @@
     {
       "file": "Makefile",
       "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALE_TERMS_SEARCHED.criterion_left_behind"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALE_TERMS_SEARCHED.old_value_beside_subject"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALE_TERMS_SEARCHED.reason_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALE_TERMS_SEARCHED.records_not_searched"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALE_TERMS_SEARCHED.rewritten_line_spared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALE_TERMS_SEARCHED.subject_in_its_sense"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALE_TERMS_SEARCHED.touched_words_alone"
     },
     {
       "file": "rust/gate/crates/record/src/record/stale_terms.rs",

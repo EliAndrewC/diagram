@@ -24,6 +24,7 @@ fn it_says_its_version_and_refuses_what_it_does_not_know() {
 }
 
 // `l7r-gate` answers every area's verbs - one of each program, each reaching its own command - and the lane's.
+// Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 #[test]
 fn every_area_s_verbs_are_answered_here() {
     assert_eq!(cli(&words(&["check"])).code, 2);
@@ -46,6 +47,7 @@ fn every_area_s_verbs_are_answered_here() {
 }
 
 // `lane status` reads the clone's lane from the working directory and ends 0; a verb the lane lacks is refused with its usage.
+// Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 #[test]
 fn the_lane_is_a_subcommand() {
     let status = cli(&words(&["lane", "status"]));
@@ -67,6 +69,7 @@ fn the_lane_is_a_subcommand() {
 
 // The launcher's `gate_program` hands each verb to the program that answers it: each arm's verbs are that program's `VERBS`, word for
 // word, and no verb is two programs'.
+// Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 #[test]
 fn the_launcher_hands_each_verb_to_its_program() {
     let script = std::fs::read_to_string(
@@ -110,6 +113,7 @@ fn the_launcher_hands_each_verb_to_its_program() {
 
 // A program that asks another area's verb names the area (`l7r_gate_core::program`): each name is that program's, and the verbs asked
 // through it are its own.
+// Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 #[test]
 fn each_area_asked_of_another_program_answers_the_verbs_asked() {
     use l7r_gate_core::program::{LAND, MEASURE};

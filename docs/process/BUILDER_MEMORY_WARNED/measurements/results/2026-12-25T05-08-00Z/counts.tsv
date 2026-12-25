@@ -1,0 +1,11 @@
+what	since 2026-12-22T00:45Z	since 2026-12-23T11:00Z
+tasks sampled	740	581
+peak GiB, median	0.43	0.41
+peak GiB, p90	1.38	1.02
+peak GiB, p99	3.14	1.82
+peak GiB, highest	4.6	2.53
+tasks past 2 GiB	38	2
+tasks past 3 GiB	8	0
+crossings of 3 GiB in the samples	15	0
+crossings logged by the sampler	0	0
+warnings given	0	0

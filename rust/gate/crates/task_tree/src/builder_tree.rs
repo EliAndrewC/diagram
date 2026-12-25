@@ -606,7 +606,8 @@ fn take(
         notes.push_str("builder-tree: refused - no tree handed out. Carry that work to the clone, or take the tree over it: make builder-tree T=<task> DISCARD=\"<why it may go>\" (a new cold tree is not made while a warm one waits)\n");
         return refused(notes);
     }
-    if busy {
+    // a light tree is made beside the busy ones: it has no cache to lose
+    if busy && !light {
         notes.push_str(launched::REFUSED);
         return refused(notes);
     }

@@ -38,16 +38,22 @@ Such a tree also keeps one fixed name for unrelated landings, so the tip a refus
 landing after it. It is no way out for a session's own tree.
 
 `staged_pushed_when_stuck`: the two branches stand only in the repository on this machine, so work stuck on them would be lost with the
-disk; while it flows on to main, main is the backup, and a push at every move would only add pushes. Hence a bound: time for work that
-stands still, a count for a burst, whichever comes first. The moves themselves ask it, so no timer has to be kept alive, and a branch
-that stops moving is not asked again: its last commits, under a bound's worth, wait for the next move. Main is read as last fetched. Both
-bounds are GUESSES. 3600 s follows the GM's rough figure of an hour. 20 was about three hours of hand-ins when it was set, so that time
-would fire as a rule and the count only in a burst; at today's pace the count fires first most of the time (`history.md`), and the
-bound is filed to be weighed again. The copy on GitHub is left because the next push only moves it forward.
+disk; while it flows on to main, main is the backup. Hence a bound: time for work that stands still, a count for a burst, whichever comes
+first. A branch pushed once is pushed again only after another bound's worth. The moves themselves ask it, so no timer has to be kept
+alive, and a branch that stops moving is not asked again: its last commits, under a bound's worth, wait for the next move. Main is read as
+last fetched. Both bounds are GUESSES. 3600 s follows the GM's rough figure of an hour. 20 was about three hours of hand-ins when it was
+set (126 hand-ins in 21.5 hours, `measurements.jsonl`), so that time would fire as a rule and the count only in a burst; at today's pace
+the count fires first most of the time (`history.md`), and the bound is filed to be weighed again. The copy on GitHub is left because the
+next push only moves it forward.
 
 `staged_push_holds_nothing`: a hand-in and a check tier move these branches all day, and none should wait on the network for a safeguard.
-A failed push counts as the bound's so that a GitHub that is down is not tried at every move. The child waits `LOCK_WAIT_S` (1.0 s, a
-GUESS) for the lock two pushes share before it leaves the work to a later move: a lock can read as held a moment after it is let go.
+The push runs apart from the move. One that fails, or finds no credential, is one `backup-push` line on the lane's log; a push by hand is
+under the same bound. A failed push counts as the bound's so that a GitHub that is down is not tried at every move. The child waits
+`LOCK_WAIT_S` (1.0 s, a GUESS) for the lock two pushes share before it leaves the work to a later move: a lock can read as held a moment
+after it is let go. The move itself is the second waiter, up to the same bound, only where main holds the branch and a kept entry is
+to be cleared: an entry left standing makes the branch's next bound count from a stale push once it stands ahead again. A lock still
+held past the bound leaves the entry for a later move. A hand-in or a tier can then stand up to 1 s while the other branch is being
+pushed.
 
 `guards_pass_it`: both guards watch for shapes near these, a branch being made and a push being forced, so test cases hold that the
 plain forms pass. A delete typed with `--force-with-lease` is refused, as `HISTORY_NEVER_REWRITTEN` says; only the script's own run

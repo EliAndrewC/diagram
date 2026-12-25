@@ -1,8 +1,8 @@
 // Ends a snapshot batch whose whole set is red on content no change of it wrote. `make done` stopped at its preflight, before any unit
 // was read, on refusals whose content the snapshot itself holds, so no part of the batch can pass and a bisection would run part after
 // part and find nothing. Where `develop` is past the snapshot, the batch ends before any bisection, to form again on the tip
-// ([`super::past`]). Where it is not, the bisection runs, its [`STALE`] line marked `red`, and `develop` is asked again when a part is
-// refused on a row that names no change ([`halved`], read by `unowned.rs`) and at a restart.
+// ([`super::past`]). Where it is not, its [`STALE`] line is marked `red`, and one repair on the whole candidate ends the batch, since a red
+// that names no unit is never split (`lane_snapshot`'s `red/step.rs`). [`halved`] reads that mark for a bisection of such a red.
 //
 // What a refusal is red on is read line by line from the failing check ([`preflight::refusals`]); the batch's fix-up and review-only
 // commits count with its changes:
@@ -11,10 +11,10 @@
 //   naming it to `<holder>`; a change to another row of a file that every task writes did not ([`Wrote::Row`]).
 // - Any other line that names a file is red on that file, and a change wrote it where it holds any path the line names
 //   ([`Wrote::File`]). This is less sure, since a change may turn a file red that it never wrote (a generated page its source has
-//   outrun). So a batch that was formed again already is bisected on such a red, which finds that change. Bisecting is an easier route
+//   outrun). So a batch that was formed again already is not ended on such a red: it gets the one repair, an easier route
 //   than running the check on `develop`'s tip.
-// - A line that names no file cannot be read so, and the red is bisected. So is a red with a unit, since a change may turn another
-//   crate red.
+// - A line that names no file cannot be read so, and gets the one repair too. A red with a unit is bisected, since a change may turn
+//   another crate red.
 
 use std::path::Path;
 
@@ -80,11 +80,12 @@ fn added(tree: &Path, sha: &str, file: &str) -> String {
 }
 
 // Reads batch `id`'s red `r` before its bisection. It gives the batch's end line where its whole set is red on content no change wrote
-// and `develop` is past its snapshot `d`; none where the batch is to be bisected.
+// and `develop` is past its snapshot `d`; none where the lane takes it as any other red.
 //
 // # Errors
 //
 // `develop` unreadable, or a line that could not be written.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms
 pub fn ended(
     l: &Lane,
     (id, d): (&str, &str),

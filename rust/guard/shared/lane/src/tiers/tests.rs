@@ -192,6 +192,7 @@ fn a_record_that_does_not_parse_is_never_set_and_is_shown_unreadable() {
     }
 }
 
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
 #[test]
 fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
     let research = json!({"state": "open", "why": "w", "who": "E", "utc": "t"});
@@ -285,6 +286,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
 }
 
+// Asserts SETTING_CHANGED_WITHOUT_TASK.read_from_the_record.
 #[test]
 fn the_old_variable_is_refused_naming_the_fix() {
     assert_eq!(env_refusal(None), None);
@@ -560,6 +562,7 @@ fn the_read_bar_is_the_record_s_bytes_and_0_is_none() {
 }
 
 // The builders' account is the record's word, the login unset or unread.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.account_by_knob.
 #[test]
 fn the_builder_account_is_the_record_s_word_and_inherit_unset() {
     for (record, account) in [
@@ -604,6 +607,7 @@ fn the_research_counts_are_the_record_s_and_their_defaults_unread() {
 }
 
 // What it would catch: a knob that needs a compile to be added or reworded.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant.
 #[test]
 fn a_knob_added_or_reworded_in_the_tree_s_list_alone_is_read_set_and_shown() {
     let t = repo("tiers-listed");

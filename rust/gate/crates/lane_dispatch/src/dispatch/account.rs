@@ -1,3 +1,4 @@
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.account_by_knob`
 // The account a builder runs on. The clone's knob `builder-account` (`l7r_lane::tiers::builder_account`: `inherit`, `julie`,
 // `eli`) is read at each builder dispatch, the run list's (`super::run`) and a fix-up's or repair's (`super::builder::send_as`),
 // before its brief takes a tree. At `inherit` the runner's environment passes through, the login with it. At a key account the
@@ -21,16 +22,18 @@ use std::process::Command;
 
 pub mod spend;
 
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file`
 // The secrets file under the runner's `HOME`: `KEY=value` lines, `#` comments.
 pub const FILE: &str = ".config/l7r/builder-keys.env";
 // The variable a builder's API key is passed in.
 pub const KEY_VAR: &str = "ANTHROPIC_API_KEY";
 // The variable a builder's workspace header is passed in.
 pub const HEADERS_VAR: &str = "ANTHROPIC_CUSTOM_HEADERS";
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.key_replaces_login`
 // The login's token, taken out of a key account's builder.
 pub const OAUTH_VAR: &str = "CLAUDE_CODE_OAUTH_TOKEN";
 // The dollars kept back where the file names no `L7R_MARGIN`, for builders still running when a start is decided.
-// PROCESS: GUESS
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`
 pub const MARGIN: f64 = 30.0;
 
 // The account a builder is started on: its name and, for a key account, the environment it is given. `Debug` is written by hand
@@ -158,6 +161,7 @@ fn words_of(takes: l7r_lane_facts::knobs::Takes) -> Vec<String> {
     }
 }
 
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`
 // The accounts tried for `named` in the clone of `common`, in order: it, then the knob's other key accounts in their order.
 #[must_use]
 pub fn order(common: &Path, named: &str) -> Vec<String> {
@@ -174,6 +178,7 @@ pub fn order(common: &Path, named: &str) -> Vec<String> {
         .collect()
 }
 
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_not_login`
 // Chooses the account in the clone of `common` (see the module's comment), the secrets file read under the `HOME` of `env`; `spent`
 // gives each key account's month-to-date dollars ([`spend::spent`]).
 //

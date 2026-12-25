@@ -33,6 +33,7 @@ fn last(l: &Lane) -> Batch {
     log::batches(&log::read(l.common)).pop().unwrap()
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn an_attempt_refused_with_develop_past_its_snapshot_ends_the_batch_to_re_form_on_the_tip() {
     let dir = TempDir::new("lane-stale-attempt");
@@ -51,6 +52,7 @@ fn an_attempt_refused_with_develop_past_its_snapshot_ends_the_batch_to_re_form_o
 }
 
 // `develop` at the snapshot: the session's stop, its line read at the next start once `develop` has moved - and by no later attempt.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn a_stop_with_develop_at_the_snapshot_is_ended_at_a_resume_once_develop_has_moved() {
     let dir = TempDir::new("lane-stale-resume");
@@ -73,6 +75,7 @@ fn a_stop_with_develop_at_the_snapshot_is_ended_at_a_resume_once_develop_has_mov
     assert_eq!(of(dir.path(), "run").len(), 1);
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn develop_is_past_a_snapshot_only_on_another_tip_that_holds_it() {
     let tip = |t: Option<&str>, holds: bool| moved(t.map(str::to_owned), "d1", &|_| holds);
@@ -87,6 +90,7 @@ fn develop_is_past_a_snapshot_only_on_another_tip_that_holds_it() {
     }
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn a_stale_stop_a_later_attempt_followed_is_spent() {
     let dir = TempDir::new("lane-stale-spent");
@@ -100,6 +104,7 @@ fn a_stale_stop_a_later_attempt_followed_is_spent() {
 }
 
 // A batch formed again and refused again is formed again on the tip once more, and the session is told.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn a_re_formed_batch_stopped_so_re_forms_again_and_tells_the_session() {
     let dir = TempDir::new("lane-stale-again");
@@ -121,6 +126,7 @@ fn a_re_formed_batch_stopped_so_re_forms_again_and_tells_the_session() {
 }
 
 // A bisection's stop, some of whose parts landed, says and records what they landed when it is ended at a resume.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn a_bisection_s_stop_ended_at_a_resume_names_what_its_green_parts_landed() {
     let dir = TempDir::new("lane-stale-parts");

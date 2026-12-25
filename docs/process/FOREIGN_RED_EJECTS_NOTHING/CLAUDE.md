@@ -1,0 +1,23 @@
+A validation batch stopped by what no change of it wrote ejects none, and forms again on a `develop` that can pass
+
+A validation batch runs on a frozen snapshot of `develop`. These rules begin where `make land`'s first pass refuses it on a row naming no
+change of it, or its gate is red on such content. A row that `staging` has mended since, or that the batch's one fix-up can mend, is
+taken there first.
+
+- `foreign_row_ejects_nothing`: one such row, and no change is ejected in that attempt, even one that another row names. The batch ends,
+  waits or stops by the rules below.
+- `named_file_ends_batch`: where the rows name files, the batch ends with nothing landed or ejected. One `owed` line gives each file, its
+  owner and the command that mends it; the next batch refused on the same files ends without a line.
+- `tip_asked_before_batch`: after such an end, each later tip of `develop` is asked the refusing check once, and no batch forms until a tip
+  passes. One forms at once where the row there names a change waiting to land.
+- `no_file_waits_on_develop`: where the rows name no file and none beside them names a change, the batch waits and its snapshot is not run
+  again. Each later tip is asked the rows' checks once; on the first that passes, the batch ends and its changes form again. This happens
+  once: a batch formed again so and refused so again waits too, but the tip that passes wakes the session to end it.
+- `stale_snapshot_reforms`: a batch the two rules above do not end or hold ends once `develop` is past its snapshot, at the stop or at the
+  runner's next start, and its changes form again. The first end is only logged; a later one in a row wakes the session.
+- `whole_red_reforms`: a gate stopped at its preflight, every refusal on content no change of the batch wrote, ends the batch the same
+  way where `develop` is past the snapshot.
+- `shared_growth_no_builders`: a file over its size limit that several changes of the batch hold counts as a row naming no change. One
+  that a single change holds goes to that change.
+
+There is no escape. A batch that should not wait is ended by `make lane-end BATCH=<id> REASON="<why>"`, on the round arbiter's ruling.

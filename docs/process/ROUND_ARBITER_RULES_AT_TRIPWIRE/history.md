@@ -5,6 +5,8 @@
   at a round cap and a loop be caught when it happens; and the tripwires firing as a pattern appears, against a timer.
 - **Weighed**: every extra round approved by the GM in advance, as he had done for one feature that ran without him
   (`specs/503-top-level-tidy/rulings-2026-10-04.md`), against a ruling at each cap.
+- **Rejected**: approval in advance: 375's `request.md` sends the question of another round to an agent first, the GM reviewing
+  after, and no source gives a reason against approving in advance.
 - **Taken**: the round arbiter's one binding ruling (`ruling_binds`) on a round cap (`round_capped`, record checks capped at
   two like the review checks) and on the A -> B -> A, second red gate and cascade tripwires (`reversal_tripped`,
   `red_gate_held`, `cascade_tripped`), each holding only what would feed the loop, for the reasons why.md gives; commit
@@ -17,21 +19,22 @@
 
 - **Weighed**: counting every check dispatch, as the threshold's measurement did through the feature report (375 plan D8,
   D9), against the dispatches the record-check hook sees, where the wire was built (record, modal and impl-drift); and a ruled
-  cascade left silent, as batch 3 first built it (commit a684fbe80f, "a ruled cascade does not re-trip"), against live after
+  cascade left silent, as batch 3 first built it (commit a684fbe80f), against live after
   any ruling.
 - **Taken**: the hook's own count, commit 6ae1baf407, no source weighing why the review checks are left out; the wire live
   after any ruling, its trigger advancing and firing again only once `CASCADE_MIN` more dispatches since still pass the ratio,
-  "one round's worth of checks, after a `continue` or an `accept` alike" (375 plan amendment 1; 375 T16's verify note,
-  "raised per ruling"), commit 2d81ceb0c7.
+  so that a `continue` and an `accept` each allow about one round of checks (375 plan.md's Amendment 1 of 2026-10-10; 375 T16's
+  verify note), commit 2d81ceb0c7.
 - **Rejected**: a ruled cascade silent for the rest of the feature, by amendment 1.
 - **Reopens**: a review-check loop the count misses: more than one review dispatch a changed line over `CASCADE_MIN` with no
   trigger.
 
 ## The escape only where the arbiter is missing (2026-10-10, commit f997b79add; no task records it)
 
-- **Weighed**: `ARBITER_OK` as the arbiter's holds' open escape, as 375 plan amendment 1 lists it, against taken only where
-  `round-arbiter` is missing from the session's agent list, since Claude Code picks up a new agent file mid-session (it picked
-  up `round-arbiter`'s own on 2026-10-10, as that commit's refusal says), the one case the arbiter cannot be dispatched.
+- **Weighed**: `ARBITER_OK` as the arbiter's holds' open escape, as 375 plan.md's Amendment 1 of 2026-10-10 lists it (D10),
+  against taken only where `round-arbiter` is missing from the session's agent list, since Claude Code picks up a new agent
+  file mid-session (it picked up `round-arbiter`'s own on 2026-10-10, as that commit's refusal says), the one case the arbiter
+  cannot be dispatched.
 - **Taken**: the narrowing, in the refusal's words, commit f997b79add, a 375 follow-up; its restart advice cut by 451 T170's
   message budget (commit a231b80c2c), the limit kept.
 - **Reopens**: an `ARBITER_OK` escape with `round-arbiter` in the agent list.
@@ -70,18 +73,16 @@
   finished rulings were refused over other features' rounds (`ask:510c-source-reader-cap-0449`, `ask:512-stone-third-rounds` and
   `ask:518-0547-source-reader-3`, the last over 48 of them).
 - **Taken**: `ruling_binds` by feature and page queue, a row naming its queue where a pages tree filed it; the prompt's owed line
-  leaves a running queue's rounds to it, and so does a batch made outside the pages trees: a row that names no queue goes
-  with every queue's of its feature, so the coordinator's batch still took in rounds a running queue was ruling. One named in `TRIGGERS=` is no exception: its
-  hold ends with the queue's own ruling, or with the queue.
+  leaves a running queue's rounds to it, and so does a batch made outside the pages trees, for the reason why.md gives.
 - **Reopens**: one cause ruled differently in two queues' batches.
 
 ## A page's round at the coordinating session's prompt: named, or left to its page (2026-12-24; in no task, the commit that adds this entry)
 
 - **Weighed**: a research page's round named once its queue ends (516 T67, the entry above), against never named there.
-- **Rejected**: once its queue ends: 127 of the about 130 triggers owed were pages', and the line stood in the session 938 times on
-  2026-12-24, telling it to rule what it had been told to leave.
-- **Taken**: the prompt's owed line names no round on a page (`q:`). The trigger stands and refuses that page's next check, so the session
-  at work on the page rules it (`round_capped`). A pop-up's round is named once its queue ends, as before.
+- **Rejected**: once its queue ends: 127 of the about 130 triggers owed were pages', and the line stood in the session 938
+  times on 2026-12-24, telling it to rule what it had been told to leave.
+- **Taken**: the prompt's owed line names no round on a page (`q:`). The session at work on the page rules it (`round_capped`, as
+  why.md says); a pop-up's round is named as before.
 - **Reopens**: a page left unfinished because nobody was told of its round.
 
 ## A quote-check fix that keeps failing (2026-10-19, 399 FR-002 to FR-004, FR-006)
@@ -242,7 +243,7 @@
   hourly glyph rules among them, against the arbiter's own rules alone.
 - **Rejected**: the whole rows: those rules are `REVIEW_ON_GREEN_GATE`'s, `REVIEW_OWED_ON_OCCASION`'s,
   `REVIEW_ONE_UNIT_PER_DISPATCH`'s, `GLYPH_CHECK_HOURLY`'s and `PORT_DEFERRED_REVIEWS_RECORDED`'s, and the kind C settlement
-  `QUOTE_CHECK_SETTLED_BY_OTHER_FIX`'s.
+  `QUOTE_CHECK_SETTLED_BY_OTHER_FIX`'s; the hour's hold on `make tick` is `SESSION_STEPS_BACK_HOURLY.tick_held`'s.
 - **Taken**: the eight rules of the card.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-16T09-45-37Z/` - in the span of the 50 landed tasks from 2026-12-13, 22 round, 3 reversal
@@ -254,6 +255,7 @@
 ## An accepted spec that changes: the count goes on, or begins again (2026-09-12, 503 T43)
 
 - **Weighed**: five rounds for the life of a spec, against five for each time it is brought to acceptance.
-- **Taken**: `round_capped`, begun again. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-09-12.md`: the cap was meant for a spec's first writing, and work under way
-  changes specs that were accepted.
-- **Reopens**: a spec accepted and changed again so often that its rounds, added up, pass ten in a week.
+- **Taken**: `round_capped`, begun again. The GM ruled it (`specs/503-top-level-tidy/rulings-2026-09-12.md`), for
+  the reason why.md gives.
+- **Reopens**: a spec accepted and changed again whose rounds, added up, pass ten, in more than 1 of the last 50 landed tasks (a
+  GUESS).

@@ -100,6 +100,7 @@ pub const SESSION_RESTART: &str = "session-restart";
 // The bytes of files one call of a pool builder may read, all its reads together: [`read_bar`].
 pub const BUILDER_READ_BAR: &str = "builder-read-bar";
 
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.account_by_knob`
 // The account the lane's runner starts a builder on: [`builder_account`].
 pub const BUILDER_ACCOUNT: &str = "builder-account";
 
@@ -310,6 +311,7 @@ pub fn targets(common: &Path, name: &str) -> Result<Vec<String>, String> {
 
 // The refusal of a `HAND_IN_BASE` given in the environment, naming the command that sets the knob; `var` is the variable's value.
 // A value on one command line reaches one process, and every other reader would keep the recorded base.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record
 #[must_use]
 pub fn env_refusal(var: Option<&str>) -> Option<String> {
     let given = var.filter(|v| !v.is_empty())?;
@@ -355,6 +357,7 @@ fn clash(clone: &Path, name: &str, to: &str) -> Option<String> {
 // # Errors
 // No reason; a name that is no knob; a value it does not take; the value it already has; a file that does not parse or cannot
 // be written.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
 pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String> {
     if by.why.trim().is_empty() {
         return Err("a reason is required (REASON=...) - a reason someone will READ is a decision you have to defend".to_owned());

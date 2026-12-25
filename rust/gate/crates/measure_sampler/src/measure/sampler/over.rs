@@ -26,6 +26,9 @@ pub struct Over {
 }
 
 impl Over {
+    // PROCESS: BUILDER_MEMORY_WARNED.warned_at_next_call
+    // PROCESS: BUILDER_MEMORY_WARNED.once_a_crossing
+    // PROCESS: BUILDER_MEMORY_WARNED.cap_is_a_setting
     // Judges the sample `row` taken at `at`: the warnings written, and a line for each tree that has just passed the cap.
     pub fn after(&mut self, env: &Env, row: &Value, at: u64) -> Vec<String> {
         let cap = knobs::count(
@@ -68,6 +71,7 @@ impl Over {
     }
 }
 
+// PROCESS: BUILDER_MEMORY_WARNED.own_builder_alone
 // The warnings of holders that hold no tree of `pool`, removed.
 fn sweep(env: &Env, pool: &[builder_pool::Tree]) {
     let held: Vec<_> = pool

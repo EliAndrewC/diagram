@@ -54,6 +54,6 @@ A `queue.txt` that cannot be read hides no other (the closing half, 2026-11-27, 
 a page session's file of that name in another form, and the first version of the rule stopped at the first unreadable queue in
 directory order, so in the live clone the guard could never have reached feature 451's queue. The walk now goes on past it, and
 the unread queue is recorded only where no queue has an entry to hand out. `make queue` and `make builder-next` with no `F=`
-still stop at the first such file (451 T418); with `F=` or `SPECIFY_FEATURE` they read the one queue.
+pass over such a file too, naming it on stderr (451 T418); with `F=` or `SPECIFY_FEATURE` they read the one queue.
 
 474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.

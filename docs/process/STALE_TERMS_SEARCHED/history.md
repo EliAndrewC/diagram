@@ -2,32 +2,41 @@
 
 - **Weighed**: what a session does about text its own change left stale, found until then by the review round itself; and which files
   the search may read.
-- **Rejected**: a note beside the dispatch, since the round is already going; a list of the three files to search, since it dropped text
-  that other features hold; and `research.md` among the files searched, since 16 of 18 candidates were then false, against 1 of 3 without it.
+- **Rejected**: a note beside the dispatch, since the round is already going (253's `spec.md`, Review history, round 1); a list of the
+  three files to search, since it dropped text that other features hold (the same, round 2); and `research.md` among the files searched,
+  since 16 of 18 candidates were then false, against 1 of 3 without it (R1).
 - **Taken**: `searched_before_sent`, `old_value_beside_subject`, `records_not_searched`, `reason_passes` and `searched_by_hand`, on the
   GM's words in 253's request of that day. It was built knowing that it catches 2 of 13 findings and saves none of their rounds.
+  253's FR-002 says such a dispatch is "REFUSED once", and gives two ways on: the lines mended, or `STALE_TERMS_OK` with its reason. The
+  guard has kept no count of refusals since it was built (commit 77adcec1ec): a dispatch with neither is refused again, as 253's plan P2
+  has it.
 - **Reopens**: a later round spent on a value left beside its subject, in a file the search does not read.
 
 ## A line rewritten on purpose is spared (2026-10-27, 440 T01)
 
 - **Weighed**: a candidate that is itself a line the same change rewrote.
-- **Rejected**: sparing every line the change wrote, since one put in, or rewritten to bring the subject in, was never weighed against the
-  old value.
-- **Taken**: `rewritten_line_spared`, one of the small snags whose repair the GM approved in 440's request.
+- **Rejected**: sparing every line the change wrote. A line put in, or rewritten to bring the subject in, is still searched (440's FR-006).
+  No source gives the reason.
+- **Taken**: `rewritten_line_spared`, one of the small snags whose repair the GM approved (`specs/440-iteration-tooling-five/request.md`,
+  item 5).
 - **Reopens**: a round that finds an old value in a line the same change rewrote.
 
 ## A criterion left behind is a candidate (2026-10-27, 442 T01)
 
 - **Weighed**: where a requirement rewritten without its success criterion is caught.
-- **Rejected**: the spec's lint, which the report had proposed.
-- **Taken**: `criterion_left_behind`, with the same escape. The GM approved the improvement in 442's request.
+- **Rejected**: the spec's lint, which trial 441's report had proposed (`specs/441-lattice-search-batched/report-trial.md`), since it reads
+  one tree and only the round's snapshot holds the same edit (442's FR-003).
+- **Taken**: `criterion_left_behind`, with the same escape. The GM approved the improvement in
+  `specs/442-gate-and-review-friction/request.md`.
 - **Reopens**: a lint that comes to read two states of a specification.
 
 ## A subject is read in its own sense (2026-11-21, 451 T54)
 
 - **Weighed**: a review refused on 66 candidates, all of the word `end`, against the real catches of the guard's log.
-- **Rejected**: reading code spans alone, which loses real stale lines that wrote a phrase or a label bare; and reading the old text
-  as strictly in `rewritten_line_spared`, which added one false candidate and no real one.
+  The catches, the options' grounds and the replay are in 451 T54's plan section,
+  `specs/451-time-retro-and-efficiency/archive/plan-done/009-T54-T70.md`.
+- **Rejected**: reading every subject as a code span alone, which would lose real stale lines written bare: 283's `780 sq ft` and 285's
+  `GUESS`; and reading the old text as strictly in `rewritten_line_spared`, which added one false candidate and no real one.
 - **Taken**: `subject_in_its_sense`. Over 82 reconstructed refusals, 497 candidates fell to 299 and 60 refusals to 57, every real catch
   still named.
 - **Reopens**: a real stale use of a plain word written with no backticks.
@@ -35,6 +44,9 @@
 ## An old value is a word the change touched (2026-11-21, 451 T73)
 
 - **Weighed**: words only wrapped onto the next line, 12 of the 28 candidates left on one refusal, read as old values.
+  The figures and both rejected options are in 451 T73's plan section,
+  `specs/451-time-retro-and-efficiency/archive/plan-done/010-T67-T75.md`, which finds the task line's 27 one short of the 28. The two
+  real catches of that refusal are `contracts/refusals.md:12` and `plan.md:329`.
 - **Rejected**: the words the whole new passage lacks, which lost both real catches of that refusal; and keeping the lines that carry two or
   more wrapped words, where 15 of the 16 candidates brought back were false.
 - **Taken**: `touched_words_alone`. Over the same 82 refusals, 299 candidates fell to 245 and 57 refusals to 53. The accepted cost is two
@@ -43,8 +55,12 @@
 
 ## The parts of a split record are records too (2026-11-28, 462 T545; 2026-12-09, 477 T294)
 
-- **Weighed**: a verdict file and a request that outgrew one file and were cut into parts, which the search then read as ordinary text.
-- **Taken**: `records_not_searched` covers `archive/plan-review/` and the `request/` parts, each as the whole file was.
+- **Weighed**: a verdict file and a request that outgrew one file and were cut into parts, whose names the search's skip of the whole file
+  did not cover. Each split's own commit extended the skip to its parts (462 T545, commit 815ac15102, and its plan section in
+  `specs/462-efficiency-backlog/plan-done.md`; 477 T294, commit bbd7b2490d).
+- **Rejected**: searching the parts as ordinary text, since each part is still the record the whole file was.
+- **Taken**: `records_not_searched` covers `archive/plan-review/` and the `request/` parts, each as the whole file was. Why a record is
+  not searched is that rule's reason in `why.md`.
 - **Reopens**: another record it names being split.
 
 ## This decision's own rules alone (2026-12-24, 526 T48)
@@ -53,9 +69,19 @@
 - **Rejected**: the rest of those rows. The rewritten round is `LATER_ROUND_READS_DIFF`'s, the one reading of a verdict
   `SPEC_VERDICT_READ_ONCE`'s, the mirror's lock `SYNC_IN_LOCK_BOUNDED`'s, the landing's claims refusal `CLAIMS_REFUSAL_ROUTED_EARLY`'s and
   the time judged net of load `TARGET_TIME_RATCHETED`'s.
-- **Taken**: the nine rules of the card. The two faults why.md names are filed, the failed search as 526 T57 and the unsearched full reading
-  as 523 T93.
+- **Taken**: the nine rules of the card.
 - **Measurements**: the first run of its self-assessment, whose escapes already pass the trigger: 526 T60 is to rule on the search's reach.
   - `measurements/results/2026-12-24T20-34-03Z/` - since 2026-11-24, 62 rounds refused, and after 58 of them the same session's next dispatch took the escape. One went out
     clean. In the span of the last 1,000 landed tasks 19 rounds passed on the escape.
 - **Reopens**: the trigger of `ident.json`.
+
+## Where the code and the text disagreed at the close-out (526 T48, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for the two shortfalls why.md names under
+  `searched_before_sent`.
+- **Taken**: the text of `searched_before_sent` stands, decided before the conversion, and the code is to follow: the failed search is
+  filed as 526 T57, the unsearched full reading as 527 T48. The shortfall why.md names under `rewritten_line_spared` was found by the
+  format check that followed (526 T76), and is settled the same way: the text stands, as 440's FR-006 has it, and the code is to follow, filed as 527 T51. Drift run 2 found the
+  same fault and filed it again as 527 T56: one repair answers both.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a later round goes out unsearched and nobody is told; a full-reading round, the dearest kind, is spent on text left stale that the search would have named.
+- **Reopens**: a broken or unbuilt search binary holds up later spec rounds whose feature directories carried no old value at all (526 T57); a round sent on `REVIEW_ROUND_OK` is refused for an old value its full re-read was dispatched to judge, and the session must add `STALE_TERMS_OK` to get the reading it asked for (527 T48); a passage that comes back with more lines or fewer proves to have no old line to give each new one, or a line the search names after such a passage proves to have come from the subject's own old line (527 T51, 527 T56).

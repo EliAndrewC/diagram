@@ -26,6 +26,7 @@ fn filed(under: &str) -> impl Fn(&str) -> String + '_ {
     }
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
 fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its_owner() {
     let dir = holding(
@@ -57,6 +58,7 @@ fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its
     );
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch.
 #[test]
 fn a_batch_waits_only_on_the_snapshot_it_froze_and_reads_frozen_from_its_batch_line_alone() {
     let lane = [
@@ -71,6 +73,7 @@ fn a_batch_waits_only_on_the_snapshot_it_froze_and_reads_frozen_from_its_batch_l
     assert_eq!(frozen(&lane, "lane-3"), None);
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
 fn a_closing_row_names_each_feature_its_reasons_name_by_its_spec_directory_and_no_other_row_does() {
     let files = ["specs/449-a/tasks.md", "specs/450-b/spec.md"];
@@ -88,6 +91,7 @@ fn a_closing_row_names_each_feature_its_reasons_name_by_its_spec_directory_and_n
     assert!(paths(dir, "spec-lint: 449-a owes its implementation check").is_empty());
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
 fn a_spec_directory_s_owner_passes_over_the_batch_s_own_changes_to_the_filing_before_them() {
     // a change of the batch that writes under the closing feature's directory
@@ -219,6 +223,9 @@ fn end_line(rows: &[&str]) -> String {
     line
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch.
 #[test]
 fn a_row_on_a_file_no_change_holds_ends_the_batch_saying_it_once_and_waits_on_its_snapshot() {
     let dir = bare("lane-unowned-once");
@@ -243,6 +250,7 @@ fn a_row_on_a_file_no_change_holds_ends_the_batch_saying_it_once_and_waits_on_it
 }
 
 // The reader where no repository answers: no change's files and no writer read, the row's feature its owner.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
 fn a_refusal_read_where_no_commit_is_ends_the_batch_on_its_row_s_feature() {
     let dir = bare("lane-unowned-read");
@@ -260,6 +268,7 @@ fn a_refusal_read_where_no_commit_is_ends_the_batch_on_its_row_s_feature() {
 }
 
 // The same row in a batch that froze no snapshot: the runner stops, each file said with its owner.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing.
 #[test]
 fn a_row_on_a_file_no_change_holds_stops_a_change_batch_naming_the_file_and_its_owner() {
     let dir = bare("lane-unowned-stop");
@@ -279,6 +288,7 @@ fn a_row_on_a_file_no_change_holds_stops_a_change_batch_naming_the_file_and_its_
 // Where `develop` answers every unit, nothing is left to the session; a unit owed anywhere, or another row beside it, keeps the
 // session's step.
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
 fn a_record_row_answered_only_at_develop_s_content_is_the_session_s_only_beside_what_is_owed_anywhere(
 ) {
@@ -297,6 +307,7 @@ fn a_record_row_answered_only_at_develop_s_content_is_the_session_s_only_beside_
 }
 
 // The stop on the pathless row names the change that a row beside it names; with no such row the batch waits on `develop`.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names_else_waits_on_develop() {
     let pathless = "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed";
@@ -326,6 +337,7 @@ fn a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names_else_waits_on
 
 // Rows that name no change, with no row beside them, and `develop` past the snapshot already: the batch ends at once to form again on
 // the tip, and the runner does not stop. A batch that was itself formed again so, and is refused so once more, waits on `develop`.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn a_refusal_naming_no_change_with_develop_past_the_snapshot_re_forms_the_batch_at_once() {
     let pathless = "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed";
@@ -346,6 +358,7 @@ fn a_refusal_naming_no_change_with_develop_past_the_snapshot_re_forms_the_batch_
 }
 
 // An md-size red on a file that two changes grew ends the batch as a file no change holds does, and says how many hold it.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.shared_growth_no_builders.
 #[test]
 fn an_md_size_row_on_a_file_two_changes_hold_ends_the_batch_saying_so() {
     let text = "md-size: docs/shared.md is 33,443 bytes, past its recorded 25,108: its tool does not roll over yet - build that roll-over now.\nGATE FAILED: preflight\n";
@@ -361,6 +374,7 @@ fn an_md_size_row_on_a_file_two_changes_hold_ends_the_batch_saying_so() {
 
 // A part refused on a row naming no change, where its whole set was red on content no change wrote, ends the batch once `develop` is
 // past the snapshot, although the row names a file. In a bisection of any other red such a row is the part's own red.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing.
 #[test]
 fn a_bisection_s_part_refused_on_no_change_s_row_ends_the_batch_where_its_red_was_no_change_s_else_is_its_red(
 ) {

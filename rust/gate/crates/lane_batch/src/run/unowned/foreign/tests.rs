@@ -24,6 +24,7 @@ fn read_of(said: &[&str], files: &[&str], adds: &str) -> Option<Wrote> {
 }
 
 // A change to another row of the baseline, or to a file beside the missing one, wrote neither the row nor the file.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.
 #[test]
 fn a_dangling_row_is_a_change_s_only_where_it_wrote_that_row_or_its_file() {
     let row = |files: &[&str], adds: &str| read_of(&[DEAD], files, adds);
@@ -34,6 +35,7 @@ fn a_dangling_row_is_a_change_s_only_where_it_wrote_that_row_or_its_file() {
     assert_eq!(row(&["specs/476-a/plan-done.md"], ""), None);
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.
 #[test]
 fn a_refusal_naming_a_file_is_a_change_s_that_wrote_it_and_one_naming_none_is_not_read() {
     assert_eq!(read_of(&[DEAD, OTHER], &["b.md"], ""), Some(Wrote::File));
@@ -58,6 +60,7 @@ fn a_bisection_is_of_such_a_red_till_a_change_is_held_out() {
 }
 
 // Would catch a red that names its units read as one on content no change wrote: only a red naming none is read so.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.
 #[test]
 fn a_red_naming_its_units_is_not_read_as_foreign() {
     let t = l7r_base::tempdir::TempDir::new("lane-foreign-units");

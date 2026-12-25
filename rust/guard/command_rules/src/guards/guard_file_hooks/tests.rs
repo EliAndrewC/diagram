@@ -263,18 +263,109 @@ fn make_guard_edit_grants_a_guard_file_with_a_reason_and_only_that() {
     assert_eq!(super::real_path("/no/such/file"), "/no/such/file");
 }
 
+// The Makefiles git tracks under `root`: the names `judge` reads, a `Makefile` or a `.mk`.
+fn tracked_makefiles(root: &str) -> Vec<String> {
+    let tracked = std::process::Command::new("git")
+        .args(["-C", root, "ls-files", "--"])
+        .args(["Makefile", "*/Makefile", "*.mk"])
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&tracked.stdout)
+        .lines()
+        .map(str::to_owned)
+        .collect()
+}
+
+#[test]
+fn the_scan_lists_every_makefile_the_guard_reads() {
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.tree_scanned.
+    let d = l7r_base::tempdir::TempDir::new("guard-gf-scan-list");
+    std::fs::create_dir_all(d.join("specs/x")).unwrap();
+    for name in [
+        "Makefile",
+        "a.mk",
+        "specs/x/b.mk",
+        "specs/x/Makefile",
+        "notes.md",
+    ] {
+        std::fs::write(d.join(name), "x:\n").unwrap();
+    }
+    let root = d.to_string_lossy().into_owned();
+    // The scan asks the real git, not the test kit's in memory.
+    for args in [["init", "-q"], ["add", "-A"]] {
+        let mut real = std::process::Command::new("git");
+        assert!(real
+            .args(["-C", &root])
+            .args(args)
+            .status()
+            .unwrap()
+            .success());
+    }
+    std::fs::write(d.join("untracked.mk"), "x:\n").unwrap();
+    assert_eq!(
+        tracked_makefiles(&root),
+        ["Makefile", "a.mk", "specs/x/Makefile", "specs/x/b.mk"]
+    );
+}
+
+#[test]
+fn a_recipe_comment_is_read_to_whichever_line_its_string_closes_on() {
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing.
+    let fires = [
+        "x:\n\t: \"see \\\n\t`make x`\"\n",
+        "x:\n\t: \"see `make x` \\\n\tand more\" ; \\\n\techo\n",
+        "x:\n\t@: \"one \\\n\ttwo \\\n\t$$(git) three\"\n",
+        // The string opens on the line after the colon.
+        "x:\n\t: \\\n\t\"see `make x`\"\n",
+        // The shell joins the two halves of a substitution.
+        "x:\n\t: \"see $$\\\n\t(git)\"\n",
+        // An Edit's new text that stops inside the string.
+        "x:\n\t: \"see `make x` \\\n",
+        "x:\n\t: \"see `make x` and",
+        // Three backslashes: an escaped one, then a continuation.
+        "x:\n\t: \"see \\\\\\\n\t`make x`\"\n",
+        // Under .ONESHELL a string crosses lines with no backslash.
+        ".ONESHELL:\n\t: \"see\n\t`make x`\"\n",
+    ];
+    for text in fires {
+        let found = recipe_hazards(text);
+        assert!(found.len() == 1 && found[0].starts_with("2: "));
+    }
+    let d = world("later-line");
+    assert!(refused(
+        &edit(&p(&d, "a.mk"), fires[0]),
+        "COMMAND SUBSTITUTION"
+    ));
+}
+
+#[test]
+fn a_comment_over_several_lines_that_runs_nothing_passes() {
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass.
+    let safe = [
+        "x:\n\t: \"see \\\n\t\\`make x\\` and \\$$(git)\"\n",
+        "x:\n\t: 'see \\\n\t`make x`'\n",
+        // The substitution stands in the command after the comment.
+        "x:\n\t: \"a note \\\n\ton x\" ; \\\n\techo \"$$(date)\"\n",
+        // The shell runs none of a string its command never closes, and the next line is another command.
+        "x:\n\t: \"see `make x`\n\techo\n",
+        // Two backslashes end the line: no continuation.
+        "x:\n\t: \"see \\\\\n\techo `date`\"\n",
+        // Under .ONESHELL the recipe ends at the next line with no tab.
+        ".ONESHELL:\nx:\n\t: \"see\ny:\n\techo `date`\"\n",
+    ];
+    for text in safe {
+        assert_eq!(recipe_hazards(text), Vec::<String>::new());
+    }
+}
+
 #[test]
 fn no_recipe_comment_in_the_repository_would_run() {
     // Asserts RECIPE_COMMENT_NEVER_RUNS.tree_scanned.
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
-    let tracked = std::process::Command::new("git")
-        .args(["-C", root, "ls-files", "--", "Makefile", "*/Makefile"])
-        .output()
-        .unwrap();
-    let names = String::from_utf8_lossy(&tracked.stdout).into_owned();
-    assert!(names.lines().any(|n| n == "Makefile"));
+    let names = tracked_makefiles(root);
+    assert!(names.iter().any(|n| n == "Makefile"));
     let bad: Vec<String> = names
-        .lines()
+        .iter()
         .flat_map(|n| {
             super::recipe_hazards(&std::fs::read_to_string(format!("{root}/{n}")).unwrap())
         })

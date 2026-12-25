@@ -14,6 +14,7 @@ fn change(file: &str) -> Change {
     }
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch.
 #[test]
 fn a_check_refusing_still_holds_the_batch_unless_its_row_names_a_change_of_the_set() {
     let read = reds(&[], &row(IDENTS));
@@ -27,6 +28,7 @@ fn a_check_refusing_still_holds_the_batch_unless_its_row_names_a_change_of_the_s
     assert!(!still(0, &[], &idents, &[]) && !still(-1, &read, &idents, &[]));
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch.
 #[test]
 fn only_the_last_snapshot_batch_s_own_end_is_waited_on_and_each_tip_once() {
     let batch = |id: &str| json!({"event": "batch", "batch": id, "mode": MODE});
@@ -50,6 +52,7 @@ fn only_the_last_snapshot_batch_s_own_end_is_waited_on_and_each_tip_once() {
 }
 
 // An end that names no check holds nothing back, and no tree is brought.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch.
 #[test]
 fn an_end_naming_no_check_holds_nothing() {
     let dir = TempDir::new("lane-answered-old");

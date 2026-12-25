@@ -72,12 +72,17 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
+    "docs/process/audits/citation-trials/526-T53.md",
+    "docs/process/claims-index.json",
     "docs/process/worktrees/part-3.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-25/citation-trials/UNFINISHED_CARRY_LANDS_NOTHING.md",
+    "docs/records/review-ledger/2026-12-134.md",
     "rust/gate/crates/land_base/src/tests.rs",
     "rust/gate/crates/land_base/src/unfinished.rs",
     "rust/gate/crates/land_base/src/unfinished/tests.rs",
@@ -111,11 +116,31 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "docs/records/measurements/2026-11-26/carry-replay"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/059-T307-T410.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "451 T270"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "451 T292"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "451 T300"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "451 T399"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "461 T05"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -135,11 +160,27 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "477 T328"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "494 T54"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "526 T53"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "526 T65"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "527 T52"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "527 T57"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
@@ -184,12 +225,44 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
       "name": "rust/gate/crates/land_carry/src/carry.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks/main_push.rs"
     }
   ],
   "rules": [
     {
       "file": "Makefile",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.finishing_command"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused"
     },
     {
       "file": "docs/process/worktrees/part-3.md",

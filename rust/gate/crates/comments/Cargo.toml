@@ -1,5 +1,6 @@
 # How the gate reads a file's comments, the files that cite a process decision and the tests beside a code file (519 T35, out of
 # `l7r_gate_core`): its own crate, so an edit of these readers recompiles the crates that read them and not every crate of the gate.
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines
 [package]
 name = "l7r_gate_comments"
 version = "0.1.0"

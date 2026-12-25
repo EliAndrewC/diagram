@@ -23,6 +23,7 @@ fn picked_on(w: &World, keyed: bool) -> Option<(Vec<String>, bool)> {
     }
 }
 
+// Asserts BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys.
 #[test]
 fn under_the_soft_cap_s_pause_the_runner_briefs_a_repair_but_no_listed_task() {
     let w = world(

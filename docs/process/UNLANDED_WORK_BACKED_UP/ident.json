@@ -20,7 +20,7 @@
       "name": "STAGE_BACKUP_COMMITS",
       "value": 20,
       "date": "2026-11-28",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/gate/crates/land_base/src/backup.rs:STAGE_BACKUP_COMMITS"
     },
     {

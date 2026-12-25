@@ -366,6 +366,9 @@
       ],
       "T14": [
         "tasks-done/044-T14-T14.md"
+      ],
+      "T82": [
+        "tasks-done/045-T82-T82.md"
       ]
     }
   },
@@ -439,7 +442,8 @@
       "tasks-done/041-T45-T45.md",
       "tasks-done/042-T46-T46.md",
       "tasks-done/043-T44-T44.md",
-      "tasks-done/044-T14-T14.md"
+      "tasks-done/044-T14-T14.md",
+      "tasks-done/045-T82-T82.md"
     ]
   },
   "bound": 20000

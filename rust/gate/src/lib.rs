@@ -2,6 +2,7 @@
 // `l7r-gate-<area>`), to which `scripts/gates/l7r-gate.sh` hands a verb, so an edit of one area's crate rebuilds that area's program
 // alone. `l7r-gate` answers every verb through the programs' own dispatch, the task and land verbs with the lane in process; the lane's
 // runner, the guards that watch it and the shared build of develop know it by this name.
+// PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area
 
 use std::path::PathBuf;
 

@@ -105,6 +105,7 @@ if [ "${1:-}" = hamlet ] && [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
   SOURCES=("$TREE"/rust/phases)
   GUARD_SRC=()
 fi
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area
 # ONE PROGRAM PER AREA (499 T38, step 2 of the split 499 T31 measured; the GM 2026-12-20 approving 499#0): each area's verbs are a
 # program of their own, `l7r-gate-<area>` built from `rust/gate/programs/<area>` and that area's crates alone, so an edit of one area's
 # crate rebuilds that area's program and no other (docs/records/measurements/2026-12-20/499-t31-gate-split/results.md: 2,060 to 3,726 s

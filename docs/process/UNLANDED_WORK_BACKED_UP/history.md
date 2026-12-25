@@ -5,7 +5,10 @@
   spec left to the plan. How to run the step after a push that ends in a dozen ways. What to do with a backup HEAD does not descend from.
 - **Taken**: the stop (`backed_up_at_stop`), to a branch on GitHub alone (`remote_branch_only`), never forced (`fast_forward_only`),
   deleted once main holds it, with the sweep at the same step (`deleted_once_on_main`), a failure changing nothing
-  (`failure_is_one_line`), and the two guards left as they were, their passing of it held by cases (`guards_pass_it`).
+  (`failure_is_one_line`), and the two guards left as they were, their passing of it held by cases (`guards_pass_it`). Those cases are the plain forms a person
+  would type, the push and the delete in both its spellings (321's plan, D4 and D6). The old text's "the push or its delete" meant
+  these: the conditional delete, `--force-with-lease`, is the script's own, which no guard sees, and typed by hand it was refused
+  already, by the force-push guard of 2026-08-24 (`HISTORY_NEVER_REWRITTEN`).
 - **Rejected**: a push at every save: the GM's words there set it aside for its time. The sweep at `sync-in` once a day, in
   `make idle-tests` or as a target of its own: each needs a timer file, or is a command nobody runs.
   `( push_cmd ) || rc=$?`: bash ignores `set -e` there, so a failed push would fall through. Refusing other branch names on GitHub, and
@@ -37,11 +40,24 @@
 
 - **Weighed**: under the staged tiers unlanded work stands on two branches that no session's stop pushes. The options were this
   decision's step under a name of its own for them, or a push of the two branches themselves; and how often.
-- **Taken**: a push of the two branches themselves, only when work is stuck short of main, by a tool of its own. This step is unchanged,
+- **Taken**: a push of the two branches themselves, only when work is stuck short of main, by a tool of its own
+  (`staged_pushed_when_stuck`): past `STAGE_BACKUP_S`, 3600 s, or `STAGE_BACKUP_COMMITS`, 20, both GUESSES. This step is unchanged,
   and its sweep reads `backup/` names alone (`deleted_once_on_main`), so it leaves the two standing.
 - **Rejected**: a backup branch for `staging` under this step, which the plan had first named: the GM's later words of that day (feature
-  461's request.md) took its place.
+  461's request.md) took its place. A push after every move: far more pushes than do anyone any good, main being the backup while work
+  flows on to it. No push at all: work stuck for hours would stand on one disk only.
 - **Reopens**: work lost from a tree that neither push had reached.
+
+## The push's child waits a moment for its lock (2026-11-29, 464 T22, commit 92dc350735)
+
+- **Weighed**: 461 D16 had the child leave at once where the lock was held. In a check run of that day, at a load average of 50 on 22
+  cores, a single try read as held a lock no one held: a process forked by another thread keeps the lock's open file until its exec.
+  Leaving at once, against a short wait.
+- **Taken**: the wait, `LOCK_WAIT_S`, 1.0 s, a GUESS (`staged_push_holds_nothing`): ample for the moment between a fork and its exec,
+  and shorter than a real push. The bound is asked again under the lock, so a child that waited pushes nothing twice.
+- **Rejected**: a retry in the test alone: the child itself, under the same load, would still skip a due backup until the branch's
+  next move.
+- **Reopens**: a lock no one holds is still read as held past the wait.
 
 ## Each call to GitHub is bounded (2026-12-01, 463 T069, commits 84436a31e3 and 54639992bf)
 
@@ -51,6 +67,19 @@
 - **Rejected**: git's words beside the bound: the killed push's own message got into the line in 2 of 6 runs, and is not why it failed.
 - **Reopens**: a push that GitHub was still taking is cut at the bound.
 
+## The move waits for the lock too, to clear an entry (2026-12-12, 477 T403, commit 6a8d83866b)
+
+- **Weighed**: once main holds a branch, the move clears the branch's kept entry under the push's lock. 464 T22 had left that clearing
+  a single try with no wait, since a later move makes a clear that was skipped. Under load the try read as held a lock no one held, and
+  the entry stayed: 1 of 703 tests failed on it in a check run of 2026-12-12. Skipping the clearing where the lock reads as held,
+  against waiting for it as the child does.
+- **Taken**: the wait, up to the same `LOCK_WAIT_S`, for the reason `why.md` gives under `staged_push_holds_nothing`. The child, which
+  holds the lock already, clears under its own hold.
+- **Rejected**: the single try: under load it left the entry standing. The test loosened: the fault was in the code, not in the test.
+- **Reopens**: an entry is still left standing with the lock free; or the wait is found to hold a move up: 477 T403's plan
+  section lists among its constraints, from 461 T145, that the backup push holds no move of a branch, and does not weigh the wait of
+  up to 1 s against it.
+
 ## The conversion (2026-12-24, 526 T54)
 
 - **Weighed**: the old text says a backup is deleted once main holds it, and the code keeps a tree's own where HEAD does not descend
@@ -59,7 +88,8 @@
 - **Taken**: the text stands (`deleted_once_on_main`) and the code is to follow, filed as 526 T66. The two branches' push is left out
   and filed for an owner, 526 T67.
 - **Rejected**: the text brought to the code: HEAD goes without a backup there, and the GM is asked for a merge main has made needless.
-- **Reopens**: a ruling that puts the two branches' push here.
+- **Reopens**: a ruling that puts the two branches' push here; or a tree's own backup is deleted because main held its tip while HEAD
+  lacked it, and that branch is then found to have been needed (526 T66).
 - **Measurements**:
   - `measurements/results/2026-12-24T20-48-06Z/`: 3 backups stood on GitHub, none held by main, 1 or 2 commits ahead of it each: two
     of `make land-tooling`'s tree from before its landings were left out, and one of a `-land` tree of 2026-11-25.

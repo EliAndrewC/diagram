@@ -30,6 +30,7 @@ fn each_md_size_line_of_a_preflight_red_is_a_unit_its_file() {
     assert_eq!(units(&[], &abs), [format!("{PLAN} md-size")]);
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.shared_growth_no_builders.
 #[test]
 fn a_file_a_change_holds_names_that_change_with_the_line_whole() {
     let output = format!("{PLAN_LINE}\nGATE FAILED: preflight\n");
@@ -51,6 +52,7 @@ fn a_file_a_change_holds_names_that_change_with_the_line_whole() {
     assert!(read[0].row_naming(&changes[1]) && !read[0].row_naming(&changes[0]));
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing.
 #[test]
 fn a_file_no_change_holds_stops_the_lane_as_a_row_naming_no_change() {
     let read = reds(&[], SPAN, &at("/lane"), &lane_370());
@@ -67,6 +69,7 @@ fn a_file_no_change_holds_stops_the_lane_as_a_row_naming_no_change() {
 
 // A file several changes of the batch hold (a feature's plan.md that each grew) is no one builder's to answer, since each handed
 // the same growth back hands it in again. So it is the session's stop, as a file no change holds is.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.shared_growth_no_builders.
 #[test]
 fn a_file_several_changes_hold_is_the_session_s_stop() {
     let output = format!("{PLAN_LINE}\nGATE FAILED: preflight\n");

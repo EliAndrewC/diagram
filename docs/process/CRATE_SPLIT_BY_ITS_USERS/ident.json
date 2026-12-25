@@ -1,0 +1,25 @@
+{
+  "label": "RULED",
+  "summary": "A crate is split where crates use different parts of it and a replay shows the cut pays, never for its line count",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a proposal to split a crate or a program of rust/, or a replay of a later week in which a declined cut saves more than 0.45% of the modeled seconds"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/src/tests.rs holds each arm of gate_program in scripts/gates/l7r-gate.sh equal to its program's VERBS, no verb in two; the other three rules are judged by whoever proposes a cut"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/cuts.py run on the commits since 2026-12-20: the declined cut's saving, and the crates above the piece last cut out, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/src/tests.rs::it_says_its_version_and_refuses_what_it_does_not_know", "why": "the command line's version and its refusal of a word that is no verb, plumbing no card rule states"}
+  ]
+}

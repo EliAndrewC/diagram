@@ -1,0 +1,79 @@
+## A batch ends on files no change holds (2026-12-01, 468 T11)
+
+- **Weighed**: the runner stopping with the batch open, or the batch ending with the file and its owner named.
+- **Rejected**: the stop: lane-63 and lane-67 stood 89 and about 60 minutes on files the session had filed, and nobody was told.
+- **Taken**: `named_file_ends_batch` and, of `foreign_row_ejects_nothing`, the batch that names the file; a batch formed again on
+  `develop`'s next snapshot.
+- **Reopens**: a batch ended on a file that one of its own changes had broken.
+
+## A file several changes grew is no one builder's (2026-12-10, 468 T284)
+
+- **Weighed**: an over-size file that several changes hold sent back to each of them, as any row naming several changes is, or read as a row
+  naming none.
+- **Rejected**: sending it to each: every builder would be handed the same growth of a shared file.
+- **Taken**: `shared_growth_no_builders`.
+- **Reopens**: a file's growth that is plainly one change's, held up because another change touched the file.
+
+## A row naming no file waits on `develop` (2026-12-10, 477 T151, `ask:t151-hold-three-occurrences`)
+
+- **Weighed**: each hand-in restarting the refused snapshot, or the batch waiting for a `develop` that answers the row.
+- **Rejected**: the restarts: lane-292, lane-369 and lane-375 were each refused so and ended by hand, lane-369 after 8 attempts in about 100
+  minutes with 19 changes held off main.
+- **Rejected**: forming again without limit: the arbiter's ruling allowed it once for a batch, and then the session's own route.
+- **Taken**: `no_file_waits_on_develop`.
+- **Reopens**: a wait that no later `develop` could have answered.
+
+## A stop with a row beside it ends once `develop` moves (2026-12-14, 477 T511, `ask:lane-465-stale`)
+
+- **Weighed**: a hand `make lane-end` for each such stop, or the runner ending the batch itself.
+- **Rejected**: the hand end: lane-444 lost 11.5 minutes to it, and lane-465 waited on the same step.
+- **Taken**: `stale_snapshot_reforms`, once for a batch.
+- **Reopens**: a batch ended on rows that the newer `develop` did not answer.
+
+## It forms again as often as `develop` moves (2026-12-15, 477 T579, `ask:lane-511-stale`)
+
+- **Weighed**: the once of the entry above kept, or dropped with `develop`'s own moves as the bound.
+- **Rejected**: the once: lane-511, itself formed again, was refused 5 times on rows `develop` had answered, and its runner died 3 times in
+  about an hour with nothing landed.
+- **Taken**: `stale_snapshot_reforms` as it stands: a later end wakes the session, and a restart ends a stale stop without running it.
+- **Reopens**: a run of ends in a row that the session was woken for and could have stopped.
+
+## The next batch waits for the check to pass (2026-12-20, 494 T74)
+
+- **Weighed**: a batch formed on any move of `develop`; an earlier check, at the filing or at promotion; the refusing check asked of each
+  tip before a batch forms.
+- **Rejected**: any move: lane-606 to lane-609 all ended on one filed line.
+- **Rejected**: the earlier check: by the GM's ruling, which the task's line records, validation may be where a fault is first caught.
+- **Taken**: `tip_asked_before_batch`, let go early for a row that names a waiting change.
+- **Reopens**: a tip asked and passed whose batch then ends on the same check.
+
+## Ended at once where `develop` is already past (2026-12-20, 497 T62)
+
+- **Weighed**: a refused batch always waiting first, or ending at once where a newer `develop` is there already.
+- **Rejected**: always waiting: lane-621 stopped the runner while the newer `develop` passed the same checks.
+- **Taken**: `stale_snapshot_reforms` before `no_file_waits_on_develop`, but for a batch formed again already, which still waits.
+- **Reopens**: as for `no_file_waits_on_develop`.
+
+## A whole batch red on others' content is not searched (2026-12-20, 497 T84, `ask:dead-size-rows-batch`)
+
+- **Weighed**: bisecting the batch as for any red, running the check on `develop`'s tip, or reading the refusals against what the
+  changes wrote.
+- **Rejected**: bisecting: lane-625 ran 6 times in 61.3 minutes over two lines its snapshot already held, and landed nothing.
+- **Rejected**: the run on `develop`'s tip: the harder route.
+- **Taken**: `whole_red_reforms`.
+- **Reopens**: a batch ended so whose own change had turned the file red.
+
+## An ident of its own (2026-12-25, 528 T01)
+
+- **Weighed**: `RECORD_CHECKS_OWED_BY_WORDS`, `EJECTED_COMMITS_ONE_REPAIR`, `EXPENSIVE_RUN_NOT_REPEATED`, or an ident of its own.
+- **Rejected**: `RECORD_CHECKS_OWED_BY_WORDS`, which the code cited: it says what the record gate's row must name, not what becomes of the
+  batch.
+- **Rejected**: `EJECTED_COMMITS_ONE_REPAIR`: it rules the repair of a change that was ejected, and these rules eject none.
+- **Rejected**: `EXPENSIVE_RUN_NOT_REPEATED`: it holds a session's own repeated gate, and changing that would not reopen these.
+- **Taken**: this ident, its rules as the code has them; no behavior changed. A killed runner's attempt ended from its log, found beside
+  them, is not taken here: it is about a runner that died, not about whose the red is.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T05-08-14Z/` - of 633 snapshot batches since 2026-11-28, 108 ended or waited so, 722 minutes of
+    batches in all, and no change was ejected after such an end. 12 in a row, lane-635 to lane-646, formed again on 2026-12-21 and -22.
+- **Reopens**: a change ejected for a row that names none, or more than 1 in 4 of the last 100 snapshot batches ending by these rules
+  (a GUESS; 108 of 633, 17%, so far).

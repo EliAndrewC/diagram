@@ -244,6 +244,8 @@
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",

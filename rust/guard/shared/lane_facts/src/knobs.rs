@@ -128,6 +128,7 @@ fn setting(name: &str) -> String {
 //
 // # Errors
 // A name that is no knob; a file or an entry that does not parse; a value the knob does not take - each with the values.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record
 pub fn value(clone: &Path, name: &str) -> Result<String, String> {
     let knob = knob(clone, name)?;
     let all = record(clone)?;

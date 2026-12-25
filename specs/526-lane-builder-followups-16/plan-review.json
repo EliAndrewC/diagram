@@ -596,6 +596,60 @@
     "format": "/diagram/.git/l7r-close-out/526-T55-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/526-T55-triage2/reply.md"
    }
+  },
+  "T53": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T05:11:17Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T53-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
+  },
+  "T87": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T05:11:17Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T53-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
+  },
+  "T48": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T05:08:45Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T48-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T76": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T05:08:45Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T48-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T54": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T05:11:23Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T54-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light6/reply.md"
+   }
+  },
+  "T88": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T05:11:23Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T54-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light6/reply.md"
+   }
   }
  },
  "blocks": {

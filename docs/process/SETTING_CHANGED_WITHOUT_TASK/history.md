@@ -1,0 +1,42 @@
+## The branches' knobs read from one record (2026-11-28, 461 T130)
+
+- **Weighed**: the hand-in's base given as a variable on a command, or kept in one record that every tree reads.
+- **Rejected**: the variable: the hand-in would move to another base while the Stop rule and the handout kept the old one.
+- **Taken**: `read_from_the_record`, for the three branches' knobs alone; `HAND_IN_BASE=` on a command is refused, naming the set.
+- **Reopens**: a reader that must hold a value of its own, which the record cannot give it.
+
+## Every count and toggle, not the branches' alone (2026-12-21, RN-222, 499 T83)
+
+- **Weighed**: a task for each change of a number, as 499 T80 was filed to raise the light builders from 2 to 4, or a setting that the
+  coordinating session changes itself.
+- **Rejected**: a task for each: the GM's word on it is in `specs/499-lane-builder-followups-7/request.md`, under RN-222.
+- **Taken**: `set_without_a_task`, as a general rule for the settings of every process decision. The rows still wanted are 499 T83's.
+- **Reopens**: the GM's word, or a setting moved by mistake that a review would have stopped.
+
+## The list of settings is a file (2026-12-23, 519 T27, on 519 T23's measurement)
+
+- **Weighed**: the list kept as a constant of the lane's shared crate, moved to a crate fewer others are built on, or read from a file.
+- **Rejected**: the constant, for its compiles; and the move, which saved 3.07M recompiled lines where the file saved 4.38M.
+- **Taken**: `row_not_a_constant`, with the built-in rows for a tree that has no list or an older one.
+- **Reopens**: a build found to read a setting wrongly because the list and the built-in rows disagree.
+
+## The compiler places set for every build at once (2026-12-23, commit 0c081e57d2, 499 T83)
+
+- **Weighed**: `L7R_BUILD_TOKENS` handed by the lane's runner to each builder it starts, or a recorded setting.
+- **Rejected**: the variable as the way to set the count: a new count meant a restart of the runner.
+- **Taken**: the setting `compiler-places`, and with it the one exception of `read_from_the_record`.
+- **Reopens**: builds that share the pool are found counting it differently.
+
+## An ident of its own (2026-12-25, 528 T17)
+
+- **Weighed**: which decision owns the rule, until now stated for the builder count alone: `MEASURED_MAX_BUILDERS`,
+  `COORDINATOR_ONLY_ORCHESTRATES`, or an ident of its own.
+- **Rejected**: `MEASURED_MAX_BUILDERS`: its `count_recorded` applies this rule to one count, but the decision weighs how many builders
+  the machine carries, and moving that count changes nothing here.
+- **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says what the coordinating session may not write, and a set is a command it may run;
+  neither would be weighed again for a change of the other.
+- **Taken**: this ident, the survey's two findings being one rule; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T05-24-00Z/` - 84 sets committed since 2026-11-28, 54 of them the builder count and 13 the compiler
+    places; of the 4 rows added since the list became a file, all 4 have a built-in row too, so each compiled the shared crate.
+- **Reopens**: a task filed only to change a number that already has its row.

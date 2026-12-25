@@ -1,0 +1,7 @@
+# at ae7a15203a, 2026-12-25T05-08-25Z
+L=/diagram/.git/l7r-lane; F=$L/agents/launched.jsonl    # the runner's launches, back to 2026-12-15
+wc -l $F; jq -r 'select(.account)|.account' $F | wc -l    # a key account's launch carries its account
+grep -c 'no API key has budget left' $L/lane.jsonl; grep -c 'builder-account is' $L/lane.jsonl
+jq -r 'select(.move=="soft-cap-pause")|[.utc,.usage,.cap]|@tsv' $L/lane.jsonl    # 2026-12-25T04:28:36Z 90.0 90.0
+ls $L/agents/key-spend.json    # none
+make -s tiers | grep builder-account    # inherit, the default

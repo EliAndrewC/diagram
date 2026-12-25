@@ -1,0 +1,195 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "docs/settings/CLAUDE.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/tiers.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/compiler_places.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs/list.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/settings/CLAUDE.md",
+    "rust/gate/crates/lane_tier/src/tiers.rs",
+    "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+    "rust/guard/shared/lane/src/compiler_places.rs",
+    "rust/guard/shared/lane/src/tiers.rs",
+    "rust/guard/shared/lane/src/tiers/tests.rs",
+    "rust/guard/shared/lane_facts/src/knobs.rs",
+    "rust/guard/shared/lane_facts/src/knobs/list.rs",
+    "rust/guard/shared/lane_facts/src/knobs/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": "docs/settings/knobs.json"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "specs/499-lane-builder-followups-7/request.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "461 T130"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "499 T80"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "499 T83"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "519 T23"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "519 T27"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "528 T17"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/tiers.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/guard/shared/lane/src/compiler_places.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/knobs.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
+      "name": "docs/settings/knobs.json"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
+      "name": "rust/gate/crates/measure_sampler"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
+      "name": "rust/gate/crates/memory"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
+      "name": "rust/guard/shared/lane_facts"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
+      "name": "rust/guard/shared/lane_facts/src/knobs/built_in.json"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "docs/settings/CLAUDE.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/tiers.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/compiler_places.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs/list.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
+    }
+  ]
+}

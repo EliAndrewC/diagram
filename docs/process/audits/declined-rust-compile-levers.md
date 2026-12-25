@@ -12,6 +12,8 @@ last-audited: 2026-12-16
 cadence-days: 30
 ---
 
+<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut -->
+<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines -->
 Measured by 477 T655 on a shared machine, at load 11 to 79, under a 10 GB memory cap. Memguard killed rustc twice, so the
 trials ran at `-j 2` and `-j 1` over three crates, not the whole workspace. The whole-workspace baseline (a 506 s clean build at
 `-j 12`, 711 s more for its test build) and the critical path are in the record.

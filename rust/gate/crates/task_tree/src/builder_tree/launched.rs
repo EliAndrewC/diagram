@@ -5,6 +5,8 @@
 // said, and a take that then finds no other free tree is refused: the builder ends within its reap and the next sweep asks again.
 //
 // Refusing over making a cold tree is a decision, unmeasured: it is the pool's rule that no new cold tree is made while a warm one waits.
+// A light tree is made all the same, under its own count: it holds no cache, so nothing is lost, and with 25 light places and 12 trees
+// on 2026-12-25 one builder closing its session kept 13 places empty.
 
 use std::path::Path;
 

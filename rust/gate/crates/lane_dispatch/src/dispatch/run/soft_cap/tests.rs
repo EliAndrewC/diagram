@@ -149,6 +149,7 @@ fn a_pause_that_cannot_be_written_is_not_said() {
 // Would catch the soft cap's pause holding builders that run on an API key, whose spending the login's cap does not count. On a
 // key with budget left no pause is written at the cap, and one standing is passed; at `inherit`, or with the key spent, the pause
 // is written.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys.
 #[test]
 fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
     use l7r_lane::tiers::{set, BUILDER_ACCOUNT};

@@ -4,6 +4,7 @@ Look here when a check or target behaves by a list, switch or baseline and you n
 their own make target, named in each entry.
 
 - `switches.json` - the iteration switches (`claims`, `port`, `research`): `make switches`.
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->
 - `knobs.json` - the list of the tiers' knobs whose values `switches.json` holds: what each takes, its default, what it sets and why the
   default. A knob is added or reworded here, with no Rust but its reader's, which gives the name as text to `l7r_lane_facts::knobs::value`
   (`whole`, `seconds`). A changed default or `takes` of a knob in `rust/guard/shared/lane_facts/src/knobs/built_in.json` is changed there too.

@@ -684,6 +684,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T44 (process-drift in the close-out of 523 T88: a recipe comment closing on a later line, and `.mk` files, go unread)": {
+   "sha256": "eecefcaa655ac0c1c4e3be9c162dba31941ec77ee106502990b67cc961eda8c0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "30556432e3e9658f4e568f1d866f85e3c6823dc3cad648faa30ae5e506fcd3c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1094,6 +1106,64 @@
      "summary": "Done is shown by a test, red on the old code, of a phase added outside lib.rs in three forms, with moved, commented, test and other-crate phases not asked, and a second test finding carry and cohort in the tree",
      "class": "within",
      "why": "It tests the effect the task line names: a new phase outside lib.rs landing with no entry asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T44 (process-drift in the close-out of 523 T88: a recipe comment closing on a later line, and `.mk` files, go unread)",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T44-D1 joined command",
+     "summary": "From each line opening a recipe comment, read the command the shell gets: continued lines joined, the next line's tab removed, the whole recipe under .ONESHELL.",
+     "class": "within",
+     "why": "This is the first fault T44 names, a string closing on a later line; the reading follows what the shell is handed."
+    },
+    {
+     "id": "T44-D2 unclosed string",
+     "summary": "An unclosed string passes where its command ends before the text does; where the text itself ends inside the string it is read to the end.",
+     "class": "within",
+     "why": "T44 asks about comments that would run. The plan's dated observation is that an unclosed string is a syntax error and runs nothing, so passing it lets nothing asked for through; the text-end case is read, not excused."
+    },
+    {
+     "id": "T44-D3 scan lists *.mk",
+     "summary": "The tree scan lists *.mk beside Makefile, the names the guard judges.",
+     "class": "within",
+     "why": "This is the second fault T44 names, mended as named."
+    },
+    {
+     "id": "T44-D4 rule text",
+     "summary": "No rule of RECIPE_COMMENT_NEVER_RUNS changes in meaning; card, why.md and history.md are brought up to date.",
+     "class": "within",
+     "why": "The code is brought to the rule; no rule is loosened and no escape is added."
+    },
+    {
+     "id": "T44-D5 tests",
+     "summary": "Nine firing forms, six passing forms, the scan's list over a fixture repository, and the firing test shown failing on the old reading.",
+     "class": "within",
+     "why": "Shows the check catches what it is meant to catch and passes safe comments, for both faults."
+    },
+    {
+     "id": "T44-D6 Edit fragment left to T87",
+     "summary": "An Edit whose new text is a fragment inside an existing comment still passes the guard; filed as T87, landing before T94.",
+     "class": "within",
+     "why": "A different cause from T44's: the guard sees only the new text, wherever the string closes. T44's line does not ask for it, the plan states it openly and files it with a landing order, and the tree scan reads the whole file."
+    },
+    {
+     "id": "T44-D7 other openings left to T91",
+     "summary": "A comment behind - or +, or after ; or &&, is still unread; filed as T91, landing before T94.",
+     "class": "within",
+     "why": "It concerns how a comment opens, not where its string closes or which files are listed, the two faults T44 names; it is filed with a landing order, not dropped."
+    },
+    {
+     "id": "T44-D8 order",
+     "summary": "T44 lands before T87 and T91, in one landing.",
+     "class": "within",
+     "why": "Order only; nothing asked for is removed."
     }
    ]
   }

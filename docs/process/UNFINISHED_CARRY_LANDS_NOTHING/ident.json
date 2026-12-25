@@ -13,11 +13,11 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a landing or push is refused over work that was not unfinished, or a task is on main without its code"
+      "case": "more than 1 in 50 of the last 50 landed tasks had a landing refused over work that was not unfinished, as sessions report it (a GUESS), or one more landing lacks its task's code"
     },
     {
       "kind": "event",
-      "case": "more than 1 in 5 of the last 50 carries by make carry stop on a conflict of one repeated shape (a GUESS)"
+      "case": "more than 1 in 5 of the last 50 landed tasks had a carry by make carry stop on a conflict of one repeated shape (a GUESS), each stopped carry taken as a task of its own, so the share is a bound"
     }
   ],
   "enforcement": [

@@ -46,3 +46,13 @@
 - **Rejected**: FR-010's words as the limit of the rule: they describe the form of the line, and no source gives a reason to let the
   other places pass, where the shell runs the string just the same.
 - **Reopens**: 524 T91 finding that a comment later in a command cannot be told from a quoted `: "` that is no comment.
+
+## 2026-12-24: a comment is read to the line its string closes on, and the scan lists `.mk` (524 T44)
+
+- **Weighed**: how far to read a comment that does not close on its own line: to the next quote wherever it stands, or through the
+  command the shell is handed.
+- **Taken**: `comment_runs_nothing` reads that command: the lines a backslash joins, or a whole recipe under
+  `.ONESHELL`. `tree_scanned` lists `.mk` files. Both rules stand as decided; the code now follows them.
+- **Rejected**: the next quote wherever it stands: past the end of a command it takes in the next one, and would refuse a substitution
+  there that is meant to run.
+- **Reopens**: a comment over several lines refused though nothing in it runs.

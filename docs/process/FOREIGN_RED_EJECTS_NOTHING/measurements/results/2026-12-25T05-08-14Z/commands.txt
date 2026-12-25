@@ -1,0 +1,21 @@
+# at ae7a15203a, 2026-12-25T05:08Z; from the root of any worktree of the repository
+L=$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/lane.jsonl
+jq -rs '
+ def ids(f): (map(select(f).batch)|unique);
+ (map(select(.event=="landed" and (.batch|type)=="string"))|INDEX(.batch)) as $end
+ | def row(n;b): [n,(b|length),([b[]|$end[.].minutes//0]|add//0|floor)]|@tsv;
+ "case\tbatches\tminutes",
+ row("snapshot batches, all";ids(.event=="batch" and .mode=="snapshot")),
+ row("ended, waiting or formed again by these rules";ids(.event=="unowned" or .event=="reformed" or (.event=="develop-wait" and (.state=="pending" or .state=="rebuilt")))),
+ row("named_file_ends_batch";ids(.event=="unowned")),
+ row("no_file_waits_on_develop, wait begun";ids(.event=="develop-wait" and .state=="pending")),
+ row("no_file_waits_on_develop, formed again on an answer";ids(.event=="reformed" and .past!=true)),
+ row("no_file_waits_on_develop, a batch formed again waiting";ids(.event=="develop-wait" and .state=="rebuilt")),
+ row("stale_snapshot_reforms, first end";ids(.event=="reformed" and .past and (.again|not) and (.red|not))),
+ row("stale_snapshot_reforms, a later end";ids(.event=="reformed" and .past and .again and (.red|not))),
+ row("whole_red_reforms";ids(.event=="reformed" and .red==true))' "$L"
+# changes ejected in one of those batches after the line that ended it
+jq -rs '(map(select(.event=="unowned" or .event=="reformed"))|INDEX(.batch)) as $e
+ | [.[]|select(.event=="eject" and (.batch|type)=="string" and $e[.batch]!=null and .utc>$e[.batch].utc)]|"changes ejected after the end\t\(length)"' "$L"
+# the first and last line read
+jq -rs '"first and last line\t\(.[0].utc) \(.[-1].utc)"' "$L"

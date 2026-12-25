@@ -62,6 +62,8 @@ fn a_spec_row_staging_has_fixed_is_taken_from_it_and_the_batch_lands() {
 // The batch ends on the filed part, and no batch forms again on its snapshot, nor on a later tip of `develop` that refuses the row
 // still, since each would end on the same bad line. Each tip is asked once by the first pass alone; the tip that answers it lands
 // both changes.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch.
 #[test]
 fn a_row_on_a_filed_part_ends_the_batch_once_and_no_batch_forms_till_develop_answers_it() {
     let (w, one) = refusing("lane-seam-unowned", &[TAKEN]);
@@ -92,6 +94,7 @@ fn a_row_on_a_filed_part_ends_the_batch_once_and_no_batch_forms_till_develop_ans
 
 // An end that names no check is asked nothing, so a batch forms on the next tip; refused on the same files, it ends on its `landed`
 // line alone, the session told once.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
 fn a_batch_the_same_files_refuse_again_ends_saying_nothing_new() {
     let (w, _one) = refusing("lane-seam-again", &[TAKEN]);
@@ -130,6 +133,7 @@ fn a_failing_line_blames_the_change_that_last_wrote_its_file() {
 }
 
 // ... and one in a file a filing wrote after the change blames no change: the batch ends naming the filing, nothing ejected.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing.
 #[test]
 fn a_failing_line_in_a_file_a_filing_wrote_last_blames_no_change() {
     let w = world("lane-seam-filing-wrote");
@@ -146,6 +150,7 @@ fn a_failing_line_in_a_file_a_filing_wrote_last_blames_no_change() {
 
 // The stop names the change a row beside it names; `develop` moved past the snapshot, the resume ends the batch to re-form on the
 // tip with no attempt run.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn a_stop_on_a_stale_snapshot_names_the_change_beside_and_its_resume_ends_the_batch() {
     let (w, one) = refusing("lane-seam-stale", &[PATHLESS, BESIDE]);
@@ -163,6 +168,7 @@ fn a_stop_on_a_stale_snapshot_names_the_change_beside_and_its_resume_ends_the_ba
 
 // The batch waits on `develop`, whose tip is asked the row once by the first pass alone and answers it: the batch re-forms there
 // and lands.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_pathless_row_develop_answers_re_forms_the_batch_on_its_tip_which_lands_it() {
     let (w, one) = refusing("lane-seam-develop", &[PATHLESS]);
@@ -282,6 +288,7 @@ GATE FAILED: preflight (fix it and re-run; nothing expensive has run)
 // bisected, since a red that names no unit points at no change: one repair on the whole candidate ends the batch, and no snapshot
 // batch forms until that repair is on `develop`, though `develop` moves. A batch frozen at a snapshot `develop` is past as its
 // whole set turns red ends before any repair, to re-form there. T01 rewrites another row of the baseline, so it wrote neither.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.
 #[test]
 fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_past_it() {
     let w = world("lane-seam-foreign");

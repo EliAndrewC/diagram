@@ -13,8 +13,8 @@ reads any Makefile, since the shell treats each alike. It stops at these places:
 - A fault of the code: only a `: "` that opens a line, after a tab and an optional `@`, is read, by the guard and by the scan; one
   behind make's `-` or `+` prefix, or after `;` or `&&`, is not seen, though the rule covers it.
 - `$${` is refused with `$$(`, though a plain `$${HOME}` runs no command; no source explains why it was included.
-- A fault of the code: a comment whose string closes on a later line is not seen, by the guard or by the scan, though the rule
-  covers it.
+- A string its command never closes is let through: the shell reads it as a syntax error and runs none of it. Where the edit's new
+  text ends inside the string, it is read as far as it goes, since the closing quote may stand in the file.
 
 `no_escape`: that the string runs is a fact of the shell, not a policy, and every comment can be written in a safe form, so
 correct work never needs a way past.
@@ -24,4 +24,4 @@ line above a target never reaches it. A command in a recipe is meant to run, so 
 
 `tree_scanned` is the backstop for the routes the guard never sees, a merge or a scripted sweep. It shares the guard's detector so
 that the two cannot disagree on what a hazard is. It reads tracked Makefiles alone, the ones the repository
-holds. A fault of the code: it lists files named `Makefile` and no `.mk`, which the guard does hold.
+holds, by the same names as the guard: `Makefile` and `.mk`.
