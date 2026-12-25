@@ -5,7 +5,7 @@ deleted file leaves dead every link to it. Neither shows until a reader follows 
   folder counts, so that a link to a deleted file can be pointed at the nearest folder of its old path.
   - It covers `docs/` and `pool/` because the dead links that led to it stood there. Why the other folders were left out is unexplained, no
     source giving a reason; `specs/` holds dead links in the records of old features.
-  - A relative link alone is read, since it is the kind that a move breaks. Why the heading after a `#` is not looked up is
-    unexplained too.
+  - It reads relative links because the dead ones that led to it were relative. Why an absolute path, a reference-style link, a path
+    without link brackets and the heading after a `#` are not looked up is unexplained, no source giving a reason.
   - It reads the whole of both folders and not a change's own files, since a file moved or deleted breaks links in files the change did not
     touch. It is therefore asked once a landing, in `make static`, and a builder's own checks do not show it.

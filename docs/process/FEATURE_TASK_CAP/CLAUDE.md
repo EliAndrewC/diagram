@@ -5,12 +5,13 @@ A feature holds fewer than 100 tasks: a full one stays open and takes no more, a
   the GM's round figure, not measured. Instead: file in the successor the refusal names, or, where the spec's `**Successors**:` line
   names none that is open, claim one (`make claim SLUG=<slug>`), have it recorded on that line by a spec amendment, and file there.
 - `full_left_open`: a feature at its cap is not closed and none of its tasks is moved. It closes when its own tasks are done.
-- `closed_takes_none`: `make task-add` refuses any task in a feature whose spec's `**Status**:` closes it, whatever its count. Instead: as
-  under `task_cap`.
+- `closed_takes_none`: `make task-add` refuses any task in a feature whose spec's `**Status**:` begins with Done, Superseded by or
+  Withdrawn, whatever its count. Instead: as under `task_cap`.
 - `moved_only_at_close`: `make task-move` carries every open task of a feature into its successors, under new numbers, so that the
   feature can close. It is for a feature the GM asks to close.
-- `general_to_standalone`: with `TO=standalone`, `make task-move` turns the open tasks of a feature that only gathers follow-ups into
-  standalone tasks, which no cap counts. A task that a builder's tree or a waiting hand-in holds stays until it is let go.
+- `general_to_standalone`: with `TO=standalone`, `make task-move` turns the open tasks of a general feature, one named
+  `lane-builder-followups` or `task-procedures-by-kind` with or without a number after it, into standalone tasks, which no cap counts. A
+  task that a builder's tree or a waiting hand-in holds stays until it is let go.
 - `successor_part_filled`: the move fills each successor to 50 tasks at most (a GUESS), its own among them, and never to the cap,
   whatever the fill is set to. The rest go to a further successor, which the move claims. A queue entry's tasks go together, and
   one too large for an empty successor is refused: split the entry.

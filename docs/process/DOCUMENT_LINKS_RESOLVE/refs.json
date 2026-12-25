@@ -9,6 +9,7 @@
   "named_by": [
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/documents/md_links.rs"
   ],
   "names": [

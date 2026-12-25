@@ -2,7 +2,9 @@
 
 - **Weighed**: the head as a count of build slots, or the builders at work over the slots; and how a builder is known to be at work. The
   GM's words are in `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`.
-- **Rejected**: the session's transcript as the sign of a builder at work: the line's refresh has no session to name.
+- **Rejected**: the count of build slots, for the GM's form; he gave no reason.
+- **Rejected**: the session's transcript as the sign of a builder at work: the line's refresh has no session to name (477 T417's plan
+  section).
 - **Taken**: `at_work_over_allowed`.
 - **Reopens**: the GM, or a session, reading more or fewer builders than are at work.
 
@@ -11,9 +13,18 @@
 - **Weighed**: every builder in one number, or those the limit does not bound apart from it; and which tasks a queued count takes in. The
   GM's words are in `specs/489-lane-builder-followups-2/request/04-2026-12-18-the-status-line-s-builders.md`.
 - **Rejected**: one number: it read 7 of 6 builders with one lane repair running.
-- **Rejected**: the whole ranking as the queued count: it also passes over work for overlaps that end by themselves.
+- **Rejected**: the count of what `make builder-next` would offer, which the task line asked for: it also passes over work for overlaps
+  that end by themselves (489 T72's plan section).
 - **Taken**: `outside_count_apart`, a mark for each of the three kinds, and `queued_leaves_out_held`.
 - **Reopens**: a queued count that differs from the run list's tasks open, not held and not in a tree.
+
+## The light builders apart (2026-12-19, 497 T07)
+
+- **Weighed**: the light builders in the number of builders at work, or apart from it. The GM's words are in
+  `specs/497-lane-builder-followups-6/request.md`, "the light builders in the status line".
+- **Rejected**: in the number: they have a count of their own, and he asked for the form the line already used for builders outside it.
+- **Taken**: the mark `doc`, in `outside_count_apart`.
+- **Reopens**: the light builders counted in the builders' own number.
 
 ## Each thing said once (2026-12-18, 489 T87)
 
@@ -25,14 +36,14 @@
 ## A waiting hand-in in one stage's count (2026-12-19, 494 T47)
 
 - **Weighed**: a hand-in on `staging` alone counted for both stages, as 489 T87 had left it, or for promotion alone.
-- **Rejected**: both: the line gave 5 queued for validation when 4 had reached `develop`.
+- **Rejected**: both: the line gave 5 queued for validation when 4 had reached `develop` (494 T47's plan section).
 - **Taken**: `one_stage_at_a_time`.
 - **Reopens**: the line's two counts and `make lane`'s split found to disagree.
 
 ## What holds a queued task (2026-12-19, 494 T48)
 
 - **Weighed**: a step of the session's own as a hold on what waits for it, or as none.
-- **Rejected**: a hold: 14 of 38 listed tasks fell off the count.
+- **Rejected**: a hold: with a second fault, that a wait could not name another feature's task, it took 14 of 38 listed tasks off the count.
 - **Taken**: the step holds nothing, in `queued_leaves_out_held`; a step off the list, or itself held, still does.
 - **Reopens**: a listed task that nobody holds, missing from the count.
 
@@ -41,29 +52,32 @@
 - **Weighed**: the line's phrases joined in the code, or a format in a file that the code fills. The GM's words are in
   `specs/499-lane-builder-followups-7/request.md`.
 - **Rejected**: the code: each change of wording needed a change of the tool.
-- **Taken**: `words_in_template`, with a small syntax of our own; the word "active" went from the head the same day.
-- **Reopens**: superseded by the entry of 2026-12-22 below, as to the syntax.
+- **Taken**: `words_in_template`, with a small syntax of our own, which the entry of 2026-12-22 below replaced; the word "active" went
+  from the head the same day.
+- **Reopens**: as the entry of 2026-12-22.
 
 ## The three kinds of fix as one sum (2026-12-21, 499 T81)
 
-- **Weighed**: a mark for each kind of builder outside the count, or one sum. The GM's form is in
-  `specs/499-lane-builder-followups-7/request.md`.
+- **Weighed**: a mark for each kind of builder outside the count, or one sum; and a repair briefed by hand inside the count, or outside
+  it as one the lane's runner starts is. The GM's words are in `specs/499-lane-builder-followups-7/request.md`.
 - **Rejected**: the three marks, for the GM's form; he gave no reason.
-- **Taken**: one `fix` in `outside_count_apart`. A repair briefed by hand is outside the count from then on, as one the lane's runner
-  starts is.
+- **Rejected**: a hand-briefed repair inside the count: on 2026-12-21 one, r673, kept a sixth builder out for hours.
+- **Taken**: one `fix`, and the hand-briefed repair outside, in `outside_count_apart`.
 - **Reopens**: the GM's word.
 
 ## The queued count with no run list (2026-12-21, 499 T85)
 
 - **Weighed**: no count where no run list stands, or the tasks the ranking has ready.
 - **Rejected**: no count: the GM noticed that the number had gone.
-- **Taken**: the ready tasks, in `queued_leaves_out_held`, repairs left out since the builders' part of the line says those.
+- **Taken**: the ready tasks, in `queued_leaves_out_held`. Lane repairs are left out, since the builders' part of the line says those
+  (499 T85's plan section).
 - **Reopens**: the GM reading the count as too low while tasks wait in a chain.
 
 ## When a stage began (2026-12-21, 501 T27)
 
 - **Weighed**: the newest snapshot's or batch's own time, or the earliest entry of a change still in it.
-- **Rejected**: the newest one's: a snapshot cut a third time on the same leading changes read 11:57, where they had entered at 9:00.
+- **Rejected**: the newest one's: a snapshot cut a third time on the same leading changes read 11:57, where the first
+  of them had entered at 9:00 (501 T27's plan section, from the lane's log).
 - **Taken**: `since_first_entry`, the GM's rule (`specs/501-lane-builder-followups-8/request.md`).
 - **Reopens**: a time on the line that is later than the entry of a change still in the stage.
 
@@ -76,11 +90,14 @@
 
 ## Conditions and arithmetic in the template (2026-12-22, 502 T02)
 
-- **Weighed**: the syntax of our own grown to hold conditions and sums, or a template language that has them. The GM's words are in
-  `specs/502-lane-builder-followups-9/request.md`.
-- **Rejected**: our own, for the reason under `words_in_template`; it would have built sooner, the crate costing 67 s once a target
-  directory.
-- **Taken**: Jinja, by the `minijinja` crate; each state's own word moved to the template too.
+- **Weighed**: the syntax of our own grown to hold conditions and sums, or a template language that has them; and what a file
+  that does not read gives way to: the built-in format, as 499 T44 had it, the last good line, or the last good template. The GM's words
+  are in `specs/502-lane-builder-followups-9/request.md`.
+- **Rejected**: our own: it needs a parser and evaluator written, tested and kept. It would have built sooner: the crate alone took 67 s
+  once a target directory (502 T02's plan section, which says that the cost of a render was not soundly measured).
+- **Rejected**: the last good line: kept as text, it would freeze the counts.
+- **Rejected**: the built-in format; no source gives the reason.
+- **Taken**: Jinja, by the `minijinja` crate; each state's own word moved to the template too; and the last good template kept.
 - **Reopens**: a change of wording alone that needed a change of the code.
 
 ## An ident of its own (2026-12-25, 528 T43)

@@ -5,8 +5,9 @@
   process reviewer looks".
 - **Rejected**: splitting and archiving alone: the files stay in the feature's directory, where an agent may still load them.
 - **Taken**: `task_cap`, at the GM's 100, with the count as 489's spec has it (FR-001).
-- **Reopens**: the process reviewer's ruling on RN-199; or a full feature whose files sum to under 200 KB, or a successor that takes over
-  30 minutes of session time to claim, both figures GUESSES of `docs/process/audits/feature-task-cap.md`.
+- **Reopens**: the process reviewer's ruling on RN-199; or, of the last 500 landed tasks, more than 20% filed in features that filled
+  while under 200 KB, or more than 5% whose filing needed a successor's claim of over 30 minutes of session time. Every figure is a
+  GUESS, the 200 KB and the 30 minutes those of `docs/process/audits/feature-task-cap.md`.
 
 ## A closed feature refuses a task (2026-12-16, 489 T02, 489 D2)
 
@@ -21,13 +22,15 @@
 - **Rejected**: keeping it: 477's open ids ran to T644, so the successor's own ids would have jumped past them.
 - **Taken**: `moved_only_at_close`, with `old_reference_followed` for the ids left behind, and `successor_part_filled` at 50, a GUESS of
   489's spec (FR-011).
-- **Reopens**: an old reference that a reader does not follow, or a further close-out whose successors reach the cap soon after the move.
+- **Reopens**: an old reference that a reader does not follow, or a further close-out with a successor that reaches the cap within
+  the next 200 landed tasks after the move (a GUESS).
 
 ## A full feature left open (2026-12-19, 494 T99)
 
 - **Weighed**: a full feature closed and its open tasks moved, which 489's spec preferred until then (FR-013); or left open, its new tasks
-  going to a successor. The GM's words are in 489 request.md, "2026-12-19: a feature at its task cap is left open, not closed".
-- **Rejected**: closing it: the GM found that needlessly complicated, and had meant the one large close-out to happen once.
+  going to a successor. The GM's words are in 494's request (`request/03-2026-12-17-a-hook-never-compiles-the.md`), "2026-12-19: a feature
+  at its task cap is left open, not closed".
+- **Rejected**: closing it: the GM found that "unnecessarily complicated", and had meant the one large close-out to happen once.
 - **Taken**: `full_left_open`, and `moved_only_at_close` kept for a feature he asks to close.
 - **Reopens**: the GM's word.
 
@@ -52,5 +55,6 @@
 - **Weighed**: the open tasks of the follow-up and procedure features left in them at the move of `specs/`, or made standalone tasks, which
   498's spec asks (FR-008), the GM wanting them in a backlog of single files.
 - **Rejected**: leaving them: each such feature reaches its cap and needs a successor, though nothing but the filing joins its tasks.
-- **Taken**: `general_to_standalone`. `moved_only_at_close` stands for a move into a successor.
+- **Taken**: `general_to_standalone`, its two names 498 T12's plan section's, a held task left in place by 498's
+  FR-010. `moved_only_at_close` stands for a move into a successor.
 - **Reopens**: a general feature filed again after the move.

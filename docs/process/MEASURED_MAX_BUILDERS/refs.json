@@ -145,6 +145,9 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/CLAUDE.md",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",
     "docs/process/audits/builder-count-auto/part-1.md",
     "docs/process/audits/builder-count.md",
     "docs/process/audits/citation-trials/523-T08.md",
@@ -759,6 +762,10 @@
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/CLAUDE.md",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",
       "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
     },
     {

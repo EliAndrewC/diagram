@@ -8,9 +8,11 @@
 ## Asked once a landing (2026-12-24, 491 T30)
 
 - **Weighed**: the rule kept as a unit test of its crate, or run as a scan of `make static`.
-- **Rejected**: the unit test: it read every page in an unoptimized build at each builder's run of the crate.
+- **Rejected**: the unit test: it read every page, in an unoptimized build, at each builder's run of the crate (491 T30's plan section).
+  All the tests that read the whole repository were put at 132 minutes a day (491 T30's line, an estimate).
 - **Taken**: a scan, once a landing, in the optimized build.
-- **Reopens**: dead links refused at the landing often enough to cost more than the reading did.
+- **Reopens**: more than 5% of the last 200 landed tasks refused at the landing for a dead link (a GUESS). A refusal names no task, so
+  the share is a bound: each refusal in the window's span is taken as a task of its own.
 
 ## An ident of its own (2026-12-25, 528 T88)
 
@@ -20,6 +22,6 @@
   check looks up that record's questions and sections, not a link's path.
 - **Taken**: this ident, its rule as the code has it; no behavior changed.
 - **Measurements**: the first run of its self-assessment.
-  - `measurements/results/2026-12-25T07-31-32Z/` - 623 relative links under `docs/` and `pool/`, none dead; 134 dead of 1,577 under `specs/`, and
-    none in the other folders.
+  - `measurements/results/2026-12-25T07-31-32Z/` - 623 relative links under `docs/` and `pool/`, none dead; 134 dead of 1,577 under
+    `specs/`, and none in the other folders.
 - **Reopens**: a rule on a document's links that this card does not hold.

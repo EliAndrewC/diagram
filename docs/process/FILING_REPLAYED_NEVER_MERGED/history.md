@@ -3,15 +3,21 @@
 - **Weighed**: a filing that refuses or waits while another agent's cycle runs in the tree; the tree moved unless its HEAD had moved, or
   under the commit lock; or the commits taken from the tree by ref and filed in a scratch tree.
 - **Rejected**: refusing or waiting: the GM widened the task to a filing taken as a builder's hand-in is, which has nothing to wait for.
-- **Rejected**: the move with a check or a lock: a gap stays between the check and the checkout, and the lock did not bind every writer.
+- **Rejected**: the move with a check or a lock: a gap stays between the check and the checkout, and the lock bound the
+  tier-cycle alone, never a spec-cycle (477 T355's plan section).
 - **Rejected**: the held filing's merge dropped: the next change of a file filed beside a held directory conflicts again.
-- **Taken**: the scratch tree of `moved_by_one_checkout`, the tree then never moved at all, and `held_place_by_ref`.
-- **Reopens**: a commit made in the tree under a filing found on no branch.
+  The kept ref took over the merge that 477 T41 and T44 had made in the tree (477 T355's plan section, which does not state the conflict).
+- **Taken**: the scratch tree of `moved_by_one_checkout`, the tree then never moved at all, and `held_place_by_ref`. The pages tree
+  alone is still moved to the tip, as 477 T88 had it, since no session runs there, its edits carried as 468 T139 has it; the section weighs
+  no other option for it.
+- **Reopens**: a commit made in the tree under a filing found on no branch; or, for the pages tree, a session found at work in it at its
+  filing.
 
 ## The tip kept first (2026-12-12, 477 T433)
 
 - **Weighed**: a tree that had merged `staging` by hand filed as a fast-forward, or by a merge with the tip first.
-- **Rejected**: the fast-forward: it made the tree's line `staging`'s own, and the promotion's runner stopped four times that day.
+- **Rejected**: the fast-forward: it made the tree's line `staging`'s own, and the promotion's runner stopped four times that
+  day (477 T433's plan section, from the lane's logs).
 - **Taken**: the first half of `own_merge_taken`.
 - **Reopens**: a promotion that no longer walks first parents.
 
@@ -28,7 +34,8 @@
 ## A filing held already is not laid again (2026-12-16, 477 T619)
 
 - **Weighed**: git's comparison of patches alone, or a task filing's boxes and plan lines looked for on the tip as well.
-- **Rejected**: patches alone: two tasks' copies on `staging` had other lines around them, and each was laid a second time.
+- **Rejected**: patches alone: two tasks' copies on `staging` had other lines around them, and each was laid a second
+  time (477 T619's plan section: the plan stubs' context differed, so the patch ids did).
 - **Taken**: `held_commit_skipped`, and a tree with nothing left to file moved onto the tip or told why not.
 - **Reopens**: a task line laid twice by a filing.
 
@@ -36,7 +43,8 @@
 
 - **Weighed**: the stop kept wherever the replay conflicts, or git's own merge taken where the tree had merged `staging` in.
 - **Rejected**: the stop kept: three page sessions in a row could not file finished work, each having merged with no conflict left.
-- **Taken**: the second half of `own_merge_taken`. Of ten stopped filings of that day five would have come out clean.
+- **Taken**: the second half of `own_merge_taken`. Of ten stopped filings of that day five would have come out clean
+  (527 T15's plan section, by `git merge-tree` of each HEAD with the tip of its time).
 - **Reopens**: a change of `staging`'s lost through such a merge.
 
 ## An ident of its own (2026-12-25, 528 T23)
