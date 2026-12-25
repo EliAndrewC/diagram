@@ -1,8 +1,10 @@
 ## Every decision names its trigger (2026-12-07, 479 request.md, "The GM's request"; 479 FR-011, 479 D12, 479 T05)
 
-- **Weighed**: how a tool can know that a decision is due to be measured again.
+- **Weighed**: which kinds of trigger a tool reads: a day, a count of tasks landed, a figure crossing a line, or a case in words; and a
+  figure's target run in `make quick`, or in `make process-owed` alone. Refusing what is due, against listing it, is weighed in no source.
 - **Taken**: `trigger_says_when_owed` and `owed_not_refused`. Time and tasks landed are the GM's; the figure crossing a line is the
-  session's, and the event is the plan's, for a decision waiting on its first case.
+  session's, and the event is the plan's, for a decision waiting on its first case. `why.md` says what each kind is for, and why a
+  figure waits for `make process-owed`.
 - **Reopens**: a decision found out of date by hand whose trigger could have been one a tool reads.
 
 ## The count starts at the last measurement's commit (2026-12-07, 479 T40)
@@ -18,13 +20,21 @@
 - **Weighed**: landings counted by the subjects of the commits that tick tasks, or by the ticked boxes themselves.
 - **Rejected**: the subjects: only one was read, and the lane had stopped writing it. On 2026-12-16 a range held 22 commits with it against
   207 with the newer one, and no landings trigger had come due.
-- **Taken**: `landing_is_a_ticked_box`. Two decisions came due at once, one with 877 tasks landed and one with 455.
+- **Taken**: `landing_is_a_ticked_box`. Two decisions came due at once, one with 877 tasks landed and one with 455 (490 T14's plan section).
 - **Reopens**: a task that landed and is not counted.
+
+## Counted on develop, and a task's own file counted (2026-12-24, 498 T23 and `8f44fde02c`)
+
+- **Weighed**: landings counted on `origin/main`, as 479 D12 and 479 T40 had it, or on `develop`; and a task that is a file of its own,
+  which has no box in a task list, left uncounted or read from its file's move.
+- **Taken**: `landing_is_a_ticked_box` on `develop` (`8f44fde02c`, with every check that compared work with `origin/main`), and the move to
+  the closed folder read as the tick (498 T23). `why.md` gives the reason for each. The two commits record no option refused.
+- **Reopens**: a landing on `develop` that never reaches `main` and is still counted. Set here, no source giving a trigger.
 
 ## One change's check reads no landings (2026-12-23, 511 T09)
 
 - **Weighed**: whether the check of one filing also reads what the landings owe.
-- **Rejected**: reading them there: two runs took 13.3 seconds of processor time for lines a filing never prints.
+- **Rejected**: reading them there: two runs took 13.3 seconds of processor time for lines a filing never prints (511 T09's plan section).
 - **Taken**: `owed_not_refused` leaves them to `make quick` and `make process-owed`.
 - **Reopens**: a due trigger that nobody saw because no run read it.
 

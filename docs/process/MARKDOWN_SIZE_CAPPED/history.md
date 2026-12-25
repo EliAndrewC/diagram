@@ -3,32 +3,47 @@
 - **Weighed**: no bar on Markdown, since the only ones stood on Rust files and on research pages; a bar in bytes and lines; a bar in
   bytes alone. For the files already over it: split them all first, leave them out, or hold each to the size it had.
 - **Rejected**: a count of lines, on the GM's question: the review ledger held 4.1 MB in 11,564 lines. Splitting them all first:
-  663 of 5,801 tracked files were over the bar that day, 588 of them in `specs/`, outside that feature's scope.
+  663 of 5,801 tracked files were over the bar that day, 588 of them in `specs/`, outside that feature's scope, and the bar would have
+  waited for them. Leaving them out: they would have gone on growing.
 - **Taken**: `bar_refused`, `baseline_shrinks` and `appender_rolls`. The check was armed on 2026-12-08 with 619 rows (484 T08).
 - **Reopens**: the GM's word on the figure.
 
 ## A merge's overflow (2026-12-08, 484 T40; 2026-12-22, 500 T45)
 
 - **Weighed**: moving the overflow into the next part at the merge, against letting the check pass it.
-- **Rejected**: moving it at the merge: three merge paths write the ledger, and a git merge driver writes one file alone.
+- **Rejected**: moving it at the merge: three merge paths write the ledger, and a git merge driver writes one file alone (the message of
+  484 T40's commit, `865e804e0c`).
 - **Taken**: `merge_passes_once`. 484 T40 held a part that the base lacks to the bar; 500 T45 let it through too.
 - **Reopens**: a rolling part found past 40,000 bytes.
+
+## Which bytes count (2026-12-22, 500 T45, 500 T45's plan section)
+
+- **Weighed**: a citation comment's bytes left out of the count at every reader of the bar, against room made for them by splitting the
+  file. Two agent files at their baseline rows could take no citation, and a conversion was refused at the hand-in for it (500 T33).
+- **Rejected**: leaving them out: the GM had just named a split as the remedy (500 request.md, 2026-12-22), and an agent that loads the file
+  reads those bytes too.
+- **Taken**: every byte counts, as `bar_refused` has it; the two files were split.
+- **Reopens**: a file refused for a citation's bytes that no split by topic brings within the bar. Set here, no source giving a trigger.
 
 ## The open files of a feature roll over (2026-12-09 to 2026-12-14, 477 T238, T294, T328, T330, T521; 487 T08)
 
 - **Weighed**: waiting for a feature's tasks to close and be archived, against rolling its open files into parts; and a roll-over run by
   hand, against one the writers run.
-- **Rejected**: waiting: every section of 477's plan was an open task's, and every batch of the lane failed on it (477 T238). By hand:
-  the same plan then stood at 48,580 bytes and failed every batch again (477 T328).
+- **Rejected**: waiting: every section of 477's plan was an open task's, and every batch of the lane failed on it (the heading of
+  477 T238's plan section). By hand: the same plan then stood at 48,580 bytes and failed every batch again (477 T328's plan section).
 - **Taken**: `units_moved_whole`, for the plan, the request, the tasks, a part grown past the bar by an edit, and the money tooltips'
-  `backfill.md`, whose growth had refused every filing of its sessions (487 T08).
-- **Reopens**: a file read back from its parts that differs from the file as it stood.
+  `backfill.md`, whose growth had refused every filing of its sessions (487 T08). The request and the tasks had stopped batches too (RN-190).
+- **Taken**: the file kept to half the bar after a roll-over (`KEEP`) and a part packed to half (`FILL`), 10,000 bytes each. Both are
+  GUESSes (477 T238's plan section), and no other size is recorded as weighed. A request's parts, packed to the bar, came first (477
+  T294).
+- **Reopens**: a file read back from its parts that differs from the file as it stood; or, for the two sizes, a part that a filled section
+  takes past the bar again and again (set here, no source giving a trigger).
 
 ## One writer rolls the plan and the tasks (2026-12-15, 477 T588)
 
 - **Weighed**: each tree rolling the files it appends to, as 477 T328 and T330 had it, against one writer after the merge.
 - **Rejected**: each tree: 12 of the 27 merges that stopped on 2026-12-15 were roll-overs and archive moves made on both sides (477 T577).
-- **Taken**: `one_writer_rolls`.
+- **Taken**: `one_writer_rolls`, for the plan and the tasks alone (477 T588's plan section).
 - **Reopens**: two sides' parts of one number met again in a merge.
 
 ## An ident of its own (2026-12-24, 524 T26)
@@ -52,7 +67,7 @@
 
 - **Weighed**: `md-size`'s refusal as the only guard of an index split by hand, against a roll-over; and a roll-over by age, as the plan
   and the tasks have it, against one by topic. An index past the bar had taken 477 T151 out of batch lane-382 (477 T423).
-- **Rejected**: by age: it scatters a topic's rows across parts that no "load this file when" line can name.
+- **Rejected**: by age: it scatters a topic's rows across parts that no "load this file when" line can name (477 T423's plan section).
 - **Taken**: `row_index_rolled_by_topic`, at the hand-in (477 T423) and at the filing (477 T463).
 - **Reopens**: an index or a part that no move brings within the bar.
 
@@ -60,7 +75,7 @@
 
 - **Weighed**: `merge_passes_once` alone, as 484 T40 left it, against moving the rows at the merges that can. Two close-outs' rows, each
   part within the bar in its own tree, merged to 21,533 bytes; the next filing was refused, and the rows were moved by hand.
-- **Rejected**: the pull's merge driver rolling over too, for 484 T40's reason: it writes one file alone.
+- **Rejected**: the pull's merge driver rolling over too, for the reason `why.md` gives under `ledger_rolled_at_merge`.
 - **Taken**: `ledger_rolled_at_merge`, for the carry and the filing. `merge_passes_once` stays for the rest.
 - **Reopens**: rows of the ledger moved between parts by hand again, once.
 

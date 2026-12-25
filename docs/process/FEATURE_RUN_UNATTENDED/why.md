@@ -10,6 +10,12 @@ where they left it.
 - **`costly_guess_asked`: only the GM knows what is wanted**, and an hour is about where rebuilding costs more than asking. The hour is
   the GM's figure, not a measured one. How hard the thing is to build is never such a question.
 - **`set_down_held`: setting a feature down is how a turn may end with its tasks open**, so that is where a stop can be caught. The
-  soft cap is the line because past it the week's allowance is a reason to stop, and under it there is none.
+  soft cap is the line because past it the week's allowance is a reason to stop, and under it there is none. Its value and the file that
+  holds it are in `docs/process/BUILDER_ACCOUNT_BY_KNOB/why.md`, under `soft_cap_not_for_keys`.
+  - A parked stage is a hamlet stage under `rust/parked/src/` that the GM asked the session to stop before and talk about
+    (`specs/449-rust-codebase/request.md`, 2026-11-21). Where only such tasks are open, the stop is one he asked for, so it passes.
+  - A figure whose week has ended is the last week's and says nothing of this one, so it holds nothing back. Why a figure that is missing
+    altogether lets the set-down through is unexplained.
+  - A goal armed with a cap of its own is to be worked to that cap, so it stands in the soft cap's place.
   - A session that ends its turn on a question without setting the feature down is not seen here; the filter on questions to the GM
     may catch it.

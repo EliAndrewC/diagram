@@ -14,4 +14,4 @@ A feature started is worked to its landing without stopping to ask
   only parked stages are left or the week's figure cannot be read; an armed goal's cap stands in the soft cap's place.
 
 **Escape**, for `set_down_held` alone: `SET_DOWN_OK="<reason>"` on `make set-down`, the reason as
-`GUARD_ESCAPE_STATES_REASON.reason_floor` asks, logged, for a stop the cap or the GM asks for.
+`GUARD_ESCAPE_STATES_REASON.reason_floor` asks, logged, for a stop the GM asks for.

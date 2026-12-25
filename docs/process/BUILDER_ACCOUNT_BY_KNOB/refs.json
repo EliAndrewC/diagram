@@ -60,6 +60,8 @@
   ],
   "named_by": [
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/FEATURE_RUN_UNATTENDED/why.md",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",

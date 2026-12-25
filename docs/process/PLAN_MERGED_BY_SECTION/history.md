@@ -14,14 +14,15 @@
   only those it can settle by writing the one file git hands it.
 - **Rejected**: every one: a pick, a hand-in and a filing settle a plan by their own rules after git stops, and an archived section's new
   words need a second file written.
-- **Taken**: `rest_left_to_git` and `git_merge_alone`, the fallback by the histogram diff that git's merge uses, so that a merge left to it
-  meets the conflict it met before.
+- **Taken**: `rest_left_to_git` and `git_merge_alone`, for the reasons `why.md` gives under each. The fallback uses the histogram diff, as
+  git's merge does.
 - **Reopens**: a merge that settled without the driver and stops with it. Set here, no source giving a trigger.
 
 ## An ident of its own (2026-12-25, 528 T71)
 
 - **Weighed**: which decision owns the driver: `UNFINISHED_CARRY_LANDS_NOTHING`, `FILING_REPLAYED_NEVER_MERGED`,
-  `SPEC_LINTED_BEFORE_REVIEW`, or an ident of its own.
+  `SPEC_LINTED_BEFORE_REVIEW`, or an ident of its own. They were weighed in
+  this entry: 528 T71's line and plan section give no reason beyond it.
 - **Rejected**: `UNFINISHED_CARRY_LANDS_NOTHING`: it says when a carry is finished and what it stops on. The driver has the carry's
   section rule, but steps aside in a pick, which a carry is, and could be taken out with no rule of the carry weighed again.
 - **Rejected**: `FILING_REPLAYED_NEVER_MERGED`: it says which commits a filing lays on `staging`, not how a file's two sides are joined.
@@ -31,4 +32,5 @@
   - `measurements/results/2026-12-25T08-12-38Z/` - 549 plan files that both sides of a merge changed, from 2026-12-24 to 2026-12-25. The
     text merge leaves 100 in conflict, and the driver settles 41 of those. It leaves 302 of the 549 for two merge bases or a
     conflict in the base, 53 of them in conflict.
-- **Reopens**: a merge rule of the driver found in the code that this card does not hold.
+- **Reopens**: the driver settling a pick, or a change to it that needs a rule of the carry weighed again. Set here, no source giving a
+  trigger.

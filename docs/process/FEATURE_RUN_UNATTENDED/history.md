@@ -24,7 +24,8 @@
 ## A passage of the workflow document, or a decision (2026-12-22, 503 T42)
 
 - **Weighed**: the rule left in `docs/process/feature-work/part-1.md`, against a decision that the refusal cites.
-- **Taken**: a decision (503 request.md, 2026-12-22).
+- **Taken**: a decision (503 request.md, 2026-12-22, about 10:45 AM). The GM ruled that rulings on how the project works are kept as process
+  decisions, where their source, reasons and history are, and not apart from them.
 - **Reopens**: the GM present at each stage, and asking to be asked.
 - **Measurements**: how often a feature was set down
   - `2026-12-22T22-18-38Z`: 75 set-downs recorded, the last on 2026-12-20, for the soft cap
