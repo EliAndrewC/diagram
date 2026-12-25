@@ -20,21 +20,20 @@ would move them: a sampler interval other than 10 s.
 
 ## The token pool (477 T700)
 
-Adopted 2026-12-17, superseding the slot's -j ([part-2.md](part-2.md)) (the GM, 2026-12-17: "Why do we have a limit on the number of compilers per
-builder when the thing that we're trying to throttle is the total number of simultaneously running compilers?"): every cargo a
-slot's take starts joins ONE machine-wide pool of `L7R_BUILD_TOKENS` compiler tokens (8, UNRESEARCHED), files `token-<i>` beside
-the slot files, each an `flock(2)` freed by its holder's death (`rustc/slot/pool.rs`). The cargo joins through a GNU make jobserver
-fifo of its own (`CARGO_MAKEFLAGS`, `--jobserver-auth=fifo:<path>`; cargo 1.87 verified on a scratch build of `l7r_gate_core`:
-0 tokens ran one rustc at once, 5 m 07 s; 2 tokens 2 m 10 s), fed a token at a time by a broker thread while cargo reads and
-emptied of every byte returned or left unread. A lone build so takes all 8, where the fixed -j gave it 3; the rustc at once are
-the pool's count however many slots are held. Tokens 0-1 (`L7R_BUILD_TOKENS_RESERVED`, 2) only a run marked
-`L7R_BUILD_CRITICAL` takes - the correctness tier's makes and, since this, the lane gate's. A call waiting for its first token
-holds `token-want`, and no broker takes a further token meanwhile. The slots stay, bounding the compiling cargo calls; the
-shell's tool builds (`build-slot.sh`) join the same pool since 477 T707, through a jobserver the shell keeps (a fifo a build and
-a bash broker, `_build_slot_broker`: they build the l7r-rust that holds the Rust broker), the develop refresh on the reserve.
-Falsifier: a memguard kill or a shared sample past 9.0 GiB with no more than 8 rustc live, or the tier's compile minutes a
-code-changing snapshot no lower than 477 T694's before (check-2951..2985, 192.1 compile minutes over 19 snapshots); either sends
-`L7R_BUILD_TOKENS` down or the pool back (`L7R_BUILD_TOKENS=0`, cargo's own -j).
+Adopted 2026-12-17, superseding the slot's -j ([part-2.md](part-2.md)) (the GM, 2026-12-17, `F477/request.md`, "2026-12-17: one
+machine-wide limit on compilers, not a -j a builder (477 T700)"): every cargo a slot's take starts joins ONE machine-wide pool of
+`L7R_BUILD_TOKENS` compiler tokens (8, UNRESEARCHED), files `token-<i>` beside the slot files, each an `flock(2)` freed by its
+holder's death (`rustc/slot/pool.rs`). The cargo joins through a GNU make jobserver fifo of its own (`CARGO_MAKEFLAGS`,
+`--jobserver-auth=fifo:<path>`; cargo 1.87 verified on a scratch build of `l7r_gate_core`: 0 tokens ran one rustc at once, 5 m 07 s;
+2 tokens 2 m 10 s), fed a token at a time by a broker thread while cargo reads and emptied of every byte returned or left unread. A
+lone build so takes all 8, where the fixed -j gave it 3; the rustc at once are the pool's count however many slots are held. Tokens
+0-1 (`L7R_BUILD_TOKENS_RESERVED`, 2) only a run marked `L7R_BUILD_CRITICAL` takes - the correctness tier's makes and, since this,
+the lane gate's. A call waiting for its first token holds `token-want`, and no broker takes a further token meanwhile. The slots
+stay, bounding the compiling cargo calls; the shell's tool builds (`build-slot.sh`) join the same pool since 477 T707, through a
+jobserver the shell keeps (a fifo a build and a bash broker, `_build_slot_broker`: they build the l7r-rust that holds the Rust
+broker), the develop refresh on the reserve. Falsifier: a memguard kill or a shared sample past 9.0 GiB with no more than 8 rustc
+live, or the tier's compile minutes a code-changing snapshot no lower than 477 T694's before (check-2951..2985, 192.1 compile
+minutes over 19 snapshots); either sends `L7R_BUILD_TOKENS` down or the pool back (`L7R_BUILD_TOKENS=0`, cargo's own -j).
 
 
 ## The tier's tool builds on the critical slot, and the pre-warm's yield (477 T706)

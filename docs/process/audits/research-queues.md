@@ -25,8 +25,9 @@ covers: START
 covers: LOOK
 ---
 
-The count of 1 is the GM's (2026-12-22: "only one of them can be doing an archive search at any given time"). The three trees are the
-GM's "several", unmeasured, a GUESS; so are the half second between a waiting search's looks and the minute between its notices.
+The count of 1 is the GM's (`F501/request.md`, "2026-12-22: several research sessions at once, the archive search one at a time").
+The three trees are the GM's "several", unmeasured, a GUESS; so are the half second between a waiting search's looks and the minute
+between its notices.
 
 Since 502 T27 the count is of MODELS, not of searches: any number of searches run at once on one server's model, and a second place would
 serve only a tree whose embedder code differs. The server's own times are GUESSes, unmeasured; 502 T41 measures two and three searches at

@@ -163,6 +163,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T79 (528 T79's count: 98 quotations at most of the GM's words standing in documents that should point to them)": {
+   "sha256": "754dbf357f73c01158d15e5e8b50b3c3073de63cb4d0e9923ae96f1a745c142f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Approach (checklist part A)": {
+   "sha256": "db308b0f0ec63238d5240cc391bcb0319d62819d4c4456194f7d3c8b716e0a2e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -332,6 +344,73 @@
      "summary": "The rule is recorded as TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut in the card, why.md and history.md.",
      "class": "within",
      "why": "Documents the behavior the task asks for; narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T79 (528 T79's count: 98 quotations at most of the GM's words standing in documents that should point to them)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-pointer",
+     "summary": "A quotation whose words a record holds becomes the file and heading, with the ruling restated in the document's own words",
+     "class": "within",
+     "why": "It is what the task line asks: quotations become pointers to the request.md or dated rulings file and the heading."
+    },
+    {
+     "id": "T79-copy-first",
+     "summary": "Words no record holds are copied to the dated rulings file of their day before the document is pointed there",
+     "class": "within",
+     "why": "The task line names the dated rulings file as a home, and copying first loses none of his words."
+    },
+    {
+     "id": "T79-docs-only",
+     "summary": "Agent files and code comments are left out; docs/ alone is worked",
+     "class": "within",
+     "why": "The task line's scope is documents under docs/. The plan's statement that the rule itself covers only docs/ was not checked: the rule's text is not in the bundle."
+    },
+    {
+     "id": "T79-class",
+     "summary": "Other long quotations in the same passages, which the script does not list, are worked too",
+     "class": "within",
+     "why": "It widens the work to the same fault and leaves nothing asked undone."
+    },
+    {
+     "id": "T79-baseline-prune",
+     "summary": "Rows of the citation baseline for files that moved to other crates are dropped by the check's own prune",
+     "class": "within",
+     "why": "An addition needed for builder-checks to accept the tree; it takes nothing from the task."
+    },
+    {
+     "id": "T79-not-his",
+     "summary": "22 hits are left: 15 ledger rows where two cells' quote marks pair, 7 quotations of a document or a rule",
+     "class": "within",
+     "why": "The task is about the GM's words, and by the plan's dated reading of each hit these are not his. Taken from the plan, not re-read."
+    },
+    {
+     "id": "T79-kept-deviation",
+     "summary": "The quoted definition of a deviation stays in part-1.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line itself keeps wording that is the rule. A definition is applied by its wording, so a restatement could change the rule, and the passage names the request. The task line says a short phrase; the passage and its length are not in the bundle, so this rests on the plan's description."
+    },
+    {
+     "id": "T79-kept-convention",
+     "summary": "The quoted definition of a map drawing convention stays in part-1.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged separately, on the same ground: a definition whose wording is the rule, with the request named. Same limit: its text and length were not in the bundle."
+    },
+    {
+     "id": "T79-kept-note-form",
+     "summary": "The quoted form of a convention's note stays in part-1.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A form to be followed is its wording, which the task line's exception covers, and the request is named. Same limit: its text and length were not in the bundle."
     }
    ]
   }

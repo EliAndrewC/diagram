@@ -43,15 +43,13 @@ the first tier is tests, lint and format, as adopted; a builder runs no coverage
 measurement that the repairs after a gate hold builders back (trees idle waiting on the session) by more than the coverage
 step would cost them.
 
-**REVERSED 2026-12-18 (489 T69) - a builder runs no coverage, as 451 T381's withdrawal left it.** The amendment below
-misread the GM: "the thing that I had said yesterday was not intended to imply that builders literally run coverage ... builders
-are instructed to write unit tests with the intention of achieving 100% coverage, but we do not actually run our tests with
-coverage enabled", "we should definitely not run coverage at the promotion tier either", and "we do want to turn the builder
-coverage hook back off by default now" (`specs/489-lane-builder-followups-2/request/03-2026-12-17-a-hook-never-compiles-the.md`,
+**REVERSED 2026-12-18 (489 T69) - a builder runs no coverage, as 451 T381's withdrawal left it.** The amendment below misread the
+GM: a builder writes tests that aim at 100% coverage and never runs with coverage on, promotion runs none either, and the builder
+coverage hook is off by default (`specs/489-lane-builder-followups-2/request/03-2026-12-17-a-hook-never-compiles-the.md`,
 "2026-12-18: builder coverage was a misreading; lift the splits and the lane-test chain"). Its cost while it stood, 2026-12-17
-21:00Z to 12-18 15:16Z: 13,685 s, 22% of builders' compile, test and coverage seconds (RN-210). So `BUILDER_COVER` defaults to
-off, coverage is the landing tier's alone, and `BUILDER_COVER=1` is the opt-in. RN-210 weighs where coverage runs as a decision
-of its own.
+21:00Z to 12-18 15:16Z: 13,685 s, 22% of builders' compile, test and coverage seconds (RN-210). So `BUILDER_COVER` defaults to off,
+coverage is the landing tier's alone, and `BUILDER_COVER=1` is the opt-in. RN-210 weighs where coverage runs as a decision of its
+own.
 
 **AMENDED 2026-12-17 (477 T678; reversed above, kept for its figures) - a builder covers the crates it changed.** The reopening measurement came: 477 T672
 (`docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md`) found 35 of 87 lane batches red at their first

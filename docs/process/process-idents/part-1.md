@@ -17,10 +17,9 @@ Part 1 of [process-idents.md](../process-idents.md), which lists every part; spl
 
 ## The ident names the decision, not its outcome
 
-The GM, 2026-12-07, `specs/479-process-idents/request.md`, "The GM's request". His
-example: `MEASURED_MAX_BUILDERS` for "Max builder count is set based on measured capacity and throughput." (`specs/479-process-idents/request.md`, "The GM's request"), never a name like "the
-max number of builders is 5". The ident stays while the value it governs, and how that value is measured, change. Several settings
-may cite one ident.
+The GM, 2026-12-07, `specs/479-process-idents/request.md`, "The GM's request". His example: `MEASURED_MAX_BUILDERS` for the decision
+that measured capacity and throughput set the most builders at once, never a name like "the max number of builders is 5". The ident
+stays while the value it governs, and how that value is measured, change. Several settings may cite one ident.
 
 <!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident -->
 A CHANGED RULE, like a changed value, stays in its ident, with an entry in its `history.md` (`docs/process/process-format.md`,

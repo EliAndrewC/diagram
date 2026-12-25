@@ -13,4 +13,6 @@ cadence-days: 30
 covers: AGAIN
 covers: NAMED
 ---
-The GM, 2026-12-23: "as long as the act of a failing tool build after promotion notifies something, which then creates a, like, critical blocker task to fix things, then that's probably okay." `AGAIN` (10 minutes before a build that was stopped or starved is tried again) and `NAMED` (3 errors a line) are guesses.
+The GM, 2026-12-23, `F503/rulings-2026-12-23.md`, "A failed build of develop's tools opens one repair
+(2026-12-23)". `AGAIN` (10 minutes before a build that was stopped or starved is tried again) and
+`NAMED` (3 errors a line) are guesses.

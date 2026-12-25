@@ -74,8 +74,8 @@ more than 60 s; the first sends the refresh back to the wide slots, the second a
 
 ## The express lane: short builds told, and a token of their own (489 T47)
 
-Adopted 2026-12-19 (the GM 2026-12-17: "this is like the express lane at the grocery store ... a 0.1-second test does not need to wait
-nine minutes on a really slow compile"). Figures: `docs/records/measurements/2026-12-19/489-t47-express-lane/results.md`.
+Adopted 2026-12-19 (the GM, 2026-12-17, `F489/request.md`, "2026-12-17: an express lane for short checks
+(489 T47)"). Figures: `docs/records/measurements/2026-12-19/489-t47-express-lane/results.md`.
 
 - A test build whose changed dependencies another crate's build already compiled is told alone, by a key kept for each library and
   family of crates. 708 of 1,090 builds told wide compiled one crate, and waited 332 minutes in 12 hours.

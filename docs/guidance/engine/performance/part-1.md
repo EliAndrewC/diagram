@@ -6,10 +6,7 @@ Part 1 of [performance.md](../performance.md), which lists every part; split by 
 
 The GM, 2026-09-30 (feature 297, `specs/297-placement-by-construction/request.md`, "Request (GM, 2026-09-30, verbatim)"): maps may change under these optimizations, and a guideline saying otherwise is struck and says the opposite. Earlier the same (feature 218, `specs/218-efficient-overlap-checks/request.md`, "Feature 218 - the GM's request, verbatim (2026-09-08)"), and he prefers changed output where it buys performance (feature 284). And again, 2026-10-18 (feature 387), `specs/387-scale-the-placement-loops/request.md`, "Amendment 1, continued - the GM, 2026-10-18 (verbatim, mid-turn)"
 
-His words, 2026-09-30: *"it is perfectly acceptable for maps to change as a result of these optimizations. They do NOT need to remain
-identical in output"*, and *"if anything in our project guidelines says that maps can't change when making optimizations then we should
-strike it and say the opposite"*. 2026-10-18: *"anytime we are trying to make things faster, it's always okay for maps to change, so
-long as the changes don't violate our research findings"*.
+The 2026-10-18 words set the one bound: a change may not violate the research findings.
 
 So a placer, a fill or a scatter may be rebuilt in a faster form that DECIDES differently - a coarser lattice, a
 conservative raster of the blocked ground, candidates proposed from a region instead of refused one by one, a different
@@ -71,17 +68,18 @@ the well memo's own FINGERPRINT (now a `frozen_terrain` scope, which asserts the
 of guessing it), `_fits` measuring every standing building, the ground-cover keep-outs, and a city
 gen testing each candidate against every label on the map.
 
-**The rule it left: an overlap check within a map is performed in its efficient form** (the GM, 2026-09-08, feature 218: *"We will need to
-take care to make sure that We do not have literally every item on the map checking for overlap with literally every other item. or
-anything silly like that"*). Any test of a candidate against the features already on the map - a tree against the crops, a scatter
-mark against the treads and the water, a parcel against the houses - builds the geometry that does not change during the scan into
-an index ONCE (a bounding-box prefilter, a grid, a ring index, an outline of the blocked ground) and asks it for each candidate.
+**The rule it left: an overlap check within a map is performed in its efficient form** (the GM, 2026-09-08, `F218/request.md`,
+"Feature 218 - the GM's request, verbatim (2026-09-08)"). Any test of a candidate against the features already on the map - a tree
+against the crops, a scatter mark against the treads and the water, a parcel against the houses - builds the geometry that does not
+change during the scan into an index ONCE (a bounding-box prefilter, a grid, a ring index, an outline of the blocked ground) and
+asks it for each candidate.
 
 - It governs new code, and code a profile shows costing time.
 - In a CHECK the index prunes and the exact test decides; a PLACER, fill or scatter may decide by a coarser, faster form.
 - A plan that adds an overlap check says how it is indexed.
-- No check and no review agent holds this, the GM having declined both for now; do not build one unasked. The later form he named:
-  *"any code which involves overlaps or overlap checking gets reviewed by a subagent"* (`specs/218-efficient-overlap-checks/spec.md` D4).
+- No check and no review agent holds this, the GM having declined both for now; do not build one
+  unasked. The later form he named: a subagent reviews any code that involves overlaps or checks for
+  them (the same request; `specs/218-efficient-overlap-checks/spec.md` D4).
 - The case behind it: the windbreak tested 37,490 candidate clumps against every edge of every crop polygon, 7.2 million segment
   distances, 77% of a 7.3 s stage, and the marsh scatter rebuilt its list of watercourses for each point. Indexed, the two stages went
   from 15.4 s to under 2 s.

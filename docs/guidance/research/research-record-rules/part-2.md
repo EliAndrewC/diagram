@@ -38,24 +38,27 @@ The GM, `specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the 
 - on the page's CITATIONS PAGE (feature 211, below; it was the page's own foot until then), in `<section class="footnotes"><ol>`, `<li id="fn-n"><a href="url"><code>key</code></a> -
   「the quoted passage」 (one clause on what it bears on when that is not plain) <a class="fnback" href="../<name>.html#fnref-n">back</a></li>` -
   and when the passage is not English, **the quote is the English translation, marked as one** (GM 2026-09-07, feature
-  202, `specs/202-quote-the-translation/request.md`: *"for foreign language things we want to quote the English translation rather than the original
-  text but we also want to note that it is a translation"*): `「English translation」 (translated; original: 「原文」)` - since feature 292 (GM 2026-09-29) the language is the original's own and this
-  project is presumed the translator, so only another translator is named (the GM's browser, a machine translation saved
-  on a date), and English is presumed, so the source's own English carries no marker; the original follows the note as the anchor a checker finds on the page, never as a
-  second quote; a translation is this project's own English and follows house style (the guard's 「」 exemption
-  cannot tell it from an original - held by hand); a source's own English needs no note. The same form holds in body
-  prose and in a `SOURCES.html` entry. The record's 472 foreign-language passages were converted on 2026-09-07
-  (`specs/202-quote-the-translation/`) - the key linked by feature 190's rule, the
-  passage VERBATIM from the page, or PASSAGES when one is not enough - verbatim INCLUDING the source's own spelling and dashes: the house-style guard holds quoted spans (「」, “”, a straight-quoted span in prose) out of its corrections (GM 2026-09-06, `specs/503-top-level-tidy/rulings-2026-09-06.md`, "A reference QUOTES the passage it rests on, and the quote is checked (2026-09-06)"), and a `quote-check` reports a hyphen for a dash or an Americanized spelling as `DIFFERS`. A SUMMARY-ONLY source is NOT cited (feature 195, below); the
-  GM's own notes (`URL: none`) quote the note. Nothing is quoted from memory.
+  202, `specs/202-quote-the-translation/request.md`, "The GM's request, verbatim"): `「English translation」 (translated; original:
+  「原文」)` - since feature 292 (GM 2026-09-29) the language is the original's own and this project is presumed the translator, so only
+  another translator is named (the GM's browser, a machine translation saved on a date), and English is presumed, so the source's
+  own English carries no marker; the original follows the note as the anchor a checker finds on the page, never as a second quote; a
+  translation is this project's own English and follows house style (the guard's 「」 exemption cannot tell it from an original - held
+  by hand); a source's own English needs no note. The same form holds in body prose and in a `SOURCES.html` entry. The record's 472
+  foreign-language passages were converted on 2026-09-07 (`specs/202-quote-the-translation/`) - the key linked by feature 190's
+  rule, the passage VERBATIM from the page, or PASSAGES when one is not enough - verbatim INCLUDING the source's own spelling and
+  dashes: the house-style guard holds quoted spans (「」, “”, a straight-quoted span in prose) out of its corrections (GM 2026-09-06,
+  `specs/503-top-level-tidy/rulings-2026-09-06.md`, "A reference QUOTES the passage it rests on, and the quote is checked
+  (2026-09-06)"), and a `quote-check` reports a hyphen for a dash or an Americanized spelling as `DIFFERS`. A SUMMARY-ONLY source is
+  NOT cited (feature 195, below); the GM's own notes (`URL: none`) quote the note. Nothing is quoted from memory.
 - a section carries no `<p><strong>Sources:</strong> ...</p>` roster (feature 292): its sources are the keys its footnotes cite.
 
 ## A citation LINKS to a page where its quote can be READ - or there is no citation (GM 2026-09-06, feature 195)
 
 <!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.readable_page -->
 
-The GM: *"If we are linking to online sources whose content which is quotable from public sources does not support our claims then we should not cite it. For example, even if a given source is "known" to support a point we are making, if we are not able to simultaneously quote a relevant passage with a quote which actually backs up our assertion and then link to a page on the public internet where that quote can be read, then we should NOT be claiming that the source supports us."* Two halves, both or neither: the quoted passage that backs the assertion, and a link to a page on
-the public internet where that passage can be read. So a footnote is one of THREE forms:
+The GM, 2026-09-06, `F195/request.md`, "The GM's request, verbatim": a source is claimed as support only
+with both halves. Two halves, both or neither: the quoted passage that backs the assertion, and a link
+to a page on the public internet where that passage can be read. So a footnote is one of THREE forms:
 
 - **CITATION**: `<a href="https://..."><code>key</code></a> - 「passage」 (gloss)`, the link an `http(s)` page on which the
   passage can be read - the paper's public PDF rather than its abstract page, the full-text view rather than a library
@@ -72,25 +75,21 @@ the public internet where that passage can be read. So a footnote is one of THRE
   feature 232's second pass found readable sources for 90 of 162 notes a first pass had called absent.
 
 - **GROUNDS**: `no source is owed: <reason>` - no key, no link, no passage, because there is nothing to find
-  (GM 2026-09-12, feature 235: *"what can we do in the future to not label things like decisions that we have made as 'absent'? ...
-  something being 'absent' implies that there is a action that we need to take ... if we're counting things that are not actually
-  problems in a category that is meant to denote problems, then we're just gonna keep getting confused"*). The reason comes from a CLOSED
-  list of six - `measured on our own maps`, `the record's own silence`, `follows from the definitions`,
-  `physical necessity`, `a drawing convention`, `this project's decision` - and a note may name more than one where
-  a sentence rests on more than one. **Two things it may never carry**: a claim about how a place was built,
-  farmed, planted, governed or lived in, and a sentence the record labels a GUESS about the physical world. Both
-  owe a citation or an absence note however they are dressed (a sentence labeled UNRESEARCHED owes neither until the
-  backlog reaches it, feature 451 T236, and a grounds note on it is still misused), and that prohibition is the whole guard - without it
-  a hard research question can be relabelled a decision and the backlog flatters itself. Only two of the six are
-  exemplified in today's record; the rest are vocabulary for the future, and using one on an existing note takes a
-  written argument at that note's page. Where a note converts FROM an absence note, its recorded search is kept in
-  an HTML comment: a reader owed no source has no use for it, and it is the evidence the question was asked before
-  the note left the backlog.
+  (GM 2026-09-12, `F235/request.md`, "The GM's request, verbatim (2026-09-12)": a decision of ours counted as "absent" reads as work
+  still owed). The reason comes from a CLOSED list of six - `measured on our own maps`, `the record's own silence`, `follows from
+  the definitions`, `physical necessity`, `a drawing convention`, `this project's decision` - and a note may name more than one
+  where a sentence rests on more than one. **Two things it may never carry**: a claim about how a place was built, farmed, planted,
+  governed or lived in, and a sentence the record labels a GUESS about the physical world. Both owe a citation or an absence note
+  however they are dressed (a sentence labeled UNRESEARCHED owes neither until the backlog reaches it, feature 451 T236, and a
+  grounds note on it is still misused), and that prohibition is the whole guard - without it a hard research question can be
+  relabelled a decision and the backlog flatters itself. Only two of the six are exemplified in today's record; the rest are
+  vocabulary for the future, and using one on an existing note takes a written argument at that note's page. Where a note converts
+  FROM an absence note, its recorded search is kept in an HTML comment: a reader owed no source has no use for it, and it is the
+  evidence the question was asked before the note left the backlog.
 
 <!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->
 The one exception, by KEY, RULED by the GM (2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "Quote what you cite (2026-09-07)"): the GM's own campaign notes (`l7r.md`, `budgets.md`; today `l7r-median-domain`) are canon,
-not a source claimed to support a historical point - they keep their registry link: *"it is correct to make L7R setting notes an exception to the citation rule, so that should indeed be a
-documented exception"*. Nothing else is carved out: not a
+not a source claimed to support a historical point - they keep their registry link. Nothing else is carved out: not a
 `URL: none` print-only book, not a page that has gone away, not a SUMMARY-ONLY entry. This superseded the 2026-08-27
 SUMMARY-ONLY citation clause; the 2026-09-06 sweep that brought the record under it - 780
 footnotes, every one without a recorded SEEN verdict re-fetched - is `specs/195-cite-only-what-can-be-read/`.

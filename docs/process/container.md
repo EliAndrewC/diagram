@@ -72,9 +72,10 @@ the mount and needs `launch-container --fresh`.
 
 <!-- PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places -->
 From time to time the GM lowers the memory the containers may use, from 10 GiB to 8 for a meeting or a screen share, and raises it
-again after (2026-12-18: "I want your work to continue, but then have it not interfere with what I am doing on the host"). The host's
-meeting mode lowers the cap of the slice all the containers share, which no file in the container shows; the memory sampler reads it
-through `host-diag`, beside the container's own `memory.max`, and the lower of the two counts.
+again after (`F489/request/04-2026-12-18-the-status-line-s-builders.md`, "2026-12-18: the container's memory limit lowered from time
+to time; the queued count's waits"). The host's meeting mode lowers the cap of the slice all the containers share, which no file in
+the container shows; the memory sampler reads it through `host-diag`, beside the container's own `memory.max`, and the lower of the
+two counts.
 
 **What the coordinating session does.** `make lane-wait` ends with a line opening `lane: the memory limit changed`, with the old limit,
 the new one and what was stepped. Tell the GM what it says. Nothing else: stop no builder, set no count by hand, hold nothing. The same

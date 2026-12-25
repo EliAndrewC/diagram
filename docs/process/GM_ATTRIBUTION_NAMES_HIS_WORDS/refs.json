@@ -76,6 +76,10 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "docs/guidance/research/research-record-rules/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
       "name": "specs/449-rust-codebase/request.md"
     },
     {
@@ -133,6 +137,10 @@
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
       "name": "503 T73"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "527 T79"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
@@ -436,6 +444,82 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-12-106.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/commands.txt",
+      "name": "docs/settings/gm-attribution-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/commands.txt",
+      "name": "527 T79"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/guidance/research/research-doctrine/part-2.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/guidance/research/research-doctrine/part-3.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/guidance/research/research-record-rules/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/process/process-decisions/part-3.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/process/process-decisions/part-9.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/records/measurements/2026-11-30/461-t243-like-restated/results.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-08-3.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-10-61.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-10-89.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-47.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-48.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-72.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-76.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-8.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-9.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
       "name": "docs/records/review-ledger/2026-12-106.md"
     },
     {

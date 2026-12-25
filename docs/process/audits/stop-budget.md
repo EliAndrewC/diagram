@@ -14,10 +14,10 @@ covers: STOP_BUDGET_SECS
 covers: rust/guard/src/stop_budget.rs
 ---
 
-477 T648 (the GM 2026-12-16, 477 request.md "the Stop hooks under one second": "all of our non-LLM stop hook work restricted to,
-in total, being under a second"). `STOP_BUDGET_SECS` is the GM's figure, not a knob. The `(all)` row ends each Stop's rows of
-stop-timing.tsv with its guards' seconds summed, the turn's total read without adding rows by hand. The budget test runs every Stop
-guard as one process, as `l7r-hook Stop` does, and holds its whole time, CPU and waiting together, under the budget: the plan
-review (rounds 1 and 2, 2026-12-16) ruled a CPU bar alone, or a bar on each half, too loose. Weighed and not built: a notice at a
-turn end over the budget, since a refusal or notice at the Stop wakes the coordinator's whole context. The user-level entries'
-share (tab-title, issue_watch, wakeup-guard) is outside the repository and the row: 477 T673.
+477 T648 (the GM, `F477/request.md`, "2026-12-16: the Stop hooks under one second": all of the Stop hooks' work that asks no model,
+in total). `STOP_BUDGET_SECS` is the GM's figure, not a knob. The `(all)` row ends each Stop's rows of stop-timing.tsv with its
+guards' seconds summed, the turn's total read without adding rows by hand. The budget test runs every Stop guard as one process, as
+`l7r-hook Stop` does, and holds its whole time, CPU and waiting together, under the budget: the plan review (rounds 1 and 2,
+2026-12-16) ruled a CPU bar alone, or a bar on each half, too loose. Weighed and not built: a notice at a turn end over the budget,
+since a refusal or notice at the Stop wakes the coordinator's whole context. The user-level entries' share (tab-title, issue_watch,
+wakeup-guard) is outside the repository and the row: 477 T673.

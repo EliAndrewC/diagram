@@ -15,39 +15,39 @@ covers: TAIL
 ---
 
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed -->
-The GM, 2026-12-12, `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`: "instead of `X build
-slots`, it will say `Y / X builders active`".
-Both knobs are GUESS knobs set by 477 T417; the 15 minutes' bytes is the one figure measured. Weighed and not built: reading the
-session's transcript as `make builder-status` does (the status line's refresh has no session to name), and `ps` over the
-container's processes (a runner's headless builder and a session's are not told apart by task there, and it costs more on each
-refresh than the event log's tail). 477 T745 reads the processes after all, but by tree, not task: a process whose working
-directory lies in a held tree is that tree's builder at work, whichever started it, read from `/proc` with no `ps`.
+The GM, 2026-12-12, `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on the status
+line's builder count (2026-12-12)": `Y / X builders active` in place of `X build slots`. Both knobs are GUESS knobs set by 477 T417;
+the 15 minutes' bytes is the one figure measured. Weighed and not built: reading the session's transcript as `make builder-status`
+does (the status line's refresh has no session to name), and `ps` over the container's processes (a runner's headless builder and a
+session's are not told apart by task there, and it costs more on each refresh than the event log's tail). 477 T745 reads the
+processes after all, but by tree, not task: a process whose working directory lies in a held tree is that tree's builder at work,
+whichever started it, read from `/proc` with no `ps`.
 
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.outside_count_apart, STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held -->
-489 T72 (the GM 2026-12-18, `specs/489-lane-builder-followups-2/request.md`: "instead of saying e.g. `7 / 6 builders active` then when
-there is a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 builders active`"; "`6 / 6 builders active, 17 queued`").
-The count read 26 on the live pool at 13:22 local time, the run list's 36 tasks left less those in a tree and the two a hand-in left
-open to their rests. Reading the hand-ins of the listed features alone took 0.43-0.59 s and miscounted a wait on another feature's task. It can stand above what `make builder-next` offers that minute: an overlap with a held tree ends by itself and is not
-read as a hold. Weighed and not built: asking the whole ranking (`policy::ranked`), which also passes over work for such overlaps.
+489 T72 (the GM, `F489/request/04-2026-12-18-the-status-line-s-builders.md`, "2026-12-18: the status line's builders, lane repairs
+shown apart"): `6 + 1LR / 6 builders active` in place of `7 / 6` while a lane repair's builder runs, and the queued tasks counted,
+`6 / 6 builders active, 17 queued`. The count read 26 on the live pool at 13:22 local time, the run list's 36 tasks left less those
+in a tree and the two a hand-in left open to their rests. Reading the hand-ins of the listed features alone took 0.43-0.59 s and
+miscounted a wait on another feature's task. It can stand above what `make builder-next` offers that minute: an overlap with a held
+tree ends by itself and is not read as a hold. Weighed and not built: asking the whole ranking (`policy::ranked`), which also passes
+over work for such overlaps.
 
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.said_once -->
-489 T87 (the GM 2026-12-18, `specs/489-lane-builder-followups-2/request.md`, "the status line says each thing once": "I don't want to see
-the same information represented in two places"): a builder a stage's phrase names as running - a repair read `r624 running`, the
-open batch's `fix-up` - has no mark after Y; the mark stands for one no phrase names (a repair the phrase reads queued, a parked
-batch's fix-up).
+489 T87 (the GM, `F489/request/04-2026-12-18-the-status-line-s-builders.md`, "2026-12-18: the status line says each thing once"): a
+builder a stage's phrase names as running - a repair read `r624 running`, the open batch's `fix-up` - has no mark after Y; the mark
+stands for one no phrase names (a repair the phrase reads queued, a parked batch's fix-up).
 
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time -->
-494 T47 (the GM 2026-12-19: "if something has not reached develop yet then it shouldn't be counted as queued for validation, and if
-it's queued for validation then surely it's already reached develop and thus isn't queued for promotion, right?"): the line's two
-stage counts hold a hand-in once - on `staging` alone it is promotion's, once `develop` holds it validation's
-(`rust/gate/crates/lane/src/lane.rs`'s `Queued`). 489 T87 had kept it in both. `make lane` says the same split of its `<m> waiting`:
-`4 waiting (1 for promotion, 3 for validation)`.
+494 T47 (the GM, `F494/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-19: a change is queued for one stage at a time
+(494 T47)"): the line's two stage counts hold a hand-in once - on `staging` alone it is promotion's, once `develop` holds it
+validation's (`rust/gate/crates/lane/src/lane.rs`'s `Queued`). 489 T87 had kept it in both. `make lane` says the same split of its
+`<m> waiting`: `4 waiting (1 for promotion, 3 for validation)`.
 
 501 T68 (2026-12-22): the line read 6 builders with 3 at work. A held tree counted for a recent line of its task, for one naming it as
 its `clone` (477 T745), or for any process in it, so the trees of four builders stopped at their context cap read as at work, which hid
 that they stood empty. Only a live `claude` in the tree counts now, or an in-process builder's own line; the rest are named. A tree whose
 restart is under review was counted since 497 T21; it has no builder in it, so it is named too.
 
-2026-12-24 (the GM: "If B9 isn't really idle, then can we fix whatever bug is causing it to show up as being empty in my status line?"):
+2026-12-24 (the GM, `F503/rulings-2026-12-24.md`, "A held tree on hold is not shown empty (2026-12-24)"):
 a held tree with no builder whose every task stands under `make pool-hold` reads `waiting: b9`, not `empty: b9`, and the watchdog names
 it neither as empty nor as an orphan (`watchdog::orphan::on_hold`). A hold whose date has passed counts as none.

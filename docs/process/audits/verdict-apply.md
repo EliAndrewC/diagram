@@ -17,9 +17,10 @@ covers: standing orders of .claude/agents/fix-reader.md: each set-aside finding'
 covers: standing orders of .claude/agents/verdict-apply.md and docs/process/procedures/verdict-apply.md: make procedure-apply first; each quoted passage edited as its FIX says, nothing beyond the verdict; what needs a source, another decision's rule or a change outside the directory set aside, but for the one PROCESS: comment line a finding asks for in a file it names, added (495 T34; before: 495 T28's builder round, 13.64 min and 1,142,036 tokens for that line); make process-refs and the ident and text checks, the ident check asked of this ident alone (`--of`, 500 T46); a pathspec commit of the directory and that file (staged only in a held tree), filed by the close-out's one filing; a one-line reply waited on by make wait-reply FORM=verdict-apply
 ---
 
-485 T132. A format fix round was a whole builder's task though the verdict already quotes each broken passage and its rule; the
-GM (2026-12-16) on making it a kind: "fits into our general approach for different types of tasks getting different processes,
-right?" The shape is `spec-amend`'s: a defined agent applies a reviewer's verdict, and the next review judges the edit.
+485 T132. A format fix round was a whole builder's task though the verdict already quotes each broken
+passage and its rule; the GM agreed to make it a kind (`F485/request.md`, "2026-12-16: the format fix
+round as a task kind (485 T132)"). The shape is `spec-amend`'s: a defined agent applies a reviewer's
+verdict, and the next review judges the edit.
 
 Weighed and not taken: a builder briefed with a slimmer brief (the plan gates, the brief and the hand-in were the cost); the
 cycle editing the directory itself (`close-out-cycle` judges nothing, and its tier and context are the dispatcher's).

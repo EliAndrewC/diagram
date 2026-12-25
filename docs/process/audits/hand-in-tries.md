@@ -32,10 +32,11 @@ cost its builder the same minutes. To be read again two days after the landing b
 THE LINE CAME AND WENT (501 T91, 2026-12-22, to 516 T01, 2026-12-23). For a day hand-ins took turns from the reading of `staging`'s tip to
 the swap, because 238 swaps were lost for 273 won in two days while each carry built and checked
 (`docs/records/measurements/2026-12-22/501-t91-hand-in-turns/results.md`). The turns summed to 3,467 minutes of
-waiting over 162 hand-ins (`docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md`). The GM, 2026-12-23: "I'm not sure why a
-handin has to wait in line behind another handin. That sounds crazy." The cause was the work done between the tip and the swap, so that work
-went and the line with it: a hand-in checks, tests and builds nothing. Its work is still a commit from its first step (`kept_work.rs`), and
-a move of `staging` in `specs/` alone, outside the features the work touches, costs the swap and no more (`past_filing.rs`).
+waiting over 162 hand-ins (`docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md`). The GM, 2026-12-23, questioned
+the line itself (`F516/request/01-2026-12-23-a-hand-in-confirms-it-does.md`, "2026-12-23: a step added to every builder for a fault
+seen once; the checklist it must pass (RN-242)"). The cause was the work done between the tip and the swap, so that work went and
+the line with it: a hand-in checks, tests and builds nothing. Its work is still a commit from its first step (`kept_work.rs`), and a
+move of `staging` in `specs/` alone, outside the features the work touches, costs the swap and no more (`past_filing.rs`).
 
 `HAND_IN_TRIES` = 10 since 516 T01, a GUESS. The higher bound declined above would have cost the builder minutes a try; a carry is a median
 3 s now, 9.6 s at the 90th percentile over 670 of them, and a stop costs its builder a whole run again.

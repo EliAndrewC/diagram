@@ -5,12 +5,11 @@ its bundle (`make check-bundle KEY=`): its section moved here whole, since a sou
 
 ## Tags (feature 305)
 
-The GM, 2026-10-02: tags on the sources so the works are grouped by them, and labels with tooltips carrying *"the
-standardized explanation of the strengths and limitations inherent to the category of source, in addition to the
-specific explanation"* - so a write-up does not repeat its category's limits. The marker is the entry's last line,
-`<!-- tags: period=a[,b]; region=x[,y]; kind=k -->`, the first value of a facet primary. The GM's own campaign notes
-carry none. Every value and the explanation its label shows, derived from `research/source-tags.json` by
-`make source-tags-contract` (a test fails while this block is stale):
+The GM, 2026-10-02, `F305/request.md`, "Message 1 (2026-10-02)": tags on the sources so the works are grouped by them, and labels
+with tooltips carrying the standard strengths and limits of the source's category beside what is specific to it - so a write-up does
+not repeat its category's limits. The marker is the entry's last line, `<!-- tags: period=a[,b]; region=x[,y]; kind=k -->`, the
+first value of a facet primary. The GM's own campaign notes carry none. Every value and the explanation its label shows, derived
+from `research/source-tags.json` by `make source-tags-contract` (a test fails while this block is stale):
 
 <!-- source-tags: DERIVED by make source-tags-contract from research/source-tags.json - edit the vocabulary, never here -->
 - `period=premodern` - **Premodern**: Evidence from before the region's industrial era - the period the setting is modeled on, so its forms and its numbers apply most directly. The cut-off is where factory goods, foreign trade and state reform began to reach the countryside: in Japan the Meiji Restoration of 1868; in China about 1895, when treaty-port factories and railways began; in Korea 1876, when its ports were opened; in Vietnam, Ryukyu and Taiwan the start of colonial rule or annexation (the French conquest of about 1860-1885, 1879, 1895); in Europe about 1800, with enclosure, new crops and the first factories; elsewhere, when railways, factory goods or colonial cash crops reached the countryside. The tag follows the evidence, not the publication: a modern study of Edo-period village registers is premodern evidence. A work about no one place (the General region) takes the period of its evidence by the rule of the regions that evidence comes from; one about facts that do not change with the era is Not period-bound. An undated or modern account of a traditional form - a dictionary's definition of a village custom, a recent survey of an old village - takes the period of the form it describes, when the record takes that form from it. Evidence that straddles a cut-off (registers kept from 1860 to 1875) carries both periods, the one most of it falls in first.

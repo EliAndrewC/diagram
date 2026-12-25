@@ -2,9 +2,9 @@
 
 Measured 2026-12-16 21:47Z to 2026-12-17 ~01:40Z by 477 T664, on a `git archive` of HEAD `a448bb5641` (the whole repository,
 since three crates `include_str!` files outside `rust/`), with a fresh target and toolchain 1.87.0. This is the part of 477 T655
-that its builder did not measure: its report has no peak RSS. It is wanted by the GM's words in `specs/491-fast-tests/request.md`
-("saving RAM is our biggest bottleneck ... any Rust changes which make compiling take less RAM would be huge"), and by 477 T676
-(a reserved build slot's memory) and T678 (a builder's coverage build's memory).
+that its builder did not measure: its report has no peak RSS. It is wanted by the GM's words in
+`F477/request.md`, "2026-12-16: RAM is the build's bottleneck (477 T664)", and by 477 T676 (a reserved
+build slot's memory) and T678 (a builder's coverage build's memory).
 
 ## Method
 

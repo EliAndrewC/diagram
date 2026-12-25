@@ -61,3 +61,13 @@
 - **Measurements**: what still quotes him, and the attributions still unbacked
   - `2026-12-25T06-39-31Z`: 98 quotations at most, in 66 files; the baseline still empty
 - **Reopens**: a rule of where his words are kept found in the code or a document that this card does not hold.
+
+## The long quotations made pointers (2026-12-25, 527 T79)
+
+- **Weighed**: words that stood only in the document quoting them, left there or moved to a dated rulings file.
+- **Taken**: moved, by `words_kept_at_one_home`, to the dated files that already hold such words. No behavior changed.
+- **Taken**: three quotations of his stay in `docs/guidance/research/research-record-rules/part-1.md`, their wording being the rule: what a
+  deviation is, what a map drawing convention is, and the form of a convention's note.
+- **Measurements**: what the count still finds, and the attributions still unbacked
+  - `2026-12-25T07-02-28Z`: 25 quotations in 17 files, 3 of them his; the baseline still empty
+- **Reopens**: the count finding a long quotation of his beyond those three.

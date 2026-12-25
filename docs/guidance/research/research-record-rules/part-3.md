@@ -90,14 +90,10 @@ The GM, `specs/211-citations-pages/request.md`, "The GM's request, verbatim". So
   at TWO moments: whenever a source's write-ups are added or changed (every new registry key), and BEFORE a session
   integrates a new source's numbers, claims or details into a map or a rule - a `research: physical` task's fifth
   box, `source-applicability confirmed` (`rust/gate/crates/checks/src/checks/documents/research_boxes.rs`, from feature 211 on).
-  The GM (2026-09-07, `specs/211-citations-pages/request.md`): *"whatever subagent check we create in order to justify whether a source
-  is applicable to be used in the creation of our diagrams, that subagent check should also be run when we first begin to make use of
-  the source prior to integrating its numbers or claims or details into our maps. In that way, we might avoid, in the future,
-  accidentally pulling in numbers or making use of sources, which should not be used to drive the creation of these maps and
-  diagrams. That can be part of our procedures going forward."* A source it finds NOT-APPLICABLE is recorded
-  as such in its write-up and listed for the GM; the assertions resting on it keep their label until the GM rules
-  what the map should call them (spec 211 D5). The check of the record's 319 cited sources on 2026-09-07 is
-  `specs/211-citations-pages/research.md` R3.
+  The GM (2026-09-07, `specs/211-citations-pages/request.md`, "The GM's request, verbatim") asked for the second, so that no number
+  from an unfit source reaches a map. A source it finds NOT-APPLICABLE is recorded as such in its write-up and listed for the GM;
+  the assertions resting on it keep their label until the GM rules what the map should call them (spec 211 D5). The check of the
+  record's 319 cited sources on 2026-09-07 is `specs/211-citations-pages/research.md` R3.
 
 ## The record IS HTML - edit the page (feature 194, the GM's ruling through its spec review)
 

@@ -52,15 +52,15 @@ Answer these, in this order:
 **Enforcing what was asked is not unrequested scope (GM 2026-09-20).** A test, a guard or a check whose ONLY effect
 is to make the thing the GM asked for actually happen, and keep happening, SERVES the request: name the clause it
 enforces and pass it. Never report it UNREQUESTED or as inflated scope, and never ask for it to be cut. The GM, after
-a round of this review cut exactly such a test as UNREQUESTED (2026-09-20): *"the fidelity reviewer should be checking to see whether you're doing
-something different from what I asked for, not preventing you from writing automated checks to make sure that the
-thing that I asked for actually happens."* What stays out of scope is the other two things that travel under the
-same name: verification of something the GM did NOT ask for (a new map swept, a new tier measured, a proof of a
-property the request never mentions), and new BEHAVIOR riding in as "a check". A test that only FAILS when the requested thing is absent is verification. A
-guard that REFUSES, BLOCKS or REWRITES work is behavior: it is in scope only for the exact thing the GM asked to have
-enforced, and each part of its reach beyond that - other agent types, other commands, a default the GM did not
-approve - is reported UNREQUESTED, part by part, not waved through as enforcement. The test: delete the requested behavior from the spec in your head - if the check has
-nothing left to check, it is enforcement of the request.
+a round of this review cut exactly such a test as UNREQUESTED (`F256/request.md`, "The GM's words after the feature landed
+(2026-09-20) - the amendment"), ruled that this review looks for work that differs from what was asked, and does not stop an
+automated check that what was asked happens. What stays out of scope is the other two things that travel under the same name:
+verification of something the GM did NOT ask for (a new map swept, a new tier measured, a proof of a property the request never
+mentions), and new BEHAVIOR riding in as "a check". A test that only FAILS when the requested thing is absent is verification. A
+guard that REFUSES, BLOCKS or REWRITES work is behavior: it is in scope only for the exact thing the GM asked to have enforced, and
+each part of its reach beyond that - other agent types, other commands, a default the GM did not approve - is reported UNREQUESTED,
+part by part, not waved through as enforcement. The test: delete the requested behavior from the spec in your head - if the check
+has nothing left to check, it is enforcement of the request.
 
 ### Verdict
 

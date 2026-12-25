@@ -13,8 +13,10 @@ cadence-days: 3
 last-audited: 2026-12-23
 ---
 
-The GM, 2026-12-23 (`specs/516-lane-builder-followups-11/request.md`): is a step costly for no reason, or done at the builder level
-when it "could more easily be done at the promotion or validation stages". Minutes are waits included, over the 24 h to 16:00Z.
+The GM, 2026-12-23 (`F516/request/01-2026-12-23-a-hand-in-confirms-it-does.md`, "2026-12-23: a step
+added to every builder for a fault seen once; the checklist it must pass (RN-242)"): is a step costly
+for no reason, or done by the builder when promotion or validation could do it more easily. Minutes are
+waits included, over the 24 h to 16:00Z.
 
 | step | minutes a day | where its fault is caught now |
 |---|---|---|

@@ -31,11 +31,11 @@ the GM chose autocompact over the restart, so no window after a handover is a fr
 session, so the rule held no Stop after it: 17 compactions past 200k over 5.2 days drew none.
 
 THE RESTART HALF RETIRED, 2026-12-09 (477 T269; the session's decision on T269's fork, re-arm per compaction or retire): the GM
-chose autocompact ("Okay, forget starting again - I changed the /autocompact settings to autocompact at 40%", 2026-12-03), so the
-coordinating session never `/clear`s and no restart after a handover can happen; re-arming the hold per compaction would ask for a
-handover after every compaction past 200k and for a `/clear` that does not come. Retired with it: the Stop hold past `handover-at`
-and its escape `HANDOVER_OK`, the knob `handover-at` (`HANDOVER_AT`, `DEFAULT_HANDOVER_AT`), the `SessionStart` hand-off after
-`/clear` (470 T87) and its staleness margin `FRESH_MARGIN` (review f212). Kept, as serving an autocompacting session: `make
-coordinator-handover`, run by hand (the 2026-12-04 handover was), its file a record that outlives a compaction's summary, and
-the coordinator Stop's note of its transcript, which the command reads. 470 T59's first audit (cost per closed task before and
-after a restart, 477 T270) closed moot with it.
+chose autocompact (`F503/rulings-2026-12-03.md`, "Autocompact chosen over the restart (2026-12-03)"), so the coordinating session
+never `/clear`s and no restart after a handover can happen; re-arming the hold per compaction would ask for a handover after every
+compaction past 200k and for a `/clear` that does not come. Retired with it: the Stop hold past `handover-at` and its escape
+`HANDOVER_OK`, the knob `handover-at` (`HANDOVER_AT`, `DEFAULT_HANDOVER_AT`), the `SessionStart` hand-off after `/clear` (470 T87)
+and its staleness margin `FRESH_MARGIN` (review f212). Kept, as serving an autocompacting session: `make coordinator-handover`, run
+by hand (the 2026-12-04 handover was), its file a record that outlives a compaction's summary, and the coordinator Stop's note of
+its transcript, which the command reads. 470 T59's first audit (cost per closed task before and after a restart, 477 T270) closed
+moot with it.

@@ -14,10 +14,9 @@ covers: rust/gate/crates/rustc/src/rustc/comments.rs
 ---
 
 <!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing -->
-485 T58 (the GM, 2026-12-15: "if we're only updating comments then we should probably not even have the builders recompile, since
-that can happen at the promotion phase") built the skip. 485 T59 sized it, in
-`docs/records/measurements/2026-12-15/485-t59-comment-cost/results.md`. For plain `//` comments the check cache already spared
-everything (449 T112 keys a `.rs` file by its code without plain comments), so the skip saves time on doc comments alone. Those are
-most citations. On one crate it saves about 20 s of the first tier. Where the edited crate is `rust/guard/shared`, it saves the
-builds and tests of every crate built on it. It does not save the `l7r-gate` rebuild that every make call pays once the gate's own
-sources move.
+485 T58 (the GM, 2026-12-15, `F485/request.md`, "2026-12-15: a builder's comment-only change compiles nothing (485 T58)") built the
+skip. 485 T59 sized it, in `docs/records/measurements/2026-12-15/485-t59-comment-cost/results.md`. For plain `//` comments the check
+cache already spared everything (449 T112 keys a `.rs` file by its code without plain comments), so the skip saves time on doc
+comments alone. Those are most citations. On one crate it saves about 20 s of the first tier. Where the edited crate is
+`rust/guard/shared`, it saves the builds and tests of every crate built on it. It does not save the `l7r-gate` rebuild that every
+make call pays once the gate's own sources move.
