@@ -159,14 +159,9 @@ pub fn targets(makefile: &str) -> BTreeSet<String> {
 // has a hyphen and is no target of the Makefile yet. It misses a new command with no hyphen in its name (the hyphen is what tells a target
 // from "make sure"), a guard described in other words ("a hook that stops"), a background step measured before and after, and a new verb of
 // an existing target. It wrongly takes a line that names a target another task has not landed yet.
-// A line whose kind tag is `docs` names none, whatever its words: a document builds no command, and one that corrects a page names the
-// commands the page got wrong. Read as mechanisms, 524 T20 and T23 were each briefed as a build half with nothing left to close.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
 #[must_use]
 pub fn mechanism(line: &str, known: &BTreeSet<String>) -> Option<String> {
-    if matches!(l7r_base::change_kind::of(line), Some(Ok(t)) if t.kind.word == "docs") {
-        return None;
-    }
     let lower = line.to_lowercase();
     let phrase = [
         "a new command",
@@ -469,26 +464,6 @@ mod tests {
             ("- [ ] T1 make new-thing prints it", Some("`make new-thing`, no target of the Makefile yet")),
         ] {
             assert_eq!(mechanism(line, &known).as_deref(), what, "{line}");
-        }
-    }
-
-    // A documents-only task is briefed whole though its line names a target the Makefile lacks or a mechanism's words; the same line of
-    // another kind, or of none, is still two builders.
-    // Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
-    #[test]
-    fn a_documents_only_line_names_no_mechanism() {
-        let known = targets("task-start:\n");
-        for words in [
-            "question 5 still instructs `make perf-ab` in the present tense",
-            "the page says a guard refuses a wider run",
-        ] {
-            let line = |tag: &str| format!("- [ ] T20 {tag}{words}");
-            for docs in ["[kind: docs/tooling] ", "[kind: docs/map] "] {
-                assert_eq!(mechanism(&line(docs), &known), None, "{docs}{words}");
-            }
-            for other in ["[kind: local/tooling] ", ""] {
-                assert!(mechanism(&line(other), &known).is_some(), "{other}{words}");
-            }
         }
     }
 

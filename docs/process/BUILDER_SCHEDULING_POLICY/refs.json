@@ -252,7 +252,6 @@
     "docs/records/review-ledger/2026-12-38.md",
     "docs/records/review-ledger/2026-12-45.md",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
-    "rust/gate/crates/lane/src/flow/tests/halves.rs",
     "rust/gate/crates/rustc/src/rustc/slot/first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/rustc/src/rustc/tests/first.rs",
@@ -484,10 +483,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "526 T14"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "527 T09"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -3134,10 +3129,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/halves.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/first.rs",

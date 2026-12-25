@@ -31,7 +31,6 @@ mod ends;
 mod filing;
 mod fix;
 mod fixup_merge;
-mod halves;
 mod hand_in;
 mod hand_in_build;
 mod hand_in_green;

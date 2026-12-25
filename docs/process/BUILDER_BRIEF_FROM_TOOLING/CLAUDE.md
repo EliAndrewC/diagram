@@ -4,7 +4,6 @@ The command, which asks `sized_first`, `mechanism_split` and `built_already_refu
 
 - `sized_first`: refuses JOBS outside 1 to `JOBS_MAX` (3), and a measurement with no `MEASURES=` or more than `MEASURES_MAX` (6).
 - `mechanism_split`: refuses `KIND=fix` where the task's line names a new command or guard: a `build-half`, then a `closing-half`.
-  A line of kind `docs` names none.
 - `built_already_refused`: refuses a task whose own line names evidence that it is built.
 - `bundle_whole`: `T=a,b` is one brief in one tree, held for every task it names.
 - `block_short`: prints the block, its marker line first, under 2,000 characters; it points to the rules, never quotes them.

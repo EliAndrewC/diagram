@@ -9,8 +9,7 @@
 //    that is already done, while the tier review reads its Decisions list as it reads a fix's. A measurement keeps its kind: its
 //    `Completes:` line has a rule of its own.
 // 2. [`lane_line`]: any other build half is told that its commit is not on `staging` and waits on its closing half, with that
-//    brief's command, which the ranking offers next: no session briefs it by hand, and the builder, whose tree is freed, cannot hand
-//    in again.
+//    brief's command.
 // 3. [`off_staging`]: every `make builder-done` and `make builder-trees` lists the done refs whose commit neither `staging` nor
 //    `origin/main` holds, with what each waits on. A build half's waits on its closing half. A lane fix-up's or repair's (its
 //    `done` line has a `repair_of`, and a base that is not `staged`) waits on its batch, which carries it onto `staging` at its
@@ -93,7 +92,7 @@ fn closing_of(all: &[Done], refname: &str) -> String {
 #[must_use]
 pub fn lane_line(base: Option<&str>, feature: &str, tasks: &[String], also: &[String]) -> String {
     if base == Some("start") {
-        return format!("NOT on {STAGING}: a build half's commit waits on its closing half - {} - the ranking offers that brief next (make builder-next), so your report owes the session nothing for it\n", closing(feature, &tasks.join(",")));
+        return format!("NOT on {STAGING}: a build half's commit waits on its closing half - {} - nothing reaches the lane until that hand-in; a build half that built the whole task says so in MSG (a Completes: line) and hands in again\n", closing(feature, &tasks.join(",")));
     }
     let mut line = "handed in to the lane (make lane for its place)\n".to_owned();
     for t in also {

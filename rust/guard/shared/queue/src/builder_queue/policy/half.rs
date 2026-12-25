@@ -26,13 +26,6 @@ pub(super) fn open(all: &[HandIn]) -> BTreeMap<(&str, &str), &str> {
     out
 }
 
-// The names `<feature>-<task>` the hand-in refs of the tasks [`open`] finds stand under. Left among the refs that quiet a task
-// ([`super::Ground::uncarried`]), each would pass its own closing half over for as long as its commit waits on that half.
-pub(super) fn kept(all: &[HandIn]) -> BTreeSet<String> {
-    let tasks = open(all).into_keys();
-    tasks.map(|(key, id)| format!("{key}-{id}")).collect()
-}
-
 // The command that hands out the closing half of the task `id` of the feature keyed `key`.
 pub(super) fn command(key: &str, id: &str) -> String {
     format!("make builder-brief T={id} F={key} KIND=closing-half")

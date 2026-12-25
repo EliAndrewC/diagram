@@ -76,8 +76,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
     let ground = Ground {
         clone,
         held: &held,
-        // a build half's ref keeps its commit for its closing half, which is left to do: it quiets nothing
-        uncarried: &reads.refs - &super::half::kept(reads.hand_ins()),
+        uncarried: reads.refs.clone(),
         repairs: offered.ready.clone(),
         unlisted: super::super::unlisted(clone, &common, prefer),
         bugfixes: crate::builder_queue::readings::open_bugfix(clone, &common, &prefer_dir)
