@@ -4,11 +4,11 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
 
 - **`tick_held`: a task is finished at its tick, so the review is asked there.** It holds whatever the feature's age or how
   many of its boxes are ticked: a narrowing is presumed wrong until ruled. A feature with tasks and no `plan.md` is held too:
-  its decisions are written in the plan, which the reviewer reads, and nowhere else. The landing's first pass and `make
-  builder-done`'s hand-in ask the same check, so a builder meets the refusal in its own tree, where it can answer it. Do
-  instead: the task's own section owed, `make decide F=<n> T=<task>` prints its review's dispatch; a cited block owed, `make
-  plan-delta F=<n>` bundles it for a `spec-fidelity` MODE 4 review; a BLOCKED block is withdrawn or overruled in `plan.md`,
-  which owes a new review; a missing plan is written.
+  its decisions are written in the plan, which the reviewer reads, and nowhere else. A hand landing's first pass (a lane batch's asks no
+  tick check: `TASK_TICK_BRANCH.landing_ticks_nothing`) and `make builder-done`'s hand-in ask the same check, so a builder meets the
+  refusal in its own tree, where it can answer it. Do instead: the task's own section owed, `make decide F=<n> T=<task>` prints its
+  review's dispatch; a cited block owed, `make plan-delta F=<n>` bundles it for a `spec-fidelity` MODE 4 review; a BLOCKED block is
+  withdrawn or overruled in `plan.md`, which owes a new review; a missing plan is written.
   - Its limit: the reviewer reads the plan, so a narrowing written only in code, never in the plan, is not reached.
   - A procedure task: a task whose `[procedure: <name>]` file says `replaces: plan review` writes no plan section and asks no
     `make decide`, so a CLEAR verdict would never come and counts for nothing; its procedure's close-out stands in the

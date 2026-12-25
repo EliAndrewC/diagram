@@ -86,10 +86,14 @@
     "Makefile",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/CLAUDE.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/why.md",
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/CLAUDE.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
@@ -102,12 +106,19 @@
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/why.md",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/why.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",
+    "docs/process/FEATURE_RUN_UNATTENDED/CLAUDE.md",
+    "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/FILE_LINE_CAP/refs.json",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
@@ -153,10 +164,14 @@
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/why.md",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/CLAUDE.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/why.md",
     "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",
@@ -167,6 +182,8 @@
     "docs/process/STATIC_RUNS_PER_TASK/why.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/why.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials/522-T58.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -267,6 +284,14 @@
       "name": "523 T63"
     },
     {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "527 T89"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "528 T93"
+    },
+    {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "rust/gate/crates/core/src/logs/usage/tests.rs"
     },
@@ -325,6 +350,34 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
     },
@@ -337,7 +390,19 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {

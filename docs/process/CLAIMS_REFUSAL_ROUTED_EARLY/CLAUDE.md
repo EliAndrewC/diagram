@@ -16,7 +16,9 @@ A change the claims gate would refuse, with no wait to cure it, is stopped befor
   in flight is judging, and lands the rest. The change waits on `develop` for a batch after its claims round is recorded.
 - `staged_hand_in_told`: with `hand-in-base` at `staged`, a hand-in asks no claims gate. One that owes a check is taken, its
   builder told in a notice, and the session told at once by an `owed` line in the lane's log.
-- `hand_in_asks_too`: with `hand-in-base` at any other setting, a hand-in asks the landing's first pass. An owed claim with a
-  check in flight is left to the landing; any other claims refusal stops the hand-in.
+- `hand_in_asks_too`: with `hand-in-base` at any other setting, a hand-in asks the landing's first pass. Of the claims it answers for
+  (`RESEARCH_CLAIMS_CHECKED.hand_in_own_claims`), an owed one with a
+  check in flight is left to the landing; any other claims refusal
+  stops the hand-in.
 
 No rule here has an escape of its own. Instead: do what the stop names, then run the same command again.

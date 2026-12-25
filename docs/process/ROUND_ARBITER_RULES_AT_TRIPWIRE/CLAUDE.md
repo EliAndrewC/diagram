@@ -46,6 +46,6 @@ runner, the builders' queue, `make self-assessment-dispute` and `l7r-gate arbite
 - `work_a_fix_refuses_waits`: a task or lane repair whose hand-in an open fix would refuse is given no builder, the fix named. The
   task that builds the fix is offered, past the builder count too.
 
-**Escape**: `ARBITER_OK="<reason, two words or more>"` on `make done` or `make land` or in the check's prompt, logged, only
-where `round-arbiter` is missing from the agent list. `asked_first`, `fix_held` and the rules of the lane's batch, the dispute,
+**Escape**: `ARBITER_OK="<reason>"`, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, on `make done` or `make land` or in
+the check's prompt, logged, only where `round-arbiter` is missing from the agent list. `asked_first`, `fix_held` and the rules of the lane's batch, the dispute,
 the filing and the waiting work have none.

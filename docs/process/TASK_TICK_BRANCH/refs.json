@@ -153,6 +153,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
@@ -1125,6 +1126,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",

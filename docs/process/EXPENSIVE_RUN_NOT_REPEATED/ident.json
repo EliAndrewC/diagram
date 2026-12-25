@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "A full gate is not run again when nothing has changed or one has just passed; the cheap checks are never held",
+  "summary": "A full gate is not run again when nothing has changed or one has just passed; cheaper checks are left alone",
   "values": [],
   "triggers": [
     {

@@ -22,7 +22,7 @@ reset shell needs:
   `make paperwork-tree-drop` removes the tree, refused while it holds work `staging` lacks: file that first, or
   `REASON="<two words or more>"` drops it anyway.
 
-**Escapes**, a reason of two words and eight characters or more (a GUESS; less is refused), recorded
+**Escapes**, a reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks (less is refused), recorded
 (`make guard-log GUARD=builder-confine` or `GUARD=spec-commit`):
 `BUILDER_CONFINE_OK="<reason>"` in the command, or the brief's line `BUILDER_CONFINE_OK: <reason>` for the Edit and Write
 tools and the job's shell writes, for `builder_confined` and `git_writes_placed`; `SPEC_COMMIT_OK="<reason>"` for

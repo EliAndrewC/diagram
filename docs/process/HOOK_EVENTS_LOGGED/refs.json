@@ -127,6 +127,8 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -345,6 +347,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
+      "rule": "HOOK_EVENTS_LOGGED.event_a_line"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "HOOK_EVENTS_LOGGED.computed_write_counted"

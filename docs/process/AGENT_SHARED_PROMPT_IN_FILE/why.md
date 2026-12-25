@@ -40,6 +40,6 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
   prompt of its type and model shares the block, and it takes two prompts for identical when their first `CAP` characters are.
 - **`escape_with_reason`: for a repeat the file cannot take.** The cases met are a seeded measurement run, whose prompts must
   match, and a builder's printed brief sent again for a fix round. The reason is asked so the guard log shows which dispatches
-  repeat a block by choice; a bare token is refused as if it were absent, and so is a one-word reason. Two words as the least
-  is `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape. The code falls short of this, a fault: its pattern crosses
-  line ends, so a bare token or a one-word reason followed by more text passes.
+  repeat a block by choice; a bare token is refused as if it were absent, and so is a one-word reason. The floor
+  is `GUARD_ESCAPE_STATES_REASON`'s for every guard's escape; its `why.md` says where the code falls short of it. One fault more: the
+  pattern crosses line ends, so a bare token or a one-word reason followed by more text passes.

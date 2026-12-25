@@ -54,5 +54,5 @@ the open edit permit for `unbriefed_edits`, `COORDINATOR_EDIT_OK` for the rest; 
 
 - `edit_permit`: `COORDINATOR_EDIT_OK` in a Bash command opens Edit and Write, `SCRATCH_READ_OK` Read, for `PERMIT_SECONDS`
   (600, a GUESS);
-- `escapes_separate`: each token opens its own rules alone; a reason under two words is refused; a token on a call no rule
-  held is recorded `passed`, not `escaped`.
+- `escapes_separate`: each token opens its own rules alone; a reason short of `GUARD_ESCAPE_STATES_REASON.reason_floor` is refused; a
+  token on a call no rule held is recorded `passed`, not `escaped`.

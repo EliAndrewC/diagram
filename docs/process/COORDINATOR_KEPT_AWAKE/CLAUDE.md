@@ -67,5 +67,6 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   attached, no `make` of its own runs and the GM has written nothing for 10 minutes (GUESS); its start then says what stopped, and
   the end of that turn starts the watchdog again. No escape: the knob.
 
-**Escape**: a final-message line `LANE_WAIT_OK: <two words or more>` passes the Stop rules, recorded; over an owed dispatch, or a
+**Escape**: a final-message line `LANE_WAIT_OK: <reason>`, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, passes the Stop
+rules, recorded; over an owed dispatch, or a
 stall with neither running, only for the GM's stop or the soft cap's set-down.

@@ -9,7 +9,7 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 
 **Refused:**
 
-- `tick_held`: `make tick`, a landing's first pass or a hand-in, while a block the task answers for is owed - no `plan.md`,
+- `tick_held`: `make tick`, a hand landing's first pass or a hand-in, while a block the task answers for is owed - no `plan.md`,
   no `plan-review.json`, a block changed since its CLEAR verdict by more than a typo, or one ruled BLOCKED; a procedure task is held on its
   close-out row instead, which a hand-in does not ask;
 - `push_held`: the push to `main` and each first pass, for a feature its delta touches that has a ticked task, read at HEAD,

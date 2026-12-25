@@ -93,6 +93,10 @@
   "named_by": [
     "Makefile",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/audits/citation-trials/526-T50.md",
@@ -253,6 +257,10 @@
     },
     {
       "file": "Makefile",
+      "rule": "STATIC_RUNS_PER_TASK.third_run_refused"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
       "rule": "STATIC_RUNS_PER_TASK.third_run_refused"
     },
     {

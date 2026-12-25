@@ -8,5 +8,5 @@ Text every dispatch of an agent type shares stands in its agent file; a launch p
 - `prompts_compared`: a prompt is compared with the same session's earlier prompts of its agent type and model alone, among the
   session's last `KEEP` (30, a GUESS) that passed, each by its first `CAP` characters (65,536, a GUESS).
 - `identical_prompt_passes`: a prompt identical as a whole to an earlier one passes.
-- `escape_with_reason`: `AGENT_PREFIX_OK: <reason>` in the prompt, the reason two words or more, passes a repeated block where
-  that shape is right for the dispatch, and is recorded. It opens `repeated_block_refused` alone.
+- `escape_with_reason`: `AGENT_PREFIX_OK: <reason>` in the prompt, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, passes a
+  repeated block where that shape is right for the dispatch, and is recorded. It opens `repeated_block_refused` alone.

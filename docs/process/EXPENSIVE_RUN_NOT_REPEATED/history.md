@@ -133,3 +133,12 @@
   gates, a Rust edit restarts the streak, and a reused verdict is no gate.
 - **Rejected**: the pointer: it names the last run of any target, so a `make quick` after a green gate hides the gate.
 - **Reopens**: a gate held for another tree's, or a Rust edit after which a session is told that nothing changed.
+
+## 2026-12-25: the command named for uncovered lines (528 T93)
+
+- **Weighed**: `make static`, named here since 449 T213 as one of the cheap checks, against `make crate-checks`, since
+  `STATIC_RUNS_PER_TASK` refuses a task's third `make static` and calls it too slow to iterate with.
+- **Taken**: `make crate-checks` in `streak_refused_once`, and `full_gate_calls` points to that decision; the messages are to follow
+  (527 T90).
+- **Rejected**: `make static` kept: a session doing as this refusal says would be refused by the other.
+- **Reopens**: a session that ran `make crate-checks` after this refusal and still could not say which lines no test reaches, once.

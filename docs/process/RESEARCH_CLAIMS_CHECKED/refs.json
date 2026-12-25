@@ -206,6 +206,7 @@
     ".claude/agents/claims-triage.md",
     ".claude/agents/impl-drift.md",
     "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/CLAUDE.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
@@ -439,6 +440,10 @@
     {
       "file": "docs/guidance/research/research-doctrine/part-4.md",
       "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/CLAUDE.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.hand_in_own_claims"
     },
     {
       "file": "docs/process/claims-index.json",

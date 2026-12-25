@@ -149,6 +149,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   conflicted file's repair finishes a merge already passed or escaped, so it owes no second reason; git's own unmerged list
   says which files, and one clean held file beside them is refused as before. An archive's conflict stays `archive_merge`'s.
 - **`escapes_separate`: a carry's conflict repair states both.** The repairs after a carry are writes, a different act from the
-  carry, so each escape counts its own, and the Read permit is not the edit permit's, nor the other way. A reason is two words or
-  more, a bar set with no figure behind it. The guard log's `escaped` is a held call passed, so a token on a kept file, a `git
-  add` or the `true` that opens a permit is recorded `passed`; each held edit or Read the permit passes is an escape of its own.
+  carry, so each escape counts its own, and the Read permit is not the edit permit's, nor the other way. The floor of a
+  reason is `GUARD_ESCAPE_STATES_REASON.reason_floor`'s, two words and eight characters, a ruling and not measured. The guard log's
+  `escaped` is a held call passed, so a token on a kept file, a `git add` or the `true` that opens a permit is recorded `passed`; each
+  held edit or Read the permit passes is an escape of its own.

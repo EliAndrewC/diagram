@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "A log that several sessions add to is a directory with a file for each entry, never one shared file",
+  "summary": "A run, a bypass or a measurement is recorded as a file of its own, never as a line of a shared file",
   "triggers": [
     {
       "kind": "event",

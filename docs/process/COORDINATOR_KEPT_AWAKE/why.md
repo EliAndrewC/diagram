@@ -69,20 +69,27 @@ rule here is either one or a check that one runs. No one layer sees every case.
   that puts the session's own step off until a named task lands (`once it lands, I'll ...`, `I'm waiting on <feature> T<n>`) while
   that task is off `origin/main` and neither an open owed item nor a running `make wait-for` reads its landing. Do instead: run the
   `make owe` the block names. `make owe` refuses a landing said in words (`<feature> T<n> landed`), which nothing reads, naming the
-  condition. `LANDING_OK: <reason>`, two words or more on a line of the final message, recorded, is for a task named in passing
-  whose landing the session acts on in nothing. An ejected hand-in has not landed, though main's ancestry holds it. Its limits: a
-  wait said another way, or of a task named with no feature, is not read, and any other promise stays the owed list's and
-  `unwoken_stop`'s. A filing (`make task-add`, `file-staged`, `tick`) is the promise with nothing to wait for: it goes onto
-  `staging` beside a running check, gate or landing. `make owe` refuses one its `WHAT=` or `NOTE=` names, printing the command to
-  run now, but for a tick whose `WHEN=` is a condition, the one filing with an event to wait on. The Stop is held while the
-  coordinator's tree holds a commit whose change `staging` lacks, or an edit of a file the coordinator keeps, and no filing runs. It
-  passes a commit a filing has already held back for what its directory owes, and what a running `spec-cycle`, `spec-amend`,
+  condition. `LANDING_OK: <reason>` on a line of the final message, recorded, is for a task named in passing
+  whose landing the
+  session acts on in nothing. An ejected hand-in has not landed, though main's ancestry holds it. Its limits: a
+  wait said another way,
+  or of a task named with no feature, is not read, and any other promise stays the owed list's and
+  `unwoken_stop`'s. A filing (`make
+  task-add`, `file-staged`, `tick`) is the promise with nothing to wait for: it goes onto
+  `staging` beside a running check, gate or
+  landing. `make owe` refuses one its `WHAT=` or `NOTE=` names, printing the command to
+  run now, but for a tick whose `WHEN=` is a
+  condition, the one filing with an event to wait on. The Stop is held while the
+  coordinator's tree holds a commit whose change
+  `staging` lacks, or an edit of a file the coordinator keeps, and no filing runs. It
+  passes a commit a filing has already held back for
+  what its directory owes, and what a running `spec-cycle`, `spec-amend`,
   `tier-cycle` or `verdict-apply` agent writes, its own to file: its feature's directory and the records, a verdict-apply's decision
   directories; the coordinator's work beside it is held. It reads the coordinator's tree wherever in the repository the turn ends.
-  The escapes, `make stop-pass RULE=unfiled` for this hold, each two words or more and recorded, are for a filing that truly waits,
-  as on the GM's words. Its limit: a filing put off in words alone (`file it`) is only owed.
-- **`under_way_said_held`: a session does nothing between its turns.** Whoever reads that work is under way waits for work no one is
-  doing. Any agent or task at work passes it, since the words name none to match. Its limits: only `I'm <doing> ... now` and
+  The escapes, `make stop-pass RULE=unfiled` for this hold, each recorded, are for a filing that truly waits,
+  as on the GM's words. Its limit: a filing put
+  off in words alone (`file it`) is only owed.
+- **`under_way_said_held`: a session does nothing between its turns.** Whoever reads that work is under way waits for work no one is doing. Any agent or task at work passes it, since the words name none to match. Its limits: only `I'm <doing> ... now` and
   `I'll report ... once ...` are read, never another's work or a report that waits on the GM's own act, and a stop whose payload
   lists no tasks is not judged.
 - **`watchdog_idle_wake`: a session stopped past every Stop rule is seen by nothing until the GM.** The watchdog asks, every 60 s

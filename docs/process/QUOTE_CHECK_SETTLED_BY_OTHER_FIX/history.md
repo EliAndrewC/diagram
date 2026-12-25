@@ -63,3 +63,13 @@
   also leaves owed a footnote whose link was moved by hand since its answer, and `variant_settles`
   no longer covers a mark inside a link.
 - **Reopens**: a footnote owed again for a change of its address that opens the same page, more than once in a month (a GUESS).
+
+## 2026-12-25: apart from the decision on what each check reads (528 T93)
+
+- **Weighed**: these four rules moved into `RECORD_CHECKS_OWED_BY_WORDS`, whose `answer_stands` and `own_edits_settle` also say when an
+  answer still holds, against the two kept apart. A change to what quote-check reads means weighing both.
+- **Taken**: kept apart, each card pointing to the other. That decision says what any edit leaves standing, for every check; this one
+  says what another check's fix may change inside the footnote itself, for quote-check alone.
+- **Rejected**: one decision: its card would hold 21 rules, and this decision's trigger and count, of the footnotes settled so, would
+  stand among those of every check.
+- **Reopens**: a change to one of the two that had to be undone or repeated because the other was not weighed with it, once.

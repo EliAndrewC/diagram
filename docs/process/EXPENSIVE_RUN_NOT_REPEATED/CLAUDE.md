@@ -1,12 +1,13 @@
-A full gate is not run again when nothing has changed or one has just passed; the cheap checks are never held
+A full gate is not run again when nothing has changed or one has just passed; cheaper checks are left alone
 
 The rules, held by the measure guard (`rust/guard/run_state/src/guards/measure_hooks.rs`), a session at a time:
 
 - `full_gate_calls`: what is held is a `make done` the command itself runs. `make quick`, `make rust-test`, `make static`, a
-  mention, a dry run and a gate another program starts (`make land`, the lane) never are.
+  mention, a dry run and a gate another program starts (`make land`, the lane) never are. How often `make static` runs in a task is
+  `STATIC_RUNS_PER_TASK.third_run_refused`'s.
 - `streak_refused_once`: the second `make done FULL=1` in a row is refused once (`MEASURE_BUDGET`, 1, the GM's ruling); the same
-  command again goes through. Instead: write the whole batch, `make quick` between edits, `make static` for the lines no test
-  reaches, then one gate.
+  command again goes through. Instead: write the whole batch, `make quick` between edits, `make crate-checks CRATE=` for the
+  lines no test reaches, then one gate.
 - `first_run_reminded`: the first of a streak runs, with a notice that the next will be refused and what to run instead.
 - `streak_reset`: an engine edit or a `git commit` starts the streak again; a test edit does not.
 - `green_gate_cadence`: a `make done`, `FULL=1` or not, within 3 hours (`MEASURE_CADENCE_S`, 10,800, a GUESS) of this

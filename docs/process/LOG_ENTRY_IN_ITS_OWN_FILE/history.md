@@ -18,3 +18,11 @@
 - **Reopens**: the logs moved to a database.
 - **Measurements**: what the store holds
   - `2026-12-23T17-31-51Z`: 11,470 files in six logs
+
+## Every log of several sessions, or the records alone (2026-12-25, 528 T93)
+
+- **Weighed**: the summary's "a log that several sessions add to", which the hook event log and the log of check passes both are and
+  neither follows, against the records its rules name.
+- **Taken**: the records alone. The GM's words of 2026-08-24 are of the run record.
+- **Rejected**: the two logs remade as a file for each line: what a shared file costs is the merge conflict, and they meet no merge.
+- **Reopens**: a line of either log found lost or broken by two writers at one moment, once.

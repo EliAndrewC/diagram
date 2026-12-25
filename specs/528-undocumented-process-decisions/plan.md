@@ -120,27 +120,23 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-### T93 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
 <!-- plan-archive: T17 to T59 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T44 Approach (checklist part A)
 
-1. **The goal, in the world.** Someone about to change how a task is written, or where a feature stands, reads what was chosen and why, in
-   one place the code names.
-2. **The constraints.** The spec's FR-002 to FR-006, `findings/how.md`, `docs/process/process-format.md`.
+### T93 Approach (checklist part A)
+
+1. **The goal, in the world.** Someone who reads one of two decisions on the same matter is told the same thing by both, and where the rule stands.
+2. **The constraints.** The task's line, `findings/how.md`, `docs/process/process-format.md`; a light tree, so documents alone.
 3. **Where each comes from.** G: the GM's request of 2026-12-24 (`request.md`); O: the format's rules, checked by `check process-idents`.
-4. **Do they describe the world here?** Yes: each rule was read in the code that carries it, and each reason in its source.
-5. **The order.** The files, then the citations, then the outcomes in the group's file.
-6. **The exits.** Green: `make builder-checks` and a CLEAR review. Red: what failed recorded and the task set down, a claim that it cannot
-   be done ruled through `make arbiter-ask`.
+4. **Do they describe the world here?** Yes: each disputed statement was read against both decisions' files and, where it turns on it, the code.
+5. **The order.** The pairs read, the code faults filed, the cards mended, then the outcomes in the group's file.
+6. **The exits.** Green: `make builder-checks` and the filing checklist answered. Red: what failed recorded and the task set down, a claim that
+   it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** none
 8. **The budget.** One hand-in.
-9. **Done, measured.** `check process-idents` passes, and no finding of the group is without an outcome.
+9. **Done, measured.** `check process-idents` passes, and no pair of the group is without an outcome.
 10. **Before moving a constant.** n/a: none moves.
 11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: nothing is fixed.
+12. **Before any fix.** The cause is a rule restated by hand where a pointer would do; the restated floor was searched for in every card.
 
 **Performance work?** no
 

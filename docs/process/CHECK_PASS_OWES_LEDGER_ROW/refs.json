@@ -120,6 +120,8 @@
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/TASK_USAGE_LOGGED/history.md",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -420,6 +422,10 @@
     {
       "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/CLAUDE.md",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts"
+    },
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.return_logged"
     },
     {
       "file": "docs/process/audits/filing-ledger-wait.md",

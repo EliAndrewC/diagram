@@ -14,4 +14,5 @@ A footnote is not quote-checked again after another check's fix that left its li
 
 No rule has an escape. A footnote left owed is checked: `make check-bundle Q=<NNNN> FOR=quote-check NOTES=<k>`. A fix of
 quote-check's own finding owes its confirming pass; one that keeps failing is
-`docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/`, `quote_fix_held`.
+`docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/`, `quote_fix_held`. What any other edit leaves answered:
+`docs/process/RECORD_CHECKS_OWED_BY_WORDS/`, `answer_stands`.

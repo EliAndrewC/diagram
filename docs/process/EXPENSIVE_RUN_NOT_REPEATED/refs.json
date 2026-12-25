@@ -97,6 +97,7 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/STATIC_RUNS_PER_TASK/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -222,6 +223,14 @@
       "name": "503 T43"
     },
     {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "527 T90"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "528 T93"
+    },
+    {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
       "name": "rust/guard/run_state/src/guards/measure_hooks.rs"
     },
@@ -252,6 +261,10 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
       "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
+      "name": "docs/process/STATIC_RUNS_PER_TASK"
     }
   ],
   "rules": [

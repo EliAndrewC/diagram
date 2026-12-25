@@ -41,6 +41,7 @@ seen to repeat; no source weighs the others.
 - `source-reader`: the pages and passages. A note re-worded in English is not read again, nor one that gained only passages the reader
   itself quoted, on pages it had read, once `quote-check` has answered it.
 - `quote-check`: the note and the sentences carrying its mark. Another sentence of the block may change.
+  Of the note's own words, another check's fix may change those `QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim` leaves out.
 
 **`rerun_wording_held`** - A re-run's new wording finding is on text an earlier answer let stand, and applying it in the middle of a landing
 owes the checks after it again. A fact found wrong is wrong whenever it is found, so it applies. It covers a pop-up's units and a
