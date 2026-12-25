@@ -3,14 +3,15 @@
 - **Weighed**: a checklist kept in the guidance, or one `make tick` asks for. The rule stood in the root `CLAUDE.md` already and was
   asked too late (`specs/385-approach-checklist/request.md`).
 - **Taken**: `answered_before_tick`, `trigger_answered` and `trigger_owes`, in 385 D8 and 385 D9, for a plan that opted in.
-- **Rejected**: a part B for a first review, a figure's label or a seed that already failed: it would fire on correct work (385 D9).
+- **Rejected**: a part B for a seed that already failed, and the Approach answered again for a first review or a figure's label: each
+  would fire on correct work (385 D9).
 - **Reopens**: a task ticked on answers its landing shows were never asked in earnest.
 
 ## 2026-10-18: a stamp is read to the minute, and never ahead of the clock (385 T27, 385 T50, 385 T54)
 
 - **Weighed**: comparing the stamp whole, or to the minute; and whether the clock bounds it.
 - **Taken**: the minute, in `trigger_answered`: the tick refused two tasks whose heading was the very one it had asked for (385 T27).
-  `stamp_not_ahead`: two part Bs were stamped 9 and 4 minutes ahead, and only an eye caught them (385 T50).
+  `stamp_not_ahead`: a part B stamped in the future is refused, the round arbiter's fix (385 T50, 385 D67).
 - **Taken**: in `every_task_in_flight`, the mark of a ticked task names no active task, so what is owed falls on one with work left
   (385 T54).
 - **Reopens**: a heading written as asked and refused.
@@ -19,17 +20,24 @@
 
 - **Weighed**: each plan opting in, a plan naming its own list, or one list for all.
 - **Taken**: `one_checklist` (385 D157), for `why.md`'s reasons.
-- **Rejected**: the opt-in line: a step to remember.
-- **Rejected**: a line naming another file: a thin one would pass.
+- **Rejected**: the opt-in line, and a line naming another file: 385 D157 and 385 T11 record the choice without a reason.
 - **Reopens**: a kind of task none of the questions fits.
 
 ## 2026-10-21: every task in flight, and a set-down that waits (405 amendment 8)
 
-- **Weighed**: how a session came to set a task down for the GM to see when the checklist's own answer, more room within the
-  research, was open to it.
+- **Weighed**: a set-down free while a part B is owed, or held until the round arbiter rules; and a trigger charged to the task
+  started last, or to every open task started since the feature's last tick.
 - **Taken**: `set_down_waits_ruling` and `every_task_in_flight`, both approved by the GM in 405 amendment 8.
 - **Rejected**: always adding space when something fails: farms would end a mile apart (405 amendment 8).
 - **Reopens**: a set-down the arbiter's ruling did not improve on.
+
+## 2026-10-31: `make decide` refuses too (444 T20)
+
+- **Weighed**: the refusal at the tick alone, or at `make decide` as well, before it prints the review it owes.
+- **Taken**: both, in `answered_before_tick` (444 T20).
+- **Rejected**: the tick alone: T19 took four landing rounds, one refusal each, part A's stamp and the plan review among them
+  (444 T20).
+- **Reopens**: a section reviewed, then refused at its tick for an Approach that was short when it was reviewed.
 
 ## 2026-11-19: an item asked where written (449 T196)
 
@@ -41,8 +49,9 @@
 ## 2026-11-22 and 11-26: where the answers are another section's (451 T141, 451 T307)
 
 - **Weighed**: an Approach of its own for each small task, against one for the section that holds them.
-- **Taken**: in `answered_before_tick`, one block for a bundle (451 T141); in `where_section_owed`, none for a task a
-  `Built here:` line names (451 T307).
+- **Taken**: in `answered_before_tick`, one block for a bundle (451 T141).
+- **Rejected**: none for a task a `Built here:` line names. The code has it from 451 T307's builder (its plan section's part 2, D5), and
+  no ruling was found behind it, so `where_section_owed` stands as decided and the fault is filed as 527 T71.
 - **Reopens**: a task landed inside another's section whose own constraint nobody asked about.
 
 ## 2026-11-26: a part B stands with its task (451 T419)
@@ -56,7 +65,8 @@
 
 - **Weighed**: the record of what is owed kept a tree or for the repository; and a red gate's part B a task, for the tasks whose
   files the red names, or one for the batch.
-- **Taken**: the repository's, in `trigger_answered`: a tree's own was dropped when its work was carried (451 T442).
+- **Taken**: the repository's, in `trigger_answered`: the file stood in the tree's own git directory, and the
+  task was to decide between the tree's and the common one (451 T442).
 - **Taken**: `one_section_a_gate`, read from the archive too (451 T472).
 - **Rejected**: only the tasks whose files the red names: the run log holds none (451 T472's plan section).
 - **Reopens**: a gate's record that names the files of a failure.
@@ -74,18 +84,22 @@
 - **Taken**: the landing's, in `one_section_a_gate`: a waiting task of 462 had been charged for 461's gate (461 T84).
 - **Taken**: `misfiled_withdrawn` (461 T87), a recorded command.
 - **Rejected**: dropping the row by hand, which leaves no reason; and withdrawing one whose ruling stands (461 T87).
-- **Reopens**: a second misfiled charge.
+- **Reopens**: misfiled charges withdrawn for more than 2 of the last 100 landed tasks (2%, a GUESS).
 
 ## 2026-11-28: not asked where no section is written (461 T171, 461 T173)
 
 - **Weighed**: a plan section and its review from each builder, or the builder's list of decisions read by one batched review.
-- **Taken**: in `where_section_owed`, a task briefed past review-tier `builder` owes no section, so no Approach.
+- **Taken**: in `where_section_owed`, a task briefed past review-tier `builder` owes no section, so no Approach
+  (461 FR-012 as amended 2026-11-28, the GM).
+- **Rejected**: a part a trigger owes let go with it. The amendment says nothing of one, so `trigger_answered` holds at every tier; the
+  code does not ask it there, a fault filed as 527 T71.
 - **Reopens**: work past that tier that resists for hours with nobody asked where its constraints came from.
 
 ## 2026-12-12: nor where a procedure stands in the plan review's place (485 T04)
 
 - **Weighed**: the default opening for every kind of task, or a procedure's own (`specs/485-task-procedures-by-kind/spec.md`).
-- **Taken**: in `where_section_owed`, such a task is held on its close-out row.
+- **Taken**: in `where_section_owed`, such a task is held on its close-out row (485 spec US1 scenario 4 and 485 FR-004, the session's
+  design under the GM's approval).
 - **Reopens**: a procedure task whose close-out misses what an Approach would have asked.
 
 ## 2026-12-24: converted to the present format (526 T52)
@@ -93,7 +107,9 @@
 - **Weighed**: whether the hold on a set-down is this decision's. The old text gave it to the set-down guard's row, and neither
   `FEATURE_RUN_UNATTENDED` nor `SESSION_SET_DOWN_CHECKED` takes it.
 - **Taken**: it is, as `set_down_waits_ruling`: what it holds on is a part B this decision owes.
-- **Reopens**: a trigger owes a part to a task past review-tier `builder`. The last owing is of 2026-11-29.
+- **Taken**: the text stands where the code does less than was decided, in `trigger_answered` and `where_section_owed`, and the code is to
+  follow, filed as 527 T71.
+- **Reopens**: a set-down held for a part B that another decision turns out to owe.
 - **Measurements**: what was owed and what was written.
   - `2026-12-24T20-41-49Z`: 318 owings ever, 165 of them by red gates, the last on 2026-11-29; 198 part B headings and 5,544 Approach headings in
     `specs/`; one owing withdrawn.
@@ -125,3 +141,17 @@
 - **Rejected**: a question of its own in `docs/process/map-work-checklist.md`: item 3 of the approach checklist asks it already of
   every constraint.
 - **Reopens**: work is undone because the property it was built on turns out to be one nobody decided.
+
+## Where the code and the text disagreed at the close-out (526 T52, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `redecided_tasks` in `record.rs` (527 T68): the pattern `^#{2,4}\s+([ST]\d+[a-z]?)\s+Decisions\b` takes a heading of one task only, so a bundle's `### T1, T2 Decisions` block changed after its CLEAR and reviewed again owes no task its Approach.
+- **Taken**: the text stands, decided before the conversion ("a task's Decisions block re-reviewed after a CLEAR and changed by more than a typo"), and the code is to follow, filed as 527 T68.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: make tick ticks each task of a bundle whose decisions changed after CLEAR on the Approach written for the old ones.
+- **Reopens**: bundles whose shared Decisions block was rewritten after its CLEAR are found, each time, to have an Approach that still answers for every member unchanged (527 T68).
+
+## Where the code and the text disagreed at the close-out (526 T52, drift run 2)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `The development workflow of the root CLAUDE.md, in full` in `part-3.md` (527 T76): "T`<n>` is judged by the host's plan gate and its current CLEAR verdict, not an Approach block of its own" makes a third exception to where_section_owed's two. `refusal` in `refusal.rs` (527 T77): a task with a host is asked for no Approach, and the plan gate asked of the host does not ask that the host's Approach answers for it, a third exception where where_section_owed has two. `refusal` in `refusal.rs` (527 T77): `later`, true where the brief's tier is not `at_builder()`, rightly drops part A but also skips `approach_refusal` whole, so a part B charged by a trigger is not asked past tier builder. `refusal` in `refusal.rs` (527 T77): this match is where both faults of lines 492 and 498 take effect: `Some(h) => inside_refusal(..)` asks a built-inside task for no Approach.
+- **Taken**: the text stands, decided before the conversion ("answers every item of its part A for each task before that task is ticked"; "the tick refuses until a block of that part stamped at or after it answers every item. No escape"; "`make tick` refuses a task whose block is missing or short" and "the tick refuses until a block of that part stamped at or after it answers every item"), and the code is to follow, filed as 527 T76, 527 T77.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a reader following this text ticks a task built inside another's section though no Approach answered for it; a wrong write passes: make tick ticks a `Built here:` task whose constraints no Approach block answered; a wrong write passes: make tick ticks a task past tier builder with its part B still in approach-owed.json; `Some(h) => inside_refusal(..)` asks a built-inside task for no Approach, and `None if later || procedure => String::new()` drops an owed part B with part A.
+- **Reopens**: hosts' reviews are found to have questioned every constraint of each `Built here:` task, though the host's Approach never named that task (527 T76); tasks built inside a host's section are found, case after case, to rest on no constraint that the host's own Approach had not already traced (527 T77); part B answers written past tier builder after an `hour:` or `red-gate@` ruling are found to change no approach that the tier's batched review had not already changed (527 T77); tasks ticked through these arms with a part B owed, or no Approach naming them, are found never to have needed rework for a constraint nobody had traced (527 T77).

@@ -6,21 +6,23 @@ A task's approach is answered in its plan before its tick, and again after a tri
   decided is ours, free to move, and is never given to the GM as a finding.
 - `map_work_questioned`: work on a map answers, in the same plan section, the questions of its occasion in
   `docs/process/map-work-checklist.md` too, a line each. No tool asks them, so nothing is refused.
-- `where_section_owed`: they are asked of a task that owes a plan section of its own. A build half's hand-in leaves them to its closing half.
+- `where_section_owed`: every task answers them, but one briefed past review-tier `builder` and one whose procedure replaces the plan
+  review.
 
 **Refused**, by `make tick` and `make decide`:
 
 - `answered_before_tick`: a task with no `### T<n> Approach` block, or one that leaves a numbered item of part A unanswered. A bundle's
   block answers for each task its heading lists.
 - `asked_where_written`: an item the checklist marks `(asked where written)`, only where the block writes its number and leaves it empty.
-- `trigger_answered`: a task that owes a part after a trigger, until a block stamped at or after it, to the minute, answers every item.
+- `trigger_answered`: a task that owes a part after a trigger, until a block stamped at or after it answers every item.
 - `stamp_not_ahead`: a block stamped later than the clock; `make plan-delta` refuses it too.
-- `beside_its_task`: a part B that stands apart from its task's other sections; `make decide` alone.
+- `beside_its_task`: a `### T<n> part B` section that stands apart from its task's other sections; `make decide` alone.
 
 **Owed**:
 
 - `trigger_owes`: a round arbiter's ruling on an `hour:` or `red-gate@` trigger, or a cohort seed that fails and passed at its baseline
   on main, owes part B. A Decisions block reviewed again after a CLEAR, changed by more than a typo, owes the Approach answered again.
+  The checklist's part B names further triggers; no tool charges them.
 - `every_task_in_flight`: an `hour:` ruling or a seed charges the active task and each open one started since the feature's last tick.
 - `one_section_a_gate`: a red gate's ruling owes one part B for all it charges: the open tasks of the landing it names, or, naming none,
   those in flight.
