@@ -11,7 +11,7 @@ The notices were boards about a foot high, hung high, even in two tiers, so they
 reconstructed board at Kanagawa stands on a stone base inside a fence, under a roof against wind and rain, and a
 board's site was closed in by a palisade, a stone wall or a bank of turf.
 
-The frames measured at two post towns on the Tokaido stood about 10 to 11 ft high, 16 to 18 ft along the road and 5 to
+Frames at two post towns on the Tokaido stood about 10 to 11 ft high, 16 to 18 ft along the road and 5 to
 6 ft deep. How big a village's or an office's board was is not recorded.
 
 Guesses:
