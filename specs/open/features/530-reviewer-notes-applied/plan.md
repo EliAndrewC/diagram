@@ -50,9 +50,11 @@ RN-233` on the question's **From** line. The many `RN-` numbers that stand there
 
 ### D5 - How a sorter works
 
-- **Newest rules**: before placing a note, look for its subject in the headings of the later notes (`grep '^## '` over the parts, 8 KB).
-- **Done already?** Look in the 244 decisions' summaries (25 KB, `jq -r .summary docs/process/*/ident.json`) and the question lists, then open
-  the rule or tool that seems to answer. In doubt between two of these states, take the lesser.
+- **Newest rules**: before placing a note, look for its subject in the headings of the later notes (`grep '^## '` over the parts:
+  8 KB, observed 2026-12-25, method: that `grep` piped to `wc -c`).
+- **Done already?** Look in the 244 decisions' summaries (`jq -r .summary docs/process/*/ident.json`: 25 KB, observed 2026-12-25, method:
+  that `jq` piped to `wc`) and the question lists, then open the rule or tool that seems to answer. In doubt between two of
+  these states, take the lesser.
 - **528's**: its `findings/*.jsonl` give the `<IDENT>.<rule>` each finding became. Such a note is addressed, that rule its evidence; an open task
   of 528 makes it `waits`. **529's**: `waits`, on the requirement of its spec that holds the note.
 - **What answers it?** Where a note raises a concern and names no form, the sorter picks the smallest that meets it: a word changed before a
@@ -65,7 +67,7 @@ Notes that name a file in common in `touches`, or are linked through a third, go
 together up to about 8 notes (GUESS). A missing pointer goes with the batch that holds its file; the files that need nothing else make batches
 of about 30 (GUESS). A builder marks its notes with D1's command as it hands in.
 
-## The overhaul's ten questions
+## The overhaul's questions
 
 **Design**, answered here:
 
@@ -113,11 +115,11 @@ Sizes: the notes and his words behind their pointers (F503's rulings, requests),
 
 **What a batch should take** (GUESS): 85,000 tokens read (24,000 of notes; 14,000 of summaries, headings and this feature's files; 47,000 of
 evidence, two decisions and a few greps a note) and 25,000 written (800 a note, thinking included). That is 3 minutes of writing and about 5
-for some 60 calls, since a builder's one call may print 8,000 bytes of files: **8 to 12 minutes** before the hand-in.
+for some 60 calls, since a builder's one call may print 8,000 bytes of files: **8 to 12 minutes** before the hand-in (GUESS).
 
 They run at once, as places come free; T01 goes first. Its hand-in gives its minutes, tokens and calls beside this. **If it takes over twice
-the time, or passes 170,000 tokens in context, each batch not yet begun is halved**, the second half a task of its own. If the time went on
-evidence, D5 is changed first. Batches under way finish as they are.
+the time, or passes 170,000 tokens in context, each batch not yet begun is halved** (both bars GUESS), the second half a task of its own.
+If the time went on evidence, D5 is changed first. Batches under way finish as they are.
 
 ## Tasks
 
