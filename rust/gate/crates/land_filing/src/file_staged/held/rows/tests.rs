@@ -67,7 +67,7 @@ fn a_tick_with_no_plan_review_is_held_and_a_withdrawal_is_not() {
     assert_eq!(held(&root, &tip, &to).unwrap(), []);
     let ticked = on(&root, &[(&tasks, &line)]);
     let said = why(&root, &tip, &ticked);
-    let gate = "the plan gate refuses it: no plan-review.json";
+    let gate = "the plan gate refuses it: no plan review recorded";
     assert!(said.starts_with(gate), "{said}");
     // the feature stands refused there: the next filing in it brings nothing
     let next = on(&root, &[(&tasks, &format!("{line}- [ ] T10 ten\n"))]);

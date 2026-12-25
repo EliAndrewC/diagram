@@ -40,12 +40,9 @@ fn close_out_again(d: &Path, task: &str) -> Option<String> {
     if l7r_gate_plan::plan::procedure_owed(d, task).is_some() {
         return None;
     }
-    // where the feature stands, whichever layout of `specs/` that is
-    let record = format!(
-        "{}/plan-review.json",
-        l7r_records::features::lookup::place_of(d).1
-    );
-    Some(format!("{task} runs a procedure that replaces the plan review: its close-out row in {record} was given to the ejected change's code, so the repair owes the procedure's close-out again - drop the row (jq 'del(.tasks.{task})' {record} > {record}.new && mv {record}.new {record}), run make builder-done again, and the session runs the close-out after the hand-in"))
+    let record = l7r_records::features::review_record::place(d);
+    let record = record.display();
+    Some(format!("{task} runs a procedure that replaces the plan review: its close-out row in {record} was given to the ejected change's code, so the repair owes the procedure's close-out again - empty the row (jq '.tasks.{task} = {{}}' {record} > {record}.new && mv {record}.new {record}), run make builder-done again, and the session runs the close-out after the hand-in"))
 }
 
 // The reason a task of `asked` owes its review again, or none; `d` is the feature's spec directory in the applied tree,

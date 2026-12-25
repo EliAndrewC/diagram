@@ -12,7 +12,7 @@ use fancy_regex::Regex;
 
 use super::history::History;
 use super::sections::{re, task_sections};
-use super::status::{section_clear, section_current, RECORD};
+use super::status::{section_clear, section_current};
 use super::template::without_stub;
 
 // Each `Built here:` line of a section ([`l7r_base::plan_text::built_here`], the form's one reading).
@@ -121,8 +121,7 @@ pub fn builds(dir: &Path, host: &str) -> Vec<String> {
 fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Host> {
     let read = |name: &str| super::once::text(&dir.join(name));
     let plan_path = dir.join("plan.md");
-    let review: serde_json::Value =
-        serde_json::from_str(&read(RECORD)).unwrap_or(serde_json::Value::Null);
+    let review: serde_json::Value = super::once::record(dir).as_ref().clone();
     let history = History::new(&plan_path, "HEAD");
     // an archived section is read without history: its text moved byte for byte, so its recorded digest still holds
     for (text, history, archived) in [
@@ -138,6 +137,7 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
             let review = if archived {
                 merged = l7r_records::features::archive::review(
                     &l7r_records::features::archive::files(dir),
+                    super::status::reviewed(dir),
                     &host,
                 );
                 &merged

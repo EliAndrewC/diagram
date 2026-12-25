@@ -107,3 +107,25 @@ fn a_spec_of_the_new_layout_is_its_feature_s() {
     let _ = super::tests::passed(o);
     assert!(super::tests::round_file(&d, "301-x").exists());
 }
+
+// Catches the cap counting the checked-in file, which no verdict is written to any more, where the feature's record stands outside git.
+#[test]
+fn the_rounds_are_counted_from_the_record_outside_git() {
+    let d = world("planoutside");
+    let dir = d.join("specs/301-x");
+    let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
+    let one = json!({ "block_reviews": [r] }).to_string();
+    std::fs::write(dir.join("plan-review.json"), one).unwrap();
+    assert_eq!(super::plan_rounds(&dir, "T14"), 1);
+    let own = l7r_records::features::review_record::path(&dir);
+    assert!(own.starts_with(d.join(".git")), "{own:?}");
+    std::fs::create_dir_all(own.parent().unwrap()).unwrap();
+    std::fs::write(&own, json!({ "block_reviews": [r, r] }).to_string()).unwrap();
+    assert_eq!(super::plan_rounds(&dir, "T14"), 2);
+    let prompt = "MODE 4: PLAN REVIEW of 1 changed block(s) of feature 301-x's plan, T14";
+    let input = json!({"session_id": "t", "cwd": d.to_string_lossy(), "transcript_path": "", "tool_input": {"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"}});
+    let active = format!("[\"{}\", \"T14\"]", dir.display());
+    let c = super::tests::ctx(&d, super::tests::NO_STALE, &active);
+    let held = verdict(&input, "Agent", &d.to_string_lossy(), &c).unwrap();
+    assert_eq!(held.rule, "plan-round-cap");
+}

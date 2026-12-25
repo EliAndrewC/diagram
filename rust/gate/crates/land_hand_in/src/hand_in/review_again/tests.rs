@@ -155,6 +155,8 @@ fn a_procedure_task_s_repair_owes_its_close_out_again_not_its_section() {
     let row = serde_json::json!({"tasks": {"T03": {"as": "procedure", "verdict": "CLEAR"}}});
     put(&root, "specs/9001-x/plan-review.json", &row.to_string());
     let why = refusal(&asked(&root, &tasks), &d, true).expect("the close-out row stands");
-    assert!(why.starts_with("T03 runs a procedure that replaces the plan review: its close-out row in specs/9001-x/plan-review.json"), "{why}");
-    assert!(why.contains("jq 'del(.tasks.T03)'"), "{why}");
+    let opens = "T03 runs a procedure that replaces the plan review: its close-out row in ";
+    assert!(why.starts_with(opens), "{why}");
+    assert!(why.contains("specs/9001-x/plan-review.json"), "{why}");
+    assert!(why.contains("jq '.tasks.T03 = {}'"), "{why}");
 }

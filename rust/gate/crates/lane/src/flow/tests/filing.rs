@@ -394,7 +394,7 @@ fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_bo
     let ticked = open.replace("[ ]", "[x]");
     let said = file(&ticked);
     assert!(
-        said.contains("the plan gate refuses it: no plan-review.json"),
+        said.contains("the plan gate refuses it: no plan review recorded"),
         "{said}"
     );
     for branch in [STAGING, DEVELOP] {

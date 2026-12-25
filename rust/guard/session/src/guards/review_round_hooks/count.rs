@@ -1,5 +1,5 @@
 // The plan round count behind `review-round-hooks`' cap on a plan review's rounds: how many MODE 4 rounds a task's plan blocks
-// have had, read from the block reviews of `plan-review.json`.
+// have had, read from the block reviews of the plan review's record (`features::review_record`).
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -17,7 +17,7 @@ static LISTED: LazyLock<Regex> =
 // What the row of an arbiter's accept is declared as (`plan::record::arbiter_accept` writes it).
 const ARBITER: &str = "round-arbiter";
 
-// `plan-review.json` as the round count reads it, `{"block_reviews": [{blocks, verdict, declared}, ...]}`. The file grows to
+// A plan review's record as the round count reads it, `{"block_reviews": [{blocks, verdict, declared}, ...]}`. The file grows to
 // megabytes, most of it decisions and tasks that no count needs, so every other key and field is skipped and never made a value.
 // The whole file is still read and checked as JSON. A file of another shape than its writer's is parsed whole, so that every
 // count stays what the whole parse would give.
@@ -98,7 +98,7 @@ impl<'de> serde::Deserialize<'de> for SlimReview {
 #[cfg(test)]
 pub(crate) fn plan_rounds(feature_dir: &Path, task: &str) -> u64 {
     rounds_in(
-        block_reviews(&feature_dir.join("plan-review.json")).as_ref(),
+        block_reviews(&l7r_records::features::review_record::place(feature_dir)).as_ref(),
         task,
         repair_of(feature_dir, task).as_deref(),
     )

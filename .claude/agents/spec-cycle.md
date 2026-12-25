@@ -146,7 +146,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    refuses a sixth dispatch and names `make arbiter-bundle`), and that ruling is the session's to ask, not yours.
    <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->
 5. **The plan review (477 T435), after FAITHFUL and before the close.** FAITHFUL judges the amendment against the request; it
-   records no plan block's verdict, and a plan block changed with no CLEAR in `plan-review.json` holds every batch carrying the
+   records no plan block's verdict, and a plan block changed with no CLEAR recorded holds every batch carrying the
    feature's ticked tasks at the landing's plan gate. Run `cd <TREE> && make plan-delta F=<FEATURE>`:
    - `plan-delta: no block of <feature>'s plan is owed a review` (a spec-only amendment, as a rule): nothing owed, on to step 6.
    - A refusal (exit 1 or 2): the cycle ends (step 7) with `plan-delta refused: <its first line>`.
@@ -155,9 +155,8 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
      standing (step 1) appended, and a `NOT RULABLE` line in its reply ending the cycle as in step 3 (the guard passes a
      MODE 4 review unrouted; never resume a round's reviewer), wait with `cd <TREE> && make wait-reply FORM=plan-review
      OUTPUT=<its output_file> REPLY=<COMMON>/l7r-spec-cycle/<FEATURE>-plan-review.md`, exit 3 run again. The reviewer records
-     its verdict itself (`make plan-verdict ... BLOCKS=1 AS=spec-fidelity`). On `CLEAR`, commit the record:
-     `git -C <TREE> commit -m "<FEATURE> <TASK>: the amendment's plan blocks reviewed, CLEAR" --
-     specs/open/features/<feature dir>/plan-review.json`, and run `make plan-delta F=<FEATURE>` again: it must say no block is owed. On
+     its verdict itself (`make plan-verdict ... BLOCKS=1 AS=spec-fidelity`). The record stands outside git, so there is
+     nothing to commit. On `CLEAR`, run `make plan-delta F=<FEATURE>` again: it must say no block is owed. On
      `BLOCKED`, a guard's refusal (the plan-round cap) or blocks still owed: the cycle ends (step 7) with `plan review <BLOCKED:
      its first decision ruled NOT LEGITIMATE | the refusal, a clause | still owed: <the blocks>>`; the session asks the next
      amendment or the arbiter.

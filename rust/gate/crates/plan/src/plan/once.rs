@@ -16,8 +16,6 @@ use std::rc::Rc;
 
 use serde_json::{json, Value};
 
-use super::status::RECORD;
-
 thread_local! {
     // The review records parsed while held, by feature directory.
     static RECORDS: RefCell<Option<HashMap<PathBuf, Rc<Value>>>> = const { RefCell::new(None) };
@@ -119,8 +117,11 @@ pub(super) fn record(dir: &Path) -> Rc<Value> {
     if let Some(have) = RECORDS.with(|h| h.borrow().as_ref().and_then(|r| r.get(dir).cloned())) {
         return have;
     }
-    let parsed =
-        Rc::new(serde_json::from_str(&text(&dir.join(RECORD))).unwrap_or_else(|_| json!({})));
+    let parsed = Rc::new(
+        super::status::reviewed(dir)
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or_else(|| json!({})),
+    );
     RECORDS.with(|h| {
         if let Some(records) = h.borrow_mut().as_mut() {
             records.insert(dir.to_owned(), Rc::clone(&parsed));

@@ -9,6 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_check_rounds::checks::reply;
 use l7r_records::features::lookup::PATTERN;
+use l7r_records::features::review_record;
 use serde_json::{json, Map, Value};
 
 use super::marks::mark_rounds;
@@ -44,7 +45,7 @@ fn object(path: &Path) -> Map<String, Value> {
 
 // The rounds `task`'s plan section has had in feature directory `d` ([`crate::plan::rounds_of`]).
 pub fn task_rounds(d: &Path, task: &str) -> Vec<Value> {
-    let review = Value::Object(object(&d.join("plan-review.json")));
+    let review = Value::Object(object(&review_record::place(d)));
     let rounds = crate::plan::rounds_of(&review, task);
     rounds.into_iter().cloned().collect()
 }
@@ -52,7 +53,7 @@ pub fn task_rounds(d: &Path, task: &str) -> Vec<Value> {
 // An ask about a plan review carries that review's rounds: (lines, the plan's path). A plan round's trigger names its `task`, whose
 // rounds alone are listed, since the newest round of the plan may be another task's.
 pub fn plan_rounds(d: &Path, task: Option<&str>) -> (Vec<String>, PathBuf) {
-    let mut review = object(&d.join("plan-review.json"));
+    let mut review = object(&review_record::place(d));
     if let Some(t) = task {
         review.insert("block_reviews".to_owned(), json!(task_rounds(d, t)));
     }
@@ -66,9 +67,7 @@ pub fn plan_rounds(d: &Path, task: Option<&str>) -> (Vec<String>, PathBuf) {
     let plan = d.join("plan.md");
     let Some(last) = rounds.last() else {
         return (
-            vec![
-                "## The plan review's rounds\n\n- (none recorded in plan-review.json)\n".to_owned(),
-            ],
+            vec!["## The plan review's rounds\n\n- (none recorded)\n".to_owned()],
             plan,
         );
     };

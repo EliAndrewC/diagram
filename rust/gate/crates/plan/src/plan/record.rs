@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_hooks::guards::house_style_hooks::americanize_json;
+use l7r_records::features::review_record;
 use serde_json::{json, Map, Value};
 
 use super::approach::{checklist, owe};
@@ -13,10 +14,8 @@ use super::history::{keep, History};
 use super::sections::{
     block_digest, blocks, digest, heading_text, leading_task, re, task_sections, typo_only, TASK_ID,
 };
-use super::status::{
-    block_status, reviewed_blocks, text_of, unwritten, written_only, RECORD, REMOVED,
-};
-use super::{pretty, today};
+use super::status::{block_status, reviewed_blocks, text_of, unwritten, written_only, REMOVED};
+use super::today;
 
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 const REVIEWER: &str = "spec-fidelity";
@@ -90,10 +89,6 @@ fn house_style(decisions: Option<&Value>) -> Option<Vec<Value>> {
     )
 }
 
-fn read_json(path: &Path) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_default()).unwrap_or(json!({}))
-}
-
 fn feature_name(spec_dir: &Path) -> String {
     spec_dir
         .file_name()
@@ -133,13 +128,20 @@ pub(super) fn slim_record(review: &Value) -> Value {
     Value::Object(out)
 }
 
-fn starting_record(spec_dir: &Path) -> Value {
-    let path = spec_dir.join(RECORD);
-    if path.is_file() {
-        slim_record(&read_json(&path))
-    } else {
-        json!({"feature": feature_name(spec_dir)})
-    }
+// The feature's record as it stands, and the one a verdict is written into.
+fn starting_record(spec_dir: &Path) -> (Value, Value) {
+    review_record::value(spec_dir).map_or_else(
+        || (json!({}), json!({"feature": feature_name(spec_dir)})),
+        |was| {
+            let out = slim_record(&was);
+            (was, out)
+        },
+    )
+}
+
+// What `out` changes of `was` written into the feature's record, outside git ([`review_record::store`]).
+fn store(spec_dir: &Path, was: &Value, out: &Value) -> Result<(), Stop> {
+    review_record::store(spec_dir, was, out).or_else(refused)
 }
 
 // A decision preflight's verdict on one task's section, kept under `tasks.<id>`.
@@ -190,7 +192,7 @@ pub(super) fn record_task(
     };
     let verdict = derive_verdict(&decisions)?;
     let day = when.map_or_else(today, str::to_owned);
-    let mut out = starting_record(spec_dir);
+    let (was, mut out) = starting_record(spec_dir);
     let entry = json!({"section_sha256": sha, "reviewed": day, "declared": declared, "decisions": decisions, "verdict": verdict});
     let inside: Map<String, Value> = blocks(&plan)
         .into_iter()
@@ -219,7 +221,7 @@ pub(super) fn record_task(
             }
         }
     });
-    let _ = std::fs::write(spec_dir.join(RECORD), pretty(&out));
+    store(spec_dir, &was, &out)?;
     // the section's text is kept, committed or not, so that the next round's bundle can show it as it was judged
     keep(
         &spec_dir.join("plan.md"),
@@ -268,12 +270,7 @@ pub(super) fn record(
             said.as_str().unwrap_or("")
         ));
     }
-    let path = spec_dir.join(RECORD);
-    let earlier = if path.is_file() {
-        read_json(&path)
-    } else {
-        json!({})
-    };
+    let earlier = review_record::value(spec_dir).unwrap_or(json!({}));
     let kept = slim_record(&json!({"tasks": earlier.get("tasks").cloned().unwrap_or(json!({}))}));
     let day = when.map_or_else(today, str::to_owned);
     let text = String::from_utf8_lossy(&bytes);
@@ -298,7 +295,7 @@ pub(super) fn record(
     out.insert("decisions".to_owned(), Value::Array(decisions));
     out.insert("verdict".to_owned(), Value::from(verdict));
     let out = Value::Object(out);
-    let _ = std::fs::write(path, pretty(&out));
+    store(spec_dir, &earlier, &out)?;
     Ok(out)
 }
 
@@ -424,7 +421,7 @@ pub(super) fn record_blocks(
         return refused("decisions must be a list (empty when the blocks decide nothing)");
     };
     let verdict = derive_verdict(&decisions)?;
-    let mut out = starting_record(spec_dir);
+    let (was, mut out) = starting_record(spec_dir);
     let day = when.map_or_else(today, str::to_owned);
     let redecided = redecided_tasks(&plan, out.get("blocks").unwrap_or(&json!({})), named);
     let map = out
@@ -464,7 +461,7 @@ pub(super) fn record_blocks(
         .map(|(_, b, _)| (block_digest(b), b.clone()))
         .collect();
     keep(&plan, &pairs);
-    let _ = std::fs::write(spec_dir.join(RECORD), pretty(&out));
+    store(spec_dir, &was, &out)?;
     let root = &l7r_records::features::lookup::place_of(spec_dir).0;
     let owed: Vec<String> = if checklist(root).is_some() {
         redecided
@@ -733,7 +730,7 @@ pub(super) fn arbiter_accept(
     let spans: Vec<(usize, usize)> = tasks.iter().flat_map(|t| section_spans(&text, t)).collect();
     let asked =
         |at: usize, len: usize| whole || spans.iter().any(|(lo, hi)| *lo <= at && at + len <= *hi);
-    let mut out = starting_record(spec_dir);
+    let (was, mut out) = starting_record(spec_dir);
     let (owed_keys, blocked) = block_status(&out, &text, &BTreeSet::new(), None, "");
     let (owed_keys, blocked) = (
         written_only(owed_keys, &text, &BTreeSet::new()),
@@ -790,7 +787,7 @@ pub(super) fn arbiter_accept(
         .unwrap_or_else(|| unreachable!("a list"))
         .push(row);
     write_task_verdicts(map, &tasks, &text, &decision, &day);
-    let _ = std::fs::write(spec_dir.join(RECORD), pretty(&out));
+    store(spec_dir, &was, &out)?;
     Ok(Accepted {
         blocks: sorted,
         tasks,

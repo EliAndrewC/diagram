@@ -127,9 +127,10 @@ fn a_bundle_s_one_verdict_is_each_task_s() {
         &["record-task", "375", "T05", &src, "--as", "spec-fidelity"],
     );
     assert_eq!(recorded.code, 0, "{}", recorded.stderr);
-    let review: Value =
-        serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap())
-            .unwrap();
+    let review: Value = serde_json::from_str(
+        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+    )
+    .unwrap();
     for t in ["T05", "T06", "T07"] {
         let verdict = review["tasks"][t]["verdict"]
             .as_str()

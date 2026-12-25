@@ -226,7 +226,7 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
         return Some(why);
     }
     if reviewed(read, task) {
-        return Some(format!("{task}'s plan section carries a review verdict ({name}/plan-review.json): a reviewed task is no withdrawal but a landing - make land F={number} T={task}"));
+        return Some(format!("{task}'s plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F={number} T={task}"));
     }
     if filled(read, task) {
         return Some(format!("{task}'s plan section has been filled in ({name}/plan.md): it is no withdrawal but a landing - make land F={number} T={task} - or empty the section back to its template first"));
@@ -314,10 +314,7 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
         // the whole open tasks, those in a rolled-over part too, where such a box is ticked
         tasks: crate::open_tasks::whole(d)?,
         done: archive::done_text(d)?,
-        review: std::fs::read_to_string(d.join("plan-review.json"))
-            .ok()
-            .and_then(|t| serde_json::from_str(&t).ok())
-            .unwrap_or(Value::Null),
+        review: l7r_records::features::review_record::value(d).unwrap_or(Value::Null),
         marks: started(&common),
         pool: builder_pool::read(&common),
         root: root.to_path_buf(),

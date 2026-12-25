@@ -37,15 +37,9 @@ pub const PLAN_DONE: &str = "plan-done.md";
 pub const TASKS_DONE: &str = "tasks-done.md";
 // The records cut into parts.
 pub const RECORDS: [&str; 2] = [PLAN_DONE, TASKS_DONE];
-// The plan review record: its closed tasks' entries cut into JSON parts under `archive/plan-review/` by the plan crate's split,
-// its live entries left flat in the file's own format, so that its writers, its merge driver and the gate read one file of one
-// form.
+// The plan review's archived parts, under `archive/plan-review/`: closed tasks' entries cut out of the checked-in record while there was one.
+// Read and never added to: the record stands outside git ([`super::review_record`]).
 pub const REVIEW: &str = "plan-review.json";
-// A plan review JSON part's most bytes ([`REVIEW`], cut by the plan crate's split), except that a single group larger than it
-// stands in a part alone. 64 KiB is a guess: about 16,000 tokens at 4 bytes a token, under the Read tool's cap for one call.
-// PROCESS: PLAN_READ_BY_SECTION.review_cut
-pub const BOUND: usize = 65_536;
-
 // A Markdown part's most bytes, its header line counted: the md-size bar (`l7r-gate check md-size`'s `CAP`), which
 // `docs/settings/md-rolling.jsonl` holds every part and flat record to (`rolls` true).
 // PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
@@ -145,19 +139,19 @@ pub fn task_text(read: Read, record: &str, task: &str) -> String {
     joined(read, &strings(&index(read)["tasks"][record][task]), record)
 }
 
-// `task`'s plan review entries as one record of the flat file's shape: the parts the index names for it, then the flat (live)
-// record, a later text's entry over an earlier's and the rounds in that order. It is for a reader of a closed task's verdict,
-// such as that of an archived task with a `Built here:` line, or a late ledger row; the gate and the writers read the flat
+// `task`'s plan review entries as one record of the flat file's shape: the parts the index names for it, then `live`, the
+// feature's record, a later text's entry over an earlier's and the rounds in that order. It is for a reader of a closed task's verdict,
+// such as that of an archived task with a `Built here:` line, or a late ledger row; the gate and the writers read the
 // record alone.
 // PROCESS: PLAN_READ_BY_SECTION.part_by_index
 #[must_use]
-pub fn review(read: Read, task: &str) -> Value {
+pub fn review(read: Read, live: Option<String>, task: &str) -> Value {
     let mut out = json!({"blocks": {}, "tasks": {}, "block_reviews": []});
     let parts = strings(&index(read)["tasks"][REVIEW][task]);
     for text in parts
         .iter()
         .filter_map(|p| read(&format!("{DIR}/{p}")))
-        .chain(read(REVIEW))
+        .chain(live)
     {
         let Ok(Value::Object(v)) = serde_json::from_str::<Value>(&text) else {
             continue;
@@ -472,22 +466,6 @@ pub fn take_out(d: &Path, record: &str, name: &str, id: &str) -> Result<bool, St
         .into_owned();
     write_index(d, &feature, &index)?;
     Ok(gone)
-}
-
-// Add the plan review's closed entries as parts of [`REVIEW`]: each part (its lowest id, its highest, the ids it holds, its
-// JSON text) written after any existing ones, with the index and the note. The caller rewrites the flat record after them, so a
-// failure between leaves an entry in both places, never in neither. The parts written, feature-relative.
-//
-// # Errors
-// A file that cannot be written.
-pub fn add_review(d: &Path, cut: Vec<Part>) -> Result<Vec<String>, String> {
-    let mut index = index(&files(d));
-    let feature = d
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
-    place(d, &mut index, &feature, REVIEW, cut)
 }
 
 // An I/O result with its path named in the error.

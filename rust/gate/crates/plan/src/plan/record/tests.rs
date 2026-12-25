@@ -12,7 +12,10 @@ use super::{
 use crate::checks::scratch;
 
 fn read(dir: &std::path::Path) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap()).unwrap()
+    serde_json::from_str(
+        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+    )
+    .unwrap()
 }
 
 fn refusal<T: std::fmt::Debug>(got: Result<T, Stop>) -> String {
@@ -91,7 +94,7 @@ fn recording_declines_without_the_reviewer_and_refuses_what_it_cannot_trust() {
         None
     ))
     .contains("no plan.md"));
-    assert!(!dir.join("plan-review.json").exists());
+    assert!(!l7r_records::features::review_record::place(&dir).exists());
     let out = record(
         &dir,
         &json!({"plan_sha256": digest(PLAN.as_bytes()), "decisions": [narrow_bad()]}),
@@ -309,7 +312,8 @@ fn a_recorded_verdict_is_written_in_the_house_style_its_id_and_straight_quotes_t
         Some("2026-11-20"),
     )
     .unwrap();
-    let written = std::fs::read_to_string(dir.join("plan-review.json")).unwrap();
+    let written =
+        std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap();
     let got = &read(&dir)["decisions"][0];
     assert_eq!(got["id"], "D9r residual: the old behavior - kept");
     assert_eq!(

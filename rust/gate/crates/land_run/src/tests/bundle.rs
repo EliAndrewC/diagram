@@ -85,8 +85,6 @@ fn a_three_task_bundle_starts_decides_and_lands_as_one() {
     let open = std::fs::read_to_string(root.join("specs/449-x/tasks.md")).unwrap();
     assert!(open.contains("- [ ] T2 two"), "{open}");
     decides_as_one(&root);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the bundle's verdict"]);
     // LAND: the three landed by one landing, pushed to the scratch origin - none ticked, since a box ticks in its hand-in
     fx.land.said = Some(std::cell::RefCell::default());
     let landed = fx

@@ -23,10 +23,10 @@ use l7r_records::features::lookup::{self, At, Folder, Which};
 use l7r_records::features::numbered::{self, Kind};
 use l7r_records::features::task_turned::{lists, turned, Listed};
 use l7r_records::features::tasks::{done_text, id_key, line_id};
-use l7r_records::features::{moved, shelf, state, task_file, task_view, work_type};
+use l7r_records::features::{moved, review_record, shelf, state, task_file, task_view, work_type};
 use serde_json::{json, Value};
 
-use super::{block_sha, held, is_of, json_at, number, queue_entries, Settings, MAP};
+use super::{block_sha, held, is_of, number, queue_entries, Settings, MAP};
 use crate::tick::repo_root;
 use crate::{now_secs, reply, utc_text, write_file, Reply};
 
@@ -369,8 +369,10 @@ fn filed(
 // The review record of `d`, whose plan was `was`: each section's and each block's review that was of the old text is of the new, and one
 // that was not keeps its digest, and so stays stale.
 fn reviewed(d: &Path, was: &str) -> Result<(), String> {
-    let path = d.join("plan-review.json");
-    let mut rec = json_at(&path, Value::Null);
+    let Some(before) = review_record::value(d) else {
+        return Ok(());
+    };
+    let mut rec = before.clone();
     let now = plan_parts::full(d);
     let of = |plan: &str| -> BTreeMap<String, String> {
         let all = blocks(plan).into_iter();
@@ -391,10 +393,7 @@ fn reviewed(d: &Path, was: &str) -> Result<(), String> {
     let (old, new) = (task_sections(was), task_sections(&now));
     again("tasks", "section_sha256", old, new, hex);
     again("blocks", "sha256", of(was), of(&now), block_sha);
-    if rec.is_null() {
-        return Ok(());
-    }
-    write_file(&path, format!("{rec:#}\n").as_bytes())
+    review_record::store(d, &before, &rec)
 }
 
 // The ids of the open tasks of the feature at `d`, as its lists and its tasks' own files have them.

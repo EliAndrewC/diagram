@@ -85,7 +85,7 @@ fn a_tick_or_a_changed_section_of_an_unreviewed_feature_still_asks_its_review() 
         assert_eq!(owed, MISSING);
         let why = told[0].1.clone().unwrap_or_default();
         assert!(
-            told.len() == 1 && why.contains("no plan-review.json"),
+            told.len() == 1 && why.contains("no plan review recorded"),
             "{told:?}"
         );
     };
@@ -105,12 +105,16 @@ fn a_tick_or_a_changed_section_of_an_unreviewed_feature_still_asks_its_review() 
 #[test]
 fn a_push_that_takes_the_review_s_record_away_is_asked_it() {
     let (root, dir) = world(repo());
-    std::fs::write(dir.join(REVIEW), "{\"blocks\": {}}").unwrap();
+    std::fs::write(
+        l7r_records::features::review_record::place(&dir),
+        "{\"blocks\": {}}",
+    )
+    .unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the record"]);
     // a feature that holds a record is none to tell of
     assert_eq!(unreviewed(&root, "HEAD^..HEAD", "HEAD"), []);
-    std::fs::remove_file(dir.join(REVIEW)).unwrap();
+    std::fs::remove_file(l7r_records::features::review_record::place(&dir)).unwrap();
     git(&root, &["commit", "-qam", "the record gone"]);
     let owed = push_owed(&root, "HEAD^..HEAD", "HEAD");
     let rules: Vec<&str> = owed.into_iter().map(|(_, rule, _)| rule).collect();
@@ -208,7 +212,9 @@ fn a_move_is_held_for_what_it_brings_the_gate_to_refuse_and_not_for_what_stood()
     git(&root, &["commit", "-qam", "T05 ticked"]);
     let bare = ticks(&root);
     assert!(
-        bare.len() == 1 && bare[0].0 == "specs/476-x" && bare[0].1.contains("no plan-review.json"),
+        bare.len() == 1
+            && bare[0].0 == "specs/476-x"
+            && bare[0].1.contains("no plan review recorded"),
         "{bare:?}"
     );
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD^"]);
@@ -234,7 +240,7 @@ fn a_new_finding_on_a_feature_refused_already_holds_the_move() {
     let (root, dir) = world(repo());
     let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
     let review = current(&[], "CLEAR", &plan).to_string();
-    std::fs::write(dir.join(REVIEW), review).unwrap();
+    std::fs::write(l7r_records::features::review_record::place(&dir), review).unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "reviewed"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -257,10 +263,10 @@ fn a_new_finding_on_a_feature_refused_already_holds_the_move() {
     edit(&dir, "plan.md", "by the kitchen", "by the gate");
     edit(&dir, "tasks.md", "- [ ] T05", "- [x] T05");
     assert_eq!(step("T05's too").len(), 1);
-    std::fs::remove_file(dir.join(REVIEW)).unwrap();
+    std::fs::remove_file(l7r_records::features::review_record::place(&dir)).unwrap();
     let gone = step("the record taken away");
     assert!(
-        gone.len() == 1 && gone[0].1.contains("no plan-review.json"),
+        gone.len() == 1 && gone[0].1.contains("no plan review recorded"),
         "{gone:?}"
     );
 }
@@ -300,7 +306,7 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
     let root = world("builder");
     assert_eq!(standalone_held(&root, "HEAD..HEAD", "HEAD"), None);
     let missing = tick(&root, "S1", None).unwrap();
-    assert!(missing.contains("no plan-review.json"), "{missing}");
+    assert!(missing.contains("no plan review recorded"), "{missing}");
     let clear = |id: &str| {
         let body = format!("## {id} the tub\n\n- by the door of {id}\n");
         let sha = super::super::super::sections::block_digest(&body);
@@ -322,12 +328,12 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
 fn a_record_only_opened_is_no_review() {
     let (owed, told) = pushed(|d| {
         edit(d, "tasks.md", "- [ ] T05", "- [x] T05");
-        std::fs::write(d.join(REVIEW), super::super::super::opened("476-x")).unwrap();
+        std::fs::write(d.join(REVIEW), "{\"feature\": \"476-x\"}\n").unwrap();
     });
     assert_eq!(owed, MISSING);
     let why = told[0].1.clone().unwrap_or_default();
     assert!(
-        why.contains("plan-review.json holds no review yet"),
+        why.contains("the plan review's record holds no review yet"),
         "{told:?}"
     );
 }

@@ -1,5 +1,4 @@
-// `plan split` over scratch features: a closed feature's finished sections moved, its review cut to the live entries with the
-// closed ones in parts and read back by task, its report cut; an open feature's open section left; a rerun moves nothing.
+// `plan split` over scratch features: a closed feature's finished sections moved, its review left whole, its report cut; an open feature's open section left; a rerun moves nothing.
 
 use std::fmt::Write as _;
 
@@ -38,10 +37,9 @@ fn read(dir: &std::path::Path, name: &str) -> String {
     std::fs::read_to_string(dir.join(name)).unwrap_or_default()
 }
 
-// Asserts PLAN_READ_BY_SECTION.review_cut.
 // Asserts PLAN_READ_BY_SECTION.cut_when.
 #[test]
-fn a_closed_feature_s_split_moves_its_sections_and_cuts_its_review_and_report() {
+fn a_closed_feature_s_split_moves_its_sections_cuts_its_report_and_leaves_its_review() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN), Some(&record()), "451-x");
     std::fs::write(
@@ -67,64 +65,10 @@ fn a_closed_feature_s_split_moves_its_sections_and_cuts_its_review_and_report() 
     );
     let plan = read(&dir, "plan.md");
     assert!(plan.contains("## Summary") && !plan.contains("### T05") && !plan.contains("### T06"));
-    // the live record: the block plan.md holds, no task, the round naming a live block
-    let live: Value = serde_json::from_str(&read(&dir, "plan-review.json")).unwrap();
-    assert_eq!(live["feature"], "451-x");
-    assert_eq!(
-        live["blocks"]
-            .as_object()
-            .unwrap()
-            .keys()
-            .collect::<Vec<_>>(),
-        ["## Summary"]
-    );
-    assert!(live["tasks"].as_object().unwrap().is_empty());
-    assert_eq!(
-        live["block_reviews"],
-        json!([{"blocks": ["## Summary", "### T04 (gone)"], "verdict": "CLEAR"}])
-    );
-    // the closed entries, read back by task; every entry in the parts or the flat record, once
-    let files = archive::files(&dir);
-    let t04 = archive::review(&files, "T04");
-    assert_eq!(t04["tasks"]["T04"]["reviewed"], "2026-11-20");
-    assert_eq!(t04["blocks"]["### T04 (gone)"]["sha256"], "g");
-    assert_eq!(
-        archive::review(&files, "T05")["block_reviews"]
-            .as_array()
-            .unwrap()
-            .len(),
-        4
-    );
-    let index: Value = serde_json::from_str(&read(&dir, "archive/index.json")).unwrap();
-    let parts: Vec<String> =
-        serde_json::from_value(index["parts"]["plan-review.json"].clone()).unwrap();
-    let mut whole = json!({"blocks": {}, "tasks": {}, "block_reviews": []});
-    for p in &parts {
-        let v: Value = serde_json::from_str(&read(&dir, &format!("archive/{p}"))).unwrap();
-        assert!(v["part"]
-            .as_str()
-            .unwrap()
-            .starts_with("451-x - plan-review.json, the closed tasks' entries "));
-        for m in ["blocks", "tasks"] {
-            for (k, e) in v[m].as_object().unwrap() {
-                assert!(whole[m].get(k).is_none());
-                whole[m][k] = e.clone();
-            }
-        }
-        whole["block_reviews"]
-            .as_array_mut()
-            .unwrap()
-            .extend(v["block_reviews"].as_array().unwrap().iter().cloned());
-    }
-    assert_eq!(whole["blocks"].as_object().unwrap().len() + 1, 4);
-    assert_eq!(whole["tasks"].as_object().unwrap().len(), 3);
-    assert_eq!(whole["block_reviews"].as_array().unwrap().len() + 1, 4);
-    // the note has one row for each record: its part count and bytes, then its first part
-    let note = read(&dir, "archive/INDEX.md");
-    let row = note
-        .lines()
-        .find(|l| l.starts_with("| plan-review.json | "));
-    assert!(row.is_some_and(|r| r.contains(" | `plan-review/001-")));
+    // the review's record is no part of the split: nothing of it is written under `archive/`
+    let left: Value = serde_json::from_str(&read(&dir, "plan-review.json")).unwrap();
+    assert_eq!(left, record());
+    assert!(!dir.join("archive/plan-review").exists());
     // the report: an index naming its parts
     let index_md = read(&dir, "report.md");
     assert!(index_md.contains(archive::report::MARK) && index_md.contains("`report/02-rows-1.md`"));
@@ -139,54 +83,14 @@ fn a_closed_feature_s_split_moves_its_sections_and_cuts_its_review_and_report() 
 }
 
 #[test]
-fn an_open_feature_keeps_its_open_section_and_a_bad_record_is_named() {
+fn an_open_feature_keeps_its_open_section_and_a_failed_part_is_named() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN), None, "451-x");
     std::fs::write(dir.join("tasks.md"), "- [x] T05 five\n- [ ] T06 six\n").unwrap();
-    std::fs::write(dir.join("plan-review.json"), "[1]").unwrap();
-    let refused = run(&root, &["split", "451"]);
-    assert_eq!(refused.code, 1);
-    assert!(
-        refused
-            .stderr
-            .contains("plan-review.json: not a JSON object, left whole"),
-        "{}",
-        refused.stderr
-    );
-    assert!(read(&dir, "plan.md").contains("### T06 part B"));
-    // a record with nothing closed is left as it stands, the report under the bound too
-    std::fs::write(
-        dir.join("plan-review.json"),
-        "{\"blocks\": {\"## Summary\": {}}}",
-    )
-    .unwrap();
     std::fs::write(dir.join("report.md"), "# small\n").unwrap();
     assert_eq!(run(&root, &["split", "451"]).code, 0);
-    assert_eq!(
-        read(&dir, "plan-review.json"),
-        "{\"blocks\": {\"## Summary\": {}}}"
-    );
+    assert!(read(&dir, "plan.md").contains("### T06 part B"));
     assert_eq!(read(&dir, "report.md"), "# small\n");
-    // an open task's review entry stays live; a record that cannot be rewritten is the verb's failure
-    std::fs::write(
-        dir.join("plan-review.json"),
-        "{\"tasks\": {\"T04\": {}, \"T06\": {}}}",
-    )
-    .unwrap();
-    let record = dir.join("plan-review.json");
-    let mut perm = std::fs::metadata(&record).unwrap().permissions();
-    perm.set_readonly(true);
-    std::fs::set_permissions(&record, perm.clone()).unwrap();
-    let unwritable = run(&root, &["split", "451"]);
-    #[expect(
-        clippy::permissions_set_readonly_false,
-        reason = "the record is made writable again for the report step below"
-    )]
-    perm.set_readonly(false);
-    std::fs::set_permissions(&record, perm).unwrap();
-    assert_eq!(unwritable.code, 1);
-    assert!(unwritable.stderr.contains("plan-review.json: "));
-    assert!(read(&dir, "plan-review.json").contains("T04"));
     // a report part that cannot be written is the verb's failure
     let big = format!("# r\n\n## Big\n\n{}\n", "word ".repeat(20_000));
     std::fs::write(dir.join("report.md"), big).unwrap();

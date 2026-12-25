@@ -11,7 +11,7 @@ use serde_json::Value;
 use super::history::History;
 use super::lint;
 use super::sections::{leading_tasks, ordered_sections, re, task_sections, TASK_ID};
-use super::status::{judge_held, owed, owed_for, push_scope, section_clear, task_current, RECORD};
+use super::status::{judge_held, owed, owed_for, push_scope, section_clear, task_current};
 use super::today;
 
 // A file's text, or ""; a plan.md read whole, its rolled-over parts too.
@@ -20,7 +20,7 @@ fn read(path: &Path) -> String {
 }
 
 fn review_of(dir: &Path) -> Value {
-    serde_json::from_str(&read(&dir.join(RECORD))).unwrap_or(serde_json::json!({}))
+    super::once::record(dir).as_ref().clone()
 }
 
 // (the active feature's directory, its active task): this tree's started-task mark (`features::marks::of_tree`: its own newest, never
@@ -526,6 +526,7 @@ pub(super) fn resolve(feature: &str, root: &Path) -> Option<PathBuf> {
 }
 
 mod pushed;
+pub(super) use pushed::headings_at_head;
 pub use pushed::{newly_held, standalone_held, unreviewed};
 
 #[cfg(test)]

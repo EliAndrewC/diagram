@@ -77,13 +77,12 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     // the archived host's verdict moved to a review part by the split, the flat record live only, still read
     let mut part = review_of(&done, "T10");
     part["part"] = serde_json::json!("a part");
-    let cut = vec![(
-        "T10".to_owned(),
-        "T10".to_owned(),
-        vec!["T10".to_owned()],
-        part.to_string(),
-    )];
-    l7r_records::features::archive::add_review(d, cut).unwrap();
+    let at = d.join("archive");
+    std::fs::create_dir_all(at.join("plan-review")).unwrap();
+    std::fs::write(at.join("plan-review/001-T10-T10.json"), part.to_string()).unwrap();
+    let parts = json!(["plan-review/001-T10-T10.json"]);
+    let index = json!({"parts": {"plan-review.json": parts}, "tasks": {"plan-review.json": {"T10": parts}}});
+    std::fs::write(at.join("index.json"), index.to_string()).unwrap();
     std::fs::write(
         d.join("plan-review.json"),
         "{\"blocks\": {}, \"tasks\": {}}",

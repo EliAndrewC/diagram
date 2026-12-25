@@ -4,10 +4,10 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_records::features::{archive, spec_dir, task_view, tasks::joined};
+use l7r_records::features::{archive, review_record, spec_dir, task_view, tasks::joined};
 
 use super::super::sections::{blocks, heading_text, leading_tasks, strip_archive};
-use super::super::status::{only_opened, scope_of, RECORD};
+use super::super::status::{at_texts, only_opened, scope_of, RECORD};
 use super::{range_base, show, touched_features};
 
 // A feature's tasks and plan as one commit holds them, each read whole: its rolled-over parts, and its archive in either layout.
@@ -41,6 +41,11 @@ impl Side {
         };
         let home = feature.strip_prefix("specs/").unwrap_or(feature);
         let files = task_view::of_revision(root, rev, &[home]).concat();
+        let plan = task_view::with_sections(archive::plan_parts::full_with(&at), &files, true);
+        let done = task_view::with_sections(archive::text(&at, archive::PLAN_DONE), &files, false);
+        // the verdicts stand outside git, whatever the revision; the checked-in record of before is the revision's own
+        let own = std::fs::read_to_string(review_record::path(&root.join(feature))).ok();
+        let review = at_texts(own, at(RECORD), || [plan.clone(), done.clone()]);
         Self {
             tasks: joined(
                 &joined(
@@ -52,9 +57,9 @@ impl Side {
                     &task_view::lines(&files, false),
                 ),
             ),
-            plan: task_view::with_sections(archive::plan_parts::full_with(&at), &files, true),
-            done: task_view::with_sections(archive::text(&at, archive::PLAN_DONE), &files, false),
-            review: at(RECORD),
+            plan,
+            done,
+            review,
             files,
         }
     }
@@ -91,6 +96,15 @@ impl Side {
             .filter(|body| !body.is_empty())
             .collect()
     }
+}
+
+// The headings of the blocks that the plan of `dir` and its archive hold at HEAD, or None where no commit holds the plan.
+pub(in super::super) fn headings_at_head(dir: &Path) -> Option<BTreeSet<String>> {
+    let (root, feature) = l7r_records::features::lookup::place_of(dir);
+    let side = Side::at(&root, "HEAD", &feature);
+    let keys = |text: &str| blocks(text).into_iter().map(|(key, ..)| key);
+    let held: BTreeSet<String> = keys(&side.plan).chain(keys(&side.done)).collect();
+    held.iter().any(|k| k != "preamble").then_some(held)
 }
 
 // Whether a push from `then` to `now` asks the feature's plan review: it ticks a task, changes a section of the plan, or takes the
@@ -154,11 +168,14 @@ pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Opt
     touched_features(root, range)
         .into_iter()
         .filter(|feature| {
-            show(root, reference, &format!("{feature}/tasks.md")).is_some()
-                && show(root, reference, &format!("{feature}/{RECORD}")).is_none_or(|record| {
-                    serde_json::from_slice(&record).is_ok_and(|r| only_opened(&r))
-                })
-                && super::has_ticked(&Side::at(root, reference, feature).tasks)
+            let listed = show(root, reference, &format!("{feature}/tasks.md")).is_some();
+            listed && {
+                let side = Side::at(root, reference, feature);
+                let unbegun = side
+                    .review
+                    .is_none_or(|r| serde_json::from_str(&r).is_ok_and(|r| only_opened(&r)));
+                unbegun && super::has_ticked(&side.tasks)
+            }
         })
         .map(|feature| {
             let held = super::held_row(root, base.as_deref(), reference, &feature);

@@ -150,7 +150,11 @@ fn a_range_s_base_is_its_merge_base_its_left_side_or_itself() {
 fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
     let (_root, dir, _) = base_of(T05);
     let read = |f: &str| std::fs::read_to_string(dir.join(f)).unwrap();
-    let (tasks, plan, review) = (read("tasks.md"), read("plan.md"), read("plan-review.json"));
+    let (tasks, plan, review) = (
+        read("tasks.md"),
+        read("plan.md"),
+        l7r_records::features::review_record::text(&dir).unwrap(),
+    );
     let held = |was: Option<(&str, &str)>| {
         let scope = push_scope(&tasks, &plan, "", was, "375");
         judge_held(Some(plan.as_bytes()), Some(&review), None, "", Some(&scope))

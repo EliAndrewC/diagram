@@ -628,6 +628,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1498 (a plan review's verdict is still written to one checked-in file many tasks share, plan-review.json of the feature or of specs/open/standalone-tasks: 148 of the 183 hand-in conflicts from 2026-12-24T12:00Z to 12-25T16:00Z named one (builder-pool.log, hand-in-conflict), and with 663 tasks now standalone (498 T13) they share a single one; each task's verdict goes in the task's own file or one beside it, or outside git if nothing reads it after the landing (498 FR-013, the GM 2026-12-19: fast-changing status stays out of git); the same look at INDEX.md and index.json of the archives (23 and 20 conflicts), arbiter.jsonl, gm-review.jsonl and queue.txt of specs/open/standalone-tasks; say first how many of these conflicts the hand-in settles by itself and what they cost)": {
+   "sha256": "121a066c01d59fcf5399c5d7a0662cefd632c7928b55599baec161e92a857830",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1498 (a plan review's verdict is written outside git)": {
+   "sha256": "cd3ccedba67e99d868585e3200c6a5707eb2cd396303ed382a72e11b7cb41cfb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1498 Approach (checklist part A)": {
+   "sha256": "d1468d2137e9a9b994fb0969b5de6194b7f5f9cc11f417aa23cc15035bd1791c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3766,6 +3784,87 @@
      "why": "The before-and-after of part (4), on the turns the complaint is about."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1498 (a plan review's verdict is still written to one checked-in file many tasks share, plan-review.json of the feature or of specs/open/standalone-tasks: 148 of the 183 hand-in conflicts from 2026-12-24T12:00Z to 12-25T16:00Z named one (builder-pool.log, hand-in-conflict), and with 663 tasks now standalone (498 T13) they share a single one; each task's verdict goes in the task's own file or one beside it, or outside git if nothing reads it after the landing (498 FR-013, the GM 2026-12-19: fast-changing status stays out of git); the same look at INDEX.md and index.json of the archives (23 and 20 conflicts), arbiter.jsonl, gm-review.jsonl and queue.txt of specs/open/standalone-tasks; say first how many of these conflicts the hand-in settles by itself and what they cost)",
+    "### S1498 (a plan review's verdict is written outside git)",
+    "### S1498 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "One record per feature and one for the standalone tasks, in the git common directory, through one module every writer and reader uses",
+     "class": "within",
+     "why": "The ruling puts the verdict outside git beside the holds and has every reader read the new place; one file per feature there meets no hand-in, and D1 covers two writers."
+    },
+    {
+     "id": "D1",
+     "summary": "Writers lock, re-read and change only their own entries; a record that is not JSON is refused; a failed write is an error",
+     "class": "within",
+     "why": "What a shared record outside git needs to hold verdicts safely; takes nothing from the request."
+    },
+    {
+     "id": "D2",
+     "summary": "A replaced or removed verdict is kept under `earlier`, and each tree reads the verdict on the text it holds",
+     "class": "within",
+     "why": "Verdicts stay bound to their text's digest, so a tick still needs a CLEAR verdict on the text it lands."
+    },
+    {
+     "id": "D3",
+     "summary": "make plan-delta says a recorded block outside every task's section is removed only where the plan at HEAD holds it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With one record for all trees, a recorded block the plan lacks is ordinarily another tree's new decision, so the old rule would send each one to every other tree's reviewer as a removal: it follows from the ruled place. A real removal against HEAD is still sent, and the plan states the tick and the push still ask a block they remove, as before."
+    },
+    {
+     "id": "D4-merge",
+     "summary": "Trees handed out before this lands still write a checked-in plan-review.json and the merge driver still merges it, though the ruling's paragraph says none is written or merged any more",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Those trees run the tools they were handed out with, so this landing cannot stop their writes; dropping the driver now would turn those hand-ins into the very conflicts the task ends. Bounded to those trees, no new code writes the file, and the driver's removal is filed as S1518."
+    },
+    {
+     "id": "D4-read",
+     "summary": "The checked-in file is still read where the outside record has no verdict on the text",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A departure from readers reading only the new place, taken separately from the merge: without it every open task's verdict already given would be lost and reviewed again. It is read only on a digest match, never written, and causes no conflict."
+    },
+    {
+     "id": "D5",
+     "summary": "plan-delta's read of staging's record, the filing's empty record and archive-split's cut of the review go; parts already cut are still read",
+     "class": "within",
+     "why": "Each either wrote verdicts into git, which the ruling ends, or is made needless by the shared record."
+    },
+    {
+     "id": "D6",
+     "summary": "The record is not backed up; a lost container costs open tasks a second review",
+     "class": "within",
+     "why": "A direct consequence of the place the GM ruled, the same as the holds'."
+    },
+    {
+     "id": "Measure-first",
+     "summary": "The title's `say first how many of these conflicts the hand-in settles by itself and what they cost` is not answered and not mentioned",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Those are the session's filing words, and the figure was to inform the choice of place; the GM has since made that choice and asked for it as quickly as possible, so measuring first would delay what he ruled."
+    },
+    {
+     "id": "S1518",
+     "summary": "The old checked-in files, their merge driver and the carry's rule are removed by a later task",
+     "class": "within",
+     "why": "The ruling asks that they no longer be written or merged, not that they be deleted in this landing; the continued merge is ruled under D4-merge."
+    },
+    {
+     "id": "S1519",
+     "summary": "The archives' indexes, arbiter.jsonl, gm-review.jsonl and queue.txt go to a second task",
+     "class": "within",
+     "why": "The request says to do this part alone and file those as a second task."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5290,6 +5389,84 @@
      "summary": "Judged by lines a turn the GM did not start, a week after against the week before; the rule reopens where they are no fewer",
      "class": "within",
      "why": "The before-and-after of part (4), on the turns the complaint is about."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1498": {
+   "section_sha256": "9fdf8403ffd1c7104a4170d70ca1205513631e41dd6378c128d98bfc3bacefae",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "One record per feature and one for the standalone tasks, in the git common directory, through one module every writer and reader uses",
+     "class": "within",
+     "why": "The ruling puts the verdict outside git beside the holds and has every reader read the new place; one file per feature there meets no hand-in, and D1 covers two writers."
+    },
+    {
+     "id": "D1",
+     "summary": "Writers lock, re-read and change only their own entries; a record that is not JSON is refused; a failed write is an error",
+     "class": "within",
+     "why": "What a shared record outside git needs to hold verdicts safely; takes nothing from the request."
+    },
+    {
+     "id": "D2",
+     "summary": "A replaced or removed verdict is kept under `earlier`, and each tree reads the verdict on the text it holds",
+     "class": "within",
+     "why": "Verdicts stay bound to their text's digest, so a tick still needs a CLEAR verdict on the text it lands."
+    },
+    {
+     "id": "D3",
+     "summary": "make plan-delta says a recorded block outside every task's section is removed only where the plan at HEAD holds it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With one record for all trees, a recorded block the plan lacks is ordinarily another tree's new decision, so the old rule would send each one to every other tree's reviewer as a removal: it follows from the ruled place. A real removal against HEAD is still sent, and the plan states the tick and the push still ask a block they remove, as before."
+    },
+    {
+     "id": "D4-merge",
+     "summary": "Trees handed out before this lands still write a checked-in plan-review.json and the merge driver still merges it, though the ruling's paragraph says none is written or merged any more",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Those trees run the tools they were handed out with, so this landing cannot stop their writes; dropping the driver now would turn those hand-ins into the very conflicts the task ends. Bounded to those trees, no new code writes the file, and the driver's removal is filed as S1518."
+    },
+    {
+     "id": "D4-read",
+     "summary": "The checked-in file is still read where the outside record has no verdict on the text",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A departure from readers reading only the new place, taken separately from the merge: without it every open task's verdict already given would be lost and reviewed again. It is read only on a digest match, never written, and causes no conflict."
+    },
+    {
+     "id": "D5",
+     "summary": "plan-delta's read of staging's record, the filing's empty record and archive-split's cut of the review go; parts already cut are still read",
+     "class": "within",
+     "why": "Each either wrote verdicts into git, which the ruling ends, or is made needless by the shared record."
+    },
+    {
+     "id": "D6",
+     "summary": "The record is not backed up; a lost container costs open tasks a second review",
+     "class": "within",
+     "why": "A direct consequence of the place the GM ruled, the same as the holds'."
+    },
+    {
+     "id": "Measure-first",
+     "summary": "The title's `say first how many of these conflicts the hand-in settles by itself and what they cost` is not answered and not mentioned",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Those are the session's filing words, and the figure was to inform the choice of place; the GM has since made that choice and asked for it as quickly as possible, so measuring first would delay what he ruled."
+    },
+    {
+     "id": "S1518",
+     "summary": "The old checked-in files, their merge driver and the carry's rule are removed by a later task",
+     "class": "within",
+     "why": "The ruling asks that they no longer be written or merged, not that they be deleted in this landing; the continued merge is ruled under D4-merge."
+    },
+    {
+     "id": "S1519",
+     "summary": "The archives' indexes, arbiter.jsonl, gm-review.jsonl and queue.txt go to a second task",
+     "class": "within",
+     "why": "The request says to do this part alone and file those as a second task."
     }
    ],
    "verdict": "CLEAR"

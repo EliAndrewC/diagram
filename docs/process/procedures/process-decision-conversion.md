@@ -196,5 +196,5 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last.
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file>
   TRIAGE=<the claims-triaged reply>` (485 T04) checks each, and the task's diff against the opening check's scope, and
-  writes the task's row into `plan-review.json` as the plan review's verdict is written, `as: procedure`; a refusal names the
+  writes the task's row into the plan review's record, outside git, as the plan review's verdict is written, `as: procedure`; a refusal names the
   evidence missing, with no escape. Then `make tick F=<feature> T=<task>` ticks the box the hand-in left open (485 T75), and each task its hand-in named under `ALSO=` after it (495 T73).

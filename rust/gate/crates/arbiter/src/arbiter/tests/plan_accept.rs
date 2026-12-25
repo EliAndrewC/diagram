@@ -12,7 +12,7 @@ const TASKS: &str = "# Tasks\n\n- [ ] T01 x\n- [ ] T02 y\n";
 
 fn review(root: &std::path::Path) -> Value {
     serde_json::from_str(
-        &std::fs::read_to_string(root.join("specs/999-x/plan-review.json")).unwrap(),
+        &l7r_records::features::review_record::text(&root.join("specs/999-x")).unwrap(),
     )
     .unwrap()
 }

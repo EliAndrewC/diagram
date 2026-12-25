@@ -12,7 +12,6 @@
 
 use std::path::Path;
 
-use l7r_gate_plan::plan::{opened, RECORD};
 use l7r_records::features::archive::{plan_parts, tasks_parts, MD_BOUND, RECORDS};
 use l7r_records::features::shelf;
 
@@ -86,25 +85,6 @@ fn features(changed: &str) -> Vec<String> {
     out
 }
 
-// Each feature of `features` whose tasks.md the filing from `tip` to `to` is the first to bring, with no review record beside it. The filing
-// opens the record, so that the trees its tasks are built in share a base for it: else each one's first review adds the file, and their
-// hand-ins meet in a file both sides added.
-fn unopened(aside: &Path, tip: &str, to: &str, features: &[String]) -> Vec<String> {
-    let lacks = |f: &str| {
-        let record = format!("{}/{RECORD}", l7r_gate_core::spec_dir::rel_at(aside, to, f));
-        must(aside, &["cat-file", "-e", &format!("{to}:{record}")]).is_err()
-    };
-    features
-        .iter()
-        .filter(|f| {
-            rolled::tasks_at(aside, tip, f).is_none()
-                && rolled::tasks_at(aside, to, f).is_some()
-                && lacks(f)
-        })
-        .cloned()
-        .collect()
-}
-
 // Whether `path` is of a feature that stands in `specs/open/features/` or `specs/closed/features/`.
 fn in_folder(path: &str) -> bool {
     l7r_gate_core::spec_dir::feature_of(path).is_some()
@@ -115,13 +95,11 @@ fn in_folder(path: &str) -> bool {
 // in ([`owed`]) archived and rolled over, and each part of the review ledger it brings past the md-size bar rolled over, and each
 // feature it closes or reopens moved to the folder of its state (`features::shelf`, 498 FR-012), in the scratch tree `aside` (checked out at `to` for it): a commit of its own on `to` where anything moved, with the line that says what; `to` itself
 // and "" where nothing did. A roll-over of a plan or of the ledger that fails is the filing's error, `staging` unmoved; an archive move or
-// a roll-over of tasks.md that fails is said in the line, and the filing goes on. A feature it brings with no review record is given one
-// ([`unopened`]).
+// a roll-over of tasks.md that fails is said in the line, and the filing goes on.
 // PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls
 pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), String> {
     let changed = must(aside, &["diff", "--name-only", "--no-renames", tip, to])?;
     let mut features = features(&changed);
-    let unopened = unopened(aside, tip, to, &features);
     features.retain(|f| owed(aside, tip, to, f, &changed));
     // a part of the review ledger the filing brings past the bar, as where a pull merged two sides' rows in the clone
     let ledgers: Vec<&str> = changed
@@ -130,22 +108,11 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
         .collect();
     // the features that have a folder, each of which may have closed or reopened
     let shelved: Vec<&str> = changed.lines().filter(|p| in_folder(p)).collect();
-    if [&features, &unopened].iter().all(|f| f.is_empty())
-        && ledgers.is_empty()
-        && shelved.is_empty()
-    {
+    if features.is_empty() && ledgers.is_empty() && shelved.is_empty() {
         return Ok((to.to_owned(), String::new()));
     }
     must(aside, &["checkout", "-q", "--detach", to])?;
     let mut said = Vec::new();
-    for f in &unopened {
-        let record = format!("{}/{RECORD}", l7r_gate_core::spec_dir::rel(aside, f));
-        std::fs::write(aside.join(&record), opened(f)).map_err(super::super::io)?;
-        must(aside, &["add", "--", &record])?;
-        said.push(format!(
-            "{record} opened, no review in it yet, so that its tasks' trees share it (527 T61)"
-        ));
-    }
     for f in &features {
         // where the feature stands, in either layout of `specs/`
         let (d, home) = (
@@ -179,9 +146,6 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
     let mut did = Vec::new();
     if !features.is_empty() {
         did.push(format!("{} archived and rolled over", features.join(", ")));
-    }
-    if !unopened.is_empty() {
-        did.push(format!("{}'s {RECORD} opened", unopened.join(", ")));
     }
     did.extend(moved.iter().cloned());
     said.extend(moved);

@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_gate_core::record::py_lines;
 use l7r_records::features::lookup::is_home;
+use l7r_records::features::review_record;
 use serde_json::{Map, Value};
 
 use super::super::events::{git, head, iso_utc, py_int, re, read_text, s, ts, Raised, Tally};
@@ -212,7 +213,8 @@ pub fn spec_rounds(text: &str) -> Tally<String> {
     out
 }
 
-// How many recorded plan reviews were BLOCKED, over every version of `plan-review.json` the feature's commits wrote.
+// How many recorded plan reviews were BLOCKED: the rounds of the feature's record outside git, else, for a feature reviewed while the record
+// was checked in, over every version of `plan-review.json` its commits wrote.
 //
 // # Errors
 //
@@ -224,6 +226,14 @@ pub fn plan_blocks(root: &Path, name: &str, shas: &HashSet<&str>) -> Result<usiz
         .iter()
         .map(|h| format!("{h}/plan-review.json"))
         .collect();
+    let own = files
+        .first()
+        .map(|f| review_record::path(&root.join(f).with_file_name("")));
+    if let Some(record) = own.and_then(|p| std::fs::read_to_string(p).ok()) {
+        let record: Value = serde_json::from_str(&record).unwrap_or_default();
+        let rounds = record["block_reviews"].as_array().into_iter().flatten();
+        return Ok(rounds.filter(|r| r["verdict"] == "BLOCKED").count());
+    }
     let mut args = vec!["log", "--format=%H", "--"];
     args.extend(files.iter().map(String::as_str));
     let mut n = 0;

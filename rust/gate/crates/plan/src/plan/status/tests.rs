@@ -28,7 +28,11 @@ fn each_reason_a_feature_owes_a_review() {
         "plan-review-missing"
     );
     let dir = feature(Some(PLAN), None);
-    std::fs::write(dir.join("plan-review.json"), "{not json").unwrap();
+    std::fs::write(
+        l7r_records::features::review_record::place(&dir),
+        "{not json",
+    )
+    .unwrap();
     assert_eq!(owed(&dir).unwrap().0, "plan-review-missing");
     assert_eq!(
         owed(&feature(
@@ -111,9 +115,11 @@ fn a_verdict_survives_a_typo_and_nothing_more() {
         ("the gatehouse.", "the gateway.", false),
     ] {
         std::fs::write(dir.join("plan.md"), PLAN_375).unwrap();
-        assert!(!std::fs::read_to_string(dir.join("plan-review.json"))
-            .unwrap()
-            .contains("plan_text"));
+        assert!(
+            !std::fs::read_to_string(l7r_records::features::review_record::place(&dir))
+                .unwrap()
+                .contains("plan_text")
+        );
         assert_eq!(owed(&dir), None);
         std::fs::write(dir.join("plan.md"), PLAN_375.replace(old, new)).unwrap();
         assert_eq!(owed(&dir).is_none(), keeps, "{old:?} -> {new:?}");
@@ -453,7 +459,10 @@ fn reviewed() -> l7r_base::tempdir::Held<std::path::PathBuf> {
 }
 
 fn read_review(dir: &std::path::Path) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap()).unwrap()
+    serde_json::from_str(
+        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+    )
+    .unwrap()
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
@@ -477,7 +486,11 @@ fn an_edit_to_one_block_owes_that_block_alone() {
 fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
     let dir = reviewed();
     let old = json!({"plan_sha256": digest(BLOCKS.as_bytes()), "plan_text": BLOCKS, "verdict": "CLEAR", "decisions": [within()]});
-    std::fs::write(dir.join("plan-review.json"), old.to_string()).unwrap();
+    std::fs::write(
+        l7r_records::features::review_record::place(&dir),
+        old.to_string(),
+    )
+    .unwrap();
     std::fs::write(
         dir.join("plan.md"),
         BLOCKS.replace("by the lane", "by the pond"),
@@ -493,7 +506,11 @@ fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
                 .values()
                 .all(|e| e["verdict"] == "CLEAR")
     );
-    std::fs::write(dir.join("plan-review.json"), slim.to_string()).unwrap();
+    std::fs::write(
+        l7r_records::features::review_record::place(&dir),
+        slim.to_string(),
+    )
+    .unwrap();
     assert!(owed(&dir).unwrap().1.contains("Wave 2 (T02)"));
     std::fs::write(
         dir.join("plan.md"),
@@ -620,7 +637,7 @@ fn plan_delta_and_a_tick_owe_a_removed_stub_block_alike() {
         None,
     )
     .unwrap();
-    let path = dir.join("plan-review.json");
+    let path = l7r_records::features::review_record::place(&dir);
     let mut review: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["blocks"]["### T02 (<why: the finding or measurement that files it>)"] =
         json!({"sha256": digest(b"a stub"), "verdict": "CLEAR"});
@@ -690,59 +707,6 @@ fn a_missing_base_owes_no_key() {
     let base = super::Base::Missing(held);
     let none: (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
     assert_eq!(super::owed_in(&base, None, None, &BTreeSet::new()), none);
-}
-
-// A builder's tree starts at develop, which lacks the verdicts a sibling task's review wrote on staging. `make plan-delta` reads staging's
-// record as its own for every block and task section whose digest matches the plan's: a matching CLEAR is taken, a block staging judged at
-// another digest is still owed, and the tree's own verdict at the plan's digest stands over staging's.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.staged_verdicts_read.
-#[test]
-fn plan_delta_takes_staging_s_verdicts_on_blocks_whose_digests_match() {
-    let plan = "# p\n\n## Shared\n\nthe well\n\n## D3 - a rule\n\nz\n\n## D4 - another\n\ny\n\n### T05 the bath\n\n- a tub\n";
-    let root = scratch("plan-staged");
-    git(&root, &["init", "-q", "-b", "develop"]);
-    let at = |key: &str| {
-        let body = super::super::sections::blocks(plan)
-            .into_iter()
-            .find(|(k, ..)| k == key)
-            .unwrap()
-            .1;
-        block_digest(&body)
-    };
-    let clear = |key: &str| json!({"sha256": at(key), "verdict": "CLEAR"});
-    let own = json!({"blocks": {
-        "preamble": clear("preamble"),
-        "## Shared": {"sha256": at("## Shared"), "verdict": "BLOCKED"},
-    }});
-    let dir = super::super::tests::feature_at(&root, Some(plan), Some(&own), "243-x");
-    std::fs::write(dir.join("tasks.md"), "- [ ] T05 a\n").unwrap();
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-q", "-m", "develop"]);
-    git(&root, &["checkout", "-q", "-b", "staging"]);
-    let section = digest(task_sections(plan)["T05"].as_bytes());
-    let staged = json!({
-        "blocks": {
-            "preamble": clear("preamble"),
-            "## Shared": clear("## Shared"),
-            "## D3 - a rule": clear("## D3 - a rule"),
-            "## D4 - another": {"sha256": digest(b"an earlier D4"), "verdict": "CLEAR"},
-        },
-        "tasks": {"T05": {"verdict": "CLEAR", "section_sha256": section, "decisions": []}},
-    });
-    std::fs::write(dir.join("plan-review.json"), staged.to_string()).unwrap();
-    git(&root, &["commit", "-q", "-am", "staging"]);
-    git(&root, &["checkout", "-q", "develop"]);
-    let history = History::new(&dir.join("plan.md"), "HEAD");
-    let owed = super::delta_keys(&dir, &history);
-    assert_eq!(
-        owed,
-        vec!["## D4 - another".to_owned(), "## Shared".to_owned()]
-    );
-    // the tree's own record is left as it was: the verdicts are read, never written
-    let kept: Value =
-        serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap())
-            .unwrap();
-    assert_eq!(kept, own);
 }
 
 // A CLEAR section rewritten and then archived matches no reviewed digest, so its recorded block reads as removed (511 T23's two, which

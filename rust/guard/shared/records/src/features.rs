@@ -49,6 +49,7 @@ pub mod marks;
 pub mod moved;
 pub mod numbered;
 pub mod refusal;
+pub mod review_record;
 pub mod shelf;
 pub mod spec_dir;
 pub mod stood;
