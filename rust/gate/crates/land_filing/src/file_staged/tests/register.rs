@@ -1,5 +1,5 @@
 // A filing is asked the audit register's delta check over what it would put on `staging`, as a hand-in is: a measurement or a mechanism no
-// entry names stops it, `staging` unmoved; one carrying its entry files; a spec-only one is not asked.
+// entry names stops it, `staging` unmoved; one carrying its entry files; an older entry's fault is told; a spec-only one is not asked.
 
 use std::path::Path;
 
@@ -83,25 +83,30 @@ fn a_filing_of_a_mechanism_no_entry_covers_is_refused() {
     assert_eq!(w.rev(STAGING), tip);
 }
 
-// A spec-only filing adds neither, so the check is not asked: an entry `staging` already holds malformed, which the check would
-// refuse, stops no filing of tasks - and stops one that reaches past specs/.
+// The entry another's work left malformed on `staging` stops no filing that leaves it as it was, whose reply tells of it; one that edits
+// it and leaves it malformed is refused. A spec-only filing adds no mechanism, measurement or entry and is not asked.
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
 #[test]
-fn a_spec_only_filing_is_not_asked() {
-    let w = World::new("file-staged-register-spec", STAGED);
+fn an_older_entrys_fault_is_told_to_a_filing_and_refuses_the_one_that_edits_it() {
+    let w = World::new("file-staged-register-older", STAGED);
     put(&w.root, ENTRY, "---\nkind: adopted\n---\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "a malformed entry"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    let fault = format!("{ENTRY}: `title:` is missing or empty");
     put(&w.root, TASKS_MD, &with_task("T10"));
     let said = file(&w.root, "451: T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!said.stdout.contains(&fault), "{}", said.stdout);
     put(&w.root, "docs/x.md", "x\n");
     let said = file(&w.root, "a doc", &["docs/x.md".to_owned()], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let told = format!("audit-register: told, not refused - {fault}");
+    assert!(said.stdout.contains(&told), "{}", said.stdout);
+    let tip = w.rev(STAGING);
+    put(&w.root, ENTRY, "---\nkind: declined\n---\n");
+    let said = file(&w.root, "the entry", &[ENTRY.to_owned()], None);
     assert_eq!(said.code, 1, "{}", said.stdout);
-    assert!(
-        said.stderr.contains("`title:` is missing or empty"),
-        "{}",
-        said.stderr
-    );
+    assert!(said.stderr.contains(&fault), "{}", said.stderr);
+    assert_eq!(w.rev(STAGING), tip);
 }

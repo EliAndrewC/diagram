@@ -155,3 +155,13 @@
 - **Rejected**: asking it in the hand-in again, which 516 T01 took out. Sending the work back at once: the batch does that already, and
   the entry may stand in a change the batch carries beside it.
 - **Reopens**: blocking work is held off main by an entry somebody else left malformed.
+
+## 2026-12-25: an older entry's fault is told (standalone S1748)
+
+- **Weighed**: a hand-in put an entry with three fields missing on `staging`, and `entry_whole` then refused 8 filings by others within
+  two minutes (`make guard-log GUARD=audit-register`, 2026-12-25), until the coordinating session mended the entry.
+- **Taken**: `entry_whole` refuses the work that changes the malformed entry or adds what it covers. Everyone else is told of it.
+- **Rejected**: asking the check in the hand-in again, as the task's line proposed. The GM had it taken out of what builders run
+  (2026-11-29, `F462/request.md`), and a step so removed returns only on his word (`BUILDER_STEP_WEIGHED`). The landing still refuses
+  the entry, since there it is the batch's own.
+- **Reopens**: a malformed entry reaches main, or one told of stands unmended for a week (a GUESS).

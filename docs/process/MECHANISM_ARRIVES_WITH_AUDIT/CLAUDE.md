@@ -13,9 +13,10 @@ the thing belongs to.
   landing recipe or the push's own scripts.
 - `agent_file`: a new `.claude/agents/<name>.md`.
 
-**Refused whatever the work adds:**
+**Refused in an entry the work changes, or one covering what it adds:**
 
-- `entry_whole`: an entry with a field missing, or a date, kind or cadence that does not read. Instead: mend the line named.
+- `entry_whole`: a field missing, or a date, kind or cadence that does not read. Instead: mend the line named. Any other entry's fault is
+  told and refuses nothing.
 
 **Escape** for all six: `AUDIT_ENTRY_OK="<reason>"` before `make static`, `make file-staged` or your own landing or push, two words and
 eight characters or more (`GUARD_ESCAPE_STATES_REASON.reason_floor`: a ruling, not a measured value; a shorter reason does not open the

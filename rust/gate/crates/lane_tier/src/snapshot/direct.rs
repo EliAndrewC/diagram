@@ -314,7 +314,7 @@ pub(super) fn audited(tree: &Path, main: &str, commit: &str) -> Result<(), Strin
     let _ = git(tree, &["reset", "-q", "--hard"]);
     let (at, said) = git(tree, &["checkout", "-q", "--detach", commit]);
     let found = if at {
-        register::refusals(tree, main, commit)
+        register::asked(tree, main, commit).map(|said| said.refused)
     } else {
         Err(said.trim().to_owned())
     };

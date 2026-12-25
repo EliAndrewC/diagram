@@ -9,10 +9,10 @@
 //
 // `l7r-gate check audit-register`:
 //
-// - `--delta ROOT` (`make static` and the push): every entry is well formed, each mechanism the delta adds (`detect.rs` says what counts as
+// - `--delta ROOT` (`make static` and the push): every entry the delta changes or leans on is well formed, each mechanism it adds (`detect.rs` says what counts as
 //   one) is named by an entry's `covers:` line, and each measurement it saves under `docs/records/measurements/` is named by a process
 //   decision or an audit entry (`measured.rs`). Otherwise the delta is refused, with the entry to write. `AUDIT_ENTRY_OK="<reason>"` passes
-//   it, recorded in the guard log;
+//   it, recorded in the guard log. An entry the delta leaves as it was is told where it is malformed, and refuses nothing;
 // - `--range BASE HEAD [--root R] [--empty-register]`: the same over a past delta, the register read from HEAD (or taken as empty): a
 //   replay that measures whether the check fires on correct work;
 // - `--list [--root R] [--today YYYY-MM-DD]` (`make audits`): every entry, the overdue first by its cadence, each with its falsifier and
@@ -40,6 +40,8 @@ const DIR: &str = "docs/process/audits";
 const EMPTY_TREE: &str = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 // The escape, whose value is its reason.
 const ESCAPE: &str = "AUDIT_ENTRY_OK";
+// How a line opens that tells of an older entry's fault: a filing passes such lines on (`land_filing`'s `register.rs`).
+pub const TOLD: &str = "audit-register: told, not refused - ";
 // The fields every entry holds, in the order an entry writes them.
 const FIELDS: [&str; 11] = [
     "kind",
@@ -186,12 +188,67 @@ fn read_tree(root: &Path) -> Vec<Entry> {
         .collect()
 }
 
-fn git(root: &Path, args: &[&str]) -> String {
+// What a git call printed, or None where it failed.
+fn answered(root: &Path, args: &[&str]) -> Option<String> {
     l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default()
+}
+
+fn git(root: &Path, args: &[&str]) -> String {
+    answered(root, args).unwrap_or_default()
+}
+
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.entry_whole
+// What is malformed in the entries, as (what the delta from `base` to `head` answers for, what it is only told). It answers for an entry
+// it changes and for one that covers an item it adds, since a stub would otherwise silence the check; of any other it is told. A base git
+// cannot compare with vouches for no entry, so there each is the delta's.
+fn faults(
+    root: &Path,
+    base: &str,
+    head: &Head<'_>,
+    entries: &[Entry],
+    items: &[Item],
+) -> (Vec<String>, Vec<String>) {
+    let malformed: Vec<(&Entry, Vec<String>)> = entries
+        .iter()
+        .map(|e| (e, problems(e)))
+        .filter(|(_, found)| !found.is_empty())
+        .collect();
+    if malformed.is_empty() {
+        return (Vec::new(), Vec::new());
+    }
+    let mut args = vec!["diff", "--no-renames", "--name-only", base];
+    if let Head::Rev(rev) = head {
+        args.push(rev);
+    }
+    args.extend(["--", DIR]);
+    let changed = answered(root, &args).map(|said| {
+        let mut paths: Vec<String> = said.lines().map(str::to_owned).collect();
+        if let Head::Tree = head {
+            paths.extend(l7r_base::untracked::under(root, &[DIR]));
+        }
+        paths
+    });
+    let (mut own, mut older) = (Vec::new(), Vec::new());
+    for (entry, found) in malformed {
+        let its = changed.as_ref().map_or(true, |c| c.contains(&entry.file))
+            || items.iter().any(|i| entry.covers.contains(&i.name));
+        if its { &mut own } else { &mut older }.extend(found);
+    }
+    (own, older)
+}
+
+// The lines a passing or refusing delta is told of older entries, each opening with [`TOLD`].
+fn told(older: &[String]) -> String {
+    older.iter().fold(String::new(), |mut out, fault| {
+        let _ = writeln!(
+            out,
+            "{TOLD}{fault} - an older entry this work leaves as it was; it needs mending"
+        );
+        out
+    })
 }
 
 // The register's entries at a commit.
@@ -359,17 +416,22 @@ fn refused(bad: &[String], missing: &[Item], unnamed: &[String]) -> Vec<String> 
 }
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.entry_whole
-// The judgment over a delta's items, the measurements no entry names (`measured::judge`'s) and a register.
-fn judge(items: Vec<Item>, entries: &[Entry], unnamed: &[String]) -> Result<usize, Refused> {
-    let bad: Vec<String> = entries.iter().flat_map(problems).collect();
+// The judgment over a delta's items, a register, the measurements no entry names (`measured::judge`'s) and what is malformed in the
+// entries the delta changes ([`faults`]).
+fn judge(
+    items: Vec<Item>,
+    entries: &[Entry],
+    unnamed: &[String],
+    bad: &[String],
+) -> Result<usize, Refused> {
     let count = items.len();
     let missing = uncovered(items, entries);
     if bad.is_empty() && missing.is_empty() && unnamed.is_empty() {
         Ok(count)
     } else {
         Err(Refused {
-            text: refusal(&bad, &missing, unnamed),
-            what: refused(&bad, &missing, unnamed),
+            text: refusal(bad, &missing, unnamed),
+            what: refused(bad, &missing, unnamed),
         })
     }
 }
@@ -391,8 +453,11 @@ fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
     let entries = read_tree(root);
     let base = base(root);
     let (saved, unnamed) = measured::judge(root, &base, &Head::Tree, true);
-    match judge(detect::items(root, &base, &Head::Tree), &entries, &unnamed) {
-        Ok(n) => Outcome::out(format!("audit-register: {} entries well formed; the delta's {n} mechanism(s) each named by one, its {saved} measurement(s) each named by an entry\n", entries.len())),
+    let items = detect::items(root, &base, &Head::Tree);
+    let (bad, older) = faults(root, &base, &Head::Tree, &entries, &items);
+    let told = told(&older);
+    let mut outcome = match judge(items, &entries, &unnamed, &bad) {
+        Ok(n) => Outcome::out(format!("audit-register: {} entries, those the delta changes well formed; the delta's {n} mechanism(s) each named by one, its {saved} measurement(s) each named by an entry\n", entries.len())),
         Err(Refused { text: why, what }) => match escape {
             Some(reason) if l7r_base::escape::enough(reason) => {
                 record(root, log, "escaped", reason, json!({ "refused": what }));
@@ -410,7 +475,9 @@ fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
                 Outcome::refuse(why)
             }
         },
-    }
+    };
+    outcome.stdout.insert_str(0, &told);
+    outcome
 }
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last
@@ -453,7 +520,9 @@ fn range(root: &Path, base: &str, head: &str, empty: bool) -> Outcome {
     for unit in &unnamed {
         let _ = writeln!(out, "  measurement: {unit}");
     }
-    match judge(items, &entries, &unnamed) {
+    let (bad, older) = faults(root, base, &Head::Rev(head), &entries, &items);
+    out.push_str(&told(&older));
+    match judge(items, &entries, &unnamed, &bad) {
         Ok(_) => Outcome::out(out),
         Err(why) => Outcome {
             stdout: out,

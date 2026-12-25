@@ -38,9 +38,9 @@ a miss is taken as cheaper than a false refusal.
 ## What an entry holds
 
 `entry_whole` asks for eleven fields: `kind`, `title`, `for`, `measured`, `measurement`, `command`, `falsifier`, `threshold`, `cost`,
-`last-audited` and `cadence-days`. Every entry is checked at each run, not only the new one, because a stub with a `covers:` line
-would otherwise silence the check. The cost is that one bad entry refuses work that never touched it; mend that entry, whoever wrote
-it. `measured: unmeasured` passes only with `first-audit:`, the measurement that will be its first. A threshold or a cadence no
+`last-audited` and `cadence-days`. Every entry is read at each run. Work is refused for one it changes, and for one whose `covers:` line
+names what it adds, because a stub would otherwise silence the check. Any other's fault is told in a line of its own, by a filing's
+reply too, so that whoever reads it can mend the entry: one bad entry once refused every filing by others. `measured: unmeasured` passes only with `first-audit:`, the measurement that will be its first. A threshold or a cadence no
 record states is labeled a GUESS in its entry.
 
 `entry_whole` takes two kinds: `adopted`, or `declined` for an option weighed and not built, whose falsifier says what would reopen
@@ -54,10 +54,9 @@ which the same check prints; its escape opens both.
   a whole batch. Work tagged as blocking all other work goes straight to main, past the landing, so the lane asks it of exactly what
   main would take, just before that push. Work refused there is not sent back: it waits for the batch, where the landing asks again.
 - `filing_asked`: a session's filing passes no builder and no review, so what it adds unnamed would stop a batch none of whose work was at
-  fault. A filing under `specs/` alone is not asked: nothing there is a mechanism or an entry, and an entry someone else left malformed
-  must not stop a task being filed. Where the filing also moves `develop`, one that touches an entry or a saved measurement is asked
-  again, since an entry may stand on `staging` alone. One that adds a mechanism and touches neither is asked at `staging` only; no source
-  explains why.
+  fault. A filing under `specs/` alone is not asked: nothing there is a mechanism or an entry. Where the
+  filing also moves `develop`, one that touches an entry or a saved measurement is asked again, since an entry may stand on `staging`
+  alone. One that adds a mechanism and touches neither is asked at `staging` only; no source explains why.
 - `delta_alone`: the base is the one the landing or filing names, else where the work left `develop`. Without that, work would be
   refused for what other work waiting beside it adds. No escape is needed: what it leaves out is never refused.
 - `adder_named_last`: of a refusal longer than four lines the landing shows the first three and the last, each cut to 240 characters (both

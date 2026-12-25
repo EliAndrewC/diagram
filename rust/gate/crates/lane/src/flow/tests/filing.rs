@@ -406,3 +406,38 @@ fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_bo
         );
     }
 }
+
+// S1543's hand-in put an audit entry with three fields missing on `staging`, and every other tree's filing past specs/ was refused until
+// a hand mended it. Catches a filing stopped by an entry a hand-in left faulty there, one that does not tell of it, and one that edits
+// it and leaves it faulty let through.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
+#[test]
+fn a_faulty_audit_entry_a_hand_in_left_stops_no_other_trees_filing_and_is_told() {
+    let w = World::new("flow-filing-register");
+    let entry = "docs/process/audits/task-time.md";
+    let faulty = "---\nkind: adopted\ntitle: t\nfor: f\nmeasured: 2026-12-25\nmeasurement: m\ncommand: c\nfalsifier: f\ncost: c\n---\nWhy.\n";
+    put(&w.tree, entry, faulty);
+    super::handed(&w.hand_in());
+    let c = &w.coordinator;
+    git(c, &["checkout", "-q", "--detach", STAGING]);
+    let home = w.home();
+    let file = |path: &str, text: &str| {
+        put(c, path, text);
+        let files = [path.to_owned()];
+        let home = home.to_string_lossy();
+        l7r_gate_land_filing::file_staged::file_from_home(c, &home, "a filing", &files, None)
+    };
+    let said = file("docs/other.md", "another tree's\n");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    for field in ["threshold", "last-audited", "cadence-days"] {
+        let line = format!("told, not refused - {entry}: `{field}:` is missing or empty");
+        assert!(said.stdout.contains(&line), "{field}: {}", said.stdout);
+    }
+    let tip = w.tip(STAGING);
+    let at = format!("{STAGING}:docs/other.md");
+    assert_eq!(git(&w.root, &["show", &at]), "another tree's");
+    let said = file(entry, &faulty.replace("cost: c", "cost: d"));
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(said.stderr.contains("`threshold:` is missing"));
+    assert_eq!(w.tip(STAGING), tip);
+}

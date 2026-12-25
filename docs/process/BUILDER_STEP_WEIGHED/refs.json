@@ -64,6 +64,8 @@
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/audits/builder-steps.md",

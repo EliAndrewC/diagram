@@ -375,6 +375,11 @@ fn the_base_is_origin_mains_and_an_empty_scope_holds_no_constant() {
     let head = git(&dir, &["rev-parse", "HEAD"]);
     git(&dir, &["update-ref", "refs/remotes/origin/main", &head]);
     assert_eq!(super::base(&dir), head);
+    put(
+        &dir,
+        "docs/process/audits/x.md",
+        "---\ntitle: t\nno colon there\ncovers:\n---\n",
+    );
     put(&dir, "rust/guard/src/guards/new_hooks.rs", "// new\n");
     let said = judged(&dir);
     assert!(said
@@ -429,6 +434,54 @@ fn a_duration_threshold_in_the_landing_crates_is_read() {
         "pub(super) const COMMIT_TRIES: u32 = 3;\n",
     );
     assert!(judged(&dir).stderr.contains("`COMMIT_TRIES`"));
+}
+
+// Would catch one malformed entry refusing every work after it, a work that edits that entry or leans on it passing, or a base git cannot
+// read taken as nothing changed.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.entry_whole.
+#[test]
+fn an_older_entrys_fault_is_told_and_refuses_only_work_that_changes_or_needs_it() {
+    let dir = base("older");
+    let stub = "docs/process/audits/stub.md";
+    put(&dir, stub, &ENTRY.replace("threshold: t\n", ""));
+    commit(&dir);
+    let fault = format!("{stub}: `threshold:` is missing or empty");
+    let line = format!("{}{fault} - an older entry", super::TOLD);
+    put(&dir, "docs/x.md", "x\n");
+    let said = judged(&dir);
+    assert_eq!(said.code, 0, "{said:?}");
+    assert!(said.stdout.starts_with(&line), "{}", said.stdout);
+    // told beside a refusal of the work's own, and no part of it
+    put(&dir, ".claude/agents/new-check.md", "x\n");
+    let said = judged(&dir);
+    assert_eq!(said.code, 1);
+    assert!(said.stdout.starts_with(&line), "{}", said.stdout);
+    assert!(!said.stderr.contains(stub), "{}", said.stderr);
+    std::fs::remove_file(dir.join(".claude/agents/new-check.md")).unwrap();
+    // the replay over commits reads the same
+    commit(&dir);
+    let replay = |from: &str| super::range(&dir, from, "HEAD", false);
+    let said = replay("HEAD^");
+    assert_eq!(said.code, 0, "{said:?}");
+    assert!(said.stdout.contains(&line), "{}", said.stdout);
+    for from in ["HEAD^^", "no-such-base"] {
+        let said = replay(from);
+        assert_eq!(said.code, 1, "{from}: {said:?}");
+        assert!(said.stderr.contains(&fault), "{}", said.stderr);
+    }
+    // the guard its `covers:` line names is added: a stub silences nothing
+    let guard = "rust/guard/src/guards/new_hooks.rs";
+    put(&dir, guard, "// new\n");
+    let said = judged(&dir);
+    assert_eq!(said.code, 1);
+    assert!(said.stderr.contains(&fault), "{}", said.stderr);
+    std::fs::remove_file(dir.join(guard)).unwrap();
+    // edited and left malformed, it is the work's
+    put(&dir, stub, &ENTRY.replace("threshold: t\n", "threshold:\n"));
+    let said = judged(&dir);
+    assert_eq!(said.code, 1);
+    assert!(said.stderr.contains(&fault), "{}", said.stderr);
+    assert!(!said.stdout.contains(super::TOLD), "{}", said.stdout);
 }
 
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.entry_whole.

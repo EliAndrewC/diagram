@@ -55,6 +55,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.entry_whole"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
       "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
     },
     {
@@ -132,6 +136,7 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -165,6 +170,7 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/register.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+    "rust/gate/crates/lane/src/flow/tests/filing.rs",
     "rust/gate/crates/lane/src/flow/tests/promotion.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/audited.rs",
@@ -198,6 +204,10 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
       "name": "scripts/state-sync.sh"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "S1748"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
@@ -306,6 +316,10 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/lane/src/flow/tests/filing.rs"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
@@ -559,6 +573,10 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/filing.rs",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
     },
     {

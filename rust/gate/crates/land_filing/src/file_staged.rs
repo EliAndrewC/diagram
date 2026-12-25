@@ -116,6 +116,8 @@ struct Done {
     clone_at: Option<String>,
     // What the one writer archived and rolled over on the commit `staging` took ([`settled`]), "" where nothing moved.
     settled: String,
+    // What the audit register tells of older entries this filing leaves as they were ([`register`]), "" for nothing.
+    told: String,
 }
 
 impl Done {
@@ -298,15 +300,18 @@ fn covered(
     Ok(Some(again))
 }
 
-// What stops the filing before its swap, `to` the commit `staging` would move to from `tip`: a task id on a second task line, or a
-// measurement or mechanism no audit entry names, which the landing would refuse; none where neither stands.
-fn stopping(tree: &Path, tip: &str, to: &str) -> Result<Option<Stop>, String> {
+// What stops the filing before its swap, `to` the commit `staging` would move to from `tip`: a task id on a second task line, or what
+// the audit register refuses of it, which the landing would refuse too. Where neither stands, what the register tells of older entries.
+fn stopping(tree: &Path, tip: &str, to: &str) -> Result<Result<String, Stop>, String> {
     let taken = super::taken_ids::introduced(tree, tip, to)?;
     if !taken.is_empty() {
-        return Ok(Some(Stop::Taken(taken)));
+        return Ok(Err(Stop::Taken(taken)));
     }
-    let unnamed = register::refusals(tree, tip, to)?;
-    Ok((!unnamed.is_empty()).then_some(Stop::Register(unnamed)))
+    let said = register::asked(tree, tip, to)?;
+    if !said.refused.is_empty() {
+        return Ok(Err(Stop::Register(said.refused)));
+    }
+    Ok(Ok(said.told.iter().map(|l| format!("{l}\n")).collect()))
 }
 
 // What the landing's first pass would refuse of a move of `develop` from `from` to `to`, "" for nothing: the hold-back's own
@@ -335,10 +340,13 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         // the one writer's archive and roll-over, on the merged commit
         steps::step("archiving finished tasks and moving closed features");
         let (to, settled) = settled::after(tree, &tip, &to)?;
-        if let Some(stop) = stopping(tree, &tip, &to)? {
-            onto(tree, &to, head)?;
-            return Ok(Err(stop));
-        }
+        let told = match stopping(tree, &tip, &to)? {
+            Ok(told) => told,
+            Err(stop) => {
+                onto(tree, &to, head)?;
+                return Ok(Err(stop));
+            }
+        };
         // what the landing's first pass would refuse once on `staging`, held back
         steps::step("asking what the landing would refuse of each feature it changes");
         let mut held_back = held::held(tree, &tip, &to)?;
@@ -381,6 +389,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 track: super::fast_track::Track::Silent,
                 clone_at: None,
                 settled: String::new(),
+                told,
             }));
         };
         // asked of the commit `staging` takes, the held directories out of it
@@ -420,6 +429,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                     track,
                     clone_at: Some(clone_at),
                     settled,
+                    told,
                 }));
             }
             Swap::Lost(stands) => {
@@ -628,7 +638,7 @@ fn filing(
     match done {
         Ok(d) => Ok(said(
             format!(
-                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({}); {} - the correctness tier promotes it to develop (its runner started by this filing, 468 T184)\n{}{}{}{}",
+                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({}); {} - the correctness tier promotes it to develop (its runner started by this filing, 468 T184)\n{}{}{}{}{}",
                 unfiled,
                 if made { ", one just committed," } else { "" },
                 short(&d.from),
@@ -645,6 +655,7 @@ fn filing(
                     (_, true, None) => "the clone stands at it".to_owned(),
                 },
                 d.settled,
+                d.told,
                 d.held_said(),
                 note.unwrap_or_default(),
                 d.track.said()
