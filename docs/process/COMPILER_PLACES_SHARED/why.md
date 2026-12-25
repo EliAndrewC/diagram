@@ -28,6 +28,13 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
 - `longest_waiter_first`: whoever looked first took a freed place, so a build just come passed ones that had waited half an hour. It moves waiting
   between trees and takes none off the total. A line holds only builds that may take the same places, so it leaves none idle.
 - `one_wait_a_run`: a run of many builds stood in line again at each. Another tree's single wait can be longer for it.
+- `builds_joined_by_family`: a crate's build of its own stood in line for a place each time, and those waits were most of a check over
+  several crates; the compile itself takes about as long joined. Never both families in one call: the guard's tests turn on features of
+  crates the two share, and cargo would compile those a second way.
+  - A joined call that fails says nothing of its own: each crate is asked alone after it, and the one that fails names itself. A joined fix
+    that fails is first put back whole.
+  - A joined call stands in the common line, so a few short builds wait less in turn in their lane. The two come out even at about nine by
+    one day's mean waits, from which 8 is set, a GUESS. No source says why a lint fix joins its short ones too.
 - `no_place_held_idle`: cargo locks its build directory, so a second cargo there holds a place and compiles nothing. This wait has no ceiling,
   since past one the place would stand idle after all.
 - `abandoned_place_taken_back`: a lock ends only with its holder, so the holder is ended. Two looks, so that one between its take and its cargo is

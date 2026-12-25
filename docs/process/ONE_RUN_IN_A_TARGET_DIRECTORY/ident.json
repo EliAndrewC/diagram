@@ -1,0 +1,29 @@
+{
+  "label": "GUESS",
+  "summary": "Two runs of the Rust checks take turns in a target directory, and a second copy of a run is refused",
+  "values": [
+    {"name": "CEILING_S", "value": 1800, "date": "2026-11-20", "measurement": null, "at": "rust/gate/crates/rustc/src/rustc/runlock.rs:CEILING_S"},
+    {"name": "SAY_EVERY", "value": 30, "date": "2026-11-20", "measurement": null, "at": "rust/gate/crates/rustc/src/rustc/runlock.rs:SAY_EVERY"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a check red on a coverage profile that another run wrote or removed; two runs of one tree killed as a deadlock; or a check refused at the ceiling behind a holder that was still at work"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/runlock.rs keeps the lock, its wait and its refusals; rustc.rs beside it takes it round every check of l7r-gate rust"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the waits on another run, the second copies refused and the refusals at the ceiling, counted in the transcripts kept on the machine, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/runlock.rs::a_directory_that_cannot_be_made_or_locked_is_said", "why": "a directory or a lock file that cannot be made or taken: plumbing no card rule states"}
+  ]
+}

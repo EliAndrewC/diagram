@@ -71,6 +71,9 @@
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/CLAUDE.md",
+    "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
+    "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "rust/gate/crates/lane/src/flow/tests/cut_call.rs",
     "rust/gate/crates/lane/src/flow/tests/last_check.rs",
@@ -199,6 +202,10 @@
     {
       "file": "Makefile",
       "rule": "CHECK_OUTLIVES_ITS_CALL.hand_in_followed"
+    },
+    {
+      "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/CLAUDE.md",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/cut_call.rs",

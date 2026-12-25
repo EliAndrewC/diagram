@@ -40,6 +40,7 @@ fn words_of(cmd: &str) -> Vec<&'static str> {
 }
 
 // Whether a run of `cmd` joins its builds: a run's tests, and the compiles of a builder's own crates no test reaches.
+// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family
 pub(in crate::rustc) fn joins(cmd: &str) -> bool {
     matches!(cmd, "test" | "check")
 }
@@ -71,6 +72,7 @@ pub(in crate::rustc) fn owed<'a>(
 
 // `owed` built, joined a family. Returns the crates whose own ask still has something to compile: the one of a family with no other to
 // build, and every one of a family whose joined build was red.
+// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family
 pub(in crate::rustc) fn build<'a>(world: &World, cmd: &str, owed: Vec<Owed<'a>>) -> Vec<Owed<'a>> {
     let mut groups: BTreeMap<PathBuf, Vec<Owed<'a>>> = BTreeMap::new();
     for one in owed {

@@ -182,6 +182,7 @@ const EACH: [&str; 3] = [
     "lane-lib tests::lanes",
 ];
 
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_family_s_test_binaries_build_in_one_call_and_each_crate_runs_its_own_filters() {
     let (root, world) = shape();
@@ -220,6 +221,7 @@ fn a_family_s_test_binaries_build_in_one_call_and_each_crate_runs_its_own_filter
     assert_eq!((builds, exes), (own(&["land"]), own(&EACH[1..2])));
 }
 
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_red_joined_build_leaves_each_crate_to_its_own_and_the_red_one_names_itself() {
     let (root, world) = shape();
@@ -240,6 +242,7 @@ fn a_red_joined_build_leaves_each_crate_to_its_own_and_the_red_one_names_itself(
     );
 }
 
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_change_no_test_can_be_followed_from_joins_the_builds_and_runs_each_crate_whole() {
     let (root, world) = shape();
@@ -252,6 +255,7 @@ fn a_change_no_test_can_be_followed_from_joins_the_builds_and_runs_each_crate_wh
 }
 
 // A fresh run reads no kept key, so each crate's build is asked by itself.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_fresh_run_joins_nothing() {
     let (root, world) = shape();
@@ -260,6 +264,7 @@ fn a_fresh_run_joins_nothing() {
 }
 
 // Catches a test run going back in line for a compile place at every crate, a promotion's or a builder's.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_test_run_s_builds_are_one_call_a_family_whoever_asks() {
     let (root, world) = shape();
@@ -395,6 +400,7 @@ fn a_panic_while_the_second_family_builds_ends_the_run() {
 }
 
 // Catches a red crate hidden, or a green one blamed, by the promotion's joined build.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_promotion_s_red_joined_build_leaves_the_red_crate_to_name_itself() {
     let (root, world) = shape();
@@ -417,6 +423,7 @@ fn a_promotion_s_red_joined_build_leaves_the_red_crate_to_name_itself() {
 // `check`, the compile of a builder's own crates no test of which reaches the change (`reaching.rs`), joined a family.
 const CHECK: (&str, &str) = ("check", "check --all-targets");
 
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_family_s_compiles_are_one_call_and_each_crate_s_own_after_it_has_nothing_to_compile() {
     let (root, world) = shape();
@@ -436,6 +443,7 @@ fn a_family_s_compiles_are_one_call_and_each_crate_s_own_after_it_has_nothing_to
     assert_eq!((again.code, compiles.len()), (0, 0));
 }
 
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
     let (root, world) = shape();
@@ -452,6 +460,7 @@ fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
 
 // Catches the gate's crates and the guard's named in one cargo call: the guard's tests turn `test-env` on in crates the gate's share, so
 // a call over both would compile those a second way. Whoever asks, tests and compiles alike.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn no_cargo_call_names_crates_of_both_the_gate_and_the_guard() {
     for (cmd, opens) in [("test", "test --no-run"), CHECK] {

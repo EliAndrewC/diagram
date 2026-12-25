@@ -72,6 +72,8 @@
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/COMPILER_PLACES_SHARED/history.md",
+    "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",

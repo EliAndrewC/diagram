@@ -23,6 +23,9 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   build's. On trial.
 - `longest_waiter_first`: among builds that may start on the same places, the longest waiter goes first.
 - `one_wait_a_run`: a run keeps its place from one build it owes to the next, before any test; it gives it up where a critical build waits.
+- `builds_joined_by_family`: the test builds and compiles a run owes are made by one cargo call a family - the gate's crates, or the
+  guard's - and so is each pass of a lint fix; each crate is then judged and named by its own check. Up to 8 crates (a GUESS), each told to
+  compile alone, are built in turn in the short lane instead, but not in a critical run or a lint fix. A fresh run joins nothing.
 - `no_place_held_idle`: a build keeps a place only with its target directory's turn; where another holds that directory it gives the
   place back and waits with none.
 - `abandoned_place_taken_back`: a waiter ends a process that holds a place with its working directory deleted and no compiler under it, at

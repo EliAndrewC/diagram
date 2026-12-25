@@ -111,6 +111,18 @@
 - **Taken**: the file beside the locks, which `make tiers` writes: `one_pool`.
 - **Reopens**: the triggers of the pool's own entry, above.
 
+## A run's builds joined (2026-12-20 and 2026-12-23, 497 T67, 497 T76, 497 T98)
+
+- **Weighed**: a cargo call for each crate, or one a family, for the crates built on a changed one (497 T67, 497 T76), for a fix-up's lint
+  fix (497 T98), then for whatever a run owes (by hand on the GM's expedited route, `docs/process/audits/build-slot/part-7.md`, no task).
+- **Rejected**: a call for each crate, kept a day earlier by 494 T92, the short builds' lane being about to take them: over a day 40,843 of the 66,456 s
+  that compiling the dependents took was waiting, and six crates' lint fix took 935 s in turn against 552 joined.
+- **Rejected**: every build joined, the short ones too: four short crates took 170 s joined, 134 of them waiting, and 11 in turn.
+- **Rejected**: the two families in one call, for `why.md`'s reason.
+- **Taken**: `builds_joined_by_family`. The dependents' tests took 19.7 s a crate over the day after, against 72.5 the day before.
+- **Reopens**: the waits of builds told alone more than half up on 46 s over a day; or the next five fix-ups of five or more crates taking
+  as long a crate in the lint fix as the one 497 T98 measured.
+
 ## The coordinator's build ahead (2026-12-10, 477 T358)
 
 - **Weighed**: the coordinator's tool build in line as any other, or given the next slot.
@@ -134,3 +146,13 @@
   - `measurements/results/2026-12-25T06-14-12Z/` - over one day promotion's checks waited 95 minutes in all, 558 s at the longest, and
     builders' trees 3,404, eight waits over 30 minutes; 34 of 4,698 samples held more than nine compilers, 28 at the most.
 - **Reopens**: a rule on which compile goes first found in the code that this card does not hold.
+
+## The joined builds placed here (2026-12-25, 528 T34)
+
+- **Weighed**: which decision owns `builds_joined_by_family`: this one, `CHECKS_RERUN_ONLY_WHAT_CHANGED`, or
+  `ONE_RUN_IN_A_TARGET_DIRECTORY`, in whose group the survey had put it.
+- **Rejected**: `CHECKS_RERUN_ONLY_WHAT_CHANGED`: it says which crates are asked again, not how those asked are built.
+- **Rejected**: `ONE_RUN_IN_A_TARGET_DIRECTORY`: it keeps two runs apart, and this joins one run's own builds.
+- **Taken**: this ident, by the second question of the checklist: what is joined is weighed against the short builds' lane and the wait for
+  a place, so a change to either weighs it again. No behavior changed.
+- **Reopens**: a joined build found in the code that the rule does not cover.

@@ -36,6 +36,7 @@ type Call<'a> = dyn FnMut(&[&str], &[&Member<'_>], &[&str]) -> Ran + 'a;
 
 // The crates of `group` fixed by their family's joined call, each with its files as that call found them. Where a call was made,
 // `inputs` is read again over every crate `found`, since the fixes moved the sources.
+// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family
 pub(super) fn fixed(
     world: &World,
     group: &[PathBuf],

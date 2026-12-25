@@ -50,6 +50,13 @@
       "date": "2026-12-21",
       "measurement": null,
       "at": "rust/gate/crates/rustc/src/rustc/nice.rs:DEFAULT"
+    },
+    {
+      "name": "SHORT",
+      "value": 8,
+      "date": "2026-12-23",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/once.rs:SHORT"
     }
   ],
   "triggers": [
@@ -61,7 +68,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/slot.rs and slot/, target_lock.rs, once.rs and nice.rs beside it; scripts/hooks/lib/build-slot.sh for the shell's tool builds"
+      "what": "rust/gate/crates/rustc/src/rustc/slot.rs and slot/, target_lock.rs, once.rs, kept/joined.rs, lint/joined.rs and nice.rs beside it; scripts/hooks/lib/build-slot.sh for the shell's tool builds"
     },
     {
       "kind": "tool",
@@ -75,6 +82,14 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/joined.rs",
+      "why": "how a promotion tests one family while the other builds, and whose red or panic is the run's: the order of a promotion's tests, not how builds are joined"
+    },
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs",
+      "why": "which passes a crate's lint takes, and that a repair's red crates are fixed first: the lint fix's own order"
+    },
     {
       "tests": "rust/gate/crates/rustc/src/rustc/tests/alone.rs",
       "why": "how a build is told to be of one crate alone, by its key and its files' times: what the lane's rule is handed, not the rule"

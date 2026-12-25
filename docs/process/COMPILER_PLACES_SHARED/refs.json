@@ -58,12 +58,24 @@
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - memory with no rustc running, MiB: 3.83 GiB, from a line fitted to measured builds."
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/lint/joined.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/nice.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.builders_yield_cpu"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/once.rs",
-      "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run"
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
@@ -248,10 +260,14 @@
   ],
   "named_by": [
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
+    "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/CLAUDE.md",
+    "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
+    "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/audits/build-slot.md",
     "docs/process/audits/builder-cpu-priority.md",
@@ -260,6 +276,8 @@
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
     "rust/gate/crates/memory/src/mem_limit.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
+    "rust/gate/crates/rustc/src/rustc/lint/joined.rs",
     "rust/gate/crates/rustc/src/rustc/nice.rs",
     "rust/gate/crates/rustc/src/rustc/once.rs",
     "rust/gate/crates/rustc/src/rustc/slot.rs",
@@ -278,7 +296,9 @@
     "rust/gate/crates/rustc/src/rustc/tests/critical.rs",
     "rust/gate/crates/rustc/src/rustc/tests/critical_repair.rs",
     "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/joined.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lend.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs",
     "rust/gate/crates/rustc/src/rustc/tests/nice.rs",
     "rust/gate/crates/rustc/src/rustc/tests/ninth.rs",
     "rust/gate/crates/rustc/src/rustc/tests/orphan.rs",
@@ -375,6 +395,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "494 T92"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "497 T11"
     },
     {
@@ -388,6 +412,14 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "497 T54"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "497 T67"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "497 T76"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -454,12 +486,20 @@
       "name": "528 T06"
     },
     {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "528 T34"
+    },
+    {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "rust/gate/crates/memory/src/mem_limit.rs"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/nice.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/once.rs"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
@@ -480,6 +520,14 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/joined.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
@@ -536,6 +584,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/CLAUDE.md",
+      "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
       "file": "docs/process/audits/build-slot.md",
       "rule": "COMPILER_PLACES_SHARED.one_pool"
     },
@@ -572,12 +624,20 @@
       "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/lint/joined.rs",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/nice.rs",
       "rule": "COMPILER_PLACES_SHARED.builders_yield_cpu"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/once.rs",
-      "rule": "COMPILER_PLACES_SHARED.one_wait_a_run"
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
@@ -696,8 +756,16 @@
       "rule": "COMPILER_PLACES_SHARED.critical_first"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/joined.rs",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/tests/lend.rs",
       "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/nice.rs",
@@ -750,6 +818,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/slot.rs",
       "rule": "COMPILER_PLACES_SHARED.coordinator_waits_ahead"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/stay.rs",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/stay.rs",

@@ -2164,6 +2164,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T34": {
+   "section_sha256": "a3624ea85c2bde915e187e254d0cc2293b9cbc3fb77ade295f64e9b8c46c936f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-T34a",
+     "summary": "The run lock becomes a new ident, ONE_RUN_IN_A_TARGET_DIRECTORY, of four rules: the finding's and three from 451 T23 that nothing cited",
+     "class": "within",
+     "why": "The request asks for a new ident where a feature is effectively a new decision, checked against the existing ones; the block names three neighbouring idents and says why none decides this. Three further rules document more of the same decision, not less."
+    },
+    {
+     "id": "D-T34b",
+     "summary": "The joined builds become the rule builds_joined_by_family of the existing COMPILER_PLACES_SHARED, and SHORT cites it in place of one_wait_a_run",
+     "class": "within",
+     "why": "The request asks for new rules on existing decisions as well as new idents, and for a check that a decision does not already exist elsewhere. The replaced rule is still cited at slot/stay.rs, which carries it."
+    },
+    {
+     "id": "D-T34c",
+     "summary": "Citations go in runlock.rs, kept/joined.rs, lint/joined.rs and once.rs; tests name the rule they assert, and those asserting none are listed in ident.json with why",
+     "class": "within",
+     "why": "This is the annotation in the code the request asks for (FR-005); the tests without a rule are listed with a reason rather than dropped."
+    },
+    {
+     "id": "D-T34d",
+     "summary": "A first measurement of waits and refusals over 2026-12-12 to 2026-12-25 is recorded and the new ident's triggers are set in this task",
+     "class": "within",
+     "why": "Part of documenting the current state of the decision; it leaves out nothing asked for. The figures carry their date and method."
+    },
+    {
+     "id": "T34-scope",
+     "summary": "Comments and documents alone, no tool changes; reasons only from a source opened; the GM's words named and not quoted",
+     "class": "within",
+     "why": "The request calls this a documentation task with annotation in code and documents; FR-004 and FR-006 settle the same."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2331,6 +2369,18 @@
   },
   "### T45 Approach (checklist part A)": {
    "sha256": "81c41560430463548e0042f2768a5c0e62ee6d0189bc577c82b383afeb8f1433",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T34 (ONE_RUN_IN_A_TARGET_DIRECTORY: how runs of the Rust checks share a build directory)": {
+   "sha256": "876c93889dda251c6f70c763b694fd2c82c12444a7c58dc0736d372a3a0acf4b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "f62a6f454cb222b3d38fdcdcb108dfadf0a1e3ddd9cad40f26cbea5c1872ffac",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4473,6 +4523,46 @@
      "summary": "Comments and documents alone; no tool's behavior changes",
      "class": "within",
      "why": "FR-006, and the GM's own framing of this as a documentation task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T34 (ONE_RUN_IN_A_TARGET_DIRECTORY: how runs of the Rust checks share a build directory)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T34a",
+     "summary": "The run lock becomes a new ident, ONE_RUN_IN_A_TARGET_DIRECTORY, of four rules: the finding's and three from 451 T23 that nothing cited",
+     "class": "within",
+     "why": "The request asks for a new ident where a feature is effectively a new decision, checked against the existing ones; the block names three neighbouring idents and says why none decides this. Three further rules document more of the same decision, not less."
+    },
+    {
+     "id": "D-T34b",
+     "summary": "The joined builds become the rule builds_joined_by_family of the existing COMPILER_PLACES_SHARED, and SHORT cites it in place of one_wait_a_run",
+     "class": "within",
+     "why": "The request asks for new rules on existing decisions as well as new idents, and for a check that a decision does not already exist elsewhere. The replaced rule is still cited at slot/stay.rs, which carries it."
+    },
+    {
+     "id": "D-T34c",
+     "summary": "Citations go in runlock.rs, kept/joined.rs, lint/joined.rs and once.rs; tests name the rule they assert, and those asserting none are listed in ident.json with why",
+     "class": "within",
+     "why": "This is the annotation in the code the request asks for (FR-005); the tests without a rule are listed with a reason rather than dropped."
+    },
+    {
+     "id": "D-T34d",
+     "summary": "A first measurement of waits and refusals over 2026-12-12 to 2026-12-25 is recorded and the new ident's triggers are set in this task",
+     "class": "within",
+     "why": "Part of documenting the current state of the decision; it leaves out nothing asked for. The figures carry their date and method."
+    },
+    {
+     "id": "T34-scope",
+     "summary": "Comments and documents alone, no tool changes; reasons only from a source opened; the GM's words named and not quoted",
+     "class": "within",
+     "why": "The request calls this a documentation task with annotation in code and documents; FR-004 and FR-006 settle the same."
     }
    ]
   }

@@ -21,8 +21,10 @@ pub(super) const MUTEX: &str = "rust-checks-run.lock";
 
 // THE CEILING (GUESS, a knob: `L7R_RUST_LOCK_CEILING` seconds, unmeasured): meant to outlast any one check of another builder's,
 // a cold `rust cover` over every crate the longest, yet to refuse a holder that hangs within the hour; retuned from the wait lines.
+// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded
 const CEILING_S: u64 = 1800;
 // How often a waiter says it still waits (GUESS: often enough that a builder reading its log sees the wait, rarely enough to read).
+// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns
 const SAY_EVERY: Duration = Duration::from_secs(30);
 // How often a waiter looks again (GUESS: well under a second, against runs that last tens of seconds).
 const POLL: Duration = Duration::from_millis(500);
@@ -112,6 +114,7 @@ fn cmdline(proc_root: &Path, pid: u64) -> String {
 }
 
 // The outermost `make` above `pid`, or `pid` itself where none is.
+// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.run_is_outermost_make
 pub(super) fn run_of(proc_root: &Path, pid: u64) -> (Proc, String) {
     let me = Proc {
         pid,
@@ -228,6 +231,7 @@ pub(super) fn mutex(dir: &Path, secs: f64) -> Result<std::fs::File, String> {
 }
 
 // Join the directory's run, or name the live member of another run that holds it.
+// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.checks_take_turns
 fn try_join(dir: &Path, taker: &Taker, cmd: &str, token: &str) -> Result<Option<Value>, String> {
     let _held = mutex(dir, taker.mutex_s)?;
     let mut members = live(dir, &taker.proc_root);
@@ -291,6 +295,7 @@ static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(
 // start, or the same start and a lower pid), or none. The lock is a check's, not a run's, so two such runs take turns step by step,
 // each waiting on the other's next check, which reads as a deadlock. The second's result is the first's, so it is refused, not queued.
 // A run that is no make (no make above the process) or whose directory cannot be read has none.
+// PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.second_same_run_refused
 pub(super) fn first_twin(proc_root: &Path, run: &Proc, run_what: &str) -> Option<Proc> {
     let cwd = |pid: u64| std::fs::read_link(proc_root.join(pid.to_string()).join("cwd")).ok();
     let here = cwd(run.pid)?;
@@ -322,6 +327,7 @@ pub(super) fn take<'a>(
     cmd: &str,
     say: &mut dyn FnMut(&str),
 ) -> Result<Held<'a>, String> {
+    // PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.second_same_run_refused
     if let Some(first) = first_twin(&taker.proc_root, &taker.run, &taker.run_what) {
         return Err(format!(
             "rust-checks: REFUSED - `{}` (pid {}) is already running in this tree as pid {}, started first; a second run of it only takes turns with the first's checks (477 T402). Wait for it to end (`timeout 170 tail --pid={} -f /dev/null`, repeated) and read its output, or stop it (`kill {}`) and run again.\n",
@@ -347,6 +353,7 @@ pub(super) fn take<'a>(
         while let Some(other) = try_join(dir, taker, cmd, &held.token)? {
             let at = taker.clock.now();
             let waited = at.saturating_sub(began).as_secs();
+            // PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded
             if at.saturating_sub(began) >= taker.ceiling {
                 return Err(format!(
                     "rust-checks: REFUSED - {} is still held after {waited} s by {}. Two runs in one target directory corrupt each other's coverage profiles (feature 451 T23). Wait for that run to end, or stop it (`kill {}`); the ceiling is L7R_RUST_LOCK_CEILING seconds ({}).\n",
