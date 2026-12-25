@@ -47,3 +47,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T32 [detection] [bugfix] [kind: local/tooling] ARBITER OWED is said at every prompt for rounds of tasks closed long ago: on 2026-12-24 its three were of 500 T35, 500 T88 and 491 T46, all ticked, up to a day old, and no ruling could change anything; a trigger that names a task is owed only while that task is open on staging, and the runner's own start of an arbiter (526 T44) reads the same list
       research: rendering
+- [ ] T36 [detection] [bugfix] [kind: local/tooling] make guard-messages started in the background hangs on a cat until its stdin is /dev/null (522 T53's builder, 2026-12-24): a suite's program reads the caller's stdin where none is given it; the target runs its suites with stdin from /dev/null
+      research: rendering
