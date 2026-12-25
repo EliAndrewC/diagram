@@ -17,7 +17,7 @@
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/promise.rs and owed.rs cite it: the Stop held over a one-off put off and a standing change promised"},
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs cites it: the message that admits a lapse and names nothing that mends it, read from l7r-guard --idle-check"},
     {"kind": "tool", "what": "rust/guard/shared/records/src/ledger.rs cites it: whether a review's rows dispose of its findings"},
-    {"kind": "tool", "what": ".claude/agents/escalation-check.md cites it: the filter's rubric, a required fix cut and an offer judged by its significance"}
+    {"kind": "tool", "what": ".claude/agents/escalation-check.md cites it: the filter's rubric, a question already answered and a required fix cut, and an offer judged by its significance"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "make guard-log GUARD=escalation, GUARD=promise and GUARD=owed count the holds and the escapes since 2026-12-01, recorded under measurements/results/"}
