@@ -281,15 +281,13 @@ fn reserved(root: &Path) -> String {
     std::fs::read_to_string(common_of(root).join("task-ids.txt")).unwrap_or_default()
 }
 
-// A held tree briefed as a fix-up hands in onto its batch's ref, and a build half's (at `staged`) waits off `staging` for its
-// closing half. A box filed there would report an id that no other tree sees, and one that is lost if the batch is superseded. So
+// A held tree briefed as a fix-up hands in onto its batch's ref. A box filed there would report an id that no other tree sees, and one that is lost if the batch is superseded. So
 // it is refused, nothing written and no id reserved, naming the filing from the coordinator's tree.
 #[test]
-fn a_fix_up_s_or_a_build_half_s_tree_refuses_a_filing_its_hand_in_would_keep_off_staging() {
+fn a_fix_up_s_tree_refuses_a_filing_its_hand_in_would_keep_off_staging() {
     for (tag, kind, base) in [
         ("held-fixup", "fixup", "staged"),
         ("held-fixup-origin", "fixup", ""),
-        ("held-build-half", "build-half", "staged"),
     ] {
         let (dir, root) = pool(tag, &["T01"], base, 0);
         briefed(&root, "T01", kind);
@@ -345,11 +343,12 @@ fn a_held_entry_whose_tree_is_gone_is_passed_over() {
     assert!(said.stderr.contains("briefed as fixup"), "{}", said.stderr);
 }
 
-// A build half's tree off `staged` hands in where a fix does, and a held fix's tree files: both are left for the hand-in.
+// A build half's hand-in goes where a fix's does, so the tree of each files, the box left for the hand-in.
 #[test]
-fn a_build_half_off_staged_and_a_fix_file_for_their_hand_in() {
+fn a_build_half_and_a_fix_file_for_their_hand_in() {
     for (tag, kind, base) in [
         ("held-build-half-origin", "build-half", ""),
+        ("held-build-half", "build-half", "staged"),
         ("held-fix", "fix", "staged"),
     ] {
         let (dir, root) = pool(tag, &["T01"], base, 0);

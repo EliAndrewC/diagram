@@ -212,3 +212,12 @@
 - **Taken**: `one_record_every_tree`, the GM's ruling (S1498's file). It replaces `staged_verdicts_read`: with one record there is no other
   branch's to read.
 - **Reopens**: a tick held, or passed, on a verdict given in another tree on another text.
+
+## A build half's code: at its own hand-in, or with its closing half (2026-12-25, S1717)
+
+- **Weighed**: its commit kept off `staging` until its closing half hands in, so that `staging` holds no task whose section is owed, against
+  put there at once with its task left open.
+- **Rejected**: kept off. S1588's build half, handed in at 3:57 PM, stood on its task branch alone until the GM asked for it at 4:29 PM. 78
+  build halves were kept so since 2026-11-29; what the wait guarded is held by the closing half's own hand-in and tick, which owe the section.
+- **Taken**: `build_half_later`: the hand-in moves `staging`, ticks nothing and writes `Leaves open: <task>` into its message.
+- **Reopens**: a build half promoted alone that breaks what the closing half was to mend.

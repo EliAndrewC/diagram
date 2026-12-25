@@ -3,7 +3,7 @@
 // held) and file the withdrawal onto `staging` by hand.
 //
 // 1. Refused, nothing done: no evidence; a tree that carries any change of its own, since that is work to hand in and not a
-//    withdrawal ([`carried`]); a hand-in base off `staging` (the knob `hand-in-base` at `origin` or `clone`, or a build half), the
+//    withdrawal ([`carried`]); a hand-in base off `staging` (the knob `hand-in-base` at `origin` or `clone`), the
 //    commands to run by hand named. That last one is a decision: at the other settings a hand-in goes to a lane this does not feed.
 // 2. The tree is detached at `staging`'s tip, where the task's line is read, and the withdrawal written as `make task-withdraw`
 //    writes it, its reason `already built - <evidence>`. Every refusal of a withdrawal stands but the hold and the start that are
@@ -133,8 +133,8 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
         });
     }
     let base = followed(f, knob);
-    if !staged::onto(f, base) {
-        return Ok(said(format!("builder-done: refused - nothing done: ALREADY_BUILT files the withdrawal onto {STAGING}, and hand-in-base is {} for {} - close it by hand: make builder-tree-release T={tasks} F={feature}, then make task-withdraw F={feature} T={tasks} WHY=\"already built - {evidence}\" and scripts/sync-with-main.sh done in the clone\n", staged::word(f, base), tree.display()), 2));
+    if !staged::onto(base) {
+        return Ok(said(format!("builder-done: refused - nothing done: ALREADY_BUILT files the withdrawal onto {STAGING}, and hand-in-base is {} for {} - close it by hand: make builder-tree-release T={tasks} F={feature}, then make task-withdraw F={feature} T={tasks} WHY=\"already built - {evidence}\" and scripts/sync-with-main.sh done in the clone\n", staged::word(base), tree.display()), 2));
     }
     let write = |tree: &Path| {
         // the task's line is read at staging's tip, so whether it is the feature's last box is asked there
@@ -207,7 +207,7 @@ fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
     let head = must(tree, &["rev-parse", "HEAD"])?;
     let file = git_dir(tree)?.join("already-built-message");
     for _ in 0..=HAND_IN_TRIES {
-        let tip = match staged::base(f, tree)? {
+        let tip = match staged::base(tree)? {
             Ok(tip) => tip,
             Err(refusal) => return Ok(Onto::Base(refusal)),
         };

@@ -49,6 +49,10 @@ pub(super) fn refusal_of(
     closed_out: &dyn Fn(&Task) -> bool,
     open: &dyn Fn(&Task) -> bool,
 ) -> Option<String> {
+    // a build half's task is left open to its closing half, a rest no task is filed for (`staged::left_open`)
+    if kind == "build-half" {
+        return None;
+    }
     let filed = filed_as(message);
     if kind != "measurement" && filed.is_none() {
         return None;

@@ -1,18 +1,14 @@
-// A build half's hand-in never waits in silence.
-//
-// A build half's commit is kept off `staging` until its closing half hands in. A builder who was briefed for a build half but built
-// the whole task expects no closing half, and nobody would know to brief one, so the commit would never reach `staging`. Three
-// rules prevent it:
+// A build half's hand-in goes on at once, and no hand-in waits off `staging` in silence. Three rules:
 //
 // 1. [`kind`]: a build half whose message says it completes its task, by a `Completes:` line or the words "no closing half", is
-//    handed in as a fix, onto `staging`. It is not refused, because a refusal would send a fresh closing half to read again work
+//    handed in as a fix, its task ticked. It is not refused, because a refusal would send a fresh closing half to read again work
 //    that is already done, while the tier review reads its Decisions list as it reads a fix's. A measurement keeps its kind: its
 //    `Completes:` line has a rule of its own.
-// 2. [`lane_line`]: any other build half is told that its commit is not on `staging` and waits on its closing half, with that
-//    brief's command, which the ranking offers next: no session briefs it by hand, and the builder, whose tree is freed, cannot hand
-//    in again.
+// 2. [`lane_line`]: any other build half is told that its code is the lane's now and that its task stays open for its closing half,
+//    with that brief's command, which the ranking offers next: no session briefs it by hand.
 // 3. [`off_staging`]: every `make builder-done` and `make builder-trees` lists the done refs whose commit neither `staging` nor
-//    `origin/main` holds, with what each waits on. A build half's waits on its closing half. A lane fix-up's or repair's (its
+//    `origin/main` holds, with what each waits on. An older build half's, handed in when
+//    one was kept off `staging`, waits on its closing half. A lane fix-up's or repair's (its
 //    `done` line has a `repair_of`, and a base that is not `staged`) waits on its batch, which carries it onto `staging` at its
 //    end; a carry of it by hand would duplicate the lane's own. Where that batch has ended ([`ended`]), nothing will carry it, and
 //    the `make repair-moot` that closes it is named. Any other is named as lost work where [`lost`] says so, with the carry that
@@ -33,9 +29,9 @@ use serde_json::Value;
 use super::{dones, held_by, Done};
 
 // The branch a staged hand-in moves: the land crate's `branches::STAGING`, which this crate cannot name because land builds on it.
-const STAGING: &str = "refs/heads/staging";
+pub(super) const STAGING: &str = "refs/heads/staging";
 // The kind a build half's brief names.
-const BUILD_HALF: &str = "build-half";
+pub const BUILD_HALF: &str = "build-half";
 
 // Whether MSG's `body` says the hand-in completes its task (rule 1).
 fn whole(body: &str) -> bool {
@@ -87,15 +83,15 @@ fn closing_of(all: &[Done], refname: &str) -> String {
     closing(&lead, &tasks.join(","))
 }
 
-// What a hand-in is told of its commit's place (rule 2): a build half's (`base` `start`) that it waits off `staging`, any other
-// that it is handed in to the lane. Then a line for each task of `also`, built in full by this hand-in, that `make builder-next`
+// What a hand-in is told of its commit's place (rule 2): that it is handed in to the lane, a build half's (`half`) that its task
+// stays open for its closing half. Then a line for each task of `also`, built in full by this hand-in, that `make builder-next`
 // and the pool-idle Stop pass over.
 #[must_use]
-pub fn lane_line(base: Option<&str>, feature: &str, tasks: &[String], also: &[String]) -> String {
-    if base == Some("start") {
-        return format!("NOT on {STAGING}: a build half's commit waits on its closing half - {} - the ranking offers that brief next (make builder-next), so your report owes the session nothing for it\n", closing(feature, &tasks.join(",")));
-    }
+pub fn lane_line(half: bool, feature: &str, tasks: &[String], also: &[String]) -> String {
     let mut line = "handed in to the lane (make lane for its place)\n".to_owned();
+    if half {
+        let _ = writeln!(line, "builder-done: this build half's code goes on with the lane now; the task stays open for its closing half - {} - which the ranking offers next (make builder-next), so your report owes the session nothing for it", closing(feature, &tasks.join(",")));
+    }
     for t in also {
         let _ = writeln!(line, "builder-done: {feature} {t} built in full by this hand-in (ALSO=): its own done ref and the commit's `Built here: {t}` line pass it over, its box open until its tick");
     }

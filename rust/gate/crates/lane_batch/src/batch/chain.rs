@@ -11,7 +11,7 @@
 //   hand-in is in the batch - put off, cut behind a held hand-in, or itself ejected - nothing would answer that red, and the
 //   hand-in waits. One that was formed but is cut off by a later wait answers nothing either, and the cut moves back
 //   ([`cut_unanswered`]).
-// - In any other state, such as ejected with its repair not yet handed in, or waiting on its closing half: the hand-in waits. The
+// - In any other state, such as ejected with its repair not yet handed in: the hand-in waits. The
 //   batch is cut short of it, as [`super::form`] cuts at a held hand-in, so nothing lands ahead of it, and the runner says the wait
 //   once.
 //

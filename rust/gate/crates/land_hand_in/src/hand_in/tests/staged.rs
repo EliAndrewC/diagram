@@ -225,10 +225,9 @@ fn a_carry_that_stops_in_conflict_is_the_builder_s_on_the_new_tip() {
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
-fn a_build_half_s_hand_in_stays_off_staging_at_its_done_ref() {
+fn a_build_half_s_hand_in_goes_onto_staging_its_task_left_open() {
     let (_dir, root, t01, _t02) = two("staged-build-half");
-    let start = git(&t01, &["rev-parse", "HEAD"]);
-    // staging moves on: a build half still stands on the base its tree started at
+    // staging moves on: a build half goes onto its tip as any hand-in does
     let files = git(&root, &["rev-parse", "HEAD^{tree}"]);
     let later = git(
         &root,
@@ -243,13 +242,23 @@ fn a_build_half_s_hand_in_stays_off_staging_at_its_done_ref() {
     let brief = serde_json::json!({"event": "brief", "tree": t01, "detail": "9001 T01", "kind": "build-half"});
     writeln!(log, "{brief}").unwrap();
     put(&t01, "rust/a.rs", "fn a() {}\n");
-    let said = handed(&t01, "staged", &clear);
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    // a rest it filed as another task asks no account of its own task, which its closing half finishes
+    let msg = "9001 T01: the work\n\nA find filed as T02";
+    let said = run(&args, &t01, (msg, "", ""), &Ok(Base::Staged), &clear);
     landed(&said);
-    assert!(!said.stdout.contains("staging moved"));
-    assert_eq!(done(&root), (start, "rust/a.rs".to_owned()));
-    assert_eq!(tip(&root), later);
+    assert_eq!(done(&root), (later, "rust/a.rs".to_owned()));
+    assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
     let line = events(&root, "done").pop().unwrap();
-    assert_eq!(line["base"], Value::from("start"));
+    assert_eq!(line["base"], Value::from("staged"));
+    // every reader of what a commit completes sees its task open, from the message alone
+    let message = git(&root, &["show", "-s", "--format=%B", STAGING]);
+    has(
+        &message,
+        "9001 T01: the work\n\nLeaves open: T01\n\nA find filed as T02",
+    );
+    let tasks = ["T01".to_owned()];
+    assert!(super::super::completes::ticked("9001", &tasks, &message).is_empty());
 }
 
 // A build half whose message says that it built its whole task hands in as a fix does, onto `staging` with the base word `staged`. Kept

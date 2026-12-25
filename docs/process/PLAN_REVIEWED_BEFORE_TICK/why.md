@@ -74,7 +74,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   record, and the tasks still open would be reviewed again.
 - **`build_half_later`: a build half's section is its closing half's to write.** Its hand-in asks neither the plan gate nor
   the Approach block of the task, and puts off the feature-close check (`report.md`, the close's ledger rows) with them;
-  every other ask stands, and the closing half's hand-in and the tick owe the section and the close. A
+  every other ask stands, and the closing half's hand-in and the tick owe the section and the close. Its code waits for neither: kept
+  off `staging` until its closing half handed in, a fix the GM had asked for, green at 3:57 PM on 2026-12-25, reached nobody. A
   measurement's hand-in owes its section as a fix's does, since its own builder is the one who can write it.
 - **`builder_tier`: the review is asked where the switch says it is done.** At review-tier `builder` each builder writes its plan
   section and has it reviewed before it hands in; past it a builder's task owes no plan section and its commit's `Decisions:` list is

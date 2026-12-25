@@ -11,7 +11,7 @@
 // size (`foreseen/touched.rs`), and they alone are read, with what their rules read beside them. With none there is no question.
 //
 // Asked only of a tree a builder holds and hands in onto `staging`. The lane's, the correctness tier's and the coordinator's trees hold no
-// task, and a build half, a batch's fix-up and an integrate repair do not go onto the tip this way (`onto_staging::refused`).
+// task, and a batch's fix-up and an integrate repair do not go onto the tip this way (`onto_staging::refused`).
 
 use std::collections::HashSet;
 use std::io::Write as _;
@@ -132,7 +132,7 @@ fn met(
         // nothing is folded: `staging` holds every commit of the tree
         head
     } else {
-        let to = since_base::folds_to(asked.insert(found()?), &top, Base::Staged)?;
+        let to = since_base::folds_to(asked.insert(found()?), &top)?;
         to.map_or(head, |(_, to)| to)
     };
     steps.begin("what the work and staging each changed");

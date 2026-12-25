@@ -11,7 +11,7 @@
 //    holds (`confirmed.rs`). The hand-in confirms that green and tests, builds and checks nothing itself.
 // 2. The base is found. The knob `hand-in-base` (a GUESS knob, `docs/process/audits/hand-in-base.md`) is read by [`base`] from the
 //    clone's switch record: `origin`, the default, is `origin/main` after `git fetch origin`; `clone` is the clone's HEAD; `staged`
-//    is `staging`'s tip ([`staged`]), where a build half's base is its own tree's HEAD, since a build half is kept off `staging`. A
+//    is `staging`'s tip ([`staged`]). A
 //    tree the registry records started at `develop` or `staging` goes onto `staging` whatever the knob says ([`followed`]). The
 //    base is found before the scratch commit is made, so a fetch that fails leaves none to undo.
 // 3. The work is committed as a scratch commit on the tree's HEAD, kept at `refs/l7r/hand-in/<feature>-<task>`, one ref a task, and
@@ -674,7 +674,7 @@ fn handed(
         return resume(&mut hand, &scratch, first);
     }
     // the commits since the tree's base (a carry by hand) are the hand-in's too, put back on a refusal
-    let folded = since_base::fold(f, &hand.tree, base)?;
+    let folded = since_base::fold(f, &hand.tree)?;
     hand.held = onto_staging::remembered(&hand);
     let clean = named.bring && must(&hand.tree, &["status", "--porcelain"])?.is_empty();
     let unready = if clean {

@@ -1,7 +1,6 @@
-// A build half's hand-in never waits silently. Its commit is kept off `staging` until its closing half hands in. Told only `handed in
-// to the lane`, a builder who had built the whole task would leave a commit that never reaches `staging`. A build half whose message
-// says it completes its task is a fix's hand-in; any other is told that it waits on its closing half, with that brief; and every done
-// ref whose commit neither `staging` nor main holds is listed.
+// A build half's hand-in goes on with the lane at once. One whose message says it completes its task is a fix's hand-in; any other is told
+// that its task stays open for its closing half, with that brief; and every done ref whose commit neither `staging` nor main holds is
+// listed.
 
 use serde_json::json;
 
@@ -27,16 +26,14 @@ fn a_build_half_that_says_it_completes_its_task_is_a_fix_s_hand_in() {
 }
 
 #[test]
-fn a_build_half_kept_off_staging_is_told_it_waits_on_its_closing_half_never_handed_in_to_the_lane()
-{
+fn a_build_half_is_handed_in_to_the_lane_and_told_that_its_task_stays_open_for_its_closing_half() {
     let w = world("done-half", "T01");
+    w.log("brief", "9001 T01", &json!({"kind": "build-half"}));
     let f = w.found("T01", "the build half").ok().unwrap();
-    let said = f.kept(SHA, Some("start"));
+    let said = f.kept(SHA, Some("staged"));
     assert_eq!(said.code, 0);
-    let lane = said.stdout.contains("handed in to the lane");
-    assert!(!lane, "{}", said.stdout);
-    let waits = "NOT on refs/heads/staging: a build half's commit waits on its closing half - make builder-brief T=T01 F=9001 KIND=closing-half";
-    assert!(said.stdout.contains(waits), "{}", said.stdout);
+    let lane = "handed in to the lane (make lane for its place)\nbuilder-done: this build half's code goes on with the lane now; the task stays open for its closing half - make builder-brief T=T01 F=9001 KIND=closing-half - ";
+    assert!(said.stdout.contains(lane), "{}", said.stdout);
     // the check of the done refs staging lacks (`dones/whole.rs`) closes the reply
     assert!(said.stdout.ends_with("off staging\n"), "{}", said.stdout);
 }

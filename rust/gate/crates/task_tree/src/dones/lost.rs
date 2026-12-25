@@ -1,6 +1,6 @@
 // A build half's commit that no ref keeps is kept again.
 //
-// A build half's commit waits off `staging` on its task branch alone. Should that branch be lost, a handout of its tasks would make
+// A build half's commit kept off `staging` (`base` `start`, an older hand-in's) waits on its task branch alone. Should that branch be lost, a handout of its tasks would make
 // a new one at its base and the work would be done over, though the pool's log still names the commit. So before a handout builds
 // on its tasks' done commits ([`super::build_on::build_on`]), it reads the last hand-in of any of them there; where that is a build
 // half's whose branch is gone, the branch is put back at the commit, for the handout to build on as usual.
@@ -24,7 +24,7 @@ fn half(p: &Pool, tasks: &[String], feature: &str) -> Option<HandIn> {
 }
 
 // Puts the build half's commit that `tasks` of `feature` wait on back on its task branch, where no hand-in ref keeps it and the
-// clone's HEAD does not hold it. Returns what was said, empty where nothing was lost. `update-ref` is given an empty old commit, so
+// clone's HEAD and `staging` do not hold it. Returns what was said, empty where nothing was lost. `update-ref` is given an empty old commit, so
 // a branch that stands is never moved. A commit the object store no longer holds is said, with nothing left to build on.
 pub(super) fn kept_again(p: &Pool, tasks: &[String], feature: &str) -> String {
     let Some(h) = half(p, tasks, feature) else {
@@ -36,7 +36,9 @@ pub(super) fn kept_again(p: &Pool, tasks: &[String], feature: &str) -> String {
     let stands = |r: &str| git(&p.clone, &["rev-parse", "-q", "--verify", r]).0;
     if stands(&branch)
         || stands(&format!("{}{done}", super::REFS))
-        || held_by(&p.clone, "HEAD", std::slice::from_ref(&h.commit)).contains(&h.commit)
+        || ["HEAD", super::whole::STAGING]
+            .iter()
+            .any(|rev| held_by(&p.clone, rev, std::slice::from_ref(&h.commit)).contains(&h.commit))
     {
         return String::new();
     }

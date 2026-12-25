@@ -11,8 +11,7 @@
 // - `in batch <b>`: an open batch names it and has not ejected it.
 // - `superseded`: a later hand-in of the pool's log shares a task with it.
 // - `ejected -> repair <r>`: the last line that settles its fate ejects it ([`ejected`]).
-// - `waiting on its closing half`: it is a build half's ([`HandIn::build_half`]).
-// - `waiting`: none of these.
+// - `waiting`: none of these. A build half's hand-in is one as any other: its code lands, its task left open for its closing half.
 //
 // `in batch` is asked before `superseded` because the open batch's `batch` line names this commit and lands it, whatever later hand-in of
 // its task exists; that later one waits while the batch runs. A batch that is resumed, its runner stopped or killed, first drops a
@@ -612,9 +611,6 @@ pub enum HandInState {
     Ejected(String),
     // The open batch naming it.
     InBatch(String),
-    // A build half's hand-in that no later one supersedes yet. It is formed into no batch: it waits on its closing half, whose hand-in
-    // carries both halves' work.
-    OnClosingHalf,
     Waiting,
 }
 
@@ -628,7 +624,6 @@ impl fmt::Display for HandInState {
             }
             Self::Ejected(r) => write!(f, "ejected -> repair {r}"),
             Self::InBatch(b) => write!(f, "in batch {b}"),
-            Self::OnClosingHalf => f.write_str("waiting on its closing half"),
             Self::Waiting => f.write_str("waiting"),
         }
     }
@@ -707,14 +702,8 @@ fn state_by<'l>(
     if superseded {
         return HandInState::Superseded;
     }
-    // A build half batched alone would be refused at its tick, since its closing half writes the plan section the tick asks for, and that
-    // refusal, naming no change, would stop the runner with every later batch behind it.
     if !ejected {
-        return if h.build_half {
-            HandInState::OnClosingHalf
-        } else {
-            HandInState::Waiting
-        };
+        return HandInState::Waiting;
     }
     // the repair its last `eject` line names, or the round arbiter's trigger it waits on, where no repair is filed
     let ejection = lines(&h.commit)

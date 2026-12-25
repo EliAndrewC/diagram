@@ -320,7 +320,6 @@ fn a_hand_in_s_state_is_the_first_of_the_data_model_s_order_that_holds() {
         HandInState::Ejected("ask:lane-T01".into()),
         HandInState::Ejected("r2".into()),
         HandInState::InBatch("461-3".into()),
-        HandInState::OnClosingHalf,
         HandInState::Waiting,
     ]
     .iter()
@@ -334,17 +333,16 @@ fn a_hand_in_s_state_is_the_first_of_the_data_model_s_order_that_holds() {
             "ejected -> the round arbiter ask:lane-T01",
             "ejected -> repair r2",
             "in batch 461-3",
-            "waiting on its closing half",
             "waiting"
         ]
     );
 }
 
 // A hand-in is a build half's where its tree's last brief for its holder, since the tree was held, says `build-half`; a brief of another
-// holder, of another tree, or from before the tree was taken again says nothing. A build half's state is `waiting on its closing half`
-// until a later hand-in of its task supersedes it; an open batch or an ejection is still read first.
+// holder, of another tree, or from before the tree was taken again says nothing. A build half's state is read
+// as any other's: `waiting` for a batch, never held for its closing half.
 #[test]
-fn a_build_half_s_hand_in_waits_on_its_closing_half() {
+fn a_build_half_s_hand_in_waits_for_a_batch_as_any_other() {
     let line = |event: &str, tree: &str, detail: &str, kind: Option<&str>| {
         let mut l = json!({"utc": "u", "event": event, "tree": tree, "detail": detail});
         if let Some(k) = kind {
@@ -386,7 +384,7 @@ fn a_build_half_s_hand_in_waits_on_its_closing_half() {
         state(h, &w)
     };
     let half = &all[0];
-    assert_eq!(ask(half, &all, &[]), HandInState::OnClosingHalf);
+    assert_eq!(ask(half, &all, &[]), HandInState::Waiting);
     // an open batch that names it still holds it; an ejection is still read as one
     let formed = json!({"event": "batch", "batch": "461-1", "changes": [A]});
     assert_eq!(
@@ -398,7 +396,7 @@ fn a_build_half_s_hand_in_waits_on_its_closing_half() {
         ask(half, &all, &[formed, eject]),
         HandInState::Ejected("r1".into())
     );
-    // its closing half's hand-in supersedes it; the Stop rule's waiting reads neither the half nor what superseded it as waiting
+    // its closing half's hand-in supersedes it; the Stop rule's waiting reads the half until then
     let close = d(
         "/t1",
         "461 T01",
@@ -410,7 +408,11 @@ fn a_build_half_s_hand_in_waits_on_its_closing_half() {
     assert_eq!(ask(&all[0], &all, &[]), HandInState::Superseded);
     assert_eq!(ask(&all[3], &all, &[]), HandInState::Waiting);
     let refs: BTreeSet<String> = [A.to_owned()].into();
-    assert!(waiting_unasked(&hand_ins(&pool), &refs, &[]).is_empty());
+    assert_eq!(
+        waiting_unasked(&hand_ins(&pool), &refs, &[]),
+        [half.clone()]
+    );
+    assert!(waiting_unasked(&hand_ins(&both), &refs, &[]).is_empty());
 }
 
 // An earlier hand-in that an open batch names stays `in batch` though a later hand-in of its task exists, since the batch's line carries

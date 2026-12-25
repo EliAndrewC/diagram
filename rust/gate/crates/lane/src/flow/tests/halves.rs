@@ -1,11 +1,12 @@
-// A task briefed as a build half and handed in so: the pick that follows is its closing half, while the build half's commit waits under
-// its hand-in ref. Passed over for that ref, the closing half would wait for a session to brief it by hand.
+// A task briefed as a build half and handed in so: its commit goes onto `staging` at once, its box left open, and the pick that follows is
+// its closing half. Kept off `staging` until that half handed in, a green fix would reach nobody meanwhile; passed over for its hand-in
+// ref, the closing half would wait for a session to brief it by hand.
 
 use std::io::Write as _;
 
 use l7r_gate_lane_dispatch::{dispatch::run, offer};
 
-use super::{handed, World, STAGING};
+use super::{handed, World, DEVELOP, STAGING, WORK};
 
 // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
 #[test]
@@ -33,10 +34,19 @@ fn a_build_half_handed_in_is_followed_by_the_pick_of_its_closing_half() {
     let before = w.tip(STAGING);
     let said = w.hand_in();
     handed(&said);
-    assert_eq!(w.tip(STAGING), before);
+    let half = w.tip(STAGING);
+    assert_ne!(half, before);
+    let waiting = l7r_lane::lane_log::hand_ins(&l7r_lane::lane_log::kept::hand_in_lines(&w.common));
+    let commits: Vec<&str> = waiting.iter().map(|h| h.commit.as_str()).collect();
+    assert_eq!(commits, [half.as_str()]);
     let refs = l7r_lane::task_refs::read(&w.root).unwrap();
     assert!(refs.iter().any(|r| r.name == "900-T01"));
     let closing = "make builder-brief T=T01 F=900 KIND=closing-half";
     assert_eq!(picked().as_deref(), Some(closing));
     assert!(said.stdout.contains(closing), "{}", said.stdout);
+    // promoted like any other, its task open there too and its closing half still the pick
+    assert!(w.promote());
+    assert!(w.changed(DEVELOP).contains(&WORK.to_owned()));
+    assert!(!w.ticked_at(DEVELOP, "T01"));
+    assert_eq!(picked().as_deref(), Some(closing));
 }

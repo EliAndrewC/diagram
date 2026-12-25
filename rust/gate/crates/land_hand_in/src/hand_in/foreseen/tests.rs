@@ -344,7 +344,7 @@ fn a_tree_no_builder_hands_in_from_is_not_asked() {
     put(&tree, CODE, "fn mine() {}\n");
     // the coordinator's own checkout, held by no task
     silent(&ask(&root, "refuse"));
-    // a hand-in that goes elsewhere, and a build half, whose commit stays off staging
+    // a hand-in that goes elsewhere
     let words = ["refuse".to_owned()];
     silent(&cli_at(
         &words,
@@ -353,9 +353,6 @@ fn a_tree_no_builder_hands_in_from_is_not_asked() {
         &Steps::default(),
     ));
     silent(&cli(&words, &tree));
-    let brief = serde_json::json!({"event": "brief", "tree": tree, "detail": "9001 T01", "kind": "build-half"});
-    put(&root, ".git/builder-pool.log", &format!("{brief}\n"));
-    silent(&ask(&tree, "refuse"));
     // released, or reserved for the lane
     for tasks in [vec![], vec![builder_pool::LANE.to_owned()]] {
         let mut trees = builder_pool::read_all(&root.join(".git"));

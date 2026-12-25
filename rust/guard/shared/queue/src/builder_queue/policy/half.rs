@@ -38,6 +38,17 @@ pub(super) fn command(key: &str, id: &str) -> String {
     format!("make builder-brief T={id} F={key} KIND=closing-half")
 }
 
+// PROCESS: BUILDER_SCHEDULING_POLICY.closing_half_ahead
+// Whether the work `w` is a closing half ([`command`]). A task the priority or the run list names has its closing half started ahead of
+// the listed tasks not begun ([`super::run::prioritized`], [`super::run::order`]): it was put first, half of it has landed, and tasks put
+// first since would hold the rest of it back for as long as they came.
+pub(super) fn closes(w: &super::Work) -> bool {
+    w.command.contains("KIND=closing-half")
+}
+
+// What the reason of a rank says of a closing half.
+pub(super) const AHEAD: &str = ", its closing half: ahead of the listed tasks not begun";
+
 // The tasks of `boards`' queues whose line says nothing of what is left: each entry naming one is built or landed.
 pub(super) fn spent(boards: &[super::Board]) -> BTreeSet<(&str, &str)> {
     let (mut all, mut open) = (BTreeSet::new(), BTreeSet::new());

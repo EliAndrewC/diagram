@@ -76,7 +76,7 @@ fn refusal(f: &Found, knob: Base) -> Result<Option<String>, String> {
         return Ok(Some(format!("this tree is lane repair {repair}'s, which no queue line names - say in your report what it waits on")));
     }
     if knob != Base::Staged {
-        return Ok(Some(format!("WAITS writes the wait onto {STAGING}, and hand-in-base is {} - say in your report what the task waits on, for the session to write (make queue-add WAITS=)", staged::word(f, knob))));
+        return Ok(Some(format!("WAITS writes the wait onto {STAGING}, and hand-in-base is {} - say in your report what the task waits on, for the session to write (make queue-add WAITS=)", staged::word(knob))));
     }
     let tree = f.tree();
     let dir = git_dir(tree)?;

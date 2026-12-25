@@ -166,6 +166,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/half.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.closing_half_ahead"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
     },
@@ -262,6 +266,7 @@
     "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
+    "docs/process/audits/build-half-at-hand-in.md",
     "docs/process/audits/build-slot/part-7.md",
     "docs/process/audits/builder-brief-command.md",
     "docs/process/claims-blocks.json",
@@ -326,6 +331,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/benefit.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/departure.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/half.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",
@@ -377,6 +383,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S1565"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S1717"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -3205,6 +3215,10 @@
       "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
     {
+      "file": "docs/process/audits/build-half-at-hand-in.md",
+      "rule": "BUILDER_SCHEDULING_POLICY.closing_half_ahead"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
@@ -3413,6 +3427,10 @@
       "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/half.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.closing_half_ahead"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     },
@@ -3427,6 +3445,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.closing_half_ahead"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs",

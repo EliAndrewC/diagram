@@ -15,8 +15,8 @@
 // so that a batch is right by its own reading, whoever forms it.
 //
 // Only `waiting` hand-ins are batched (`log::states`). A superseded one rides in its successor's commit, an ejected one waits on
-// its repair, and one in an open batch is that batch's. A build half's waits on its closing half, whose hand-in supersedes it:
-// alone it is half a task, its plan section not yet written.
+// its repair, and one in an open batch is that batch's. A build half's is batched as any other: its message leaves its task open, so
+// nothing asks for the plan section its closing half writes.
 
 use crate::log::{self, HandIn, HandInState, World};
 

@@ -7,7 +7,7 @@
 // - No `MSG=` or `GUARD=` is asked: they are the commit's, and none is made.
 // - A conflict is left as a hand-in's is; the same command after its resolution ends it here, and a plain hand-in there resumes it.
 // - A clean tree is moved to the tip.
-// - Refused: a build half, kept off `staging` (`staged.rs`); a batch's fix-up, one commit on its batch (`fixup.rs`); an integrate
+// - Refused: a batch's fix-up, one commit on its batch (`fixup.rs`); an integrate
 //   repair, stood on `staging`'s tip by its handout with a merge or revert in progress, which the apply cannot carry
 //   (`integrate.rs`).
 // - The registry records the new base and the tree stands on its task branch there, as a handout at `staging`'s tip leaves it
@@ -26,7 +26,7 @@ use l7r_text::builder_pool::{self, Base};
 
 use super::super::branches::short;
 use super::super::unfinished::lines;
-use super::{fixup, integrate, io, must, none, run_named, said, staged, staging, Hand, Named};
+use super::{fixup, integrate, io, must, none, run_named, said, staging, Hand, Named};
 
 // The variable `make builder-done` passes the ask in.
 pub(super) const VAR: &str = "ONTO_STAGING";
@@ -64,8 +64,6 @@ pub fn refused(f: &Found) -> Option<Reply> {
         "a batch's fix-up, which stands on its batch"
     } else if integrate::is(f) {
         "an integrate repair, whose handout stood it on staging's tip already, its merge or revert in progress"
-    } else if staged::build_half(f) {
-        "a build half, whose commit stays off staging on the base it started at"
     } else {
         return None;
     };

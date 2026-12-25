@@ -382,6 +382,7 @@
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/process/audits/build-half-at-hand-in.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/decision-quiz-agents.md",
     "docs/process/audits/review-tier.md",
@@ -489,6 +490,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1498"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1588"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1717"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1623,6 +1632,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree"
+    },
+    {
+      "file": "docs/process/audits/build-half-at-hand-in.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
       "file": "docs/process/claims-index.json",

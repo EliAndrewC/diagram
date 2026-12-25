@@ -5,7 +5,7 @@ A builder's work that conflicts with `staging`, or gets no answer whether it doe
   the refusal prints, the conflicts resolved, then the same make again.
 - `hand_in_question`: what is asked is what the hand-in would stop on: the tree's whole work, uncommitted edits and new files with it, by
   the hand-in's own merge rules. A conflict those rules resolve is none. Nothing in the tree moves.
-- `handed_in_trees_asked`: only a tree a builder holds and hands in onto `staging` is asked. A tree no task holds, a build half, a batch's
+- `handed_in_trees_asked`: only a tree a builder holds and hands in onto `staging` is asked. A tree no task holds, a batch's
   fix-up and an integrate repair are not.
 - `resolution_tested`: a tree already resolving a conflict is told of a new one in one line by `make rust-test` and `make crate-checks`,
   which go on. `make builder-checks` refuses there too. A tree is resolving from the stop of its `make builder-done`, `ONTO_STAGING=1` or

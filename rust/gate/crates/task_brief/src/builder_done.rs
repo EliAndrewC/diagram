@@ -353,6 +353,12 @@ impl Found {
         whole::kind(kind_of(&self.p, &self.tree, &self.holder()), &self.body)
     }
 
+    // What the hand-in is told of its commit's place ([`whole::lane_line`]).
+    fn lane_line(&self) -> String {
+        let half = self.kind().as_deref() == Some(whole::BUILD_HALF);
+        whole::lane_line(half, &self.feature, &self.tasks, &self.also)
+    }
+
     // The hold as the pool's log names it: the feature, then the tasks.
     fn holder(&self) -> String {
         format!("{} {}", self.feature, self.held.join(","))
@@ -469,7 +475,7 @@ impl Found {
 
     // `sha`, the tree's commit, kept under the tasks' refs, its `done` line logged, the tree released and the next two commands printed
     // (steps 4 to 6 of this file's opening). A hand-in's line says `"handed_in": true` and, as `"base"`, the word of the base its
-    // commit stands on (`handed_in`): `clone`, `origin`, `staged`, or `start` for a build half kept off `staging`.
+    // commit stands on (`handed_in`): `clone`, `origin` or `staged`.
     #[must_use]
     pub fn kept(&self, sha: &str, handed_in: Option<&str>) -> Reply {
         self.kept_in(sha, handed_in, &(self.doors.env)())
@@ -623,7 +629,7 @@ impl Found {
         if handed_in.is_some() {
             format!(
                 "{head}builder-done: NEXT - the next dispatch (the tree is free now; these tasks' own next builder, a closing half, too: its handout builds on this commit, 461 T09):\n  1. {next}{}{}",
-                whole::lane_line(handed_in, a.feature, a.tasks, &self.also),
+                self.lane_line(),
                 (self.doors.off_staging)(&self.p.clone),
             )
         } else {
@@ -644,9 +650,7 @@ impl Found {
         let ended = || l7r_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks);
         self.timed("marks", ended);
         let rest = self.rest.join(",");
-        let lane = handed_in.map_or(String::new(), |_| {
-            whole::lane_line(handed_in, a.feature, a.tasks, &self.also)
-        });
+        let lane = handed_in.map_or(String::new(), |_| self.lane_line());
         let out = format!(
             "builder-done: {} committed as {} (\"{}\"), kept at {}\nbuilder-done: {} stays held by {} for {rest} (repair {}): build it there, then make builder-done T={rest} F={} MSG=\"<subject>\" - no next dispatch, the tree is not free\n{lane}",
             tree.display(),

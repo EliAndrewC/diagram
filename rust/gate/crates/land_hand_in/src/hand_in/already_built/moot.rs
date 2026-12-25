@@ -60,10 +60,10 @@ pub(super) fn moot_ticked(
         .collect::<Vec<_>>()
         .join("; ");
     let base = followed(f, knob);
-    if !staged::onto(f, base) {
+    if !staged::onto(base) {
         return Ok(Ticked::quiet(format!(
             "make tick owes {names}: hand-in-base is {}, and this ticks onto {STAGING} only",
-            staged::word(f, base)
+            staged::word(base)
         )));
     }
     let write = |tree: &Path| {

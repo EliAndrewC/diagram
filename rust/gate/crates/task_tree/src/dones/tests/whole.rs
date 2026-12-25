@@ -115,7 +115,7 @@ fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_wait
 fn a_hand_in_names_each_task_built_here_after_its_handed_in_line() {
     // an `ALSO=` task is named where `handed in to the lane` stands, so that the session sees it passed over until its tick
     let also = ["T115".to_owned(), "T116".to_owned()];
-    let got = super::super::whole::lane_line(Some("staged"), "470", &["T122".to_owned()], &also);
+    let got = super::super::whole::lane_line(false, "470", &["T122".to_owned()], &also);
     let line = |t: &str| {
         format!("builder-done: 470 {t} built in full by this hand-in (ALSO=): its own done ref and the commit's `Built here: {t}` line pass it over, its box open until its tick\n")
     };

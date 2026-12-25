@@ -535,10 +535,12 @@ pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
         };
         r.key.0 = 1;
         r.key.1 = std::cmp::Reverse(None);
-        r.key.2 = n;
+        let closes = super::half::closes(&r.work);
+        r.key.2 = n + if closes { 0 } else { first.len() };
         r.why = format!(
-            "place {} of the priority, make prioritize - first after an owed repair",
-            n + 1
+            "place {} of the priority, make prioritize - first after an owed repair{}",
+            n + 1,
+            if closes { super::half::AHEAD } else { "" }
         );
         r.short.clone_from(&r.why);
     }
@@ -553,11 +555,14 @@ pub fn order(ranked: &mut [Ranked], run: &Run) {
             continue;
         }
         let at = place(run, &r.work);
-        r.key.0 = at.map_or(usize::MAX, |n| n + 1);
+        let closes = super::half::closes(&r.work);
+        let begun = if closes { 0 } else { run.tasks.len() };
+        r.key.0 = at.map_or(usize::MAX, |n| n + 1 + begun);
         r.key.1 = std::cmp::Reverse(None);
         r.key.2 = 0;
         if let Some(n) = at {
-            r.why = format!("place {} of the run list, make pool-run", n + 1);
+            let ahead = if closes { super::half::AHEAD } else { "" };
+            r.why = format!("place {} of the run list, make pool-run{ahead}", n + 1);
             r.short.clone_from(&r.why);
         }
     }

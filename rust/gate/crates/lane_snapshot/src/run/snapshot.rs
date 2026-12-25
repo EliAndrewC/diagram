@@ -43,8 +43,8 @@
 // ([`filings`]). One that holds engine code or an integrate repair is a batch of its own, reviewed and gated ([`alone`]).
 //
 // Hand-ins made at `origin` come first: one whose `done` line names a base other than `staged`, or none, is landed by the `origin`
-// setting's batch, which the step forms before any snapshot ([`at_origin`]). A build half's (`start`, kept off `staging`) is landed
-// by neither, as its closing half's hand-in supersedes it.
+// setting's batch, which the step forms before any snapshot ([`at_origin`]). An older build half's (`start`, kept off
+// `staging`) is landed by neither, as its closing half's hand-in supersedes it.
 //
 // A fix-up already spent whose own commit the review finds at fault ([`spent`]) ends the batch, nothing landed or ejected: the
 // fix-up is carried onto `staging`, the findings are filed as one integrate repair, `why` `spent`, and no snapshot batch forms

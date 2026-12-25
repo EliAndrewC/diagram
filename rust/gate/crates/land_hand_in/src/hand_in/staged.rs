@@ -14,16 +14,18 @@
 //   stop the next run resumes.
 // - A swap git refused, `staging` still where it was (its lock held past `branches::REF_LOCK_WAIT_MS`), leaves the same stop
 //   ([`refused`]). HEAD left on the new commit would have the next run refused as no longer on its base.
-// - A build half stays off `staging` ([`onto`]): its base is its own tree's HEAD, the base it started at, its commit kept at its
-//   done ref only and applied onto its closing half's tree, whose hand-in is the one commit that reaches `staging`. So `staging`
-//   never holds a task whose plan section is still owed.
-// - The `done` line's `base` ([`word`]) says which: `staged`, `start` for a build half, `origin` or `clone` under the others.
+// - A build half goes onto `staging` as any other hand-in does, so its code lands at once. Its task stays open for its closing half:
+//   nothing is ticked (`own_tick.rs`) and its message says so ([`left_open`]). Kept off `staging` until its closing half handed in,
+//   a green fix would reach nobody for as long as that half waited for a builder.
+// - The `done` line's `base` ([`word`]) says which: `staged`, `origin` or `clone`. (`start` is an older line's, of a build half kept
+//   off `staging`.)
 //
 // Under every setting a stop on a conflict writes one `hand-in-conflict` line on the pool's log ([`stopped`]), so that the
 // conflicts met at the hand-in can be counted against those returned later (`make tier-counts`).
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
+use l7r_queue::builder_queue::policy::completes;
 use l7r_text::builder_pool::Base;
 
 use super::super::branches::{self, short, Swap, STAGING};
@@ -43,27 +45,34 @@ pub(super) fn build_half(f: &Found) -> bool {
     f.kind().as_deref() == Some(BUILD_HALF)
 }
 
-// Whether this hand-in's commit moves `staging`: at `staged`, and not a build half's.
-pub fn onto(f: &Found, knob: Base) -> bool {
-    knob == Base::Staged && !build_half(f)
+// `message` leaving each task of the build half `f` open for its closing half, on a bare `Leaves open:` line put before its body; as
+// it stands for any other kind, and where it leaves the task open already. Every reader of what a commit completes
+// (`policy::completes::ticked`) then sees its tasks open from git alone, on `develop` and main too, and none is owed a tick.
+pub(super) fn left_open(f: &Found, message: String) -> String {
+    if !build_half(f) || completes::ticked(f.feature(), f.tasks(), &message).is_empty() {
+        return message;
+    }
+    let (subject, body) = message.split_once('\n').unwrap_or((&message, ""));
+    let tasks = f.tasks().join(", ");
+    format!("{subject}\n\n{} {tasks}\n{body}", completes::LEAVES)
+}
+
+// Whether this hand-in's commit moves `staging`: at `staged`.
+pub fn onto(knob: Base) -> bool {
+    knob == Base::Staged
 }
 
 // The `done` line's `base`: the word of the base the commit stands on.
-pub fn word(f: &Found, knob: Base) -> &'static str {
+pub fn word(knob: Base) -> &'static str {
     match knob {
         Base::Clone => "clone",
         Base::Origin => "origin",
-        Base::Staged if build_half(f) => "start",
         Base::Staged => "staged",
     }
 }
 
-// The base at `staged`: `staging`'s tip, or for a build half its own tree's HEAD as found. A `staging` that does not exist is the
-// refusal to say, nothing done.
-pub fn base(f: &Found, tree: &std::path::Path) -> Result<Result<String, Reply>, String> {
-    if build_half(f) {
-        return must(tree, &["rev-parse", "HEAD"]).map(Ok);
-    }
+// The base at `staged`: `staging`'s tip. A `staging` that does not exist is the refusal to say, nothing done.
+pub fn base(tree: &std::path::Path) -> Result<Result<String, Reply>, String> {
     Ok(branches::tip(tree, STAGING)?.ok_or_else(|| {
         said(format!("hand-in: refused - nothing done: hand-in-base is staged and {STAGING} does not exist - make tiers-init in the clone makes it, then run this again\n"), 2)
     }))

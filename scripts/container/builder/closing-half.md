@@ -10,6 +10,5 @@ REVIEWED WHILE YOU BUILD; at review-tier `builder`; past it, the `Decisions:` li
 it to run `make crate-checks` for real coverage until 451 T308 brought it into line. It hands itself in once its review is CLEAR
 (`common-end.md`).
 
-Its tree needs no carry of the build half's commit first (461 T09, plan D14; 451 T398 made it wait): its handout applies the
-task's done commit onto the clone's HEAD uncommitted (the no-commit carry, `make builder-tree` saying `it builds on`), and its
-`make builder-done` supersedes that ref - one ref, one commit of both halves.
+The build half's code is on `staging` already (S1717) and so in your tree: change what is there. Where `make builder-tree` said `it builds
+on` a commit, that half was handed in before, off `staging`: its work stands uncommitted in your tree and goes in with yours.

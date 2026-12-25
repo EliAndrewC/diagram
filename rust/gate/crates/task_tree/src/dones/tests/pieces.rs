@@ -33,13 +33,10 @@ fn a_build_half_that_completes_its_task_is_read_as_a_fix() {
     );
     assert_eq!(whole::kind(half(), "x"), half());
     assert_eq!(whole::kind(None, "Completes: T01"), None);
-    let line = whole::lane_line(Some("start"), "9001", &["T01".to_owned()], &[]);
-    assert!(
-        line.starts_with(
-            "NOT on refs/heads/staging: a build half's commit waits on its closing half"
-        ),
-        "{line}"
-    );
+    let line = whole::lane_line(true, "9001", &["T01".to_owned()], &[]);
+    assert!(line.starts_with("handed in to the lane "), "{line}");
+    let next = "the task stays open for its closing half - make builder-brief T=T01 F=9001 KIND=closing-half";
+    assert!(line.contains(next), "{line}");
     let failed = whole::off_staging_of(Path::new("/x"), Err("git did not start".to_owned()));
     assert_eq!(failed, "builder-done: git did not start\n");
 }

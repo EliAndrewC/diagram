@@ -85,3 +85,42 @@ fn the_one_reader_puts_an_unlisted_detection_box_first() {
     let asked = asked(&clone, "477", &["T613".to_owned()], &BTreeMap::new());
     assert!(asked.detection);
 }
+
+// A listed task whose build half is in goes ahead of the listed ones not begun, under the priority and under a run list alike: it was put
+// first, and tasks put first since would hold the rest of it back for as long as they came.
+// Asserts BUILDER_SCHEDULING_POLICY.closing_half_ahead.
+#[test]
+fn a_listed_task_s_closing_half_is_ranked_ahead_of_the_listed_tasks_not_begun() {
+    let of = |id: &str, kind: &str| Work {
+        command: format!("make builder-brief T={id} F=462 KIND={kind}"),
+        ..work("462", id, Source::Unlisted(0), false, false)
+    };
+    let first = ["462 T1".to_owned(), "462 T2".to_owned()];
+    let run = l7r_lane::pool_hold::run::Run {
+        tasks: first.to_vec(),
+        ..Default::default()
+    };
+    let all = || {
+        let w = vec![
+            of("T3", "closing-half"),
+            of("T1", "fix"),
+            of("T2", "closing-half"),
+        ];
+        rank(&Policy::default(), w, &[], "")
+    };
+    let (mut priority, mut listed) = (all(), all());
+    crate::builder_queue::policy::run::prioritized(&mut priority, &first);
+    crate::builder_queue::policy::run::order(&mut listed, &run);
+    for ranked in [priority, listed] {
+        let ids: Vec<&str> = ranked.iter().map(|r| r.work.tasks[0].as_str()).collect();
+        assert_eq!(ids, ["T2", "T1", "T3"]);
+        assert!(
+            ranked[0]
+                .why
+                .ends_with(crate::builder_queue::policy::half::AHEAD),
+            "{}",
+            ranked[0].why
+        );
+        assert!(!ranked[1].why.contains("closing half"), "{}", ranked[1].why);
+    }
+}

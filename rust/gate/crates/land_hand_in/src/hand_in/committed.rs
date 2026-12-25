@@ -61,7 +61,7 @@ pub(super) fn committed(
         Ok(made) => made,
         Err(refused) => return Ok(refused),
     };
-    let onto = staged::onto(hand.f, hand.knob);
+    let onto = staged::onto(hand.knob);
     while onto {
         let began = SystemTime::now();
         let swap = staged::moved(hand, &made.sha);
@@ -115,6 +115,7 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     let unmarked = late::seen(hand)?;
     // a conversion's close-out is filed as its own task, the conversion left open to it
     let (message, closing) = super::closing::left(hand, hand.f.message())?;
+    let message = staged::left_open(hand.f, message);
     // the feature's plan.md past the md-size bar is rolled over into its parts, which go into the commit
     let rolled = plan::rolled(hand)?;
     // a delta changing the Makefile carries its generated page, written again before the first pass reads it
@@ -240,7 +241,7 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
     };
     let owed = claims_owed::owed(&commit);
     let common = l7r_text::layout::common_dir(&hand.tree);
-    let mut kept = hand.f.kept(sha, Some(staged::word(hand.f, hand.knob)));
+    let mut kept = hand.f.kept(sha, Some(staged::word(hand.knob)));
     let noted = || claims_owed::notice(&commit, common.as_deref(), &owed);
     let owing = (kept.code == 0).then(noted).unwrap_or_default();
     // a task done gives up its place among the first of the priority

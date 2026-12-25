@@ -22,8 +22,8 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   short for a host whose filing checklist stands in place of the review: it was to answer as a CLEAR one does, and it adds none; the
   mend is filed. And a task the message leaves open adds none,
   since its own tick waits. A box already ticked is passed over, not refused: a lost swap's carry and a resume apply a commit
-  that already holds its tick, and a filing may have ticked it. A build half ticks nothing, since its commit stays off
-  `staging` and its closing half's hand-in carries the tick. A close-out task's hand-in ticks the conversion it closes, read off the
+  that already holds its tick, and a filing may have ticked it. A build half ticks nothing: its message leaves
+  the task open, and its closing half's hand-in carries the tick. A close-out task's hand-in ticks the conversion it closes, read off the
   close-out's task line so that no
   builder can leave it out; a close-out run elsewhere ticks by `make tick`. Where the ticks close their feature, its report is written into
   the same commit (`FEATURE_CLOSES_WITH_REPORT`'s). Two hand-ins ticking one `tasks.md` meet at the carry's rules as two edits

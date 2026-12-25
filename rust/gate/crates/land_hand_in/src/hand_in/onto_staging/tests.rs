@@ -48,7 +48,6 @@ fn a_tree_that_stands_on_a_base_of_its_own_is_refused_where_it_stands() {
     let eject = serde_json::json!({"event": "eject", "batch": "b", "change": head, "repair": "r1", "why": "revert"});
     put(&root, ".git/l7r-lane/lane.jsonl", &format!("{eject}\n"));
     for (kind, repairs, what) in [
-        ("build-half", String::new(), "a build half"),
         ("fixup", entry("fixup", "fixup"), "a batch's fix-up"),
         ("fix", entry("integrate", "revert"), "an integrate repair"),
     ] {

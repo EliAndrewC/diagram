@@ -2,26 +2,26 @@
 // cherry-pick, stands under the builder's uncommitted work, and a scratch commit on the tree's HEAD would take only that work, so
 // the commit under it would never reach the done commit. So before anything else of a fresh hand-in, the commits since the base the
 // registry records for the tree (`builder_pool::started`, written at every handout) are folded into the work, by `git reset --soft`
-// to that base, which leaves their changes staged. Nothing is folded where the registry records no start, where the tree's HEAD
-// does not descend from the recorded base, or for a build half at `staged`, whose base is its own tree's HEAD (`staged::base`). A
-// refusal before the scratch commit puts the commits back ([`unfold`]), so "nothing done" still holds.
+// to that base, which leaves their changes staged. Nothing is folded where the registry records no start, or where the tree's HEAD
+// does not descend from the recorded base. A refusal before the scratch commit puts the commits back ([`unfold`]), so "nothing
+// done" still holds.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_task_brief::builder_done::Found;
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 
-use super::{git, lines, must, staged};
+use super::{git, lines, must};
 
-// The commits since `tree`'s recorded base folded into its uncommitted work under the knob `knob`; the HEAD they stood on, for
+// The commits since `tree`'s recorded base folded into its uncommitted work; the HEAD they stood on, for
 // [`unfold`], or none where nothing was folded.
 //
 // A tree's HEAD may have been moved onto another task's work, which the hand-in would then take for its own and conflict over. So
 // the fold stops at the newest commit since the base that `staging` or another task's hand-in ref holds ([`others`]): the builder's
 // delta is taken from there, and that work stays its own task's to land.
-pub fn fold(f: &Found, tree: &Path, knob: Base) -> Result<Option<String>, String> {
-    let Some((head, to)) = folds_to(f, tree, knob)? else {
+pub fn fold(f: &Found, tree: &Path) -> Result<Option<String>, String> {
+    let Some((head, to)) = folds_to(f, tree)? else {
         return Ok(None);
     };
     must(tree, &["reset", "-q", "--soft", &to])?;
@@ -29,17 +29,10 @@ pub fn fold(f: &Found, tree: &Path, knob: Base) -> Result<Option<String>, String
 }
 
 // The tree's HEAD and the commit [`fold`] folds it to, none where it folds nothing.
-pub(super) fn folds_to(
-    f: &Found,
-    tree: &Path,
-    knob: Base,
-) -> Result<Option<(String, String)>, String> {
+pub(super) fn folds_to(f: &Found, tree: &Path) -> Result<Option<(String, String)>, String> {
     let Some(at) = builder_pool::started(f.common(), tree) else {
         return Ok(None);
     };
-    if knob == Base::Staged && !staged::onto(f, knob) {
-        return Ok(None);
-    }
     let head = must(tree, &["rev-parse", "HEAD"])?;
     let (rc, _) = git(tree, &["merge-base", "--is-ancestor", &at.base, &head])?;
     if rc != 0 {

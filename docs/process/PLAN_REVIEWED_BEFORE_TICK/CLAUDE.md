@@ -26,7 +26,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 - `stub_removal_owes_nothing`: an unfilled `make task-add` stub taken out after its CLEAR owes no second review;
 - `one_record_every_tree`: a verdict is written outside git, in `l7r-plan-reviews/` of the git common directory, and each tree
   reads there the verdict on the text its own plan holds;
-- `build_half_later`: a build half's hand-in owes no section nor the feature-close check; its closing half's does;
+- `build_half_later`: a build half's hand-in owes no section nor the feature-close check; its closing half's does. Its code goes onto
+  `staging` at that hand-in, its message leaving the task open;
 - `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone, with no escape, or, past the
   round cap, by the round arbiter's accept (`ARBITER=<trigger>`); a procedure task's row by `make procedure-close` alone
   (`RULED=<trigger>` waives scope);

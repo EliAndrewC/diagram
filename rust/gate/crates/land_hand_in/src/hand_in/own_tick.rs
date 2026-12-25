@@ -10,7 +10,8 @@
 //
 // - A box already ticked in the tree is passed over, never refused: a lost swap's carry and a resume apply a commit already holding
 //   its tick, and a filing may have ticked it. An open copy of it standing beside the tick is taken out (`open_copy.rs`).
-// - A build half ticks nothing: its commit stays off `staging` and its closing half's hand-in carries the tick.
+// - A build half ticks nothing: its closing half's hand-in carries the tick, and its message leaves the task open
+//   (`staged::left_open`).
 // - A refused tick refuses the hand-in, the tick's words printed and its writes put back, with nothing committed and `staging`
 //   unmoved.
 // - Where a feature's ticks here close it (its last open boxes, no `report.md`), its report is written first by `make

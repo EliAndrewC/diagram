@@ -13,7 +13,7 @@ use super::super::unfinished::git;
 use super::{base_of, common_of, lined, must, said, staged, stepped};
 
 // The hand-in base as it is now, the one reading a fresh hand-in and a resume share: `origin/main` after `git fetch origin`, the
-// clone's HEAD as the tree was just found, or `staging`'s tip (a build half's own HEAD, [`staged::base`]). A fetch that fails, or a
+// clone's HEAD as the tree was just found, or `staging`'s tip ([`staged::base`]). A fetch that fails, or a
 // `staging` that does not exist, is the refusal to say, nothing done.
 pub(super) fn base_now(
     f: &Found,
@@ -39,7 +39,7 @@ pub(super) fn base_now(
             must(tree, &["rev-parse", "origin/main"]).map(Ok)
         }
         // no fetch: `staging` is the clone's own ref, and nothing here reads `origin/main`
-        Base::Staged => lined(f, "base", || staged::base(f, tree)),
+        Base::Staged => lined(f, "base", || staged::base(tree)),
     }
 }
 

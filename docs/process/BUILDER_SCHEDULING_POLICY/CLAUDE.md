@@ -8,6 +8,7 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   other class lines; the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue
   lines by task number, then unlisted tasks. A `make prioritize` task or the run list (`POOL_TREES_KEPT_BUSY.run_list`) comes next after an
   owed repair.
+- `closing_half_ahead`: a prioritized or run-list task whose build half is in goes ahead of the listed tasks not begun.
 - `perf_by_benefit`: in class perf the larger `[benefit: ...]` first, an unestimated task last, one under 5 min/day after
   class bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a fix `[blocking]`, `[perf]` or neither.
 - `stopped_bugfix_blocking`: a `[bugfix]` line naming a stopped lane, runner or landing ranks `[blocking]`.

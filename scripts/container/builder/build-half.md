@@ -13,6 +13,10 @@ T069; keyed by feature since 477 T171) by about 200k. It stops at the FIRST TIER
 (`common.md`).
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->
+YOUR CODE GOES ONTO `staging` AT YOUR HAND-IN and is promoted like any other (S1717); the task stays open for its closing half. So hand in
+only what works without that half. Where it would break something alone, do not hand it in: STATE says `nothing of it is on staging`, with
+what brings it there, and FOR THE SESSION names that act.
+
 A `build-half` builder hands in once its handoff is written (461 T44): it writes no plan section, so its hand-in puts off the two
 asks a stub section fails - the plan gate's of the task and its Approach block's - reading the kind from the brief's line of the
 pool's log, never from the builder; its feature-close check (`report.md`, the close's ledger rows) is put off with them, its

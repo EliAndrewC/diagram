@@ -32,11 +32,10 @@ fn formed(hand_ins: &[HandIn], lane: &[serde_json::Value], max: usize) -> Vec<St
     form(&w, max).iter().map(|h| h.commit.clone()).collect()
 }
 
-// A build half's hand-in forms no batch, since half a task alone would be refused and stop the lane. It waits on its closing half,
-// and the other feature's hand-in after it is the batch, not held behind it. The closing half's hand-in, which supersedes it, is
-// then the batch. The pool's lines are as its log writes them, the kind on the `brief` line.
+// A build half's hand-in is batched as any other, with the hand-in after it, and never waits for its closing half: that wait kept a
+// green fix off `staging` for as long as no builder was free. The closing half's hand-in is the next batch. The pool's lines are as its log writes them, the kind on the `brief` line.
 #[test]
-fn a_build_half_s_hand_in_waits_on_its_closing_half_and_forms_no_batch() {
+fn a_build_half_s_hand_in_is_batched_before_its_closing_half() {
     const BUILD: &str = "c736496d82221e0a6d0452b5998882dc04f42c7f";
     const OTHER: &str = "dddddddddd4444444444444444444444444444444";
     const CLOSE: &str = "eeeeeeeeee5555555555555555555555555555555";
@@ -62,8 +61,8 @@ fn a_build_half_s_hand_in_waits_on_its_closing_half_and_forms_no_batch() {
         done("/t269", "462 T9", OTHER),
     ];
     let all = log::hand_ins(&pool);
-    assert_eq!(formed(&all, &[], LANE_MAX), [OTHER]);
-    // the closing half, on the same tree taken again, hands in: it supersedes the build half and is the batch
+    assert_eq!(formed(&all, &[], LANE_MAX), [BUILD, OTHER]);
+    // the closing half, on the same tree taken again, hands in once they landed: it is the batch
     pool.extend([
         pool_line("take", "/t271", "461 T36"),
         brief("/t271", "461 T36", "closing-half"),
@@ -71,8 +70,8 @@ fn a_build_half_s_hand_in_waits_on_its_closing_half_and_forms_no_batch() {
     ]);
     let all = log::hand_ins(&pool);
     let lane = [
-        json!({"event": "batch", "batch": "462-1", "changes": [OTHER]}),
-        json!({"event": "landed", "batch": "462-1", "landed": [OTHER]}),
+        json!({"event": "batch", "batch": "462-1", "changes": [BUILD, OTHER]}),
+        json!({"event": "landed", "batch": "462-1", "landed": [BUILD, OTHER]}),
     ];
     assert_eq!(formed(&all, &lane, LANE_MAX), [CLOSE]);
 }

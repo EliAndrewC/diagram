@@ -223,3 +223,11 @@
 - **Taken**: `category_held`, read as the holds are.
 - **Rejected**: a category written to `pool-hold.json`: an older build's write would drop it.
 - **Reopens**: a task held by a category nobody meant it to take.
+
+## The closing half of a task put first (2026-12-25, S1717)
+
+- **Weighed**: a listed task's closing half at the task's place in the list, against ahead of every listed task not begun.
+- **Taken**: ahead (`closing_half_ahead`), in the one ranking; two closing halves keep the list's order.
+- **Rejected**: the runner starting it as the build half ends (527 T09's reason: a second order beside the ranking); ahead for an unlisted
+  task too, which nobody put first.
+- **Reopens**: a task put first that waits for a tree behind closing halves alone.
