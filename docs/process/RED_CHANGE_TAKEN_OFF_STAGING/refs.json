@@ -38,6 +38,10 @@
       "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert.rs",
+      "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/eject_revert/develop.rs",
       "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
     },
@@ -97,6 +101,10 @@
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
       "name": "464 T77"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+      "name": "477 T467"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
@@ -230,7 +238,7 @@
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/comment_form.rs",
-      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired"
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/develop_holds.rs",

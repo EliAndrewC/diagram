@@ -80,6 +80,7 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/CLAUDE.md",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/CLAUDE.md",
@@ -492,6 +493,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/CLAUDE.md",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/CLAUDE.md",
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"

@@ -1,7 +1,7 @@
 A few shared agents can serve every decision only if what is particular to a decision reaches them from outside. Written into the agents'
 own files, the criteria would need an agent for each decision.
 
-- `criterion_kept_with_decision`: the agent is a field of its own, not words inside `what`, so that a tool can read it. The heading must
+- `criterion_kept_with_decision`: the agent is a field of its own, so that a tool can read it. The heading must
   match `what` exactly, since that is how a section is found for its agent.
   - A self-assessment's reviewer is left out because one agent, `process-assessor`, serves every decision there, and its items are a
     checklist, not a criterion.

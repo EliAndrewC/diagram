@@ -1,7 +1,7 @@
 A change found red is taken off a shared branch by a commit on top, with what is built on it, or is fixed there
 
-The branch is `staging`, or `develop` for a red of its own; a validation batch's candidate only leaves changes out
-(`built_on_leaves_too`).
+The branch is `staging`, or `develop` where the ejection is asked of `develop` itself; a validation batch's candidate only leaves changes
+out (`built_on_leaves_too`).
 
 - `ejected_by_revert`: the change is taken out by one revert commit on the branch's tip, and the branch moves forward onto it. No branch
   is rewritten. A change whose code is out already is not reverted again.
@@ -10,10 +10,11 @@ The branch is `staging`, or `develop` for a red of its own; a validation batch's
   `TASK_TICK_BRANCH.eject_unticks` takes back.
 - `later_work_carried_back`: where the revert stops on lines a later hand-in changed, that hand-in is reverted with it, newest first,
   then carried back onto the new tip. One that does not come back clean is ejected under the same repair.
-- `fixed_on_top_instead`: nothing is reverted where `develop` holds the change, or where the revert would touch a file the change never
-  touched. One integrate repair is filed, and it fixes the red on top of `staging`. A change `develop` holds is reverted on `develop`
-  alone.
-- `stopped_revert_repaired`: a revert that stops where no later hand-in explains it moves nothing, and one integrate repair is filed.
+- `fixed_on_top_instead`: an ejection from `staging` reverts nothing where `develop` holds the change, and none reverts where it would touch
+  a file the change never touched. One integrate repair is filed, and it fixes the red on top of `staging`. Only an ejection asked of
+  `develop` itself reverts a change that `develop` holds.
+- `stopped_revert_repaired`: a revert that stops where no later hand-in explains it moves nothing, and one integrate repair is filed. A
+  Rust file that stops it only by the form of its comments is merged instead, and the revert goes on.
 - `built_on_leaves_too`: a change held out of a validation batch takes with it each later commit whose pick stops without it, or that
   touches a path it added or a path under a directory it made. The batch's own fix-up stays, without its changes on those paths.
 

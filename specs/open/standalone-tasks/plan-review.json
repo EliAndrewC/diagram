@@ -108,6 +108,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S66 (528 SC-003: four format verdicts of 2026-12-25 applied to their decisions' files)": {
+   "sha256": "4bb3494b436a2700acdb64c3e14174a753de8338c9ecfcd1621a3d29b5075dda",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S66 Approach (checklist part A)": {
+   "sha256": "1a34e735b0d74d3cd90a7a8c89a334cec03c0620a7b3ddfc7dc6111556ca0acc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -919,6 +931,70 @@
      "summary": "Done when 42 findings are answered by an edit or a named source and process-idents is clean on the four; before the sample format review of SC-003",
      "class": "within",
      "why": "The measure covers every finding and leaves SC-003's own agent review to follow."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S66 (528 SC-003: four format verdicts of 2026-12-25 applied to their decisions' files)",
+    "### S66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S66-1",
+     "summary": "Each BROKEN finding is answered in the passage it quotes, its source read and named, or the text says none holds it",
+     "class": "within",
+     "why": "The task's own words: each reason and figure given its source or said to have none."
+    },
+    {
+     "id": "S66-2",
+     "summary": "Only documents and citation comments change, no code",
+     "class": "within",
+     "why": "The task is verdicts applied to the decisions' files; it asks for no change of behavior."
+    },
+    {
+     "id": "S66-3",
+     "summary": "Findings on record_laid_at_once and conflict_laid_as_addition are answered only where their words still stand after 498 T16",
+     "class": "within",
+     "why": "A finding on words no longer in the file leaves no reason standing unsourced (SC-003); the words that remain are still answered."
+    },
+    {
+     "id": "S66-4",
+     "summary": "What 490 T72 with 519 T38, 501 T32 and 498 T10 decided is added to FILING_STRAIGHT_TO_DEVELOP's history.md",
+     "class": "within",
+     "why": "Supplies the decisions' sources in the history file of an ident the task names."
+    },
+    {
+     "id": "S66-5",
+     "summary": "The comment-form merge is a clause of stopped_revert_repaired, cited there in code and test",
+     "class": "within",
+     "why": "Places a passage and its citation in an ident the task names; no behavior changes."
+    },
+    {
+     "id": "S66-6",
+     "summary": "In SPEC_WORKING_FILES_WHOLE and REVIEWER_CRITERIA_IN_BUNDLE sources are named and reasons moved to the file whose job they are",
+     "class": "within",
+     "why": "Applies the format verdicts to those files, as asked."
+    },
+    {
+     "id": "S66-7",
+     "summary": "Where a finding calls a reason unsourced but a source exists, the words stay and that source is named; it is reported as left with its reason",
+     "class": "within",
+     "why": "The reason ends up given its source, which is exactly the outcome the task and SC-003 ask for; the listed findings are bounded and none leaves a reason unsourced."
+    },
+    {
+     "id": "S66-8",
+     "summary": "The format sample after the change is the session's, not the builder's",
+     "class": "within",
+     "why": "Assigns who runs the process-format agent; it does not drop SC-003's verdict."
+    },
+    {
+     "id": "S66-9",
+     "summary": "The ejection code's develop branch that only tests reach is left, filed as S95",
+     "class": "within",
+     "why": "A code clean-up outside this documents task; by the plan's account no caller reaches it and no outcome is wrong, so it is not a defect left."
     }
    ]
   }

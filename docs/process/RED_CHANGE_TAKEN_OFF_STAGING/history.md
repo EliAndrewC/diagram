@@ -19,31 +19,38 @@
 - **Taken**: the second case of `fixed_on_top_instead`, at first as a refusal.
 - **Reopens**: an ejection that takes out work its change did not touch.
 
+## A change already out (2026-12-13, 477 T467)
+
+- **Weighed**: an ejection that finds its change's code out of the branch read as an error, or as settled.
+- **Rejected**: an error: it stopped the runner three times in a row on batch lane-444, whose change promotion had reverted minutes before.
+- **Taken**: settled, with nothing reverted, filed or logged, in `ejected_by_revert`.
+- **Reopens**: a change read as out whose code still stands on the branch.
+
 ## A fix on top where the revert reaches too far (2026-12-16, 477 T587)
 
 - **Weighed**: the revert refused and promotion left stopped, or the red fixed on top of `staging`.
 - **Rejected**: promotion left stopped: after a sweep of every comment's form the revert of one change would have touched 2,917 files, and
   a second change stuck promotion the same way.
-- **Taken**: one integrate repair on top, in `fixed_on_top_instead`, and the comment-form merge its reason names.
+- **Taken**: one integrate repair on top, in `fixed_on_top_instead`, and the comment-form merge in `stopped_revert_repaired`.
 - **Reopens**: more than 5 of the last 20 ejections fixed on top because the revert reached past the change's files (a GUESS).
 
 ## What `develop` holds is never reverted on `staging` (2026-12-16, 477 T644)
 
 - **Weighed**: the revert made and a repair waited for, or no revert and the red fixed on top.
-- **Rejected**: the revert made: it froze promotion twice on 2026-12-16. Of 136 ejections since 2026-12-01, the 61 made by validation were
-  all of changes `develop` held.
-- **Taken**: the first case of `fixed_on_top_instead`; `develop` still reverts a red of its own, since it holds every change and the rule
-  would leave it no way to take one out.
+- **Rejected**: the revert made: it froze promotion twice on 2026-12-16. Of 136 ejections reverted on `staging` from 2026-12-01 to
+  2026-12-16, the 61 made by validation were all of changes `develop` held (F477.T644's plan section).
+- **Taken**: the first case of `fixed_on_top_instead`, an ejection from `develop` itself excepted.
 - **Reopens**: a snapshot held red for a lane's revert of what `develop` holds.
 
 ## What rests on a held change's paths (2026-12-20, 497 T92's repair r674; 2026-12-21, 499 T59)
 
 - **Weighed**: a commit read as built on the held change only where its pick stops, or also where it touches what that change made.
 - **Rejected**: the stop alone: with a crate's split held out, a later commit's one new file was laid in a directory with no
-  `Cargo.toml`, and cargo refused every call.
-- **Weighed**: the batch's fix-up picked whole, dropped, or taken without its changes on those paths.
-- **Rejected**: picked whole: a test showed it laying the same kind of file.
-- **Taken**: `built_on_leaves_too`. No source weighs dropping the fix-up.
+  `Cargo.toml`, and cargo refused every call (commit d261d1567f, batch lane-628).
+- **Weighed**: the batch's fix-up picked whole, or taken without its changes on those paths.
+- **Rejected**: picked whole: a fix-up whose pick goes through can still lay a file into a directory only the held change made, as a test on
+  the old code showed (F499.T59's plan section); lane-628's had touched 13 crates of the split.
+- **Taken**: `built_on_leaves_too`.
 - **Reopens**: a batch refused by cargo for a directory only a held change made.
 
 ## An ident of its own (2026-12-25, 528 T38)
@@ -59,7 +66,7 @@
   takes.
 - **Taken**: this ident, the held change's followers among its rules, since both say what leaves with a red change; no behavior changed.
 - **Measurements**: the first run of its self-assessment.
-  - `measurements/results/2026-12-25T06-10-59Z/` - from 2026-12-17 to 2026-12-24: 46 reverts, 1 with later hand-ins; 9 reds fixed on top because
-    `develop` held the change and 7 because the revert reached too far; 3 reverts not made; no snapshot held red for a lane's revert
+  - `measurements/results/2026-12-25T06-10-59Z/` - from 2026-12-17 to 2026-12-24: 46 reverts, 1 with later hand-ins; 9 reds fixed on top
+    because `develop` held the change and 7 because the revert reached too far; 3 reverts not made; no snapshot held red for a lane's revert
     of what `develop` holds, against 46 lines of it to 2026-12-16.
 - **Reopens**: a rule of how a red change is taken out found in the code that this card does not hold.

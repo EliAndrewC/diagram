@@ -254,6 +254,7 @@ pub fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
 // change written in the old form stops on each file whose doc lines were rewritten since beside the change's own lines, and to revert
 // the commit that rewrote them would touch thousands of files. False, the file still unmerged, where it is no Rust file, where a side
 // lacks it, or where the conflict stands in the one form too.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired
 fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
     if std::path::Path::new(path)
         .extension()
