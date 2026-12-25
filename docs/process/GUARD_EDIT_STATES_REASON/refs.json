@@ -75,6 +75,18 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
@@ -434,7 +446,15 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",

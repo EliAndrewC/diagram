@@ -71,7 +71,6 @@ key	verdict	chars	guard	kind	by	over	head
 206d191af9fcb823	PASS	567	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: `quote-check` runs through the check-wave workflow, not a script of its
 20b8790b521b178b	BASELINE	1777	measure-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: that is the second EXPENSIVE measurement in a row with no
 216b351a82af90c6	PASS	1199	pair-hooks	refuse	ae5329252c169f895		BLOCKED: this glyph-check would spend its round on work that has not
-2181a1d8e5435265	PASS	560	make-only-hooks	refuse	aa84b985fb8707332		BLOCKED: a GUARD FILE written from a shell command. Layer N only
 21bfd051af88e144	BASELINE	911	main-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this command names a path inside the mirror and writes to
 2237b1f4e3e4a217	PASS	454	agent-stall-hooks	notice	a0fae6d6497e630f0		agent-stall: STALLED hungN: transcript unchanged for Ns, last record a tool_result with
 2320ba6831315fd8	PASS	342	builder-pool-hooks	refuse	aff0889436a2e0a28		BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill
@@ -411,6 +410,7 @@ ba4003e5af51e83d	BASELINE	208	new-file-hooks	refuse	unreviewed - stood before 45
 ba57ec8c56dbda5c	BASELINE	1013	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write declaring `homesteads` in <path> - a parked hamlet stage
 bab208a705eb23c9	BASELINE	120	finished-run-hooks	notice	unreviewed - stood before 451 T170		finished-run: `make done` finished N h ago and it is failed (Ns)
 bbc570729c6330b7	PASS	366	builder-brief-hooks	refuse	a582c045033d2a95f		BLOCKED (builder-brief): this SendMessage sends N TN's brief to a builder that
+bc4511fd04df34e5	PASS	234	make-only-hooks	refuse	aaa09ab515e482ad6		BLOCKED: a shell write of the root Makefile, which no GUARD_EDIT_OK comment
 bc61df0d998b33bb	PASS	302	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git add would stage another agent's uncommitted edits, and your
 bcac26256b29dfad	PASS	811	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a co-author trailer addressed to 'duplicate@anthropic.com'. The co-author address is <noreply@anthropic.com>.
 bd5e552ffb2d352f	PASS	479	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `source-applicability` dispatch points the agent at files IN the repository.
@@ -446,6 +446,7 @@ ccd49b6ba141cbc9	PASS	1087	spec-commit-hooks	refuse	a641e4d18f33a16ec		BLOCKED: 
 ccde69dedbb4107d	PASS	360	clone-sync-hooks	refuse	round-arbiter ask:parked-refusal-round3		BLOCKED: <path> is PARKED - parked by `make layout-move STEP=cutover`. Work in
 ce0f272918914000	BASELINE	314	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 ce957ca92398a887	PASS	392	workflow-hooks	refuse	aa46845e7e1fd58bd		BLOCKED (builder-brief): N TN's builder is sent as agentType "general-purpose", so it
+cf13a93a091a77fd	PASS	570	make-only-hooks	refuse	aad300a82908e5e07		BLOCKED: a GUARD FILE written from a shell command. Run this instead:
 cf26de6bd3348b80	PASS	300	escalation-hooks	refuse	adc1e032097a11c3a		OWED, DUE: <the line> Do each and close it: make owed-done ID=<n>
 cf2b8bf2b62d3c5e	BASELINE	472	engine-freeze-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine edit while a map review is still running -
 cf30f142240a9c7e	PASS	852	main-tree-hooks	notice	af2a3c05966af4e2f		Your shell was standing in <path>, inside <path> - the MIRROR, main's

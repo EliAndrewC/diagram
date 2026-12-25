@@ -996,3 +996,19 @@ fn a_place_known_only_by_its_start_under_the_records_is_elsewhere() {
         Some("elsewhere")
     );
 }
+
+// Were a comment's words read as arguments, `cp x Makefile # a note` would land on `note` and the Makefile's write go unseen.
+#[test]
+fn a_comments_words_are_no_arguments() {
+    let paths = |cmd: &str| -> Vec<String> {
+        walk(cmd, Some("/m"), "/m", "/h")
+            .targets
+            .into_iter()
+            .filter_map(|t| t.path)
+            .collect()
+    };
+    assert_eq!(paths("cp /x/a b # a note"), ["/m/b"]);
+    assert_eq!(paths("cp /x/a b # it's\ncp /x/a c"), ["/m/b", "/m/c"]);
+    assert_eq!(paths("cp /x/a 'b # c'"), ["/m/b # c"]);
+    assert_eq!(paths("cp /x/a b#c"), ["/m/b#c"]);
+}

@@ -145,7 +145,9 @@ check "append to a hook script"               blocked "echo x >> scripts/hooks/n
 check "the escape, with a reason"             ok      "sed -i 's/a/b/' scripts/hooks/gate-hooks.sh  # GUARD_EDIT_OK: it fired on correct work"
 # GUARD_EDIT_OK: the round arbiter's tooling fix on hour:383@4 - a marker counts as a trailing comment, never inside the
 # text written (a whole-file rewrite carries the file's old markers), and the refusal says so
-check "an append marked as a trailing comment"  ok      "printf 'x' >> Makefile  # GUARD_EDIT_OK: a measurement probe line"
+check "an append marked as a trailing comment"  ok      "printf 'x' >> scripts/hooks/gate-hooks.sh  # GUARD_EDIT_OK: a measurement probe line"
+check "...but not on the root Makefile (522 T22)" blocked "printf 'x' >> Makefile  # GUARD_EDIT_OK: a measurement probe line"
+if grep -q "a shell write of the root Makefile" "$HOOK_ERR"; then echo "  ok      ...and the refusal says the comment does not pass it"; PASS=$((PASS+1)); else echo "  FAIL    ...the refusal does not say the comment does not pass it"; FAIL=$((FAIL+1)); fi
 check "an append marked in the text it writes"  blocked "printf '# GUARD_EDIT_OK: a measurement probe line' >> Makefile"
 if grep -q "a marker INSIDE the text written does not count" "$HOOK_ERR"; then echo "  ok      ...and the refusal names the trailing-comment form"; PASS=$((PASS+1)); else echo "  FAIL    ...the refusal does not name the trailing-comment form"; FAIL=$((FAIL+1)); fi  # GUARD_EDIT_OK: hour:383@4
 check "...and the bare append"                  blocked "printf 'x' >> Makefile"
@@ -409,7 +411,8 @@ arrives "a list made into flags: make archive-inbox MATCH= (--match per word)" "
 # A multi-line MSG given as make's argument reaches the hand-in whole (464 T122: 461 T194's builder was refused "MSG ... required"
 # by `MSG="$(printf ...)" make builder-done ... MSG="$MSG"`, where the shell expands $MSG before its prefix assignment holds, so
 # make was given an EMPTY MSG on its command line, which masks the environment's): the refusal of an empty one names that trap.
-arrives "a multi-line MSG as make's argument: make builder-done MSG=" "MSG=subject"$'\n'$'\n'"Decisions: none" builder-done T=T1 F=9 MSG="subject
+# The hand-in is said to be held (500 T89), so the recipe runs here: else it starts over through last-run.sh, which the fixture lacks.
+L7R_HAND_IN_HELD=1 arrives "a multi-line MSG as make's argument: make builder-done MSG=" "MSG=subject"$'\n'$'\n'"Decisions: none" builder-done T=T1 F=9 MSG="subject
 
 Decisions: none"
 o=$(cd "$FX" && MSG="from the environment" make --no-print-directory builder-done T=T1 F=9 MSG="" 2>&1)

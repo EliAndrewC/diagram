@@ -634,6 +634,64 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T22": {
+   "section_sha256": "18946f0d4baa2b6e526d8c5335a8884541f67f56835bfcebba7d1475614473b6",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "judge asks writes_root_makefile before the reasoned comment is honored, and refuses a shell write of the root Makefile with or without a reason, naming the permit and the Edit tool",
+     "class": "within",
+     "why": "This is the task's defect fixed in code, as its line decides (fix: code)."
+    },
+    {
+     "id": "D2",
+     "summary": "A live permit does not open the shell route; a Makefile below the root keeps the comment",
+     "class": "within",
+     "why": "The decision's text gives the root Makefile only the permit and the Edit tool, and it names the root Makefile alone."
+    },
+    {
+     "id": "D3",
+     "summary": "A write the walk cannot place, by an unset variable in its path, still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The command does not say which file it writes, so the guard cannot know it is the root Makefile. Refusing every unplaced write would shut the recorded escape (fault_escaped) on commands that write something else. Every placed form is refused, so the task's purpose holds."
+    },
+    {
+     "id": "D4",
+     "summary": "A find -exec write still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3: the files written are what find matches when it runs, which the guard cannot read from the command. The comment stays required, and refusing would leave correct commands on other files no way on."
+    },
+    {
+     "id": "D5",
+     "summary": "A command that only reads the file, or changes its mode, passes as before",
+     "class": "within",
+     "why": "The task is about a wrong write putting markers in the file; neither command changes its content."
+    },
+    {
+     "id": "D6",
+     "summary": "The guard-write refusal says the root Makefile takes make guard-edit alone",
+     "class": "within",
+     "why": "The task's line names this refusal as offering the comment with no exception for the file."
+    },
+    {
+     "id": "D7",
+     "summary": "For work-budget.json the refusal's text is brought to what the code does (the comment, never for a figure); the Edit route's budget_text stays with 519 T64",
+     "class": "within",
+     "why": "The task's line names this disagreement and its decided fix is only for the root Makefile. The plan cites budget_by_its_targets for the direction, and the remaining text is held by a named task."
+    },
+    {
+     "id": "D8",
+     "summary": "The shared shell walk leaves a command's comment out, by the function steps.rs already uses, so every guard reading the walk gains it; a # inside quotes or a word stays text",
+     "class": "within",
+     "why": "Without it, cp /tmp/x Makefile # a note is read as a write of note and the task's own refusal misses it. It is a wrong write passing, found in this work and fixed here, and it widens what is caught rather than excepting anything."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -729,6 +787,18 @@
   },
   "### T85 Approach (checklist part A)": {
    "sha256": "5e1278844976e89e6402622e444e1397df60b11e1edd5c567ee522e139b07209",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 (a shell write of the root Makefile passed on a comment the decision says it does not take)": {
+   "sha256": "6ad93ba1659d89cfcc380e6a14092a90232423ae19e8afcae81afd94c5873e14",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "24fd59545aa8381c45d74ae3520f0687e1feba855c9f7f9425b29c478c5a015a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1178,6 +1248,120 @@
      "summary": "the same condition in opener.rs is left as it is and nothing is filed",
      "class": "within",
      "why": "The task names wanted alone. As the section states it, opener answers another question, an unknown file is treated as code (the strict side) and no tracked file is affected, so no wrong outcome is left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T22 (a shell write of the root Makefile passed on a comment the decision says it does not take)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A shell write placed on the root Makefile is refused with or without a guard-edit-ok reason, by the Edit route's own root_makefile test and the guard_write shell walk",
+     "class": "within",
+     "why": "This is the task line's fix: the root Makefile takes only the permit, enforced in code, the decision's text standing."
+    },
+    {
+     "id": "D2",
+     "summary": "A live permit does not open the shell route",
+     "class": "within",
+     "why": "The block quotes why.md: the file takes only the permit and the Edit tool. Stricter, not narrower."
+    },
+    {
+     "id": "D3",
+     "summary": "A write the walk cannot place, by an unset variable in its path, still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule covers one file, and the command's text does not say which file this is, so the rule cannot be applied to it. Refusing without a way on would stop correct writes of other files, against fault_escaped, and the comment still requires a stated reason."
+    },
+    {
+     "id": "D4",
+     "summary": "A find -exec write still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3: the files are what find matches at run time, so the text places none of them. Same result: the guard cannot know the root Makefile is written, and refusing outright would leave correct commands no way on."
+    },
+    {
+     "id": "D5",
+     "summary": "A Makefile below the root keeps the comment; a command that only reads the root Makefile or changes its mode passes as before",
+     "class": "within",
+     "why": "The decision's exception is for the root Makefile alone, and the task is about writes that go through without a permit; neither a read nor a mode change can put a marker in the file."
+    },
+    {
+     "id": "D6",
+     "summary": "The guard-write refusal names make guard-edit alone for the root Makefile",
+     "class": "within",
+     "why": "The task line names the offered comment as part of the fault."
+    },
+    {
+     "id": "D7",
+     "summary": "For work-budget.json the refusal's text is corrected to the comment the code takes, not the code made to refuse it; the Edit route's budget_text stays with 519 T64",
+     "class": "within",
+     "why": "The task's decided rule is on the root Makefile only. The mismatch it notes in passing is resolved to budget_by_its_targets as the block states it, and the remaining text has a named task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T22 (a shell write of the root Makefile passed on a comment the decision says it does not take)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "judge asks writes_root_makefile before the reasoned comment is honored, and refuses a shell write of the root Makefile with or without a reason, naming the permit and the Edit tool",
+     "class": "within",
+     "why": "This is the task's defect fixed in code, as its line decides (fix: code)."
+    },
+    {
+     "id": "D2",
+     "summary": "A live permit does not open the shell route; a Makefile below the root keeps the comment",
+     "class": "within",
+     "why": "The decision's text gives the root Makefile only the permit and the Edit tool, and it names the root Makefile alone."
+    },
+    {
+     "id": "D3",
+     "summary": "A write the walk cannot place, by an unset variable in its path, still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The command does not say which file it writes, so the guard cannot know it is the root Makefile. Refusing every unplaced write would shut the recorded escape (fault_escaped) on commands that write something else. Every placed form is refused, so the task's purpose holds."
+    },
+    {
+     "id": "D4",
+     "summary": "A find -exec write still passes on the reasoned comment",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3: the files written are what find matches when it runs, which the guard cannot read from the command. The comment stays required, and refusing would leave correct commands on other files no way on."
+    },
+    {
+     "id": "D5",
+     "summary": "A command that only reads the file, or changes its mode, passes as before",
+     "class": "within",
+     "why": "The task is about a wrong write putting markers in the file; neither command changes its content."
+    },
+    {
+     "id": "D6",
+     "summary": "The guard-write refusal says the root Makefile takes make guard-edit alone",
+     "class": "within",
+     "why": "The task's line names this refusal as offering the comment with no exception for the file."
+    },
+    {
+     "id": "D7",
+     "summary": "For work-budget.json the refusal's text is brought to what the code does (the comment, never for a figure); the Edit route's budget_text stays with 519 T64",
+     "class": "within",
+     "why": "The task's line names this disagreement and its decided fix is only for the root Makefile. The plan cites budget_by_its_targets for the direction, and the remaining text is held by a named task."
+    },
+    {
+     "id": "D8",
+     "summary": "The shared shell walk leaves a command's comment out, by the function steps.rs already uses, so every guard reading the walk gains it; a # inside quotes or a word stays text",
+     "class": "within",
+     "why": "Without it, cp /tmp/x Makefile # a note is read as a write of note and the task's own refusal misses it. It is a wrong write passing, found in this work and fixed here, and it widens what is caught rather than excepting anything."
     }
    ]
   }

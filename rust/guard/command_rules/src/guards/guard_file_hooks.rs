@@ -184,7 +184,7 @@ fn real_path(file: &str) -> String {
 }
 
 // Whether `path` is the Makefile at the top of its checkout.
-fn root_makefile(path: &str) -> bool {
+pub(crate) fn root_makefile(path: &str) -> bool {
     path.ends_with("/Makefile")
         && Path::new(path)
             .parent()

@@ -677,7 +677,8 @@ pub fn walk_scripts(cmd: &str, start: Option<&str>, main: &str, home: &str) -> W
 // value its names take, so a write that lands in several places counts in each.
 fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, judge: Judge) -> Walk {
     let mut programs = Vec::new();
-    let carried = carry_heredocs(cmd, &mut programs);
+    // a comment's words are no arguments: read as such, the last word of `cp a b # a note` is where the copy lands
+    let carried = steps::uncommented(&carry_heredocs(cmd, &mut programs));
     let mut texts = bind::bound_texts(&carried).into_iter().peekable();
     // a target shows its segment as the command holds it, which guards find in the command (`readme_hooks`), not as bound
     let shown = if texts.peek().is_some_and(|t| *t != carried) {

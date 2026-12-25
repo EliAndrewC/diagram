@@ -12,7 +12,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use crate::guards::guard_file_hooks::{held, named};
+use crate::guards::guard_file_hooks::{held, named, root_makefile};
 use l7r_base::escape::{escape_or_refuse, used, Escape};
 use l7r_base::log;
 use l7r_base::make::{POS, PY};
@@ -295,6 +295,12 @@ pub(crate) fn classify(cmd: &str) -> String {
     classify_at(cmd, "/")
 }
 
+// Whether a segment writes text, or changes a file's mode, owner, time or directory alone (`NOT_TEXT`).
+fn text_tool(seg: &str) -> bool {
+    let head = seg.split_whitespace().next().unwrap_or_default();
+    seg.contains('>') || !NOT_TEXT.contains(&head.rsplit('/').next().unwrap_or(head))
+}
+
 // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
 // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write
 // What the shell walk makes of a command's writes - a redirect, `sed -i`, `perl -i`, `tee`, `cp`, `mv`, `install`, through the command's
@@ -307,10 +313,6 @@ pub(crate) fn classify(cmd: &str) -> String {
 // what it cannot see (`find -exec sed -i`), and they hit too much: a `settings.json` in a scratch directory, a suite written after a
 // `cd` into `tests/hooks`, a guard file's name written in scratch.
 fn walked_write(cmd: &str, clean: &str, targets: &[Target]) -> Option<Vec<(String, bool)>> {
-    let text_tool = |seg: &str| {
-        let head = seg.split_whitespace().next().unwrap_or_default();
-        seg.contains('>') || !NOT_TEXT.contains(&head.rsplit('/').next().unwrap_or(head))
-    };
     // A program that the walk judged a read writes nothing, whatever directory it stands in; a writer is judged by where it stands and by
     // the files its body names. Two things can make a path that looks like scratch a tree's: a `CDPATH`, which can carry a `cd` out of
     // scratch and which the walk resolves only where the disk shows it, and a `worktree add`, which makes a project's worktree in scratch
@@ -596,6 +598,36 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
             }) || interp::loop_expansions(cmd).iter().any(|e| inner(e)))
     };
     PY_WRITES.iter().any(|p| p.is_match(&raw)) || write_via_name(&raw) || deeper()
+}
+
+// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
+// Whether the command writes the root Makefile of a checkout, which no trailing comment passes: a write the walk places on it, a
+// Python program that names it and writes, or either inside a shell's body or a `for` loop. Only a write placed on that very file
+// counts: one the walk cannot place (`$F/Makefile`, a `find -exec`) keeps the comment, since the refusal it answers may be a fault.
+fn writes_root_makefile(cmd: &str, here: &str, depth: usize) -> bool {
+    if !cmd.contains("Makefile") && !cmd.contains("python") {
+        return false;
+    }
+    let root = |p: &str| p.ends_with("/Makefile") && held(p) && root_makefile(p);
+    let home = std::env::var("HOME").unwrap_or_default();
+    let Walk { targets, .. } = walk_scripts(cmd, Some(here), "", &home);
+    let placed = targets.iter().filter(|t| t.how != "read").any(|t| {
+        let at = t.path.as_deref();
+        t.program.as_deref().map_or_else(
+            || at.is_some_and(|p| root(p) && text_tool(&t.whole)),
+            |b| interp::program_names(&interp::code(b), at, true, false, &root).is_some(),
+        )
+    });
+    let inner = |body: &str| writes_root_makefile(body, here, depth + 1);
+    placed
+        || (depth < interp::DEPTH
+            && (interp::bodies(cmd).iter().any(|(shell, body)| {
+                if *shell {
+                    inner(body)
+                } else {
+                    interp::program_names(body, Some(here), false, false, &root).is_some()
+                }
+            }) || interp::loop_expansions(cmd).iter().any(|e| inner(e))))
 }
 
 // `cmd` with heredoc bodies and quoted strings replaced by spaces of the same length, so a match in it sits at the same offset in the raw text.
@@ -910,6 +942,9 @@ fn rewrite(input: &Value, command: &str, context: String) -> Vec<Answer> {
     vec![Answer::Rewrite(updated), Answer::Notice(context)]
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
+const MAKEFILE_COMMENT: &str = "BLOCKED: a shell write of the root Makefile, which no GUARD_EDIT_OK comment passes.\n\nRun this instead:  make guard-edit FILE=Makefile WHY=\"<reason>\", then the Edit tool; run the rest of the command, if any, without the Makefile write.";
+
 // What this guard needs from outside the call.
 pub(crate) struct Ctx {
     pub(crate) tree: PathBuf,
@@ -921,11 +956,12 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
     let input = event.input.get("tool_input").unwrap_or(&null);
     let cmd = field(input, "command");
     let given = field(&event.input, "cwd");
-    let verdict = if given.is_empty() {
-        classify_at(cmd, &ctx.here.to_string_lossy())
+    let start = if given.is_empty() {
+        ctx.here.to_string_lossy().into_owned()
     } else {
-        classify_at(cmd, given)
+        given.to_owned()
     };
+    let verdict = classify_at(cmd, &start);
     let shown: String = cmd.chars().take(200).collect();
     let fire =
         |what: &str, rule: &str| log::fire("make-only", what, &shown, rule, &event.input, session);
@@ -946,6 +982,12 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
     }
     match verdict.as_str() {
         "guard-edit-ok" => {
+            // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
+            // asked before the reason, so that a bare comment is not told to add one that is then refused
+            if writes_root_makefile(cmd, &start, 0) {
+                fire("blocked", "root-makefile-comment");
+                return vec![Answer::Refuse(MAKEFILE_COMMENT.to_owned())];
+            }
             let escape = escape_or_refuse(cmd, "GUARD_EDIT_OK");
             if let Escape::Refused(text) = escape {
                 fire("blocked", "GUARD_EDIT_OK-no-reason");
@@ -977,7 +1019,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         // twice. A marker inside the text being written does not count because a guard file's text may already hold one.
         "guard-write" => {
             fire("blocked", &verdict);
-            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command. Layer 3 only sees the Edit and Write tools, so this route slips past it.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason>  - a marker INSIDE the text written does not count. docs/settings/work-budget.json takes neither: `make guard-edit` refuses it, and it is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`)"))]
+            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason, 2+ words>  - a marker INSIDE the text written does not count. The root Makefile takes the first alone. docs/settings/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
         }
         _ => Vec::new(),
     }

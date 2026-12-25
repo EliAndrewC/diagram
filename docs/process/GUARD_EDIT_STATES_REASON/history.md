@@ -162,3 +162,13 @@
   disk; one added or reworded is the edit's own reason, and is the one logged. By a count alone, a session that put its own reason
   in an old marker's place would be refused for giving none.
 - **Reopens**: an edit logged under a marker whose words changed without giving a reason for that edit.
+
+## 2026-12-24: the shell route holds the root Makefile to its permit (522 T22)
+
+- **Weighed**: refusing every commented command that names the root Makefile, or only one whose write the guard places on that file.
+- **Taken**: the second, `makefile_permit_only`: `make_only_hooks.rs` refuses such a write with the comment or
+  without, a live permit or none, and names `make guard-edit` and the Edit tool. A Makefile below the root keeps the comment.
+- **Rejected**: the first: the comment is also the way past a refusal that fired on correct work, and a command that only reads or
+  mentions the file would have had none.
+- **Reopens**: a root Makefile write the guard cannot place found passing on the comment; or a needed change of the file that only a
+  shell command can make.
