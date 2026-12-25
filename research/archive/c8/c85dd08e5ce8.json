@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-25T01:25:37+00:00",
+ "final_url": "https://web.archive.org/web/20240904180709id_/https://k-rain.repo.nii.ac.jp/record/2414/files/bunkou_194.pdf",
+ "first": "c8/c85dd08e5ce8/20261225T012519Z",
+ "gm_copies": [],
+ "keys": [
+  "yamana-chusei-takagari"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "c8/c85dd08e5ce8/20261225T012519Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "168795b1d9ec3896f95d70234b543e1ae610b4a3a64ef040cc4a101d9ddfd195",
+ "url": "https://k-rain.repo.nii.ac.jp/record/2414/files/bunkou_194.pdf"
+}
