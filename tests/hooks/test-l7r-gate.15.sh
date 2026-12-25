@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-l7r-gate.15.sh - the fifteenth shard of l7r-gate.sh's suite: A PROMOTION WAITS FOR NO SHARED BUILD OF
 # STAGING'S (516 T54, and none is made since 2026-12-23), AND A CHECK THAT COMPILES NOTHING FOR NONE AT ALL (516 T21). Shard 6's scratch
-# checkout, the check tree (the one but a builder's that waits, `tools_which`) beside the coordinator's with the tools on, and its two fake cargos: the tree's own build answers `own`, the tools' `develop <VERSION>`.
+# checkout, a builder's tree (the one kind that waits, `tools_which`) beside the coordinator's with the tools on, and its two fake cargos: the tree's own build answers `own`, the tools' `develop <VERSION>`.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -28,9 +28,9 @@ printf '[package]\nname = "k"\n\n[dependencies.l7r_shared]\npath = "../../../gua
 printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$M/docs/settings/switches.json"
 git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" branch develop
 echo .worktrees/ >> "$M/.git/info/exclude"
-C="$M/.worktrees/coordinator"; L="$M/.worktrees/check"
+C="$M/.worktrees/coordinator"; L="$M/.worktrees/b1"
 git -C "$M" worktree add -q --detach "$C"
-# the registry as the pool writes it (serde_json, pretty): the check tree, then the coordinator's
+# the registry as the pool writes it (serde_json, pretty): the builder's tree, then the coordinator's
 printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "476",\n      "tasks": [\n        "T69"\n      ],\n      "since": "t"\n    },\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$L" "$C" > "$M/.git/builder-pool.json"
 # develop <version> [<file> <text>]: develop moved one commit, its VERSION <version>, and <file> (a tool source) rewritten where named
 develop() {
@@ -58,7 +58,7 @@ TOOLS="$TMP/tools"
 export L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo-tools" OWN_CALLS="$TMP/own-calls" \
   L7R_GATE_TARGET="$TMP/own-target" L7R_GATE_CARGO="$TMP/cargo-own"
 refresh() { L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 "$C/scripts/gates/l7r-gate.sh" > /dev/null 2>&1; }  # the runners' query: waits
-# tree [<rev>]: the check tree afresh at <rev> (develop), its own target empty, as a handout leaves it
+# tree [<rev>]: the builder's tree afresh at <rev> (develop), its own target empty, as a handout leaves it
 tree() {
   git -C "$C" worktree remove --force "$L" 2>/dev/null; rm -rf "$L" "$TMP/b1-target" "$OWN_CALLS"
   git -C "$C" worktree add -q --detach "$L" "${1:-develop}" 2>/dev/null
@@ -81,7 +81,7 @@ until_there() { local _; for _ in $(seq 300); do [ -e "$1" ] && return 0; sleep 
 
 develop v11; refresh
 # A PROMOTION'S l7r-rust (516 T54): the check tree at a snapshot that leaves that program's own crates as develop has them runs develop's
-# kept one, and so does one that changes them (the GM, 2026-12-24): no tool is built there but for a word only the snapshot's has.
+# kept one, and so does one that changes them (the GM, 2026-12-24): no tool is built there.
 K="$M/.worktrees/check"
 snapshot() { staging "$@"; git -C "$C" worktree remove --force "$K" 2>/dev/null; rm -rf "$K" "$TMP/check-target" "$OWN_CALLS"
   git -C "$C" worktree add -q --detach "$K" staging 2>/dev/null; }
@@ -101,7 +101,7 @@ done
 slots9() { env -u L7R_BUILD_TOKENS -u L7R_BUILD_TOKENS_RESERVED -u L7R_BUILD_TOKENS_EXPRESS -u L7R_BUILD_SLOT_HELD -u CARGO_MAKEFLAGS -u L7R_BUILD_CRITICAL \
   L7R_MEM_CGROUP="$TMP/no-cgroup" L7R_BUILD_SLOT_DIR="$TMP/slots9" L7R_BUILD_SLOT_NOTICE=100000 L7R_BUILD_SLOT_POLL=0.1 "$@"; }
 said() { local _; for _ in $(seq 300); do grep -q "$1" "$2" 2>/dev/null && { echo yes; return 0; }; sleep 0.1; done; echo no; }  # <words> <file>: in it within 30 s
-# at9 <file> [VAR=value ...]: a gate call of the check tree, detached: AT9 its pid, its answer in <file>, what it says in <file>.err
+# at9 <file> [VAR=value ...]: a gate call of the builder's tree, detached: AT9 its pid, its answer in <file>, what it says in <file>.err
 at9() { local f=$1; shift; slots9 L7R_GATE_TARGET="$TMP/b1-target" "$@" "$L/scripts/gates/l7r-gate.sh" x > "$f" 2> "$f.err" & AT9=$!; }
 ended9() { local _; for _ in $(seq 300); do kill -0 "$1" 2>/dev/null || { echo ended; return 0; }; sleep 0.1; done; kill "$1"; echo waiting; }
 printf '#!/usr/bin/env bash\necho "$*" >> "%s/phases"\n' "$TMP" > "$TMP/phase-gate"; chmod +x "$TMP/phase-gate"

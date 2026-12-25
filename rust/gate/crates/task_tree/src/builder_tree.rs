@@ -150,7 +150,10 @@ pub fn log_line(p: &Pool, line: &serde_json::Value) {
     log_in(&p.common, line);
 }
 
+// `line` appended to the pool's log under `common`, a hand-in's `built_on` list to its own file and not in the line
+// ([`l7r_lane::lane_log::built`]).
 pub fn log_in(common: &Path, line: &serde_json::Value) {
+    let line = l7r_lane::lane_log::built::set_apart(common, line.clone());
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)

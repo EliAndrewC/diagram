@@ -14,11 +14,10 @@ use serde_json::json;
 
 use super::{
     beat, dead, dead_line, drained, error_stops, held_stale, outside, owe, owed_now, promotion,
-    quiet, secs, settling, stalled, stalled_line, unread_owed, unserved, unserved_line, Wait, DEAD,
-    HOLD, STALLED,
+    quiet, secs, seen, settling, stalled, stalled_line, unread_owed, unserved, unserved_line, Wait,
+    DEAD, HOLD, STALLED,
 };
 use crate::lines::runner_parked;
-use crate::log;
 use crate::offer;
 use crate::tier::lane_only;
 
@@ -53,6 +52,8 @@ pub struct Waiter {
     seen: offer::Seen,
     // The `origin/main` tip that the lane was idle over as the wait started, if it was idle.
     drain: drained::Seen,
+    // The lane's log, followed from poll to poll.
+    log: seen::Seen,
     // When the open repairs were last asked; `f64::MIN` for never.
     asked: f64,
     // When the heartbeat was last asked; `f64::MIN` for never. It is asked at most once each `promotion::ASK_S`, since reading
@@ -64,15 +65,17 @@ impl Waiter {
     // The wait's state as it starts over `w`.
     #[must_use]
     pub fn start(w: &Wait) -> Self {
+        let mut log = seen::Seen::of(w.common);
         Self {
             since: None,
-            stops_before: error_stops(&lane_only(&log::read(w.common))).len(),
+            stops_before: error_stops(&lane_only(log.read())).len(),
             due_before: owed_due::due_open(w.common, secs((w.now)()))
                 .into_iter()
                 .map(|(id, _)| id)
                 .collect(),
             seen: offer::Seen::start(w.offer.as_ref()),
             drain: drained::Seen::start(w.drained),
+            log,
             asked: f64::MIN,
             beat_asked: f64::MIN,
         }
@@ -110,8 +113,7 @@ impl Waiter {
                 return Ok(Some(lines));
             }
             // The lock and the hold are asked once a poll, for every branch below. The hand-ins waiting are read ahead of the log,
-            // and only for the branches that ask them (no runner, and no hold or one gone stale): their reading parses the log too,
-            // so its memory is given back before the log's own rows are held.
+            // and only for the branches that ask them (no runner, and no hold or one gone stale).
             let alive = (w.alive)();
             let held = crate::hold::standing(w.common).filter(|_| !alive);
             let fresh =
@@ -120,11 +122,10 @@ impl Waiter {
                 .waiting
                 .filter(|_| !alive && !held.as_ref().is_some_and(fresh))
                 .map(|asked| asked());
-            l7r_base::arena::settle();
             // a batch too long without its fix-up is said whether the runner lives or not. `full` keeps the correctness tier's
             // lines, by which the heartbeat tells whether promotion idle was said
-            let full = log::read(w.common);
-            let all = lane_only(&full);
+            let full = self.log.read();
+            let all = lane_only(full);
             // A runner that stopped on an error while this wait ran is said as the wait's own line and never written, since the
             // log already holds the stop. Its own `owed` line may have been shown at a prompt, which moves the same mark, and
             // that line's `stopped` field counts as telling the death, so without this nothing more would come.
@@ -137,7 +138,7 @@ impl Waiter {
             // the switch `validation` off, and a live runner at `run-dispatch` `runner` that met an error and lives on to
             // dispatch builders. The park's own `owed` line has told that error already.
             let parked = l7r_lane::validation::off(w.common) || (alive && runner_parked(&all));
-            if owed_now::gave_up_or_awaiting(w, &full, &all, parked)? {
+            if owed_now::gave_up_or_awaiting(w, full, &all, parked)? {
                 continue;
             }
             let stranded = if alive {
@@ -188,7 +189,7 @@ impl Waiter {
                 // a repair no builder holds is asked ahead of the heartbeat: both may tell of the same waiting work, and the
                 // repair's line names why it waits
                 if let Some(p) = &w.promotion {
-                    if promotion::step(w.common, p, &full, (w.now)(), &mut self.asked)? {
+                    if promotion::step(w.common, p, full, (w.now)(), &mut self.asked)? {
                         continue;
                     }
                 }
@@ -197,7 +198,7 @@ impl Waiter {
                 // late on an hour's limit.
                 if (w.now)() - self.beat_asked >= promotion::ASK_S {
                     self.beat_asked = (w.now)();
-                    if beat(w, &all, &full)? {
+                    if beat(w, &all, full)? {
                         continue;
                     }
                 }

@@ -558,6 +558,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T72 (503 T43 held entries for a decision then unconverted; 522 T07 has converted it)": {
+   "sha256": "75e8f170aec07cbc59017ba76d7939ba0cec165b86f4f7ee18c18b9ca20d3804",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "72a864fb23147bb43408ed2b2175f3bfe18a912fd48d9e4f450f1268f9beb184",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1690,6 +1702,52 @@
      "summary": "No dispatch hold, owed line's wording unchanged, the empty batch's message says some rounds may be a running queue's",
      "class": "within",
      "why": "No hold or wording change was asked; the message only explains an empty result."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T72 (503 T43 held entries for a decision then unconverted; 522 T07 has converted it)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72-1",
+     "summary": "Both entries copied whole into the dated files, compared by script; the sources stay until 503 T73",
+     "class": "within",
+     "why": "The task's own act, his words whole; keeping the source until its own removal task loses none of them."
+    },
+    {
+     "id": "T72-2",
+     "summary": "The 2026-08-24 entry becomes a new rule, answered_question_cut, on the card, with its reason in why.md and entry in history.md; a specific reason to depart from the documents may still go to the GM",
+     "class": "within",
+     "why": "The task asks for the rule in its card, and the block says no rule stated it. Judged on the block's own account of the entry: the bundle does not carry the entry's text."
+    },
+    {
+     "id": "T72-3",
+     "summary": "escalation-check test 2 asks our documents and history, not the research record alone, and cites the rule",
+     "class": "within",
+     "why": "Makes the filter apply the rule as the block states it; it widens the test to the entry's reach and drops nothing."
+    },
+    {
+     "id": "T72-4",
+     "summary": "The 2026-09-12 entry adds no rule: review_filtered already states it, and history.md's first entry names the dated file",
+     "class": "within",
+     "why": "The task wants the rule in the card, and by the block's account it is there; a second copy is not asked for. The entry's text is not in the bundle."
+    },
+    {
+     "id": "T72-5",
+     "summary": "Pointers in research-doctrine/part-1.md and reviews/part-1.md name the dated files; the rulings-b.md lines say moved",
+     "class": "within",
+     "why": "Keeps references to the moved words good; narrows nothing."
+    },
+    {
+     "id": "T72-6",
+     "summary": "Worked after 522 T07 and before 503 T73, in one landing; green is both entries compared the same and make builder-checks",
+     "class": "within",
+     "why": "The task line's own condition is that the decision be converted first; the order and exits leave out no asked work."
     }
    ]
   }

@@ -414,6 +414,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T94": {
+   "section_sha256": "0163868f722caa213a1b04857926ed260ce77260b934b734f6e541b77cb854ed",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "8-new-run",
+     "summary": "Placed units no probe asks for are asked of develop by one run of the snapshot's red checks before the change is charged; what develop shows is its one repair",
+     "class": "within",
+     "why": "This is the run of develop the task line says is missing."
+    },
+    {
+     "id": "7-lint",
+     "summary": "A lint gets no run of develop, since it is only reported and placed on no change; stamp rows likewise",
+     "class": "within",
+     "why": "The line names a lint as an example, but its concern is an ejection; per the plan a lint is never placed, so it ejects nothing."
+    },
+    {
+     "id": "7-9-probe",
+     "summary": "A red build, a failing test's file and a path its message names are answered by the crate's probe, not the new run",
+     "class": "within",
+     "why": "rust-changed on develop runs no crate, so the probe is the run of develop that can show these; they are still asked before the change is charged."
+    },
+    {
+     "id": "8-same-unit",
+     "summary": "A unit is develop's own only where develop's run names the same unit; another case, other units or a silent red there spare nothing",
+     "class": "within",
+     "why": "The line covers a red of develop's own. A run that does not name the unit does not show it is develop's, and sparing on it would let a brought red stand."
+    },
+    {
+     "id": "8-waiting",
+     "summary": "Units of a change waiting for a repair are left out of the run",
+     "class": "within",
+     "why": "Such a change is not ejected, so the wrong ejection cannot occur."
+    },
+    {
+     "id": "8-cures",
+     "summary": "With a blocking cure the unit must be red on develop without the cures too; a cure with an absent base or that does not apply is left out and the run without cures counts",
+     "class": "within",
+     "why": "Keeps a red only the cure brings from being called develop's; develop is still asked in every case."
+    },
+    {
+     "id": "8-end-or-reuse",
+     "summary": "A fix handed in on staging meanwhile ends the step with nothing ejected; a run of develop already made and not red for this snapshot is not repeated",
+     "class": "within",
+     "why": "The first ejects nobody; in the second develop was already asked and was not red."
+    },
+    {
+     "id": "10-other-units",
+     "summary": "The change is ejected for its other units alone; with any unit develop's own nothing is bisected",
+     "class": "within",
+     "why": "The change still answers for what the record places on it and develop does not show; not bisecting is step 4's standing rule."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "A finding in a file one change alone edited, broken by another change of the snapshot from another file, is still charged on the record",
+     "class": "within",
+     "why": "The task line asks only about a red of develop's own; this red is another change's, so leaving it narrows nothing the line or FR-001 asks. The plan's 'accepted limit' is not sourced in the bundle."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -593,6 +655,18 @@
   },
   "### T75 Approach (checklist part A)": {
    "sha256": "9a8e52800e1bc62d4fef5ebaec9976c05ce42565abbc84b39ba6cc1e35b1de60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T94 (a red of `develop`'s own that the record places on a change ejects it, unless it is a crate's `test` or a hook suite's; read in the code by T93)": {
+   "sha256": "d7557f5eca45b01aeb9685c8e30e376db5c141f9ec5ac718c3e6157c17dbf90b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "d7697d6817ef0eed10463970af3951a930e63863849dc9935019fd70da4c1b6d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1911,6 +1985,70 @@
      "summary": "The hand-in carries ARBITER_FIX for round:quote-check|q:0486@4, which writes the done row; 514's T04, T06 and T09 are ticked after it",
      "class": "within",
      "why": "The task line asks for the fix to be recorded so that feature 514's ticks are released."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T94 (a red of `develop`'s own that the record places on a change ejects it, unless it is a crate's `test` or a hook suite's; read in the code by T93)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "8-new-run",
+     "summary": "Placed units no probe asks for are asked of develop by one run of the snapshot's red checks before the change is charged; what develop shows is its one repair",
+     "class": "within",
+     "why": "This is the run of develop the task line says is missing."
+    },
+    {
+     "id": "7-lint",
+     "summary": "A lint gets no run of develop, since it is only reported and placed on no change; stamp rows likewise",
+     "class": "within",
+     "why": "The line names a lint as an example, but its concern is an ejection; per the plan a lint is never placed, so it ejects nothing."
+    },
+    {
+     "id": "7-9-probe",
+     "summary": "A red build, a failing test's file and a path its message names are answered by the crate's probe, not the new run",
+     "class": "within",
+     "why": "rust-changed on develop runs no crate, so the probe is the run of develop that can show these; they are still asked before the change is charged."
+    },
+    {
+     "id": "8-same-unit",
+     "summary": "A unit is develop's own only where develop's run names the same unit; another case, other units or a silent red there spare nothing",
+     "class": "within",
+     "why": "The line covers a red of develop's own. A run that does not name the unit does not show it is develop's, and sparing on it would let a brought red stand."
+    },
+    {
+     "id": "8-waiting",
+     "summary": "Units of a change waiting for a repair are left out of the run",
+     "class": "within",
+     "why": "Such a change is not ejected, so the wrong ejection cannot occur."
+    },
+    {
+     "id": "8-cures",
+     "summary": "With a blocking cure the unit must be red on develop without the cures too; a cure with an absent base or that does not apply is left out and the run without cures counts",
+     "class": "within",
+     "why": "Keeps a red only the cure brings from being called develop's; develop is still asked in every case."
+    },
+    {
+     "id": "8-end-or-reuse",
+     "summary": "A fix handed in on staging meanwhile ends the step with nothing ejected; a run of develop already made and not red for this snapshot is not repeated",
+     "class": "within",
+     "why": "The first ejects nobody; in the second develop was already asked and was not red."
+    },
+    {
+     "id": "10-other-units",
+     "summary": "The change is ejected for its other units alone; with any unit develop's own nothing is bisected",
+     "class": "within",
+     "why": "The change still answers for what the record places on it and develop does not show; not bisecting is step 4's standing rule."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "A finding in a file one change alone edited, broken by another change of the snapshot from another file, is still charged on the record",
+     "class": "within",
+     "why": "The task line asks only about a red of develop's own; this red is another change's, so leaving it narrows nothing the line or FR-001 asks. The plan's 'accepted limit' is not sourced in the bundle."
     }
    ]
   }

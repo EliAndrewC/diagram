@@ -5,8 +5,8 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
   are legitimate; making a guard stop blocking something wanted is what the rule is there to catch. The same edit made again with
   its reason passes, and the guard log records it (`guard-permit` or `guard-edit-ok`, listed by `make guard-log
   GUARD=guard-file`); the reason belongs in the commit message too. There is no other escape. The size of a sufficient reason is
-  `GUARD_ESCAPE_STATES_REASON`'s. The rule reads the Edit and Write tools, for no reason a source gives. The code falls short in
-  one case: a marker that already stood in the replaced text passes for the new edit's reason.
+  `GUARD_ESCAPE_STATES_REASON`'s. The rule reads the Edit and Write tools, for no reason a source gives. A marker the
+  replaced text already held gives an earlier edit's reason, so it does not pass a new one; new words in it do.
 - `files_held`: the list is what decides whether a guard fires: its code and data, its hook entries, and the settings and targets
   it guards. The guards' sources and data are held because what a guard refuses is written there. Tests and suites are free
   because they decide nothing a guard refuses. Agent files are free because editing one starts no expensive run, and a prompt

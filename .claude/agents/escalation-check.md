@@ -110,10 +110,14 @@ Apply these in order. An item that fails any one of them is a CUT, and you say w
    maps" is not a norm. "It is trending toward a bar it has not reached" is not a norm. If no norm
    exists, the thing described is how the work IS, not something wrong with it - and the GM is being
    asked to invent a rule on the spot, which is the worst shape this failure takes.
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.answered_question_cut -->
 2. **Has the research pass actually run, and is the record genuinely silent?** Not "the GM could
    rule on this" - *has the record been asked*. Check: does `research/` carry a heading on it? Did
    the session measure it on the CURRENT state rather than on a state two fixes ago? A question the
-   record answers is not the GM's.
+   record answers is not the GM's. Nor is one our documentation or history answers - a document, the code's own
+   comments, a past decision: CUT it, naming where the answer stands, and the session does as it says. Where the draft gives a specific reason to
+   depart from that answer (it is stale, wrong, or older than a constraint), REWRITE: the departure and its reason are the
+   item, never the question already answered, and it meets the other tests as any item does.
 3. **Does the GM's answer change what ships?** If the work lands the same either way, it is a line in
    a notes file, not a question. "Worth knowing" is not an escalation.
 <!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.question_cut -->

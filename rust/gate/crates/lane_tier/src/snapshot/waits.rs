@@ -1,6 +1,6 @@
 // A hand-in waits for its dependency's repair. A hand-in's `done` line names the commits its tree's base held that `origin/main`
-// lacked (`built_on`, written by `make builder-done`; recorded then because the base ref goes when the tree is released), in the line
-// or in a file beside the pool's log (`lane_log::built`). Those commits are read, and not the tasks its task line names, because a
+// lacked (`built_on`, written by `make builder-done`; recorded then because the base ref goes when the tree is released), in a
+// file beside the pool's log (`lane_log::built`). Those commits are read, and not the tasks its task line names, because a
 // hand-in can rest on a change its line never named. The hand-in
 // waits where one of those commits, X, has been ejected from `staging` by a revert this snapshot holds, the base did not hold that
 // revert too, and no later hand-in of X's tasks (its repair, or work that supersedes it) is on `staging` up to the snapshot's tip, nor

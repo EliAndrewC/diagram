@@ -26,20 +26,6 @@ with its pointer); a claim, doc or note restated to a page the record already ho
 
 ### Research questions answered into the record (FR-001)
 
-- [ ] T001 from 449 T386: a research pass on how a magistracy's menservants lodged - as families or as single men, and how many - so the county example's servants' row states its headcount and lodges no wider a man than the junior samurai (building-review 2026-11-23 re-review of county-magistracy-example, Q1: about 3-6 men in 912 sq ft, roughly 150-300 sq ft a man against the junior retainers' 96)
-      research: physical
-      - [ ] research pass
-      - [ ] source-reader confirmed
-      - [ ] recorded and cited
-      - [ ] quote-check confirmed
-      - [ ] source-applicability confirmed
-- [ ] T002 from 449 T387: a research pass on whether a hearing court (shirasu) was screened from the yard, or whether lodgings could face it, since three of the county example's junior retainers' doors open behind the court's open south side (building-review 2026-11-23 re-review of county-magistracy-example, Q2; 0099 and 0097 silent)
-      research: physical
-      - [ ] research pass
-      - [ ] source-reader confirmed
-      - [ ] recorded and cited
-      - [ ] quote-check confirmed
-      - [ ] source-applicability confirmed
 - [ ] T003 from 449 T389: a research pass on how long a junior officials' rowhouse or hut ran, since the county example's junior retainers' quarters are 48 x 24 ft (2:1) where the retainers'-quarters pop-up gives rowhouses about 80 to 145 ft long and 0097 'never a square or squat block' (glyph-check 2026-11-23 of retainers-quarters on county-magistracy-example, F3): a measured one under about 60 ft lowers the pop-up's floor, else 0097's drawing page labels the length a GUESS
       research: physical
       - [ ] research pass
@@ -79,22 +65,11 @@ with its pointer); a claim, doc or note restated to a page the record already ho
 
 ### Notes and record brought to their drawings (FR-005)
 
-- [ ] T016 from 449 T406: 0093's drawing page states the gatehouse site knob 449 T398 drew (found 2026-11-23 by 449 T398: the drawing page's bullet 'Where the gatekeepers sit follows the gate's form' seats a one-bay gate's gatekeepers' house beside it only, where the generator now rolls beside or behind the gate per sheet from 0093's Kita-in guardroom, against its gate now and inside behind it on the plan of 1841): a page session restates the drawing bullet to the knob, the setback past the gate's held approach labeled a GUESS; visible effect: none on a map - a reader of the page is told one seat where the maps roll two
-      research: rendering
-- [ ] T017 from 449 T410: 0334's Shibata row passage (hoppou-shibata-ashigaru) names 'men of the rope office' (御綱方) with no gloss (record-format 2026-11-24 round 2 on the T394 bundle, NO EDIT; the round arbiter's ruling ask:449-T394-0334-round3, accept) - visible effect: a reader is not told what the post did; look up 御綱方 at Shibata, add a bracketed translator's gloss once a source says, re-run that edit's quote-check, translation-check and record-format; and check whether the glossary's 'banner' tooltip lands inside 'banner-bearer' in that passage
-      research: physical
-      - [ ] research pass
-      - [ ] source-reader confirmed
-      - [ ] recorded and cited
-      - [ ] quote-check confirmed
-      - [ ] source-applicability confirmed
 - [ ] T18 Armory audit gap: rust/mode_a/src/audit/armory.rs drawn_end (lines 89-101) counts an armory anywhere inside the office hall as its west or east end bay by the side of the hall's center it falls on, so a mid-hall or dais-band armory passes armory_site; latent, no pool sheet draws one (449 found row 173; found 2026-11-24 by the triage of the open found rows (session-records/found-triage.md, session-records/found-triage-older.md))
       research: rendering
 - [ ] T19 Audit size ranks have no bath pair: rust/mode_a/src/audit/program_rules.rs lines 478-490 (HIERARCHY) lacks the bath below the residence that 0116 drawing line 11 states (No kitchen, bath or shrine hall out-sizes it); the generator holds it but no audit does; latent (449 found rows 50, 55, 60; found 2026-11-24 by the triage of the open found rows (session-records/found-triage-older.md))
       research: rendering
 - [ ] T20 arch_on_approach measures to the plan's bounds: rust/mode_a/src/audit/shared/grounds.rs lines 162-169 measures the first arch to plan.bounds() while its claim says the ground's edge (0220 section 48: the shrine's ground, not the edge of its wood); part verified, whether bounds equal the shrine's ground was not read, so a misplaced arch may pass (449 found rows 53, 58, 63; found 2026-11-24 by the triage of the open found rows (session-records/found-triage-older.md))
-      research: rendering
-- [ ] T22 docs/building-programs.md line 130 kitchen row says the door is recorded often at the rear of the house, a frequency its cited pages do not give; cite what they say or drop the frequency (449 found row 210; found by the triage of 2026-11-24, session-records/found-triage.md)
       research: rendering
 - [ ] T24 a compound's shrine is always drawn as a hall, never as the small shrine of stone or wood that 0220 says most household shrines were (impl-drift 2026-11-24 on docs/buildings.md 'Sacred features#modest compound shrine', DRIFTED after T012's restatement; spec-fidelity's aside of the same day: a separate question from T012's material): rule whether the small-shrine form applies to an office's shrine (0218 gives an office's shrine no form; 0220's source is of households, an analog) and, if it does, roll the form per sheet from the map's seed, room first; visible effect: every compound's shrine reads as a building of 77 sq ft or more, never as a small stone or wooden shrine
       research: physical
@@ -106,9 +81,7 @@ with its pointer); a claim, doc or note restated to a page the record already ho
 - [ ] T27 [kind: docs/map] from 449 T425 (moved at the GM's word of 2026-11-24: only scripted-map tasks before the port): three building-plan pages restated - 0038 a GUESS bullet for small roofed things (sun.rs SMALL_BUILDING_FT and SMALL_BUILDING_SQFT, 6 ft under 100 sq ft); 0001's 'counts only those living within the walls' restated to the GM's ruling of 2026-11-24 (docs/gm-rulings.md: a provincial city's 3,000 include the samurai country estates around it), the place.rs claim's MISLABELED verdict re-judged with it; 0090's drawing page (lines 33 and 43) still gives the notice board 15 ft from its gate where feature 372 chose 40 ft (compound.rs NOTICE_BOARD_MAX_FT, impl-drift 2026-11-24 DRIFTED fix: claim, 449 found row 214): the page records the 40 ft with its reason and the claim takes the label the page gives; the brief is written (page session P5, specs/452-building-plan-followups/session-records/p5-sheet-write.md)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-- [ ] T28 [kind: docs/map] the research record's unbacked attributions to the GM reworded to what the record holds, as each page is next edited (specs/452-building-plan-followups/session-records/gm-attributions-audit.md; escalation-check 2026-11-24): 0100's tub glyph outside a footprint relabeled a map drawing convention (the CANON claims at rust/mode_a/src/compound/parts.rs line 398 and docs/buildings.md line 265 with it); 0039's 'everything is drawn at its true size' restated to his recorded words (specs/282 request.md line 5; specs/280 rulings-2026-09-29.md line 16: slightly bigger to be legible is a glyph convention) in docs/buildings.md line 14 and docs/usage.md line 22; 0222's Inari default given a research pass and relabeled from CANON, its circular citation removed; 0156 and 0193's burakumin inside the wall worded as the project's decision (commit a66854688); 0142, 0138/0140 (cite budgets.md line 140 for the chancellors in the capital), 0181 (drop 'a few hundred AT MOST'), 0241 (delete 'the rulings are the authority, not a source'); 0173's estates block restated to the GM's ruling of 2026-11-24 with 0001; six comments quoting a rule file's headline as his words and three applying 'only modern' to undated records corrected; the about 60 near-twin comments and the CANON claims at rust/phases/src/seat/margins.rs line 426 and docs/buildings.md line 117 audited the same way; the hamlet pages among them (0019's reed fringe, 0060's drain head, 0029's yard turning with the house: reasoning with no source - a grounds note or a search pass) done with their next hamlet page session
-      research: rendering
-- [ ] T29 0097's drawing page item row-of-48-ft names 'the county plan's row' (wrong on the four other sheets that draw a barracks) and gives '4 ken' with no conversion, so sheet/barracks cannot carry it as a Guesses bullet (modal-form rounds 2 and 3, M9 and M17, 2026-11-25, after 451 T226's rule owed the look by hand): reword the item to name no plan and convert the unit ('4 ken (about 24 ft)'), then add {0097#row-of-48-ft} back to sheet/barracks' Guesses tab
+- [ ] T030 [kind: local/map] the county example sheet's two drawing questions the research of T001 and T002 left to the GM: three of the four doors of its junior retainers' quarters face the hearing court about 16 ft away with no screen (turn them, screen them, or keep the GUESS 0099#lodging-doors-facing-court), and its menservants' room of 912 sq ft states no headcount, which no page read settles (0331) - visible effect: a reader sees lodging doors on a court where no source shows one
       research: rendering
 - [ ] T030 [kind: local/map] the county example sheet's two drawing questions the research of T001 and T002 left to the GM: three of the four doors of its junior retainers' quarters face the hearing court about 16 ft away with no screen (turn them, screen them, or keep the GUESS 0099#lodging-doors-facing-court), and its menservants' room of 912 sq ft states no headcount, which no page read settles (0331) - visible effect: a reader sees lodging doors on a court where no source shows one
       research: rendering

@@ -12,3 +12,6 @@
 - 0475: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'Thunen|value-to-weight' l7r pool (none)
 - 0484: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'timber|fir log' l7r pool
 - 0512: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'timber|cedar post' l7r pool
+- 0257: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'price of (stone|earth)|himorogi|earthwork.{0,20}(cost|price)' and 'torii.{0,20}(cost|price|ryo)' l7r pool (none)
+- 0388: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'gravestone|grave plot|tombstone' l7r pool (its hits: the household grave's pop-up and one glossary entry; no price)
+- 0576: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'price of lime|lime.{0,15}(price|cost|tael)' l7r pool (none)

@@ -48,6 +48,10 @@
     {
       "file": "scripts/hooks/lib/tool-source.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     }
   ],
   "named_by": [

@@ -474,15 +474,18 @@ fn other(
 ) -> bool {
     let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
     let now = read(attempt);
-    let units = || {
-        let events = super::events(t.common, span);
-        attribute::reds(&events, span, &Place::read(tree, &events), &now)
-            .into_iter()
-            .filter(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)))
-            .map(|r| r.unit)
-            .collect()
-    };
+    let units = || units_of(t, tree, span, &now);
     attribute::another((&read(snap.attempt), with.units), &now, &units)
+}
+
+// The red units of a prefix run in `tree` over `span`, its output `now`, a reported check's left out.
+fn units_of(t: &Tier, tree: &Path, span: (&str, &str), now: &str) -> Vec<String> {
+    let events = super::events(t.common, span);
+    attribute::reds(&events, span, &Place::read(tree, &events), now)
+        .into_iter()
+        .filter(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)))
+        .map(|r| r.unit)
+        .collect()
 }
 
 // Which run of a prefix: the search's; one again without its cures, or with a repair alone (steps 2a and 2b; its attempt file
@@ -705,6 +708,7 @@ fn within(spans: &[Span], k: usize) -> Vec<&Span> {
 mod base;
 pub(super) mod beyond;
 mod brought;
+pub(super) mod placed;
 
 #[cfg(test)]
 mod tests;

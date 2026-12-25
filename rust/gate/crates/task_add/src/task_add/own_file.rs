@@ -6,7 +6,9 @@
 // speed/tooling]` is `kind: speed/tooling`, `[bugfix]` is `bugfix: yes`. `TYPE=`, `WAITS=` (each task by its id, `S118` or `F123.T118`)
 // and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
 // to `waits-on`; the research line is `research`. What a line's plan section would hold is the text
-// under the header, with `{T}` for the id. A SECTION= file may open with a header of its own, whose fields are added.
+// under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
+// id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
+// its own, whose fields are added, `{T}` there the whole id.
 //
 // AS A LINE IS FILED, SO IS A FILE. The id is taken under the feature's filing lock and in its reservations, so the two forms never give
 // one id; `make quick` runs over the file; and its end is a line's: a held pool tree's hand-in takes it, a released tree's is committed
@@ -185,11 +187,13 @@ struct Said<'a> {
     section: &'a str,
 }
 
-// The task's file under `id`, and the warnings of fields likely misspelled; or why it would be malformed.
-fn composed(said: &Said, id: &str, env: Env) -> Result<(String, String), String> {
-    let text = said.text.replace("{T}", id);
+// The task's file under its ids `(own, id)`, as [`Home::next`] gives the two, and the warnings of fields likely misspelled; or
+// why it would be malformed.
+fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, String), String> {
+    let [header, text] = [id, own].map(|t| said.text.replace("{T}", t));
     let (drafted, under) = if text.lines().next().map(str::trim_end) == Some(task_file::FENCE) {
-        task_file::split(&text).map_err(|faults| faults.join("; "))?
+        let of = |text| task_file::split(text).map_err(|faults| faults.join("; "));
+        (of(&header)?.0, of(&text)?.1)
     } else {
         (Vec::new(), text.as_str())
     };
@@ -339,7 +343,7 @@ fn filed(
     }
     let (own, id) = home.next(root).map_err(raise)?;
     free(root, &id).map_err(|why| refusal(&why))?;
-    let (text, mut warned) = composed(said, &id, env)
+    let (text, mut warned) = composed(said, (&own, &id), env)
         .map_err(|why| refusal(&format!("the task's file would be malformed: {why}")))?;
     if !said.section.is_empty() && super::lacks_red_exit(&said.text) {
         warned.push_str(&super::red_exit_note(said.section));

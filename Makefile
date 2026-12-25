@@ -1142,12 +1142,10 @@ lane-stop:      ## [project] stop the landing lane's runner: after the batch in 
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane stop $(if $(NOW),--now,) $(if $(TIER),--tier "$(TIER)",)
 
 # PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
-# Never add this to builder-checks, builder-done or the brief: it is the check of what those cost. Develop's shared tools run it: the
-# promotion tree's own build stands old, and making it again held a promotion 12 minutes. One that predates the check answers with a
-# usage exit, and this tree's is built.
+# Never add this to builder-checks, builder-done or the brief: it is the check of what those cost. Develop's shared tools run it, and no
+# build of the promotion tree's own stands behind them: making one held a promotion 12 minutes.
 builder-steps:  ## [project] the steps every builder pays for against docs/settings/builder-steps.json, refusing one with no row, one no reader has adopted and one the GM had taken out (docs/process/builder-step-checklist.md); once a day it also tells the coordinating session each step past twice its stated minutes or memory; the correctness tier runs it at each promotion, a builder never
-	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 "$$g" check builder-steps "$$top" --daily; c=$$?; \
-	if [ $$c -eq 2 ]; then "$$g" check builder-steps "$$top" --daily; c=$$?; fi; exit $$c
+	@top="$$(git rev-parse --show-toplevel)"; $(UNBUILT) "$$top/scripts/gates/l7r-gate.sh" check builder-steps "$$top" --daily
 
 builder-steps-cost: ## [project] what each step of a builder took on a day, all builders together, waits included, longest first: its minutes, the minutes its row states, the gigabyte-minutes its trees held and the ones its row states, how many times it ran   DAY=YYYY-MM-DD
 	@if [ -z "$(DAY)" ]; then printf 'make builder-steps-cost: DAY=YYYY-MM-DD is required\n' >&2; exit 2; fi
@@ -1286,7 +1284,7 @@ task-withdraw:  ## [project] close a filed task found to be a duplicate or no de
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make task-withdraw: F=<feature>, T=<task id(s)> and WHY="<reason>" are required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" task-withdraw "$(F)" "$(T)"
 
-task-move:      ## [project] close out a feature the GM asks to close (one at its cap stays open, 494 T99): its open tasks carried into its successors in the lane's order, each renumbered with its line, plan section, review record, queue entry, run-list place and holds, each successor filled to min(TASK_FILL, TASK_CAP - 1) and further ones claimed, every old box ticked 'Withdrawn <date>: moved to <new>', specs/task-map.tsv written; nothing committed (489 T05)   F=477 [TO="489 ..."]
+task-move:      ## [project] close out a feature the GM asks to close (one at its cap stays open, 494 T99): its open tasks carried into its successors in the lane's order, each renumbered with its line and plan section or its own file, its review record, queue entry, run-list place and holds, each successor filled to min(TASK_FILL, TASK_CAP - 1) and further ones claimed, every old box ticked 'Withdrawn <date>: moved to <new>', specs/task-map.tsv written; nothing committed (489 T05)   F=477 [TO="489 ..."]
 	@if [ -z "$(F)" ]; then printf 'make task-move: F=<closing feature> is required, and TO="<successor> ..." where its spec names no **Successors**: line\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" task-move "$(F)" $(if $(TO),"$(TO)",)
 

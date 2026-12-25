@@ -58,7 +58,7 @@ fn hand(w: &World, task: &str, file: &str, built_on: &[&str], repair_of: Option<
     if let Some(r) = repair_of {
         line["repair_of"] = json!(r);
     }
-    pool_line(w, &line);
+    pool_line(w, &l7r_lane::lane_log::built::set_apart(&w.common, line));
     sha
 }
 

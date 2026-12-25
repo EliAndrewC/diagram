@@ -16,8 +16,9 @@ suite_engine() {
 # suite_kept <tree> <name> <stamp> <seams> <path>...: SUITE_BIN, the kept build of <name> nearest HEAD that HEAD holds, for a call under a
 # tests/hooks/test-*.sh; false where the launcher builds: the tree's own work is under the <path>s <name> is built from (an
 # uncommitted edit, or a commit on neither staging nor develop) - in a builder's tree, under the tool's OWN code for the call's words
-# (SUITE_WORDS, the launcher's; `tools_own`) alone, an edit of a crate it only builds on being promotion's to try -, the correctness tier's tree, whose snapshot is what it judges, or
-# none kept. The answer is kept in <stamp> for the suite's later calls. L7R_SUITE_OTHER, a file made where the build is of other code
+# (SUITE_WORDS, the launcher's; `tools_own`) alone, an edit of a crate it only builds on being promotion's to try - or
+# none kept (the correctness tier's tree asks for an engine alone: it runs develop's kept tools, `tools_which`, and builds the engine its
+# snapshot holds). The answer is kept in <stamp> for the suite's later calls. L7R_SUITE_OTHER, a file made where the build is of other code
 # than the tree's, tells hookrun.sh to stamp nothing: a stamp would hold the suite green for the run that judges the tree's own.
 # SUITE_RUN is set for any suite's call: the launcher then takes no kept build that leaves out the tree's edits (489 T66).
 suite_kept() {

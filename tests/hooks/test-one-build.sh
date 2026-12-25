@@ -21,7 +21,7 @@ scripts/hooks/lib/tool-source.sh|starts that refresh, and holds the question whi
 scripts/hooks/lib/tool-store.sh|hands a build already made to the next that wants it; compiles nothing
 scripts/hooks/lib/build-slot.sh|reads the words a held slot was signed with; compiles nothing
 rust/gate/crates/rustc/src/rustc/slot.rs|reads those words too, for the same line; compiles nothing
-scripts/gates/l7r-gate.sh|a builder's cheap build, the check tree's for a word only its snapshot has, the engines, and L7R_GATE_OWN_BUILD=1; it asks tools_no_compile first
+scripts/gates/l7r-gate.sh|a builder's cheap build, the engines, and L7R_GATE_OWN_BUILD=1; it asks tools_no_compile first
 scripts/hooks/l7r-guard.sh|the same for the guard, L7R_GUARD_OWN_BUILD=1; it asks tools_no_compile first
 scripts/land-tooling.sh|the guard of the change it lands, tried before it reaches develop, in a target of its own
 scripts/measure/callgrind.sh|make callgrind: the gate at a named commit, built to be measured and run by nobody else
@@ -93,7 +93,11 @@ got=$(refusal kept coordinator)
 is "a tree that runs develop's copy: refused in one line" "2 rc 0" "$(wc -l <<< "$got" | tr -d ' ') $(tail -n 1 <<< "$got")"
 case $got in *"refused - coordinator compiles no l7r-gate: it runs develop's kept copy, /t/good/l7r-gate"*) got=named ;; esac
 is "...which names the copy it runs" named "$got"
-is "a builder's tree, and the check tree: not refused" "rc 1, rc 1" "$(refusal builder b1), $(refusal own check)"
+is "a builder's tree: not refused" "rc 1" "$(refusal builder b1)"
+# promotion's check tree is one that runs develop's whatever it is asked, and whatever the tools are
+never() { ( . "$ROOT/scripts/hooks/lib/tool-source.sh"; TOOLS=$TMP/none; tools_which "$1" l7r-gate own; echo "$TOOLS_WHICH${TOOLS_ASKED:+ asked}" ); }
+for t in check b1; do mkdir -p "$TMP/as/.worktrees/$t" "$TMP/as/.git/worktrees/$t"; echo "gitdir: $TMP/as/.git/worktrees/$t" > "$TMP/as/.worktrees/$t/.git"; done
+is "promotion's check tree, its own build asked and the tools off: none compiled still" "kept, own" "$(never "$TMP/as/.worktrees/check"), $(never "$TMP/as/.worktrees/b1")"
 
 [ "$FAILED" -eq 0 ] && echo "test-one-build.sh: all passed"
 exit "$FAILED"

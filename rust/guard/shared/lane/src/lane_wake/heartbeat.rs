@@ -37,7 +37,7 @@ use std::process::Command;
 
 use serde_json::{json, Value};
 
-use crate::lane_log::{Batch, BatchState};
+use crate::lane_log::{follow::Mark, Batch, BatchState};
 
 // GUESS knob (`LANE_HEARTBEAT_S`; `docs/process/audits/lane-heartbeat.md`): how long the lane's work may wait to reach `develop`
 // before the stall is said - and the period it is said again. An hour, because the lane's honest attempts ran up to 28.5 minutes
@@ -357,17 +357,20 @@ const MOVED: (&str, &str) = ("moved", "check");
 // holds none. The promotion's line, not the ref's own move: a spec-only filing moves the ref every few minutes with no work taken,
 // where a green snapshot takes all `staging` held when it was frozen. Work older than it and still not on `develop` was left out of
 // it (ejected, reverted), so its wait counts from the move. The Stop's reading keeps no `moved` line (`super::reading::LANE_READ`),
-// so the log is read here, from its end, and only where work stands.
+// so the log is read here, a step at a time and never held whole, and only where work stands.
 fn last_move(common: &Path) -> Option<f64> {
-    let text =
-        std::fs::read_to_string(l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG))
-            .ok()?;
-    text.lines()
-        .rev()
-        .filter(|l| l.contains(MOVED.0))
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .find(|l| l["event"] == MOVED.0 && l["tier"] == MOVED.1)
-        .and_then(|l| arrived(l["utc"].as_str()))
+    let log = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
+    let mut last = None;
+    let mut take = |l: &str| {
+        let l = l.contains(MOVED.0).then(|| serde_json::from_str(l).ok());
+        let l: Option<Value> = l.flatten();
+        last = l
+            .filter(|l| l["event"] == MOVED.0 && l["tier"] == MOVED.1)
+            .or(last.take());
+    };
+    let unended = Mark::default().follow(&log, &mut |l| take(l.unwrap_or_default()))?;
+    take(&unended);
+    arrived(last?["utc"].as_str())
 }
 
 // The count of commits in `range`; 0 where git says none or fails.

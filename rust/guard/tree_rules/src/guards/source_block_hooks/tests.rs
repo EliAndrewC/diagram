@@ -82,6 +82,26 @@ fn the_refusal_and_the_escape() {
     assert!(decide(&bare, &Session::from_input(&bare.input)).is_empty());
 }
 
+// Catches a marker an earlier edit left beside the words passing a second change to the block.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape.
+#[test]
+fn a_marker_that_already_stood_does_not_open_the_block_again() {
+    let old = "color SOURCE_EDIT_OK: the GM asked for this spelling";
+    let text = BLOCK.replace("color of the sky.", &format!("sky. {old}"));
+    let path = file("old-marker", &format!("{text}\n"));
+    let swap = |new: &str| run(&json!({"file_path": path, "old_string": old, "new_string": new}));
+    assert!(refused(
+        &swap(&old.replace("color", "hue")),
+        "the GM's own writing"
+    ));
+    let again = run(&json!({"file_path": path, "content": text.replace("sky", "sea")}));
+    assert!(refused(
+        &again,
+        "a Write that would change or drop 1 SOURCE block(s)"
+    ));
+    assert!(swap("hue SOURCE_EDIT_OK: he then asked for hue").is_empty());
+}
+
 // Two openings each met by the next before any closing, then a closed block, as a file of quoted messages can hold them.
 const OPEN: &str = "<!-- SOURCE: GM NOTES -->";
 const FIRST: &str = "> Okay, carry on then.";
