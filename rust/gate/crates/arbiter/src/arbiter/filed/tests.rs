@@ -31,8 +31,8 @@ fn a_ruling_s_row_in_the_new_layout_is_committed_where_it_stands() {
     let row = "specs/open/features/492-y/arbiter.jsonl";
     write(&d, row, "{}\n");
     // no launcher stands under the tree, so the filing after the commit is what is said to fail
-    let got = row_filed(&d.join("specs/open/features/492-y"), "ask:x");
-    assert!(got.contains("could not run"), "{got}");
+    let (got, code) = row_filed(&d.join("specs/open/features/492-y"), "ask:x");
+    assert!(code == 1 && got.contains("could not run"), "{got}");
     assert_eq!(
         out(&d, &["show", "--name-only", "--format=", "HEAD"]).trim(),
         row
@@ -97,9 +97,12 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
         .parent()
         .unwrap()
         .to_path_buf();
-    assert_eq!(filed_by(&feature, &d, "ask:x", &gate(&scratch, "x", 0)), "");
+    assert_eq!(
+        filed_by(&feature, &d, "ask:x", &gate(&scratch, "x", 0)),
+        (String::new(), 0)
+    );
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
-    let got = filed_by(
+    let (got, code) = filed_by(
         &feature,
         &d,
         "ask:x",
@@ -107,7 +110,7 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
     );
     let filed =
         got.contains("its row filed onto staging (499 T82) - file-staged: 1 commit(s) filed");
-    assert!(filed, "{got}");
+    assert!(filed && code == 0);
     let asked = std::fs::read_to_string(scratch.join("asked")).unwrap();
     assert_eq!(asked.trim(), "land --file-staged|||1");
     // a second ruling, whose door refuses: its row is committed, so the command named files HEAD
@@ -116,19 +119,19 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
         ROW,
         "{}\n{\"trigger\": \"ask:x\"}\n{\"trigger\": \"ask:y\"}\n",
     );
-    let got = filed_by(&feature, &d, "ask:x", &gate(&scratch, "refused", 1));
-    assert!(got.contains("NOT filed onto staging (refused)"), "{got}");
+    let (got, code) = filed_by(&feature, &d, "ask:x", &gate(&scratch, "refused", 1));
+    assert!(code == 1 && got.contains("NOT filed onto staging (refused)"));
     assert!(got.contains("make file-staged COMMITTED=1"), "{got}");
     // the launcher under the tree, here none
     write(&d, ROW, "{}\n");
-    let got = row_filed(&feature, "ask:x");
-    assert!(got.contains("could not run"), "{got}");
+    let (got, code) = row_filed(&feature, "ask:x");
+    assert!(code == 1 && got.contains("could not run"), "{got}");
     // another base, or another tree, files nothing
     let o = world("origin", "origin");
     write(&o, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     assert_eq!(
         filed_by(&o.join("specs/491-x"), &o, "ask:x", &gate(&scratch, "x", 0)),
-        ""
+        (String::new(), 0)
     );
     let main = o.parent().unwrap().parent().unwrap().to_path_buf();
     write(&main, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
@@ -139,7 +142,7 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
             "ask:x",
             &gate(&scratch, "x", 0)
         ),
-        ""
+        (String::new(), 0)
     );
 }
 
@@ -169,8 +172,8 @@ fn a_ruling_s_commit_leaves_the_session_s_half_made_edits() {
     git(&d, &["add", "docs/a.md"]);
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     let gate = gate(&d.join("../.."), "file-staged: 1 commit(s) filed", 0);
-    let got = filed_by(&d.join("specs/491-x"), &d, "ask:x", &gate);
-    assert!(got.contains("its row filed onto staging"), "{got}");
+    let (got, code) = filed_by(&d.join("specs/491-x"), &d, "ask:x", &gate);
+    assert!(code == 0 && got.contains("its row filed onto staging"));
     assert_eq!(
         out(&d, &["show", "--format=%s", "--name-only", "HEAD"]),
         format!("arbiter: the ruling on ask:x recorded (499 T82)\n\n{ROW}\n")
@@ -187,8 +190,8 @@ fn a_ruling_s_row_is_filed_from_the_new_layout() {
     const MOVED: &str = "specs/open/features/491-x/arbiter.jsonl";
     let d = world("moved", "staged");
     write(&d, MOVED, "{\"trigger\": \"ask:x\"}\n");
-    let got = row_filed(&d.join("specs/open/features/491-x"), "ask:x");
-    assert!(got.contains("could not run"), "{got}");
+    let (got, code) = row_filed(&d.join("specs/open/features/491-x"), "ask:x");
+    assert!(code == 1 && got.contains("could not run"), "{got}");
     assert_eq!(
         out(&d, &["show", "--format=%s", "--name-only", "HEAD"]),
         format!("arbiter: the ruling on ask:x recorded (499 T82)\n\n{MOVED}\n")
@@ -203,9 +206,41 @@ fn a_row_not_committed_is_said_and_not_filed() {
     std::fs::write(d.join("../../.git/worktrees/coordinator/index.lock"), "").unwrap();
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     let at = d.join("../..");
-    let got = filed_by(&d.join("specs/491-x"), &d, "ask:x", &gate(&at, "x", 0));
+    let (got, code) = filed_by(&d.join("specs/491-x"), &d, "ask:x", &gate(&at, "x", 0));
     let why = "written but NOT committed (fatal: Unable to create '";
-    assert!(got.contains(why), "{got}");
+    assert!(code == 1 && got.contains(why), "{got}");
     assert!(got.contains(&format!("make file-staged MSG=\"arbiter: the ruling on ask:x recorded (499 T82)\" FILES=\"{ROW}\"")), "{got}");
     assert!(!at.join("asked").exists());
+}
+
+// 2026-12-24: 281c92fe84 and 21427cb051, two rulings whose filing stopped on another commit of the tree, stood on the detached HEAD
+// alone, and the next checkout onto `staging` left them on nothing, the command having exited 0. A row not filed stands on a ref after
+// that checkout and the command exits 1; one the filing brought there alone is said so, exit 0.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept.
+#[test]
+fn a_ruling_whose_filing_is_refused_is_kept_past_the_next_checkout() {
+    use l7r_gate_reviews::reviews::clone_kept::every;
+    let d = world("refused", "staged");
+    let at = d.join("../..");
+    write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
+    let feature = d.join("specs/491-x");
+    let (got, code) = filed_by(&feature, &d, "ask:x", &gate(&at, "refused", 1));
+    assert!(code == 1 && got.contains("never record it again"), "{got}");
+    let made = out(&d, &["rev-parse", "HEAD"]).trim().to_owned();
+    git(&d, &["checkout", "-q", "--detach", "refs/heads/staging"]);
+    assert_eq!(every(&d), [made]);
+    // a filing that dropped the row's ref filed it alone
+    let (got, code) = super::refused(true, "another commit", &d);
+    let alone = "filed onto staging alone - the tree's other commits are not filed: another commit";
+    assert!(code == 0 && got.contains(alone), "{got}");
+}
+
+// 2026-12-25 04:15Z: another filing, waited on for the tree's lock, had committed the row with its own work, and the ruling was said
+// "NOT committed ()". The row stands on HEAD, so it is no refusal and no second commit is made.
+#[test]
+fn a_row_the_lock_s_holder_committed_is_no_refusal() {
+    let d = world("swept", "staged");
+    let head = out(&d, &["rev-parse", "HEAD"]);
+    super::committed_alone(&d, ROW, "x").unwrap();
+    assert_eq!(out(&d, &["rev-parse", "HEAD"]), head);
 }

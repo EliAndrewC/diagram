@@ -8,5 +8,9 @@ The turn is a lock on the tree's commits, a file in its git directory.
 - `lock_per_tree`: the lock is in the tree's own git directory, so a commit waits only on the commands of its own tree.
 - `wait_bounded`: a command waits 300 s at most (`WAIT`, a GUESS). Past it, it commits nothing and is refused, the holder's command
   and pid named. Instead: run it again once the holder ends. No escape.
+- `tool_commit_kept`: each of those tools but `make file-staged`, and `make task-add`, keeps its commit as a ref under
+  `refs/l7r/unfiled/` until `staging` holds it. A filing from the coordinator's tree files alone every one still kept, whether another
+  commit stopped it or the tree was checked out off it. A ruling not filed exits 1. Instead: answer the stop named and file again, or
+  drop an unwanted commit by the `git update-ref -d` the filing prints.
 - `hand_commit_unheld`: a `git commit` made by hand, a session's or an agent's, takes no lock and is never refused for one. A filing
   that finds HEAD moved under it leaves the tree there and says so, and the next `make file-staged` files that commit.

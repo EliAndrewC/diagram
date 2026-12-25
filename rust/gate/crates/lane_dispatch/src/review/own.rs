@@ -19,6 +19,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_gate_reviews::reviews::clone_kept;
 use l7r_gate_task_add::task_add::wrote::Moved;
 use std::process::Command;
 
@@ -207,6 +208,8 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
     }
     let made = on_head(&top, &gitdir, &head, &blobs, message)?;
     let made = made.trim();
+    // on a ref until a filing takes it, since the next hand checkout of the tree would leave it on nothing (526 T37)
+    clone_kept::keep(&top, made);
     // The shared index follows where it held HEAD's text, or a text the filing's own step staged: left at that, it would hold the next
     // `make file-staged` as unfinished work. One staged by another writer stays theirs.
     for (rel, blob) in &blobs {

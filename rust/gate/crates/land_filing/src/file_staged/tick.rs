@@ -16,6 +16,7 @@ use std::path::Path;
 
 use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
+use l7r_gate_reviews::reviews::clone_kept;
 use l7r_gate_task_tick::tick::{self, Env};
 use l7r_records::features::archive;
 
@@ -170,14 +171,22 @@ fn filed(root: &Path, dir: &Path, msg: &str) -> Result<Reply, String> {
     if staged {
         must(root, &["commit", "-q", "-m", msg])?;
     }
+    let kept = staged.then(|| clone_kept::keep(root, "HEAD")).flatten();
     let left = lines(&git(root, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
-    let mut reply =
-        super::super::process_refs::filed(root, || super::filing(root, staged, None, Door::Clone))?;
+    let mut reply = super::super::process_refs::filed(root, || {
+        super::kept_commits::filing(root, staged, None)
+    })?;
     if !left.is_empty() {
         let _ = writeln!(
             reply.stdout,
             "tick: left uncommitted, not the tick's own: {}",
             left.join("; ")
+        );
+    }
+    if reply.code != 0 && kept.is_some_and(|k| !clone_kept::stands(root, &k)) {
+        reply.code = 0;
+        reply.stderr.push_str(
+            "tick: the stop above is another commit's - the tick itself is filed onto staging\n",
         );
     }
     if reply.code != 0 {

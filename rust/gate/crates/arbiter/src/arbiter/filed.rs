@@ -3,7 +3,10 @@
 // left uncommitted there stops the tree's move onto `staging`'s tip once `staging` changes that file too, and the coordinator's turn
 // is then held open until it is filed. A plain filing would commit every other edit of the session's standing in the tree too, half
 // made ones with them: r711's took a reviewer-notes index line whose part was not yet added, and `staging` went red on the dead link.
-// A commit or a filing that fails is said, with the command that does it.
+//
+// The commit is kept by ref from the moment it is made until `staging` holds it (`reviews`' `clone_kept`), so a filing stopped by the
+// tree's other work files the row alone, and one stopped altogether leaves it to the next filing, whatever the tree is checked out at
+// by then (526 T37). A row that is not on `staging` at the end is said, with the command that files it, and the command exits 1.
 //
 // A plan review's row is written in the builder's tree that holds its task, and goes in with that builder's hand-in.
 
@@ -12,7 +15,7 @@ use std::process::Command;
 
 use l7r_base::builder_pool::Base;
 use l7r_base::layout::Layout;
-use l7r_gate_reviews::reviews::clone_lock;
+use l7r_gate_reviews::reviews::{clone_kept, clone_lock};
 use l7r_records::features::lookup::place_of;
 
 // Whether `tree` is the coordinator's tree of its layout, filings going to `staging`.
@@ -24,27 +27,26 @@ fn at_staged(tree: &Path) -> bool {
     })
 }
 
-// The line said of the ruling on `trigger` recorded in the feature directory `d`: its row filed through the gate's launcher
-// under its tree, or none where `d`'s tree is no coordinator's at `staged` or the row stands committed.
-pub(super) fn row_filed(d: &Path, trigger: &str) -> String {
+// The line said of the ruling on `trigger` recorded in the feature directory `d`, and the command's exit code: its row filed through
+// the gate's launcher under its tree, or no line where `d`'s tree is no coordinator's at `staged` or the row stands committed.
+pub(super) fn row_filed(d: &Path, trigger: &str) -> (String, i32) {
     // in either layout of `specs/`
     let tree = place_of(d).0;
     filed_by(d, &tree, trigger, &tree.join("scripts/gates/l7r-gate.sh"))
 }
 
 // [`row_filed`] with the gate's launcher `gate`.
-pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> String {
+pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> (String, i32) {
     let rel = format!("{}/arbiter.jsonl", place_of(d).1);
-    let changed =
-        l7r_check_rounds::checks::git_stdout(tree, &["status", "--porcelain", "--", &rel]);
-    if changed.is_empty() || !at_staged(tree) {
-        return String::new();
+    if !changed(tree, &rel) || !at_staged(tree) {
+        return (String::new(), 0);
     }
     let msg = format!("arbiter: the ruling on {trigger} recorded (499 T82)");
     let at = tree.display();
     if let Err(why) = committed_alone(tree, &rel, &msg) {
-        return format!("arbiter-ruled: its row is written but NOT committed ({why}) - run in {at}: make file-staged MSG=\"{msg}\" FILES=\"{rel}\"\n");
+        return (format!("arbiter-ruled: its row is written but NOT committed ({why}) - the ruling stands, never record it again; run in {at}: make file-staged MSG=\"{msg}\" FILES=\"{rel}\"\n"), 1);
     }
+    let kept = clone_kept::keep(tree, "HEAD");
     let ran = Command::new(gate)
         .args(["land", "--file-staged"])
         .env("COMMITTED", "1")
@@ -52,27 +54,50 @@ pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> Str
         .env_remove("FILES")
         .current_dir(tree)
         .output();
-    match ran {
+    let why = match ran {
         Ok(o) if o.status.success() => {
             let out = String::from_utf8_lossy(&o.stdout);
             let first = out.lines().next().unwrap_or_default();
-            format!("arbiter-ruled: its row filed onto staging (499 T82) - {first}\n")
-        }
-        ran => {
-            let why = ran.map_or_else(
-                |e| format!("{} could not run: {e}", gate.display()),
-                |o| String::from_utf8_lossy(&o.stderr).trim().to_owned(),
+            return (
+                format!("arbiter-ruled: its row filed onto staging (499 T82) - {first}\n"),
+                0,
             );
-            format!("arbiter-ruled: its row is committed but NOT filed onto staging ({why}) - run in {at}: make file-staged COMMITTED=1\n")
         }
+        Ok(o) => String::from_utf8_lossy(&o.stderr).trim().to_owned(),
+        Err(e) => format!("{} could not run: {e}", gate.display()),
+    };
+    refused(
+        kept.is_some_and(|k| !clone_kept::stands(tree, &k)),
+        &why,
+        tree,
+    )
+}
+
+// What is said of a row whose filing from `tree` was refused for `why`: `alone` where that filing brought the row's own commit onto
+// `staging` by itself, its ref dropped.
+fn refused(alone: bool, why: &str, tree: &Path) -> (String, i32) {
+    if alone {
+        return (format!("arbiter-ruled: its row filed onto staging alone - the tree's other commits are not filed: {why}\n"), 0);
     }
+    let at = tree.display();
+    (format!("arbiter-ruled: its row is committed but NOT filed onto staging ({why}) - the ruling stands, never record it again; the next filing from {at} files it: make file-staged COMMITTED=1\n"), 1)
+}
+
+// Whether the file `rel` of `tree` differs from its HEAD.
+fn changed(tree: &Path, rel: &str) -> bool {
+    let args = ["status", "--porcelain", "--", rel];
+    !l7r_check_rounds::checks::git_stdout(tree, &args).is_empty()
 }
 
 // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
 // The file `rel` of `tree` committed on its HEAD as `msg`, every other change, staged or not, left as it stands. The tree's commit
-// lock is held for it, so no filing has HEAD mid-move; the filing that follows takes the lock itself.
+// lock is held for it, so no filing has HEAD mid-move; the filing that follows takes the lock itself. Where the holder it waited on
+// committed the file with its own work, nothing is left to commit: HEAD holds the row.
 fn committed_alone(tree: &Path, rel: &str, msg: &str) -> Result<(), String> {
     let _lock = clone_lock::held(tree, "make arbiter-ruled", clone_lock::WAIT)?;
+    if !changed(tree, rel) {
+        return Ok(());
+    }
     let add = ["add", "--", rel];
     let commit = ["commit", "-q", "-m", msg, "--only", "--", rel];
     for args in [&add[..], &commit[..]] {

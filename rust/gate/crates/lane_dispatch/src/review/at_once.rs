@@ -18,6 +18,7 @@ use std::process::Command;
 
 use l7r_gate_core::program::{answering, LAND};
 use l7r_gate_core::Reply;
+use l7r_gate_reviews::reviews::clone_kept;
 use l7r_gate_task_add::task_add::wrote::Wrote;
 
 use super::own;
@@ -62,9 +63,10 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
     };
     let message =
         format!("{id} filed from {tree} with its plan stub, onto staging at once (477 T542)");
-    match own::commit(root, &own, &message) {
+    let kept = match own::commit(root, &own, &message) {
         Ok(Some(sha)) => {
             let _ = writeln!(said.stdout, "task-add: {id} committed alone on {tree}'s HEAD as {sha} (477 T542), another writer's edit left in the tree");
+            clone_kept::keep(root, &sha)
         }
         Ok(None) => return said,
         Err(why) => {
@@ -72,7 +74,7 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
             said.code = 1;
             return said;
         }
-    }
+    };
     let mut land = Command::new(gate);
     land.args(["land", "--file-staged"])
         .env("COMMITTED", "1")
@@ -80,8 +82,25 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
         .env_remove("FILES")
         .current_dir(root);
     let ran = l7r_gate_core::spawn::output(&mut land);
+    // a filing that stopped on another commit of the tree files this one alone, and drops its ref
+    let alone = kept.is_some_and(|k| !clone_kept::stands(root, &k));
+    answered(said, ran, alone, (&id, root, gate))
+}
+
+// The reply `said` with what the filing `ran` came to for the task `id`: filed where it succeeded, or `alone` where it stopped on the
+// tree's other work and filed the task's own commit by itself; else the command that files it.
+fn answered(
+    mut said: Reply,
+    ran: std::io::Result<std::process::Output>,
+    alone: bool,
+    (id, root, gate): (&str, &Path, &Path),
+) -> Reply {
     match ran {
-        Ok(o) if o.status.success() => said.stdout.push_str(&String::from_utf8_lossy(&o.stdout)),
+        Ok(o) if o.status.success() || alone => {
+            said.stdout.push_str(&String::from_utf8_lossy(&o.stdout));
+            // what stopped, or is still kept
+            said.stderr.push_str(&String::from_utf8_lossy(&o.stderr));
+        }
         ran => {
             let out = ran.map_or_else(
                 |e| format!("{} could not run: {e}\n", gate.display()),

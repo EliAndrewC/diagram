@@ -12,6 +12,11 @@ This happened to two commits of one tree in one filing, and they were put back b
   feature it closes runs for tens of seconds by the code's own comment, which names no measurement, and 300 s was put well above that
   by judgment, a GUESS.
   - The lock ends with the process that holds it, so a killed command leaves nothing to clear by hand.
+- `tool_commit_kept`: a filing is refused for anything the tree holds, so a tool's sound commit waits behind another's fault on a detached
+  HEAD. The session checks that tree out at `staging` by hand many times a day, and git lets go of the commit without a word.
+  - It is filed alone because one record's row or box does not depend on the tree's other work.
+  - A hand commit is not kept: leaving it by a checkout may be the session's choice, while a tool's record is not the session's to drop
+    unsaid.
 - `hand_commit_unheld`: a session's own commits come one after another with its own filings, so the lock was not put on them. An agent
   that commits by hand in the same tree is not in that order. What covers it is the filing's look at HEAD just before its checkout.
   - The limit: a hand commit made between that look and the checkout can still be left on no ref.

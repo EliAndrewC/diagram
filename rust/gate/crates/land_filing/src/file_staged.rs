@@ -779,7 +779,7 @@ fn run(
         Ok(lines) => split.extend(lines),
         Err(why) => return Ok(said(String::new(), format!("file-staged: {why}\n"), 2)),
     }
-    let mut reply = super::process_refs::filed(tree, || filing(tree, made, between, Door::Clone))?;
+    let mut reply = super::process_refs::filed(tree, || kept_commits::filing(tree, made, between))?;
     for line in split {
         let _ = writeln!(reply.stdout, "{line}");
     }
@@ -831,7 +831,8 @@ fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, Stri
         Ok(lines) => lines,
         Err(why) => return Ok(said(String::new(), format!("file-staged: {why}\n"), 2)),
     };
-    let mut reply = super::process_refs::filed(tree, || filing(tree, false, between, Door::Clone))?;
+    let mut reply =
+        super::process_refs::filed(tree, || kept_commits::filing(tree, false, between))?;
     for line in split {
         let _ = writeln!(reply.stdout, "{line}");
     }
@@ -978,6 +979,7 @@ mod coverage;
 mod done_rows;
 mod from_held;
 mod held;
+mod kept_commits;
 mod kept_ref;
 mod md_size;
 mod new_files;

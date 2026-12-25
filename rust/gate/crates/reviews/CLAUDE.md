@@ -17,4 +17,5 @@ The command line `l7r-gate reviews <verb>` is `rust/gate/programs/reviews/src/re
 | `closing.rs`, `closing/landing.rs` | why a feature may not close; the state of an arbiter's tooling fix |
 | `agent_sync.rs` | `make agent-sync`: the generated part of the pop-up checks' agent files |
 | `clone_lock.rs` | the lock a commit made by a tool waits on |
+| `clone_kept.rs` | the refs that keep a tool's commit until `staging` holds it |
 | `readings.rs` | what these decisions ask of git and the gate, all in one place |

@@ -48,3 +48,13 @@
     commits made by hand under a filing, each left standing.
 - **Reopens**: two refusals past the 300 s among the last 200 landed tasks, a GUESS set here. Each refusal is taken as a task of its
   own, so the share is a bound from above.
+
+## A tool's commit kept until it is filed (2026-12-25, 526 T37)
+
+- **Weighed**: a refused filing's commit left on HEAD and only said; a guard refusing the checkout; a merge of the commit into the next
+  filing; or a ref a later filing files alone.
+- **Rejected**: said only: two rulings of 2026-12-24 (281c92fe84 and 21427cb051) were lost so, the second on no branch five hours later.
+- **Rejected**: a guard on the checkout: the tree often holds commits `staging` has under another id, and leaving those is right.
+- **Rejected**: merged into the next filing: the commit that stopped the first filing would come back with it.
+- **Taken**: `tool_commit_kept`.
+- **Reopens**: a tool's commit found on no ref and not on `staging`.

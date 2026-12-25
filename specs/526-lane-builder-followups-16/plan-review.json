@@ -1350,6 +1350,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T37 (a ruling's commit is lost where its filing is refused: two of 2026-12-24)": {
+   "sha256": "12c04db3f3a487f2a73a2edf43c4f5df670edd8b376ca44b6c629cdda91e88bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "e1896781ea8b9acc349bba32f66758418aef5d46a39211b36788167d75581ca1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3727,6 +3739,64 @@
      "summary": "Checklist part A: goal, order, exits, a budget of one landing, done measured at the sync, push and landing",
      "class": "within",
      "why": "It restates the task's scope, leaves nothing found unfixed, and sends any claim that it cannot be done to the arbiter."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (a ruling's commit is lost where its filing is refused: two of 2026-12-24)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-kept-ref",
+     "summary": "A tool's commit is kept as refs/l7r/unfiled/<sha> when made; every later filing drops the ref of what it took and picks each other kept commit alone onto staging, by the filing's own checks and swap.",
+     "class": "within",
+     "why": "It answers the task's defect directly: a refused filing no longer lets the next checkout orphan the row. No check is bypassed."
+    },
+    {
+     "id": "D2-stops-alone",
+     "summary": "A kept commit that is refused on its own is retried and named at each filing, with the command that drops it, not forced on.",
+     "class": "within",
+     "why": "The record stays on a ref and is said to be unfiled until someone drops it by choice; the silent loss the task names is gone."
+    },
+    {
+     "id": "D3-exit",
+     "summary": "make arbiter-ruled exits 1 where its row is not on staging at the end, saying the ruling stands and is not to be recorded again; make tick and make task-add read the ref the same way.",
+     "class": "within",
+     "why": "The task's line names the exit 0 as part of the defect; this corrects it."
+    },
+    {
+     "id": "D4-every-site",
+     "summary": "The keeping covers the five tool commits: arbiter-ruled, tick, task-add, tier-review DO=fixed, ledger-owed COMMIT=.",
+     "class": "within",
+     "why": "Wider than the line, which names arbiter-ruled alone, and in keeping with the GM's 2026-12-24 words on carrying a rule through every place (RN-259)."
+    },
+    {
+     "id": "D5-file-staged-MSG",
+     "summary": "make file-staged MSG='s own commit is not kept: it is the session's own edits and its refusal exits 1 to that session.",
+     "class": "within",
+     "why": "The task and the plan's goal concern a record a tool committed and lost while exiting 0. This command commits the session's edits and already reports its refusal by its exit, so the defect is not present there. The line does not ask for it, and no words of the GM in request.md set a rule that covers it; RN-259 speaks of a rule he laid down for performance."
+    },
+    {
+     "id": "D6-row-committed-by-another",
+     "summary": "A row another filing committed while the ruling waited on the lock goes on to its filing in place of being said NOT committed.",
+     "class": "within",
+     "why": "A wrong answer by the same tool on the same path, fixed with it."
+    },
+    {
+     "id": "D7-two-lost-rulings",
+     "summary": "281c92fe84 is already restored; 21427cb051 is restored after the landing by a git update-ref command given to the session, the next filing then filing it.",
+     "class": "within",
+     "why": "The line asks for the tool's fix and cites the two as evidence; the plan leaves neither unaddressed. The second needs the landed tool, so it follows the landing."
+    },
+    {
+     "id": "D8-checklist",
+     "summary": "Part A: one landing, no order, no performance work, done by the named tests and no kept ref standing for a commit staging holds.",
+     "class": "within",
+     "why": "Restates the approach and adds no limit on what was asked."
     }
    ]
   }

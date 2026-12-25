@@ -18,12 +18,20 @@
       "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tick.rs",
       "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/own.rs",
       "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_kept.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
@@ -43,6 +51,7 @@
     }
   ],
   "named_by": [
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
@@ -53,13 +62,19 @@
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/arbiter/src/arbiter/filed.rs",
+    "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
+    "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/kept_commits.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/verified.rs",
     "rust/gate/crates/land_filing/src/file_staged/tick.rs",
+    "rust/gate/crates/lane/src/flow/tests/kept.rs",
     "rust/gate/crates/lane_dispatch/src/review/own.rs",
     "rust/gate/crates/lane_dispatch/src/review/own/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/clone_kept.rs",
+    "rust/gate/crates/reviews/src/reviews/clone_kept/tests.rs",
     "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
     "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
@@ -88,11 +103,19 @@
     },
     {
       "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
+      "name": "526 T37"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
       "name": "528 T11"
     },
     {
       "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
       "name": "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs"
     },
     {
       "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
@@ -109,6 +132,10 @@
     {
       "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/review/own/tests.rs"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/clone_kept.rs"
     },
     {
       "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
@@ -129,6 +156,10 @@
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
     },
     {
+      "file": "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
     },
@@ -137,8 +168,16 @@
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/kept_commits.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs",
@@ -153,12 +192,24 @@
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/kept.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/review/own.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/own/tests.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_kept.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_kept/tests.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/clone_lock.rs",

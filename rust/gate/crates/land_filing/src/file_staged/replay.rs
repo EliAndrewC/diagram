@@ -66,23 +66,10 @@ pub(super) fn replayed(tree: &Path, head: &str, tip: &str) -> Result<Replayed, S
     let own = own(tree, head, tip)?;
     let mut kept = Vec::new();
     for sha in &own {
-        let why = match pick(tree, sha, Lines::Kept)? {
-            Picked::Done { kept: k, .. } => {
-                kept.extend(k);
-                continue;
-            }
-            Picked::Stopped { why, .. } => why,
-        };
-        let short: String = sha.chars().take(10).collect();
-        let stops = match why {
-            PickStop::Unresolved(stops) => stops,
-            PickStop::Refused(why) | PickStop::Continue(why) => {
-                vec![format!("{short}: {why}")]
-            }
-        };
-        let _ = git(tree, &["cherry-pick", "--abort"]);
-        must(tree, &["reset", "-q", "--hard", tip])?;
-        return Ok(Err(Stop::Merge(stops)));
+        match picked(tree, sha, tip)? {
+            Ok(k) => kept.extend(k),
+            Err(stop) => return Ok(Err(stop)),
+        }
     }
     kept.sort();
     kept.dedup();
@@ -102,6 +89,27 @@ pub(super) fn replayed(tree: &Path, head: &str, tip: &str) -> Result<Replayed, S
     // the commits made, an empty pick's left out
     let made = must(tree, &["rev-list", "--count", &format!("{tip}..HEAD")])?;
     Ok(Ok((end, made.parse().unwrap_or_default(), kept)))
+}
+
+// `sha` picked onto HEAD of the scratch tree `tree`: the paths a rule resolved; or the stop, the tree put back at `tip`.
+pub(super) fn picked(
+    tree: &Path,
+    sha: &str,
+    tip: &str,
+) -> Result<Result<Vec<String>, Stop>, String> {
+    let why = match pick(tree, sha, Lines::Kept)? {
+        Picked::Done { kept, .. } => return Ok(Ok(kept)),
+        Picked::Stopped { why, .. } => why,
+    };
+    let stops = match why {
+        PickStop::Unresolved(stops) => stops,
+        PickStop::Refused(why) | PickStop::Continue(why) => {
+            vec![format!("{}: {why}", short(sha))]
+        }
+    };
+    let _ = git(tree, &["cherry-pick", "--abort"]);
+    must(tree, &["reset", "-q", "--hard", tip])?;
+    Ok(Err(Stop::Merge(stops)))
 }
 
 // What does not hold of the replay's line in `tree`: no change left in the tree, and HEAD on `tip` by at most `picked` commits of its

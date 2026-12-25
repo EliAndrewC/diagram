@@ -155,26 +155,42 @@ fn the_tick_s_other_forms_and_its_refusals_pass_through_committing_nothing() {
 
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
-fn a_filing_that_stops_leaves_the_tick_committed_and_says_how_to_file_it() {
+fn a_tick_is_filed_alone_past_another_commit_s_stop() {
     let w = world("tick-stopped", STAGED);
     // the clone's own unfiled commit and a hand-in on staging change one file two ways: no rule merges it
     put(&w.root, "rust/lib.rs", "fn mine() {}\n");
     git(&w.root, &["commit", "-qam", "the clone's own"]);
     w.hand_in(&[("rust/lib.rs", "fn theirs() {}\n")]);
-    let was = w.rev(STAGING);
     let said = tick(&w.root, "T9");
-    assert_eq!(said.code, 1, "{}\n{}", said.stdout, said.stderr);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert!(
         said.stderr.contains("file-staged: STOPPED"),
         "{}",
         said.stderr
     );
-    assert!(
-        said.stderr
-            .contains("make file-staged COMMITTED=1 files it once the stop above is answered"),
-        "{}",
-        said.stderr
-    );
+    let own = said
+        .stderr
+        .contains("the tick itself is filed onto staging");
+    assert!(own, "{}", said.stderr);
+    // the roll-over's own commit may stand above it
+    let subjects = git(&w.root, &["log", "-3", "--format=%s", STAGING]);
+    assert!(subjects.contains("451 T9 ticked"), "{subjects}");
+}
+
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
+#[test]
+fn a_tick_that_stops_itself_stays_committed_and_says_how_to_file_it() {
+    let w = world("tick-stops", STAGED);
+    // staging has dropped the file the tick writes: no rule lays the tick there
+    git(&w.tool, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.tool, &["rm", "-q", TASKS_MD]);
+    git(&w.tool, &["commit", "-q", "-m", "the tasks dropped"]);
+    git(&w.tool, &["update-ref", STAGING, "HEAD"]);
+    let was = w.rev(STAGING);
+    let said = tick(&w.root, "T9");
+    assert_eq!(said.code, 1, "{}\n{}", said.stdout, said.stderr);
+    let how = "make file-staged COMMITTED=1 files it once the stop above is answered";
+    assert!(said.stderr.contains(how), "{}", said.stderr);
     assert_eq!(w.rev(STAGING), was);
     let subject = git(&w.root, &["log", "-1", "--format=%s"]);
     assert!(subject.starts_with("451 T9 ticked"), "{subject}");

@@ -39,8 +39,9 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
         out.push_str(&claims_accept(root, keys, t));
     }
     out.push_str(&owed_line(owed));
-    out.push_str(&super::filed::row_filed(&d, t)); // filed at once from the coordinator's tree
-    ok(out)
+    let (filed, code) = super::filed::row_filed(&d, t); // filed at once from the coordinator's tree
+    out.push_str(&filed);
+    Reply { code, ..ok(out) }
 }
 
 // A plan review's accept or process-fault applied as its verdict: a line, or nothing. It clears the blocks and the tasks its
@@ -142,10 +143,13 @@ pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {
     let mut homes: Vec<&PathBuf> = rows.iter().map(|(_, d)| d).collect();
     homes.sort();
     homes.dedup();
+    let mut code = 0;
     for d in homes {
-        out.push_str(&super::filed::row_filed(d, "a batch"));
+        let (filed, red) = super::filed::row_filed(d, "a batch");
+        out.push_str(&filed);
+        code |= red;
     }
-    ok(out)
+    Reply { code, ..ok(out) }
 }
 
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first

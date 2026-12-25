@@ -185,6 +185,23 @@ fn a_commit_or_a_filing_that_fails_says_the_command_that_does_it() {
     assert!(said.stderr.contains("could not run"), "{}", said.stderr);
 }
 
+// A filing that stops on another commit of the tree and files the task's own alone, dropping its ref, is the task filed (526 T37).
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
+#[test]
+fn a_task_filed_alone_past_another_commit_s_stop_is_filed() {
+    use std::os::unix::process::ExitStatusExt;
+    let ran = std::process::Output {
+        status: std::process::ExitStatus::from_raw(256),
+        stdout: b"filed alone\n".to_vec(),
+        stderr: b"STOPPED on another commit\n".to_vec(),
+    };
+    let at = Path::new("/none");
+    let said = super::answered(kept(), Ok(ran), true, ("T09", at, at));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("filed alone"), "{}", said.stdout);
+    assert!(said.stderr.contains("STOPPED on another commit"));
+}
+
 // The command's own entry: a filing refused (no feature named) comes back as the task crate says it.
 #[test]
 fn the_entry_answers_a_refused_filing_as_it_stands() {

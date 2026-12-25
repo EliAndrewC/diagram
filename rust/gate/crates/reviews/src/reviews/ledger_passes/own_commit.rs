@@ -11,7 +11,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use crate::reviews::clone_lock;
+use crate::reviews::{clone_kept, clone_lock};
 
 // How many times a HEAD moved under the commit is read again before the commit is given up.
 const TRIES: usize = 5;
@@ -167,6 +167,7 @@ fn attempt(
     if git(top, &swap, "", &[]).is_err() {
         return Ok(None);
     }
+    clone_kept::keep(top, &made); // on a ref until a filing takes it (526 T37)
     follow_index(top, head, rel, &blob)?;
     let now = std::fs::read_to_string(at.ledger).unwrap_or_default();
     tree_after(&now, &at_head, &committed, rows)

@@ -947,6 +947,7 @@ mod coverage;
 mod develop;
 mod guides;
 mod held;
+mod kept_commits;
 mod ledger;
 mod locked;
 mod new_kept;
