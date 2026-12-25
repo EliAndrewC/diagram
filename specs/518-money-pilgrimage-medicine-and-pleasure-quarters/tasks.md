@@ -10,9 +10,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T05 [kind: docs/map] The reply on diagram#56, after T01 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, the days a trip took and how it was paid for, how a club chose, and what is still open, the canon beside (D1, D2, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-012)
+- [x] T05 [kind: docs/map] The reply on diagram#56, after T01 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, the days a trip took and how it was paid for, how a club chose, and what is still open, the canon beside (D1, D2, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-012)
       research: rendering
-      verify: the reply is on diagram#56
+      verify: DONE. the reply is on diagram#56: posted 2026-12-24 and graded by gm-assistant (E0415-E0418, its money/research.md); what T04 changed since is drafted as a follow-up for the coordinating session to post, l7r-handoffs/replies/56.md
 - [ ] T08 [kind: docs/map] What of diagram#58 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
