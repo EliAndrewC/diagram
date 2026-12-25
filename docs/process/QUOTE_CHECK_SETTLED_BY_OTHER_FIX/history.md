@@ -41,3 +41,14 @@
   derived from its source key alone, so that no edit can move the link while the key stands. For 524 T40: the GM rules that a hand
   fix of quote-check's own finding, made outside the quotation and claim, owes no confirming pass; or a declaration that names
   quote-check is shown to be always another check's finding misnamed by the session, so that refusing it only stops good fixes.
+
+## 2026-12-24: a declaration that names quote-check is refused (524 T40)
+
+- **Weighed**: how the check named in `FIXED_BY=` is read. The tool had not read it, and 3 of the 5 declarations on record name
+  quote-check's own finding (the run of 2026-12-24T15-21-24Z).
+- **Rejected**: refusing only one that opens with quote-check, which would take "record-format, quote-check: ..." and a name that is
+  no check. Refusing any mention of quote-check, which would refuse another check's finding that speaks of it.
+- **Taken**: `hand_fix_declared` as decided, now carried out by the tool: the words before the
+  colon open with another check of the record and do not name quote-check.
+- **Reopens**: the GM rules that a hand fix of quote-check's own finding, made outside the quotation and claim, owes no confirming
+  pass; or a refused declaration is shown to have been another check's finding misnamed by the session.

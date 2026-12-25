@@ -459,6 +459,50 @@
      "docs/generated/make-targets.html"
     ]
    }
+  },
+  "T40": {
+   "section_sha256": "7c04f391587efbbb87b4bc1e14624722d16148016ee0809730995d92ad1860fb",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "FIXED_BY is refused (exit 2, nothing recorded) where any word before the first colon is quote-check",
+     "class": "within",
+     "why": "The task line asks for this refusal and 399 FR-001(b) takes only another check's finding. Refusing quote-check beside another check follows from the same rule: the fix is then partly quote-check's own."
+    },
+    {
+     "id": "D2",
+     "summary": "FIXED_BY is refused where its first word is not one of the ten other record checks, or no check is named",
+     "class": "within",
+     "why": "The task line asks to refuse one that names no record check; FR-001(b)'s form is '<check>: <its finding>'. Every record check but quote-check stays accepted."
+    },
+    {
+     "id": "D3",
+     "summary": "Text after the colon is not read, so a finding of another check that mentions quote-check is taken",
+     "class": "within",
+     "why": "The name before the colon is what declares the check; the task line refuses on what the value opens with. Reading the finding would refuse valid declarations FR-001(b) allows."
+    },
+    {
+     "id": "D4",
+     "summary": "No old-code run; the sibling route make apply-edits is left as it is",
+     "class": "within",
+     "why": "The fault is evidenced in the store, and the sibling is stated to refuse such a reply already. The task names run_fixed only."
+    },
+    {
+     "id": "D5",
+     "summary": "The three footnotes already settled with no confirming pass are not re-checked here but filed as 527 T47",
+     "class": "within",
+     "why": "T40 asks for the refusal and its test, not a re-check of landed pages. The unread footnotes are disclosed and filed as their own task, so nothing asked is dropped."
+    },
+    {
+     "id": "D6",
+     "summary": "Tests of each refused form and one taken; card line, why.md and history updated",
+     "class": "within",
+     "why": "The task line asks for its test; the record edits describe the rule as carried out and change no rule."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -496,6 +540,18 @@
    "sha256": "60adae10d21173c83414a6edddf97a2887b7e8f95f6b77132462dbeffab4dc7b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T40 (`FIXED_BY=` takes a fix of quote-check's own finding as another check's: found by 523 T86, 2026-12-24)": {
+   "sha256": "c310d3d8afc88fcc847d3c883242c1dddc5355ed28e94d567b6fd02ac92c6f1d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "0be6cd5fab2f080f2f59f1230e6c1f423fca7522574f602a0bb5d2fed4852ebe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   }
  },
@@ -693,6 +749,52 @@
      "summary": "Done is measured by make process-refs listing a code site and a test for each of the four rules; ordered after T51 and before the close-out T90",
      "class": "within",
      "why": "Order and evidence only; the measure covers every rule the task asks for and leaves none out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T40 (`FIXED_BY=` takes a fix of quote-check's own finding as another check's: found by 523 T86, 2026-12-24)",
+    "### T40 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "FIXED_BY is refused (exit 2, nothing recorded) where any word before the first colon is quote-check",
+     "class": "within",
+     "why": "The task line asks for this refusal and 399 FR-001(b) takes only another check's finding. Refusing quote-check beside another check follows from the same rule: the fix is then partly quote-check's own."
+    },
+    {
+     "id": "D2",
+     "summary": "FIXED_BY is refused where its first word is not one of the ten other record checks, or no check is named",
+     "class": "within",
+     "why": "The task line asks to refuse one that names no record check; FR-001(b)'s form is '<check>: <its finding>'. Every record check but quote-check stays accepted."
+    },
+    {
+     "id": "D3",
+     "summary": "Text after the colon is not read, so a finding of another check that mentions quote-check is taken",
+     "class": "within",
+     "why": "The name before the colon is what declares the check; the task line refuses on what the value opens with. Reading the finding would refuse valid declarations FR-001(b) allows."
+    },
+    {
+     "id": "D4",
+     "summary": "No old-code run; the sibling route make apply-edits is left as it is",
+     "class": "within",
+     "why": "The fault is evidenced in the store, and the sibling is stated to refuse such a reply already. The task names run_fixed only."
+    },
+    {
+     "id": "D5",
+     "summary": "The three footnotes already settled with no confirming pass are not re-checked here but filed as 527 T47",
+     "class": "within",
+     "why": "T40 asks for the refusal and its test, not a re-check of landed pages. The unread footnotes are disclosed and filed as their own task, so nothing asked is dropped."
+    },
+    {
+     "id": "D6",
+     "summary": "Tests of each refused form and one taken; card line, why.md and history updated",
+     "class": "within",
+     "why": "The task line asks for its test; the record edits describe the rule as carried out and change no rule."
     }
    ]
   }

@@ -18,6 +18,10 @@
       "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
     },
     {
+      "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
       "file": "rust/gate/crates/record/src/record/apply_edits.rs",
       "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
     },

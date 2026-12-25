@@ -255,7 +255,7 @@ fn a_fix_by_another_check_is_a_quote_check_s_on_notes_owed_one() {
                 "--answer",
                 "quote-check",
                 "--fixed-by",
-                "x: y",
+                "record-format: y",
                 "--q",
                 "94",
                 "--notes",
@@ -319,6 +319,47 @@ fn a_fix_by_another_check_answers_once_the_quotation_s_keys_are_kept() {
         ],
     );
     assert!(fixed.code == 0 && fixed.stdout.contains("as another check's fix"));
+}
+
+// A declaration naming quote-check, alone or beside another check, or no check of the record, is refused by its name with nothing
+// recorded, on a note whose quotation stands; a finding that only mentions quote-check after another check's name is taken.
+#[test]
+fn a_fix_of_quote_check_s_own_finding_is_refused() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
+    let root = held("owed-answers-fixed-own");
+    edit_everything(&root);
+    let slug = "quote-check:0094#n";
+    write_answer(&store(&root), slug, "old", "r", None).unwrap();
+    let qk = super::super::answers::quotation_keys(&root, None, &[slug.to_owned()]).unwrap();
+    keep_reading(&store(&root), slug, &qk[slug], "qkeys").unwrap();
+    let declare = |by: &str| {
+        run(
+            &root,
+            &[
+                "--answer",
+                "quote-check",
+                "--fixed-by",
+                by,
+                "--q",
+                "94",
+                "--notes",
+                "n",
+            ],
+        )
+    };
+    for (by, why) in [
+        ("quote-check: round 2, the date", "owes its confirming pass"),
+        ("Quote-check round 2: the date", "owes its confirming pass"),
+        ("record-format, quote-check: x", "owes its confirming pass"),
+        ("the gloss: x", "one of entry-drift, intro-check"),
+        (": x", "one of entry-drift, intro-check"),
+    ] {
+        let got = declare(by);
+        assert!(got.code == 2 && got.stderr.contains(why), "{by}");
+        assert!(got.stderr.contains("Q=0094 FOR=quote-check NOTES=n"));
+        assert_eq!(read_answer(&store(&root), slug)["result"], "r");
+    }
+    assert_eq!(declare("record-format: a gloss quote-check read").code, 0);
 }
 
 // A note owed no quote-check answers none and refuses none, and a source-reader's answer on notes needs no bundle.
