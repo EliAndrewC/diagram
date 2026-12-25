@@ -54,6 +54,7 @@ fn stands(root: &Path, at: &str) -> String {
     git(root, &["show", &format!("{at}:{REFS}")])
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once.
 #[test]
 fn develop_s_list_is_written_from_its_own_tree_for_a_file_added_and_one_removed() {
     let (_d, root) = tiers("fast-track-refs-own");
@@ -78,6 +79,7 @@ fn develop_s_list_is_written_from_its_own_tree_for_a_file_added_and_one_removed(
     assert_eq!(stands(&root, DEVELOP), stands(&root, &start));
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_promotion_over_a_filing_that_moved_develop_s_list_writes_the_merged_tree_s() {
     let (_d, root) = tiers("fast-track-refs-promote");
@@ -109,6 +111,7 @@ fn a_list_whose_ident_one_side_took_away_goes_with_it() {
     assert_eq!(git(&root, &["show", &format!("{of}:{SAID}")]), "his words");
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once.
 #[test]
 fn a_filing_whose_door_regenerated_an_ident_s_refs_goes_onto_develop_at_once() {
     let (_d, root) = tiers("fast-track-refs-door");
@@ -144,6 +147,7 @@ fn a_filing_whose_door_regenerated_an_ident_s_refs_goes_onto_develop_at_once() {
     assert!(stands(&root, DEVELOP).contains(said_in));
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once.
 #[test]
 fn the_refs_left_on_staging_never_stop_the_lay_and_code_beside_them_still_waits() {
     let (_d, root) = tiers("fast-track-refs-left");

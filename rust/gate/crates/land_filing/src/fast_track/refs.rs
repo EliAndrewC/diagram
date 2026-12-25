@@ -22,6 +22,7 @@ pub(super) fn regenerated(path: &str) -> bool {
 
 // The tree `of`, a change laid on commit `ours`, with the `refs.json` of each ident the change touches written from it. `of` itself
 // where the change only edits files under `specs/`, as most filings do: that moves no list, and a checkout is spared.
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once
 pub(super) fn fresh(tree: &Path, ours: &str, of: &str) -> Result<String, String> {
     let said = must(tree, &["diff", "--no-renames", "--name-status", ours, of])?;
     let changed: Vec<(&str, &str)> = said.lines().filter_map(|l| l.split_once('\t')).collect();

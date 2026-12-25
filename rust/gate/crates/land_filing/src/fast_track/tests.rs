@@ -69,6 +69,7 @@ fn holds(root: &Path, a: &str, b: &str) -> bool {
     .success()
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once.
 #[test]
 fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
     for p in [
@@ -90,6 +91,7 @@ fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
     }
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
 #[test]
 fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     let (_d, root) = tiers("fast-track-grounds");
@@ -143,6 +145,7 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     assert_eq!(filed(&root, &s, &to).unwrap(), Track::Silent);
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn the_tier_s_move_takes_a_spec_only_filing_develop_took_meanwhile_and_a_move_by_code_is_the_caller_s(
 ) {
@@ -174,6 +177,7 @@ fn the_tier_s_move_takes_a_spec_only_filing_develop_took_meanwhile_and_a_move_by
     );
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_prefix_lacking_a_filing_develop_took_before_the_snapshot_is_merged_with_it() {
     // develop d0 took filing f before the snapshot, so base == now == f, and the prefix H1 (over d0) lacks it
@@ -223,6 +227,7 @@ fn a_git_call_that_fails_is_said_and_a_commit_staging_holds_is_taken_as_it_stand
     assert_eq!(git(&root, &["rev-parse", STAGING]), tip);
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
 #[test]
 fn a_filing_staging_will_not_take_or_whose_swaps_are_lost_waits_and_develop_stays() {
     let (_d, root) = tiers("fast-track-staging");
@@ -257,6 +262,7 @@ fn a_filing_staging_will_not_take_or_whose_swaps_are_lost_waits_and_develop_stay
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), z);
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_caller_s_error() {
     let (_d, root) = tiers("fast-track-promote-edges");
@@ -334,6 +340,7 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
 // A filing is laid onto a `develop` whose tasks.md differs from `staging`'s at the block before it, since a hand-in on `staging`
 // replaced develop's last task. Would catch the filing going back into `staging` twice: a merge that takes develop's tip as its base
 // keeps both `staging`'s append, before the shared closing line, and the laid commit's, after it.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
 #[test]
 fn a_filing_laid_onto_develop_goes_back_into_staging_once() {
     let (_d, root) = tiers("fast-track-once");
@@ -508,6 +515,7 @@ fn blocks(ids: &[&str]) -> String {
 
 // The correctness tier's merge of a snapshot with a filing laid onto develop goes under `staging` once. `staging` holds both the
 // snapshot and develop's tip, so the tip's own tree stands, and a later hand-in's replacement of a block beside the filing's is kept.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn the_tier_s_merge_with_a_filing_goes_under_staging_without_laying_its_block_twice() {
     let (_d, root) = tiers("fast-track-promote-once");
@@ -548,6 +556,7 @@ fn the_tier_s_merge_with_a_filing_goes_under_staging_without_laying_its_block_tw
 
 // A filing that takes a duplicate task block out of `staging` waits where develop holds the block once: git's merge on the filing's own
 // base reads the removal as of develop's one copy, which would take the task from both.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
 #[test]
 fn a_filing_that_would_take_a_task_line_staging_still_holds_off_develop_waits() {
     let (_d, root) = tiers("fast-track-lost");
@@ -721,6 +730,7 @@ fn sections(ids: &[&str]) -> String {
 // A filing whose lay onto develop conflicts in git beside a hand-in's change to the same spec file: the hand-in's line before the
 // filing's, its edit of the line beside it, its archived box, its plan section before the filing's. The spec files' rules, `tip` as
 // the base, lay the filing's change alone.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
 #[test]
 fn a_filing_whose_lay_conflicts_beside_a_hand_in_is_laid_by_the_spec_files_rules() {
     let (_d, root) = tiers("fast-track-filed-ruled");
@@ -795,6 +805,7 @@ fn a_filing_whose_lay_conflicts_beside_a_hand_in_is_laid_by_the_spec_files_rules
 
 // Two shapes of a block both sides hold, on which git conflicts, through the correctness tier's move of `develop` over a filing it took
 // meanwhile: merged by `tasks_union`, not returned as the caller's error.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_union() {
     let (_d, root) = tiers("fast-track-promote-ruled");

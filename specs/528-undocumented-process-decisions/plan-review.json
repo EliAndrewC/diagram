@@ -1324,6 +1324,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T22": {
+   "section_sha256": "fb054624b8c274140c9b76c9d69983de6e4ade0a8d9f5830a067ec223c78f903",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The group's findings become a new ident, FILING_STRAIGHT_TO_DEVELOP, compared with three neighboring idents first",
+     "class": "within",
+     "why": "The request asks for a new ident where a feature is effectively a new process decision, and for a check that no existing decision already holds it; the block names the neighbors and why none covers this."
+    },
+    {
+     "id": "D2",
+     "summary": "Five rules; findings 01.9, 07.21 and 11.27 are written as one rule with its exceptions",
+     "class": "within",
+     "why": "Merging three readings of one rule is the GM's own duplicate check of 11:58 PM; every finding still gets an outcome (FR-002, step 9)."
+    },
+    {
+     "id": "D3",
+     "summary": "The promotion's rule (a green snapshot merged with the filings) stands in this ident",
+     "class": "within",
+     "why": "Placement of a rule under FR-003; it is documented, not dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "Citations at the four fast_track files and kept.rs, and in the tests that assert a rule",
+     "class": "within",
+     "why": "The annotation in the code the GM asked for, FR-005."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons taken from named task lines, 498's FR-014 and head comments; an unrecorded one is said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D6",
+     "summary": "The card documents the code as it stands, including that a cleanly merging change of what stands is laid at once, and history.md says the GM thought such a change probably goes through staging, which open task 498 T16 does",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; FR-006 bars a behavior change here and sends a fault to a task, which already exists. The difference is disclosed, not presented as settled."
+    },
+    {
+     "id": "D7",
+     "summary": "The first self-assessment run is a count of make file-staged replies from the transcripts, its figures kept in history.md and its run",
+     "class": "within",
+     "why": "Part of documenting the decision in the project's format; it withholds nothing asked for."
+    },
+    {
+     "id": "D8",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006 and SC-004; the GM called it a documentation task."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1377,6 +1433,18 @@
   },
   "### T16 Approach (checklist part A)": {
    "sha256": "586543f06fbe1ed51542f0a985c43364800034bd5119f797ce0aefcd9306c3a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 (the survey's group FILING_STRAIGHT_TO_DEVELOP: how a filing of the record reaches `develop`, built by 468 T192, that no card states)": {
+   "sha256": "6f4bdf30c075d8ba0caeb453b19b37db056488c9f113e06059e997b2c348a934",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "cc0cf6e71fea2ceec72dd7bbdaaa923f96120dd3972fd2dc485c74f889bd4329",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2649,6 +2717,64 @@
      "summary": "Findings re-read in code and sources, comments and documents alone, reasons only from an opened source, the GM's words named and not quoted",
      "class": "within",
      "why": "Follows FR-003, FR-004 and FR-006; naming rather than quoting the GM's words takes nothing from what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T22 (the survey's group FILING_STRAIGHT_TO_DEVELOP: how a filing of the record reaches `develop`, built by 468 T192, that no card states)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The group's findings become a new ident, FILING_STRAIGHT_TO_DEVELOP, compared with three neighboring idents first",
+     "class": "within",
+     "why": "The request asks for a new ident where a feature is effectively a new process decision, and for a check that no existing decision already holds it; the block names the neighbors and why none covers this."
+    },
+    {
+     "id": "D2",
+     "summary": "Five rules; findings 01.9, 07.21 and 11.27 are written as one rule with its exceptions",
+     "class": "within",
+     "why": "Merging three readings of one rule is the GM's own duplicate check of 11:58 PM; every finding still gets an outcome (FR-002, step 9)."
+    },
+    {
+     "id": "D3",
+     "summary": "The promotion's rule (a green snapshot merged with the filings) stands in this ident",
+     "class": "within",
+     "why": "Placement of a rule under FR-003; it is documented, not dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "Citations at the four fast_track files and kept.rs, and in the tests that assert a rule",
+     "class": "within",
+     "why": "The annotation in the code the GM asked for, FR-005."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons taken from named task lines, 498's FR-014 and head comments; an unrecorded one is said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D6",
+     "summary": "The card documents the code as it stands, including that a cleanly merging change of what stands is laid at once, and history.md says the GM thought such a change probably goes through staging, which open task 498 T16 does",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; FR-006 bars a behavior change here and sends a fault to a task, which already exists. The difference is disclosed, not presented as settled."
+    },
+    {
+     "id": "D7",
+     "summary": "The first self-assessment run is a count of make file-staged replies from the transcripts, its figures kept in history.md and its run",
+     "class": "within",
+     "why": "Part of documenting the decision in the project's format; it withholds nothing asked for."
+    },
+    {
+     "id": "D8",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006 and SC-004; the GM called it a documentation task."
     }
    ]
   }

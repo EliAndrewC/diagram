@@ -10,6 +10,7 @@ const PLAN_MD: &str = "specs/451-x/plan.md";
 const DONE_MD: &str = "specs/451-x/tasks-done.md";
 const ROW: &str = "{\"tasks\": {\"T9\": {\"verdict\": \"CLEAR\", \"as\": \"procedure\"}}}\n";
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
 #[test]
 fn a_tick_whose_record_waits_on_staging_waits_with_it() {
     let (_d, root) = tiers("fast-track-record-waits");
@@ -46,6 +47,7 @@ fn a_tick_whose_record_waits_on_staging_waits_with_it() {
     );
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once.
 #[test]
 fn a_tick_filed_with_its_record_or_with_none_to_wait_for_goes_onto_develop_at_once() {
     let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine");
@@ -65,6 +67,7 @@ fn a_tick_filed_with_its_record_or_with_none_to_wait_for_goes_onto_develop_at_on
 // A hand-in onto `staging` ticks a task's box and takes out its unfilled stub, and the next filing's rollover archives the box. Would
 // catch that filing's lay carrying the tick onto `develop` without the stub's removal, which the filing's base held already: the plan
 // gate then refuses the ticked task for its stub.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
 #[test]
 fn a_tick_a_filing_s_rollover_carries_waits_while_develop_s_plan_section_is_not_staging_s() {
     let (_d, root) = tiers("fast-track-section-waits");
@@ -91,6 +94,7 @@ fn a_tick_a_filing_s_rollover_carries_waits_while_develop_s_plan_section_is_not_
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), start);
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once.
 #[test]
 fn a_tick_whose_plan_section_develop_holds_as_staging_does_goes_onto_develop_at_once() {
     let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine");
@@ -119,6 +123,7 @@ fn a_tick_whose_plan_section_develop_holds_as_staging_does_goes_onto_develop_at_
 
 // A tick of a feature with no plan review anywhere waits: on `develop` the plan gate would refuse every batch for it. The same task
 // withdrawn, which decides nothing, goes at once.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
 #[test]
 fn a_tick_of_a_feature_with_no_plan_review_waits_and_a_withdrawal_goes_onto_develop() {
     let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine\n- [ ] T8 eight");

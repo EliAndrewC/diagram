@@ -35,6 +35,7 @@ pub(super) fn ends(path: &str) -> bool {
 }
 
 // The tree of `develop`'s tip `d` with what `tip`..`to` adds laid into it (the file's opening comment), or why it is no addition.
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition
 pub(super) fn laid(tree: &Path, tip: &str, d: &str, to: &str) -> Result<String, String> {
     let changed = |path: &str| format!("{path} (what stands there is changed)");
     let stat = must(tree, &["diff", "--no-renames", "--numstat", tip, to])?;

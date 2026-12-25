@@ -100,6 +100,7 @@ fn an_attempt_file_that_cannot_be_made_is_the_step_s_error() {
     assert!(e.contains("check-1-p1.log"), "{e}");
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn develop_moved_by_another_writer_during_a_run_or_a_bisection_is_an_error() {
     // a green snapshot: develop moved while it ran
@@ -231,6 +232,7 @@ fn filing(w: &World, done: &Cell<bool>) {
     git(&w.root, &["update-ref", STAGING, &m]);
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with_the_snapshot() {
     // a green snapshot, a filing put onto develop while it ran - develop moves to both, staging holding it
@@ -266,6 +268,7 @@ fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with
     assert!(git(&w.root, &["show", &format!("{d}:specs/468-x/tasks.md")]).contains("T10 filed"));
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_spec_only_filing_put_onto_develop_before_the_snapshot_is_taken_with_a_green_prefix_and_the_red_is_ejected(
 ) {
@@ -364,6 +367,7 @@ fn a_red_naming_no_change_is_owed_at_once_before_its_bisection_runs() {
 
 // A green the filings cannot be merged with is kept - the conflict said once, nothing run again while `develop` stands, and
 // `develop` moved by the kept run once the conflict is gone.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_later() {
     const NOTE: &str = "specs/451-x/note.md";
@@ -414,6 +418,7 @@ fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_la
 }
 
 // A green prefix that does not merge with a filing is written down and the bisection goes on to the red change.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_prefix_that_cannot_merge_with_a_filing_leaves_develop_and_the_bisection_goes_on() {
     const NOTE: &str = "specs/451-x/note.md";

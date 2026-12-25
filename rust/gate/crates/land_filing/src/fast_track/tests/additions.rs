@@ -179,6 +179,7 @@ fn shapes() -> Vec<(&'static str, [Files; 5])> {
     ]
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition.
 #[test]
 fn a_filing_that_only_adds_goes_onto_develop_where_its_files_conflict_and_the_promotion_takes_it() {
     let (mut got, mut want) = (Vec::new(), Vec::new());
@@ -201,6 +202,7 @@ fn a_filing_that_only_adds_goes_onto_develop_where_its_files_conflict_and_the_pr
     assert_eq!(got, want);
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition.
 #[test]
 fn a_filing_that_changes_what_stands_waits_for_the_promotion() {
     let words = |more: &str| (REQUEST, format!("# R\n{more}"));
@@ -288,6 +290,7 @@ fn a_task_stands_after_the_last_of_a_lower_number_and_before_the_review_line() {
 }
 
 // Words for a request.md develop lacks wait: the feature itself is not there yet.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition.
 #[test]
 fn words_of_a_request_develop_lacks_wait() {
     let more = vec![(REQUEST, s("# R\n\n## one\n"))];
@@ -334,6 +337,7 @@ fn two_sides_words_and_queue_lines_are_both_kept_and_two_changes_are_still_said(
 
 // What is laid of a filing with no plan section, of one whose section goes last in a plan that ends with no blank line, and of a
 // roll-over alone, which adds nothing.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition.
 #[test]
 fn a_box_alone_a_last_section_and_a_roll_over_alone_are_each_laid() {
     use super::super::additions::laid;

@@ -65,6 +65,7 @@ fn validation_alone_stops(w: &World) {
 // queue line. A new task goes straight onto `develop`, but `staging` holds a queue `develop` lacks, so that filing conflicts there: the
 // task and its line are on `develop` at once all the same. `staging` then takes T04, which waits there. The promotion's merge of the
 // hand-in and the filing meets `staging` over two merge bases, and the green must not be thrown away for it: it takes both, each thing once.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.conflict_laid_as_addition, FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_hand_in_is_promoted_over_a_task_filed_with_its_queue_line_with_staging_further_on() {
     let w = World::new("flow-promotion-filings");
@@ -519,6 +520,7 @@ fn a_hand_in_is_not_blamed_for_a_finding_develop_holds_in_a_file_it_edits() {
 
 // A PLAN STUB REPEATED ON `develop` AND `staging`: crossed filings can leave one stub several times, the same bytes, on both. A section
 // filed onto `develop` while the next snapshot runs meets the snapshot's own beside it, and the green is promoted, the stub there once.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
     let w = World::new("flow-promotion-repeated-stub");
@@ -572,6 +574,7 @@ fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
 
 // A BOX TICKED IN THE SNAPSHOT AND ARCHIVED BY THE NEXT FILING, `develop` having held neither. The filing puts the archive's part onto
 // `develop` while the snapshot runs, and the green's own tasks.md still holds the box: promoted, the task stands in the archive alone.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_box_the_snapshot_holds_and_a_filing_archived_meanwhile_is_promoted_in_the_archive_alone() {
     let w = World::new("flow-promotion-archived-box");

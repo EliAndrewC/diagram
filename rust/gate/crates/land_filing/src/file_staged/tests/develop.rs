@@ -29,6 +29,7 @@ fn holds(w: &World, a: &str, b: &str) -> bool {
         .success()
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
 #[test]
 fn a_spec_only_filing_is_on_develop_at_once_while_staging_stands_ahead_and_red() {
     let (w, d) = ahead("file-staged-develop");
@@ -69,6 +70,7 @@ fn a_spec_only_filing_is_on_develop_at_once_while_staging_stands_ahead_and_red()
     assert!(holds(&w, DEVELOP, STAGING));
 }
 
+// Asserts FILING_STRAIGHT_TO_DEVELOP.record_laid_at_once.
 #[test]
 fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_nothing_moves() {
     let (w, d) = ahead("file-staged-develop-code");

@@ -308,6 +308,8 @@
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",

@@ -16,6 +16,7 @@ use super::{line, lines, moved_to, review, Tier};
 use l7r_gate_land_base::branches::short;
 
 // The line's event, and the `why` of its `owed` line.
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings
 pub(super) const KEPT: &str = "kept";
 
 // The last `kept` line of snapshot commit `at` among the tier's lines `own`, where no move of `develop` ended it; a bisection's

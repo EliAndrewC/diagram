@@ -1,0 +1,29 @@
+{
+  "label": "RULED",
+  "summary": "A filing that changes only the record of the work goes onto `develop` at once, not at the next promotion",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a filing that only adds tasks said to wait for the promotion, a green snapshot thrown away because a filing moved develop, or every task made a file of its own"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_filing/src/fast_track.rs lays a filing onto develop, names the ground where it waits, and moves develop to a green snapshot over the filings"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the replies of make file-staged in the sessions' transcripts, laid at once or waiting, by day and by ground, counted by the script in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/land_filing/src/fast_track/tests.rs", "why": "a git call that fails, the direct route's tick, and how two copies of a spec file, an archive part or a list are merged on a tree, the carry's rules, which no rule of this card states"},
+    {"tests": "rust/gate/crates/land_filing/src/fast_track/tests/", "why": "where an added task stands in a file, and how two copies of a spec file, an archive part or a list are merged on a tree, the carry's rules, which no rule of this card states"},
+    {"tests": "rust/gate/crates/lane/src/flow/tests/promotion.rs", "why": "the promotion's other walks: ejections, repairs, the critical path and who a red is blamed on, not a promotion over a filing"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs", "why": "the promotion's other edges: ejections, reverts, a bisection and errors, not a promotion over a filing"}
+  ]
+}
