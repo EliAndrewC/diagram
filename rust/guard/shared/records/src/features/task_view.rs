@@ -3,8 +3,7 @@
 // (`plan_parts::full`) add these after the lists' own, so a tool that finds a task by its line finds one filed as a file, and a feature
 // may hold both forms.
 //
-// FOR READING ALONE: nothing here writes a line or a section back. A writer changes the file itself ([`Listed::path`]), as [`close`] does,
-// or makes a new one ([`open_new`]).
+// FOR READING ALONE: nothing here writes a line or a section back. A writer changes the file itself ([`Listed::path`]), as [`close`] does.
 //
 // A MALFORMED FILE IS A LINE TOO, tagged `[malformed]` with what is wrong, so no list drops it.
 
@@ -183,33 +182,6 @@ pub fn on_disk(d: &Path, file: &Listed) -> PathBuf {
 pub fn file_of(d: &Path, task: &str) -> Option<(PathBuf, bool)> {
     let files = of_dir(d);
     holding(&files, task).map(|f| (on_disk(d, f), f.open))
-}
-
-// Makes task `own` (`T06`, or `S12` where `d` is the standalone tasks' home) of the feature directory `d` a file of its own, with no text:
-// `title`, whose leading tags become its fields, as a filing's do. Its path. It writes over no file.
-//
-// # Errors
-// A file that would be malformed, one that stands already, or one that cannot be written.
-pub fn open_new(d: &Path, own: &str, title: &str) -> Result<PathBuf, String> {
-    let (dir, id) = if is_home_dir(d) {
-        (d.to_path_buf(), own.to_owned())
-    } else {
-        let key = l7r_base::names::key_of(&py_name(d));
-        (d.join(tasks_parts::DIR), format!("F{key}.{own}"))
-    };
-    let path = dir.join(format!("{id}.md"));
-    let said = |why: String| format!("{}: {why}", path.display());
-    let (tags, title, _) = super::task_turned::tags(title);
-    let mut fields = vec![("id", id.as_str()), ("title", title.as_str())];
-    fields.extend(tags.iter().map(|(k, v)| (k.as_str(), v.as_str())));
-    fields.push(("research", "rendering"));
-    let text = written(&fields, "");
-    super::task_file::read(&id, &text).map_err(|why| said(why.join("; ")))?;
-    std::fs::create_dir_all(&dir)
-        .and_then(|()| std::fs::File::create_new(&path))
-        .and_then(|mut f| std::io::Write::write_all(&mut f, text.as_bytes()))
-        .map_err(|e| said(e.to_string()))?;
-    Ok(path)
 }
 
 // The file at `path` with the field `key` given `value`.

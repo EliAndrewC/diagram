@@ -9,7 +9,6 @@
 use std::path::Path;
 
 use l7r_lane::pool_hold;
-use l7r_records::features::task_view;
 use l7r_records::procedure::close_out;
 
 use super::{cap, id, lock, strip, Env};
@@ -37,11 +36,11 @@ pub(super) fn held(
 }
 
 // The open close-out task of `task`, the conversion of `ident`, in feature `number` at `d` of the tree `root`: the one filed already,
-// else one filed now as a file of its own, with no text, and joined to the run list as `task`'s follow-up. It gives the task's feature, its id and
+// else one filed now, with no plan section, and joined to the run list as `task`'s follow-up. It gives the task's feature, its id and
 // what to say of a filing. Where the feature is at its cap or Closed the last of its successors with room takes the task.
 //
 // # Errors
-// A filing lock, the task's file or the hold file, where one cannot be had or written; the cap's own refusal, where no successor stands
+// A filing lock, a `tasks.md` or the hold file, where one cannot be had or written; the cap's own refusal, where no successor stands
 // with room.
 pub fn filed(
     (root, d): (&Path, &Path),
@@ -75,9 +74,13 @@ fn put(
     (number, task, ident): (&str, &str, &str),
     utc: &str,
 ) -> Result<((String, String), String), String> {
+    let at = d.join("tasks.md");
+    let text = std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))?;
     let own = id::next_id(d)?;
     id::reserve(d, &own)?;
-    task_view::open_new(d, &own, &close_out::title(number, task, ident))?;
+    let title = close_out::title(number, task, ident);
+    let boxed = l7r_gate_task_base::insert::add_box(&text, &own, &title, false).applied(&text);
+    std::fs::write(&at, boxed).map_err(|e| format!("{}: {e}", at.display()))?;
     let mut said = format!("hand-in: {home} {own} filed, the close-out of {number} {task}\n");
     if let Some(common) = l7r_base::layout::common_dir(root) {
         let parent = [format!("{number} {task}")];

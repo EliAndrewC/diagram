@@ -652,13 +652,13 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
         "carry".to_owned(),
         (
             0,
-            "claims-carry: 1 finding(s) filed into 405-engine T08; commit tasks/F405.T08.md and claims-carried.jsonl with the landing\n".to_owned(),
+            "claims-carry: 1 finding(s) filed into 405-engine T08\n".to_owned(),
         ),
     );
     put(
         &fx.root,
-        "specs/405-engine/tasks/F405.T08.md",
-        "---\nid: F405.T08\ntitle: carried\n---\n",
+        "specs/405-engine/tasks.md",
+        "- [ ] T07 open\n- [ ] T08 carried\n",
     );
     put(
         &fx.root,
@@ -679,13 +679,12 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     // the landing's HEAD and tree as they were: nothing for the push to carry to main
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), head);
     assert_eq!(git(&fx.root, &["status", "--porcelain", "--", "specs"]), "");
-    // staging took both, the carry's task a file at staging's next id
+    // staging took both, the carry's box at staging's next id
     let now = git(&fx.root, &["rev-parse", "refs/heads/staging"]);
     assert_ne!(now, was, "{:?}", fx.said());
     let show = |rel: &str| git(&fx.root, &["show", &format!("refs/heads/staging:{rel}")]);
     assert!(show("specs/405-engine/claims-carried.jsonl").contains("\"keys\": [\"a.rs::b#c\"]"));
-    let own = show("specs/405-engine/tasks/F405.T08.md");
-    assert!(own.contains("title: Carried by the claims gate"), "{own}");
+    assert!(show("specs/405-engine/tasks.md").contains("- [ ] T08 Carried by the claims gate"));
     assert!(show("specs/449-x/gm-review.jsonl").contains("k#c"));
     let said = fx.said().0;
     has(&said, "claims findings outside the change filed as a task (make land, 405 T36) - its rows in specs/405-engine/claims-carried.jsonl filed onto staging");

@@ -1,5 +1,5 @@
-// A TASK FILED AS A FILE OF ITS OWN, as every new task is: a feature's by `make task-add F=` (`tasks/F498.T06.md` in its directory), a
-// standalone one by `FORM=file` with no `F=` (`specs/open/standalone-tasks/S123.md`), so that a forgotten `F=` files none. It adds one file and changes no other tracked one. The file is written
+// A TASK FILED AS A FILE OF ITS OWN: `make task-add FORM=file`, a feature's with `F=` (`tasks/F498.T06.md` in its directory), a
+// standalone one without (`specs/open/standalone-tasks/S123.md`). It adds one file and changes no other tracked one. The file is written
 // by `l7r_records::features::task_file` and read back by it first, so that none is filed malformed.
 //
 // WHERE EACH THING GOES. The title's leading tags, which the same rules ask for as on a line ([`super::marked`]), become fields: `[kind:
@@ -44,35 +44,18 @@ fn refusal(why: &str) -> Reply {
     )
 }
 
-// The form a filing takes, with its words less `--form`: a file of its own, or a line of tasks.md.
-#[derive(Debug, PartialEq, Eq)]
-pub(super) enum Form {
-    File(Vec<String>),
-    Line(Vec<String>),
-}
-
-// The form `words` ask for. With no `--form` a feature's task is a file; a `FOLD_INTO=` note and a filing that names no feature go on as
-// a line's, which writes the one where its task stands and answers the other with the usage. Refused for a form there is none of.
-pub(super) fn form(words: &[String], env: Env) -> Result<Form, Reply> {
+// `words` without `--form file`, none where they hold no `--form`; refused for any other form.
+pub(super) fn form(words: &[String]) -> Result<Option<Vec<String>>, Reply> {
     let Some(at) = words.iter().position(|w| w == "--form") else {
-        let to_file = !noted(env) && !flags(words, "").2.is_empty();
-        let form = if to_file { Form::File } else { Form::Line };
-        return Ok(form(words.to_vec()));
+        return Ok(None);
     };
-    let rest = || [&words[..at], &words[at + 2..]].concat();
     match words.get(at + 1).map(String::as_str) {
-        Some("file") => Ok(Form::File(rest())),
-        Some("line") => Ok(Form::Line(rest())),
+        Some("file") => Ok(Some([&words[..at], &words[at + 2..]].concat())),
         given => Err(refusal(&format!(
-            "FORM={} is no form: a task is filed as a file of its own, and FORM=line files a line of the feature's tasks.md (498 T33)",
+            "FORM={} is no form: FORM=file files the task as a file of its own (498 T06); without it, a line of the feature's tasks.md",
             given.unwrap_or_default()
         ))),
     }
-}
-
-// Whether the filing is a note under another task, `FOLD_INTO=`.
-fn noted(env: Env) -> bool {
-    env("TASK_FOLD_INTO").is_some_and(|v| !strip(&v).is_empty())
 }
 
 // Where the task goes: its feature's number (none for a standalone one), the directory its lock and its reservations are kept under, and
@@ -88,7 +71,7 @@ impl Home {
     fn again(&self) -> String {
         self.number
             .as_ref()
-            .map_or("FORM=file".to_owned(), |n| format!("F={n}"))
+            .map_or("FORM=file".to_owned(), |n| format!("F={n} FORM=file"))
     }
 
     // Its next id: `T07` or `S12`, and as its file writes it, `F498.T07` or `S12`.
@@ -260,7 +243,7 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
 
 // Refuses a note under another task, which is no task to file.
 fn no_note(env: Env) -> Result<(), Reply> {
-    if noted(env) {
+    if env("TASK_FOLD_INTO").is_some_and(|v| !strip(&v).is_empty()) {
         return Err(refusal("FOLD_INTO= writes a note under another task, and FORM=file files a task of its own: give one"));
     }
     Ok(())
@@ -285,7 +268,7 @@ fn waiting(title: String, home: &Home) -> Result<(String, String), Reply> {
     Ok((left, on.join(" ")))
 }
 
-// The filing of a task's own file, with the `words` left of the command line and `title` on one line.
+// `make task-add FORM=file`, with the `words` left of the command line and `title` on one line.
 pub(super) fn cli(
     words: &[String],
     cwd: &Path,
@@ -349,10 +332,7 @@ fn filed(
 ) -> Result<(String, Reply), Reply> {
     let raise = |why: String| raised("task-add", String::new(), "", &why);
     // the feature as a refusal's `make task-add F=<it>` names it
-    let on_command = home
-        .number
-        .clone()
-        .unwrap_or_else(|| " FORM=file".to_owned());
+    let on_command = format!("{} FORM=file", home.number.as_deref().unwrap_or_default());
     let released = super::tree_of(root, &on_command, &said.title)?;
     if let Some(refused) = home
         .number
@@ -378,8 +358,7 @@ fn filed(
     };
     put.put_back().map_err(raise)?;
     let rel = put.path.strip_prefix(root).unwrap_or(&put.path);
-    // the id its feature knows it by, as a line's filing says it: the carry's record, the close-out's script and a builder's report take it
-    let out = format!("task-add: {} filed in {}\n", put.own, rel.display());
+    let out = format!("task-add: {} filed in {}\n", put.id, rel.display());
     let done = checked(root, &put, &lines, (out, warned), &quick_ok).map_err(raise)?;
     if done.code != 0 {
         return Err(done);

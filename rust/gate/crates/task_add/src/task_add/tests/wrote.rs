@@ -11,12 +11,8 @@ use crate::tests::env_of;
 fn a_kept_filing_names_the_text_it_wrote_and_a_refused_one_none() {
     let (_dir, root) = quick_repo("task-add-wrote");
     let d = root.join("specs/9001-x");
-    let (refused, none) = super::super::cli_wrote_with(
-        &words(&["9001", "--form", "line"]),
-        &root,
-        "cite FR-404 bare",
-        &env_of(&[]),
-    );
+    let (refused, none) =
+        super::super::cli_wrote_with(&words(&["9001"]), &root, "cite FR-404 bare", &env_of(&[]));
     assert_eq!(
         (refused.code, none.inserted.len()),
         (2, 0),
@@ -24,12 +20,8 @@ fn a_kept_filing_names_the_text_it_wrote_and_a_refused_one_none() {
         refused.stderr
     );
     assert_eq!(none.moved, []);
-    let (kept, wrote) = super::super::cli_wrote_with(
-        &words(&["9001", "--form", "line"]),
-        &root,
-        "a clean line",
-        &env_of(&[]),
-    );
+    let (kept, wrote) =
+        super::super::cli_wrote_with(&words(&["9001"]), &root, "a clean line", &env_of(&[]));
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert_eq!(wrote.moved, []);
     assert!(std::fs::read_to_string(d.join("tasks.md"))

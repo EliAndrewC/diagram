@@ -5,8 +5,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    carry, claims_mode, every_unit_gone, file_into, file_keys, filed, key_of, open_ids,
-    recorded_known, rows, spec_glob, target, tasks, touches_engine,
+    carry, claims_mode, every_unit_gone, file_into, file_keys, key_of, new_box, open_ids,
+    recorded_known, rows, spec_glob, target, touches_engine,
 };
 use crate::claims::tests::{claims, commit_as_origin, fixture};
 use crate::record::testkit::{git, put};
@@ -93,6 +93,16 @@ fn the_switch_and_the_record() {
         file_into(&text, "T09", &["a".into()], "me").unwrap_err(),
         "no task T09 in tasks.md"
     );
+    let (boxed, task) = new_box(&text, "", &["a".into(), "b".into()], "");
+    assert_eq!(task, "T04");
+    assert!(boxed.contains("- [ ] T04 Carried by the claims gate (385 FR-013): findings on code the change left unchanged - fix the code or the claim and re-check each: a, b [lands-open]\n      research: rendering\n- [ ] GM review"));
+    // an id archived in tasks-done.md is taken
+    assert_eq!(
+        new_box(&text, "# h\n\n- [x] T11 x\n", &["a".into()], "").1,
+        "T12"
+    );
+    let (boxed, task) = new_box("- [ ] T7 x", "", &["a".into()], "ask:r");
+    assert_eq!((task.as_str(), boxed.ends_with("findings it carried - fix the code or the claim and re-check each: a [lands-open]\n      research: rendering\n")), ("T08", true));
     assert_eq!(key_of("DRIFTED        a::b#c - note - more"), "a::b#c");
     assert_eq!(key_of("DRIFTED        a::b#c -"), "a::b#c -");
     assert_eq!(spec_glob(&root, "405", None), vec![d.clone()]);
@@ -162,12 +172,16 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
     assert!(carry(&root, &target, "405", "", &["k2".into()], "")
         .unwrap()
         .contains("filed into 405-claims T05"));
-    // the finding stands in a file of its own, no line written, and its id is the next one's to pass
-    let own = std::fs::read_to_string(root.join("specs/405-claims/tasks/F405.T05.md")).unwrap();
-    assert!(own.contains("re-check each: k2 [lands-open]\n"), "{own}");
+    std::fs::remove_file(root.join("specs/405-claims/tasks-done.md")).unwrap();
+    let text = std::fs::read_to_string(root.join("specs/405-claims/tasks.md")).unwrap();
+    std::fs::write(
+        root.join("specs/405-claims/tasks.md"),
+        text.replace("- [ ] T05 ", "- [ ] T04 "),
+    )
+    .unwrap();
     assert!(carry(&root, &target, "406", "", &["k3".into()], "")
         .unwrap()
-        .contains("filed into 405-claims T06; commit tasks/F405.T06.md and claims-carried.jsonl"));
+        .contains("filed into 405-claims T05"));
     assert!(carry(&root, &target, "999", "", &["k".into()], "").unwrap_err().contains("filed only into the claims feature's - this delta holds no engine code (405-claims), not 999"));
 }
 
@@ -441,16 +455,17 @@ fn a_carry_files_the_finding_outside_the_change_into_a_task_of_its_own() {
     active(&root);
     let got = claims(&root, &["carry", "--feature", "406"]);
     assert!(got.stdout.contains("1 finding(s) filed into 406-other T04"),);
-    // the task the next test starts from, written by the carry itself
-    let own = std::fs::read_to_string(root.join(CARRIED_FILE)).unwrap();
-    assert_eq!(own, CARRIED_TASK);
+    // the bytes the next test starts from, written by the carry itself
+    assert_eq!(
+        std::fs::read_to_string(root.join("specs/406-other/tasks.md")).unwrap(),
+        CARRIED_TASKS
+    );
     let rows = std::fs::read_to_string(root.join("specs/406-other/claims-carried.jsonl")).unwrap();
     assert!(rows.starts_with(&CARRIED_ROW[..CARRIED_ROW.find("\"utc\"").unwrap()]));
 }
 
-// The carried task's file and its row as the carry above writes them, the row's `utc` a fixed one.
-const CARRIED_FILE: &str = "specs/406-other/tasks/F406.T04.md";
-const CARRIED_TASK: &str = "---\nid: F406.T04\ntitle: Carried by the claims gate (385 FR-013): findings on code the change left unchanged - fix the code or the claim and re-check each: rust/phases/src/lib.rs::GAP#gap [lands-open]\nresearch: rendering\n---\n\n";
+// The active feature's tasks and carried row as the carry above writes them, its `utc` a fixed one.
+const CARRIED_TASKS: &str = "- [ ] T01 open\n- [ ] T03 three\n- [ ] T04 Carried by the claims gate (385 FR-013): findings on code the change left unchanged - fix the code or the claim and re-check each: rust/phases/src/lib.rs::GAP#gap [lands-open]\n      research: rendering\n";
 const CARRIED_ROW: &str = "{\"task\": \"T04\", \"keys\": [\"rust/phases/src/lib.rs::GAP#gap\"], \"utc\": \"2026-11-17T00:00:00Z\"}\n";
 
 #[test]
@@ -458,7 +473,7 @@ fn a_carried_finding_is_named_with_its_task_and_stays_open() {
     // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
     let root = known_recorded("claims-carry-gate-carried");
     active(&root);
-    put(&root, CARRIED_FILE, CARRIED_TASK);
+    put(&root, "specs/406-other/tasks.md", CARRIED_TASKS);
     put(&root, "specs/406-other/claims-carried.jsonl", CARRIED_ROW);
     let got = claims(&root, &["gate"]);
     assert!(
@@ -635,32 +650,4 @@ fn a_finding_is_carried_into_a_task_s_own_file() {
     assert!(done.contains("T06 is ticked"), "{done}");
     let unread = file_keys(&d, "T07", &["a".into()], "").unwrap_err();
     assert!(unread.contains("its first line is not"), "{unread}");
-}
-
-// A new carry's task takes the id past every one the feature or a filing in another tree holds, in the standalone tasks' home as in a
-// feature; a ruling is named in its title.
-#[test]
-fn a_new_carry_is_a_file_under_the_next_free_id() {
-    let root = fixture("claims-carry-new-file");
-    let d = root.join("specs/405-claims");
-    put(&root, "specs/405-claims/tasks.md", "- [ ] T7 x\n");
-    let said = file_keys(&d, "", &["a".into(), "b".into()], "ask:r").unwrap();
-    let named = "filed into 405-claims T08; commit tasks/F405.T08.md and";
-    assert!(said.contains(named), "{said}");
-    let text = std::fs::read_to_string(d.join("tasks/F405.T08.md")).unwrap();
-    let title = "title: Carried by the round arbiter's ruling ask:r: findings it carried - fix the code or the claim and re-check each: a, b [lands-open]\n";
-    assert!(text.contains(title), "{text}");
-    let task = filed(Some(&d)).unwrap().remove("a");
-    assert_eq!(task.as_deref(), Some("T08"));
-    // T11 reserved by a filing not yet in this tree
-    let held = tasks::reserved_path(&d).unwrap();
-    std::fs::write(&held, "405-claims T11\n").unwrap();
-    let said = file_keys(&d, "", &["c".into()], "").unwrap();
-    assert!(said.contains("405-claims T12;"), "{said}");
-    // the standalone tasks' home
-    let own = "---\nid: S3\ntitle: x\n---\n";
-    put(&root, "specs/open/standalone-tasks/S3.md", own);
-    let home = root.join("specs/open/standalone-tasks");
-    let said = file_keys(&home, "", &["d".into()], "").unwrap();
-    assert!(said.contains(" S4; commit S4.md and"), "{said}");
 }

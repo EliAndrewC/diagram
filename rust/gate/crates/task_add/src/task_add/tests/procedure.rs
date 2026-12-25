@@ -341,14 +341,7 @@ fn a_conversion_s_queue_line_is_in_what_its_filing_wrote() {
     let queue = root.join("specs/9001-x/queue.txt");
     let filed = |title: &str| {
         let mut wrote = super::super::wrote::Wrote::default();
-        let r = super::super::cli_into(
-            &words(&["9001", "--form", "line"]),
-            &root,
-            title,
-            &env,
-            &mut wrote,
-            true,
-        );
+        let r = super::super::cli_into(&words(&["9001"]), &root, title, &env, &mut wrote, true);
         assert_eq!(r.code, 0, "{}", r.stderr);
         let put: Vec<String> = wrote
             .inserted

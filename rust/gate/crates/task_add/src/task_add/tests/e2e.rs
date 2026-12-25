@@ -160,7 +160,7 @@ fn two_trees_filing_at_once_never_get_one_id() {
         let want = if args.is_empty() {
             ["S1", "S2"]
         } else {
-            ["T10", "T11"]
+            ["F9001.T10", "F9001.T11"]
         };
         assert_eq!(ids, want);
     }
@@ -176,7 +176,7 @@ fn two_trees_filing_at_once_never_get_one_id() {
     assert!(file(&root, &["9001"], "t", &kind)
         .0
         .stdout
-        .contains("T19 filed in specs/9001-x/tasks/F9001.T19.md"));
+        .contains("F9001.T19 filed"));
     // ...and an id that stands is refused wherever it does
     let free = |id: &str| super::super::id::free(&root, id);
     assert_eq!(free("S10"), Ok(()));

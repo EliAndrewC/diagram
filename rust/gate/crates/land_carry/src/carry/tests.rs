@@ -383,18 +383,17 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
     );
 }
 
-// Files a task as a line in `tree` by the filing `make task-add FORM=line` runs, commits it and returns what was printed. It is the form that is asked for
+// Files a task in `tree` by the filing `make task-add` runs, commits it and returns what was printed. It is the form that is asked for
 // no kind and no priority, which `make task-add` reads from the environment (511 T22).
 fn filed(tree: &Path, title: &str) -> String {
-    let words = ["451", "--form", "line"].map(str::to_owned);
-    let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&words, tree, title);
+    let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&["451".to_owned()], tree, title);
     assert_eq!(said.code, 0, "{}", said.stderr);
     git(tree, &["add", "-A"]);
     git(tree, &["commit", "-qm", title]);
     said.stdout
 }
 
-// Two builders' trees each file a task they found with `make task-add FORM=line`. The reservation that both read gives them two ids, and each
+// Two builders' trees each file a task they found with `make task-add`. The reservation that both read gives them two ids, and each
 // appends its box to the end of tasks.md and its section stub to the end of plan.md, so the second of the two carries conflicts in
 // both files. This test catches a carry that stops on plan.md, and one that drops the second box's research line because the first box
 // already holds the same words.
