@@ -76,7 +76,7 @@ moved them (the last column); T64 does the research pages, and the source stays 
 | Upkeep of a governing document needs no new version (2026-09-06) | work | `rulings-2026-09-06.md` | nothing: the document it speaks of was retired by feature 496 | moved: same; nothing to apply it |
 | The held follow-ups: the fixes, the defects, the trial and the measurements released (2026-12-03) | work | `rulings-2026-12-03.md` | `docs/process/process-decisions/part-8.md`; ONE ACT, done | moved: same; one act, the record names the file |
 | Every launch puts what never changes first and what changes last, for the prompt cache (2026-12-04) | work | `rulings-2026-12-04.md` | `AGENT_SHARED_PROMPT_IN_FILE`, converted since | moved: same; applied |
-| The 5-builder trial, judged on task throughput alone (2026-12-04) | work | `rulings-2026-12-04.md` | `MEASURED_MAX_BUILDERS`, waits | held, no words moved: 516 T80 |
+| The 5-builder trial, judged on task throughput alone (2026-12-04) | work | `rulings-2026-12-04.md` | `MEASURED_MAX_BUILDERS`, converted; its rule `count_recorded` | moved by 516 T80: same; applied |
 | How a shakedown run is measured (2026-12-05) | work | `rulings-2026-12-05/part-2.md` | `docs/process/process-decisions/part-9.md`; a description of a kind of run; nothing holds it, so no decision | moved: same; the document names the file |
 | Validation skips the hook tests when no hook changed (2026-12-05) | work | `rulings-2026-12-05/part-2.md` | `HOOK_SUITES_RUN_BY_CHANGE`, waits | held, no words moved: 516 T82 |
 | Validation re-runs only what the fix-up touched (2026-12-05) | work | held: `rulings-2026-12-05/part-1.md` | NEW `CHECKS_RERUN_ONLY_WHAT_CHANGED` | in place before T43: same; applied |

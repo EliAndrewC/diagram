@@ -9,6 +9,10 @@ measured and recorded, and the figure itself is a setting.
   The setting takes a whole number, 1 or more; `make builders-set` with no `N=` is refused, naming the form.
   Where no count is recorded, or the record does not read, the default of 4 stands: a GUESS from resources alone, memory having
   peaked at 59% of 10 GiB at four trees against 31% at three. Nothing yet shows that four finishes work faster than three or five.
+  A count is judged on the tasks it lands because that is what more builders are for: waits and memory in use rise with nearly any
+  added builder, so a judgment that let them vote would send back a count that lands more. A kill by the memory guard is the exception,
+  since it ends work under way. The sampler's steps are no such judgment: they lower the count kept filled for a while and leave
+  the recorded one alone.
 - **`filled_to_count`: the count is a target and a limit in one.** Below it a free tree is a builder's place lost, so
   `POOL_TREES_KEPT_BUSY` offers a task for it; at it, nothing more is offered, since the count is what the machine was judged to
   carry. A stepped count only ever lowers it: the recorded count is the ceiling someone chose. It is read only while the sampler that
