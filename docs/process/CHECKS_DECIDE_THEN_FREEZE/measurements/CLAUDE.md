@@ -5,3 +5,5 @@
   `dead_hold_dropped` write no line the tally reads.
 - `2026-11-27/t387-hold-writes/` and `2026-11-27/t489-dead-hold/`: what a plan hold cost each Bash call, before and after two changes.
 - `2026-12-22/502-t44-checks-state-lock/`: how long a call's end waited on the check state's lock, before and after the state was split.
+- `results/2026-12-25T23-05-00Z/`: `bench.py`, a check's dispatch, launch and return and six launches at once on a copy of the live check
+  state, two builds of the guard by turns.

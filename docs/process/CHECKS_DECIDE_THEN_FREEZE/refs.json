@@ -216,6 +216,14 @@
   "names": [
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "S1736"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "S1757"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "375 T13"
     },
     {
@@ -385,6 +393,14 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-12-22/502-t44-checks-state-lock/results.md",
       "name": "502 T44"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/results/2026-12-25T23-05-00Z/old-new.txt",
+      "name": "S1476"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/results/2026-12-25T23-05-00Z/old-new.txt",
+      "name": "S1736"
     }
   ],
   "rules": [

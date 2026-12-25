@@ -13,7 +13,7 @@ use super::pages::subject_blocks;
 use super::passes;
 use super::planhold;
 use super::rounds::{self, Dispatch, PAGE_CHECKS};
-use super::store::{self, holds_path, save_state};
+use super::store::{self, holds_path, readings::take_readings, save_state};
 use super::{clone_root, common_dir, load, locked, map_mut, name_of, save, state_path, text};
 use l7r_os::iso::now;
 use l7r_text::pyjson::falsy;
@@ -486,6 +486,10 @@ fn count_dispatch(state: &mut Value, ask: &Dispatch, prompt: &str, path: &Path) 
         Some(r) if PAGE_CHECKS.contains(&ask.check) => versions(state, path, r, ask.text, ask.now),
         _ => Vec::new(),
     };
+    if PAGE_CHECKS.contains(&ask.check) {
+        // what the checks read of these pages and no other's, which the save below puts back in their files
+        take_readings(path, state, &rounds::subjects_of_manifest(ask.text));
+    }
     let out = rounds::dispatch(state, ask);
     if !out.is_empty() {
         keep_trips(path, state, ask.now);

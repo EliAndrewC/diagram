@@ -183,3 +183,17 @@
 - **Rejected**: a shorter limit than 30 minutes: it would free the text of a slow review that still runs.
 - **Reopens**: a hold dropped while its review still ran, or the harness no longer writing `finished`.
 - **Measurements**: none of its own; the incident's times are in the task's plan section.
+
+## 2026-12-25: what the checks read of a page kept in the page's own file (S1736)
+
+- **Weighed**: each check's dispatch, launch and return of every tree read and wrote one state of 10.6 MB under one lock, though it needs
+  its own page's part alone.
+- **Taken**: the sentences seen, the notes read and the check's own edits stand in a file a page, and what each dispatch answered for in a
+  log that only a round's bundle reads. No rule changed. A state of an earlier build is moved over by the first call that saves it.
+- **Rejected**: the pages' `flags` and `edits` moved too, and an answered check's record ended sooner than two days: a smaller part, filed as
+  S1757.
+- **Reopens**: a round counted that was a first look, or one passed over that was a repeat, traced to a page's file; or the state past
+  5 MB again (GUESS).
+- **Measurements**:
+  - `measurements/results/2026-12-25T23-05-00Z/`: six launches at once ended in a median of 440 ms against 1,819 and 2,284, one launch in
+    122 against 462 and 430; the state 1.6 MB against 9.1. The first save, which moves the old state over, took 1.4 s, once.

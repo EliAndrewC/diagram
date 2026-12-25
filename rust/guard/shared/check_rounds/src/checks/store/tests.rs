@@ -4,7 +4,9 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{holds_path, load_all, save_state, versions_of, versions_path, ENDED, HOLDS, KEPT_S};
+use super::{
+    holds_path, load_all, save_state, versions_of, versions_path, ENDED, HOLDS, KEPT_S, OWED_BY,
+};
 use crate::checks::{load, save};
 use l7r_os::tempdir::TempDir;
 
@@ -62,6 +64,29 @@ fn an_ended_checks_record_leaves_the_state_and_the_history_keeps_it() {
     std::fs::write(&log, lines).unwrap();
     assert_eq!(load_all(&path)["dispatches"]["running"]["state"], "running");
     assert_eq!(keys(&load_all(&path)).len(), 7);
+}
+
+// Would catch what a dispatch answered for staying in the state or lost to a round's bundle, for an open check and an ended one, and a
+// row of an earlier build stripped where the log cannot be written.
+#[test]
+fn what_a_dispatch_answered_for_is_kept_in_a_log() {
+    let held = TempDir::new("store-owed");
+    let path = held.path().join("checks-open.json");
+    let mut old = row("answered", &json!(["q:0105"]), "r", 0.0);
+    old["owed"] = json!(["quote-check:0105#a - new"]);
+    let mut open = row("running", &json!(["q:0105"]), "", NOW);
+    open["owed"] = json!(["quote-check:0105#b - new"]);
+    let none = json!({"state": "running", "owed": []});
+    let whole = json!({"dispatches": {"old": old, "open": open, "none": none}});
+    std::fs::create_dir(path.with_file_name(OWED_BY)).unwrap();
+    save_state(&path, &mut whole.clone(), NOW).unwrap();
+    assert_eq!(load(&path)["dispatches"]["open"], open);
+    std::fs::remove_file(path.with_file_name(ENDED)).unwrap();
+    std::fs::remove_dir(path.with_file_name(OWED_BY)).unwrap();
+    save_state(&path, &mut whole.clone(), NOW).unwrap();
+    assert!(load(&path)["dispatches"]["open"].get("owed").is_none());
+    assert_eq!(load(&path)["dispatches"]["none"], none);
+    assert_eq!(load_all(&path), whole);
 }
 
 // Would catch a history lost where its log or its file cannot be written.

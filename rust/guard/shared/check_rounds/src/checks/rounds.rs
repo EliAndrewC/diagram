@@ -734,7 +734,8 @@ fn counted_and_marks(
     (counted, json!({"fresh": fresh, "seen": seen, "read": read}))
 }
 
-fn extend_unique(list: &mut Vec<Value>, keys: Option<&Value>) {
+// Adds to `list` each of `keys` it does not hold.
+pub(crate) fn extend_unique(list: &mut Vec<Value>, keys: Option<&Value>) {
     let items: Vec<Value> = keys.and_then(Value::as_array).cloned().unwrap_or_default();
     for k in items {
         if !list.contains(&k) {
