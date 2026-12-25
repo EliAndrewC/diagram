@@ -33,3 +33,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T13 [bugfix] [kind: local/tooling] make apply-edits FROM= naming its reply through a shell variable or a loop (R=/tmp/r.md; make apply-edits FROM=$R) is not judged: apply_refusal (rust/guard/shared/check_rounds/src/checks/rounds/freeze.rs) opens the literal $R, finds no file and passes, so the blocks go in on a page whose checks run (CHECKS_DECIDE_THEN_FREEZE.page_frozen, round_edits_alone); expand the command own assignments as conflict_marker_hooks.rs expand does, or refuse a reply it cannot read (522 T46, read in the code 2026-12-24)
       research: rendering
+- [ ] T19 [detection] [bugfix] [kind: local/tooling] a launcher's build of a tool is cut at 600 s of clock, its wait for a compile place counted, so with all eight places held a build is ended before it has started or halfway, and its asker starts again from nothing: five times in one-two and once in b4 on 2026-12-24; the limit counts from the moment the place is had, and is not raised
+      research: rendering
