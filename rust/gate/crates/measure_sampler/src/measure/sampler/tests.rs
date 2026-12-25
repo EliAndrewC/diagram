@@ -807,6 +807,7 @@ fn logged(common: &Path) -> Vec<Value> {
 }
 
 // The usage log's line without a task, written by the sampler when the percentage moves and only then.
+// Asserts TASK_USAGE_LOGGED.week_and_hours_logged.
 #[test]
 fn the_sampler_logs_the_weekly_percentage_when_it_moves() {
     let (dir, mut env) = world("usage");
@@ -838,6 +839,7 @@ fn the_sampler_logs_the_weekly_percentage_when_it_moves() {
 }
 
 // The work since a task's hand-in, written by the sampler once, at its first sample and every `EVERY_S` after.
+// Asserts TASK_USAGE_LOGGED.later_work_its_own_line.
 #[test]
 fn the_sampler_logs_the_work_after_a_hand_in() {
     use usage_log::after::EVERY_S;

@@ -1,0 +1,301 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: TASK_USAGE_LOGGED.filled_and_marked"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone"
+    },
+    {
+      "file": "docs/process/audits/usage-log-sweep.md",
+      "citation": "<!-- PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line -->"
+    },
+    {
+      "file": "docs/process/measurement/part-2.md",
+      "citation": "<!-- PROCESS: TASK_USAGE_LOGGED -->"
+    },
+    {
+      "file": "docs/process/measurement/part-2.md",
+      "citation": "<!-- PROCESS: TASK_USAGE_LOGGED.spend_by_rule -->"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.account_never_email"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.filled_and_marked"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.filled_and_marked"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.account_never_email"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/audits/usage-log-sweep.md",
+    "docs/process/measurement/part-2.md",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/after/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/sources/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/CLAUDE.md",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "docs/process/audits/usage-log-sweep.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "494 T84"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "494 T86"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "494 T87"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "497 T47"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "528 T45"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "528 T100"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure_sampler/src/measure/sampler/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/why.md",
+      "name": "docs/process/measurement/part-2.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "TASK_USAGE_LOGGED.filled_and_marked"
+    },
+    {
+      "file": "Makefile",
+      "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
+    },
+    {
+      "file": "docs/process/audits/usage-log-sweep.md",
+      "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "docs/process/measurement/part-2.md",
+      "rule": "TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
+      "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
+      "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "rule": "TASK_USAGE_LOGGED.account_never_email"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
+      "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
+      "rule": "TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+      "rule": "TASK_USAGE_LOGGED.filled_and_marked"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+      "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.filled_and_marked"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
+      "rule": "TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
+      "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
+      "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/sources/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.filled_and_marked"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/sources/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.account_never_email"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
+      "rule": "TASK_USAGE_LOGGED.account_never_email"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.account_never_email"
+    }
+  ]
+}

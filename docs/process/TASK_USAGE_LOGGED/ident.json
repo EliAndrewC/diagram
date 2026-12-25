@@ -1,0 +1,26 @@
+{
+  "label": "RULED",
+  "summary": "What each task took in time, turns and tokens is logged as it finishes, by rule, beside the week's usage and its account",
+  "values": [
+    {"name": "QUIET_S", "value": 600, "date": "2026-12-19", "measurement": null, "at": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:QUIET_S"},
+    {"name": "SWEEP_S", "value": 2, "date": "2026-12-19", "measurement": null, "at": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:SWEEP_S#1"},
+    {"name": "HAND_IN_S", "value": 1800, "date": "2026-12-19", "measurement": null, "at": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:HAND_IN_S"}
+  ],
+  "triggers": [
+    {"kind": "event", "case": "over 1 in 100 of the last 1,000 hand-ins with no line in the log; or a sweep over 10 s"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "make builder-done writes a finished task's line (land_hand_in's hand_in/used.rs)"},
+    {"kind": "tool", "what": "the memory sampler writes the lines after a hand-in, of a percentage that moved and of each finished hour"},
+    {"kind": "tool", "what": "make usage-fill writes the lines that are missing"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the usage log's lines counted by kind and the pool log's hand-ins matched to them by jq, recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs", "why": "how a task found already built is withdrawn, not the line its hand-in logs"},
+    {"tests": "rust/gate/crates/measure_sampler/src/measure/sampler/tests.rs", "why": "how the sampler samples, starts and ends, not the lines it adds to the usage log"},
+    {"tests": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs::the_hook_s_own_variables_name_its_files", "why": "where the usage hook's files are found, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs", "why": "how the report sums, ranks and lays out what the log holds, not that it reads the log alone"}
+  ]
+}

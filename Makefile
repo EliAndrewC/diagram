@@ -755,6 +755,7 @@ prompt-head:    ## [project] each transcript's task head, one line a transcript:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure prompt-head $(TRANSCRIPT)
 
 .PHONY: usage-fill
+# PROCESS: TASK_USAGE_LOGGED.filled_and_marked
 usage-fill:     ## [project] the usage log's lines for the tasks that have none, or none of what their work went on, and for the finished hours that have none: written from the transcripts that still stand (kept 10 days), each marked filled; it names the tasks briefed with no finished hand-in, and a second run adds nothing (494 T87)
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/gates/l7r-gate.sh" measure usage-fill --root "$$root"
 
@@ -778,6 +779,7 @@ task-time:      ## [project] the task time breakdown: each task landed in the wi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure task-time --root "$$(git rev-parse --show-toplevel)" --since "$(or $(SINCE),24h)" $(if $(UNTIL),--until "$(UNTIL)",) $(if $(F),--feature "$(F)",) $(if $(BACK),--back "$(BACK)",)
 
 .PHONY: task-time-turns-and-tokens
+# PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone
 task-time-turns-and-tokens:  ## [project] what the tasks done on develop in the window took, time first, then tokens, then turns, read from the usage log alone: a row a task (kind, minutes, tokens, turns, builds, build minutes), what they went on together by category, agent and activity, the same for the 10th percentile, median and 90th percentile task by minutes, and what used the week - every token of the window weighted by price, by the hour and by source, beside the weekly percentage and its account; a task or an hour with no logged line is named (make usage-fill); make task-time stays the report of time alone (494 T84)   [SINCE=24h|<N>h|last|<ISO UTC>, last: where the last make task-time SINCE=last ended, its marker not moved] [UNTIL=<ISO UTC>]
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/gates/l7r-gate.sh" measure task-time-turns-and-tokens --root "$$root" --since "$(or $(SINCE),24h)" $(if $(UNTIL),--until "$(UNTIL)",)
 

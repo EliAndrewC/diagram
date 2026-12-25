@@ -1,0 +1,51 @@
+## A line at each hand-in (2026-12-19, 494 T86)
+
+- **Weighed**: which account a line names: the login token's, as the usage hook knows it; that asked of the network; or the one in
+  Claude Code's own state file. And whether a task's line holds its whole or what came since its last line.
+- **Rejected**: the network, which a hand-in does not ask; the state file, which stays on the account before after a `/login`.
+- **Taken**: `logged_as_task_finishes`, a line holding the task's whole; `account_never_email`; `unread_is_unknown`; and, of
+  `week_and_hours_logged`, the line for a percentage that moves. The GM asked for the percentage, the account, and time, turns and tokens
+  a task, where that can be done mechanically (494 request.md, his words of 2026-12-19).
+- **Reopens**: a hand-in refused or held up by its line. Set here, no source giving a trigger.
+
+## What it went on, and the work after (2026-12-19, 494 T87)
+
+- **Weighed**: the minutes from `make task-time`'s report or from the transcripts' own clock; the work after a hand-in written by the
+  sampler or by the next hand-in; a repair under its own name or also under the task it mended.
+- **Rejected**: `make task-time`'s figures, which overlap and cannot sum to the wall time.
+- **Rejected**: the next hand-in, which would leave the last task of a quiet day with no such line.
+- **Rejected**: a second copy under the mended task, which would count its tokens twice.
+- **Taken**: `spend_by_rule`, `later_work_its_own_line` and `filled_and_marked`. One sweep took 2.5 s, measured 2026-12-19, at most once
+  every 300 s (`docs/process/audits/usage-log-sweep.md`).
+- **Reopens**: a sweep over 10 s (a GUESS), or a task with no `after` line two days after its hand-in, as that audit has them.
+
+## The hours, and a report of the log alone (2026-12-20, 494 T84)
+
+- **Weighed**: the coordinating session's tokens and the tokens by the hour read from transcripts at the report, or logged; an hour's
+  line with its price or its raw counts; two lines that share a task summed, joined in a chain, or the larger kept.
+- **Rejected**: transcripts at the report: the task forbids it.
+- **Rejected**: the sum, which counts shared work twice: 87 pairs of lines shared a task, measured 2026-12-20. The chain, which would
+  leave out more.
+- **Taken**: the hour's line of `week_and_hours_logged`, its counts raw, and `reported_from_log_alone`, the larger of two such lines kept.
+- **Reopens**: a question the GM asks of the week's usage that the log cannot answer. Set here, no source giving a trigger.
+
+## A reading is its own week's (2026-12-20, 497 T47)
+
+- **Weighed**: a percentage named for the login's account, or for the account whose week resets when it says.
+- **Rejected**: the login's account: one account's 88% stood under the other's name, turn about with its own 70 to 81%.
+- **Taken**: `account_never_email`'s account is the week's owner, each week kept beside the log with its account; a task's line keeps the
+  login's, with that account's own last reading.
+- **Reopens**: one account's lines holding two weeks turn about. Set here, no source giving a trigger.
+
+## An ident of its own (2026-12-25, 528 T45)
+
+- **Weighed**: `GATE_TIME_ATTRIBUTED`, `HOOK_EVENTS_LOGGED`, `CHECK_PASS_OWES_LEDGER_ROW`, or an ident of its own.
+- **Rejected**: `GATE_TIME_ATTRIBUTED`: it books a feature's time by piece in a report made when asked, and says nothing of turns, tokens or
+  the week.
+- **Rejected**: `HOOK_EVENTS_LOGGED`: a line there is a hook's event, and no hook makes these.
+- **Rejected**: `CHECK_PASS_OWES_LEDGER_ROW`: its row is owed by a session for a check's pass, so that how often checks pay off can be read.
+- **Taken**: this ident, each rule as the code and its sources have it; no behavior changed. The hand-ins with no line are 528 T100's.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-46-38Z/` - 1,038 tasks and bundles handed in since 2026-12-20, 8 of them with no line, the last on
+    2026-12-21; none of the 1,116 hand-in lines with its tokens or percentage unknown, and no line holding an email.
+- **Reopens**: over 1 in 100 of the last 1,000 hand-ins with no line.

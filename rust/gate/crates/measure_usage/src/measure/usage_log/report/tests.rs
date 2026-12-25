@@ -45,6 +45,7 @@ fn read_of(rows: &[Row], tasks: &[&str]) -> Read {
     read(rows, &done(tasks), &mut kind)
 }
 
+// Asserts TASK_USAGE_LOGGED.later_work_its_own_line.
 #[test]
 fn a_task_is_its_last_line_and_what_came_after_it() {
     let m = 1_000_000;
@@ -171,6 +172,7 @@ fn work_under_two_lines_is_counted_once() {
     assert!(said.contains(row), "{said}");
 }
 
+// Asserts TASK_USAGE_LOGGED.reported_from_log_alone.
 #[test]
 fn what_the_log_lacks_is_named_and_never_a_zero() {
     let log = rows(&[
@@ -364,6 +366,7 @@ fn each_account_s_column_holds_its_own_week_alone() {
     assert!(one, "{none}");
 }
 
+// Asserts TASK_USAGE_LOGGED.reported_from_log_alone.
 #[test]
 fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
     let dir = TempDir::new("usage-report");

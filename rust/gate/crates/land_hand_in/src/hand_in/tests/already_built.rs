@@ -537,6 +537,7 @@ fn the_process_asks_a_repair_s_moot_of_the_lane_s_hold() {
 }
 
 // A hand-in that ended 0 writes its tasks' line of the usage log, one found already built too; one refused writes none.
+// Asserts TASK_USAGE_LOGGED.logged_as_task_finishes.
 #[test]
 fn a_hand_in_that_ended_0_writes_its_line_of_the_usage_log() {
     let (_dir, root, tree) = world("built-used");

@@ -24,11 +24,11 @@ use crate::Reply;
 
 // How long a task's transcripts stand still before what they hold is written. GUESS: a close-out's steps follow each other within
 // seconds and a report's turns within a minute; one cut in two is two lines, their sum the same.
-// PROCESS: NONE (a record's reading, no process decision)
+// PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line
 pub const QUIET_S: f64 = 600.0;
 // How far back [`sweep`] looks for a task's line. GUESS: a close-out starts within hours of its hand-in; what comes later waits for
 // `make usage-fill`.
-// PROCESS: NONE (a record's reading, no process decision)
+// PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line
 const SWEEP_S: f64 = 2.0 * 86_400.0;
 // The seconds between two sweeps: each reads the opening of every transcript written lately, which can be hundreds.
 // PROCESS: NONE (a record's reading, no process decision)
@@ -55,6 +55,7 @@ fn has_parts(row: &Row) -> bool {
 
 // The tasks `tasks` mended, as `<feature's number>:<task>`: a repair's from the lane's entry, a fix round's the one whose
 // close-out sent it.
+// PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line
 #[must_use]
 pub fn mended(
     common: &Path,
@@ -168,6 +169,7 @@ fn last_lines(rows: &[Row], floor: f64) -> BTreeMap<Key, f64> {
 }
 
 // The lines of the finished hours and the `after` lines owed at `now`, written; nothing while another pass runs.
+// PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line
 pub fn sweep(common: &Path, homes: &Homes, now: u64) {
     sweep_within(common, homes, now, SWEEP_LOCK_S);
 }
@@ -215,8 +217,8 @@ fn handed_in(agents: &[Agent]) -> Option<f64> {
     ends.reduce(f64::max).map(f64::ceil)
 }
 
-// How long after a hand-in was asked its commit may come: the harness moves a long one to the background.
-// PROCESS: GUESS (no ident stands yet)
+// How long after a hand-in was asked its commit may come: the harness moves a long one to the background. GUESS.
+// PROCESS: TASK_USAGE_LOGGED.filled_and_marked
 const HAND_IN_S: f64 = 1800.0;
 
 // The hand-ins a session or a close-out ran for a builder, whose own transcripts show none. What such a call printed is often cut to
@@ -265,6 +267,7 @@ impl Elsewhere {
 // # Errors
 //
 // No transcripts' directory, or a sweep still at work past [`LOCK_S`].
+// PROCESS: TASK_USAGE_LOGGED.filled_and_marked
 pub fn fill(common: &Path, homes: &Homes, now: u64) -> Result<(usize, Vec<String>), String> {
     fill_within(common, homes, now, LOCK_S)
 }

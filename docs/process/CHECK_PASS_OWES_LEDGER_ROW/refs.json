@@ -120,6 +120,8 @@
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/history.md",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials/502-T70.md",
     "docs/process/audits/filing-ledger-wait.md",

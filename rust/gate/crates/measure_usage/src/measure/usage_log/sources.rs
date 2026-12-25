@@ -77,6 +77,7 @@ fn owed(rows: &[Map<String, Value>], from: f64, now: f64) -> Vec<f64> {
 
 // Writes the lines of the finished hours from `from` that `rows` lack, and returns how many. `filled` where they are written late: the
 // hours then begin at the first message found, since what was spent before it is not known, however old a transcript's file is.
+// PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged
 pub fn write(
     (common, projects): (&Path, &Path),
     rows: &[Map<String, Value>],

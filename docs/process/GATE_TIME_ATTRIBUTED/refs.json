@@ -43,6 +43,8 @@
     }
   ],
   "named_by": [
+    "docs/process/TASK_USAGE_LOGGED/history.md",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/audits/citation-trials/522-T04.md",
     "docs/process/audits/compile-noop-threshold.md",
     "docs/process/claims-index.json",

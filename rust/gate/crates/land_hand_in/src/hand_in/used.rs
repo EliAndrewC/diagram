@@ -11,6 +11,7 @@ use l7r_gate_task_tree::builder_tree::{feature_key, task_list};
 use super::{common_of, onto_staging};
 
 // The line of the hand-in `args` (its tasks and feature) that ended `done`, its variables read from `var`.
+// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes
 pub fn logged(args: &[String], cwd: &Path, var: &dyn Fn(&str) -> String, done: &Reply) {
     let ([tasks, feature, ..], 0, false) = (args, done.code, onto_staging::given(var)) else {
         return;

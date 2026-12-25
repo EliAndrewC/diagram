@@ -52,6 +52,7 @@ use read::{Head, Index};
 // The log, under the git common directory.
 pub const FILE: &str = "l7r-events/usage/usage.jsonl";
 // What a line says where a reading is missing or of a week since reset.
+// PROCESS: TASK_USAGE_LOGGED.unread_is_unknown
 pub const UNKNOWN: &str = "unknown";
 // How far back [`last`] reads for the last percentage, in bytes: some two hundred lines.
 const TAIL: u64 = 64 << 10;
@@ -83,6 +84,7 @@ impl Homes {
 }
 
 // A finished task's line: `tasks` of `feature` (its number, or `main` for a lane repair) as its hand-in ended, at `now`.
+// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes
 pub fn finished(common: &Path, (feature, tasks): (&str, &[String]), homes: &Homes, now: u64) {
     let mut row = own(common, homes, now);
     row.insert("feature".to_owned(), feature.into());
@@ -192,6 +194,7 @@ fn log(common: &Path) -> Vec<Map<String, Value>> {
 
 // The line without a task, written where the percentage is not the one the log last knew for that account; none while it is unknown. A
 // reading of another account's week is logged as that account's ([`weeks`]), so the column of each stays its own.
+// PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged
 pub fn moved(common: &Path, homes: &Homes, now: u64) {
     let row = state(common, homes, now);
     let file = common.join(FILE);
@@ -273,6 +276,7 @@ fn named(account: &Map<String, Value>, id: &str) -> Value {
 }
 
 // An account's name; unknown where it has none, or where the hook, finding none, wrote the opening of its email there.
+// PROCESS: TASK_USAGE_LOGGED.account_never_email
 fn name(account: &Map<String, Value>) -> &str {
     let text = |k: &str| account.get(k).and_then(Value::as_str).unwrap_or_default();
     let (name, email) = (text("name"), text("email"));
@@ -323,6 +327,7 @@ fn last(file: &Path, id: &str) -> Option<Map<String, Value>> {
 }
 
 // `row` at the log's end in one write, its folder made.
+// PROCESS: TASK_USAGE_LOGGED.unread_is_unknown
 fn append(file: &Path, row: Map<String, Value>) {
     let _ = file.parent().map(std::fs::create_dir_all);
     let open = std::fs::OpenOptions::new()

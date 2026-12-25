@@ -121,6 +121,8 @@ pub fn tasks(t: &[&str]) -> Vec<String> {
     t.iter().map(|t| (*t).to_owned()).collect()
 }
 
+// Asserts TASK_USAGE_LOGGED.logged_as_task_finishes.
+// Asserts TASK_USAGE_LOGGED.account_never_email.
 #[test]
 fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents_counted() {
     let dir = TempDir::new("usage-log-task");
@@ -190,6 +192,7 @@ fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents
 
 // The transcripts are read from the first brief of the task on: a row naming another task, or the words outside its detail, dates none,
 // and where one of the tasks is not named every transcript is read.
+// Asserts TASK_USAGE_LOGGED.logged_as_task_finishes.
 #[test]
 fn a_task_s_transcripts_are_read_from_its_first_brief_on() {
     let dir = TempDir::new("usage-log-briefed");
@@ -220,6 +223,7 @@ fn a_task_s_transcripts_are_read_from_its_first_brief_on() {
     assert!(briefed(&dir.join("none"), "494", &tasks(&["T86"])).abs() < 0.5);
 }
 
+// Asserts TASK_USAGE_LOGGED.unread_is_unknown.
 #[test]
 fn a_reading_missing_or_of_another_week_is_unknown_and_the_line_is_written_all_the_same() {
     let dir = TempDir::new("usage-log-unknown");
@@ -257,6 +261,7 @@ fn a_reading_missing_or_of_another_week_is_unknown_and_the_line_is_written_all_t
     finished(&dir.join("file"), ("494", &[]), &homes, NOW);
 }
 
+// Asserts TASK_USAGE_LOGGED.account_never_email.
 #[test]
 fn a_name_the_hook_took_from_the_email_is_not_written() {
     let who = |name: &str| {
@@ -270,6 +275,7 @@ fn a_name_the_hook_took_from_the_email_is_not_written() {
     assert_eq!(super::name(&Map::new()), "unknown");
 }
 
+// Asserts TASK_USAGE_LOGGED.week_and_hours_logged.
 #[test]
 fn a_line_without_a_task_is_written_when_the_percentage_or_the_account_moves() {
     let dir = TempDir::new("usage-log-moved");
@@ -325,6 +331,7 @@ fn a_line_without_a_task_is_written_when_the_percentage_or_the_account_moves() {
     assert_eq!(percents().len(), 5);
 }
 
+// Asserts TASK_USAGE_LOGGED.account_never_email.
 #[test]
 fn a_reading_of_another_account_s_week_is_logged_as_that_account_s() {
     // a session still on the other account's token files that account's 88% under this login, turn about with the login's own 77%

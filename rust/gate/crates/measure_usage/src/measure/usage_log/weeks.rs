@@ -28,6 +28,7 @@ const WEEK: u64 = 7 * 86_400;
 const KEPT: u64 = 5 * WEEK;
 
 // The account, as a line names it, whose week resets at `resets`; `login` the login's account, as a line names it.
+// PROCESS: TASK_USAGE_LOGGED.account_never_email
 pub fn owner(common: &Path, resets: u64, login: &Value, now: u64) -> Value {
     let file = common.join(WEEKS);
     let kept = file.is_file();

@@ -2114,6 +2114,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T45": {
+   "section_sha256": "bff893d40879cd7232f822af43c52169fd914918cf92dc92baba070c2728ad0e",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "The usage log becomes a new ident, TASK_USAGE_LOGGED, after checking GATE_TIME_ATTRIBUTED, HOOK_EVENTS_LOGGED and CHECK_PASS_OWES_LEDGER_ROW",
+     "class": "within",
+     "why": "The GM asks that such work result in a new ident or new rules, after checking whether another process decision already holds it; FR-003 places it by the checklist, and the section names what was compared and why none fits."
+    },
+    {
+     "id": "D2-eight-rules",
+     "summary": "Eight rules: seven from the finding, an eighth (reported_from_log_alone) for the report the log was made for",
+     "class": "within",
+     "why": "Covers the whole finding and adds a rule for the breakdown the GM asked for on 2026-12-19 (494 T84); nothing the finding names is dropped."
+    },
+    {
+     "id": "D3-cited-places",
+     "summary": "Citations in the log's modules, the hand-in's call, the two make targets and two documents",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry the finding cite it."
+    },
+    {
+     "id": "D4-other-NONEs-stay",
+     "summary": "HAND_IN_S's GUESS and QUIET_S's and SWEEP_S's NONE are answered; the other NONEs (a lock's wait, how much of a file is read) stay",
+     "class": "within",
+     "why": "The request is for process decisions and their rules; a lock wait or read size is neither, and a standing NONE still says that no reason is recorded, as FR-004 asks."
+    },
+    {
+     "id": "D5-reasons-sourced",
+     "summary": "Reasons only from the named task lines, plan sections, audit entry and the GM's words; none supplied",
+     "class": "within",
+     "why": "FR-004 exactly."
+    },
+    {
+     "id": "D6-missing-lines-filed",
+     "summary": "Why 8 hand-ins left no usage line is not fixed here; filed as T100, to land before T93",
+     "class": "within",
+     "why": "FR-006: only documentation and comments change, and a fault found becomes a task. It is filed with a point it must land by, not dropped."
+    },
+    {
+     "id": "D7-no-behavior-change",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006, and the GM's own framing of this as a documentation task."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2269,6 +2319,18 @@
   },
   "### T46 Approach (checklist part A)": {
    "sha256": "eeda25c5f68ec8e44db6e4bd00921aa2e37cddc5a571ea432820a35f8774fc4b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T45 (TASK_USAGE_LOGGED: the usage log of a task's time, turns and tokens, documented from `findings/TASK_USAGE_LOGGED.jsonl`)": {
+   "sha256": "56c87de716c5d502e4d593ffd69071b63bc9e8639063c5ae69970c33e849969b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "81c41560430463548e0042f2768a5c0e62ee6d0189bc577c82b383afeb8f1433",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4359,6 +4421,58 @@
      "summary": "The 2 modules past the cap are left as they are and filed as 527 T83",
      "class": "within",
      "why": "FR-006 and SC-004 limit the feature to documentation and comments, so changing those tests is outside it. The gap is recorded and filed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T45 (TASK_USAGE_LOGGED: the usage log of a task's time, turns and tokens, documented from `findings/TASK_USAGE_LOGGED.jsonl`)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "The usage log becomes a new ident, TASK_USAGE_LOGGED, after checking GATE_TIME_ATTRIBUTED, HOOK_EVENTS_LOGGED and CHECK_PASS_OWES_LEDGER_ROW",
+     "class": "within",
+     "why": "The GM asks that such work result in a new ident or new rules, after checking whether another process decision already holds it; FR-003 places it by the checklist, and the section names what was compared and why none fits."
+    },
+    {
+     "id": "D2-eight-rules",
+     "summary": "Eight rules: seven from the finding, an eighth (reported_from_log_alone) for the report the log was made for",
+     "class": "within",
+     "why": "Covers the whole finding and adds a rule for the breakdown the GM asked for on 2026-12-19 (494 T84); nothing the finding names is dropped."
+    },
+    {
+     "id": "D3-cited-places",
+     "summary": "Citations in the log's modules, the hand-in's call, the two make targets and two documents",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry the finding cite it."
+    },
+    {
+     "id": "D4-other-NONEs-stay",
+     "summary": "HAND_IN_S's GUESS and QUIET_S's and SWEEP_S's NONE are answered; the other NONEs (a lock's wait, how much of a file is read) stay",
+     "class": "within",
+     "why": "The request is for process decisions and their rules; a lock wait or read size is neither, and a standing NONE still says that no reason is recorded, as FR-004 asks."
+    },
+    {
+     "id": "D5-reasons-sourced",
+     "summary": "Reasons only from the named task lines, plan sections, audit entry and the GM's words; none supplied",
+     "class": "within",
+     "why": "FR-004 exactly."
+    },
+    {
+     "id": "D6-missing-lines-filed",
+     "summary": "Why 8 hand-ins left no usage line is not fixed here; filed as T100, to land before T93",
+     "class": "within",
+     "why": "FR-006: only documentation and comments change, and a fault found becomes a task. It is filed with a point it must land by, not dropped."
+    },
+    {
+     "id": "D7-no-behavior-change",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006, and the GM's own framing of this as a documentation task."
     }
    ]
   }
